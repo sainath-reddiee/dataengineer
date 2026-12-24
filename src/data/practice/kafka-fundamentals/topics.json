@@ -10,7 +10,19 @@
         "title": "Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-consumer-groups-rebalancing",
+        "title": "Consumer groups, parallelism limits and rebalancing"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-partition-count-sizing",
+        "title": "Choosing partition count: parallelism versus overhead"
+      }
+    ]
   },
   {
     "slug": "delivery",
@@ -23,7 +35,19 @@
         "slug": "how-to-use-log-compaction-in-kafka",
         "title": "How to Use Log Compaction in Kafka"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-delivery-semantics",
+        "title": "Delivery semantics: at-most-once, at-least-once, exactly-once"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-acks-replication-isr",
+        "title": "Replication, ISR, acks and durability settings"
+      }
+    ]
   },
   {
     "slug": "sinks",
@@ -40,7 +64,19 @@
         "slug": "kafka-consumer-lag-calculator",
         "title": "Kafka Consumer Lag & Catch-Up Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-exactly-once-end-to-end",
+        "title": "Exactly-once end to end: source, processing, sink"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-delivery-semantics",
+        "title": "Delivery semantics: at-most-once, at-least-once, exactly-once"
+      }
+    ]
   },
   {
     "slug": "operations",
@@ -57,6 +93,18 @@
         "slug": "kafka-consumer-lag-calculator",
         "title": "Kafka Consumer Lag & Catch-Up Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-consumer-groups-rebalancing",
+        "title": "Consumer groups, parallelism limits and rebalancing"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-partition-count-sizing",
+        "title": "Choosing partition count: parallelism versus overhead"
+      }
+    ]
   }
 ]

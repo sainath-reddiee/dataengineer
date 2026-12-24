@@ -10,12 +10,19 @@
         "title": "Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision"
       }
     ],
-    "related": {
-      "howto": {
-        "slug": "how-to-size-a-sql-warehouse-in-databricks",
-        "title": "How to Size a SQL Warehouse in Databricks"
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-medallion-mapping",
+        "title": "Medallion layers versus modelling: what bronze, silver and gold actually decide"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-semantic-layer-placement",
+        "title": "Where metric definitions live: dbt, Snowflake semantic views or the BI tool"
       }
-    }
+    ]
   },
   {
     "slug": "ingest-transform",
@@ -28,7 +35,19 @@
         "title": "dbt Incremental Models and Late-Arriving Data: What Breaks in Production"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-late-arriving-fact",
+        "title": "Late-arriving facts, restatement and lookback windows"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-grain-declaration",
+        "title": "Declaring the grain of a fact table"
+      }
+    ]
   },
   {
     "slug": "monitor-optimize",
@@ -41,6 +60,18 @@
         "slug": "azure-fabric-capacity-calculator",
         "title": "Azure Fabric / Synapse Capacity Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "warehouse-cost-spike-incident",
+        "title": "Warehouse cost-spike incident"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-observability-signals",
+        "title": "Observability signals: freshness, volume, schema, quality and run metadata"
+      }
+    ]
   }
 ]

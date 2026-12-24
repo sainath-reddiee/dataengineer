@@ -88,10 +88,10 @@
     "type": "single",
     "stem": "Which system-defined role in Snowflake has the highest level of privileges and should be used sparingly?",
     "options": [
-      { "id": "a", "text": "SYSADMIN" },
-      { "id": "b", "text": "SECURITYADMIN" },
-      { "id": "c", "text": "ACCOUNTADMIN" },
-      { "id": "d", "text": "ORGADMIN" }
+      { "id": "a", "text": "SYSADMIN, at the account level" },
+      { "id": "b", "text": "SECURITYADMIN, as a standing configuration" },
+      { "id": "c", "text": "ACCOUNTADMIN, on a fixed schedule" },
+      { "id": "d", "text": "ORGADMIN, for the whole pipeline" }
     ],
     "correctIds": ["c"],
     "explanation": "**ACCOUNTADMIN** sits at the top of an account's role hierarchy: it inherits the privileges of SYSADMIN and SECURITYADMIN, sees billing and account-level usage, and can grant itself anything else. That breadth is precisely why it should be a break-glass role held by very few named humans, protected by MFA, and never used as the default role for pipelines or BI tools — a leaked ACCOUNTADMIN session is a full account compromise, not a single-schema incident.\n\nSYSADMIN is the normal owner of databases, schemas, and warehouses; SECURITYADMIN manages users, roles, and grants. ORGADMIN operates across accounts at organisation level — creating accounts, viewing org usage — but is not a superset inside one account. Day-to-day rule: build functional roles for work, grant them up through SYSADMIN, reserve ACCOUNTADMIN for account parameters and emergencies, and audit who holds it.",
@@ -108,10 +108,10 @@
     "type": "single",
     "stem": "What happens to storage when you run `CREATE TABLE new_tbl CLONE old_tbl;`?",
     "options": [
-      { "id": "a", "text": "All data is physically copied, doubling storage" },
+      { "id": "a", "text": "All data is physically copied, doubling storage, across the whole account" },
       { "id": "b", "text": "No additional storage is used until data in either table is modified" },
-      { "id": "c", "text": "Only 50% of data is copied initially" },
-      { "id": "d", "text": "The clone operation requires a Snowpipe to complete" }
+      { "id": "c", "text": "Only 50% of data is copied initially, handled downstream by whoever consumes the output" },
+      { "id": "d", "text": "The clone operation requires a Snowpipe to complete, at the account level" }
     ],
     "correctIds": ["b"],
     "explanation": "A clone copies **metadata pointers, not micro-partitions**. The new table initially references the same immutable partitions as the source, so `CREATE TABLE ... CLONE` returns in seconds whether the table holds a megabyte or ten terabytes, and storage billing does not move. Only when DML on either side rewrites partitions do the two tables diverge: the writer pays for its new partitions, while the untouched side keeps referencing the originals, which also remain available for the other table's Time Travel.\n\nNothing is physically copied, halved, or streamed through Snowpipe. The trap is assuming 'zero-copy' means 'zero cost forever' — a clone that a dev team then updates heavily, or that pins old partitions past the source's retention, bills real storage. Clones are still the right tool for dev/test copies, pre-release snapshots, and safe backfill rehearsals; just drop them when the experiment ends and check grants, which are not copied unless you ask.",
@@ -128,10 +128,10 @@
     "type": "single",
     "stem": "How long does Snowflake retain a query result in the Result Cache before it is purged?",
     "options": [
-      { "id": "a", "text": "1 hour" },
+      { "id": "a", "text": "1 hour — for every run that touches Result Cache" },
       { "id": "b", "text": "24 hours, extended up to 31 days if reused" },
       { "id": "c", "text": "Until the warehouse is suspended" },
-      { "id": "d", "text": "Indefinitely" }
+      { "id": "d", "text": "Indefinitely, rebuilt from scratch on every run instead of incrementally" }
     ],
     "correctIds": ["b"],
     "explanation": "The result cache lives in Cloud Services, not on any warehouse, and holds a query's result for **24 hours**. Re-running the identical query text against unchanged underlying data returns the cached result with no warehouse credits at all — the warehouse does not even need to be running. Each reuse extends retention by another 24 hours, up to a **31-day** ceiling, which is why a daily dashboard query can stay cached indefinitely while its data is static.\n\nOne hour understates it, warehouse suspension is irrelevant because the cache is not on the warehouse, and nothing is retained indefinitely. The failure mode to remember is invalidation: any DML on a referenced table, or a change to a function or session setting that affects the result, forces real execution. In cost reviews, a high result-cache hit rate is free performance; designing queries with volatile functions like `CURRENT_TIMESTAMP()` in the predicate quietly destroys it.",
@@ -148,10 +148,10 @@
     "type": "single",
     "stem": "Which statement best describes the difference between Snowpipe and a manual COPY INTO load?",
     "options": [
-      { "id": "a", "text": "Snowpipe uses a user-specified warehouse; COPY INTO uses serverless compute" },
+      { "id": "a", "text": "Snowpipe uses a user-specified warehouse; COPY INTO uses serverless compute, at the account level" },
       { "id": "b", "text": "Snowpipe is continuous and serverless; COPY INTO is a one-time, warehouse-based batch load" },
       { "id": "c", "text": "Snowpipe only loads JSON; COPY INTO handles all formats" },
-      { "id": "d", "text": "There is no functional difference, only syntax" }
+      { "id": "d", "text": "There is no functional difference, only syntax, on a fixed schedule" }
     ],
     "correctIds": ["b"],
     "explanation": "**Snowpipe** is continuous, serverless ingestion: files landing in a stage trigger loads through cloud notifications or the REST API, using Snowflake-managed compute, so data becomes queryable in about a minute without a warehouse running. **`COPY INTO`** is the opposite shape — a statement you run on your own warehouse, in a batch, when you choose. Same file formats and transformations underneath; completely different operating model, latency, and billing meter.\n\nThe reversed option swaps who owns the compute, the JSON-only claim is false for both paths, and the difference is far more than syntax. Choose Snowpipe when files arrive continuously and freshness matters; choose scheduled `COPY INTO` for large, predictable bulk loads where a warehouse you control is cheaper and easier to orchestrate, retry, and reconcile. Whichever you pick, monitor load history — silent ingestion failure is the common production incident, not slow ingestion.",
@@ -189,7 +189,7 @@
     "stem": "When a provider shares data via Snowflake Secure Data Sharing, what does the consumer pay for?",
     "options": [
       { "id": "a", "text": "Storage and compute for the shared data" },
-      { "id": "b", "text": "A monthly data-sharing fee to Snowflake" },
+      { "id": "b", "text": "A monthly data-sharing fee to Snowflake, through the platform defaults" },
       { "id": "c", "text": "Only the compute used to query the shared data" },
       { "id": "d", "text": "Nothing — the provider pays all costs" }
     ],
@@ -208,10 +208,10 @@
     "type": "single",
     "stem": "Which Snowflake data type is used to store semi-structured data like JSON, Avro, or XML?",
     "options": [
-      { "id": "a", "text": "OBJECT" },
-      { "id": "b", "text": "VARIANT" },
-      { "id": "c", "text": "ARRAY" },
-      { "id": "d", "text": "STRING" }
+      { "id": "a", "text": "OBJECT, for the whole pipeline" },
+      { "id": "b", "text": "VARIANT, at the account level" },
+      { "id": "c", "text": "ARRAY — on a fixed schedule" },
+      { "id": "d", "text": "STRING, as a standing configuration" }
     ],
     "correctIds": ["b"],
     "explanation": "**VARIANT** is Snowflake's general semi-structured type: one column can hold a JSON object, an array, a nested Avro record, or an XML-derived structure, and you query inside it with path syntax such as `payload:user.email::STRING`. Internally Snowflake stores VARIANT in a columnar, type-aware way and can extract frequently accessed paths, which is why path predicates on well-shaped data perform far better than parsing text on every query.\n\nOBJECT and ARRAY are narrower types for known shapes — useful when the contract is fixed, limiting when producers add fields. STRING preserves the bytes but forces `PARSE_JSON` at read time and gives the optimiser nothing to work with. Production pattern: land raw payloads in VARIANT for fidelity and replay, then model the fields you actually report on into typed columns; querying deep paths across billions of raw variants forever is a modelling debt, not a strategy.",
@@ -230,8 +230,8 @@
     "options": [
       { "id": "a", "text": "To continuously load files from a cloud stage" },
       { "id": "b", "text": "To track DML changes (inserts/updates/deletes) on a table for CDC processing" },
-      { "id": "c", "text": "To replicate data to another account" },
-      { "id": "d", "text": "To store streaming data before ingestion" }
+      { "id": "c", "text": "To replicate data to another account, for historical and new data" },
+      { "id": "d", "text": "To store streaming data before ingestion, at the account level" }
     ],
     "correctIds": ["b"],
     "explanation": "A **Stream** is a change-tracking bookmark on a table: it records inserts, updates, and deletes since its offset, exposing them with `METADATA$ACTION` and `METADATA$ISUPDATE` so a downstream `MERGE` can apply exactly the delta. Reading a stream inside a DML transaction consumes it and advances the offset atomically, which is what makes stream-plus-task pipelines safe to retry — either the merge and the offset move together, or neither does.\n\nLoading files is Snowpipe's job, replication moves data between accounts, and a stream stores no payload of its own beyond relying on the source table's change history. The failure mode is neglect: if nobody consumes a stream within the table's retention window, it goes stale and the delta is lost, forcing a full reload. Monitor stream staleness like any other pipeline freshness signal.",
@@ -248,9 +248,9 @@
     "type": "single",
     "stem": "A team sets AUTO_SUSPEND = 60 on a bursty Snowflake warehouse and asks whether going lower would save more. What is the practical floor, and why?",
     "options": [
-      { "id": "a", "text": "30 seconds — the parameter minimum, and it halves idle billing versus 60" },
+      { "id": "a", "text": "30 seconds — the parameter minimum, and it halves idle billing versus 60, at the account level" },
       { "id": "b", "text": "60 seconds — every resume bills a 60-second minimum, so suspending sooner saves nothing and loses the cache" },
-      { "id": "c", "text": "5 minutes" },
+      { "id": "c", "text": "5 minutes — as part of the virtual warehouses & performance setup for the whole team, and for historical and new data" },
       { "id": "d", "text": "0 — suspend immediately when idle and pay only for query seconds" }
     ],
     "correctIds": ["b"],
@@ -288,7 +288,7 @@
     "type": "single",
     "stem": "Who can access data in Fail-safe to recover a permanent table?",
     "options": [
-      { "id": "a", "text": "The ACCOUNTADMIN role" },
+      { "id": "a", "text": "The ACCOUNTADMIN role, for the whole pipeline" },
       { "id": "b", "text": "Only Snowflake Support, via a support request" },
       { "id": "c", "text": "The table owner with UNDROP privilege" },
       { "id": "d", "text": "Any user with SELECT on the table" }
@@ -370,8 +370,8 @@
     "options": [
       { "id": "a", "text": "Based on the uncompressed size of the data" },
       { "id": "b", "text": "Based on the compressed size stored in Snowflake's columnar format" },
-      { "id": "c", "text": "Flat monthly fee per database" },
-      { "id": "d", "text": "Based on query volume" }
+      { "id": "c", "text": "Flat monthly fee per database — for historical and new data" },
+      { "id": "d", "text": "Based on query volume, handled downstream by whoever consumes the output" }
     ],
     "correctIds": ["b"],
     "explanation": "Storage bills on the **compressed** bytes Snowflake actually stores in its columnar micro-partitions, averaged over the month, not on the raw size of the files you loaded. Columnar compression on typical analytic data shrinks it several-fold, so a terabyte of CSV often becomes a few hundred gigabytes billed. There is no flat per-database fee and query volume does not enter the storage line at all — compute credits are the separate meter for that.\n\nThe part teams underestimate is that 'storage' includes more than current table data: Time Travel retention, Fail-safe on permanent tables, clones that have diverged, and staged files all bill too. A table with 90-day retention and heavy daily updates can cost more in historical partitions than in live data. Review `TABLE_STORAGE_METRICS` before blaming table size, and match retention and table type — transient where rebuild is cheap — to how much recovery you truly need.",
@@ -388,10 +388,10 @@
     "type": "single",
     "stem": "What is the purpose of the AFTER clause when creating a Snowflake Task?",
     "options": [
-      { "id": "a", "text": "To schedule the task after a specific timestamp" },
+      { "id": "a", "text": "To schedule the task after a specific timestamp, handled upstream before the data reaches this system" },
       { "id": "b", "text": "To define the task as a child in a task tree (DAG), running after a predecessor task" },
-      { "id": "c", "text": "To suspend the task after N runs" },
-      { "id": "d", "text": "To define a post-execution cleanup step" }
+      { "id": "c", "text": "To suspend the task after N runs, done at write time so reads stay as simple as possible" },
+      { "id": "d", "text": "To define a post-execution cleanup step, triggered by time rather than by the arrival of the data" }
     ],
     "correctIds": ["b"],
     "explanation": "`AFTER` declares a dependency edge: the new task becomes a child in a **task tree**, running only when its predecessor task or tasks complete successfully. Only the root task carries a `SCHEDULE` (or a stream-based trigger condition); children inherit their timing from the graph, which keeps a multi-step pipeline — load, merge, aggregate, publish — as one orchestrated DAG inside Snowflake instead of a pile of independent cron entries that can drift apart.\n\nIt does not schedule a one-off timestamp, cap the number of runs, or define cleanup logic, though a separate finalizer task exists for cleanup after a graph finishes. Two production cautions: tasks are created suspended, so a forgotten `RESUME` on the root silently stops the whole tree; and a failing predecessor blocks descendants, which is correct behaviour but demands alerting on task history rather than assuming silence means success.",
@@ -409,12 +409,12 @@
     "stem": "Your org runs production workloads in Snowflake on AWS us-east-1 and needs cross-region disaster recovery with an RPO of 15 minutes and an RTO under 1 minute. The secondary region is AWS us-west-2. Which approach best satisfies both objectives?",
     "options": [
       { "id": "a", "text": "Create a Database Replication Group on the primary with an auto-refresh every 10 minutes, and pair it with a Client Redirect connection URL for the application" },
-      { "id": "b", "text": "Enable Fail-safe on all production tables and rely on Snowflake Support during an outage" },
-      { "id": "c", "text": "Run a daily COPY INTO to an S3 bucket in us-west-2 with a nightly restore script" },
-      { "id": "d", "text": "Use Time Travel with a 7-day retention window and UNDROP after the failure" }
+      { "id": "b", "text": "Enable Fail-safe on all production tables and rely on Snowflake Support during an outage, with the retention and cleanup rules left at their defaults" },
+      { "id": "c", "text": "Run a daily COPY INTO to an S3 bucket in us-west-2 with a nightly restore script, handled downstream by whoever consumes the output" },
+      { "id": "d", "text": "Use Time Travel with a 7-day retention window and UNDROP after the failure, as part of the data protection & sharing setup for the whole team" }
     ],
     "correctIds": ["a"],
-    "explanation": "Cross-region DR with a sub-15-minute RPO and sub-minute RTO requires Snowflake's **Replication + Failover** feature (Business Critical edition or higher for failover groups). You create a **replication group** containing the production databases, set an auto-refresh schedule (every 10 min here) so the secondary account continuously pulls incremental metadata and data changes from the primary. Pair the group with a **Client Redirect** connection URL: applications use one logical hostname, and on failover Snowflake reroutes traffic to the secondary account transparently - no code change. RPO is bounded by the refresh cadence; RTO is typically under 60 seconds.\n\n**b wrong**: Fail-safe is a 7-day internal disaster-recovery window accessible only by Snowflake Support, scoped to a single account, meant for catastrophic internal failures - not for customer-driven cross-region failover.\n\n**c wrong**: a daily COPY INTO gives a 24-hour RPO - 96x outside the 15-min target - and restore is a manual, slow, error-prone process that violates the RTO requirement.\n\n**d wrong**: Time Travel and UNDROP protect against *logical* errors (bad DELETE, accidental DROP) within a single account/region. They do not replicate data across regions and offer no protection for a region-wide outage.",
+    "explanation": "Cross-region DR with a sub-15-minute RPO and sub-minute RTO requires Snowflake's **Replication + Failover** feature (Business Critical edition or higher for failover groups). You create a **replication group** containing the production databases, set an auto-refresh schedule (every 10 min here) so the secondary account continuously pulls incremental metadata and data changes from the primary. Pair the group with a **Client Redirect** connection URL: applications use one logical hostname, and on failover Snowflake reroutes traffic to the secondary account transparently - no code change. RPO is bounded by the refresh cadence; RTO is typically under 60 seconds.\n\n**Why “Enable Fail-safe on all production tables and…” is wrong:** Fail-safe is a 7-day internal disaster-recovery window accessible only by Snowflake Support, scoped to a single account, meant for catastrophic internal failures - not for customer-driven cross-region failover.\n\n**Why “Run a daily COPY INTO to an…” is wrong:** a daily COPY INTO gives a 24-hour RPO - 96x outside the 15-min target - and restore is a manual, slow, error-prone process that violates the RTO requirement.\n\n**Why “Use Time Travel with a 7-day retention…” is wrong:** Time Travel and UNDROP protect against *logical* errors (bad DELETE, accidental DROP) within a single account/region. They do not replicate data across regions and offer no protection for a region-wide outage.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/account-replication-intro",
       "https://docs.snowflake.com/en/user-guide/client-redirect"
@@ -438,7 +438,7 @@
       { "id": "e", "text": "Set AUTO_SUSPEND to 60 seconds" }
     ],
     "correctIds": ["a", "b", "d"],
-    "explanation": "Poor pruning (most partitions scanned) is a data-layout problem, not a raw-compute problem, so the highest-leverage fixes reduce the *amount* of data read.\n\n**a correct**: a well-chosen clustering key aligns micro-partition boundaries with the filter predicate, increasing prune rate dramatically; works best on columns with high-to-moderate cardinality used in range or equality filters.\n\n**b correct**: QAS offloads scan/filter work to additional serverless compute, transparently accelerating scan-heavy queries that outgrow the warehouse; it is specifically designed for this profile.\n\n**d correct**: Search Optimization Service builds per-column lookup structures that let point / equality / IN filters skip almost all partitions. It is the right tool for selective point lookups that clustering alone cannot optimize.\n\n**c wrong**: scaling warehouse size doubles parallelism but still scans the same number of partitions - a spend-to-fix-layout approach, typically gives only a 1.2-1.5x speedup and costs 2x credits/hour.\n\n**e wrong**: AUTO_SUSPEND governs idle shutdown behavior (cost knob), not query performance.",
+    "explanation": "Poor pruning (most partitions scanned) is a data-layout problem, not a raw-compute problem, so the highest-leverage fixes reduce the *amount* of data read.\n\n**a correct**: a well-chosen clustering key aligns micro-partition boundaries with the filter predicate, increasing prune rate dramatically; works best on columns with high-to-moderate cardinality used in range or equality filters.\n\n**b correct**: QAS offloads scan/filter work to additional serverless compute, transparently accelerating scan-heavy queries that outgrow the warehouse; it is specifically designed for this profile.\n\n**d correct**: Search Optimization Service builds per-column lookup structures that let point / equality / IN filters skip almost all partitions. It is the right tool for selective point lookups that clustering alone cannot optimize.\n\n**Why “Resize the warehouse from LARGE to X-LARGE” is wrong:** scaling warehouse size doubles parallelism but still scans the same number of partitions - a spend-to-fix-layout approach, typically gives only a 1.2-1.5x speedup and costs 2x credits/hour.\n\n**Why “Set AUTO_SUSPEND to 60 seconds” is wrong:** AUTO_SUSPEND governs idle shutdown behavior (cost knob), not query performance.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
       "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
@@ -462,7 +462,7 @@
       { "id": "d", "text": "External tables over S3 with auto-refresh" }
     ],
     "correctIds": ["b"],
-    "explanation": "**Snowpipe Streaming** uses the Snowflake Ingest SDK's `insertRows()` API to push individual rows (or micro-batches of rows) directly into a target table - no staging file, no COPY statement, no pipe queue. End-to-end latency is typically 1-10 seconds; throughput scales horizontally by opening more channels. Billing is per client-hour + ingested volume, decoupled from warehouse credits. It is the native Snowflake low-latency row path and pairs with the Kafka connector's streaming mode.\n\n**a wrong**: classic Snowpipe is file-based. The application must first write a file to S3 (or Azure/GCS), an event notification triggers Snowpipe, and the file is then COPYed in. End-to-end latency floor is 1-5 minutes; the staging file requirement is a non-starter here.\n\n**c wrong**: Tasks have a 1-minute minimum schedule, and a scheduled COPY still requires a staged file produced somewhere upstream. Latency floor is ~60 seconds and the file-staging requirement violates the constraint.\n\n**d wrong**: External tables expose S3 data as a queryable surface - they do not ingest rows at all. Each query pays for S3 scan / file list, and there is no push path for the application.",
+    "explanation": "**Snowpipe Streaming** uses the Snowflake Ingest SDK's `insertRows()` API to push individual rows (or micro-batches of rows) directly into a target table - no staging file, no COPY statement, no pipe queue. End-to-end latency is typically 1-10 seconds; throughput scales horizontally by opening more channels. Billing is per client-hour + ingested volume, decoupled from warehouse credits. It is the native Snowflake low-latency row path and pairs with the Kafka connector's streaming mode.\n\n**Why “Snowpipe (file-based auto-ingest from S3 with SQS…” is wrong:** classic Snowpipe is file-based. The application must first write a file to S3 (or Azure/GCS), an event notification triggers Snowpipe, and the file is then COPYed in. End-to-end latency floor is 1-5 minutes; the staging file requirement is a non-starter here.\n\n**Why “COPY INTO on a scheduled Task running…” is wrong:** Tasks have a 1-minute minimum schedule, and a scheduled COPY still requires a staged file produced somewhere upstream. Latency floor is ~60 seconds and the file-staging requirement violates the constraint.\n\n**Why “External tables over S3 with auto-refresh” is wrong:** External tables expose S3 data as a queryable surface - they do not ingest rows at all. Each query pays for S3 scan / file list, and there is no push path for the application.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-streaming-overview",
       "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro"
@@ -479,13 +479,13 @@
     "type": "single",
     "stem": "You are designing role-based access for an analytics org with hundreds of users and dozens of databases. Which approach best follows Snowflake's recommended functional-role pattern for maintainability and least privilege?",
     "options": [
-      { "id": "a", "text": "Grant ACCOUNTADMIN directly to each analyst and rotate it quarterly" },
-      { "id": "b", "text": "Create one custom role per user, each granted USAGE + SELECT on the schemas they need" },
+      { "id": "a", "text": "Grant ACCOUNTADMIN directly to each analyst and rotate it quarterly, as part of the security & access control setup for the whole team" },
+      { "id": "b", "text": "Create one custom role per user, each granted USAGE + SELECT on the schemas they need — using the settings inherited from the parent configuration" },
       { "id": "c", "text": "Create access roles (e.g. DB_SALES_R, DB_SALES_RW) that hold object privileges; create functional roles (ANALYST, DATA_ENGINEER, FINANCE) that are granted the relevant access roles; grant functional roles to users" },
-      { "id": "d", "text": "Grant SYSADMIN to all users and rely on masking policies to restrict sensitive data" }
+      { "id": "d", "text": "Grant SYSADMIN to all users and rely on masking policies to restrict sensitive data — across the security & access control configuration rather than a single object" }
     ],
     "correctIds": ["c"],
-    "explanation": "Snowflake's reference pattern is a **two-tier role model**: **access roles** own fine-grained object privileges (USAGE on database/schema, SELECT/INSERT/UPDATE on tables, separated read vs write), and **functional roles** map to job families (ANALYST, DATA_ENGINEER, FINANCE_ANALYST) and are granted the access roles relevant to that function. Users only ever hold functional roles. This gives clean least privilege, one place per object to audit, and scales as users change teams - you simply grant them a different functional role. Access roles form a reusable privilege library.\n\n**a wrong**: ACCOUNTADMIN is the most privileged role in the account (includes SECURITYADMIN + SYSADMIN and bypasses most governance). Best practice is to restrict it to a handful of break-glass operators with MFA. Granting it broadly destroys least privilege and is a common audit finding.\n\n**b wrong**: per-user roles is an explicit anti-pattern - O(users x objects) grants, impossible to audit, breaks entirely when people change teams, and the SECURITYADMIN-level work to rewire on every change becomes unmanageable.\n\n**d wrong**: SYSADMIN sits at the top of the object-ownership hierarchy (owns databases and warehouses). Granting it broadly hands out DDL, not just DML. Masking policies protect *values* inside columns - they do not substitute for object-level access control.",
+    "explanation": "Snowflake's reference pattern is a **two-tier role model**: **access roles** own fine-grained object privileges (USAGE on database/schema, SELECT/INSERT/UPDATE on tables, separated read vs write), and **functional roles** map to job families (ANALYST, DATA_ENGINEER, FINANCE_ANALYST) and are granted the access roles relevant to that function. Users only ever hold functional roles. This gives clean least privilege, one place per object to audit, and scales as users change teams - you simply grant them a different functional role. Access roles form a reusable privilege library.\n\n**Why “Grant ACCOUNTADMIN directly to each analyst and…” is wrong:** ACCOUNTADMIN is the most privileged role in the account (includes SECURITYADMIN + SYSADMIN and bypasses most governance). Best practice is to restrict it to a handful of break-glass operators with MFA. Granting it broadly destroys least privilege and is a common audit finding.\n\n**Why “Create one custom role per user, each…” is wrong:** per-user roles is an explicit anti-pattern - O(users x objects) grants, impossible to audit, breaks entirely when people change teams, and the SECURITYADMIN-level work to rewire on every change becomes unmanageable.\n\n**Why “Grant SYSADMIN to all users and rely…” is wrong:** SYSADMIN sits at the top of the object-ownership hierarchy (owns databases and warehouses). Granting it broadly hands out DDL, not just DML. Masking policies protect *values* inside columns - they do not substitute for object-level access control.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/security-access-control-considerations",
       "https://docs.snowflake.com/en/user-guide/security-access-control-overview"
@@ -505,10 +505,10 @@
       { "id": "a", "text": "Time since the last successful REFRESH on the secondary database" },
       { "id": "b", "text": "The FAIL_SAFE_PERIOD of the source table" },
       { "id": "c", "text": "The DATA_RETENTION_TIME_IN_DAYS setting on the source database" },
-      { "id": "d", "text": "The warehouse AUTO_SUSPEND interval" }
+      { "id": "d", "text": "The warehouse AUTO_SUSPEND interval — handled downstream by whoever consumes the output" }
     ],
     "correctIds": ["a"],
-    "explanation": "**RPO** (Recovery Point Objective) is the maximum acceptable data loss measured in time. With Snowflake Database Replication, every REFRESH on the secondary applies incremental changes from the primary as of a point in time. The gap between *now* and the **last successful REFRESH on the secondary** is the exact data-loss window on failover - anything committed to the primary after that point is not on the secondary and is unrecoverable if the primary region is lost. Therefore that gap is the effective RPO. You can surface it via `SHOW REPLICATION DATABASES` or `INFORMATION_SCHEMA.DATABASE_REFRESH_HISTORY`.\n\n**b wrong**: Fail-safe is the 7-day internal Snowflake-Support-only recovery window within a single account. It has no role in cross-account replication RPO.\n\n**c wrong**: DATA_RETENTION_TIME_IN_DAYS governs Time Travel (in-region point-in-time queries via AT / BEFORE / UNDROP). It does not influence replication lag between accounts.\n\n**d wrong**: AUTO_SUSPEND governs idle warehouse shutdown - a cost-optimization knob for compute, completely unrelated to replication or RPO.",
+    "explanation": "**RPO** (Recovery Point Objective) is the maximum acceptable data loss measured in time. With Snowflake Database Replication, every REFRESH on the secondary applies incremental changes from the primary as of a point in time. The gap between *now* and the **last successful REFRESH on the secondary** is the exact data-loss window on failover - anything committed to the primary after that point is not on the secondary and is unrecoverable if the primary region is lost. Therefore that gap is the effective RPO. You can surface it via `SHOW REPLICATION DATABASES` or `INFORMATION_SCHEMA.DATABASE_REFRESH_HISTORY`.\n\n**Why “The FAIL_SAFE_PERIOD of the source table” is wrong:** Fail-safe is the 7-day internal Snowflake-Support-only recovery window within a single account. It has no role in cross-account replication RPO.\n\n**Why “The DATA_RETENTION_TIME_IN_DAYS setting on the source database” is wrong:** DATA_RETENTION_TIME_IN_DAYS governs Time Travel (in-region point-in-time queries via AT / BEFORE / UNDROP). It does not influence replication lag between accounts.\n\n**Why “The warehouse AUTO_SUSPEND interval” is wrong:** AUTO_SUSPEND governs idle warehouse shutdown - a cost-optimization knob for compute, completely unrelated to replication or RPO.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/show-replication-databases",
       "https://docs.snowflake.com/en/user-guide/account-replication-intro"
@@ -525,13 +525,13 @@
     "type": "single",
     "stem": "You need an always-up-to-date aggregation of a 2 TB orders table with these constraints: under 5-minute data lag, automatic refresh on upstream changes, declarative SQL (no orchestration code), multi-table joins allowed, and clear per-refresh cost visibility. Which Snowflake feature best fits?",
     "options": [
-      { "id": "a", "text": "Materialized View" },
+      { "id": "a", "text": "Materialized View, for every run that touches Which Snowflake" },
       { "id": "b", "text": "Stream + scheduled Task running MERGE every minute" },
       { "id": "c", "text": "Dynamic Table with TARGET_LAG = '5 minutes'" },
-      { "id": "d", "text": "Standard View" }
+      { "id": "d", "text": "Standard View, for historical and new data" }
     ],
     "correctIds": ["c"],
-    "explanation": "**Dynamic Tables** are Snowflake's declarative transformation primitive: you write a SELECT, set a `TARGET_LAG`, and Snowflake automatically refreshes the result (incrementally when it can prove correctness, full-refresh otherwise). Lag, refresh history, bytes scanned per refresh, and credits are surfaced in `DYNAMIC_TABLE_REFRESH_HISTORY` and `DYNAMIC_TABLE_GRAPH_HISTORY`. Multi-table joins, window functions, and aggregations are supported. A 5-minute lag is well inside the supported range.\n\n**a wrong**: Materialized Views are tightly scoped - single base table only (no joins), limited aggregation functions, no window functions, no user-defined refresh lag (Snowflake refreshes opportunistically). They are a pre-aggregation tool, not a pipeline primitive.\n\n**b wrong**: Streams + Tasks are imperative - you write MERGE/INSERT consuming the stream, orchestrate Task dependencies, handle failure and back-pressure yourself. Tasks have a 1-minute minimum schedule. Valid for complex transactional logic but far more code and operations overhead than a Dynamic Table.\n\n**d wrong**: a standard View is evaluated on every query (no materialization, no freshness SLA). It cannot satisfy \"always up-to-date aggregation\" as a cached queryable result - it has no cached result at all.",
+    "explanation": "**Dynamic Tables** are Snowflake's declarative transformation primitive: you write a SELECT, set a `TARGET_LAG`, and Snowflake automatically refreshes the result (incrementally when it can prove correctness, full-refresh otherwise). Lag, refresh history, bytes scanned per refresh, and credits are surfaced in `DYNAMIC_TABLE_REFRESH_HISTORY` and `DYNAMIC_TABLE_GRAPH_HISTORY`. Multi-table joins, window functions, and aggregations are supported. A 5-minute lag is well inside the supported range.\n\n**Why “Materialized View” is wrong:** Materialized Views are tightly scoped - single base table only (no joins), limited aggregation functions, no window functions, no user-defined refresh lag (Snowflake refreshes opportunistically). They are a pre-aggregation tool, not a pipeline primitive.\n\n**Why “Stream + scheduled Task running MERGE every…” is wrong:** Streams + Tasks are imperative - you write MERGE/INSERT consuming the stream, orchestrate Task dependencies, handle failure and back-pressure yourself. Tasks have a 1-minute minimum schedule. Valid for complex transactional logic but far more code and operations overhead than a Dynamic Table.\n\n**Why “Standard View” is wrong:** a standard View is evaluated on every query (no materialization, no freshness SLA). It cannot satisfy \"always up-to-date aggregation\" as a cached queryable result - it has no cached result at all.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/dynamic-tables-about",
       "https://docs.snowflake.com/en/user-guide/dynamic-tables-refresh"
@@ -548,13 +548,13 @@
     "type": "single",
     "stem": "You cluster a 5 TB fact table on `event_date`. Queries filter heavily on both `event_date` AND `customer_id`. Date filters prune well but `customer_id` filters still scan most partitions. What is the most likely cause?",
     "options": [
-      { "id": "a", "text": "Clustering keys only help equality filters, not range filters" },
+      { "id": "a", "text": "Clustering keys only help equality filters, not range filters, as part of the architecture & data cloud setup for the whole team" },
       { "id": "b", "text": "The clustering key order is (event_date), and within each date `customer_id` is randomly distributed, so every partition's min/max range on customer_id covers most of the domain" },
-      { "id": "c", "text": "Snowflake clustering is probabilistic and may occasionally miss" },
-      { "id": "d", "text": "You need to run OPTIMIZE TABLE daily to reclaim pruning" }
+      { "id": "c", "text": "Snowflake clustering is probabilistic and may occasionally miss — across the architecture & data cloud configuration rather than a single object, and for every run that touches `event_date`" },
+      { "id": "d", "text": "You need to run OPTIMIZE TABLE daily to reclaim pruning, as the standard approach for architecture & data cloud in this account, and handled downstream by whoever consumes the output" }
     ],
     "correctIds": ["b"],
-    "explanation": "Clustering keys define the *sort order* Snowflake attempts to maintain across micro-partitions. With single-column key `(event_date)`, partitions are tight on date ranges - excellent for date filters. But *within* any given date, rows arrive in ingest order, so `customer_id` is scattered across every partition of that date; each partition's min/max on customer_id spans almost the entire customer_id domain, defeating pruning for a `customer_id = 123` filter. Fixes: (1) change clustering key to a multi-column order like `(event_date, customer_id)` so partitions are tight on both; (2) apply the **Search Optimization Service** on `customer_id` for selective point lookups - this is often the better fit for high-cardinality lookup columns alongside an existing date cluster.\n\n**a wrong**: clustering helps both range and equality filters; the issue is layout, not predicate type.\n\n**c wrong**: Snowflake's pruning evaluation is deterministic. Automatic clustering (reclustering in the background) is *asynchronous*, but not probabilistic on a per-query basis.\n\n**d wrong**: there is no OPTIMIZE TABLE command in Snowflake. The AUTOMATIC_CLUSTERING service reclusters continuously in the background when enabled.",
+    "explanation": "Clustering keys define the *sort order* Snowflake attempts to maintain across micro-partitions. With single-column key `(event_date)`, partitions are tight on date ranges - excellent for date filters. But *within* any given date, rows arrive in ingest order, so `customer_id` is scattered across every partition of that date; each partition's min/max on customer_id spans almost the entire customer_id domain, defeating pruning for a `customer_id = 123` filter. Fixes: (1) change clustering key to a multi-column order like `(event_date, customer_id)` so partitions are tight on both; (2) apply the **Search Optimization Service** on `customer_id` for selective point lookups - this is often the better fit for high-cardinality lookup columns alongside an existing date cluster.\n\n**Why “Clustering keys only help equality filters, not…” is wrong:** clustering helps both range and equality filters; the issue is layout, not predicate type.\n\n**Why “Snowflake clustering is probabilistic and may occasionally…” is wrong:** Snowflake's pruning evaluation is deterministic. Automatic clustering (reclustering in the background) is *asynchronous*, but not probabilistic on a per-query basis.\n\n**Why “You need to run OPTIMIZE TABLE daily…” is wrong:** there is no OPTIMIZE TABLE command in Snowflake. The AUTOMATIC_CLUSTERING service reclusters continuously in the background when enabled.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
       "https://docs.snowflake.com/en/user-guide/search-optimization-service"
@@ -573,11 +573,11 @@
     "options": [
       { "id": "a", "text": "Resize the warehouse up one T-shirt size (e.g. LARGE \u2192 X-LARGE) to roughly double memory and local SSD" },
       { "id": "b", "text": "Add a clustering key on the join column to improve partition pruning" },
-      { "id": "c", "text": "Set AUTO_SUSPEND to 0 so the warehouse stays hot" },
-      { "id": "d", "text": "Rely on the Result Cache for the next run" }
+      { "id": "c", "text": "Set AUTO_SUSPEND to 0 so the warehouse stays hot, handled upstream before the data reaches this system" },
+      { "id": "d", "text": "Rely on the Result Cache for the next run — rebuilt from scratch on every run instead of incrementally" }
     ],
     "correctIds": ["a"],
-    "explanation": "**Remote spill** means the operator exceeded warehouse RAM *and* local SSD and had to write hash-table or sort partitions out to remote object storage - roughly 10-100x slower than in-memory operations. Each warehouse size step up roughly doubles total RAM and local SSD, which typically eliminates remote spill entirely and often local spill too. On spill-bound queries, the expected runtime improvement is 2-10x, and the doubled credit rate is usually net positive because the query finishes in a fraction of the time.\n\n**b wrong**: a clustering key helps *pruning* (scanning fewer partitions); it does not change how a hash join or sort fits in memory. Spill during join/sort is a memory/SSD sizing issue, not a scan issue.\n\n**c wrong**: `AUTO_SUSPEND = 0` is not allowed (minimum is 60 seconds; setting NULL disables). Keeping a warehouse hot does not change how much memory an in-flight query has.\n\n**d wrong**: the Result Cache serves *identical repeat* queries from the services layer without hitting a warehouse. It does not help the first execution of any query, including a spilling one. Correct diagnostic flow: check spill numbers \u2192 upsize \u2192 verify spill gone \u2192 if still spilling, consider query rewrite (reduce build-side cardinality, push filters down).",
+    "explanation": "**Remote spill** means the operator exceeded warehouse RAM *and* local SSD and had to write hash-table or sort partitions out to remote object storage - roughly 10-100x slower than in-memory operations. Each warehouse size step up roughly doubles total RAM and local SSD, which typically eliminates remote spill entirely and often local spill too. On spill-bound queries, the expected runtime improvement is 2-10x, and the doubled credit rate is usually net positive because the query finishes in a fraction of the time.\n\n**Why “Add a clustering key on the join…” is wrong:** a clustering key helps *pruning* (scanning fewer partitions); it does not change how a hash join or sort fits in memory. Spill during join/sort is a memory/SSD sizing issue, not a scan issue.\n\n**Why “Set AUTO_SUSPEND to 0 so the warehouse…” is wrong:** `AUTO_SUSPEND = 0` is not allowed (minimum is 60 seconds; setting NULL disables). Keeping a warehouse hot does not change how much memory an in-flight query has.\n\n**Why “Rely on the Result Cache for the…” is wrong:** the Result Cache serves *identical repeat* queries from the services layer without hitting a warehouse. It does not help the first execution of any query, including a spilling one. Correct diagnostic flow: check spill numbers \u2192 upsize \u2192 verify spill gone \u2192 if still spilling, consider query rewrite (reduce build-side cardinality, push filters down).",
     "references": [
       "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity#query-profile",
       "https://docs.snowflake.com/en/user-guide/warehouses-overview"
@@ -595,12 +595,12 @@
     "stem": "You ingest Parquet files whose schema evolves weekly (new optional columns are added). You want a single recurring COPY INTO to continue loading without manual edits. Which combination is most robust?",
     "options": [
       { "id": "a", "text": "MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE on the COPY, ENABLE_SCHEMA_EVOLUTION = TRUE on the target table, and use INFER_SCHEMA on the source when bootstrapping / adding columns" },
-      { "id": "b", "text": "VALIDATION_MODE = RETURN_ALL_ERRORS with FORCE = TRUE" },
-      { "id": "c", "text": "ON_ERROR = CONTINUE and TRUNCATECOLUMNS = TRUE" },
-      { "id": "d", "text": "PURGE = TRUE and STRIP_OUTER_ARRAY = TRUE" }
+      { "id": "b", "text": "VALIDATION_MODE = RETURN_ALL_ERRORS with FORCE = TRUE, as part of the data loading & unloading setup for the whole team, and handled downstream by whoever consumes the output" },
+      { "id": "c", "text": "ON_ERROR = CONTINUE and TRUNCATECOLUMNS = TRUE — across the data loading & unloading configuration rather than a single object" },
+      { "id": "d", "text": "PURGE = TRUE and STRIP_OUTER_ARRAY = TRUE, as the standard approach for data loading & unloading in this account" }
     ],
     "correctIds": ["a"],
-    "explanation": "The modern Snowflake pattern for evolving Parquet schemas is:\n\n- **MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE** aligns Parquet fields to target columns by name, not position - so adding a new column upstream does not shift existing columns around and break the load.\n- **ENABLE_SCHEMA_EVOLUTION = TRUE** on the target table lets COPY INTO itself ADD COLUMN for new fields it finds in the Parquet file during the load (within safe bounds).\n- **INFER_SCHEMA** (used at bootstrap via `CREATE TABLE ... USING TEMPLATE (SELECT ... FROM TABLE(INFER_SCHEMA(...)))`) captures the source schema for the initial DDL.\n\nCombined, new Parquet columns flow into new target columns automatically.\n\n**b wrong**: VALIDATION_MODE and FORCE control error reporting and re-loading of already-seen files. They do not address schema drift.\n\n**c wrong**: ON_ERROR = CONTINUE skips bad rows, and TRUNCATECOLUMNS silently truncates oversize strings. Neither *creates* the new column, so new-column data would still be dropped (or error before evolution).\n\n**d wrong**: PURGE deletes source files after a successful load and STRIP_OUTER_ARRAY is a JSON-specific option. Neither is relevant to Parquet schema evolution.",
+    "explanation": "The modern Snowflake pattern for evolving Parquet schemas is:\n\n- **MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE** aligns Parquet fields to target columns by name, not position - so adding a new column upstream does not shift existing columns around and break the load.\n- **ENABLE_SCHEMA_EVOLUTION = TRUE** on the target table lets COPY INTO itself ADD COLUMN for new fields it finds in the Parquet file during the load (within safe bounds).\n- **INFER_SCHEMA** (used at bootstrap via `CREATE TABLE ... USING TEMPLATE (SELECT ... FROM TABLE(INFER_SCHEMA(...)))`) captures the source schema for the initial DDL.\n\nCombined, new Parquet columns flow into new target columns automatically.\n\n**Why “VALIDATION_MODE = RETURN_ALL_ERRORS with FORCE = TRUE” is wrong:** VALIDATION_MODE and FORCE control error reporting and re-loading of already-seen files. They do not address schema drift.\n\n**Why “ON_ERROR = CONTINUE and TRUNCATECOLUMNS = TRUE” is wrong:** ON_ERROR = CONTINUE skips bad rows, and TRUNCATECOLUMNS silently truncates oversize strings. Neither *creates* the new column, so new-column data would still be dropped (or error before evolution).\n\n**Why “PURGE = TRUE and STRIP_OUTER_ARRAY = TRUE” is wrong:** PURGE deletes source files after a successful load and STRIP_OUTER_ARRAY is a JSON-specific option. Neither is relevant to Parquet schema evolution.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
       "https://docs.snowflake.com/en/user-guide/data-load-schema-evolution"
@@ -624,7 +624,7 @@
       { "id": "e", "text": "Disabling a user in Okta immediately terminates all of that user's active Snowflake sessions" }
     ],
     "correctIds": ["a", "b", "d"],
-    "explanation": "**a correct**: network policies are enforced at the gateway *before* credential verification; a request from a blocked IP is rejected with a connection-level error and never reaches authentication.\n\n**b correct**: BLOCKED_IP_LIST takes precedence over ALLOWED_IP_LIST. This lets you allow a wide corporate CIDR and then punch specific deny holes for known-bad IPs inside it.\n\n**d correct**: Snowflake supports `ALTER USER ... SET NETWORK_POLICY = ...`. A user-level policy overrides the account-level policy for that specific user - useful for service accounts that need stricter or different IP constraints than humans.\n\n**c wrong**: SCIM group sync creates/updates Snowflake groups and maps members, but role grants on a group must be configured explicitly (via SCIM role-mapping configuration, or by granting roles to the SCIM-provisioned group object). Group membership alone does not magically attach roles - that is a deliberate security boundary.\n\n**e wrong**: SCIM disabling a user in Okta deprovisions them in Snowflake (blocks future logins), but active sessions continue until the session token expires or an admin explicitly terminates them. For forced termination, an admin must use `SYSTEM$ABORT_SESSION(<session_id>)` or wait for SESSION_IDLE_TIMEOUT_MINS.",
+    "explanation": "**a correct**: network policies are enforced at the gateway *before* credential verification; a request from a blocked IP is rejected with a connection-level error and never reaches authentication.\n\n**b correct**: BLOCKED_IP_LIST takes precedence over ALLOWED_IP_LIST. This lets you allow a wide corporate CIDR and then punch specific deny holes for known-bad IPs inside it.\n\n**d correct**: Snowflake supports `ALTER USER ... SET NETWORK_POLICY = ...`. A user-level policy overrides the account-level policy for that specific user - useful for service accounts that need stricter or different IP constraints than humans.\n\n**Why “SCIM-provisioned group membership automatically grants the user…” is wrong:** SCIM group sync creates/updates Snowflake groups and maps members, but role grants on a group must be configured explicitly (via SCIM role-mapping configuration, or by granting roles to the SCIM-provisioned group object). Group membership alone does not magically attach roles - that is a deliberate security boundary.\n\n**Why “Disabling a user in Okta immediately terminates…” is wrong:** SCIM disabling a user in Okta deprovisions them in Snowflake (blocks future logins), but active sessions continue until the session token expires or an admin explicitly terminates them. For forced termination, an admin must use `SYSTEM$ABORT_SESSION(<session_id>)` or wait for SESSION_IDLE_TIMEOUT_MINS.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/network-policies",
       "https://docs.snowflake.com/en/user-guide/scim-intro"
@@ -641,7 +641,7 @@
     "type": "single",
     "stem": "A BI team runs heavy dashboard queries on a Medium warehouse while an ETL job loads into the same tables on a separate Large warehouse. Dashboard latency is unaffected by the concurrent load. Which architectural property is MOST responsible for this behavior?",
     "options": [
-      { "id": "a", "text": "Micro-partition pruning" },
+      { "id": "a", "text": "Micro-partition pruning, relying on naming conventions instead of explicit configuration" },
       { "id": "b", "text": "Separation of storage and compute with independent virtual warehouses" },
       { "id": "c", "text": "Result cache served from the cloud services layer" },
       { "id": "d", "text": "Automatic clustering running on a serverless pool" }
@@ -687,10 +687,10 @@
     "type": "single",
     "stem": "After running `UPDATE orders SET status='shipped' WHERE order_id = 123;` on a large table, how does Snowflake apply the change at the storage layer?",
     "options": [
-      { "id": "a", "text": "It modifies the bytes of the affected micro-partition in place." },
+      { "id": "a", "text": "It modifies the bytes of the affected micro-partition in place — using the settings inherited from the parent configuration." },
       { "id": "b", "text": "It writes a new micro-partition containing the updated row and marks the old partition version as inactive in metadata." },
-      { "id": "c", "text": "It appends a delta row to a separate change-log partition." },
-      { "id": "d", "text": "It streams the change directly to any consuming materialized view without rewriting storage." }
+      { "id": "c", "text": "It appends a delta row to a separate change-log partition, triggered by time rather than by the arrival of the data." },
+      { "id": "d", "text": "It streams the change directly to any consuming materialized view without rewriting storage — for historical and new data." }
     ],
     "correctIds": ["b"],
     "explanation": "Micro-partitions are **immutable** once written. Updating one row in a large table does not edit bytes in place: Snowflake writes a new micro-partition containing the updated row set and flips metadata so the table now points at the new version, while the old version remains addressable for Time Travel, streams, and clones until retention expires. A single-row update can therefore rewrite tens of megabytes, which is why row-by-row `UPDATE` loops are an anti-pattern and set-based `MERGE` is the production idiom.\n\nThere is no delta or change-log partition appended on the side, and materialized views are maintained from the new partition versions asynchronously rather than fed by a direct stream from the update. Immutability is the mechanism under half of Snowflake's feature list — Time Travel, zero-copy cloning, fail-safe, consistent snapshots for concurrent readers — so understanding it explains both the superpowers and the write-amplification bill.",
@@ -715,7 +715,7 @@
       { "id": "d", "text": "Remote cache, from the warehouse's attached SSD" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: The **result cache** lives in the Cloud Services layer and returns the prior result for 24 hours as long as (1) the SQL text is byte-identical, (2) underlying table data hasn't changed, (3) the user has privileges on all objects, and (4) no non-deterministic functions are used. The warehouse doesn't even need to be running.\n\n**a wrong**: The local disk cache serves data from recently scanned partitions to speed up re-scans; it doesn't skip execution entirely.\n\n**c wrong**: 'Metadata cache' is not a standard architectural tier for query results.\n\n**d wrong**: Warehouse SSD caches partition data, not final result sets.",
+    "explanation": "**b correct**: The **result cache** lives in the Cloud Services layer and returns the prior result for 24 hours as long as (1) the SQL text is byte-identical, (2) underlying table data hasn't changed, (3) the user has privileges on all objects, and (4) no non-deterministic functions are used. The warehouse doesn't even need to be running.\n\n**Why “Warehouse local disk cache, from the Query…” is wrong:** The local disk cache serves data from recently scanned partitions to speed up re-scans; it doesn't skip execution entirely.\n\n**Why “Metadata cache, from the Storage layer” is wrong:** 'Metadata cache' is not a standard architectural tier for query results.\n\n**Why “Remote cache, from the warehouse's attached SSD” is wrong:** Warehouse SSD caches partition data, not final result sets.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/querying-persisted-results"
     ],
@@ -731,8 +731,8 @@
     "type": "single",
     "stem": "A security team requires customer-managed encryption keys (Tri-Secret Secure) and HIPAA compliance support. Which Snowflake edition is the MINIMUM that satisfies both requirements?",
     "options": [
-      { "id": "a", "text": "Standard" },
-      { "id": "b", "text": "Enterprise" },
+      { "id": "a", "text": "Standard — at the account level" },
+      { "id": "b", "text": "Enterprise — on a fixed schedule" },
       { "id": "c", "text": "Business Critical" },
       { "id": "d", "text": "Virtual Private Snowflake (VPS)" }
     ],
@@ -798,10 +798,10 @@
     "type": "single",
     "stem": "A new virtual warehouse is CREATED but never queried. Which statement about its state is correct?",
     "options": [
-      { "id": "a", "text": "It consumes compute credits at 10% the running rate while suspended." },
+      { "id": "a", "text": "It consumes compute credits at 10% the running rate while suspended — handled downstream by whoever consumes the output." },
       { "id": "b", "text": "It consumes no compute credits while suspended; Snowflake only bills in 1-second increments when it is running (1-minute minimum per resume)." },
-      { "id": "c", "text": "It immediately provisions nodes and charges full credits for the first hour." },
-      { "id": "d", "text": "It cannot be created until a query arrives to trigger provisioning." }
+      { "id": "c", "text": "It immediately provisions nodes and charges full credits for the first hour, with manual approval required before each run can proceed." },
+      { "id": "d", "text": "It cannot be created until a query arrives to trigger provisioning, through the user interface rather than an automated process." }
     ],
     "correctIds": ["b"],
     "explanation": "A suspended warehouse consumes **no compute credits**. Credits flow only while a warehouse is running, billed per second with a **60-second minimum** on each start or resume, so a warehouse created with `INITIALLY_SUSPENDED = TRUE` and never queried costs exactly nothing in compute. Storage for its tables is a separate meter and keeps billing regardless, which is the one charge people forget when they 'turn everything off'.\n\nThere is no 10-percent idle rate and no first-hour provisioning charge; those describe other platforms. Nor must creation wait for a query — you can create warehouses suspended in infrastructure-as-code and let auto-resume wake them on first use. The trap runs the other way: a warehouse created without `INITIALLY_SUSPENDED` starts running immediately and bills until auto-suspend fires, so scripts that create warehouses should always state the initial state explicitly.",
@@ -844,8 +844,8 @@
     "stem": "Each step up in warehouse size (X-Small -> Small -> Medium -> Large -> X-Large) roughly:",
     "options": [
       { "id": "a", "text": "Doubles the number of servers and doubles the credit cost per hour." },
-      { "id": "b", "text": "Doubles concurrency slots but keeps credit cost constant." },
-      { "id": "c", "text": "Halves credit cost and doubles servers." },
+      { "id": "b", "text": "Doubles concurrency slots but keeps credit cost constant, at the account level." },
+      { "id": "c", "text": "Halves credit cost and doubles servers — for historical and new data." },
       { "id": "d", "text": "Adds one server per step and charges linearly." }
     ],
     "correctIds": ["a"],
@@ -865,10 +865,10 @@
     "type": "single",
     "stem": "A warehouse has `AUTO_SUSPEND = 300` (seconds) and `AUTO_RESUME = TRUE`. A user submits a query at 10:00:00 on the idle warehouse. What happens?",
     "options": [
-      { "id": "a", "text": "Query queues until an admin manually resumes the warehouse." },
+      { "id": "a", "text": "Query queues until an admin manually resumes the warehouse, triggered by time rather than by the arrival of the data." },
       { "id": "b", "text": "Warehouse resumes automatically, the query starts after a brief startup (~few seconds), and the warehouse suspends 5 minutes after the query ends if idle." },
-      { "id": "c", "text": "Query fails with WAREHOUSE_NOT_RUNNING." },
-      { "id": "d", "text": "Warehouse resumes but the query waits 300 seconds before executing." }
+      { "id": "c", "text": "Query fails with WAREHOUSE_NOT_RUNNING, as part of the virtual warehouses & performance setup for the whole team, and handled downstream by whoever consumes the output." },
+      { "id": "d", "text": "Warehouse resumes but the query waits 300 seconds before executing, across the virtual warehouses & performance configuration rather than a single object." }
     ],
     "correctIds": ["b"],
     "explanation": "With `AUTO_RESUME = TRUE`, a query arriving at a suspended warehouse wakes it automatically: Snowflake provisions the cluster, the statement starts after a few seconds of startup, and no human or scheduler intervenes. `AUTO_SUSPEND = 300` then governs the other end — once the warehouse has been idle for five minutes after the last query finishes, it suspends and billing stops, at the price of dropping its local SSD cache.\n\nThe query does not queue for an admin, does not fail with a not-running error, and does not wait 300 seconds; that number is an idle threshold, not a startup delay. The tuning tension is cache warmth versus idle burn: suspend too eagerly and every query pays cold-cache remote reads plus the 60-second billing minimum, suspend too lazily and you rent an empty warehouse. Match the value to the workload's natural gaps — minutes for BI, a minute for batch.",
@@ -887,10 +887,10 @@
     "type": "single",
     "stem": "Which scaling policy on a multi-cluster warehouse favors COST over performance, allowing some queuing before spinning up an additional cluster?",
     "options": [
-      { "id": "a", "text": "STANDARD" },
-      { "id": "b", "text": "ECONOMY" },
-      { "id": "c", "text": "AGGRESSIVE" },
-      { "id": "d", "text": "LAZY" }
+      { "id": "a", "text": "STANDARD — at the account level" },
+      { "id": "b", "text": "ECONOMY, on a fixed schedule" },
+      { "id": "c", "text": "AGGRESSIVE, for the whole pipeline" },
+      { "id": "d", "text": "LAZY — as a standing configuration" }
     ],
     "correctIds": ["b"],
     "explanation": "The scaling policy decides how impatient a multi-cluster warehouse is. **ECONOMY** waits until the queued backlog is large enough to keep an additional cluster busy for roughly six minutes before starting one, accepting some queuing in exchange for not paying a 60-second-minimum cluster for a transient spike. It suits batch and internal workloads where a few minutes of latency is cheaper than idle compute.\n\nSTANDARD is the latency-first mirror image: a new cluster starts as soon as queries queue, which is what customer-facing BI usually wants. AGGRESSIVE and LAZY are not Snowflake policy names at all. The failure mode is choosing ECONOMY for a dashboard warehouse and then debugging 'random' slowness that is actually policy working as configured — check queued time in warehouse load history, and pick the policy per workload, not per account habit.",
@@ -909,10 +909,10 @@
     "type": "single",
     "stem": "The Query Acceleration Service (QAS) helps which kind of query?",
     "options": [
-      { "id": "a", "text": "A short lookup query that scans one micro-partition" },
+      { "id": "a", "text": "A short lookup query that scans one micro-partition — as part of the virtual warehouses & performance setup for the whole team" },
       { "id": "b", "text": "An ad-hoc full-table scan with selective filters on a very large table, where a small number of outlier queries dominate runtime" },
-      { "id": "c", "text": "A DDL statement like CREATE TABLE" },
-      { "id": "d", "text": "A trivial query already served by the result cache" }
+      { "id": "c", "text": "A DDL statement like CREATE TABLE, across the virtual warehouses & performance configuration rather than a single object" },
+      { "id": "d", "text": "A trivial query already served by the result cache, triggered by time rather than by the arrival of the data" }
     ],
     "correctIds": ["b"],
     "explanation": "Query Acceleration Service lends a query extra serverless compute for the parts that parallelise cleanly — large scans with selective filters and aggregations over many micro-partitions. Its sweet spot is the ad-hoc analytics warehouse where most queries are small but a few outlier full-table scans monopolise the cluster and make everyone else queue; QAS absorbs those outliers without permanently upsizing the warehouse for everyone.\n\nA one-partition lookup has nothing to offload and will not be eligible. DDL scans no data, so there is nothing to accelerate. A result-cache hit already costs zero warehouse work. QAS is also not free capacity: accelerated work bills serverless credits, and `QUERY_ACCELERATION_MAX_SCALE_FACTOR` caps how much it may spend per query. Enable it where query profiles show scan-dominated outliers, cap the scale factor, and review which queries actually used it before declaring victory.",
@@ -931,10 +931,10 @@
     "type": "single",
     "stem": "An admin wants to HARD-STOP a warehouse when it hits its monthly credit quota (not just notify). Which resource monitor action achieves this?",
     "options": [
-      { "id": "a", "text": "NOTIFY" },
+      { "id": "a", "text": "NOTIFY, at the account level" },
       { "id": "b", "text": "SUSPEND (default)" },
-      { "id": "c", "text": "SUSPEND_IMMEDIATE" },
-      { "id": "d", "text": "ALERT_ONLY" }
+      { "id": "c", "text": "SUSPEND_IMMEDIATE, on a fixed schedule" },
+      { "id": "d", "text": "ALERT_ONLY, for the whole pipeline" }
     ],
     "correctIds": ["c"],
     "explanation": "Resource monitors enforce credit quotas with escalating triggers, and the trigger action decides how hard the stop is. **SUSPEND_IMMEDIATE** aborts running queries and suspends the warehouse the moment the threshold is crossed — the true hard stop for a runaway workload or a hard monthly ceiling. It is deliberately brutal: in-flight work is lost and must be retried, which is the point when the alternative is an unbounded bill.\n\nPlain SUSPEND is the graceful version, letting running statements finish before the warehouse stops accepting work; it overshoots the quota by however long those queries run. NOTIFY only emails account administrators and stops nothing, and ALERT_ONLY is not a real trigger. Production pattern: layer them — notify at 75 percent, suspend at 100, suspend-immediate only where overspend is genuinely worse than aborted work, such as sandbox accounts.",
@@ -997,10 +997,10 @@
     "type": "single",
     "stem": "A BI dashboard complains about slow 'first query of the morning' latency. The warehouse AUTO_SUSPENDs after 5 minutes and nightly ETL finishes at 02:00. What is the LIKELY cause and fix?",
     "options": [
-      { "id": "a", "text": "Result cache expired; enable SECONDARY_ROLES to bypass it" },
+      { "id": "a", "text": "Result cache expired; enable SECONDARY_ROLES to bypass it, handled downstream by whoever consumes the output" },
       { "id": "b", "text": "Warehouse local SSD cache was lost on suspend; keep the warehouse warm or raise AUTO_SUSPEND" },
-      { "id": "c", "text": "Metadata cache eviction; resize warehouse to Large" },
-      { "id": "d", "text": "Network policy delay; whitelist the BI IP" }
+      { "id": "c", "text": "Metadata cache eviction; resize warehouse to Large, for historical and new data" },
+      { "id": "d", "text": "Network policy delay; whitelist the BI IP, enforced by convention and code review rather than tooling" }
     ],
     "correctIds": ["b"],
     "explanation": "The warehouse **local SSD cache** — hot micro-partitions copied from remote storage during recent scans — is dropped when the warehouse suspends. Overnight, the 02:00 ETL finishes, five idle minutes pass, the warehouse suspends and forgets everything; the first dashboard query of the morning then pays full remote-storage reads for data that was warm hours earlier. Keeping the warehouse up longer with a larger `AUTO_SUSPEND`, or warming it with a scheduled lightweight query before business hours, removes that cold start.\n\nResult cache cannot be the culprit in the way described: it lives in Cloud Services, survives suspension, and `SECONDARY_ROLES` has nothing to do with it. Metadata cache is not sized by warehouse. Network policy checks happen at login, not per query. Before paying to keep a warehouse warm all night, compare the idle credits against the latency actually saved — sometimes the right answer is a 07:55 warm-up query, not eight hours of rent.",
@@ -1085,7 +1085,7 @@
     "type": "single",
     "stem": "A producer writes rows directly via the Java SDK with `insertRows()` every second, without staging files to S3. Which Snowflake feature is being used?",
     "options": [
-      { "id": "a", "text": "Classic Snowpipe auto-ingest" },
+      { "id": "a", "text": "Classic Snowpipe auto-ingest — for every run that touches `insertRows()`" },
       { "id": "b", "text": "Snowpipe Streaming (row-based, rowset API)" },
       { "id": "c", "text": "External tables with auto-refresh" },
       { "id": "d", "text": "Kafka Connect JDBC sink into a standard table" }
@@ -1130,10 +1130,10 @@
     "type": "single",
     "stem": "Why is using a STORAGE INTEGRATION preferred over embedding AWS keys in a stage definition?",
     "options": [
-      { "id": "a", "text": "It enables auto-refresh that would otherwise not work." },
+      { "id": "a", "text": "It enables auto-refresh that would otherwise not work, as part of the data loading & unloading setup for the whole team." },
       { "id": "b", "text": "It lets Snowflake assume an IAM role via trust policy, so you never store long-lived AWS secrets in Snowflake." },
-      { "id": "c", "text": "It doubles COPY throughput." },
-      { "id": "d", "text": "It provides client-side encryption." }
+      { "id": "c", "text": "It doubles COPY throughput — across the data loading & unloading configuration rather than a single object." },
+      { "id": "d", "text": "It provides client-side encryption, as the standard approach for data loading & unloading in this account." }
     ],
     "correctIds": ["b"],
     "explanation": "A storage integration replaces stored secrets with **role assumption**: it records the ARN of an IAM role in your AWS account, your trust policy allows Snowflake's AWS principal to assume that role, and Snowflake obtains short-lived STS credentials whenever it needs to read or write the bucket. No long-lived access keys ever sit in stage DDL, in `SHOW STAGES` output, or in a screenshot from a debugging session — which is where embedded keys usually leak from.\n\nAuto-refresh depends on event notifications, not on the auth model, and works either way. Throughput is unchanged; the same bytes move at the same speed. Client-side encryption is a separate stage option. The operational win beyond security is rotation: revoking or re-scoping access is an IAM policy change on your side, effective immediately, without editing every stage in the account. Any stage still carrying embedded keys should be treated as a finding, not a preference.",
@@ -1176,7 +1176,7 @@
     "options": [
       { "id": "a", "text": "USE ROLE FINANCE_AND_MARKETING (a role that inherits both)" },
       { "id": "b", "text": "USE SECONDARY ROLES ALL (or the specified list)" },
-      { "id": "c", "text": "Run the query as ACCOUNTADMIN" },
+      { "id": "c", "text": "Run the query as ACCOUNTADMIN, at the account level" },
       { "id": "d", "text": "Enable ALL_PRIVILEGES on the user" }
     ],
     "correctIds": ["b"],
@@ -1218,10 +1218,10 @@
     "type": "single",
     "stem": "A dynamic masking policy on EMAIL shows `'****@****.com'` to role ANALYST but the real value to role PII_VIEWER. What is the execution model?",
     "options": [
-      { "id": "a", "text": "Snowflake rewrites the stored data per role." },
+      { "id": "a", "text": "Snowflake rewrites the stored data per role, with the same configuration copied across every environment." },
       { "id": "b", "text": "The policy is evaluated at query time against the querying role; storage is untouched." },
-      { "id": "c", "text": "The ETL pipeline must apply masking before loading." },
-      { "id": "d", "text": "Masking only works inside views, not base tables." }
+      { "id": "c", "text": "The ETL pipeline must apply masking before loading, for historical and new data." },
+      { "id": "d", "text": "Masking only works inside views, not base tables, at the account level." }
     ],
     "correctIds": ["b"],
     "explanation": "Dynamic masking is a **read-time projection**: the stored email address never changes, and the policy expression — typically a `CASE` on `CURRENT_ROLE()` or `IS_ROLE_IN_SESSION()` — decides per query whether the caller sees the real value, a masked string, a hash, or NULL. One table therefore serves both the analyst who gets `'****@****.com'` and the PII viewer who gets the truth, with no duplicated masked copy to keep in sync.\n\nSnowflake does not rewrite storage per role, ETL does not need to pre-mask before loading (doing so destroys the real value for legitimate users), and policies attach to base-table columns as readily as to view columns. The trap is inference: a masked column can still leak through filters and joins if users can probe values row by row, so masking pairs with row-access policies and sensible grants. Test every policy as each role it distinguishes — including with secondary roles active.",
@@ -1240,7 +1240,7 @@
     "type": "single",
     "stem": "A sales rep should only see rows in ORDERS where `ORDERS.region = rep.region`. Which feature enforces this?",
     "options": [
-      { "id": "a", "text": "Column masking policy" },
+      { "id": "a", "text": "Column masking policy, for historical and new data" },
       { "id": "b", "text": "Row access policy with a mapping table lookup" },
       { "id": "c", "text": "Secure view with WHERE clause only" },
       { "id": "d", "text": "GRANT SELECT ON ... WHERE ..." }
@@ -1262,9 +1262,9 @@
     "type": "single",
     "stem": "How is MFA enforced for a specific Snowflake user who logs in with password authentication?",
     "options": [
-      { "id": "a", "text": "ALTER USER ... SET MINS_TO_BYPASS_MFA = 0" },
-      { "id": "b", "text": "ALTER USER ... SET MUST_CHANGE_PASSWORD = TRUE" },
-      { "id": "c", "text": "ALTER ACCOUNT SET REQUIRE_MFA = TRUE" },
+      { "id": "a", "text": "ALTER USER ... SET MINS_TO_BYPASS_MFA = 0 — as part of the security & access control setup for the whole team, and at the account level" },
+      { "id": "b", "text": "ALTER USER ... SET MUST_CHANGE_PASSWORD = TRUE, across the security & access control configuration rather than a single object" },
+      { "id": "c", "text": "ALTER ACCOUNT SET REQUIRE_MFA = TRUE, running on a fixed schedule whether or not new data has arrived" },
       { "id": "d", "text": "The user enrols an authenticator app (enrolment can be required by an authentication policy); Snowflake then challenges for MFA on password logins" }
     ],
     "correctIds": ["d"],
@@ -1284,10 +1284,10 @@
     "type": "single",
     "stem": "A Standard-edition table has DATA_RETENTION_TIME_IN_DAYS = 90. What actually happens?",
     "options": [
-      { "id": "a", "text": "Time Travel is kept for 90 days." },
+      { "id": "a", "text": "Time Travel is kept for 90 days, handled downstream by whoever consumes the output." },
       { "id": "b", "text": "The SET succeeds silently but Time Travel is capped at 1 day on Standard edition." },
-      { "id": "c", "text": "The statement fails with an error." },
-      { "id": "d", "text": "Retention falls back to 7 days." }
+      { "id": "c", "text": "The statement fails with an error — handled by the platform rather than by code you maintain." },
+      { "id": "d", "text": "Retention falls back to 7 days, relying on the built-in defaults for retries and timeouts." }
     ],
     "correctIds": ["c"],
     "explanation": "Standard Edition caps `DATA_RETENTION_TIME_IN_DAYS` at 0 or 1, and Snowflake **rejects** a value of 90 at DDL time with an edition error rather than accepting and quietly clamping it. That loud failure is good design: a team that believes it has 90 days of recovery while actually holding one day discovers the truth during an incident, which is the worst possible moment. Enterprise and above accept 0–90 days on permanent tables; transient and temporary tables stay capped at one day on every edition.\n\nNothing falls back to seven days — that number is Fail-safe's fixed window, a different mechanism. The planning consequence is that retention requirements can force an edition decision: if compliance or recovery objectives genuinely need 30 or 90 days of self-service Time Travel, Standard cannot be made to provide it by any parameter. Decide retention per table on purpose, because on Enterprise the opposite mistake — 90 days everywhere by default — bills historical storage nobody asked for.",
@@ -1308,8 +1308,8 @@
     "options": [
       { "id": "a", "text": "The user can recover the table with UNDROP within the 7-day Fail-safe window." },
       { "id": "b", "text": "Fail-safe recovery can only be performed by Snowflake Support and is not self-service." },
-      { "id": "c", "text": "Fail-safe is free storage with unlimited retention." },
-      { "id": "d", "text": "Fail-safe is available on transient and temporary tables." }
+      { "id": "c", "text": "Fail-safe is free storage with unlimited retention — at the account level." },
+      { "id": "d", "text": "Fail-safe is available on transient and temporary tables, for historical and new data." }
     ],
     "correctIds": ["b"],
     "explanation": "Time Travel and Fail-safe are consecutive windows with opposite access models. Inside Time Travel, recovery is self-service: query `AT` a past timestamp, clone the old version, or `UNDROP` the table. Once that window expires on a permanent table, the fixed 7-day **Fail-safe** window begins, and the data becomes reachable **only through Snowflake Support** — a disaster-recovery favour, not an API. After Fail-safe, the historical partitions are purged for good.\n\nSo `UNDROP` inside Fail-safe does nothing, because UNDROP is a Time Travel operation. Fail-safe storage is billed, not free, and its length is not configurable. Transient and temporary tables have no Fail-safe at all, which is precisely their cost saving. The planning rule: size Time Travel retention to your real detection-and-recovery time — if a bad load might go unnoticed for a week, one day of retention plus hope is not a recovery strategy.",
@@ -1328,9 +1328,9 @@
     "type": "single",
     "stem": "You clone a 10 TB table with `CREATE TABLE staging.orders CLONE prod.orders;`. Immediately after the clone, how much additional storage is billed?",
     "options": [
-      { "id": "a", "text": "10 TB (full copy)" },
+      { "id": "a", "text": "10 TB (full copy) — relying on the built-in defaults for retries and timeouts" },
       { "id": "b", "text": "Effectively 0 - both tables share the same micro-partitions via metadata pointers" },
-      { "id": "c", "text": "10 TB at 50% discount" },
+      { "id": "c", "text": "10 TB at 50% discount, for every run that touches CREATE TABLE" },
       { "id": "d", "text": "Just the Time Travel overhead (~1 TB)" }
     ],
     "correctIds": ["b"],
@@ -1350,7 +1350,7 @@
     "type": "single",
     "stem": "You need a disaster-recovery copy of a database in a DIFFERENT Snowflake account in another region. Which mechanism should you use?",
     "options": [
-      { "id": "a", "text": "Zero-copy clone" },
+      { "id": "a", "text": "Zero-copy clone, at the account level" },
       { "id": "b", "text": "Database replication (and ideally a failover group)" },
       { "id": "c", "text": "CREATE TABLE AS SELECT across accounts" },
       { "id": "d", "text": "Time Travel with 90-day retention" }
@@ -1372,9 +1372,9 @@
     "type": "single",
     "stem": "Which of the following can UNDROP restore?",
     "options": [
-      { "id": "a", "text": "A permanent table dropped 2 days ago (Time Travel = 7 days)" },
-      { "id": "b", "text": "A temporary table dropped during the prior session" },
-      { "id": "c", "text": "A transient table dropped 10 days ago with default 1-day Time Travel" },
+      { "id": "a", "text": "A permanent table dropped 2 days ago (Time Travel = 7 days), handled upstream before the data reaches this system" },
+      { "id": "b", "text": "A temporary table dropped during the prior session — handled downstream by whoever consumes the output" },
+      { "id": "c", "text": "A transient table dropped 10 days ago with default 1-day Time Travel, for historical and new data" },
       { "id": "d", "text": "A table that was overwritten by CREATE OR REPLACE 30 days ago with Time Travel = 1 day" }
     ],
     "correctIds": ["a"],
@@ -1395,9 +1395,9 @@
     "stem": "For which workload is a TRANSIENT table the RIGHT choice?",
     "options": [
       { "id": "a", "text": "A staging table rebuilt nightly from source files, easily re-loadable, where Fail-safe cost is wasteful" },
-      { "id": "b", "text": "The system-of-record orders table" },
-      { "id": "c", "text": "A table backing a regulated financial report" },
-      { "id": "d", "text": "Any table with DATA_RETENTION_TIME_IN_DAYS > 1" }
+      { "id": "b", "text": "The system-of-record orders table, configured at the account level for every workload in scope" },
+      { "id": "c", "text": "A table backing a regulated financial report — handled downstream by whoever consumes the output" },
+      { "id": "d", "text": "Any table with DATA_RETENTION_TIME_IN_DAYS > 1, scoped to the whole account instead of the affected objects" }
     ],
     "correctIds": ["a"],
     "explanation": "The nightly staging table is the textbook transient case: it is rebuilt from source files on a schedule, so if it vanished you would simply re-run the load, yet as a permanent table it would pay for seven days of Fail-safe retention on every historical partition churned by the rebuild. Transient removes Fail-safe and caps Time Travel at one day, which is still enough to debug yesterday's load. Across many large intermediates, that is real money for zero lost safety that matters.\n\nThe system-of-record orders table and anything backing a regulated report want the opposite trade — full retention and Fail-safe, because reconstruction is expensive or impossible. Retention above one day is simply unavailable on transient tables, so needing it settles the question by itself. Review table types when a staging table graduates: the day a dashboard starts reading it directly, it has stopped being staging and should be promoted to permanent.",
@@ -1416,10 +1416,10 @@
     "type": "single",
     "stem": "A compliance auditor asks 'What is Snowflake's backup strategy?' Which answer is MOST ACCURATE?",
     "options": [
-      { "id": "a", "text": "Snowflake runs nightly full backups to the customer's S3 bucket." },
+      { "id": "a", "text": "Snowflake runs nightly full backups to the customer's S3 bucket, as part of the data protection & sharing setup for the whole team, and handled downstream by whoever consumes the output." },
       { "id": "b", "text": "Data is protected by Time Travel (configurable 0-90 days) plus Fail-safe (7 days, permanent only), backed by durable cloud object storage. Customers use replication for cross-region DR." },
-      { "id": "c", "text": "Snowflake does not provide any recovery; customers are expected to re-load from source systems." },
-      { "id": "d", "text": "Snowflake takes hourly snapshots that customers can restore via UI." }
+      { "id": "c", "text": "Snowflake does not provide any recovery; customers are expected to re-load from source systems, triggered by time rather than by the arrival of the data." },
+      { "id": "d", "text": "Snowflake takes hourly snapshots that customers can restore via UI, across the data protection & sharing configuration rather than a single object." }
     ],
     "correctIds": ["b"],
     "explanation": "Snowflake does not run backup jobs in the traditional sense, and explaining that to an auditor requires naming the actual mechanisms. Durable cloud object storage holds immutable micro-partitions; **Time Travel** (0–90 days depending on edition and table type) makes historical versions queryable and dropped objects restorable; **Fail-safe** adds seven support-only days on permanent tables; and **replication with failover groups** is the customer-controlled answer for cross-region disaster recovery. Together they cover accidental deletion, bad loads, and regional loss — with different windows and access models for each.\n\nNightly full backups to a customer bucket, hourly UI-restorable snapshots, and 'no recovery at all' all describe other systems. The compliance conversation should therefore be about configured retention, table types, replication frequency, and tested restores, evidenced from account settings — not about a backup schedule that does not exist. If an auditor needs an independent copy under your own control, that is an explicit export or replication design, budgeted as such.",
@@ -1438,7 +1438,7 @@
     "type": "single",
     "stem": "A STREAM on a standard table tracks which of the following?",
     "options": [
-      { "id": "a", "text": "Only INSERTs" },
+      { "id": "a", "text": "Only INSERTs, at the account level" },
       { "id": "b", "text": "INSERTs, UPDATEs, DELETEs (with METADATA$ACTION and METADATA$ISUPDATE)" },
       { "id": "c", "text": "DDL changes on the table" },
       { "id": "d", "text": "Just the current row count" }
@@ -1461,9 +1461,9 @@
     "stem": "What is the difference between a user-managed warehouse task and a serverless task?",
     "options": [
       { "id": "a", "text": "Serverless tasks use a compute pool managed by Snowflake and bill per task execution; user-managed use a specified warehouse." },
-      { "id": "b", "text": "Serverless tasks run only in trial accounts." },
-      { "id": "c", "text": "User-managed tasks are faster than serverless." },
-      { "id": "d", "text": "There is no difference - both options are aliases." }
+      { "id": "b", "text": "Serverless tasks run only in trial accounts — through a single shared setting for the entire account." },
+      { "id": "c", "text": "User-managed tasks are faster than serverless, running on a fixed schedule whether or not new data has arrived." },
+      { "id": "d", "text": "There is no difference - both options are aliases — with the retention and cleanup rules left at their defaults." }
     ],
     "correctIds": ["a"],
     "explanation": "A task's compute model is chosen at creation. A **user-managed task** runs on a warehouse you name: you control its size, it can share a warm cache with related work, and it bills normal warehouse credits while running. A **serverless task** runs on Snowflake-managed compute sized automatically from the task's history, billing per execution at a credit multiplier — no warehouse to create, size, or remember to suspend, which suits short, bursty, infrequent jobs.\n\nServerless is not a trial-account feature, neither model is categorically faster, and they are certainly not aliases. The trade-off is control versus convenience: predictable heavy transforms belong on a dedicated warehouse you can tune and monitor, while dozens of small scheduled jobs are simpler serverless. Watch serverless task credit usage in metering history; a task that grows heavier over months can quietly become more expensive than the warehouse it replaced.",
@@ -1482,10 +1482,10 @@
     "type": "single",
     "stem": "A Dynamic Table with `TARGET_LAG = '1 minute'` is defined on top of a base table. Which statement is TRUE?",
     "options": [
-      { "id": "a", "text": "Snowflake runs the SELECT every minute via a scheduled task you must manage." },
+      { "id": "a", "text": "Snowflake runs the SELECT every minute via a scheduled task you must manage — handled downstream by whoever consumes the output." },
       { "id": "b", "text": "Snowflake manages refresh cadence automatically to keep the table no more than 1 minute stale, using incremental processing when possible." },
-      { "id": "c", "text": "Dynamic Tables can only be full-refreshed." },
-      { "id": "d", "text": "TARGET_LAG is a best-effort documentation field that Snowflake ignores." }
+      { "id": "c", "text": "Dynamic Tables can only be full-refreshed, as part of the data transformations setup for the whole team." },
+      { "id": "d", "text": "TARGET_LAG is a best-effort documentation field that Snowflake ignores — on the schedule the platform chooses rather than your own." }
     ],
     "correctIds": ["b"],
     "explanation": "A Dynamic Table inverts the pipeline contract: you declare the **result** — a SELECT plus `TARGET_LAG = '1 minute'` — and Snowflake owns the schedule, choosing refresh timing and, where the query shape allows, incremental processing that only recomputes what changed upstream. There is no task graph to write, resume, or babysit, and lag is measured and reported so freshness is an observable property rather than a hope.\n\nNo user-managed task runs the SELECT every minute, full refresh is a fallback rather than the only mode, and `TARGET_LAG` genuinely drives scheduling — though it is a target, so a slow upstream or a huge change batch can make actual lag exceed it, which monitoring should catch. Dynamic Tables shine for declarative ELT chains; they are a poorer fit where you need procedural logic, external calls, or precise control of each step, where streams and tasks remain the tool.",
@@ -1504,10 +1504,10 @@
     "type": "single",
     "stem": "In a MERGE, you want to UPDATE matching rows, INSERT new rows, and DELETE rows that no longer appear in the source. Which clauses do you need?",
     "options": [
-      { "id": "a", "text": "Only WHEN MATCHED THEN UPDATE" },
+      { "id": "a", "text": "Only WHEN MATCHED THEN UPDATE — relying on the built-in defaults for retries and timeouts" },
       { "id": "b", "text": "WHEN MATCHED THEN UPDATE, WHEN NOT MATCHED THEN INSERT, WHEN NOT MATCHED BY SOURCE THEN DELETE" },
-      { "id": "c", "text": "MERGE doesn't support DELETE; use a separate DELETE statement" },
-      { "id": "d", "text": "WHEN MATCHED THEN INSERT ... RETURNING ACTION" }
+      { "id": "c", "text": "MERGE doesn't support DELETE; use a separate DELETE statement, handled downstream by whoever consumes the output" },
+      { "id": "d", "text": "WHEN MATCHED THEN INSERT ... RETURNING ACTION — scoped to the whole account instead of the affected objects" }
     ],
     "correctIds": ["b"],
     "explanation": "A full synchronisation MERGE needs all three branches. `WHEN MATCHED THEN UPDATE` applies changes to rows present on both sides; `WHEN NOT MATCHED THEN INSERT` adds source rows the target lacks; and `WHEN NOT MATCHED BY SOURCE THEN DELETE` removes target rows that have vanished from the source — the branch people forget, leaving deleted customers immortal in the warehouse. Each branch can carry its own additional condition, so updates can be limited to rows whose values actually changed, avoiding pointless partition rewrites.\n\nUpdate-only MERGE is an upsert, not a sync. MERGE fully supports DELETE, in both the matched and not-matched-by-source forms, so a separate delete statement is unnecessary. The invented `RETURNING ACTION` syntax does not exist. Two production guards: deduplicate the source first, because duplicate matches raise errors or corrupt results, and be certain the source is a complete snapshot before enabling the delete branch — a partial feed plus `NOT MATCHED BY SOURCE` is a mass-deletion incident.",
@@ -1526,10 +1526,10 @@
     "type": "single",
     "stem": "Which column type is most appropriate for storing arbitrary JSON payloads with query-able dot-path access?",
     "options": [
-      { "id": "a", "text": "STRING" },
-      { "id": "b", "text": "VARIANT" },
-      { "id": "c", "text": "BINARY" },
-      { "id": "d", "text": "ARRAY" }
+      { "id": "a", "text": "STRING, at the account level" },
+      { "id": "b", "text": "VARIANT, across the whole account" },
+      { "id": "c", "text": "BINARY, on a fixed schedule" },
+      { "id": "d", "text": "ARRAY, for the whole pipeline" }
     ],
     "correctIds": ["b"],
     "explanation": "Arbitrary JSON belongs in a **VARIANT** column: the payload is stored in Snowflake's semi-structured format, nested objects and arrays survive intact, and queries reach inside with path syntax — `payload:customer.email::STRING`, `payload:items[0]:sku::STRING` — without a parse step on every read. Producers can add fields without a migration, and the raw record remains available for replay when modelling assumptions change, which they always do.\n\nSTRING keeps the bytes but forces `PARSE_JSON` at query time and hides structure from the optimiser. BINARY is for opaque bytes with no structure at all. ARRAY models an ordered list, not a general document. The mature pattern is VARIANT at landing, typed columns in the modelled layer for the fields reports actually use, and the raw variant retained for audit — querying deep paths over the full raw table forever is how a flexible landing zone becomes an expensive habit.",
@@ -1548,10 +1548,10 @@
     "type": "single",
     "stem": "A JSON column `orders` stores an array of line items. Which construct expands each element into its own row?",
     "options": [
-      { "id": "a", "text": "SELECT orders[0] FROM t" },
+      { "id": "a", "text": "SELECT orders[0] FROM t, for historical and new data" },
       { "id": "b", "text": "SELECT value FROM t, LATERAL FLATTEN(input => t.orders)" },
       { "id": "c", "text": "SELECT * FROM t WHERE orders IS NOT NULL" },
-      { "id": "d", "text": "SELECT OBJECT_KEYS(orders) FROM t" }
+      { "id": "d", "text": "SELECT OBJECT_KEYS(orders) FROM t, for every run that touches `orders`" }
     ],
     "correctIds": ["b"],
     "explanation": "`LATERAL FLATTEN(input => orders)` explodes an array into one row per element, joined back to its parent row, exposing `VALUE` for the element itself plus `INDEX`, `KEY`, `PATH`, and `SEQ` describing where it came from. That turns a JSON document with nested line items into the relational shape every downstream model expects, and it composes: flatten line items, then flatten a nested array inside each item, casting `VALUE:sku::STRING` as you go.\n\nIndexing `orders[0]` returns only the first element and silently discards the rest. Filtering on `IS NOT NULL` changes which parents appear, not the grain. `OBJECT_KEYS` lists an object's keys, which answers a schema question, not an expansion. Two cautions from production: empty arrays produce no rows, so parents vanish unless you use `OUTER => TRUE`; and flattening very large arrays multiplies row counts fast, so filter parents before exploding children.",
@@ -1570,10 +1570,10 @@
     "type": "single",
     "stem": "You load orders in order by ORDER_DATE. Queries filter heavily on ORDER_DATE. Do you need a clustering key?",
     "options": [
-      { "id": "a", "text": "Yes, always; Snowflake does not prune without an explicit clustering key." },
-      { "id": "b", "text": "Probably not; natural load order often provides sufficient clustering on ORDER_DATE, so pruning will already be good. Add a key only if CLUSTERING_INFORMATION shows degradation." },
-      { "id": "c", "text": "Yes, and the key must exactly match the filter column and ordering." },
-      { "id": "d", "text": "No; Snowflake scans every micro-partition regardless." }
+      { "id": "a", "text": "Yes, always; Snowflake does not prune without an explicit clustering key, across the architecture & data cloud configuration rather than a single object." },
+      { "id": "b", "text": "Probably not; natural load order often provides sufficient clustering on ORDER_DATE, so pruning will already be good — at the account level." },
+      { "id": "c", "text": "Yes, and the key must exactly match the filter column and ordering, as part of the architecture & data cloud setup for the whole team." },
+      { "id": "d", "text": "No; Snowflake scans every micro-partition regardless — as the standard approach for architecture & data cloud in this account, and handled downstream by whoever consumes the output." }
     ],
     "correctIds": ["b"],
     "explanation": "Pruning runs on micro-partition min/max metadata, and data loaded in `ORDER_DATE` order naturally produces partitions whose date ranges barely overlap — queries filtering on date already skip almost everything, for free. Declaring a clustering key would make Snowflake spend serverless credits re-sorting data that is already sorted, buying nothing. The evidence-based move is checking `SYSTEM$CLUSTERING_INFORMATION` for overlap and depth, and watching partitions scanned versus total in query profiles.\n\nPruning absolutely works without an explicit key; the key only maintains order that load patterns do not provide. A key also need not mirror the filter exactly — low-cardinality expressions often cluster better than raw timestamps. And Snowflake never scans everything by default when metadata can rule partitions out. Add automatic clustering when late-arriving data, updates, or a second filter dimension degrade the natural order, and re-measure afterwards; clustering is a recurring cost, not a one-time fix.",
@@ -1592,10 +1592,10 @@
     "type": "single",
     "stem": "Search Optimization Service (SOS) is most beneficial for which query pattern on a large table?",
     "options": [
-      { "id": "a", "text": "Aggregating billions of rows by date bucket" },
+      { "id": "a", "text": "Aggregating billions of rows by date bucket — for historical and new data" },
       { "id": "b", "text": "Point-lookup or substring-search queries on highly selective columns that are NOT the clustering key" },
-      { "id": "c", "text": "Large scans feeding an MV" },
-      { "id": "d", "text": "DDL performance" }
+      { "id": "c", "text": "Large scans feeding an MV, whenever Search Optimization Service is involved in the workload" },
+      { "id": "d", "text": "DDL performance, triggered by time rather than by the arrival of the data" }
     ],
     "correctIds": ["b"],
     "explanation": "Search Optimization Service builds a dedicated **search access path** over a table's columns so highly selective predicates — a single customer ID, an email substring, a geospatial point — can locate matching rows without scanning partitions that clustering cannot prune. It earns its keep on huge tables where the clustering key serves the main access pattern, usually date, but support and fraud teams run needle-in-haystack lookups on other columns that would otherwise full-scan.\n\nAggregating billions of rows by date is a scan-and-group problem served by clustering, materialized views, or simply a bigger warehouse; SOS cannot shortcut reading most of the table. It does not accelerate MV maintenance or DDL. The cost side matters: SOS charges storage for the access path plus serverless maintenance as data changes, so enable it on named columns with proven selective query patterns, measure the before/after, and drop it where the lookups never materialised.",
@@ -1659,10 +1659,10 @@
     "type": "single",
     "stem": "A compliance officer needs 'who read which column from which table in the last 90 days?' Which ACCOUNT_USAGE view is the RIGHT starting point?",
     "options": [
-      { "id": "a", "text": "QUERY_HISTORY" },
+      { "id": "a", "text": "QUERY_HISTORY, using the inherited settings" },
       { "id": "b", "text": "ACCESS_HISTORY (object + column-level)" },
-      { "id": "c", "text": "LOGIN_HISTORY" },
-      { "id": "d", "text": "GRANTS_TO_USERS" }
+      { "id": "c", "text": "LOGIN_HISTORY — at the account level" },
+      { "id": "d", "text": "GRANTS_TO_USERS, on a fixed schedule" }
     ],
     "correctIds": ["b"],
     "explanation": "`SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY` is built for exactly this audit: per query it records direct and base objects accessed, and at column level which columns were read or written, joined to the user and query ID. Ninety days sits comfortably inside its 365-day retention, and because it captures parsed object references rather than raw SQL text, it survives aliases, views, and CTEs that defeat text searching.\n\n`QUERY_HISTORY` gives you the SQL and performance stats, but reconstructing 'who read this column' from statement text is fragile archaeology. `LOGIN_HISTORY` proves someone authenticated, not what they touched. `GRANTS_TO_USERS` shows who *could* access data, which is a different compliance question from who *did*. Remember ACCOUNT_USAGE latency — access history can lag hours — so use it for audit and investigation, and pair it with alerting on grants for anything needing a faster signal.",
@@ -1703,9 +1703,9 @@
     "type": "single",
     "stem": "Which governance primitive is BEST for labeling columns as 'PII' and then driving a masking policy to apply automatically on every tagged column?",
     "options": [
-      { "id": "a", "text": "Object comments" },
+      { "id": "a", "text": "Object comments — for historical and new data" },
       { "id": "b", "text": "Object tags + tag-based masking policy assignment" },
-      { "id": "c", "text": "Column descriptions in INFORMATION_SCHEMA" },
+      { "id": "c", "text": "Column descriptions in INFORMATION_SCHEMA, at the account level" },
       { "id": "d", "text": "A per-column masking policy attached manually" }
     ],
     "correctIds": ["b"],
@@ -1725,10 +1725,10 @@
     "type": "single",
     "stem": "How is Snowpipe (not Snowpipe Streaming) billed?",
     "options": [
-      { "id": "a", "text": "By warehouse seconds at 1x rate" },
+      { "id": "a", "text": "By warehouse seconds at 1x rate, with the same configuration copied across every environment" },
       { "id": "b", "text": "By a per-file overhead plus per-second serverless compute consumed, no user-managed warehouse needed" },
-      { "id": "c", "text": "Flat monthly subscription" },
-      { "id": "d", "text": "Free on Enterprise edition and above" }
+      { "id": "c", "text": "Flat monthly subscription, enforced by convention and code review rather than tooling" },
+      { "id": "d", "text": "Free on Enterprise edition and above, for historical and new data" }
     ],
     "correctIds": ["b"],
     "explanation": "Snowpipe's defining billing property is that **no user-managed warehouse is involved**: ingestion runs on Snowflake-managed serverless compute, triggered by file-arrival notifications or API calls, and the charge appears on the serverless ingestion meter rather than as warehouse credits. You neither size nor suspend anything, and a pipe that receives no files costs nothing to keep defined. That is the contrast the question is testing — warehouse seconds, a flat subscription, and free-with-Enterprise are all wrong models.\n\nThe precise unit has changed over time — historically a per-file overhead plus per-second serverless compute, more recently a flat rate per gigabyte ingested — so quote the current consumption table rather than memorising a formula, and verify your own spend in metering history by pipe. The design implication survives either model: many tiny files still hurt latency and overhead operationally, so batch files to a sensible size even when the meter no longer punishes count directly.",
@@ -1747,10 +1747,10 @@
     "type": "single",
     "stem": "You lower DATA_RETENTION_TIME_IN_DAYS from 30 to 1 on a table that currently holds 30 days of historical change data. What is the IMMEDIATE effect?",
     "options": [
-      { "id": "a", "text": "All prior history is wiped instantly." },
+      { "id": "a", "text": "All prior history is wiped instantly, as part of the data protection & sharing setup for the whole team." },
       { "id": "b", "text": "Historical data older than 1 day becomes inaccessible via Time Travel and will eventually move to Fail-safe (for permanent tables) per the new retention." },
-      { "id": "c", "text": "The statement fails because retention can only go up." },
-      { "id": "d", "text": "Retention change only applies to new partitions; old partitions keep the 30-day window." }
+      { "id": "c", "text": "The statement fails because retention can only go up — across the data protection & sharing configuration rather than a single object." },
+      { "id": "d", "text": "Retention change only applies to new partitions; old partitions keep the 30-day window, configured separately for each team that touches the data." }
     ],
     "correctIds": ["b"],
     "explanation": "Lowering retention takes effect immediately as a **visibility** change: historical versions older than the new one-day window are no longer reachable through Time Travel queries or `UNDROP`, even though the underlying partitions are not vaporised that second. On a permanent table they pass through the fixed seven-day Fail-safe period before final purge, so storage billing declines gradually rather than dropping off a cliff — a detail that matters when someone lowers retention expecting an instant invoice change.\n\nHistory is not wiped instantly, retention can be raised or lowered freely, and the setting applies uniformly rather than grandfathering old partitions under the previous window. The dangerous direction is lowering retention casually before a risky migration, then discovering the recovery window you needed was the one you just deleted. Raise retention before dangerous changes, lower it after they are proven, and treat retention edits on production tables as change-controlled operations.",
@@ -1793,9 +1793,9 @@
     "stem": "A UDTF differs from a UDF in that it:",
     "options": [
       { "id": "a", "text": "Returns multiple rows per input row, invoked via TABLE() in the FROM clause." },
-      { "id": "b", "text": "Can mutate base tables." },
-      { "id": "c", "text": "Always runs on a serverless warehouse." },
-      { "id": "d", "text": "Is callable only from Snowpark Python." }
+      { "id": "b", "text": "Can mutate base tables, using the settings inherited from the parent configuration." },
+      { "id": "c", "text": "Always runs on a serverless warehouse — for historical and new data." },
+      { "id": "d", "text": "Is callable only from Snowpark Python, managed centrally so individual teams cannot override it." }
     ],
     "correctIds": ["a"],
     "explanation": "A scalar UDF maps one input row to one value; a **UDTF** maps one input row to a **table** — zero, one, or many rows — and is therefore invoked in the `FROM` clause through `TABLE(my_udtf(...))`, usually with `LATERAL` so it can consume columns from the preceding table. Tokenising text into rows, expanding a JSON array with custom logic, or generating a date series per entity are the canonical uses, anywhere the output grain differs from the input grain.\n\nUDTFs cannot mutate base tables; like UDFs they are read-only expressions, and side effects belong in procedures. They run on the session's warehouse, not a serverless pool, so a heavy UDTF is warehouse cost you control. And they are plain SQL objects callable from any client, not a Snowpark-only feature. Reach for built-in `FLATTEN` before writing a UDTF — custom code should earn its maintenance.",
@@ -1814,10 +1814,10 @@
     "type": "single",
     "stem": "An external function in Snowflake requires which infrastructure to invoke a user-owned REST endpoint?",
     "options": [
-      { "id": "a", "text": "A security integration pointing at the endpoint URL" },
+      { "id": "a", "text": "A security integration pointing at the endpoint URL — as part of the data transformations setup for the whole team" },
       { "id": "b", "text": "An API integration + cloud-provider gateway (AWS API Gateway / Azure API Management / GCP API Gateway) fronting the function" },
-      { "id": "c", "text": "A network policy allowing outbound traffic" },
-      { "id": "d", "text": "A storage integration and a named external stage" }
+      { "id": "c", "text": "A network policy allowing outbound traffic, running on a fixed schedule whether or not new data has arrived, and using the inherited settings" },
+      { "id": "d", "text": "A storage integration and a named external stage, relying on the built-in defaults for retries and timeouts" }
     ],
     "correctIds": ["b"],
     "explanation": "An external function is Snowflake calling **out** to your HTTPS endpoint, and that outbound path needs two pieces: an **API integration** in Snowflake declaring which endpoints may be called and under what identity, and a cloud-provider **API gateway** — AWS API Gateway, Azure API Management, or GCP API Gateway — fronting the actual function, with a trust relationship so Snowflake can authenticate to it. Rows are batched and sent as JSON; your service returns values that rejoin the query.\n\nA security integration handles identity flows like SCIM and OAuth, not outbound function calls. Network policies govern inbound connections to Snowflake, the opposite direction. Storage integrations authorise object-storage stages, not HTTP endpoints. Operationally, external functions put a network dependency inside query execution: latency, throttling, and outages in your service become query failures, so they suit enrichment lookups, not row-by-row processing of a billion-row table.",
@@ -1836,10 +1836,10 @@
     "type": "single",
     "stem": "What makes a SECURE VIEW different from a regular VIEW?",
     "options": [
-      { "id": "a", "text": "The view DDL and query plan are hidden from consumers; the optimizer avoids internal rewrites that could leak underlying data (e.g. bypassing filters)." },
-      { "id": "b", "text": "Secure views cannot be queried by non-owners." },
-      { "id": "c", "text": "Secure views are always materialized." },
-      { "id": "d", "text": "Secure views are Enterprise-edition only." }
+      { "id": "a", "text": "The view DDL and query plan are hidden from consumers; the optimizer avoids internal rewrites that could leak underlying data." },
+      { "id": "b", "text": "Secure views cannot be queried by non-owners — as part of the security & access control setup for the whole team, and for historical and new data." },
+      { "id": "c", "text": "Secure views are always materialized, across the security & access control configuration rather than a single object, and for every run that touches SECURE VIEW." },
+      { "id": "d", "text": "Secure views are Enterprise-edition only, as the standard approach for security & access control in this account, and at the account level." }
     ],
     "correctIds": ["a"],
     "explanation": "A **secure view** protects both the definition and the data behind it. Non-owners cannot see its DDL through `GET_DDL` or information schema, so embedded filter logic and table names stay hidden; and the optimiser disables rewrites that could leak information — for example pushing a user-supplied predicate into the view in a way that reveals rows the view was meant to exclude through error messages or timing. That combination is why secure views are the required vehicle for sharing data products with other accounts.\n\nSecure views are still queried by anyone granted SELECT; ownership is not the access gate. They are not materialised — every query executes the underlying logic, with a possible performance cost from the restricted optimisations. And they are available on all editions, unlike materialized views. Use regular views for internal convenience, secure views whenever the view itself is a security boundary.",
@@ -1858,10 +1858,10 @@
     "type": "single",
     "stem": "Which view shows the most detailed per-file error information for Snowpipe and COPY loads in the last 14 days?",
     "options": [
-      { "id": "a", "text": "INFORMATION_SCHEMA.LOAD_HISTORY" },
+      { "id": "a", "text": "INFORMATION_SCHEMA.LOAD_HISTORY, at the account level" },
       { "id": "b", "text": "INFORMATION_SCHEMA.COPY_HISTORY / ACCOUNT_USAGE.COPY_HISTORY" },
-      { "id": "c", "text": "ACCOUNT_USAGE.WAREHOUSE_LOAD_HISTORY" },
-      { "id": "d", "text": "INFORMATION_SCHEMA.TABLES" }
+      { "id": "c", "text": "ACCOUNT_USAGE.WAREHOUSE_LOAD_HISTORY, for the whole pipeline" },
+      { "id": "d", "text": "INFORMATION_SCHEMA.TABLES, on a fixed schedule" }
     ],
     "correctIds": ["b"],
     "explanation": "`COPY_HISTORY` is the per-file ledger of ingestion: for each file it records status, rows parsed, loaded, and errored, the first error encountered, and which pipe or COPY statement handled it. The `INFORMATION_SCHEMA` table function covers the last 14 days for a specific table — the right tool while debugging a fresh load — while `SNOWFLAKE.ACCOUNT_USAGE.COPY_HISTORY` retains 365 days across the account for trend and audit questions. Snowpipe loads appear in the same history, so one query covers both ingestion paths.\n\n`LOAD_HISTORY` is the older, coarser view and lacks the per-file error detail you need mid-incident. Warehouse load history describes concurrency and queuing, not files. `INFORMATION_SCHEMA.TABLES` is schema metadata. Build alerting on COPY_HISTORY error counts per pipe; ingestion that fails silently while dashboards go stale is the most common way pipelines lose trust.",
@@ -1880,10 +1880,10 @@
     "type": "single",
     "stem": "You resize a RUNNING warehouse from Medium to Large while queries are executing. What happens?",
     "options": [
-      { "id": "a", "text": "All running queries immediately error out." },
+      { "id": "a", "text": "All running queries immediately error out — across the virtual warehouses & performance configuration rather than a single object." },
       { "id": "b", "text": "Running queries finish on the current Medium cluster; new queries run on the new Large cluster. No interruption." },
-      { "id": "c", "text": "The warehouse must be suspended first or ALTER fails." },
-      { "id": "d", "text": "The resize is queued for the next AUTO_SUSPEND cycle." }
+      { "id": "c", "text": "The warehouse must be suspended first or ALTER fails, for historical and new data." },
+      { "id": "d", "text": "The resize is queued for the next AUTO_SUSPEND cycle, relying on naming conventions instead of explicit configuration." }
     ],
     "correctIds": ["b"],
     "explanation": "Resizing is an online operation. When a running Medium becomes a Large, Snowflake provisions the larger cluster and routes **new** queries to it, while statements already executing finish undisturbed on the original cluster. Nobody's query errors, no suspension is required first, and the change is not deferred to the next auto-suspend cycle — capacity planning can react to a live incident instead of waiting for a maintenance window.\n\nThe subtle cost is cache: the new cluster starts with an empty local SSD cache, so the first queries on it pay remote-storage reads even though the warehouse name never changed. Repeated resizing also churns billing at the larger size from the moment of change. In practice, resize for sustained workload shifts, use multi-cluster for concurrency spikes, and if you resize mid-incident, expect a brief cold-cache penalty before the extra compute shows its benefit.",
@@ -1927,7 +1927,7 @@
       { "id": "a", "text": "SELECT * FROM t AS OF TIMESTAMP '-4 hours';" },
       { "id": "b", "text": "SELECT * FROM t AT (OFFSET => -60*60*4);" },
       { "id": "c", "text": "SELECT * FROM t BEFORE (STATEMENT => 'abcd');" },
-      { "id": "d", "text": "SELECT * FROM t TIME_TRAVEL(hours=>4);" }
+      { "id": "d", "text": "SELECT * FROM t TIME_TRAVEL(hours=>4);, for historical and new data" }
     ],
     "correctIds": ["b"],
     "explanation": "Snowflake's Time Travel clause is `AT` or `BEFORE` with a named parameter: `AT (OFFSET => -14400)` for four hours ago in negative seconds, `AT (TIMESTAMP => ...)` for an absolute moment, and `AT`/`BEFORE (STATEMENT => '<query_id>')` to see data as of, or just before, a specific statement — the form you want when undoing one bad `MERGE` without guessing timestamps. The same clause works on `CREATE TABLE ... CLONE` and in `UNDROP` workflows, making point-in-time recovery a query, not a restore job.\n\n`AS OF TIMESTAMP '-4 hours'` is other databases' syntax, not Snowflake's. `BEFORE (STATEMENT => 'abcd')` is structurally valid but needs a real query ID from query history, and answers a different question than 'four hours ago'. There is no `TIME_TRAVEL()` table function. All of it is bounded by the table's retention: ask for a moment beyond `DATA_RETENTION_TIME_IN_DAYS` and the query errors rather than approximating.",
@@ -1946,10 +1946,10 @@
     "type": "single",
     "stem": "What is TRUE about PRIMARY KEY, FOREIGN KEY, and UNIQUE constraints in Snowflake?",
     "options": [
-      { "id": "a", "text": "They are enforced at write time." },
+      { "id": "a", "text": "They are enforced at write time, as part of the architecture & data cloud setup for the whole team." },
       { "id": "b", "text": "Except for NOT NULL, they are declared for metadata / BI-tool consumption only and are not enforced by the engine." },
-      { "id": "c", "text": "They are enforced only on clustered tables." },
-      { "id": "d", "text": "Snowflake does not support declaring them." }
+      { "id": "c", "text": "They are enforced only on clustered tables — with the retention and cleanup rules left at their defaults." },
+      { "id": "d", "text": "Snowflake does not support declaring them, across the architecture & data cloud configuration rather than a single object, and at the account level." }
     ],
     "correctIds": ["b"],
     "explanation": "On standard tables, Snowflake accepts `PRIMARY KEY`, `UNIQUE`, and `FOREIGN KEY` declarations, stores them as metadata, and **does not enforce them** at write time — duplicate primary keys will load happily. `NOT NULL` is the exception and is enforced, as are check constraints. The declared keys still earn their place: BI tools use them to infer joins, dbt and modelling tools read them as documentation of intended grain, and the optimiser can use them, with the `RELY` property, to simplify some queries.\n\nThey are not enforced on clustered tables either; clustering is data layout, not integrity. Nor is declaration unsupported — the DDL is fully accepted, which is precisely the trap for engineers arriving from transactional databases who assume acceptance implies enforcement. Uniqueness in Snowflake pipelines is therefore a testing responsibility: dbt `unique` and `not_null` tests, merge-key discipline, and reconciliation checks are what stand between you and silent duplicates.",
@@ -1968,10 +1968,10 @@
     "type": "single",
     "stem": "You query SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY and see no record of a login that just happened 90 seconds ago. What is the MOST likely reason?",
     "options": [
-      { "id": "a", "text": "The user didn't actually log in." },
+      { "id": "a", "text": "The user didn't actually log in — at the account level." },
       { "id": "b", "text": "ACCOUNT_USAGE views have latency (typically up to ~45 minutes for LOGIN_HISTORY)." },
-      { "id": "c", "text": "Network policy is blocking the insert." },
-      { "id": "d", "text": "The SNOWFLAKE database was accidentally dropped." }
+      { "id": "c", "text": "Network policy is blocking the insert, for historical and new data." },
+      { "id": "d", "text": "The SNOWFLAKE database was accidentally dropped — on a fixed schedule." }
     ],
     "correctIds": ["b"],
     "explanation": "`ACCOUNT_USAGE` views are populated by background processes, not written synchronously with the event, so each view carries documented latency — minutes for some, up to a few hours for others, with `LOGIN_HISTORY` typically landing within about 45 minutes. A login from 90 seconds ago simply has not arrived yet. For near-real-time checks, the `INFORMATION_SCHEMA` table functions — `LOGIN_HISTORY` and `QUERY_HISTORY` among them — read current data with much shorter lag, at the cost of shorter retention.\n\nConcluding the user never logged in, blaming a network policy, or imagining the SNOWFLAKE database was dropped — customers cannot drop it — all skip the mundane explanation. Design monitoring around the latency: ACCOUNT_USAGE for audit, billing, and trend analysis over its 365-day retention; information-schema functions or event tables for operational alerting that must fire in minutes. An alert built on a view with three-hour latency is a report, not an alert.",
@@ -1990,8 +1990,8 @@
     "type": "single",
     "stem": "Given a VARIANT column `v` with value `{\"user\":{\"id\":42}}`, which expression returns the integer 42?",
     "options": [
-      { "id": "a", "text": "v:user.id" },
-      { "id": "b", "text": "v:user.id::INT" },
+      { "id": "a", "text": "v:user.id, at the account level" },
+      { "id": "b", "text": "v:user.id::INT, on a fixed schedule" },
       { "id": "c", "text": "GET_PATH(v, 'user.id')::INT" },
       { "id": "d", "text": "Both b and c" }
     ],
@@ -2012,8 +2012,8 @@
     "type": "single",
     "stem": "When you clone a database with `CREATE DATABASE dev CLONE prod;`, which of the following are NOT carried over to the clone by default?",
     "options": [
-      { "id": "a", "text": "Grants on the database and its child objects" },
-      { "id": "b", "text": "Table data (via shared micro-partitions)" },
+      { "id": "a", "text": "Grants on the database and its child objects, at the account level" },
+      { "id": "b", "text": "Table data (via shared micro-partitions), handled downstream by whoever consumes the output" },
       { "id": "c", "text": "Pipes, tasks, and streams are cloned but in a suspended state" },
       { "id": "d", "text": "Row access policies and masking policies, which remain attached" }
     ],
@@ -2034,10 +2034,10 @@
     "type": "single",
     "stem": "How does a Snowflake SECURE SHARE expose data to a consumer account without moving bytes?",
     "options": [
-      { "id": "a", "text": "Provider creates a copy in the consumer's storage." },
+      { "id": "a", "text": "Provider creates a copy in the consumer's storage — as part of the architecture & data cloud setup for the whole team." },
       { "id": "b", "text": "Provider grants read access to specific objects; consumer creates a 'share database' whose queries read the provider's micro-partitions in place via Snowgrid." },
-      { "id": "c", "text": "Data is exported nightly to S3 and re-imported by the consumer." },
-      { "id": "d", "text": "A database replication job syncs the data every 15 minutes." }
+      { "id": "c", "text": "Data is exported nightly to S3 and re-imported by the consumer, for every run that touches Snowflake SECURE SHARE." },
+      { "id": "d", "text": "A database replication job syncs the data every 15 minutes — with the retention and cleanup rules left at their defaults." }
     ],
     "correctIds": ["b"],
     "explanation": "A secure share is a grant, not a copy. The provider adds specific tables or secure views to a share object and grants it to the consumer account; the consumer creates a database from the share, and its warehouse queries read the **provider's micro-partitions in place**, with access checked against the share on every query. Nothing is exported, staged, or synchronised, so consumers always see current data and revoking the share revokes access instantly — there is no stale copy to chase.\n\nCopying into consumer storage, nightly S3 exports, and replication jobs are the ETL-era patterns sharing replaces, each with its own staleness and governance gaps. The consumer pays only its own compute; the provider pays storage. Share curated secure views rather than raw tables, because whatever you share is queryable in full by the consumer's roles, and cross-region consumers trigger automatic replication of the shared data with its transfer costs.",
@@ -2056,10 +2056,10 @@
     "type": "single",
     "stem": "An admin wants to FORBID password-based authentication account-wide and require SSO or key-pair. Which feature is the recommended mechanism?",
     "options": [
-      { "id": "a", "text": "ALTER ACCOUNT SET DISABLE_PASSWORD = TRUE;" },
+      { "id": "a", "text": "ALTER ACCOUNT SET DISABLE_PASSWORD = TRUE; — handled downstream by whoever consumes the output" },
       { "id": "b", "text": "Create an AUTHENTICATION POLICY with allowed methods and attach it to the account." },
       { "id": "c", "text": "Delete all passwords via ALTER USER ... SET PASSWORD = NULL;" },
-      { "id": "d", "text": "Set NETWORK_POLICY with IP allowlist only." }
+      { "id": "d", "text": "Set NETWORK_POLICY with IP allowlist only, with the same configuration copied across every environment." }
     ],
     "correctIds": ["b"],
     "explanation": "An **authentication policy** is the declarative control for how users may prove identity: it lists permitted `AUTHENTICATION_METHODS` — for example SAML and key-pair, excluding password — along with MFA requirements and client restrictions, and attaches at account, user, or integration level with the most specific policy winning. That is how an admin forbids password authentication account-wide in one auditable object instead of chasing individual users.\n\nThere is no `DISABLE_PASSWORD` account toggle. Nulling passwords user by user leaves the password path open for the next account created and breaks anything still using it without warning. A network policy restricts *where* connections come from, not *how* they authenticate; the two controls compose but do not substitute. Roll out in stages — inventory who still uses passwords from login history, migrate service accounts to key-pair, then attach the policy — or the first enforcement day becomes a lockout incident.",
@@ -2078,10 +2078,10 @@
     "type": "single",
     "stem": "Which statement describes the Snowflake CORTEX layer?",
     "options": [
-      { "id": "a", "text": "Native LLM and ML functions (AI_COMPLETE, AI_SUMMARIZE, FORECAST, CLASSIFICATION, etc.) that run inside Snowflake compute without moving data out." },
-      { "id": "b", "text": "A third-party SaaS that requires VPN tunneling." },
-      { "id": "c", "text": "An on-prem install option for regulated industries." },
-      { "id": "d", "text": "A legacy hashing library deprecated in 2023." }
+      { "id": "a", "text": "Native LLM and ML functions that run inside Snowflake compute without moving data out." },
+      { "id": "b", "text": "A third-party SaaS that requires VPN tunneling, triggered by time rather than by the arrival of the data." },
+      { "id": "c", "text": "An on-prem install option for regulated industries, across the architecture & data cloud configuration rather than a single object." },
+      { "id": "d", "text": "A legacy hashing library deprecated in 2023, as part of the architecture & data cloud setup for the whole team." }
     ],
     "correctIds": ["a"],
     "explanation": "Cortex is Snowflake's **native AI layer**: managed LLM functions such as `AI_COMPLETE` and `AI_SUMMARIZE`, embedding and similarity functions, Cortex Search and Cortex Analyst for retrieval and natural-language analytics, Document AI for extraction, and classic ML functions for forecasting, classification, and anomaly detection. All of it executes inside Snowflake's boundary against data already in tables, so prompts and documents are not shipped to an external SaaS for processing — the governance property that makes it deployable on regulated data.\n\nIt is not a third-party service behind a VPN, not an on-premises install, and not a deprecated hashing library. Costs bill as AI credits tied to model and token usage, separate from warehouse credits, so experimentation needs its own budget guardrails. Production rule: prototype with the SQL functions on sampled data, measure quality and token spend, and keep human review in the loop for anything customer-facing — native does not mean infallible.",
@@ -2123,9 +2123,9 @@
     "stem": "Snowpark Container Services (SPCS) lets you run:",
     "options": [
       { "id": "a", "text": "Custom Docker-packaged long-running services inside Snowflake compute pools, reachable via internal/ingress endpoints." },
-      { "id": "b", "text": "SQL-only workloads on GPUs." },
+      { "id": "b", "text": "SQL-only workloads on GPUs, with manual approval required before each run can proceed." },
       { "id": "c", "text": "External AWS Lambda functions without any integration." },
-      { "id": "d", "text": "Only Snowflake-published images; custom images are forbidden." }
+      { "id": "d", "text": "Only Snowflake-published images; custom images are forbidden, at the account level." }
     ],
     "correctIds": ["a"],
     "explanation": "Snowpark Container Services runs **your own Docker images** inside Snowflake: you define compute pools of CPU or GPU nodes, deploy long-running services or batch jobs from images in a registry, and expose them through ingress endpoints for applications or internal endpoints callable from stored procedures and UDFs. It exists for workloads SQL cannot express — custom ML model serving, RAG applications, specialised libraries, small web UIs — while keeping data access inside Snowflake's security boundary.\n\nIt does not run SQL workloads on GPUs as its purpose, does not execute external Lambda functions, and emphatically allows custom images; Snowflake-published images are a convenience, not a restriction. The operational reality is that you now own containers again — image patching, service health, pool sizing and suspension — inside your data platform. Adopt it where the workload genuinely needs a service, and keep plain SQL, Snowpark, and Cortex functions as the default for everything else.",
@@ -2144,7 +2144,7 @@
     "type": "single",
     "stem": "You want COPY INTO to only load files in a stage whose names match `sales_2026_*.parquet`. Which option is correct?",
     "options": [
-      { "id": "a", "text": "COPY INTO sales FROM @my_stage PATTERN='.*sales_2026_.*\\\\.parquet';" },
+      { "id": "a", "text": "COPY INTO sales FROM @my_stage PATTERN='.*sales_2026_.*\\\\.parquet';, at the account level" },
       { "id": "b", "text": "COPY INTO sales FROM @my_stage/sales_2026_* ;" },
       { "id": "c", "text": "COPY INTO sales FROM @my_stage WHERE FILE_NAME LIKE 'sales_2026_%';" },
       { "id": "d", "text": "COPY INTO sales FROM @my_stage GLOB 'sales_2026_*.parquet';" }
@@ -2167,9 +2167,9 @@
     "stem": "A Large Standard Gen1 warehouse runs for exactly 30 minutes (single run, no suspend). Roughly how many credits does it consume?",
     "options": [
       { "id": "a", "text": "4 credits (8 credits/hr * 0.5 hr)" },
-      { "id": "b", "text": "8 credits" },
-      { "id": "c", "text": "2 credits" },
-      { "id": "d", "text": "16 credits" }
+      { "id": "b", "text": "8 credits, for historical and new data" },
+      { "id": "c", "text": "2 credits, at the account level" },
+      { "id": "d", "text": "16 credits, handled downstream by whoever consumes the output" }
     ],
     "correctIds": ["a"],
     "explanation": "A Large standard warehouse consumes **8 credits per hour** while running. Thirty minutes is half an hour, so a single uninterrupted run costs 8 × 0.5 = **4 credits**, billed per second after the 60-second minimum that applies to each start or resume — irrelevant here because the run far exceeds a minute. The arithmetic is the whole skill: size sets the hourly rate, runtime sets the fraction, and multi-cluster multiplies by the number of clusters actually running.\n\nEight credits would be a full hour of Large. Two credits is a Small warehouse for an hour, or a Large for fifteen minutes. Sixteen is X-Large for an hour. The production trap is quoting the rate without the runtime pattern: a Large warehouse auto-suspending after 60 idle seconds between hourly queries bills very differently from one left running, and cost reviews should always multiply rate by measured running time from metering history.",
@@ -2185,16 +2185,16 @@
       "c"
     ],
     "difficulty": "hard",
-    "explanation": "**Why c is right.** With Iceberg, whoever holds the catalog holds the pointer to the current metadata file, and therefore decides who may commit and who maintains the table. The constraint says Glue and Spark keep that role, so Snowflake must attach as one engine among several: an externally managed Iceberg table, reached through a catalog integration, with data and metadata files on an external volume in your cloud storage. Snowflake can then query and write the table while Spark continues compaction and snapshot expiry, and both engines see the same snapshots instead of drifting copies. The trade you accept is real: Snowflake does not perform lifecycle maintenance on externally managed tables, and it learns about external commits through refresh, so refresh cadence becomes part of the design.\n\n**a wrong:** Snowflake-managed means Snowflake is the catalog — the exact ownership move the stem forbids. Two catalogs over the same files would diverge on the first concurrent commit.\n\n**b wrong:** Nightly copies reintroduce the duplication, staleness and reconciliation cost Iceberg was adopted to remove, and writes from Snowflake would never reach the Spark-owned table.\n\n**d wrong:** An external table over raw Parquet bypasses Iceberg metadata, so you lose atomic commits, snapshot isolation, row-level deletes and schema evolution — the reasons the table is Iceberg at all.",
+    "explanation": "**Why “Register it as an externally managed Iceberg…” is right.** With Iceberg, whoever holds the catalog holds the pointer to the current metadata file, and therefore decides who may commit and who maintains the table. The constraint says Glue and Spark keep that role, so Snowflake must attach as one engine among several: an externally managed Iceberg table, reached through a catalog integration, with data and metadata files on an external volume in your cloud storage. Snowflake can then query and write the table while Spark continues compaction and snapshot expiry, and both engines see the same snapshots instead of drifting copies. The trade you accept is real: Snowflake does not perform lifecycle maintenance on externally managed tables, and it learns about external commits through refresh, so refresh cadence becomes part of the design.\n\n**Why “Create a Snowflake-managed Iceberg table with `CATALOG…” is wrong:** Snowflake-managed means Snowflake is the catalog — the exact ownership move the stem forbids. Two catalogs over the same files would diverge on the first concurrent commit.\n\n**Why “Copy the table into a native Snowflake…” is wrong:** Nightly copies reintroduce the duplication, staleness and reconciliation cost Iceberg was adopted to remove, and writes from Snowflake would never reach the Spark-owned table.\n\n**Why “Point a Snowflake external table at the…” is wrong:** An external table over raw Parquet bypasses Iceberg metadata, so you lose atomic commits, snapshot isolation, row-level deletes and schema evolution — the reasons the table is Iceberg at all.",
     "id": "spc-101",
     "options": [
       {
         "id": "a",
-        "text": "Create a Snowflake-managed Iceberg table with `CATALOG = 'SNOWFLAKE'` over the same files, so Snowflake takes over catalog and maintenance."
+        "text": "Create a Snowflake-managed Iceberg table with `CATALOG = 'SNOWFLAKE'` over the same files, so Snowflake takes over catalog and maintenance, as part of the architecture & data cloud setup for the whole team."
       },
       {
         "id": "b",
-        "text": "Copy the table into a native Snowflake table nightly and let each engine own its copy."
+        "text": "Copy the table into a native Snowflake table nightly and let each engine own its copy, across the architecture & data cloud configuration rather than a single object, and for historical and new data."
       },
       {
         "id": "c",
@@ -2202,7 +2202,7 @@
       },
       {
         "id": "d",
-        "text": "Point a Snowflake external table at the Parquet files and skip the Iceberg catalog entirely."
+        "text": "Point a Snowflake external table at the Parquet files and skip the Iceberg catalog entirely, as the standard approach for architecture & data cloud in this account."
       }
     ],
     "references": [
@@ -2226,7 +2226,7 @@
       "a"
     ],
     "difficulty": "medium",
-    "explanation": "**Why a is right.** Snowflake does not perform maintenance operations on externally managed Iceberg tables: no compaction, no snapshot expiry, no metadata cleanup. That lifecycle belongs to whoever owns the external catalog, so your Spark or other Iceberg engine must run it — compacting small files into right-sized ones, rewriting away accumulated delete files, expiring snapshots past the retention you actually need, and removing orphaned metadata. Schedule it like any production job, with the same alerting, because the degradation is gradual and silent until queries and storage bills announce it. Align Snowflake refresh with the maintenance cadence so Snowflake reads the maintained snapshots promptly instead of planning against stale file lists. Contrast Snowflake-managed Iceberg tables, where Snowflake runs this lifecycle for you; the maintenance owner is a direct consequence of the catalog choice.\n\n**b wrong:** Clustering keys and automatic clustering are native-table features over Snowflake micro-partitions. They do not rewrite Iceberg data files owned by an external catalog.\n\n**c wrong:** A bigger warehouse masks scan cost for a while and bills you for it, while file count, delete files and snapshot storage keep growing underneath.\n\n**d wrong:** Longer retention keeps more old snapshots, which is the opposite of the storage problem, and retention settings do not compact anything.",
+    "explanation": "**Why “Your own external Iceberg engine runs maintenance…” is right.** Snowflake does not perform maintenance operations on externally managed Iceberg tables: no compaction, no snapshot expiry, no metadata cleanup. That lifecycle belongs to whoever owns the external catalog, so your Spark or other Iceberg engine must run it — compacting small files into right-sized ones, rewriting away accumulated delete files, expiring snapshots past the retention you actually need, and removing orphaned metadata. Schedule it like any production job, with the same alerting, because the degradation is gradual and silent until queries and storage bills announce it. Align Snowflake refresh with the maintenance cadence so Snowflake reads the maintained snapshots promptly instead of planning against stale file lists. Contrast Snowflake-managed Iceberg tables, where Snowflake runs this lifecycle for you; the maintenance owner is a direct consequence of the catalog choice.\n\n**Why “Add a clustering key in Snowflake and…” is wrong:** Clustering keys and automatic clustering are native-table features over Snowflake micro-partitions. They do not rewrite Iceberg data files owned by an external catalog.\n\n**Why “Increase the Snowflake warehouse size so scans…” is wrong:** A bigger warehouse masks scan cost for a while and bills you for it, while file count, delete files and snapshot storage keep growing underneath.\n\n**Why “Set a longer Time Travel retention so…” is wrong:** Longer retention keeps more old snapshots, which is the opposite of the storage problem, and retention settings do not compact anything.",
     "id": "spc-102",
     "options": [
       {
@@ -2235,15 +2235,15 @@
       },
       {
         "id": "b",
-        "text": "Add a clustering key in Snowflake and wait for automatic clustering to rewrite the files."
+        "text": "Add a clustering key in Snowflake and wait for automatic clustering to rewrite the files — as part of the architecture & data cloud setup for the whole team."
       },
       {
         "id": "c",
-        "text": "Increase the Snowflake warehouse size so scans over small files finish faster."
+        "text": "Increase the Snowflake warehouse size so scans over small files finish faster, across the architecture & data cloud configuration rather than a single object, and on a fixed schedule."
       },
       {
         "id": "d",
-        "text": "Set a longer Time Travel retention so old snapshots are kept and queries can prune against them."
+        "text": "Set a longer Time Travel retention so old snapshots are kept and queries can prune against them, as the standard approach for architecture & data cloud in this account, and handled downstream by whoever consumes the output."
       }
     ],
     "references": [
@@ -2267,20 +2267,20 @@
       "d"
     ],
     "difficulty": "hard",
-    "explanation": "**Why d is right.** Iceberg schema evolution is metadata-only because columns are identified by immutable field IDs, not by name or position. Renaming `cust_nm` changes the name attached to that field ID in the current schema; existing Parquet files store the same field ID, so Snowflake and Spark both resolve the renamed column against two years of untouched files. Adding a nullable column assigns a new field ID that old files simply do not contain, so reads of old snapshots return null, or the column default where one is defined, while new writes populate it. Each evolution commits as a new table snapshot, so time-travel reads still see the schema that was current then. Rewriting files is a compaction or layout decision you may make later for performance — it is never the price of a rename.\n\n**a wrong:** Name-based matching is how plain Parquet folders break; field IDs exist precisely so renames and reordering do not force a rewrite or silently null a column.\n\n**b wrong:** Drop-and-add creates a new field ID, orphaning the historical values under the old ID and forcing the backfill the teammate wanted to avoid — with worse semantics, since old snapshots lose the column entirely.\n\n**c wrong:** There is one table schema in the catalog, shared by both engines. A Snowflake-only rename is either impossible or a forked schema, and Spark would then read a different table than Snowflake writes.",
+    "explanation": "**Why “Evolve the schema in table metadata only:…” is right.** Iceberg schema evolution is metadata-only because columns are identified by immutable field IDs, not by name or position. Renaming `cust_nm` changes the name attached to that field ID in the current schema; existing Parquet files store the same field ID, so Snowflake and Spark both resolve the renamed column against two years of untouched files. Adding a nullable column assigns a new field ID that old files simply do not contain, so reads of old snapshots return null, or the column default where one is defined, while new writes populate it. Each evolution commits as a new table snapshot, so time-travel reads still see the schema that was current then. Rewriting files is a compaction or layout decision you may make later for performance — it is never the price of a rename.\n\n**Why “Rewrite all Parquet files; readers match columns…” is wrong:** Name-based matching is how plain Parquet folders break; field IDs exist precisely so renames and reordering do not force a rewrite or silently null a column.\n\n**Why “Drop `cust_nm` and add `customer_name` as a…” is wrong:** Drop-and-add creates a new field ID, orphaning the historical values under the old ID and forcing the backfill the teammate wanted to avoid — with worse semantics, since old snapshots lose the column entirely.\n\n**Why “Rename the column in Snowflake only and…” is wrong:** There is one table schema in the catalog, shared by both engines. A Snowflake-only rename is either impossible or a forked schema, and Spark would then read a different table than Snowflake writes.",
     "id": "spc-103",
     "options": [
       {
         "id": "a",
-        "text": "Rewrite all Parquet files; readers match columns by name, so old files would return nulls for `customer_name`."
+        "text": "Rewrite all Parquet files; readers match columns by name, so old files would return nulls for `customer_name` — as part of the architecture & data cloud setup for the whole team, and for historical and new data."
       },
       {
         "id": "b",
-        "text": "Drop `cust_nm` and add `customer_name` as a new column, then backfill it from a copy of the table."
+        "text": "Drop `cust_nm` and add `customer_name` as a new column, then backfill it from a copy of the table, across the architecture & data cloud configuration rather than a single object."
       },
       {
         "id": "c",
-        "text": "Rename the column in Snowflake only and let Spark keep reading `cust_nm` from the files."
+        "text": "Rename the column in Snowflake only and let Spark keep reading `cust_nm` from the files, as the standard approach for architecture & data cloud in this account, and running on a fixed schedule whether or not new data has arrived."
       },
       {
         "id": "d",

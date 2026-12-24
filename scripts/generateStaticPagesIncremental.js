@@ -9582,7 +9582,7 @@ function buildPracticeQuestionPreview(quizSlug) {
   if (!Array.isArray(questions) || questions.length === 0) return '';
   const sample = questions.slice(0, 8);
   let html = '\n      <h2>Sample questions with explanations</h2>\n';
-  html += '      <p>The items below are from this bank so a reader (and an ads crawler) can study real stems without running JavaScript. The interactive quiz on this page has the full set, timed exam mode, and per-topic scoring.</p>\n';
+  html += '      <p>The items below are from this bank so you can study real stems without running JavaScript. The interactive quiz on this page has the full set, a timed mock exam, and per-topic scoring.</p>\n';
   sample.forEach((q, i) => {
     html += `      <h3>${i + 1}. ${escapeHtml(q.stem || '')}</h3>\n      <ul>\n`;
     (q.options || []).forEach((o) => {

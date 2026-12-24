@@ -10,7 +10,19 @@
         "slug": "aws-glue",
         "title": "AWS Glue"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "aws",
+        "unit": "aws-athena-ctas-compaction",
+        "title": "Athena CTAS for curated tables and compaction"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-glue-job-bookmarks",
+        "title": "Glue job bookmarks for incremental loads"
+      }
+    ]
   },
   {
     "slug": "store-management",
@@ -23,7 +35,19 @@
         "slug": "storage-lifecycle-savings-calculator",
         "title": "Storage Lifecycle & Tiering Savings Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "aws",
+        "unit": "aws-s3-lifecycle-tiering",
+        "title": "S3 lifecycle rules and storage classes"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-s3-versioning-protection",
+        "title": "Versioning, Object Lock and delete protection"
+      }
+    ]
   },
   {
     "slug": "operations-support",
@@ -31,7 +55,19 @@
     "description": "Orchestration with Step Functions/MWAA/EventBridge, monitoring with CloudWatch, and incident response for pipelines.",
     "weight": 22,
     "relatedArticles": [],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "aws",
+        "unit": "aws-eventbridge-triggers",
+        "title": "EventBridge schedules, event patterns and DLQs"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-step-functions-retry-catch",
+        "title": "Retry, Catch and idempotent steps"
+      }
+    ]
   },
   {
     "slug": "security-governance",
@@ -44,6 +80,18 @@
         "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "aws",
+        "unit": "aws-iam-least-privilege-pipeline",
+        "title": "IAM least privilege for pipeline roles"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-snowflake-storage-integration",
+        "title": "Snowflake storage integration and IAM trust"
+      }
+    ]
   }
 ]

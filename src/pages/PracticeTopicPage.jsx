@@ -64,6 +64,29 @@ const PracticeTopicPage = () => {
 
           <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="dark" heading="Study this topic" /></div>
 
+          {(topic.interviewUnits || []).length > 0 && (
+            <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 mb-8">
+              <h2 className="text-white font-semibold mb-2">Say it in the interview</h2>
+              <p className="text-sm text-slate-400 mb-3">
+                The interview-prep units that cover this topic, with a say-first answer and traps.
+              </p>
+              <ul className="space-y-2 text-sm">
+                {topic.interviewUnits.map((u) => (
+                  <li key={`${u.track}#${u.unit}`}>
+                    <Link to={`/interview-prep/${u.track}/#${u.unit}`} className="text-blue-300 hover:text-blue-200 underline">
+                      {u.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm">
+                <Link to={`/practice/${slug}?mode=topic&topic=${topicSlug}`} className="text-blue-300 hover:text-blue-200 underline">
+                  Drill just this topic →
+                </Link>
+              </p>
+            </section>
+          )}
+
           <ol className="space-y-6">
             {questions.map((q, i) => (
               <li

@@ -19,7 +19,19 @@
         "slug": "sql-to-pandas-polars-pyspark-converter",
         "title": "SQL to pandas / Polars / PySpark Converter"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "python",
+        "unit": "python-memory-dtypes",
+        "title": "Memory estimation and dtype discipline"
+      },
+      {
+        "track": "python",
+        "unit": "python-streaming-reads",
+        "title": "Streaming large files without loading them whole"
+      }
+    ]
   },
   {
     "slug": "scripts",
@@ -32,12 +44,19 @@
         "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab"
       }
     ],
-    "related": {
-      "howto": {
-        "slug": "how-to-manage-connections-and-secrets-backends-in-airflow",
-        "title": "How to Manage Connections and Secrets Backends in Airflow"
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "python",
+        "unit": "python-idempotent-loads",
+        "title": "Idempotent loads and deduplication"
+      },
+      {
+        "track": "python",
+        "unit": "python-rate-limits-429",
+        "title": "Rate limits and 429 handling"
       }
-    }
+    ]
   },
   {
     "slug": "quality",
@@ -55,7 +74,19 @@
         "slug": "how-to-run-data-quality-checks-in-duckdb",
         "title": "How to Run Data Quality Checks in DuckDB"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "python",
+        "unit": "python-response-validation",
+        "title": "Validating API responses before loading"
+      },
+      {
+        "track": "python",
+        "unit": "python-typing-validation",
+        "title": "Typing and validation at boundaries"
+      }
+    ]
   },
   {
     "slug": "testing",
@@ -68,6 +99,18 @@
         "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "python",
+        "unit": "python-pytest-transforms",
+        "title": "Testing transforms with pytest"
+      },
+      {
+        "track": "python",
+        "unit": "python-cursor-vs-offset-pagination",
+        "title": "Cursor vs offset pagination"
+      }
+    ]
   }
 ]

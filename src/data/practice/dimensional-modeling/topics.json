@@ -15,7 +15,19 @@
         "slug": "dimensional-modeling",
         "title": "Dimensional Modeling"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-grain-declaration",
+        "title": "Declaring the grain of a fact table"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-conformed-dimensions",
+        "title": "Conformed dimensions and the bus matrix"
+      }
+    ]
   },
   {
     "slug": "scd",
@@ -37,7 +49,19 @@
         "slug": "how-to-handle-late-arriving-data-in-snowflake",
         "title": "How to Handle Late-Arriving Data in Snowflake"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-late-arriving-dimension",
+        "title": "Late-arriving dimensions and inferred members"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-scd2-implementation",
+        "title": "Implementing SCD2: change detection, effective dates and the current flag"
+      }
+    ]
   },
   {
     "slug": "keys",
@@ -55,7 +79,19 @@
         "slug": "dimensional-modeling",
         "title": "Dimensional Modeling"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-surrogate-keys",
+        "title": "Surrogate keys, natural keys and degenerate dimensions"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-scd2-implementation",
+        "title": "Implementing SCD2: change detection, effective dates and the current flag"
+      }
+    ]
   },
   {
     "slug": "measures",
@@ -73,6 +109,18 @@
         "slug": "dimensional-modeling",
         "title": "Dimensional Modeling"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-additive-measures",
+        "title": "Additive, semi-additive and non-additive measures"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-fact-table-types",
+        "title": "Transaction, periodic snapshot, accumulating snapshot and factless facts"
+      }
+    ]
   }
 ]

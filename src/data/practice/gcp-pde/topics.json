@@ -10,12 +10,19 @@
         "title": "The Real Reason Data Engineers Fail Technical Interviews"
       }
     ],
-    "related": {
-      "glossary": {
-        "slug": "row-access-policy",
-        "title": "Row Access Policy (Snowflake)"
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "cdc-into-snowflake-medallion",
+        "title": "CDC into a Snowflake medallion"
+      },
+      {
+        "track": "system-design",
+        "unit": "iceberg-migration-decision",
+        "title": "Iceberg migration decision"
       }
-    }
+    ]
   },
   {
     "slug": "ingest-process",
@@ -28,7 +35,19 @@
         "title": "Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "cdc-into-snowflake-medallion",
+        "title": "CDC into a Snowflake medallion"
+      },
+      {
+        "track": "system-design",
+        "unit": "backfill-90-days-no-duplicates",
+        "title": "Backfill 90 days without duplicating"
+      }
+    ]
   },
   {
     "slug": "storing",
@@ -50,7 +69,19 @@
         "slug": "storage-lifecycle-savings-calculator",
         "title": "Storage Lifecycle & Tiering Savings Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "iceberg-migration-decision",
+        "title": "Iceberg migration decision"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-medallion-mapping",
+        "title": "Medallion layers versus modelling: what bronze, silver and gold actually decide"
+      }
+    ]
   },
   {
     "slug": "analysis",
@@ -63,12 +94,19 @@
         "title": "Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?"
       }
     ],
-    "related": {
-      "howto": {
-        "slug": "how-to-use-materialized-views-in-trino",
-        "title": "How to Use Materialized Views in Trino"
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "metric-fanout-contract",
+        "title": "Metric fanout and the join contract"
+      },
+      {
+        "track": "system-design",
+        "unit": "dashboard-vs-finance-numbers",
+        "title": "Dashboard numbers do not match finance"
       }
-    }
+    ]
   },
   {
     "slug": "maintain",
@@ -81,6 +119,18 @@
         "slug": "how-to-set-up-slot-reservations-in-bigquery",
         "title": "How to Set Up Slot Reservations in BigQuery"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "bad-rows-gold-quarantine-replay",
+        "title": "Bad rows in Gold: quarantine and replay"
+      },
+      {
+        "track": "system-design",
+        "unit": "warehouse-cost-spike-incident",
+        "title": "Warehouse cost-spike incident"
+      }
+    ]
   }
 ]

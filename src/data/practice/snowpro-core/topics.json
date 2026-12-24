@@ -19,7 +19,19 @@
         "slug": "how-to-optimize-storage-costs-in-snowflake",
         "title": "How to Optimize Storage Costs in Snowflake"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-three-layers",
+        "title": "Three-layer architecture"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-iceberg-maintenance",
+        "title": "Iceberg maintenance: compaction, snapshots, partition evolution"
+      }
+    ]
   },
   {
     "slug": "warehouses",
@@ -37,15 +49,23 @@
         "slug": "virtual-warehouse",
         "title": "Virtual Warehouse (Snowflake)"
       },
-      "howto": {
-        "slug": "how-to-optimise-query-performance-in-trino",
-        "title": "How to Optimise Query Performance in Trino"
-      },
       "tool": {
         "slug": "snowflake-warehouse-sizing",
         "title": "Warehouse Sizing Estimator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-multi-cluster",
+        "title": "Multi-cluster warehouses"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-slow-query-order",
+        "title": "Slow-query order of operations"
+      }
+    ]
   },
   {
     "slug": "data-loading",
@@ -67,7 +87,19 @@
         "slug": "snowflake-copy-into-generator",
         "title": "Snowflake COPY INTO Generator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-copy-vs-snowpipe",
+        "title": "COPY vs Snowpipe vs Snowpipe Streaming"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-stages-file-formats",
+        "title": "Stages, file formats, storage integrations"
+      }
+    ]
   },
   {
     "slug": "security",
@@ -89,7 +121,19 @@
         "slug": "how-to-restrict-access-with-network-policies-in-snowflake",
         "title": "How to Restrict Access with Network Policies in Snowflake"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-governance-audit-tags",
+        "title": "Governance: tags, classification, access history, erasure"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-row-access-composition",
+        "title": "Row access policies and policy composition"
+      }
+    ]
   },
   {
     "slug": "data-protection",
@@ -107,15 +151,23 @@
         "slug": "time-travel",
         "title": "Time Travel"
       },
-      "howto": {
-        "slug": "how-to-use-time-travel-in-bigquery",
-        "title": "How to Use Time Travel in BigQuery"
-      },
       "tool": {
         "slug": "snowflake-time-travel-cost-calculator",
         "title": "Time Travel & Fail-safe Cost Calculator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-time-travel-failsafe",
+        "title": "Time Travel vs Fail-safe"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-replication-failover",
+        "title": "Replication, failover groups, RPO/RTO"
+      }
+    ]
   },
   {
     "slug": "transformations",
@@ -128,11 +180,18 @@
         "title": "Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide"
       }
     ],
-    "related": {
-      "howto": {
-        "slug": "how-to-write-sql-scripts-and-stored-procedures-in-bigquery",
-        "title": "How to Write SQL Scripts and Stored Procedures in BigQuery"
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-dynamic-tables-vs-dbt",
+        "title": "Dynamic Tables vs dbt incremental vs Streams/Tasks"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-serverless-vs-warehouse",
+        "title": "Serverless vs warehouse compute"
       }
-    }
+    ]
   }
 ]

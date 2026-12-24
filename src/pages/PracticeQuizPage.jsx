@@ -1,8 +1,8 @@
 // src/pages/PracticeQuizPage.jsx
 // Orchestrates the full quiz flow: mode selection -> question loop -> results.
 
-import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { BookOpen, Cloud, Database, Flame, Sparkles } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -17,14 +17,13 @@ import { getQuiz } from '@/data/practice';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
-import { paceSeconds } from '@/lib/practice/mockExam';
 
 const TRACK_LINKS = {
   'snowpro-core': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
   'snowpro-genai': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
   'databricks-de': { interview: '/interview-prep/spark-kafka/', roadmap: '/roadmaps/data-platform-engineer' },
   'aws-de-associate': { interview: '/interview-prep/aws/', roadmap: '/roadmaps/data-platform-engineer' },
-  'fabric-de': { interview: '/interview-prep/aws/', roadmap: '/roadmaps/data-platform-engineer' },
+  'fabric-de': { interview: null, roadmap: '/roadmaps/data-platform-engineer' },
   'gcp-pde': { interview: null, roadmap: '/roadmaps/data-platform-engineer' },
   'dbt-analytics-engineer': { interview: '/interview-prep/dbt/', roadmap: '/roadmaps/analytics-engineer' },
   'airflow-fundamentals': { interview: '/interview-prep/airflow/', roadmap: '/roadmaps/data-engineer' },
@@ -50,10 +49,18 @@ const Icon = ({ name, className }) => {
 
 const PracticeQuizPage = () => {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
   const quiz = getQuiz(slug);
-  const [mode, setMode] = useState(null); // 'practice' | 'exam' | 'topic' | 'review'
+  const [mode, setMode] = useState(null); // 'practice' | 'topic' | 'review' | 'retry'
   const [topicSlug, setTopicSlug] = useState(null);
+  const [retryIds, setRetryIds] = useState(null);
+  const [reviewFilter, setReviewFilter] = useState('wrong');
   const store = useQuizStore();
+  const bookmarkCount = (store.bookmarks[slug] || []).length;
+
+  // Deep link from mock/topic restudy rails: ?mode=topic&topic=<slug>
+  const deepTopic = searchParams.get('mode') === 'topic' ? searchParams.get('topic') : null;
+  const deepStarted = useRef(false);
 
   const selectedQuestions = useMemo(() => {
     if (!quiz) return [];
@@ -64,33 +71,47 @@ const PracticeQuizPage = () => {
       const ids = new Set(store.bookmarks[slug] || []);
       return quiz.questions.filter((q) => ids.has(q.id));
     }
+    if (mode === 'retry' && retryIds) {
+      const ids = new Set(retryIds);
+      return quiz.questions.filter((q) => ids.has(q.id));
+    }
     return quiz.questions;
-  }, [quiz, mode, topicSlug, slug, store.bookmarks]);
+  }, [quiz, mode, topicSlug, slug, store.bookmarks, retryIds]);
 
-  // Exam Mode runs the whole bank: cert tracks at exam pace for that many
-  // questions, skill drills at our suggested whole-bank time.
-  const timeLimitSec = mode === 'exam' && quiz
-    ? (quiz.meta.kind === 'skill-drill'
-      ? quiz.meta.durationMinutes * 60
-      : paceSeconds(quiz.meta, quiz.questions.length, quiz.questions.length))
-    : null;
-
+  // No timed mode here: the mock-exam page is the single timed entry point.
   const q = useQuiz({
     questions: selectedQuestions,
     mode: mode || 'practice',
-    timeLimitSec,
     shuffleQuestions: true,
     shuffleOptions: true,
   });
 
-  // Persist attempt when quiz completes
   useEffect(() => {
-    if (q.status === 'complete' && q.total > 0) {
+    if (deepTopic && quiz && !deepStarted.current && quiz.topics.some((t) => t.slug === deepTopic)) {
+      deepStarted.current = true;
+      setMode('topic');
+      setTopicSlug(deepTopic);
+      setTimeout(() => q.start(), 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepTopic, quiz]);
+
+  const wrongIds = q.orderedQuestions
+    .filter((qq) => q.answers[qq.id]?.submitted && !q.answers[qq.id]?.correct)
+    .map((qq) => qq.id);
+  const reviewList = q.orderedQuestions.filter((qq) =>
+    reviewFilter === 'all' ? true : wrongIds.includes(qq.id));
+
+  // Persist attempt when quiz completes
+  const persistedSeed = useRef(-1);
+  useEffect(() => {
+    if (q.status === 'complete' && q.total > 0 && persistedSeed.current !== q.sessionSeed) {
+      persistedSeed.current = q.sessionSeed;
       const attempt = q.buildAttempt(slug, topicSlug ? { topicSlug } : {});
       store.addAttempt(attempt);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q.status]);
+  }, [q.status, q.sessionSeed]);
 
   if (!quiz) return <Navigate to="/practice" replace />;
 
@@ -180,16 +201,20 @@ const PracticeQuizPage = () => {
               <section className="mb-8">
                 <h2 className="text-white font-semibold text-lg mb-3">Choose a mode</h2>
                 <QuizModeSelector
-                  kind={meta.kind}
-                  bankVsExam={bankSmaller ? 'smaller' : 'larger'}
+                  bookmarkCount={bookmarkCount}
                   onSelect={(m) => {
                     setMode(m);
+                    setRetryIds(null);
                     if (m !== 'topic') {
                       setTopicSlug(null);
                       setTimeout(() => q.start(), 0);
                     }
                   }}
                 />
+                <p className="text-sm text-slate-400 mt-3">
+                  Timed practice lives in one place — the {isSkill ? 'timed drill' : 'mock exam'} below,
+                  with lengths, a question navigator, flags and a full review.
+                </p>
               </section>
 
               {mode === 'topic' && null}
@@ -220,8 +245,10 @@ const PracticeQuizPage = () => {
                   ))}
                 </ul>
                 <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {TRACK_LINKS[slug]?.interview && (
+                  {TRACK_LINKS[slug]?.interview ? (
                     <Link to={TRACK_LINKS[slug].interview} className="text-blue-300 hover:text-blue-200 underline">Interview questions for this track</Link>
+                  ) : (
+                    <span className="text-slate-400">No dedicated interview track for this exam yet — topic results link to the closest interview units.</span>
                   )}
                   {TRACK_LINKS[slug]?.roadmap && (
                     <Link to={TRACK_LINKS[slug].roadmap} className="text-blue-300 hover:text-blue-200 underline">Role roadmap</Link>
@@ -304,11 +331,7 @@ const PracticeQuizPage = () => {
                     }, {})}
                   />
                 </div>
-                <Timer
-                  timeLeft={q.timeLeft}
-                  elapsedSec={q.elapsedSec}
-                  mode={mode === 'exam' ? 'countdown' : 'elapsed'}
-                />
+                <Timer timeLeft={null} elapsedSec={q.elapsedSec} mode="elapsed" />
               </div>
 
               <QuestionCard
@@ -316,7 +339,7 @@ const PracticeQuizPage = () => {
                 answerState={q.answers[q.currentQuestion.id]}
                 onSelect={q.selectAnswer}
                 onSubmit={q.submitAnswer}
-                showFeedback={mode !== 'exam'}
+                showFeedback
                 quizSlug={slug}
               />
 
@@ -382,7 +405,58 @@ const PracticeQuizPage = () => {
                 </div>
               </div>
 
-              <WeaknessHeatmap topics={quiz.topics} breakdown={q.topicBreakdown} quizSlug={slug} />
+              <WeaknessHeatmap
+                topics={quiz.topics}
+                breakdown={q.topicBreakdown}
+                quizSlug={slug}
+                onDrillTopic={(t) => {
+                  setMode('topic');
+                  setTopicSlug(t);
+                  setRetryIds(null);
+                  setTimeout(() => q.start(), 0);
+                }}
+              />
+
+              <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h2 className="text-white font-semibold">Review your answers</h2>
+                  <div className="flex gap-1 text-sm" role="group" aria-label="Filter review">
+                    {[
+                      ['wrong', `Wrong (${wrongIds.length})`],
+                      ['all', `All (${q.total})`],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={reviewFilter === key}
+                        onClick={() => setReviewFilter(key)}
+                        className={`px-3 py-1.5 rounded-lg border ${reviewFilter === key ? 'border-blue-400 bg-blue-500/20 text-white' : 'border-slate-700 text-slate-300'}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {reviewList.length === 0 && (
+                  <p className="text-slate-400 text-sm">
+                    {reviewFilter === 'wrong' ? 'Nothing wrong in this attempt.' : 'Nothing to show.'}
+                  </p>
+                )}
+                <ol className="space-y-4">
+                  {reviewList.map((qq) => (
+                    <li key={qq.id}>
+                      <QuestionCard
+                        question={qq}
+                        answerState={q.answers[qq.id] || { selectedIds: [], submitted: true, correct: false }}
+                        onSelect={() => {}}
+                        onSubmit={() => {}}
+                        showFeedback
+                        quizSlug={slug}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              </section>
 
               <ShareScoreCard
                 quizSlug={slug}
@@ -393,13 +467,40 @@ const PracticeQuizPage = () => {
               />
 
               <div className="flex flex-wrap gap-3 justify-center pt-4">
+                {wrongIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRetryIds(wrongIds);
+                      setMode('retry');
+                      setTopicSlug(null);
+                      setReviewFilter('wrong');
+                      setTimeout(() => q.start(), 0);
+                    }}
+                    className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium"
+                  >
+                    Retry the {wrongIds.length} wrong
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    setMode(null);
-                    setTopicSlug(null);
+                    setReviewFilter('wrong');
+                    q.start();
                   }}
                   className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium"
+                >
+                  Retry whole set, reshuffled
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    q.reset();
+                    setMode(null);
+                    setTopicSlug(null);
+                    setRetryIds(null);
+                  }}
+                  className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium"
                 >
                   Try another mode
                 </button>

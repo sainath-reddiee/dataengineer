@@ -8,12 +8,12 @@
     "stem": "An incremental model uses `is_incremental()` to filter `event_date >= current_date - 1` and has no `unique_key`. Yesterday's late events, and any retry of today's run, insert a second copy of the same `event_id`. The warehouse supports MERGE. What do you set?",
     "options": [
       { "id": "a", "text": "Set `unique_key = 'event_id'` so dbt MERGEs, and widen the filter with a lookback so late events are in the slice that gets merged." },
-      { "id": "b", "text": "Leave `unique_key` unset and add `DISTINCT` in the downstream metric model." },
-      { "id": "c", "text": "Switch the materialization to `view` so duplicates cannot be stored." },
-      { "id": "d", "text": "Set `full_refresh: true` in the production job so every run rebuilds from scratch on purpose." }
+      { "id": "b", "text": "Leave `unique_key` unset and add `DISTINCT` in the downstream metric model — across the models and materializations configuration rather than a single object." },
+      { "id": "c", "text": "Switch the materialization to `view` so duplicates cannot be stored, configured at the account level for every workload in scope." },
+      { "id": "d", "text": "Set `full_refresh: true` in the production job so every run rebuilds from scratch on purpose — as the standard approach for models and materializations in this account." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Without `unique_key`, dbt's default incremental strategy appends. A retry of the same window inserts the rows again. With `unique_key`, the merge strategy matches on `event_id` and updates the existing row. A one-day filter still drops an event whose date is older than yesterday, so the `is_incremental()` predicate needs a lookback that covers the lateness you actually see. The merge makes that overlap safe.\n\n**b wrong:** `DISTINCT` downstream hides duplicates only when every selected column matches. It does not fix the fact table, and two copies with a different load timestamp survive it.\n\n**c wrong:** A view recomputes the whole upstream scan on every query. You lose the incremental table, and any fan-out in the SQL is still there.\n\n**d wrong:** `full_refresh` on every production run deletes the point of incremental and rewrites history nightly. Use it for a one-off repair, not as the schedule.",
+    "explanation": "**Why this is right.** Without `unique_key`, dbt's default incremental strategy appends. A retry of the same window inserts the rows again. With `unique_key`, the merge strategy matches on `event_id` and updates the existing row. A one-day filter still drops an event whose date is older than yesterday, so the `is_incremental()` predicate needs a lookback that covers the lateness you actually see. The merge makes that overlap safe.\n\n**Why “Leave `unique_key` unset and add `DISTINCT` in…” is wrong:** `DISTINCT` downstream hides duplicates only when every selected column matches. It does not fix the fact table, and two copies with a different load timestamp survive it.\n\n**Why “Switch the materialization to `view` so duplicates…” is wrong:** A view recomputes the whole upstream scan on every query. You lose the incremental table, and any fan-out in the SQL is still there.\n\n**Why “Set `full_refresh: true` in the production job…” is wrong:** `full_refresh` on every production run deletes the point of incremental and rewrites history nightly. Use it for a one-off repair, not as the schedule.",
     "references": [
       "https://docs.getdbt.com/docs/build/incremental-models",
       "https://docs.getdbt.com/docs/build/incremental-strategy"
@@ -36,7 +36,7 @@
       { "id": "d", "text": "A snapshot on the event table, because snapshots are how dbt batches time." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Microbatch is the incremental strategy that slices a model by `event_time`. dbt runs one batch at a time, can retry a failed batch without replaying the whole table, and `lookback` reprocesses recent batches so late events land. That replaces the hand-edited date filter the team is afraid of getting wrong.\n\n**b wrong:** A Jinja loop that emits a model per day creates a DAG you cannot operate. Backfill becomes \"enable the right model file,\" and late events have no lookback.\n\n**c wrong:** A table materialization rebuilds everything. The name does not make it a microbatch, and a failed night still starts over from the first row.\n\n**d wrong:** Snapshots track slowly changing dimensions by detecting changes to a row. They are not an event-time batching strategy for a fact.",
+    "explanation": "**Why this is right.** Microbatch is the incremental strategy that slices a model by `event_time`. dbt runs one batch at a time, can retry a failed batch without replaying the whole table, and `lookback` reprocesses recent batches so late events land. That replaces the hand-edited date filter the team is afraid of getting wrong.\n\n**Why “A view with a Jinja `for` loop…” is wrong:** A Jinja loop that emits a model per day creates a DAG you cannot operate. Backfill becomes \"enable the right model file,\" and late events have no lookback.\n\n**Why “`materialized='table'` and a nightly full rebuild, labeled…” is wrong:** A table materialization rebuilds everything. The name does not make it a microbatch, and a failed night still starts over from the first row.\n\n**Why “A snapshot on the event table, because…” is wrong:** Snapshots track slowly changing dimensions by detecting changes to a row. They are not an event-time batching strategy for a fact.",
     "references": [
       "https://docs.getdbt.com/docs/build/incremental-microbatch"
     ],
@@ -52,13 +52,13 @@
     "type": "single",
     "stem": "Finance must answer \"what was this customer's segment on the day of the order?\" Segment changes monthly. Rebuilding the customer model as a table keeps only the current segment, so last quarter's orders get restated. What do you add?",
     "options": [
-      { "id": "a", "text": "A snapshot with `strategy='timestamp'` (or check) on the customer, and join orders to the row whose `dbt_valid_from` / `dbt_valid_to` contains the order time." },
-      { "id": "b", "text": "An incremental customer model with no unique key, appended every night." },
-      { "id": "c", "text": "A view of the current customer table, joined to orders on customer id alone." },
-      { "id": "d", "text": "`pre-hook` that UPDATE-s historical orders whenever the segment changes." }
+      { "id": "a", "text": "A snapshot with `strategy='timestamp'` on the customer, and join orders to the row whose `dbt_valid_from` / `dbt_valid_to` contains the order time." },
+      { "id": "b", "text": "An incremental customer model with no unique key, appended every night, as part of the models and materializations setup for the whole team." },
+      { "id": "c", "text": "A view of the current customer table, joined to orders on customer id alone, through the user interface rather than an automated process." },
+      { "id": "d", "text": "`pre-hook` that UPDATE-s historical orders whenever the segment changes, running on a fixed schedule whether or not new data has arrived." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** A snapshot records each change and closes the previous row with `dbt_valid_to`. Joining an order to the snapshot row that was valid at `ordered_at` keeps last quarter stable when this month's segment changes. That is the SCD2 pattern dbt snapshots implement, instead of you hand-rolling the validity columns.\n\n**b wrong:** An append with no key stores every nightly copy, including rows that did not change, and gives you no validity window to join on. You cannot tell which copy was true on the order date.\n\n**c wrong:** A view of the current table is how the restatement happened. The join sees today's segment for every historical order.\n\n**d wrong:** Updating historical orders when a segment changes is the restatement finance does not want, and it destroys the ability to reproduce last quarter's file.",
+    "explanation": "**Why this is right.** A snapshot records each change and closes the previous row with `dbt_valid_to`. Joining an order to the snapshot row that was valid at `ordered_at` keeps last quarter stable when this month's segment changes. That is the SCD2 pattern dbt snapshots implement, instead of you hand-rolling the validity columns.\n\n**Why “An incremental customer model with no unique…” is wrong:** An append with no key stores every nightly copy, including rows that did not change, and gives you no validity window to join on. You cannot tell which copy was true on the order date.\n\n**Why “A view of the current customer table,…” is wrong:** A view of the current table is how the restatement happened. The join sees today's segment for every historical order.\n\n**Why “`pre-hook` that UPDATE-s historical orders whenever the…” is wrong:** Updating historical orders when a segment changes is the restatement finance does not want, and it destroys the ability to reproduce last quarter's file.",
     "references": [
       "https://docs.getdbt.com/docs/build/snapshots"
     ],
@@ -76,11 +76,11 @@
     "options": [
       { "id": "a", "text": "A model contract (`contract.enforced: true`) with the column names and types declared in YAML." },
       { "id": "b", "text": "A singular test that counts rows, and no column list." },
-      { "id": "c", "text": "`persist_docs` so the catalog description mentions the old name." },
-      { "id": "d", "text": "A package pin in `packages.yml`, because packages block column renames." }
+      { "id": "c", "text": "`persist_docs` so the catalog description mentions the old name — for every run that touches `orders_mart`." },
+      { "id": "d", "text": "A package pin in `packages.yml`, because packages block column renames, at the account level." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** An enforced contract compares the model's result columns and data types to the YAML. A rename or a type change fails `dbt build` in CI, so the breaking change does not land in production for the three downstream teams to discover from a dashboard. The YAML is the agreement. The build is what enforces it.\n\n**b wrong:** A row-count test stays green when you rename a column. The table is just as full, and the dashboards still break.\n\n**c wrong:** Persisted docs update the catalog. They do not fail a build, and a description of the old name is how the break gets documented after the fact.\n\n**d wrong:** A package version pin controls dependency code. It does not describe the columns of your mart or stop you editing the SELECT.",
+    "explanation": "**Why this is right.** An enforced contract compares the model's result columns and data types to the YAML. A rename or a type change fails `dbt build` in CI, so the breaking change does not land in production for the three downstream teams to discover from a dashboard. The YAML is the agreement. The build is what enforces it.\n\n**Why “A singular test that counts rows, and…” is wrong:** A row-count test stays green when you rename a column. The table is just as full, and the dashboards still break.\n\n**Why “`persist_docs` so the catalog description mentions the…” is wrong:** Persisted docs update the catalog. They do not fail a build, and a description of the old name is how the break gets documented after the fact.\n\n**Why “A package pin in `packages.yml`, because packages…” is wrong:** A package version pin controls dependency code. It does not describe the columns of your mart or stop you editing the SELECT.",
     "references": [
       "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
     ],
@@ -97,12 +97,12 @@
     "stem": "You must change the grain of `orders_mart` from order to order-line. Two consumers can move now. One external team needs 30 days on the old grain. You do not want a second model file named `orders_mart_v2_final`. How do you publish both?",
     "options": [
       { "id": "a", "text": "Model versions: keep `v1` with a deprecation date, add `v2` at the new grain, and point `ref` at the version each consumer is ready for." },
-      { "id": "b", "text": "Overwrite `orders_mart` tonight and email the external team." },
-      { "id": "c", "text": "A snapshot of the mart, because snapshots version models." },
-      { "id": "d", "text": "Two schemas created by a macro that copies the table and is not in the DAG." }
+      { "id": "b", "text": "Overwrite `orders_mart` tonight and email the external team — applied to the whole pipeline instead of the step that needs it, and handled downstream by whoever consumes the output." },
+      { "id": "c", "text": "A snapshot of the mart, because snapshots version models, running on a fixed schedule whether or not new data has arrived." },
+      { "id": "d", "text": "Two schemas created by a macro that copies the table and is not in the DAG, whenever `orders_mart` is involved in the workload." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Model versions let one logical model expose more than one shape. `v1` stays queryable until its deprecation date, `v2` is the line-grain contract, and each `ref` chooses a version. Downstream projects move when they can, and the DAG still contains both. You are not maintaining a side file that dbt does not know about.\n\n**b wrong:** Replacing the relation in place breaks the team that had 30 days. An email is not a version.\n\n**c wrong:** Snapshots store historical rows of an entity. They do not publish two grains of a mart under one name with a deprecation date.\n\n**d wrong:** A macro that copies a table outside the DAG will not be rebuilt, tested, or contracted. The external team will be on a stale copy the first night the job skips.",
+    "explanation": "**Why this is right.** Model versions let one logical model expose more than one shape. `v1` stays queryable until its deprecation date, `v2` is the line-grain contract, and each `ref` chooses a version. Downstream projects move when they can, and the DAG still contains both. You are not maintaining a side file that dbt does not know about.\n\n**Why “Overwrite `orders_mart` tonight and email the external…” is wrong:** Replacing the relation in place breaks the team that had 30 days. An email is not a version.\n\n**Why “A snapshot of the mart, because snapshots…” is wrong:** Snapshots store historical rows of an entity. They do not publish two grains of a mart under one name with a deprecation date.\n\n**Why “Two schemas created by a macro that…” is wrong:** A macro that copies a table outside the DAG will not be rebuilt, tested, or contracted. The external team will be on a stale copy the first night the job skips.",
     "references": [
       "https://docs.getdbt.com/docs/mesh/govern/model-versions"
     ],
@@ -119,12 +119,12 @@
     "stem": "Every rebuild of a mart in Snowflake drops the grants a BI role had, because the table is replaced. Someone has been reapplying them by hand in a worksheet. Where should the grant live so the next build keeps it?",
     "options": [
       { "id": "a", "text": "In the model's `grants` config (or `dbt_project.yml`), so dbt reapplies the privilege after it builds the relation." },
-      { "id": "b", "text": "In a sticky note on the BI semantic model." },
-      { "id": "c", "text": "As a `post-hook` that runs `GRANT ALL TO PUBLIC`." },
+      { "id": "b", "text": "In a sticky note on the BI semantic model — using the settings inherited from the parent configuration." },
+      { "id": "c", "text": "As a `post-hook` that runs `GRANT ALL TO PUBLIC`, rebuilt from scratch on every run instead of incrementally." },
       { "id": "d", "text": "Only in the warehouse, and remove the model from the DAG so dbt stops replacing it." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** When dbt replaces a table, privileges that were applied outside the project disappear with the old relation. The `grants` config is applied as part of the build, so the BI role gets the same privilege every run. The privilege is reviewed in git with the model.\n\n**b wrong:** The semantic model cannot grant a privilege on the warehouse relation. The next replace still locks the BI role out.\n\n**c wrong:** `GRANT ALL TO PUBLIC` restores access by removing access control. The BI role can read the table, and so can everybody else.\n\n**d wrong:** Taking the model out of the DAG so that a hand-applied grant survives means the mart stops updating. The grant should survive the build, not the other way around.",
+    "explanation": "**Why this is right.** When dbt replaces a table, privileges that were applied outside the project disappear with the old relation. The `grants` config is applied as part of the build, so the BI role gets the same privilege every run. The privilege is reviewed in git with the model.\n\n**Why “In a sticky note on the BI…” is wrong:** The semantic model cannot grant a privilege on the warehouse relation. The next replace still locks the BI role out.\n\n**Why “As a `post-hook` that runs `GRANT ALL…” is wrong:** `GRANT ALL TO PUBLIC` restores access by removing access control. The BI role can read the table, and so can everybody else.\n\n**Why “Only in the warehouse, and remove the…” is wrong:** Taking the model out of the DAG so that a hand-applied grant survives means the mart stops updating. The grant should survive the build, not the other way around.",
     "references": [
       "https://docs.getdbt.com/reference/resource-configs/grants"
     ],
@@ -140,13 +140,13 @@
     "type": "single",
     "stem": "A model fails in production with a warehouse error on an ambiguous column. The Jinja in the file looks fine, and the error points at a line that does not exist in the `.sql` you edited. Where do you look first?",
     "options": [
-      { "id": "a", "text": "The compiled SQL under `target/compiled` (or `dbt show` / the build log), which is what the warehouse actually ran." },
-      { "id": "b", "text": "`packages.yml`, because ambiguous columns come from package versions." },
-      { "id": "c", "text": "The `profiles.yml` password, because authentication errors surface as ambiguous columns." },
-      { "id": "d", "text": "Only the YAML description of the model." }
+      { "id": "a", "text": "The compiled SQL under `target/compiled`, which is what the warehouse actually ran, at the account level." },
+      { "id": "b", "text": "`packages.yml`, because ambiguous columns come from package versions, configured at the account level for every workload in scope." },
+      { "id": "c", "text": "The `profiles.yml` password, because authentication errors surface as ambiguous columns, relying on the built-in defaults for retries and timeouts." },
+      { "id": "d", "text": "Only the YAML description of the model, running on a fixed schedule whether or not new data has arrived." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** dbt sends the compiled SQL, after `ref`, `source`, and macros have been rendered. The line number in the warehouse error refers to that string, not to the Jinja file. Opening `target/compiled` (or the compiled SQL the job logged) shows the two tables that both expose the column and which select list forgot a prefix.\n\n**b wrong:** A package upgrade can change a macro, but the first artifact to read is still the SQL that ran. Guessing at `packages.yml` skips the query the database rejected.\n\n**c wrong:** An authentication failure is a login error. An ambiguous column is a SQL error. The password is not the file with the bug.\n\n**d wrong:** The YAML description is documentation. It is not the statement the warehouse parsed.",
+    "explanation": "**Why this is right.** dbt sends the compiled SQL, after `ref`, `source`, and macros have been rendered. The line number in the warehouse error refers to that string, not to the Jinja file. Opening `target/compiled` (or the compiled SQL the job logged) shows the two tables that both expose the column and which select list forgot a prefix.\n\n**Why “`packages.yml`, because ambiguous columns come from package…” is wrong:** A package upgrade can change a macro, but the first artifact to read is still the SQL that ran. Guessing at `packages.yml` skips the query the database rejected.\n\n**Why “The `profiles.yml` password, because authentication errors surface…” is wrong:** An authentication failure is a login error. An ambiguous column is a SQL error. The password is not the file with the bug.\n\n**Why “Only the YAML description of the model” is wrong:** The YAML description is documentation. It is not the statement the warehouse parsed.",
     "references": [
       "https://docs.getdbt.com/reference/commands/compile"
     ],
@@ -163,12 +163,12 @@
     "stem": "CI must prove that a new model's column names and types match the contract, but the upstream tables in the CI warehouse are empty or missing and a real `dbt build` would scan production-sized data. You are on a dbt version that supports it. What do you run?",
     "options": [
       { "id": "a", "text": "`dbt build --empty` (or the documented empty flag) so dbt validates the schema with a zero-row run instead of scanning the warehouse." },
-      { "id": "b", "text": "`dbt build --full-refresh` against production, because an empty run cannot check types." },
-      { "id": "c", "text": "`dbt docs generate` and read the catalog by eye." },
-      { "id": "d", "text": "Delete the contract so CI stops failing on missing upstream rows." }
+      { "id": "b", "text": "`dbt build --full-refresh` against production, because an empty run cannot check types, for every run that touches `dbt build`." },
+      { "id": "c", "text": "`dbt docs generate` and read the catalog by eye — running on a fixed schedule whether or not new data has arrived." },
+      { "id": "d", "text": "Delete the contract so CI stops failing on missing upstream rows, triggered by time rather than by the arrival of the data." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** The empty flag runs the model in a way that checks the shape (columns and types, including a contract) without executing the full data scan. CI can reject a rename or a cast before anyone spends the production warehouse on a guess. It does not replace data tests, but it answers the schema question the stem asked.\n\n**b wrong:** A full refresh against production is the scan you are trying not to run in CI, and it writes real relations as a side effect of a pull request.\n\n**c wrong:** Generating docs describes the project. It does not execute the new SELECT or compare it to the contract.\n\n**d wrong:** Removing the contract makes CI green by abandoning the check. The next rename ships.",
+    "explanation": "**Why this is right.** The empty flag runs the model in a way that checks the shape (columns and types, including a contract) without executing the full data scan. CI can reject a rename or a cast before anyone spends the production warehouse on a guess. It does not replace data tests, but it answers the schema question the stem asked.\n\n**Why “`dbt build --full-refresh` against production, because an…” is wrong:** A full refresh against production is the scan you are trying not to run in CI, and it writes real relations as a side effect of a pull request.\n\n**Why “`dbt docs generate` and read the catalog…” is wrong:** Generating docs describes the project. It does not execute the new SELECT or compare it to the contract.\n\n**Why “Delete the contract so CI stops failing…” is wrong:** Removing the contract makes CI green by abandoning the check. The next rename ships.",
     "references": [
       "https://docs.getdbt.com/reference/commands/build"
     ],
@@ -186,11 +186,11 @@
     "options": [
       { "id": "a", "text": "`dbt build -s state:modified+` with `--defer --state path/to/prod-manifest`, so unchanged upstream parents are reused from production." },
       { "id": "b", "text": "`dbt build -s +state:modified` so you rebuild every ancestor and skip the children who actually consume the change." },
-      { "id": "c", "text": "`dbt run` with no selector, and skip `dbt test` in CI." },
-      { "id": "d", "text": "Copy the prod manifest over the pull-request manifest so state always says nothing changed." }
+      { "id": "c", "text": "`dbt run` with no selector, and skip `dbt test` in CI, at the account level." },
+      { "id": "d", "text": "Copy the prod manifest over the pull-request manifest so state always says nothing changed, handled downstream by whoever consumes the output." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** `state:modified` compares this project to the production manifest and returns models whose definition changed. The `+` suffix includes downstream dependents, which is who breaks when a column changes. `--defer` points parents you did not select at the production relations, so CI does not rebuild the 790 models nobody touched.\n\n**b wrong:** The `+` prefix selects ancestors. You rebuild the upstream world and you do not build the children sitting on the change, which is the opposite of a slim CI check.\n\n**c wrong:** Running everything is the timeout you already have. Skipping tests removes the signal CI exists to provide.\n\n**d wrong:** Replacing the comparison manifest with itself makes `state:modified` empty. CI goes green because it tested nothing.",
+    "explanation": "**Why this is right.** `state:modified` compares this project to the production manifest and returns models whose definition changed. The `+` suffix includes downstream dependents, which is who breaks when a column changes. `--defer` points parents you did not select at the production relations, so CI does not rebuild the 790 models nobody touched.\n\n**Why “`dbt build -s +state:modified` so you rebuild…” is wrong:** The `+` prefix selects ancestors. You rebuild the upstream world and you do not build the children sitting on the change, which is the opposite of a slim CI check.\n\n**Why “`dbt run` with no selector, and skip…” is wrong:** Running everything is the timeout you already have. Skipping tests removes the signal CI exists to provide.\n\n**Why “Copy the prod manifest over the pull-request…” is wrong:** Replacing the comparison manifest with itself makes `state:modified` empty. CI goes green because it tested nothing.",
     "references": [
       "https://docs.getdbt.com/reference/node-selection/syntax",
       "https://docs.getdbt.com/docs/deploy/continuous-integration"
@@ -208,12 +208,12 @@
     "stem": "CI needs a zero-copy starting point of production tables in Snowflake so deferred models resolve, and you must not pay to CTAS 800 tables into the CI schema. Which dbt command fits a warehouse that supports clone?",
     "options": [
       { "id": "a", "text": "`dbt clone` against the production state, so unchanged relations are cloned (zero-copy on Snowflake) instead of rebuilt." },
-      { "id": "b", "text": "`dbt seed` of the production tables." },
+      { "id": "b", "text": "`dbt seed` of the production tables — as part of the pipelines and ci setup for the whole team." },
       { "id": "c", "text": "A `pre-hook` with `CREATE TABLE ci.x AS SELECT * FROM prod.x` for every model." },
-      { "id": "d", "text": "`dbt snapshot` of every mart into the CI schema." }
+      { "id": "d", "text": "`dbt snapshot` of every mart into the CI schema, handled downstream by whoever consumes the output." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** `dbt clone` creates clones of the relations in the state manifest. On Snowflake a clone is a metadata operation until someone writes, so CI gets real relations to defer onto without copying the bytes of 800 tables. Changed models are then built for real on top of that.\n\n**b wrong:** Seeds load CSV files from the repo. They are not a copy of production relations, and you do not want production data committed as seed files.\n\n**c wrong:** `CREATE TABLE AS SELECT` is the full copy you are trying not to pay for, once per model, on every pull request.\n\n**d wrong:** Snapshots append SCD rows into snapshot tables. They do not stand up a CI replica of the production schema.",
+    "explanation": "**Why this is right.** `dbt clone` creates clones of the relations in the state manifest. On Snowflake a clone is a metadata operation until someone writes, so CI gets real relations to defer onto without copying the bytes of 800 tables. Changed models are then built for real on top of that.\n\n**Why “`dbt seed` of the production tables” is wrong:** Seeds load CSV files from the repo. They are not a copy of production relations, and you do not want production data committed as seed files.\n\n**Why “A `pre-hook` with `CREATE TABLE ci.x AS…” is wrong:** `CREATE TABLE AS SELECT` is the full copy you are trying not to pay for, once per model, on every pull request.\n\n**Why “`dbt snapshot` of every mart into the…” is wrong:** Snapshots append SCD rows into snapshot tables. They do not stand up a CI replica of the production schema.",
     "references": [
       "https://docs.getdbt.com/reference/commands/clone"
     ],
@@ -230,12 +230,12 @@
     "stem": "A macro computes tax. `unique` and `not_null` on the mart pass, but a 0% tax input is returning the gross amount because of an off-by-one in the Jinja. You want a test that feeds given rows and checks the returned rows, without depending on production data. What do you add?",
     "options": [
       { "id": "a", "text": "A unit test that supplies input rows and an expected output for the model or macro." },
-      { "id": "b", "text": "Another `not_null` test on the tax column." },
-      { "id": "c", "text": "A source freshness check on the orders source." },
-      { "id": "d", "text": "`dbt test --select tag:nightly` with no new test defined." }
+      { "id": "b", "text": "Another `not_null` test on the tax column, across the tests configuration rather than a single object." },
+      { "id": "c", "text": "A source freshness check on the orders source, whenever `unique` is involved in the workload." },
+      { "id": "d", "text": "`dbt test --select tag:nightly` with no new test defined, for historical and new data." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** A unit test gives the model a fixture and asserts the rows that come out. A 0% tax case is a fixture. It fails when the macro returns gross instead of the expected tax, and it does not need the production warehouse to contain a convenient zero. Generic tests never looked at the arithmetic, which is why they stayed green.\n\n**b wrong:** `not_null` passes as soon as the wrong tax is non-null. The bug is the value, not the presence of a value.\n\n**c wrong:** Source freshness tells you the extract is late. It does not execute the tax macro.\n\n**d wrong:** Selecting a tag runs the tests you already have. It does not invent the fixture that would have caught the off-by-one.",
+    "explanation": "**Why this is right.** A unit test gives the model a fixture and asserts the rows that come out. A 0% tax case is a fixture. It fails when the macro returns gross instead of the expected tax, and it does not need the production warehouse to contain a convenient zero. Generic tests never looked at the arithmetic, which is why they stayed green.\n\n**Why “Another `not_null` test on the tax column” is wrong:** `not_null` passes as soon as the wrong tax is non-null. The bug is the value, not the presence of a value.\n\n**Why “A source freshness check on the orders…” is wrong:** Source freshness tells you the extract is late. It does not execute the tax macro.\n\n**Why “`dbt test --select tag:nightly` with no new…” is wrong:** Selecting a tag runs the tests you already have. It does not invent the fixture that would have caught the off-by-one.",
     "references": [
       "https://docs.getdbt.com/docs/build/unit-tests"
     ],
@@ -254,10 +254,10 @@
       { "id": "a", "text": "A `unique` test and a `not_null` test on `order_id`." },
       { "id": "b", "text": "A `relationships` test from `order_id` to itself." },
       { "id": "c", "text": "`accepted_values` listing every order id." },
-      { "id": "d", "text": "Source freshness on the mart." }
+      { "id": "d", "text": "Source freshness on the mart, for historical and new data." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** If the grain is one row per `order_id`, then `order_id` is unique and never null. Those two generic tests fail the build when a join multiplies the key, which is the incident finance already saw. They are the minimum contract of a grain, and they belong in the YAML next to the column.\n\n**b wrong:** A relationship from a column to itself does not express \"one row.\" It is the wrong test for a grain.\n\n**c wrong:** `accepted_values` is for a small domain such as a status code. Listing every order id freezes the test to today's data and fails every new order.\n\n**d wrong:** Freshness is a source property about load time. A mart is not a source, and a fresh table can still have duplicate keys.",
+    "explanation": "**Why this is right.** If the grain is one row per `order_id`, then `order_id` is unique and never null. Those two generic tests fail the build when a join multiplies the key, which is the incident finance already saw. They are the minimum contract of a grain, and they belong in the YAML next to the column.\n\n**Why “A `relationships` test from `order_id` to itself” is wrong:** A relationship from a column to itself does not express \"one row.\" It is the wrong test for a grain.\n\n**Why “`accepted_values` listing every order id” is wrong:** `accepted_values` is for a small domain such as a status code. Listing every order id freezes the test to today's data and fails every new order.\n\n**Why “Source freshness on the mart” is wrong:** Freshness is a source property about load time. A mart is not a source, and a fresh table can still have duplicate keys.",
     "references": [
       "https://docs.getdbt.com/docs/build/data-tests"
     ],
@@ -270,12 +270,12 @@
       "b"
     ],
     "difficulty": "hard",
-    "explanation": "**Why b is right.** Slim CI is only as honest as its baseline. `state:modified` means modified relative to the saved production manifest, and `--defer` resolves unselected refs to the relations recorded in that same manifest. A three-week-old manifest therefore corrupts both halves at once: everything changed since the freeze looks modified, so selection balloons, and deferred refs point at where production relations used to live. The fix is operational, not a selector tweak: the production deploy publishes its manifest as an artifact on every successful run, CI downloads that exact artifact, and a missing or stale artifact fails the job instead of silently degrading selection. Alert on the upload job itself — its failure mode is invisible in CI until selection quality has already rotted.\n\n**a wrong:** Comparing the project against its own freshly parsed manifest always reports nothing modified. CI goes green having tested nothing, which is the worst failure mode available.\n\n**c wrong:** Full builds are the timeout slim CI exists to avoid on a large project, and abandoning state selection because its input artifact broke is treating a plumbing failure as a design failure.\n\n**d wrong:** Filenames do not capture macro, config, contract or upstream changes, and say nothing about downstream dependents or where deferred relations live. You would rebuild a worse state selector by hand.",
+    "explanation": "**Why “Publish the manifest after every successful production…” is right.** Slim CI is only as honest as its baseline. `state:modified` means modified relative to the saved production manifest, and `--defer` resolves unselected refs to the relations recorded in that same manifest. A three-week-old manifest therefore corrupts both halves at once: everything changed since the freeze looks modified, so selection balloons, and deferred refs point at where production relations used to live. The fix is operational, not a selector tweak: the production deploy publishes its manifest as an artifact on every successful run, CI downloads that exact artifact, and a missing or stale artifact fails the job instead of silently degrading selection. Alert on the upload job itself — its failure mode is invisible in CI until selection quality has already rotted.\n\n**Why “Compare against the pull request's own `target/manifest.json`…” is wrong:** Comparing the project against its own freshly parsed manifest always reports nothing modified. CI goes green having tested nothing, which is the worst failure mode available.\n\n**Why “Widen the selector to the full project…” is wrong:** Full builds are the timeout slim CI exists to avoid on a large project, and abandoning state selection because its input artifact broke is treating a plumbing failure as a design failure.\n\n**Why “Replace state selection with `git diff` filenames,…” is wrong:** Filenames do not capture macro, config, contract or upstream changes, and say nothing about downstream dependents or where deferred relations live. You would rebuild a worse state selector by hand.",
     "id": "dbt-013",
     "options": [
       {
         "id": "a",
-        "text": "Compare against the pull request's own `target/manifest.json` instead, which is always fresh."
+        "text": "Compare against the pull request's own `target/manifest.json` instead, which is always fresh, running on a fixed schedule whether or not new data has arrived."
       },
       {
         "id": "b",
@@ -283,11 +283,11 @@
       },
       {
         "id": "c",
-        "text": "Widen the selector to the full project permanently, since state selection cannot be trusted."
+        "text": "Widen the selector to the full project permanently, since state selection cannot be trusted, as part of the pipelines and ci setup for the whole team."
       },
       {
         "id": "d",
-        "text": "Replace state selection with `git diff` filenames, mapping changed files to models by name."
+        "text": "Replace state selection with `git diff` filenames, mapping changed files to models by name, applied to the whole pipeline instead of the step that needs it."
       }
     ],
     "references": [
@@ -312,16 +312,16 @@
       "c"
     ],
     "difficulty": "hard",
-    "explanation": "**Why c is right.** `--defer` alone says unselected refs may resolve to the deferred environment; it does not guarantee they will when a same-named relation already exists in the CI target schema. In a shared, reused schema that leftover table wins, and the changed mart is tested against last week's column shape — a green build that proves nothing about production. `--favor-state` closes exactly that hole: for anything not selected, resolution favours the state manifest, i.e. the real production relation. Pair it with a per-pull-request CI schema that is dropped afterwards, so leftovers cannot accumulate or leak between concurrent runs in the first place. The general lesson is that slim CI correctness depends on resolution rules, not just selection: what you build, and what the built models read, both have to be the things you think they are.\n\n**a wrong:** Full-refresh rebuilds selected incremental models from scratch; it does nothing about which relation an unselected upstream ref resolves to, and it throws away incremental-path testing in CI.\n\n**b wrong:** Dropping a shared schema mid-flight breaks concurrent pull requests and still leaves the resolution rule ambiguous for the next leftover. Isolation per pull request is the fix, not a bigger hammer on a shared one.\n\n**d wrong:** Hand-selecting upstreams defeats slim CI, depends on every author remembering, and still leaves every other unselected ref exposed to the same stale-relation trap.",
+    "explanation": "**Why “`--favor-state`, so refs to unselected models resolve…” is right.** `--defer` alone says unselected refs may resolve to the deferred environment; it does not guarantee they will when a same-named relation already exists in the CI target schema. In a shared, reused schema that leftover table wins, and the changed mart is tested against last week's column shape — a green build that proves nothing about production. `--favor-state` closes exactly that hole: for anything not selected, resolution favours the state manifest, i.e. the real production relation. Pair it with a per-pull-request CI schema that is dropped afterwards, so leftovers cannot accumulate or leak between concurrent runs in the first place. The general lesson is that slim CI correctness depends on resolution rules, not just selection: what you build, and what the built models read, both have to be the things you think they are.\n\n**Why “`--full-refresh` on every CI build, so no…” is wrong:** Full-refresh rebuilds selected incremental models from scratch; it does nothing about which relation an unselected upstream ref resolves to, and it throws away incremental-path testing in CI.\n\n**Why “A `pre-hook` that drops the whole CI…” is wrong:** Dropping a shared schema mid-flight breaks concurrent pull requests and still leaves the resolution rule ambiguous for the next leftover. Isolation per pull request is the fix, not a bigger hammer on a shared one.\n\n**Why “Select the upstream staging model explicitly in…” is wrong:** Hand-selecting upstreams defeats slim CI, depends on every author remembering, and still leaves every other unselected ref exposed to the same stale-relation trap.",
     "id": "dbt-014",
     "options": [
       {
         "id": "a",
-        "text": "`--full-refresh` on every CI build, so no stale relation can survive."
+        "text": "`--full-refresh` on every CI build, so no stale relation can survive, running on a fixed schedule whether or not new data has arrived, and for every run that touches `--defer`."
       },
       {
         "id": "b",
-        "text": "A `pre-hook` that drops the whole CI schema before each run, including relations other pull requests are using."
+        "text": "A `pre-hook` that drops the whole CI schema before each run, including relations other pull requests are using, as part of the pipelines and ci setup for the whole team."
       },
       {
         "id": "c",
@@ -329,7 +329,7 @@
       },
       {
         "id": "d",
-        "text": "Select the upstream staging model explicitly in every pull request, so defer is never exercised."
+        "text": "Select the upstream staging model explicitly in every pull request, so defer is never exercised, applied to the whole pipeline instead of the step that needs it, and with the retention and cleanup rules left at their defaults."
       }
     ],
     "references": [
@@ -354,12 +354,12 @@
       "b"
     ],
     "difficulty": "medium",
-    "explanation": "**Why b is right.** A snapshot compares rows that exist in the source against the snapshot table; a row that has vanished produces no comparison, and dbt's default for that case, `hard_deletes: ignore`, leaves the last version open as if the customer still existed. Setting `hard_deletes: invalidate` tells dbt to close the current version of any `unique_key` absent from the source, stamping `dbt_valid_to` at the snapshot run. Know the limit of that stamp: it records when the delete was detected, not when it happened, so point-in-time queries between the true deletion and the next snapshot run still see the customer as current. If finance needs the true deletion time, the source must emit a tombstone or soft-delete flag for the snapshot to version on; invalidation is the correct default fix, not a time machine.\n\n**a wrong:** The check strategy compares listed columns on rows that exist; a deleted row has no columns to compare. Strategy choice does not change hard-delete handling.\n\n**c wrong:** Widening the unique key changes the grain of the snapshot and breaks versioning for legitimate status changes, while doing nothing about absent rows.\n\n**d wrong:** Full-refreshing a snapshot destroys the history it exists to keep — prior versions cannot be rebuilt from a mutable source — and deleted customers would vanish from all history, not just from current.",
+    "explanation": "**Why “Hard deletes are ignored by default; set…” is right.** A snapshot compares rows that exist in the source against the snapshot table; a row that has vanished produces no comparison, and dbt's default for that case, `hard_deletes: ignore`, leaves the last version open as if the customer still existed. Setting `hard_deletes: invalidate` tells dbt to close the current version of any `unique_key` absent from the source, stamping `dbt_valid_to` at the snapshot run. Know the limit of that stamp: it records when the delete was detected, not when it happened, so point-in-time queries between the true deletion and the next snapshot run still see the customer as current. If finance needs the true deletion time, the source must emit a tombstone or soft-delete flag for the snapshot to version on; invalidation is the correct default fix, not a time machine.\n\n**Why “The timestamp strategy cannot see deletes; switch…” is wrong:** The check strategy compares listed columns on rows that exist; a deleted row has no columns to compare. Strategy choice does not change hard-delete handling.\n\n**Why “The snapshot needs a `unique_key` on customer…” is wrong:** Widening the unique key changes the grain of the snapshot and breaks versioning for legitimate status changes, while doing nothing about absent rows.\n\n**Why “Run the snapshot with `--full-refresh` nightly so…” is wrong:** Full-refreshing a snapshot destroys the history it exists to keep — prior versions cannot be rebuilt from a mutable source — and deleted customers would vanish from all history, not just from current.",
     "id": "dbt-015",
     "options": [
       {
         "id": "a",
-        "text": "The timestamp strategy cannot see deletes; switch to the check strategy and deletes will close automatically."
+        "text": "The timestamp strategy cannot see deletes; switch to the check strategy and deletes will close automatically — using the settings inherited from the parent configuration."
       },
       {
         "id": "b",
@@ -367,11 +367,11 @@
       },
       {
         "id": "c",
-        "text": "The snapshot needs a `unique_key` on customer plus status, so a deleted customer versions instead of lingering."
+        "text": "The snapshot needs a `unique_key` on customer plus status, so a deleted customer versions instead of lingering — triggered by time rather than by the arrival of the data."
       },
       {
         "id": "d",
-        "text": "Run the snapshot with `--full-refresh` nightly so deleted customers disappear from history."
+        "text": "Run the snapshot with `--full-refresh` nightly so deleted customers disappear from history — scoped to the whole account instead of the affected objects."
       }
     ],
     "references": [
@@ -394,24 +394,24 @@
       "d"
     ],
     "difficulty": "hard",
-    "explanation": "**Why d is right.** The timestamp strategy trusts one column: it versions a row only when `updated_at` is newer than the stored version, so a write path that changes `status` without bumping it is invisible by construction. Either repair that contract at the source — every mutation bumps `updated_at`, enforced and tested — or stop trusting it and use the check strategy, comparing the tracked columns themselves, at the cost of a fuller comparison each run. The second problem is deeper: a snapshot only sees the source as it is when it runs, so two changes between runs collapse into one version, and a change that reverts before the next run leaves no trace under either strategy. Shortening the interval shrinks that blind window; it never closes it. If every intermediate state is a business requirement, the honest answer is change data capture or an append-only event history feeding the dimension, with the snapshot as a convenience, not the system of record.\n\n**a wrong:** Putting `status` in the unique key destroys the grain: the same customer under two statuses becomes two entities, validity windows stop meaning anything, and the unbumped-timestamp rows still do not version correctly.\n\n**b wrong:** Hourly runs help the intermediate-state problem only partially and do nothing for rows whose `updated_at` never moves — the timestamp comparison still says unchanged, just more often.\n\n**c wrong:** Mutating snapshot bookkeeping columns with hooks corrupts the validity model dbt maintains and makes history unreproducible; the fix belongs in change detection, not in patching its output.",
+    "explanation": "**Why “Use the check strategy on the tracked…” is right.** The timestamp strategy trusts one column: it versions a row only when `updated_at` is newer than the stored version, so a write path that changes `status` without bumping it is invisible by construction. Either repair that contract at the source — every mutation bumps `updated_at`, enforced and tested — or stop trusting it and use the check strategy, comparing the tracked columns themselves, at the cost of a fuller comparison each run. The second problem is deeper: a snapshot only sees the source as it is when it runs, so two changes between runs collapse into one version, and a change that reverts before the next run leaves no trace under either strategy. Shortening the interval shrinks that blind window; it never closes it. If every intermediate state is a business requirement, the honest answer is change data capture or an append-only event history feeding the dimension, with the snapshot as a convenience, not the system of record.\n\n**Why “Keep the timestamp strategy and add `status`…” is wrong:** Putting `status` in the unique key destroys the grain: the same customer under two statuses becomes two entities, validity windows stop meaning anything, and the unbumped-timestamp rows still do not version correctly.\n\n**Why “Run the same timestamp snapshot hourly; frequency…” is wrong:** Hourly runs help the intermediate-state problem only partially and do nothing for rows whose `updated_at` never moves — the timestamp comparison still says unchanged, just more often.\n\n**Why “Backfill `updated_at` in the snapshot table with…” is wrong:** Mutating snapshot bookkeeping columns with hooks corrupts the validity model dbt maintains and makes history unreproducible; the fix belongs in change detection, not in patching its output.",
     "id": "dbt-016",
     "options": [
       {
         "id": "a",
-        "text": "Keep the timestamp strategy and add `status` to `unique_key`, so each status gets its own snapshot row."
+        "text": "Keep the timestamp strategy and add `status` to `unique_key`, so each status gets its own snapshot row, as part of the models and materializations setup for the whole team, and running on a fixed schedule whether or not new data has arrived, and relying on the built-in defaults for retries and timeouts."
       },
       {
         "id": "b",
-        "text": "Run the same timestamp snapshot hourly; frequency alone fixes both the unbumped timestamp and the missed intermediate state."
+        "text": "Run the same timestamp snapshot hourly; frequency alone fixes both the unbumped timestamp and the missed intermediate state, applied to the whole pipeline instead of the step that needs it, and across the models and materializations configuration rather than a single object, and as the standard approach for models and materializations in this account."
       },
       {
         "id": "c",
-        "text": "Backfill `updated_at` in the snapshot table with a post-hook whenever `status` differs."
+        "text": "Backfill `updated_at` in the snapshot table with a post-hook whenever `status` differs — triggered by time rather than by the arrival of the data, and covering every table in the database, not just the affected one, and through a single shared setting for the entire account."
       },
       {
         "id": "d",
-        "text": "Use the check strategy on the tracked columns (or fix the source to bump `updated_at` reliably), run the snapshot at a cadence matched to how much history matters, and accept that changes which revert between runs are only capturable from CDC or an event history, not from any snapshot strategy."
+        "text": "Use the check strategy on the tracked columns, run the snapshot at a cadence matched to how much history matters, and accept that changes which revert between runs are only capturable from CDC or an event history, not from any snapshot strategy, for historical and new data."
       }
     ],
     "references": [

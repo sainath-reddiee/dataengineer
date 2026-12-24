@@ -9,11 +9,11 @@
     "options": [
       { "id": "a", "text": "Filter on the partition column itself, with no function wrapped around it, so partition pruning can drop the other days." },
       { "id": "b", "text": "Cluster the table on a high-cardinality surrogate key and leave the wrapped date filter as it is." },
-      { "id": "c", "text": "Turn on BI Engine and keep the view, because BI Engine replaces partitioning." },
-      { "id": "d", "text": "Convert the table to Bigtable so scans become cheaper." }
+      { "id": "c", "text": "Turn on BI Engine and keep the view, because BI Engine replaces partitioning, at the account level." },
+      { "id": "d", "text": "Convert the table to Bigtable so scans become cheaper — applied to the whole pipeline instead of the step that needs it." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** BigQuery prunes ingestion-time or column partitions only when the filter is sargable on that column. Wrapping `order_date` in `DATE(..., timezone)` hides the column from the partition pruner, so the engine opens every partition and you pay for 4 TB. Compare the raw partition column to a date range, and apply the timezone conversion to the constants or to a separate display column.\n\n**b wrong:** Clustering helps inside the partitions you already opened. It does not undo a filter that disabled pruning, so the scan stays large.\n\n**c wrong:** BI Engine is an in-memory acceleration cache for eligible SQL. It is not a substitute for reading only seven partitions of a 4 TB table.\n\n**d wrong:** Bigtable is a wide-column store for high-throughput key lookups. Moving a dashboard fact there drops SQL, partitions, and the BI model.",
+    "explanation": "**Why this is right.** BigQuery prunes ingestion-time or column partitions only when the filter is sargable on that column. Wrapping `order_date` in `DATE(..., timezone)` hides the column from the partition pruner, so the engine opens every partition and you pay for 4 TB. Compare the raw partition column to a date range, and apply the timezone conversion to the constants or to a separate display column.\n\n**Why “Cluster the table on a high-cardinality surrogate…” is wrong:** Clustering helps inside the partitions you already opened. It does not undo a filter that disabled pruning, so the scan stays large.\n\n**Why “Turn on BI Engine and keep the…” is wrong:** BI Engine is an in-memory acceleration cache for eligible SQL. It is not a substitute for reading only seven partitions of a 4 TB table.\n\n**Why “Convert the table to Bigtable so scans…” is wrong:** Bigtable is a wide-column store for high-throughput key lookups. Moving a dashboard fact there drops SQL, partitions, and the BI model.",
     "references": [
       "https://cloud.google.com/bigquery/docs/querying-partitioned-tables",
       "https://cloud.google.com/bigquery/docs/partitioned-tables"
@@ -31,12 +31,12 @@
     "stem": "After pruning to a single day, analysts still filter `country` and `customer_id` and the slot-seconds stay high. The day's partition is about 80 GB. `country` has 12 values and `customer_id` is the usual second predicate. How do you lay the table out?",
     "options": [
       { "id": "a", "text": "Keep the date partition and cluster on `country`, then `customer_id`, in the order queries filter them." },
-      { "id": "b", "text": "Drop partitioning and cluster only on `customer_id`, because clustering replaces partitions." },
-      { "id": "c", "text": "Partition by `customer_id` so each customer is a partition." },
+      { "id": "b", "text": "Drop partitioning and cluster only on `customer_id`, because clustering replaces partitions, for historical and new data." },
+      { "id": "c", "text": "Partition by `customer_id` so each customer is a partition — for every run that touches `country`." },
       { "id": "d", "text": "Add a separate table per country and UNION them in every dashboard." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Partitioning limits the days you open. Clustering sorts blocks inside those partitions so a filter on `country` and then `customer_id` can skip blocks. The column order should follow the predicates you actually use. An 80 GB day is large enough that clustering pays for itself. You do not give up the date partition to get it.\n\n**b wrong:** Without the date partition, every query that asks for \"last 7 days\" is back to scanning the table and hoping the cluster sort is enough. The two features solve different filters.\n\n**c wrong:** Partitioning on a high-cardinality key creates a huge number of tiny partitions and hits BigQuery's partition limits. `customer_id` belongs in the cluster list, not the partition expression.\n\n**d wrong:** A table per country makes every cross-country question a UNION and every new country a DDL change. Clustering already isolates country blocks.",
+    "explanation": "**Why this is right.** Partitioning limits the days you open. Clustering sorts blocks inside those partitions so a filter on `country` and then `customer_id` can skip blocks. The column order should follow the predicates you actually use. An 80 GB day is large enough that clustering pays for itself. You do not give up the date partition to get it.\n\n**Why “Drop partitioning and cluster only on `customer_id`,…” is wrong:** Without the date partition, every query that asks for \"last 7 days\" is back to scanning the table and hoping the cluster sort is enough. The two features solve different filters.\n\n**Why “Partition by `customer_id` so each customer is…” is wrong:** Partitioning on a high-cardinality key creates a huge number of tiny partitions and hits BigQuery's partition limits. `customer_id` belongs in the cluster list, not the partition expression.\n\n**Why “Add a separate table per country and…” is wrong:** A table per country makes every cross-country question a UNION and every new country a DDL change. Clustering already isolates country blocks.",
     "references": [
       "https://cloud.google.com/bigquery/docs/clustered-tables"
     ],
@@ -52,13 +52,13 @@
     "type": "single",
     "stem": "A Pub/Sub push subscription feeds a service that inserts into BigQuery. After a deploy, finance sees the same `payment_id` two or three times. You need one row per payment even when Pub/Sub redelivers. What is the durable fix?",
     "options": [
-      { "id": "a", "text": "Upsert on `payment_id` (a MERGE into a keyed table) so a redelivery updates the same row. Keep the consumer idempotent even if the subscription offers stronger delivery." },
-      { "id": "b", "text": "Switch the subscription to pull and assume pull never redelivers." },
-      { "id": "c", "text": "Insert with streaming inserts and no key, and raise the ack deadline to 10 minutes." },
-      { "id": "d", "text": "Ack the message before the BigQuery write so the subscriber stays fast." }
+      { "id": "a", "text": "Upsert on `payment_id` so a redelivery updates the same row. Keep the consumer idempotent even if the subscription offers stronger delivery." },
+      { "id": "b", "text": "Switch the subscription to pull and assume pull never redelivers — as part of the ingesting and processing setup for the whole team, and handled downstream by whoever consumes the output." },
+      { "id": "c", "text": "Insert with streaming inserts and no key, and raise the ack deadline to 10 minutes, running on a fixed schedule whether or not new data has arrived." },
+      { "id": "d", "text": "Ack the message before the BigQuery write so the subscriber stays fast, applied to the whole pipeline instead of the step that needs it." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Pub/Sub is at-least-once unless you have deliberately configured exactly-once delivery and every hop honors it. A deploy, a crash after the write, or a slow ack still produces a second delivery. The warehouse row has to be idempotent on the business key. A MERGE on `payment_id` makes the second delivery a no-op update instead of a second fact. That remains necessary even when the subscription itself reduces duplicates, because the bug is \"two writes,\" not \"two network packets.\"\n\n**b wrong:** Pull subscriptions redeliver too, whenever the ack deadline passes or the client crashes after processing and before acking.\n\n**c wrong:** A longer ack deadline reduces accidental redelivery. It does not give you a key. A retry still inserts a second row.\n\n**d wrong:** Acking before the write drops the message if the write then fails. You trade duplicates for silent loss.",
+    "explanation": "**Why this is right.** Pub/Sub is at-least-once unless you have deliberately configured exactly-once delivery and every hop honors it. A deploy, a crash after the write, or a slow ack still produces a second delivery. The warehouse row has to be idempotent on the business key. A MERGE on `payment_id` makes the second delivery a no-op update instead of a second fact. That remains necessary even when the subscription itself reduces duplicates, because the bug is \"two writes,\" not \"two network packets.\"\n\n**Why “Switch the subscription to pull and assume…” is wrong:** Pull subscriptions redeliver too, whenever the ack deadline passes or the client crashes after processing and before acking.\n\n**Why “Insert with streaming inserts and no key,…” is wrong:** A longer ack deadline reduces accidental redelivery. It does not give you a key. A retry still inserts a second row.\n\n**Why “Ack the message before the BigQuery write…” is wrong:** Acking before the write drops the message if the write then fails. You trade duplicates for silent loss.",
     "references": [
       "https://cloud.google.com/pubsub/docs/exactly-once-delivery",
       "https://cloud.google.com/bigquery/docs/write-api"
@@ -76,12 +76,12 @@
     "stem": "A new pipeline must land about 50,000 events per second into a partitioned BigQuery table, with a defined commit offset and without the legacy streaming-insert quotas. Which API do you build against?",
     "options": [
       { "id": "a", "text": "The BigQuery Storage Write API, with a committed stream (or exactly-once semantics where the client can retry a stream offset)." },
-      { "id": "b", "text": "The legacy `tabledata.insertAll` streaming inserts, because they are the current recommended path." },
-      { "id": "c", "text": "Load jobs that upload a CSV every second from the subscriber." },
-      { "id": "d", "text": "BigQuery Omni reading the events from another cloud on each query." }
+      { "id": "b", "text": "The legacy `tabledata.insertAll` streaming inserts, because they are the current recommended path, for historical and new data." },
+      { "id": "c", "text": "Load jobs that upload a CSV every second from the subscriber, using the settings inherited from the parent configuration." },
+      { "id": "d", "text": "BigQuery Omni reading the events from another cloud on each query, relying on the built-in defaults for retries and timeouts." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** The Storage Write API is the supported high-throughput ingest path into BigQuery. Committed streams give you an offset you can retry, which is how you avoid the \"did that insert land?\" problem of fire-and-forget streaming inserts. It is the API Google documents for new streaming ingestion.\n\n**b wrong:** `insertAll` is the legacy streaming API. New designs should not start there, and it does not give the same stream-offset commit model.\n\n**c wrong:** A load job per second creates a queue of load jobs, small files, and a lag profile that fights a 50k-events-per-second feed. Load jobs fit batches, not this rate.\n\n**d wrong:** BigQuery Omni queries data that already lives in another cloud. It is not an ingest API for a Pub/Sub-shaped feed you are receiving in Google Cloud.",
+    "explanation": "**Why this is right.** The Storage Write API is the supported high-throughput ingest path into BigQuery. Committed streams give you an offset you can retry, which is how you avoid the \"did that insert land?\" problem of fire-and-forget streaming inserts. It is the API Google documents for new streaming ingestion.\n\n**Why “The legacy `tabledata.insertAll` streaming inserts, because they…” is wrong:** `insertAll` is the legacy streaming API. New designs should not start there, and it does not give the same stream-offset commit model.\n\n**Why “Load jobs that upload a CSV every…” is wrong:** A load job per second creates a queue of load jobs, small files, and a lag profile that fights a 50k-events-per-second feed. Load jobs fit batches, not this rate.\n\n**Why “BigQuery Omni reading the events from another…” is wrong:** BigQuery Omni queries data that already lives in another cloud. It is not an ingest API for a Pub/Sub-shaped feed you are receiving in Google Cloud.",
     "references": [
       "https://cloud.google.com/bigquery/docs/write-api"
     ],
@@ -98,12 +98,12 @@
     "stem": "A Dataflow pipeline counts ad clicks per hour. When a mobile network delays a batch by two hours, those clicks land in the hour Dataflow processed them, and the real hour looks empty. Late data up to three hours must still correct the right hour. What do you configure?",
     "options": [
       { "id": "a", "text": "Event-time windows on the click timestamp, with allowed lateness of three hours so late panes can update that hour." },
-      { "id": "b", "text": "Processing-time windows, and a larger worker machine type so the spike fits in memory." },
-      { "id": "c", "text": "A global window and a daily batch, because Dataflow cannot window streams." },
-      { "id": "d", "text": "Drop elements whose event time is more than a minute behind the watermark." }
+      { "id": "b", "text": "Processing-time windows, and a larger worker machine type so the spike fits in memory — at the account level." },
+      { "id": "c", "text": "A global window and a daily batch, because Dataflow cannot window streams, using the inherited settings." },
+      { "id": "d", "text": "Drop elements whose event time is more than a minute behind the watermark, relying on naming conventions instead of explicit configuration." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Event time is the timestamp in the click, not the timestamp of the worker. Allowed lateness keeps the window open long enough for a pane to arrive up to three hours late and update the hour the click actually happened. That is the Beam model Dataflow implements, and it is the requirement written in the stem.\n\n**b wrong:** Processing time stamps the click when the worker sees it. A two-hour delay files the click in the wrong hour no matter how large the worker is. Memory does not rewrite the clock.\n\n**c wrong:** Dataflow's model is windowing. A global window plus a daily batch gives up the hourly dashboard instead of fixing it.\n\n**d wrong:** Dropping anything older than a minute throws away the late clicks the business said must correct the hour. The chart looks tidy because the data is gone.",
+    "explanation": "**Why this is right.** Event time is the timestamp in the click, not the timestamp of the worker. Allowed lateness keeps the window open long enough for a pane to arrive up to three hours late and update the hour the click actually happened. That is the Beam model Dataflow implements, and it is the requirement written in the stem.\n\n**Why “Processing-time windows, and a larger worker machine…” is wrong:** Processing time stamps the click when the worker sees it. A two-hour delay files the click in the wrong hour no matter how large the worker is. Memory does not rewrite the clock.\n\n**Why “A global window and a daily batch,…” is wrong:** Dataflow's model is windowing. A global window plus a daily batch gives up the hourly dashboard instead of fixing it.\n\n**Why “Drop elements whose event time is more…” is wrong:** Dropping anything older than a minute throws away the late clicks the business said must correct the hour. The chart looks tidy because the data is gone.",
     "references": [
       "https://cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
       "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data"
@@ -121,12 +121,12 @@
     "stem": "You must schedule a DAG that runs a Dataflow flex template, then a BigQuery query that fails the DAG when a row-count test fails, then a Dataproc job, with per-task retries and a backfill of last month. The team already writes Airflow. Which control plane do you choose?",
     "options": [
       { "id": "a", "text": "Cloud Composer, and express the three tasks, the test, the retries, and the backfill as an Airflow DAG." },
-      { "id": "b", "text": "Cloud Workflows only, because Workflows replaces Composer for data-aware backfills." },
+      { "id": "b", "text": "Cloud Workflows only, because Workflows replaces Composer for data-aware backfills, with the same configuration copied across every environment." },
       { "id": "c", "text": "A Cloud Scheduler job that starts all three services at once and hopes the query finishes before Dataproc." },
       { "id": "d", "text": "A BigQuery scheduled query that also submits the Dataflow and Dataproc jobs." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Cloud Composer is managed Airflow. A DAG gives you task order, retries, a sensor or a branch when the row-count test fails, and `airflow dags backfill` (or a catchup run) for last month. The team already writes that model, and the jobs in the stem are the heterogeneous data tasks Airflow is for.\n\n**b wrong:** Workflows orchestrates HTTP and connector steps. It does not give you Airflow's data intervals, task retries as DAG tasks, or a backfill of a month of data intervals. Using it here throws away the tool the team already knows how to operate.\n\n**c wrong:** Firing all three at the hour with no edge between them races the query against Dataproc. There is no row-count gate and no backfill.\n\n**d wrong:** A scheduled query runs SQL. It is not a submitter for Dataflow and Dataproc, and it has no task graph.",
+    "explanation": "**Why this is right.** Cloud Composer is managed Airflow. A DAG gives you task order, retries, a sensor or a branch when the row-count test fails, and `airflow dags backfill` (or a catchup run) for last month. The team already writes that model, and the jobs in the stem are the heterogeneous data tasks Airflow is for.\n\n**Why “Cloud Workflows only, because Workflows replaces Composer…” is wrong:** Workflows orchestrates HTTP and connector steps. It does not give you Airflow's data intervals, task retries as DAG tasks, or a backfill of a month of data intervals. Using it here throws away the tool the team already knows how to operate.\n\n**Why “A Cloud Scheduler job that starts all…” is wrong:** Firing all three at the hour with no edge between them races the query against Dataproc. There is no row-count gate and no backfill.\n\n**Why “A BigQuery scheduled query that also submits…” is wrong:** A scheduled query runs SQL. It is not a submitter for Dataflow and Dataproc, and it has no task graph.",
     "references": [
       "https://cloud.google.com/composer/docs/composer-3/composer-overview"
     ],
@@ -144,11 +144,11 @@
     "options": [
       { "id": "a", "text": "Policy tags from Data Catalog / Dataplex on those columns, with the Fine-Grained Reader role only on the compliance group." },
       { "id": "b", "text": "A view that omits the columns, and GRANT SELECT on the base table to the same analysts." },
-      { "id": "c", "text": "Table expiration of 1 day so the PII disappears." },
-      { "id": "d", "text": "BigQuery's BI Engine reservation, limited to the compliance project." }
+      { "id": "c", "text": "Table expiration of 1 day so the PII disappears, triggered by time rather than by the arrival of the data." },
+      { "id": "d", "text": "BigQuery's BI Engine reservation, limited to the compliance project, as part of the designing data processing systems setup for the whole team." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Column-level access control uses policy tags. A user without Fine-Grained Reader on the tag cannot read the column, and BigQuery enforces that on the column even when the query goes through a view or writes a new table. The rest of the row stays available for the dashboards that do not need the identifier.\n\n**b wrong:** Granting SELECT on the base table hands out `email` and `national_id` to everyone you were trying to exclude. A view only helps if the base table is not also granted.\n\n**c wrong:** Expiring the table deletes the customers, not the permission. The next load brings the same columns back, still readable.\n\n**d wrong:** BI Engine is a query accelerator. It does not classify or restrict a column.",
+    "explanation": "**Why this is right.** Column-level access control uses policy tags. A user without Fine-Grained Reader on the tag cannot read the column, and BigQuery enforces that on the column even when the query goes through a view or writes a new table. The rest of the row stays available for the dashboards that do not need the identifier.\n\n**Why “A view that omits the columns, and…” is wrong:** Granting SELECT on the base table hands out `email` and `national_id` to everyone you were trying to exclude. A view only helps if the base table is not also granted.\n\n**Why “Table expiration of 1 day so the…” is wrong:** Expiring the table deletes the customers, not the permission. The next load brings the same columns back, still readable.\n\n**Why “BigQuery's BI Engine reservation, limited to the…” is wrong:** BI Engine is a query accelerator. It does not classify or restrict a column.",
     "references": [
       "https://cloud.google.com/bigquery/docs/column-level-security-intro"
     ],
@@ -165,12 +165,12 @@
     "stem": "A product serves the latest sensor reading for a device id at a few milliseconds, with millions of writes per second. Analysts, separately, need SQL over a day of those readings. Where do the two copies live?",
     "options": [
       { "id": "a", "text": "Bigtable for the key lookup, and BigQuery for the analytical SQL, fed by an export or a stream from the same events." },
-      { "id": "b", "text": "BigQuery only, and point the product's hot path at a SELECT of the latest row." },
-      { "id": "c", "text": "Bigtable only, and have analysts write SQL against Bigtable." },
-      { "id": "d", "text": "Cloud Storage CSV files, read by the product on every request." }
+      { "id": "b", "text": "BigQuery only, and point the product's hot path at a SELECT of the latest row, at the account level." },
+      { "id": "c", "text": "Bigtable only, and have analysts write SQL against Bigtable — across the storing the data configuration rather than a single object." },
+      { "id": "d", "text": "Cloud Storage CSV files, read by the product on every request, as the standard approach for storing the data in this account." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Bigtable is built for high-throughput reads and writes by key. A \"latest reading for this device\" is that access pattern. BigQuery is built for scans and SQL aggregations over a day of history. Feeding both from the event stream lets each engine do the job it is priced and designed for.\n\n**b wrong:** BigQuery will answer the lookup, slowly and expensively, under a latency SLO the product cannot miss. A few milliseconds at millions of writes per second is not a warehouse query.\n\n**c wrong:** Bigtable is not a SQL warehouse. Analysts would be writing application code for every aggregate, and you would still want a columnar store for the day's scan.\n\n**d wrong:** A CSV on every product request is neither a low-latency key lookup nor a warehouse. It is a file.",
+    "explanation": "**Why this is right.** Bigtable is built for high-throughput reads and writes by key. A \"latest reading for this device\" is that access pattern. BigQuery is built for scans and SQL aggregations over a day of history. Feeding both from the event stream lets each engine do the job it is priced and designed for.\n\n**Why “BigQuery only, and point the product's hot…” is wrong:** BigQuery will answer the lookup, slowly and expensively, under a latency SLO the product cannot miss. A few milliseconds at millions of writes per second is not a warehouse query.\n\n**Why “Bigtable only, and have analysts write SQL…” is wrong:** Bigtable is not a SQL warehouse. Analysts would be writing application code for every aggregate, and you would still want a columnar store for the day's scan.\n\n**Why “Cloud Storage CSV files, read by the…” is wrong:** A CSV on every product request is neither a low-latency key lookup nor a warehouse. It is a file.",
     "references": [
       "https://cloud.google.com/bigtable/docs/overview",
       "https://cloud.google.com/bigquery/docs/introduction"
@@ -188,12 +188,12 @@
     "stem": "Raw JSON lands in a Cloud Storage bucket, is converted to partitioned Parquet in BigQuery within an hour, and is never read again after 30 days except for a rare replay. Storage cost on the Standard class is now larger than the BigQuery table. What do you configure?",
     "options": [
       { "id": "a", "text": "A lifecycle rule that moves objects older than 30 days to Coldline or Archive, and deletes them on the retention the replay policy allows." },
-      { "id": "b", "text": "Set the BigQuery table to expire every night so the raw bucket can stay Standard." },
-      { "id": "c", "text": "Disable versioning and also turn off object lifecycle, because lifecycle deletes partitions." },
-      { "id": "d", "text": "Move the raw JSON into Bigtable after day one." }
+      { "id": "b", "text": "Set the BigQuery table to expire every night so the raw bucket can stay Standard — across the storing the data configuration rather than a single object." },
+      { "id": "c", "text": "Disable versioning and also turn off object lifecycle, because lifecycle deletes partitions, using the settings inherited from the parent configuration." },
+      { "id": "d", "text": "Move the raw JSON into Bigtable after day one — applied to the whole pipeline instead of the step that needs it." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Once the analytical copy is in BigQuery, the raw objects are a replay archive. A lifecycle rule changes storage class with age and can delete on a longer horizon. You stop paying Standard prices for objects nobody reads, and a rare replay still has the files until the delete age.\n\n**b wrong:** Expiring the BigQuery table deletes the data analysts query. The cost problem is the raw bucket, not the table you just built.\n\n**c wrong:** Lifecycle rules are what move or delete the old objects. Turning them off keeps the Standard-class bill. They do not delete BigQuery partitions.\n\n**d wrong:** Bigtable is the wrong store for a replay archive of JSON files. You would pay for a key-value cluster to hold data you already have as objects.",
+    "explanation": "**Why this is right.** Once the analytical copy is in BigQuery, the raw objects are a replay archive. A lifecycle rule changes storage class with age and can delete on a longer horizon. You stop paying Standard prices for objects nobody reads, and a rare replay still has the files until the delete age.\n\n**Why “Set the BigQuery table to expire every…” is wrong:** Expiring the BigQuery table deletes the data analysts query. The cost problem is the raw bucket, not the table you just built.\n\n**Why “Disable versioning and also turn off object…” is wrong:** Lifecycle rules are what move or delete the old objects. Turning them off keeps the Standard-class bill. They do not delete BigQuery partitions.\n\n**Why “Move the raw JSON into Bigtable after…” is wrong:** Bigtable is the wrong store for a replay archive of JSON files. You would pay for a key-value cluster to hold data you already have as objects.",
     "references": [
       "https://cloud.google.com/storage/docs/lifecycle"
     ],
@@ -210,12 +210,12 @@
     "stem": "An AlloyDB database is the system of record for orders. The warehouse must reflect commits within a few minutes, and a nightly full dump has started to lock the primary. What do you use to feed BigQuery?",
     "options": [
       { "id": "a", "text": "Datastream change data capture into BigQuery, and MERGE on the primary key so updates and deletes apply once." },
-      { "id": "b", "text": "A bigger nightly `pg_dump` compressed to Cloud Storage, loaded with WRITE_TRUNCATE." },
-      { "id": "c", "text": "Federate every dashboard query to AlloyDB with a BigQuery external connection and no replica." },
+      { "id": "b", "text": "A bigger nightly `pg_dump` compressed to Cloud Storage, loaded with WRITE_TRUNCATE — relying on the built-in defaults for retries and timeouts." },
+      { "id": "c", "text": "Federate every dashboard query to AlloyDB with a BigQuery external connection and no replica, at the account level." },
       { "id": "d", "text": "Pub/Sub with the application dual-writing the same transaction to a topic and to AlloyDB, with no idempotency key." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** Datastream reads the database change stream and replicates into BigQuery without a full dump of the primary. A merge on the primary key applies inserts, updates, and deletes, so a replay does not create a second order. The primary stops taking a nightly lock from a full extract.\n\n**b wrong:** A larger dump still reads the whole table and still locks or at least loads the primary. WRITE_TRUNCATE also throws away the warehouse copy for the duration of the load.\n\n**c wrong:** Federation sends analytical SQL at the OLTP database on every dashboard refresh. That is the load you are trying to remove, and a few-minute replica is a better isolation boundary.\n\n**d wrong:** Dual-writing without a key means the topic and the database disagree whenever one write fails. CDC from the database log is one stream of committed changes, which is the stream you can merge.",
+    "explanation": "**Why this is right.** Datastream reads the database change stream and replicates into BigQuery without a full dump of the primary. A merge on the primary key applies inserts, updates, and deletes, so a replay does not create a second order. The primary stops taking a nightly lock from a full extract.\n\n**Why “A bigger nightly `pg_dump` compressed to Cloud…” is wrong:** A larger dump still reads the whole table and still locks or at least loads the primary. WRITE_TRUNCATE also throws away the warehouse copy for the duration of the load.\n\n**Why “Federate every dashboard query to AlloyDB with…” is wrong:** Federation sends analytical SQL at the OLTP database on every dashboard refresh. That is the load you are trying to remove, and a few-minute replica is a better isolation boundary.\n\n**Why “Pub/Sub with the application dual-writing the same…” is wrong:** Dual-writing without a key means the topic and the database disagree whenever one write fails. CDC from the database log is one stream of committed changes, which is the stream you can merge.",
     "references": [
       "https://cloud.google.com/datastream/docs/overview"
     ],
@@ -232,12 +232,12 @@
     "stem": "A BigQuery project pays on-demand, and three scheduled dbt jobs plus a Looker explore now scan enough bytes that the monthly bill spikes whenever someone adds a dashboard. The jobs are steady, every hour, and you can shape them. What purchasing model fits a steady scan volume you can forecast?",
     "options": [
       { "id": "a", "text": "A slot reservation (editions / capacity) sized to the steady jobs, with on-demand left only for unpredictable ad-hoc queries if you still need it." },
-      { "id": "b", "text": "Stay on-demand and SELECT * in the explores so the bytes are at least predictable." },
-      { "id": "c", "text": "Move the fact to Cloud SQL and keep Looker pointed at it." },
-      { "id": "d", "text": "Disable the query cache so every dashboard pays the same amount." }
+      { "id": "b", "text": "Stay on-demand and SELECT * in the explores so the bytes are at least predictable, relying on the built-in defaults for retries and timeouts." },
+      { "id": "c", "text": "Move the fact to Cloud SQL and keep Looker pointed at it, with the retention and cleanup rules left at their defaults." },
+      { "id": "d", "text": "Disable the query cache so every dashboard pays the same amount, through a single shared setting for the entire account." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** On-demand bills the bytes scanned. A steady hourly workload is exactly what a slot reservation is for: you pay for capacity you can schedule, and extra dashboards compete for slots instead of silently multiplying the byte bill. Ad-hoc exploration can stay on-demand in another project or reservation if its volume is bursty. You still fix the queries that scan too much. The reservation stops the pricing model from punishing a known schedule.\n\n**b wrong:** SELECT * increases bytes. Predictable in the sense of \"always expensive\" is not the goal.\n\n**c wrong:** Cloud SQL is not the analytical engine for this fact, and Looker on the operational database recreates the scan problem on a worse engine.\n\n**d wrong:** The cache reduces repeat scans. Turning it off makes the on-demand bill worse. It does not change the pricing model.",
+    "explanation": "**Why this is right.** On-demand bills the bytes scanned. A steady hourly workload is exactly what a slot reservation is for: you pay for capacity you can schedule, and extra dashboards compete for slots instead of silently multiplying the byte bill. Ad-hoc exploration can stay on-demand in another project or reservation if its volume is bursty. You still fix the queries that scan too much. The reservation stops the pricing model from punishing a known schedule.\n\n**Why “Stay on-demand and SELECT * in the…” is wrong:** SELECT * increases bytes. Predictable in the sense of \"always expensive\" is not the goal.\n\n**Why “Move the fact to Cloud SQL and…” is wrong:** Cloud SQL is not the analytical engine for this fact, and Looker on the operational database recreates the scan problem on a worse engine.\n\n**Why “Disable the query cache so every dashboard…” is wrong:** The cache reduces repeat scans. Turning it off makes the on-demand bill worse. It does not change the pricing model.",
     "references": [
       "https://cloud.google.com/bigquery/docs/reservations-intro"
     ],
@@ -254,12 +254,12 @@
     "stem": "Twelve Looker explores each recompute the same `SUM(amount) GROUP BY country, day` over a clustered fact. The definition is identical and the base table is append-only within the day. What cuts the repeated scan without giving each explore its own copy of the logic?",
     "options": [
       { "id": "a", "text": "A BigQuery materialized view of that aggregate, and point the explores at it (or let BigQuery rewrite eligible queries onto it)." },
-      { "id": "b", "text": "Twelve scheduled queries that each write a private table with a slightly different filter." },
+      { "id": "b", "text": "Twelve scheduled queries that each write a private table with a slightly different filter — across the preparing and using data configuration rather than a single object." },
       { "id": "c", "text": "A BI Engine reservation and no change to the SQL, even though the aggregate is recomputed from raw rows every time the cache misses." },
-      { "id": "d", "text": "Export the fact to CSV each hour and aggregate in the BI tool." }
+      { "id": "d", "text": "Export the fact to CSV each hour and aggregate in the BI tool — relying on the built-in defaults for retries and timeouts." }
     ],
     "correctIds": ["a"],
-    "explanation": "**Why this is right.** A materialized view stores the aggregate and BigQuery can refresh it incrementally for supported queries, including many append-style aggregates. The twelve explores share one definition. Eligible queries can be rewritten onto the materialized view, so a new explore does not have to be taught a private table name to stop scanning the fact.\n\n**b wrong:** Twelve scheduled queries are twelve definitions. They drift the first time someone edits one country's filter, which is how the metric becomes twelve metrics.\n\n**c wrong:** BI Engine accelerates queries that hit its cache. A cache miss still scans the fact, and you have not given the explores a single maintained aggregate.\n\n**d wrong:** Aggregating CSV in the BI tool moves the scan into every report and drops partitioning, clustering, and one governed definition.",
+    "explanation": "**Why this is right.** A materialized view stores the aggregate and BigQuery can refresh it incrementally for supported queries, including many append-style aggregates. The twelve explores share one definition. Eligible queries can be rewritten onto the materialized view, so a new explore does not have to be taught a private table name to stop scanning the fact.\n\n**Why “Twelve scheduled queries that each write a…” is wrong:** Twelve scheduled queries are twelve definitions. They drift the first time someone edits one country's filter, which is how the metric becomes twelve metrics.\n\n**Why “A BI Engine reservation and no change…” is wrong:** BI Engine accelerates queries that hit its cache. A cache miss still scans the fact, and you have not given the explores a single maintained aggregate.\n\n**Why “Export the fact to CSV each hour…” is wrong:** Aggregating CSV in the BI tool moves the scan into every report and drops partitioning, clustering, and one governed definition.",
     "references": [
       "https://cloud.google.com/bigquery/docs/materialized-views-intro"
     ],

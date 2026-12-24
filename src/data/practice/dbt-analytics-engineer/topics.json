@@ -23,7 +23,19 @@
         "slug": "dbt-source-freshness-config-generator",
         "title": "dbt Source Freshness Config Generator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "dbt",
+        "unit": "dbt-microbatch-backfill",
+        "title": "Microbatch and backfill without full-refresh"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-protect-rebuild-snapshot",
+        "title": "Protecting and rebuilding snapshot history"
+      }
+    ]
   },
   {
     "slug": "governance",
@@ -45,7 +57,19 @@
         "slug": "how-to-enforce-model-contracts-in-dbt",
         "title": "How to Enforce Model Contracts in dbt"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "dbt",
+        "unit": "dbt-contracts-versions",
+        "title": "Model contracts and versions"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-exposures-ownership",
+        "title": "Exposures, docs and ownership"
+      }
+    ]
   },
   {
     "slug": "debugging",
@@ -63,7 +87,19 @@
         "slug": "dbt-exposures-semantic-yaml-generator",
         "title": "dbt Exposures & Semantic Model YAML Generator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "dbt",
+        "unit": "dbt-compiled-sql-debugging",
+        "title": "Compiled SQL debugging"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-contracts-versions",
+        "title": "Model contracts and versions"
+      }
+    ]
   },
   {
     "slug": "pipelines",
@@ -81,7 +117,19 @@
         "slug": "how-to-implement-slim-ci-with-state-selection-in-dbt",
         "title": "How to Implement Slim CI with State Selection in dbt"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "dbt",
+        "unit": "dbt-slim-ci",
+        "title": "Slim CI with state:modified+"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-artifacts-state-retry",
+        "title": "Artifacts: manifest, run_results and retry"
+      }
+    ]
   },
   {
     "slug": "tests",
@@ -107,6 +155,18 @@
         "slug": "dbt-tests-generator",
         "title": "dbt Tests Generator"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "dbt",
+        "unit": "dbt-custom-generic-test",
+        "title": "Custom generic tests"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-generic-singular-unit",
+        "title": "Generic vs singular vs unit tests"
+      }
+    ]
   }
 ]

@@ -32,10 +32,16 @@ const DomainHeatmap = ({ topics = [], topicAccuracy = {}, topicCounts = {}, titl
       <div className="space-y-3">
         {topics.map((t) => {
           const acc = topicAccuracy[t.slug];
-          const c = tone(acc);
           const counts = topicCounts[t.slug];
+          // Small sample: fewer than 4 answered is not a diagnosis.
+          const smallSample = counts != null && counts.total > 0 && counts.total < 4;
+          const c = tone(smallSample ? null : acc);
           const pct = acc == null ? 0 : Math.round(acc * 100);
-          const label = acc == null ? '— not practiced' : `${pct}%${counts ? ` (${counts.correct}/${counts.total})` : ''}`;
+          const label = acc == null
+            ? '— not practiced'
+            : smallSample
+              ? `${counts.correct}/${counts.total} · small sample`
+              : `${pct}%${counts ? ` (${counts.correct}/${counts.total})` : ''}`;
           const articles = t.relatedArticles || [];
           return (
             <div
@@ -49,7 +55,7 @@ const DomainHeatmap = ({ topics = [], topicAccuracy = {}, topicCounts = {}, titl
               <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div className={`h-full ${c.bar}`} style={{ width: `${acc == null ? 0 : pct}%` }} />
               </div>
-              {articles.length > 0 && acc != null && acc < 0.7 ? (
+              {articles.length > 0 && acc != null && acc < 0.7 && !smallSample ? (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {articles.slice(0, 3).map((slug) => (
                     <a

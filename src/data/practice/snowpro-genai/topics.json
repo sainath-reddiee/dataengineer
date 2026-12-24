@@ -15,7 +15,19 @@
         "slug": "how-to-use-cortex-ai-functions-in-snowflake",
         "title": "How to Use Cortex AI Functions in Snowflake"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-vs-external-llm",
+        "title": "Cortex functions vs external LLM API"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-flatten-schema-drift",
+        "title": "FLATTEN, VARIANT and schema drift"
+      }
+    ]
   },
   {
     "slug": "cortex-search",
@@ -37,7 +49,19 @@
         "slug": "how-to-run-vector-similarity-search-in-duckdb",
         "title": "How to Run Vector Search in DuckDB"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-analyst-search-evals",
+        "title": "Cortex Analyst vs Search, evals and cost caps"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-rag-shape",
+        "title": "RAG in Snowflake shape"
+      }
+    ]
   },
   {
     "slug": "cortex-analyst",
@@ -50,7 +74,19 @@
         "title": "Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-analyst-search-evals",
+        "title": "Cortex Analyst vs Search, evals and cost caps"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-edition-gating",
+        "title": "Edition gating: Standard vs Enterprise vs Business Critical"
+      }
+    ]
   },
   {
     "slug": "rag-patterns",
@@ -68,7 +104,19 @@
         "slug": "rag-chunking",
         "title": "RAG Chunking"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-analyst-search-evals",
+        "title": "Cortex Analyst vs Search, evals and cost caps"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-rag-shape",
+        "title": "RAG in Snowflake shape"
+      }
+    ]
   },
   {
     "slug": "fine-tuning",
@@ -76,7 +124,19 @@
     "description": "CORTEX FINETUNE, model registry, deployment.",
     "weight": 10,
     "relatedArticles": [],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-vs-external-llm",
+        "title": "Cortex functions vs external LLM API"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-analyst-search-evals",
+        "title": "Cortex Analyst vs Search, evals and cost caps"
+      }
+    ]
   },
   {
     "slug": "ai-governance",
@@ -89,6 +149,18 @@
         "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "snowflake",
+        "unit": "snowflake-cortex-vs-external-llm",
+        "title": "Cortex functions vs external LLM API"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-row-access-composition",
+        "title": "Row access policies and policy composition"
+      }
+    ]
   }
 ]

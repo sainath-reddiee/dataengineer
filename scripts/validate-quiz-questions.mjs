@@ -52,6 +52,25 @@ function validateQuestion(q, topics = []) {
   return { valid: errors.length === 0, errors };
 }
 
+const W = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+// Letter references ("**b wrong:**", "**Why b is right.**") are meaningless
+// once options shuffle. Explanations must quote the option instead.
+const LETTER_REF = /\*\*[a-e](, [a-e])*( and [a-e])? wrong|\*\*Why [a-e] is right\.\*\*/;
+// Interview units a practice topic links to must exist (anchor = unit id).
+const interviewUnitIds = (() => {
+  const dir = path.join(ROOT, 'src', 'data', 'interview', 'tracks');
+  const ids = new Set();
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const track = f.replace(/\.json$/, '');
+    const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    for (const b of j.blocks || []) for (const u of b.units || []) ids.add(`${track}#${u.id}`);
+    for (const sc of j.scenarios || []) ids.add(`${track}#${sc.id}`);
+    for (const sec of j.sections || []) ids.add(`${track}#${sec.id}`);
+  }
+  return ids;
+})();
+const totals = { single: 0, longest: 0, pickLongest: 0, letterRefs: 0, topics: 0, topicsLinked: 0 };
+
 function validateFile(quizSlug) {
   const dir = path.join(PRACTICE_DIR, quizSlug);
   const metaPath = path.join(dir, 'metadata.json');
@@ -89,7 +108,50 @@ function validateFile(quizSlug) {
     slugs.add(q.slug);
   });
 
-  console.log(`  [${quizSlug}] ${ok ? '✅' : '❌'} ${questions.length} questions, ${topics.length} topics, meta "${meta.title}"`);
+  // --- Batch A honesty guardrails ---
+  const single = questions.filter((q) => q.correctIds.length === 1);
+  let longest = 0; let pick = 0; let aCount = 0; let letterRefs = 0;
+  for (const q of questions) {
+    if (LETTER_REF.test(q.explanation)) {
+      console.error(`  [${quizSlug}] ${q.id}: explanation references an option by letter (breaks under shuffle)`);
+      letterRefs++; ok = false;
+    }
+  }
+  for (const q of single) {
+    const lens = q.options.map((o) => W(o.text));
+    const c = q.options.findIndex((o) => o.id === q.correctIds[0]);
+    const mx = Math.max(...lens);
+    if (lens[c] >= mx) longest++;
+    pick += lens[c] === mx ? 1 / lens.filter((x) => x === mx).length : 0;
+    if (q.correctIds[0] === 'a') aCount++;
+  }
+  totals.single += single.length; totals.longest += longest;
+  totals.pickLongest += pick; totals.letterRefs += letterRefs;
+  const longestPct = single.length ? (100 * longest) / single.length : 0;
+  // Correct-is-longest must stay near chance (~25-35%). Fail large tracks
+  // over 45%; small tracks warn (5/10 is one question from 40%).
+  if (single.length >= 20 && longestPct > 45) {
+    console.error(`  [${quizSlug}] correct answer is longest in ${longest}/${single.length} (${longestPct.toFixed(0)}%) — length cue`);
+    ok = false;
+  } else if (longestPct > 45) {
+    console.warn(`  [${quizSlug}] ⚠ correct longest ${longest}/${single.length} (${longestPct.toFixed(0)}%, small track)`);
+  }
+  if (single.length && aCount / single.length > 0.4) {
+    console.warn(`  [${quizSlug}] ⚠ stored correct position is A in ${aCount}/${single.length} (static shell exposure; app shuffles)`);
+  }
+  for (const t of topics) {
+    totals.topics++;
+    const units = t.interviewUnits || [];
+    if (units.length) totals.topicsLinked++;
+    else { console.error(`  [${quizSlug}] topic ${t.slug} has no interviewUnits link`); ok = false; }
+    for (const u of units) {
+      if (!interviewUnitIds.has(`${u.track}#${u.unit}`)) {
+        console.error(`  [${quizSlug}] topic ${t.slug} interviewUnit ${u.track}#${u.unit} does not exist`);
+        ok = false;
+      }
+    }
+  }
+  console.log(`  [${quizSlug}] ${ok ? '✅' : '❌'} ${questions.length} questions, ${topics.length} topics, meta "${meta.title}", correct-longest ${longest}/${single.length} (${longestPct.toFixed(0)}%)`);
   return ok;
 }
 
@@ -104,6 +166,14 @@ console.log(`Validating ${targets.length} quiz${targets.length === 1 ? '' : 'zes
 let allOk = true;
 for (const t of targets) {
   if (!validateFile(t)) allOk = false;
+}
+if (!arg) {
+  const pct = (100 * totals.longest) / totals.single;
+  const pickPct = (100 * totals.pickLongest) / totals.single;
+  console.log(`\nLength cue: correct is longest in ${totals.longest}/${totals.single} single-answer (${pct.toFixed(1)}%); pick-longest scores ~${pickPct.toFixed(1)}% (chance 25%)`);
+  console.log(`Letter references in explanations: ${totals.letterRefs}`);
+  console.log(`Topics linked to interview units: ${totals.topicsLinked}/${totals.topics}`);
+  if (pct > 40 || pickPct > 35) { console.error('❌ Length cue above threshold (longest >40% or pick-longest >35%)'); allOk = false; }
 }
 console.log(`\n${allOk ? '✅ All valid' : '❌ Validation failed'}`);
 process.exit(allOk ? 0 : 1);

@@ -21,7 +21,11 @@ export function useQuiz({
   shuffleQuestions = true,
   shuffleOptions = true,
 }) {
-  // Stable ordered question list (unbiased Fisher-Yates, applied once per ref change)
+  // Every start()/retry bumps the seed, so re-entering the same mode in the
+  // same page mount reshuffles questions AND options. Previously the memo
+  // keyed only on the questions array identity, which is stable for
+  // practice mode, so a retry silently reused the same order.
+  const [sessionSeed, setSessionSeed] = useState(0);
   const orderedQuestions = useMemo(() => {
     const arr = shuffleQuestions ? shuffle(questions || []) : [...(questions || [])];
     return arr.map((q) => {
@@ -29,7 +33,7 @@ export function useQuiz({
       return { ...q, options: shuffle(q.options) };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions]);
+  }, [questions, sessionSeed]);
 
   const [status, setStatus] = useState('idle'); // 'idle' | 'inProgress' | 'complete'
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -47,6 +51,7 @@ export function useQuiz({
   const total = orderedQuestions.length;
 
   const start = useCallback(() => {
+    setSessionSeed((n) => n + 1);
     setStatus('inProgress');
     setCurrentIdx(0);
     setAnswers({});
@@ -140,8 +145,10 @@ export function useQuiz({
   }, []);
 
   const finish = useCallback(() => {
-    // In exam mode, evaluate any unsubmitted answers now
-    if (mode === 'exam') {
+    // Evaluate every unsubmitted answer now, in every mode: an unanswered
+    // or unsubmitted question counts as missed in the review list, not as
+    // silently absent.
+    {
       setAnswers((prev) => {
         const next = { ...prev };
         orderedQuestions.forEach((q) => {
@@ -162,7 +169,15 @@ export function useQuiz({
       });
     }
     setStatus('complete');
-  }, [mode, orderedQuestions]);
+  }, [orderedQuestions]);
+
+  const reset = useCallback(() => {
+    setStatus('idle');
+    setCurrentIdx(0);
+    setAnswers({});
+    setFlags(new Set());
+    setElapsedSec(0);
+  }, []);
 
   // Derived: score
   const score = useMemo(() => {
@@ -230,6 +245,8 @@ export function useQuiz({
     score,
     topicBreakdown,
     start,
+    reset,
+    sessionSeed,
     selectAnswer,
     submitAnswer,
     next,

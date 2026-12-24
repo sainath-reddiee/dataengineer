@@ -15,7 +15,19 @@
         "slug": "how-to-version-dags-safely-in-airflow",
         "title": "How to Version DAGs Safely in Airflow"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "airflow",
+        "unit": "airflow-catchup",
+        "title": "Catchup"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-dag-parsing-top-level",
+        "title": "DAG parsing and top-level code"
+      }
+    ]
   },
   {
     "slug": "executors",
@@ -33,7 +45,19 @@
         "slug": "how-to-write-deferrable-operators-in-airflow",
         "title": "How to Write Deferrable Operators in Airflow"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "airflow",
+        "unit": "airflow-pools-concurrency-control",
+        "title": "Pools and concurrency control"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-executor-choice",
+        "title": "Executor choice"
+      }
+    ]
   },
   {
     "slug": "xcom",
@@ -50,7 +74,19 @@
         "slug": "how-to-load-files-from-object-storage-in-airflow",
         "title": "How to Load Files from Object Storage in Airflow"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "airflow",
+        "unit": "airflow-xcom-limits",
+        "title": "XCom limits"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-scaling-scheduler-metadata",
+        "title": "Scaling the scheduler and metadata DB"
+      }
+    ]
   },
   {
     "slug": "idempotency",
@@ -68,6 +104,18 @@
         "slug": "how-to-pass-data-between-tasks-with-xcom-in-airflow",
         "title": "How to Pass Data Between Tasks with XCom in Airflow"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "airflow",
+        "unit": "airflow-idempotent-partition-overwrite",
+        "title": "Idempotent partition overwrite"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-exactly-once-illusion",
+        "title": "Exactly-once, honestly"
+      }
+    ]
   }
 ]

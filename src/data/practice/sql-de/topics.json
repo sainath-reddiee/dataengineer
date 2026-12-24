@@ -10,7 +10,19 @@
         "title": "Why Senior Data Engineers Write SQL Differently (With Examples)"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-fanout-header-vs-line",
+        "title": "Fanout: header money summed at line grain"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-semi-join-exists",
+        "title": "Semi-join: EXISTS keeps each left row once"
+      }
+    ]
   },
   {
     "slug": "windows",
@@ -23,7 +35,19 @@
         "title": "The Real Reason Data Engineers Fail Technical Interviews"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-perf-filter-before-window",
+        "title": "Filter before the window — semantics first, speed second"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-filter-after-window-qualify",
+        "title": "Filter after the window: QUALIFY versus filtering first"
+      }
+    ]
   },
   {
     "slug": "nulls",
@@ -41,7 +65,19 @@
         "slug": "sql-anti-pattern-linter",
         "title": "SQL Anti-Pattern Linter"
       }
-    }
+    },
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-anti-join-not-in-null",
+        "title": "Anti-join: NOT IN dies on a single NULL"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-integer-division-zero",
+        "title": "Integer division and divide-by-zero in rate calculations"
+      }
+    ]
   },
   {
     "slug": "plans",
@@ -54,6 +90,18 @@
         "title": "Why Senior Data Engineers Write SQL Differently (With Examples)"
       }
     ],
-    "related": {}
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-perf-sargable-pruning",
+        "title": "Sargable predicates and micro-partition pruning"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-perf-why-slow-order",
+        "title": "\"Why is this query slow?\" — order of operations"
+      }
+    ]
   }
 ]

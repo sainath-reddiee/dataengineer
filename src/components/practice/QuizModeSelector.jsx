@@ -1,5 +1,9 @@
 // src/components/practice/QuizModeSelector.jsx
-import { GraduationCap, Timer as TimerIcon, Target, Bookmark } from 'lucide-react';
+// Instant-feedback modes only. The one timed entry point is the mock-exam
+// page (lengths, navigator, flags, review, resume) — there is no second
+// "Exam Mode" here; two timed modes with different names was the confusion
+// the Batch A honesty pass removed.
+import { GraduationCap, Target, Bookmark } from 'lucide-react';
 
 const MODES = [
   {
@@ -8,13 +12,6 @@ const MODES = [
     icon: GraduationCap,
     description: 'Instant feedback after each question with detailed explanations. No timer. Best for learning.',
     color: 'from-blue-500 to-indigo-600',
-  },
-  {
-    key: 'exam',
-    label: 'Exam Mode',
-    icon: TimerIcon,
-    description: 'Whole bank, timed at exam pace. No feedback until the end.',
-    color: 'from-violet-500 to-purple-600',
   },
   {
     key: 'topic',
@@ -32,27 +29,26 @@ const MODES = [
   },
 ];
 
-const QuizModeSelector = ({ onSelect, availableModes = ['practice', 'exam', 'topic', 'review'], kind, bankVsExam }) => {
-  const modes = MODES.filter((m) => availableModes.includes(m.key)).map((m) => {
-    if (m.key !== 'exam') return m;
-    if (kind === 'skill-drill') {
-      return { ...m, label: 'Timed Drill', description: 'Whole bank at a suggested pace. No feedback until the end.' };
-    }
-    if (bankVsExam === 'smaller') {
-      return { ...m, description: 'Whole bank, timed at exam pace — shorter than the full exam. No feedback until the end.' };
-    }
-    return { ...m, description: 'Whole bank, timed at exam pace. No feedback until the end. For exam length, use the Full mock.' };
-  });
+const QuizModeSelector = ({ onSelect, availableModes = ['practice', 'topic', 'review'], bookmarkCount = 0 }) => {
+  const modes = MODES.filter((m) => availableModes.includes(m.key));
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {modes.map((m) => {
         const Icon = m.icon;
+        const isReview = m.key === 'review';
+        const disabled = isReview && bookmarkCount === 0;
+        const description = isReview
+          ? disabled
+            ? 'Bookmark questions during practice to review them here.'
+            : `${bookmarkCount} bookmarked question${bookmarkCount === 1 ? '' : 's'} to review.`
+          : m.description;
         return (
           <button
             key={m.key}
             type="button"
+            disabled={disabled}
             onClick={() => onSelect(m.key)}
-            className="group text-left bg-slate-900/80 border border-slate-800 hover:border-slate-600 rounded-xl p-5 transition-all hover:-translate-y-0.5"
+            className="group text-left bg-slate-900/80 border border-slate-800 hover:border-slate-600 disabled:opacity-50 disabled:hover:border-slate-800 rounded-xl p-5 transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0"
           >
             <div className={`inline-flex p-2.5 rounded-lg bg-gradient-to-br ${m.color} text-white mb-3`}>
               <Icon className="w-5 h-5" />
@@ -60,7 +56,7 @@ const QuizModeSelector = ({ onSelect, availableModes = ['practice', 'exam', 'top
             <h3 className="text-white font-semibold mb-1 group-hover:text-blue-300 transition-colors">
               {m.label}
             </h3>
-            <p className="text-sm text-slate-400 leading-relaxed">{m.description}</p>
+            <p className="text-sm text-slate-400 leading-relaxed">{description}</p>
           </button>
         );
       })}
