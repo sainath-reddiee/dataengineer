@@ -13,8 +13,9 @@ import SupportButton from '@/components/Support/SupportButton';
 // hides while scrolling down and reappears immediately on scroll up, so
 // navigation is always one upward flick away. No chip rail anywhere.
 // Mobile bar =
-// logo + solid rust Weekly + search + menu only; theme toggle and coffee
-// live inside the open menu. Articles is first and prominent in both the
+// logo + solid rust Weekly + search + theme toggle + menu (toggle beside
+// search, visible without opening the menu — owner request 24 Dec 2026);
+// coffee lives inside the open menu. Articles is first and prominent in both the
 // mobile tile menu and the desktop Sections mega-panel.
 //
 // Section tiles/mega-panel intentionally list every section during AdSense
@@ -250,18 +251,18 @@ const Header = () => {
           aria-label="DataEngineer Hub home"
           aria-current={currentPath === '/' ? 'page' : undefined}
         >
-          <span className="whitespace-nowrap font-serif text-[18px] font-semibold leading-none tracking-tight text-ink min-[380px]:text-[19.5px] lg:text-[23px]">
+          <span className="whitespace-nowrap font-serif text-[17px] font-semibold leading-none tracking-tight text-ink min-[380px]:text-[19.5px] lg:text-[23px]">
             DataEngineer <span className="text-rust-500">Hub</span>
           </span>
         </Link>
 
-        {/* Mobile bar: logo · solid rust Weekly · search · menu. Nothing
-            else. 360px budget: pl-3 12 + logo ~148 (18px) + gap 4 +
-            Weekly ~74 (px-3, 13.5px) + search 44 + menu 44 + pr-1 4
-            ≈ 330px, ~30px slack — no collision. */}
+        {/* Mobile bar: logo · solid rust Weekly · search · theme toggle ·
+            menu. 360px budget: pl-3 12 + logo ~140 (17px) + gaps 4x4 +
+            Weekly ~70 (px-2.5, 13.5px) + search 44 + toggle 44 + menu 44
+            + pr-1 4 ≈ 342px — fits with slack, no collision. */}
         <Link
           to="/weekly"
-          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-rust-500 px-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 lg:hidden"
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-rust-500 px-2.5 text-[13.5px] sm:px-3 font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 lg:hidden"
           aria-label="Data Stack Weekly digest"
           aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
           title="Data Stack Weekly"
@@ -277,6 +278,7 @@ const Header = () => {
         >
           <Search className="h-5 w-5" />
         </button>
+        <ThemeToggle className="lg:hidden" />
         <button
           ref={menuButtonRef}
           type="button"
@@ -371,7 +373,7 @@ const Header = () => {
               Ctrl K
             </kbd>
           </button>
-          <ThemeToggle />
+          <ThemeToggle className="border border-paper-500 bg-paper-50 hover:border-rust-300 hover:bg-paper-50" />
           <button
             type="button"
             onClick={() => setIsSupportOpen(true)}
@@ -553,7 +555,8 @@ const Header = () => {
               </div>
             </div>
 
-            {/* Coffee + theme at the end of the menu (not pinned/sticky). */}
+            {/* Coffee at the end of the menu (not pinned/sticky). The theme
+                toggle lives in the bar beside search, not in here. */}
             <div className="mt-4 flex gap-2.5">
               <SupportButton
                 variant="menuCta"
@@ -561,9 +564,6 @@ const Header = () => {
                 source="mobile_menu"
                 onBeforeOpen={closeMenu}
               />
-              <div className="flex w-[54px] shrink-0 items-center justify-center rounded-lg border border-paper-500 bg-paper-50">
-                <ThemeToggle />
-              </div>
             </div>
           </div>
         </div>

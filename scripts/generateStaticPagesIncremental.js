@@ -149,6 +149,13 @@ function toIsoSchemaDate(value) {
 
 // ============================================================================
 // ðŸ”’ GOOGLE CONSENT MODE v2 — single source of truth
+// Dark/light mode (24 Dec 2026, owner request): pre-paint bootstrap in the
+// <head> of every SSG shell — stored choice wins, else the OS preference —
+// plus the static header toggle button (React header carries its own).
+// Mirrors index.html and src/hooks/useTheme.js — keep all three in sync.
+const THEME_BOOTSTRAP_HTML = `    <script>(function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();</script>`;
+const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
+
 // Emitted in the <head> of every static page. EU/UK/EEA region defaults to
 // denied (GDPR); rest-of-world (incl. US where AdSense crawler operates)
 // defaults to granted so Googlebot-AdSense can verify ad code without a banner.
@@ -181,7 +188,7 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
         'wait_for_update': 500,
         'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','GB','IS','LI','NO','CH']
       });
-    </script>`;
+    </script>` + '\n' + THEME_BOOTSTRAP_HTML;
 
 // SEO overrides for CTR-optimized titles and descriptions
 import seoOverrides, { getSEOOverride, getDisplayTitle } from '../src/data/seoOverrides.js';
@@ -4413,6 +4420,15 @@ function getSiteNavCSS() {
         padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
+      .deh-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; margin-left: 8px; padding: 0; border: 1px solid rgba(27,26,23,0.28); border-radius: 8px; background: #FAF8F4; color: #5E584F; cursor: pointer; }
+      .deh-theme-toggle:hover { color: #B4441F; border-color: #B4441F; }
+      .deh-theme-toggle:focus-visible { outline: 2px solid #B4441F; outline-offset: 2px; }
+      .deh-theme-toggle svg { width: 18px; height: 18px; }
+      .deh-theme-toggle .deh-icon-sun { display: none; }
+      html.dark .deh-theme-toggle { background: #1C1A16; border-color: rgba(246,241,232,0.28); color: #D8D1C4; }
+      html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
+      html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
+      html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
 
       /* Site Footer */
       .site-footer {
@@ -4471,6 +4487,7 @@ function getSiteNavHTML() {
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${THEME_TOGGLE_HTML}
         </div>
       </nav>`;
 }
@@ -4859,7 +4876,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 20; // 20: U2 T4 tools frame/ladder/hub parity (stacked after T3's 19); 19: U2 T3 concepts/glossary/reference/errors/cheatsheets; 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 21; // 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity (stacked after T3's 19); 19: U2 T3 concepts/glossary/reference/errors/cheatsheets; 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -6081,6 +6098,15 @@ ${CONSENT_MODE_V2_HTML}
         padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
+      .deh-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; margin-left: 8px; padding: 0; border: 1px solid rgba(27,26,23,0.28); border-radius: 8px; background: #FAF8F4; color: #5E584F; cursor: pointer; }
+      .deh-theme-toggle:hover { color: #B4441F; border-color: #B4441F; }
+      .deh-theme-toggle:focus-visible { outline: 2px solid #B4441F; outline-offset: 2px; }
+      .deh-theme-toggle svg { width: 18px; height: 18px; }
+      .deh-theme-toggle .deh-icon-sun { display: none; }
+      html.dark .deh-theme-toggle { background: #1C1A16; border-color: rgba(246,241,232,0.28); color: #D8D1C4; }
+      html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
+      html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
+      html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
 
       /* Site Footer */
       .site-footer {
@@ -6141,6 +6167,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${THEME_TOGGLE_HTML}
         </div>
       </nav>
 
@@ -8278,7 +8305,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       '<meta property="article:modified_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' : '') +
     schemaHTML +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + hybridShellOpenHTML(kind) +
     hybridBreadcrumbHTML(kindLabel, '/' + kind + '/', guide.platform || '') +
     '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' +
@@ -8351,7 +8378,7 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
       ]),
     ], robotsDirective) +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + '<div class="seo-content">' +
     (kind === 'how-to'
       ? '<header class="u2t2-cover"><div class="u2t2-mast"><span>How-to</span><span>Result first, code in-step</span></div>' +
@@ -9080,7 +9107,6 @@ ${CONSENT_MODE_V2_HTML}
     <meta name="theme-color" content="#EFEAE1">
     <link rel="alternate" type="application/rss+xml" title="DataEngineer Hub RSS Feed" href="https://dataengineerhub.blog/rss.xml" />
     ${productionCssFile ? `<link rel="stylesheet" crossorigin href="${productionCssFile}">` : ''}
-    <script>(function(){try{if(localStorage.getItem('deh-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();</script>
 
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -9240,6 +9266,15 @@ ${CONSENT_MODE_V2_HTML}
         padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
+      .deh-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; margin-left: 8px; padding: 0; border: 1px solid rgba(27,26,23,0.28); border-radius: 8px; background: #FAF8F4; color: #5E584F; cursor: pointer; }
+      .deh-theme-toggle:hover { color: #B4441F; border-color: #B4441F; }
+      .deh-theme-toggle:focus-visible { outline: 2px solid #B4441F; outline-offset: 2px; }
+      .deh-theme-toggle svg { width: 18px; height: 18px; }
+      .deh-theme-toggle .deh-icon-sun { display: none; }
+      html.dark .deh-theme-toggle { background: #1C1A16; border-color: rgba(246,241,232,0.28); color: #D8D1C4; }
+      html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
+      html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
+      html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
 
       /* Site Footer */
       .site-footer {
@@ -9300,6 +9335,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${THEME_TOGGLE_HTML}
         </div>
       </nav>
 
@@ -10636,7 +10672,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const ogImage = image ? 'https://dataengineerhub.blog' + image : 'https://dataengineerhub.blog/og-image.jpg';
         const ld = [...jsonLd, { '@context': 'https://schema.org', ...conceptOrg }]
           .map((block) => '<script type="application/ld+json">\n' + escapeJsonForScript(block) + '\n</script>\n').join('');
-        return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n<meta property="og:type" content="' + ogType + '" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n<meta property="og:site_name" content="DataEngineer Hub" />\n<meta property="og:image" content="' + ogImage + '" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta name="twitter:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta name="twitter:image" content="' + ogImage + '" />\n' + ld + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+        return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n<meta property="og:type" content="' + ogType + '" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n<meta property="og:site_name" content="DataEngineer Hub" />\n<meta property="og:image" content="' + ogImage + '" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta name="twitter:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta name="twitter:image" content="' + ogImage + '" />\n' + ld + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
       };
       const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
       // Hub

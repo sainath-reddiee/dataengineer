@@ -279,6 +279,16 @@
       @media (min-width: 1024px) { .site-nav-links { display: flex; } }
       .site-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: #5E584F; text-decoration: none; }
       .site-nav-links a:hover { color: #1B1A17; }
+      .site-nav-end { display: flex; align-items: center; gap: 8px; }
+      .deh-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; margin-left: 8px; padding: 0; border: 1px solid rgba(27,26,23,0.28); border-radius: 8px; background: #FAF8F4; color: #5E584F; cursor: pointer; }
+      .deh-theme-toggle:hover { color: #B4441F; border-color: #B4441F; }
+      .deh-theme-toggle:focus-visible { outline: 2px solid #B4441F; outline-offset: 2px; }
+      .deh-theme-toggle svg { width: 18px; height: 18px; }
+      .deh-theme-toggle .deh-icon-sun { display: none; }
+      html.dark .deh-theme-toggle { background: #1C1A16; border-color: rgba(246,241,232,0.28); color: #D8D1C4; }
+      html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
+      html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
+      html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
       .deh-nav-spacer { height: 0; }
       /* Mobile Header B: 56px static bar, no chip rail. */
       @media (max-width: 1023px) {
@@ -379,14 +389,10 @@
         } catch (e) { /* private mode */ }
         document.documentElement.classList.add('deh-need-consent');
       })();
-      (function () {
-        try {
-          if (localStorage.getItem('deh-theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
-          }
-        } catch (e) { /* private mode */ }
-      })();
+      // Dark/light mode: stored choice wins, else OS preference; runs
+      // pre-paint so there is no flash. Mirrors the SSG bootstrap in
+      // scripts/generateStaticPagesIncremental.js and src/hooks/useTheme.js.
+      (function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();
       // Performance mark
       if (typeof performance !== 'undefined' && performance.mark) {
         performance.mark('nav-start');
@@ -401,6 +407,7 @@
     <nav id="deh-static-nav" class="site-nav" aria-label="Site navigation">
         <div class="site-nav-inner">
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
+          <div class="site-nav-end">
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
@@ -409,6 +416,8 @@
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          <button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+          </div>
         </div>
       </nav>
       <div id="deh-static-spacer" class="deh-nav-spacer"></div>
