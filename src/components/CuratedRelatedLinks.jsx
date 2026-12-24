@@ -40,7 +40,7 @@ export default function CuratedRelatedLinks({ sourcePath, excludeHrefs = [] }) {
             <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-muted">
               {group.heading}
             </p>
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 list-none space-y-2 pl-0">
               {group.links.map((link) => (
                 <li key={link.href}>
                   <Link

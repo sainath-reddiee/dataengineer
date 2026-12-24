@@ -3294,6 +3294,35 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
 }
 .u2-ladder ol { list-style: none; margin: 0; padding: 0; counter-reset: u2-rung; }
 .u2-ladder li { border-bottom: 1px solid var(--u2-line); }
+/* Native-marker leak guard (24 Dec 2026): prose rules set
+   list-style-type directly on .article-content li, which beats a
+   list-style:none declared only on the parent ol/ul (inheritance
+   loses to a direct li declaration). Parked-SSG article HTML sits
+   inside .article-content, so component lists must reset the li
+   itself or native 1./disc markers return beside the custom
+   01 counters and clip at the mobile edge. Scoped to component
+   lists only — article body prose keeps its markers. */
+/* Specificity must beat .article-content ul/ol li (0,1,2): the
+   .article-content-prefixed forms below are (0,2,1)+. */
+.u2-ladder ol li, .u2t2-ladder ol li, .hybrid-related-list li,
+.u2-tool-ladder li, .u2-tool-steps li, .u2-model ol li,
+.u2-pullquote ul li, .u2t2-steps li, .u2t2-pitfalls li,
+.u2t2-choose-card ul li, .article-tldr ul li, .article-toc-list li,
+.article-toc-strip-list li, .author-card-links li,
+.deh-code-list li, .deh-dag-chain li,
+.article-content .u2-ladder li, .article-content .u2t2-ladder li,
+.article-content .hybrid-related-list li,
+.article-content .u2-tool-ladder li, .article-content .u2-tool-steps li,
+.article-content .u2-model li, .article-content .u2-pullquote li,
+.article-content nav[data-deh-101-toc] li {
+  list-style: none;
+}
+.article-content .u2-ladder li, .article-content .u2t2-ladder li,
+.article-content .hybrid-related-list li,
+.u2-ladder ol li, .u2t2-ladder ol li, .hybrid-related-list li {
+  margin-bottom: 0; padding-left: 0;
+}
+.hybrid-related-list, .article-content ul.hybrid-related-list, .article-content ol.hybrid-related-list { list-style: none; padding-left: 0; margin-left: 0; }
 .u2-ladder ol a {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px;
   align-items: baseline; padding: 16px 2px; min-height: 44px; text-decoration: none;

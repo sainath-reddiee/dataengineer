@@ -53,7 +53,7 @@ const ContinueReading = () => {
         {others.length > 0 && (
           <div className={place ? 'md:border-l md:border-paper-500 md:pl-6' : ''}>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-faint">Saved for later</p>
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 list-none space-y-2 pl-0">
               {others.map((item) => (
                 <li key={item.slug}>
                   <Link

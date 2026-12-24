@@ -98,7 +98,7 @@ fs.writeFileSync = function(filePath, data, options) {
       );
       if (rows.length) {
         const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-        const block = '<aside data-batch-b-links aria-label="Keep going"><h2>Keep going</h2><ul>' +
+        const block = '<aside data-batch-b-links aria-label="Keep going"><h2>Keep going</h2><ul class="hybrid-related-list">' +
           rows.map((l) => '<li><a href="' + l.href + '">' + esc(l.anchor) + '</a></li>').join('') +
           '</ul></aside>';
         if (data.includes('</main>')) data = data.replace('</main>', () => block + '</main>');
@@ -959,18 +959,18 @@ function buildToolsHubPage() {
     };
     const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3>' + facetLine(t) + '<p>' + escToolText(t.description) + '</p>' + previewStrip(t) + '<p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p></article>').join('\n');
     return '\n      <h2>' + escToolText(d.shortLabel) + '</h2>\n      <p>' + escToolText(d.blurb || '') +
-      ' <a href="/tools/?domain=' + d.id + '">Filter ' + escToolText(d.shortLabel) + ' tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
+      ' <a href="/tools/?domain=' + d.id + '#tools-results">Filter ' + escToolText(d.shortLabel) + ' tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
   }).join('');
   const stages = CATALOG_STAGES.map((st) =>
-    '        <li><a href="/tools/?stage=' + st.id + '"><strong>' + escToolText(st.label) +
+    '        <li><a href="/tools/?stage=' + st.id + '#tools-results"><strong>' + escToolText(st.label) +
     '</strong></a> (' + escToolText(st.hint) + ')</li>'
   ).join('\n');
   const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
   const content = '\n      <p class="hybrid-kicker">Tools \u00b7 Free \u00b7 No signup</p>\n      <h1>Small tools for expensive problems.</h1>\n      <p>Calculators and utilities for working data engineers: cost calculators, sizing tools, SQL and format utilities. Every tool opens on a worked example, explains its result in plain English before the raw output, and runs in your browser with no login \u2014 the values you enter are not sent to our servers.</p>\n'
-    + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
+    + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul class=\"hybrid-related-list\">\n' + stages + '\n      </ul>\n'
     + sections
     + '\n      <h2>Frequently asked questions</h2>' + faqs
-    + '\n\n      <h2>Related cheat sheets</h2>\n      <p>Tools turn concepts into numbers, but you still need the concepts. Pair each calculator with the matching reference cheat sheet — all free.</p>\n      <ul>\n'
+    + '\n\n      <h2>Related cheat sheets</h2>\n      <p>Tools turn concepts into numbers, but you still need the concepts. Pair each calculator with the matching reference cheat sheet — all free.</p>\n      <ul class=\"hybrid-related-list\">\n'
     + hubCrossLinks().toolsHub.map((l) => '        <li><a href="' + l.href + '">' + escToolText(l.anchor) + '</a></li>').join('\n')
     + '\n      </ul>\n\n      <h2>Related reading</h2>\n      <p>For deeper guidance, read our <a href="/articles/">data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a>.</p>\n    ';
   const names = visible.slice(0, 5).map((t) => t.title).join(', ');
@@ -4816,7 +4816,7 @@ function getHybridSSGCSS(variant) {
       .hybrid-card { background: #fff !important; border: 1px solid rgba(27,26,23,0.1) !important; border-radius: 14px !important; box-shadow: 0 1px 2px rgba(27,26,23,0.05); }
       .hybrid-card:hover { border-color: rgba(180,68,31,0.55) !important; text-decoration: none !important; }
       .hybrid-related-list { list-style: none; padding-left: 0 !important; line-height: 1.5 !important; }
-      .hybrid-related-list li { border-top: 1px solid rgba(27,26,23,0.1); padding: 0.55rem 0; }
+      .hybrid-related-list li { list-style: none; margin-bottom: 0; padding-left: 0; border-top: 1px solid rgba(27,26,23,0.1); padding-top: 0.55rem; padding-bottom: 0.55rem; }
       .hybrid-related-list a { color: #24221E !important; font-weight: 550; }
       .hybrid-related-list a:hover { color: #B4441F !important; }
       .hybrid-newsletter { max-width: 1180px; margin: 3rem auto 0; background: #1B1A17; border-radius: 16px; padding: 2.6rem 2rem; text-align: center; }
@@ -4840,7 +4840,7 @@ function getHybridSSGCSS(variant) {
       .u2-model { border: 1px solid rgba(27,26,23,.16); padding: 16px 18px; margin: 1.75rem 0; }
       .u2-model ol { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding-left: 1.2rem; }
       .u2-ladder { border-top: 3px solid #1B1A17; padding-top: 14px; margin-top: 3rem; }
-      .u2-ladder ol { list-style: none; padding: 0; } .u2-ladder li { border-bottom: 1px solid rgba(27,26,23,.14); padding: 12px 2px; }
+      .u2-ladder ol, .u2t2-ladder ol { list-style: none; padding: 0; margin: 0; } .u2-ladder li, .u2t2-ladder li, .u2-tool-ladder li, .u2-tool-steps li { list-style: none; margin-bottom: 0; padding-left: 0; } .u2-ladder li { border-bottom: 1px solid rgba(27,26,23,.14); padding: 12px 2px; }
       .u2-rung-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; font-weight: 600; color: #1B1A17; }
       .u2-rung-why { display: block; font-size: 14px; color: #5E584F; }
       .u2-chip { font-family: ui-monospace, Menlo, monospace; font-size: 11px; text-transform: uppercase; color: #5E584F; margin-left: .6rem; }
@@ -5242,7 +5242,7 @@ function curatedLinksHTML(sourcePath, excludeHrefs = []) {
     '<h2 class="hybrid-related-h" style="color:#9C3A1A;font-size:1.4rem;margin-bottom:1rem;">Keep exploring</h2>' +
     groups.map((group) =>
       '<h3 style="color:#9C3A1A;font-size:1.1rem;margin-top:1.5rem;margin-bottom:0.5rem;">' +
-      escapeHtml(group.heading) + '</h3><ul class="hybrid-related-list" style="padding-left:1.5rem;line-height:1.9;">' +
+      escapeHtml(group.heading) + '</h3><ul class="hybrid-related-list">' +
       group.links.map((l) =>
         '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
         escapeHtml(l.title) + '</a></li>'
@@ -5255,7 +5255,7 @@ function curatedLinksHTML(sourcePath, excludeHrefs = []) {
 // tool/cheat-sheet/article pages are not link dead-ends for crawlers.
 function crossLinkGroupHTML(label, items) {
   if (!items.length) return '';
-  return '<h3>' + escapeHtml(label) + '</h3><ul>' +
+  return '<h3>' + escapeHtml(label) + '</h3><ul class="hybrid-related-list">' +
     items.map((l) => '<li><a href="https://dataengineerhub.blog' + l.href + '">' +
       escapeHtml(l.anchor) + '</a></li>').join('') + '</ul>';
 }
@@ -5271,7 +5271,7 @@ function toolCrossLinksHTML(slug) {
   if (!rungs.length) return '';
   return '\n      <section id="keep-going" aria-label="Keep going"><h2>4 Keep going</h2><ol class="u2-tool-ladder">' +
     rungs.map(([label, items]) =>
-      '<li><nav aria-label="' + escapeHtml(label) + '"><span class="u2-tool-rung-k">' + escapeHtml(label) + '</span><ul>' +
+      '<li><nav aria-label="' + escapeHtml(label) + '"><span class="u2-tool-rung-k">' + escapeHtml(label) + '</span><ul class="hybrid-related-list">' +
       items.map((l) => '<li><a href="https://dataengineerhub.blog' + l.href + '">' +
         escapeHtml(l.anchor) + '</a></li>').join('') + '</ul></nav></li>'
     ).join('') + '</ol></section>\n';
@@ -5359,7 +5359,7 @@ function relatedLinksHTML(cluster, slug) {
     '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
     // Detail v3: Articles first under "Read next — Articles" (groupLinks
     // already orders articles first; only the heading label changes).
-    escapeHtml(group.cluster === 'articles' ? 'Read next \u2014 Articles' : group.heading) + '</h2><ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
+    escapeHtml(group.cluster === 'articles' ? 'Read next \u2014 Articles' : group.heading) + '</h2><ul class="hybrid-related-list">' +
     group.links.map((l) =>
       '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
       escapeHtml(l.title) + '</a></li>'
@@ -5387,7 +5387,7 @@ function referenceCrossDialectHTML(guide, relatedHTML) {
       !(relatedHTML || '').includes('/reference/' + r.slug + '/'));
     if (!sibs.length) return '';
     return '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Same topic, other dialects</h2>' +
-      '<ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
+      '<ul class="hybrid-related-list">' +
       sibs.map((r) => '<li><a href="https://dataengineerhub.blog/reference/' + r.slug +
         '/" style="color:#B4441F;">' + escapeHtml(titles[r.slug]) + '</a></li>').join('') + '</ul>';
   } catch (e) { return ''; }
@@ -6528,7 +6528,7 @@ ${wasUpdated ? `            <span>·</span>
           ${relatedArticles.length > 0 ? `
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
             <h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem;">More Articles</h2>
-            <ul style="list-style: none; padding: 0;">
+            <ul class="hybrid-related-list">
               ${relatedArticles.map(a => `<li style="margin-bottom: 0.8rem;"><a href="/articles/${a.slug}/" style="color: #B4441F; text-decoration: none; font-weight: 500;">${escapeHtml(a.title)}</a></li>`).join('\n              ')}
             </ul>
           </div>
@@ -7694,7 +7694,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   try {
     var conceptSlug = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8')).glossaryToConcept[term.slug];
     if (conceptSlug) {
-      relatedHTML += '<h2>Production atlas</h2><ul><li><a href="https://dataengineerhub.blog/concepts/' + conceptSlug + '/">' + escapeHtml(term.term) + ' in the Concepts atlas</a></li></ul>';
+      relatedHTML += '<h2>Production atlas</h2><ul class="hybrid-related-list"><li><a href="https://dataengineerhub.blog/concepts/' + conceptSlug + '/">' + escapeHtml(term.term) + ' in the Concepts atlas</a></li></ul>';
     }
   } catch (e) { /* wiring map optional at build */ }
 
@@ -7713,7 +7713,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   var linksHTML = '';
   if (term.externalLinks && term.externalLinks.length > 0) {
     linksHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Learn More</h2>';
-    linksHTML += '<ul style="list-style: none; padding: 0;">';
+    linksHTML += '<ul class="hybrid-related-list">';
     for (var el = 0; el < term.externalLinks.length; el++) {
       var link = term.externalLinks[el];
       linksHTML += '<li style="margin-bottom: 0.75rem;"><a href="' + link.url + '" target="_blank" rel="noopener noreferrer" style="color: #B4441F; text-decoration: none; font-size: 1.05rem;">&#8599; ' + link.title + '</a></li>';
@@ -11099,7 +11099,7 @@ function buildTagIndexLinks() {
           kind: l.kind, title: l.title, href: l.url, why: WIRING_LABEL[l.kind] || 'Keep exploring.',
         })), 3));
         if (siblings.length) {
-          out += '<h2>More in ' + escapeHtml(node.group) + '</h2><ul>' + siblings.map((s) =>
+          out += '<h2>More in ' + escapeHtml(node.group) + '</h2><ul class="hybrid-related-list">' + siblings.map((s) =>
             '<li><a href="https://dataengineerhub.blog/concepts/' + s.slug + '/">' + escapeHtml(s.name) + '</a></li>').join('') + '</ul>';
         }
         out += '<nav aria-label="Concept path"><p>' +

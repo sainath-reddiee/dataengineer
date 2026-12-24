@@ -11,7 +11,7 @@ const ArticleLedger = ({ posts, basePath = '/articles' }) => {
   if (!posts || posts.length === 0) return null;
 
   return (
-    <ol className="divide-y divide-paper-500 border-y border-paper-500">
+    <ol className="list-none divide-y divide-paper-500 border-y border-paper-500 pl-0">
       {posts.map((post) => (
         <li key={post.id || post.slug} className="grid gap-1 py-5 sm:grid-cols-[9.5rem_minmax(0,1fr)_6.5rem] sm:gap-6">
           <p className="self-start min-w-0 font-mono text-[11px] uppercase tracking-wide text-rust-600 sm:pt-1.5">

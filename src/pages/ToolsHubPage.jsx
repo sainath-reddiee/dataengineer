@@ -22,7 +22,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import {
@@ -335,7 +335,27 @@ function IndexTable({ tools, limit, onLoadAll }) {
 export default function ToolsHubPage() {
   const FAQS = getToolsHubFaqs();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const searchRef = useRef(null);
+  const resultsRef = useRef(null);
+
+  // Stage tiles / "See what's new" must visibly land on the results:
+  // changing only the query string left the filtered list below the
+  // fold, so the controls read as dead (owner report 24 Dec 2026).
+  const scrollToResults = () => {
+    const el = resultsRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
+  // Direct/shared load of /tools/?stage=…#tools-results lands on results.
+  useEffect(() => {
+    if (location.hash === '#tools-results') {
+      const id = requestAnimationFrame(() => scrollToResults());
+      return () => cancelAnimationFrame(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.hash]);
 
   const baseTools = useMemo(() => routedTools(), []);
 
@@ -651,8 +671,13 @@ export default function ToolsHubPage() {
                 {POPULAR_TASKS.map((task) => (
                   <Link
                     key={task.label}
-                    to={`/tools?${new URLSearchParams(task.params).toString()}`}
-                    className="rounded-full border border-paper-600 bg-paper-50 px-3.5 py-1.5 font-semibold text-ink-body transition-colors hover:border-rust-500 hover:text-rust-600"
+                    to={`/tools/?${new URLSearchParams(task.params).toString()}#tools-results`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setParams(new URLSearchParams(task.params), { replace: false });
+                      requestAnimationFrame(scrollToResults);
+                    }}
+                    className="inline-flex min-h-11 items-center rounded-full border border-paper-600 bg-paper-50 px-3.5 py-1.5 font-semibold text-ink-body transition-colors hover:border-rust-500 hover:text-rust-600"
                   >
                     {task.label}
                   </Link>
@@ -713,13 +738,17 @@ export default function ToolsHubPage() {
               </ol>
               <p className="mt-3 border-t border-paper-500 pt-3.5 text-[13px] text-ink-muted">
                 New tools land weekly.{' '}
-                <button
-                  type="button"
-                  onClick={() => setSort('newest')}
-                  className="font-bold text-rust-600 hover:underline"
+                <Link
+                  to="/tools/?sort=newest#tools-results"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setParams(new URLSearchParams({ sort: 'newest' }), { replace: false });
+                    requestAnimationFrame(scrollToResults);
+                  }}
+                  className="inline-flex min-h-11 items-center font-bold text-rust-600 hover:underline"
                 >
                   See what’s new ↓
-                </button>
+                </Link>
               </p>
             </aside>
           </div>
@@ -741,8 +770,14 @@ export default function ToolsHubPage() {
                 {TOOL_STAGES.map((stage, i) => (
                   <li key={stage.id}>
                     <Link
-                      to={`/tools?stage=${stage.id}`}
-                      className="group block h-full rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-300"
+                      to={`/tools/?stage=${stage.id}#tools-results`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setParams(new URLSearchParams({ stage: stage.id }), { replace: false });
+                        requestAnimationFrame(scrollToResults);
+                      }}
+                      aria-label={`Browse ${stage.label} stage tools`}
+                      className="group block h-full min-h-11 rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
                     >
                       <span className="font-mono text-xs font-semibold text-rust-600">
                         {i + 1}. {stage.label}
@@ -765,7 +800,7 @@ export default function ToolsHubPage() {
         </div>
 
         {/* Filter rail + results. Articles stays first above the rail. */}
-        <div className="mx-auto deh-frame px-4 sm:px-6">
+        <div id="tools-results" ref={resultsRef} className="mx-auto deh-frame scroll-mt-24 px-4 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)] xl:gap-12">
             <div>
               <Link

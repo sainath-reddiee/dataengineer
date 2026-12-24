@@ -14,7 +14,7 @@ export default function RelatedLinks({ links, className = '' }) {
       {groups.map((group) => (
         <section key={group.cluster} className="mt-10 border-t border-paper-500/40 pt-6">
           <h2 className="font-serif text-[22px] font-semibold">{group.heading}</h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 list-none space-y-2 pl-0">
             {group.links.map((link) => (
               <li key={link.href}>
                 <Link className="underline" to={link.href.replace(/\/$/, '')}>

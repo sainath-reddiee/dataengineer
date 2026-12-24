@@ -21,7 +21,7 @@ export default function BatchBRelatedLinks() {
       <h2 className="font-serif text-[22px] font-semibold tracking-tight text-ink">
         Keep going
       </h2>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 list-none space-y-2 pl-0">
         {links.map((link) => (
           <li key={link.row}>
             <Link

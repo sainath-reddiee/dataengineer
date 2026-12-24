@@ -13,7 +13,7 @@ const ArticleSeries = ({ slug, category }) => {
       <h2 id="article-series-heading" className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint">
         Continue the {topic}
       </h2>
-      <ol className="divide-y divide-paper-500 border-y border-paper-500">
+      <ol className="list-none divide-y divide-paper-500 border-y border-paper-500 pl-0">
         {articles.map((article, index) => (
           <li key={article.slug}>
             <Link
