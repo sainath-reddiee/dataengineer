@@ -21,16 +21,30 @@ import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { warnSeedFallback } from './lib/seedFreshness.js';
 import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { selectFrontPage } from '../src/data/homeData.js';
 import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
 import { authorCardModel } from '../src/lib/contributorIdentity.js';
 import { citationFormats } from '../src/lib/citation.js';
-import { authorEntitySummary } from '../src/lib/authorEntity.js';
+import { AUTHOR_ENTITY, authorEntitySummary } from '../src/lib/authorEntity.js';
 import { batchBLinksFor } from '../src/data/batchBInboundLinks.js';
+import { canonicalTagSlug, canonicalTagName, isMergedAwayTagSlug, tagSlugsForCanonical } from '../src/data/tagMerges.js';
 import { firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, stripChooseLists, stripFirstSentence, dedupeFaqs, stripContainedParagraphs, ladderRungs as ladderRungsCompareHowto } from '../src/lib/u2CompareHowto.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
+
+// Person hasCredential for SSG JSON-LD, generated from the author-entity
+// single source so SSG and React (seoConfig getPersonSchema) cannot drift:
+// earned dates only, no validity/expiry claim. No alumniOf anywhere —
+// past employers are employment history, not education.
+const PERSON_HAS_CREDENTIAL = AUTHOR_ENTITY.certifications.map((c) => ({
+  '@type': 'EducationalOccupationalCredential',
+  name: c.name,
+  credentialCategory: 'Professional Certification',
+  recognizedBy: { '@type': 'Organization', name: c.issuer },
+  description: `Earned ${c.earned}`,
+}));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
 const originalWriteFileSync = fs.writeFileSync;
@@ -332,7 +346,7 @@ import { reorderConceptHtml, canonicalTableHTML, modelStripHTML, ladderHTML, top
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
   glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
-  guideHubTitle, guideHubDescription, conceptTitle,
+  guideHubTitle, guideHubDescription, conceptTitle, fitLongTitle,
   buildTechArticleSchema, buildFaqSchema, buildBreadcrumbSchema,
   normalizeSources, winnerBadgeText, AUTHOR,
 } from '../src/lib/pseo/pageMeta.js';
@@ -903,10 +917,10 @@ const ESSENTIAL_PAGES = [
   {
     path: '/about',
     title: 'About Sainath Reddy — Data Engineer & DataEngineer Hub Founder',
-    description: 'Sainath Reddy is a Data Engineer at Anblicks with 5+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified; founder of DataEngineer Hub and Data Stack Weekly.',
+    description: 'Sainath Reddy is a Data Engineer at Anblicks with 5+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026; founder of DataEngineer Hub and Data Stack Weekly.',
     content: `
       <h1>Sainath Reddy</h1>
-      <p>Data Engineer at Anblicks, India. 5+ years on Snowflake, dbt and Apache Airflow in production. SnowPro Core and SnowPro Generative AI certified. Founder of DataEngineer Hub and <a href="/weekly/">Data Stack Weekly</a>.</p>
+      <p>Data Engineer at Anblicks, India. 5+ years on Snowflake, dbt and Apache Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026. Founder of DataEngineer Hub and <a href="/weekly/">Data Stack Weekly</a>.</p>
       <p>DataEngineer Hub: guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation. When I was learning data engineering, quality tutorials were scarce. This site is the resource I wish I had: practical, focused, and kept current with the modern data stack. I share the patterns I use daily, not theory, but approaches that hold up in production. Python API ingestion and AWS are lab-labelled where they appear; Spark and Kafka coverage is decision-level — each page says which it is.</p>
 
       <h2>Experience, dated</h2>
@@ -1327,7 +1341,7 @@ const ESSENTIAL_PAGES = [
       </ul>
       <h2>How issues are written</h2>
       <p>I read the release notes and advisories across Snowflake, dbt, Airflow, Databricks, BigQuery and the AI tooling around them, then keep only what changes a decision: an upgrade you should not skip, a feature worth evaluating, a pricing change that moves your bill. Each item says what changed, links the source, and gives my take - including when the take is wait. Vendor launch spam that changes nothing does not make the issue.</p>
-      <p>Written by <a href="/about/">Sainath Reddy</a>, a data engineer at Anblicks working in Snowflake, dbt, SQL, Airflow and SodaCL in production - SnowPro Core and SnowPro Generative AI certified. Free, one email a week, unsubscribe in one click. Preparing for interviews? The <a href="/interview-prep/">interview tracks</a> and <a href="/interview-prep/questions/">question bank</a> pair with the Weekly: tracks for depth, the digest for what changed since.</p>
+      <p>Written by <a href="/about/">Sainath Reddy</a>, a data engineer at Anblicks working in Snowflake, dbt, SQL, Airflow and SodaCL in production - SnowPro Core earned Sep 2024, SnowPro Specialty: Generative AI earned 2026. Free, one email a week, unsubscribe in one click. Preparing for interviews? The <a href="/interview-prep/">interview tracks</a> and <a href="/interview-prep/questions/">question bank</a> pair with the Weekly: tracks for depth, the digest for what changed since.</p>
     `
   },
   {
@@ -4307,6 +4321,7 @@ async function fetchFromWP(endpoint, fields = '') {
             }
             if (seedItems.length) {
               console.log(`🔄 API failed — falling back to committed ${seedKey} seed (${seedItems.length} items)`);
+              warnSeedFallback(`SSG ${seedKey}`);
               return seedItems;
             }
           }
@@ -4804,6 +4819,9 @@ function getHybridSSGCSS(variant) {
       .hybrid-tool-best { color: #B4441F !important; font-size: 0.85rem !important; font-weight: 600; margin-bottom: 0 !important; }
       .seo-content > h2 { text-align: left; border-top: 1px solid rgba(27,26,23,0.14); padding-top: 1.6rem; }
       .hybrid-tool-facets { color: #B4441F !important; font-size: 0.85rem !important; font-weight: 600; }
+      .hybrid-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; color: #9C3A1A; text-decoration: none; }
+      .hybrid-breadcrumb a:hover { text-decoration: underline; }
+      html.dark .hybrid-breadcrumb a { color: #E8936F; }
       .u2-tool-frame { margin: 1rem 0 1.6rem; }
       .u2-tool-io { font-size: 0.95rem !important; color: #5E584F !important; }
       .u2-tool-io-k { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #B4441F; }
@@ -5041,7 +5059,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 29; // 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 31; // 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5363,7 +5381,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // 🛡️ Sanitize user-supplied strings from WordPress
   // WordPress REST API returns pre-encoded entities in rendered fields —
   // decode first, then re-encode to prevent double-encoding.
-  const title = escapeHtml(decodeHtmlEntities(rawTitle));
+  const title = escapeHtml(fitLongTitle(decodeHtmlEntities(rawTitle)));
   // Visible headline matches the WordPress title React renders; <title> may use an SEO override.
   const headline = escapeHtml(decodeHtmlEntities(rawHeadline || rawTitle));
   const description = escapeHtml(truncateMetaDescription(decodeHtmlEntities(rawDescription)));
@@ -6609,11 +6627,12 @@ ${wasUpdated ? `            <span>·</span>
         "@type": "Organization",
         "name": "Anblicks"
       },
+      "hasCredential": ${JSON.stringify(PERSON_HAS_CREDENTIAL)},
       "sameAs": [
         "https://www.linkedin.com/in/sainathreddypogaku/"
       ],
       "knowsAbout": ["Data Engineering", "Snowflake", "AWS", "Azure", "Databricks", "Apache Airflow", "dbt", "ETL/ELT Pipelines", "Data Warehousing", "Cloud Architecture"],
-      "description": "Data Engineer with 4+ years of experience specializing in building scalable data pipelines and cloud-native data solutions."
+      "description": "Data Engineer at Anblicks with 5+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026. Founder of DataEngineer Hub and Data Stack Weekly."
     }
     </script>` : ''}
 ${videoSchemaBlock}
@@ -6776,7 +6795,7 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
   const articleRow = ({ slug, title, excerpt, rec }) => `
               <li class="article-card">
                 ${rec ? `<div class="article-card-tags"><span style="color: #B4441F; font-size: 0.8rem; background: rgba(180, 68, 31,0.1); padding: 2px 8px; border-radius: 4px;">${escapeHtml(facetLabelSSG(rec.facets.pillar))}</span></div>` : ''}
-                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${slug}/">${escapeHtml(title)}</a>
+                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${slug}/">${escapeHtml(rec?.title || title)}</a>
                 ${(rec?.excerpt || excerpt) ? `<p class="article-card-excerpt">${escapeHtml(rec?.excerpt || excerpt)}</p>` : ''}
                 ${rec ? `<p class="article-card-cta">${rec.readingTimeMinutes} min read${rec.facets.platforms.length ? ' · ' + rec.facets.platforms.slice(0, 2).map(facetLabelSSG).join(' · ') : ''}</p>` : ''}
               </li>`;
@@ -8543,13 +8562,13 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     ]),
   ], robotsDirective);
   return finalizeHybridDetailHTML('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-    '<title>' + escapeHtml(guide.title) + '</title>\n' +
+    '<title>' + escapeHtml(fitLongTitle(guide.title)) + '</title>\n' +
     '<meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
     '<meta name="author" content="' + escapeHtmlAttrSSG(AUTHOR.name) + '" />\n' +
     '<link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n' +
     '<meta name="robots" content="' + robotsDirective + '" />\n' +
     '<meta property="og:type" content="article" />\n' +
-    '<meta property="og:title" content="' + escapeHtmlAttrSSG(guide.title) + '" />\n' +
+    '<meta property="og:title" content="' + escapeHtmlAttrSSG(fitLongTitle(guide.title)) + '" />\n' +
     '<meta property="og:description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
     '<meta property="og:url" content="' + canonicalUrl(pagePath) + '" />\n' +
     '<meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n' +
@@ -8870,6 +8889,14 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
 // CHEATSHEET PAGE HTML GENERATION - Individual cheat sheet pages for pSEO
 // ============================================================================
 
+// whenToUse items may carry markdown-style internal links
+// ([label](/cheatsheets/slug/)) — React parity: CheatSheetPage.jsx
+// renderInlineLinks. Escape first, then linkify the escaped form.
+function cheatsheetInlineLinksHTML(text) {
+  return escapeHtml(text || '').replace(/\[([^\]]+)\]\((\/[^)\s]+)\)/g,
+    '<a href="$2">$1</a>');
+}
+
 function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   var jsFile = bundleFiles.jsFile;
   var cssFile = bundleFiles.cssFile;
@@ -8983,11 +9010,11 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
     introHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-top: 2rem; margin-bottom: 1rem;">When to use this</h2>';
     if ((sheet.whenToUse.use || []).length) {
       introHTML += '<h3 style="color:#24221E;font-size:1.15rem;">Use it when</h3><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
-        sheet.whenToUse.use.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+        sheet.whenToUse.use.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + cheatsheetInlineLinksHTML(i) + '</li>'; }).join('') + '</ul>';
     }
     if ((sheet.whenToUse.avoid || []).length) {
       introHTML += '<h3 style="color:#24221E;font-size:1.15rem;">Avoid it when</h3><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
-        sheet.whenToUse.avoid.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+        sheet.whenToUse.avoid.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + cheatsheetInlineLinksHTML(i) + '</li>'; }).join('') + '</ul>';
     }
   }
 
@@ -9071,7 +9098,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '        ' + hybridBreadcrumbHTML('Cheat Sheets', '/cheatsheets/', (sheet.category || '').replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); }));
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
   html += '        ' + authorBylineHTML(sheet.lastUpdated, sheet.difficulty || 'Intermediate');
-  html += '        <div class="u2-pullquote"><p class="u2-kicker">TL;DR — table first below</p><p class="u2-pullquote-text">' + escapeHtml(sheet.shortDescription || '') + '</p></div>\n';
+  html += '        <div class="u2-pullquote"><p class="u2-kicker">TL;DR</p><p class="u2-pullquote-text">' + escapeHtml(sheet.tldr || sheet.shortDescription || '') + '</p></div>\n';
   html += '        <nav class="u2-sticky-toc" aria-label="Cheat sheet contents">' +
     sections.map(function (sec, i) { return '<a href="#section-' + i + '">' + escapeHtml(sec.title || '') + '</a>'; }).join('') +
     (sheet.faqs && sheet.faqs.length ? '<a href="#faqs">FAQs</a>' : '') + '</nav>\n';
@@ -9278,7 +9305,7 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   const { jsFile, cssFile } = bundleFiles;
 
   // ðŸ›¡ï¸ Sanitize user-supplied strings
-  const title = escapeHtml(rawTitle);
+  const title = escapeHtml(fitLongTitle(rawTitle));
   const description = escapeHtml(truncateMetaDescription(rawDescription));
   const titleJsonLd = escapeJsonLd(rawTitle);
   const descriptionJsonLd = escapeJsonLd(truncateMetaDescription(rawDescription));
@@ -9311,7 +9338,7 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
           + '<li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(interviewCrumbLabel) + '</span></li>')
       + '</ol></nav>'
     : isToolsPage && pagePath !== '/tools'
-    ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><p class="hybrid-breadcrumb" style="font-size:0.9rem;color:#5E584F;margin:0;">&larr; <a href="https://dataengineerhub.blog/tools/" style="color:#B4441F;text-decoration:none;">Tools</a></p></nav>'
+    ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><p class="hybrid-breadcrumb" style="font-size:0.9rem;color:#5E584F;margin:-12px 0;"><a href="https://dataengineerhub.blog/tools/">&larr; Tools</a></p></nav>'
     : null;
   const pageRobots = pageData.noindex
     ? 'noindex, follow'
@@ -9761,11 +9788,12 @@ ${CONSENT_MODE_V2_HTML}
         "@type": "Organization",
         "name": "Anblicks"
       },
+      "hasCredential": ${JSON.stringify(PERSON_HAS_CREDENTIAL)},
       "sameAs": [
         "https://www.linkedin.com/in/sainathreddypogaku/"
       ],
       "knowsAbout": ["Data Engineering", "Snowflake", "AWS", "Azure", "Databricks", "Apache Airflow", "dbt", "ETL/ELT Pipelines", "Data Warehousing", "Cloud Architecture"],
-      "description": "Data Engineer with 4+ years of experience specializing in building scalable data pipelines and cloud-native data solutions."
+      "description": "Data Engineer at Anblicks with 5+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026. Founder of DataEngineer Hub and Data Stack Weekly."
     }
     </script>` : ''}
 
@@ -9874,7 +9902,7 @@ async function buildIncremental(options = {}) {
   let tagIdToSlug = {};
   try {
     const tagsData = await fetchFromWP('/tags', 'id,name,slug');
-    tagsData.forEach(t => { tagIdToName[t.id] = t.name; tagIdToSlug[t.id] = t.slug; });
+    tagsData.forEach(t => { tagIdToSlug[t.id] = canonicalTagSlug(t.slug); tagIdToName[t.id] = canonicalTagName(t.slug, t.name); }); // tag merges 24 Dec: loser ids resolve to canonical
     console.log(`   Loaded ${tagsData.length} tag names for article:tag mapping`);
   } catch (err) {
     console.warn('   ⚠️  Could not fetch tags for article:tag:', err.message);
@@ -9916,7 +9944,7 @@ async function buildIncremental(options = {}) {
       excerpt: truncateAtSentence(stripHTML(p.excerpt.rendered), 200),
       categories: p.categories || [],
       tags: p.tags || [],
-      tagSlugs: (p.tags || []).map(id => tagIdToSlug[id]).filter(Boolean)
+      tagSlugs: [...new Set((p.tags || []).map(id => tagIdToSlug[id]).filter(Boolean))]
     }));
 
     if (posts.length === 0) {
@@ -9978,7 +10006,7 @@ async function buildIncremental(options = {}) {
       let optimizedDescription = rawDescription;
       if (!seoOverride?.description) {
         try {
-          const tagNamesList = (post.tags || []).map(id => tagIdToName[id]).filter(Boolean);
+          const tagNamesList = [...new Set((post.tags || []).map(id => tagIdToName[id]).filter(Boolean))];
           optimizedDescription = optimizeMetaDescription({
             title: seoOverride?.title || rawTitle,
             excerpt: rawDescription,
@@ -10059,7 +10087,7 @@ async function buildIncremental(options = {}) {
         modifiedGmt: post.modified_gmt,
         featuredImage: HERO_OVERRIDES[post.slug] || post.jetpack_featured_media_url || null,
         categoryNames: sortCategoriesByPriority((post.categories || []).map(id => catIdToName[id]).filter(Boolean)),
-        tagNames: (post.tags || []).map(id => tagIdToName[id]).filter(Boolean),
+        tagNames: [...new Set((post.tags || []).map(id => tagIdToName[id]).filter(Boolean))],
         authorName: resolvedAuthorName,
         authorData: resolvedAuthorData,
         isAnnouncement,
@@ -10196,9 +10224,10 @@ function buildTagIndexLinks() {
   for (const a of allArticleSummaries) {
     for (const id of a.tags || []) counts.set(id, (counts.get(id) || 0) + 1);
   }
-  const tags = [...counts.keys()]
+  const tags = [...new Map([...counts.keys()]
     .map((id) => ({ name: tagIdToName[id], slug: tagIdToSlug[id] }))
     .filter((t) => t.name && t.slug)
+    .map((t) => [t.slug, t])).values()] // merged tags share the canonical slug
     .sort((x, y) => x.name.toLowerCase().localeCompare(y.name.toLowerCase()));
   if (!tags.length) return '';
   const groups = new Map();
@@ -10500,12 +10529,19 @@ function buildTagIndexLinks() {
       const tags = await fetchFromWP('/tags', 'id,slug,name,description');
       console.log(`   Found ${tags.length} tags from API`);
 
-      for (const tag of tags) {
-        // Find articles belonging to this tag
-        const tagArticles = allArticleSummaries.filter(a => a.tags.includes(tag.id));
-
-        // Skip thin tags — 1–2 article listings are AdSense "low value content"
-        const tagSlug = String(tag.slug || '').toLowerCase();
+      // Tag merges (24 Dec 2026): merged-away archives are not generated
+      // (stale HTML is deleted below; _redirects 301s the URL), and the
+      // canonical archive lists the union of canonical + merged-away ids.
+      const tagIdsBySlug = new Map(tags.map((t) => [String(t.slug || '').toLowerCase(), t.id]));
+      for (const rawTag of tags) {
+        const tagSlug = String(rawTag.slug || '').toLowerCase();
+        if (isMergedAwayTagSlug(tagSlug)) {
+          console.log(`   ⏭️  Skipping merged tag: ${rawTag.slug} -> /tag/${canonicalTagSlug(tagSlug)}/`);
+          continue;
+        }
+        const tag = { ...rawTag, name: canonicalTagName(tagSlug, rawTag.name) };
+        const memberIds = new Set(tagSlugsForCanonical(tagSlug).map((s) => tagIdsBySlug.get(s)).filter(Boolean));
+        const tagArticles = allArticleSummaries.filter(a => a.tags.some((id) => memberIds.has(id)));
         if (tagArticles.length < 1) {
           console.log(`   ⏭️  Skipping empty tag: ${tag.name} (0 articles)`);
           continue;
