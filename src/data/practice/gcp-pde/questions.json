@@ -1279,5 +1279,1518 @@
       "governance"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "gcp-033",
+    "slug": "dataset-location-and-data-residency-design",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "EU customer data must stay in the EU, but analysts in three regions query it and a US dataset already exists with mixed data. What location design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "EU-located datasets for EU data with location-pinned processing, separating the mixed US dataset by residency"
+      },
+      {
+        "id": "b",
+        "text": "Copy EU data into the US dataset nightly for analyst convenience, treating residency as a reporting preference"
+      },
+      {
+        "id": "c",
+        "text": "Use a multi-region US location for everything, assuming replication geography satisfies EU residency rules"
+      },
+      {
+        "id": "d",
+        "text": "Let each analyst choose query location freely, since BigQuery moves data wherever the job happens to run"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "BigQuery dataset location determines where data is stored and processed, and jobs must run in a compatible location. Residency requirements therefore start with dataset placement and separation of regulated data, reinforced by organisation policies restricting resource locations. Copying regulated data to another jurisdiction for convenience breaks the requirement no matter how good access controls are. Worked example: EU data sits in an EU dataset, queries run in that location, organisation policy blocks creating datasets in disallowed regions, and the mixed US dataset is split before migration. Convenience copies violate residency directly, wrong multi-region placement stores data outside the boundary, and free choice of job location cannot override where data legally sits. Snapshots, exports and BI extracts inherit residency duties and need the same location discipline.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/locations"
+    ],
+    "tags": [
+      "dataset",
+      "location",
+      "data",
+      "residency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-034",
+    "slug": "datastream-cdc-backfill-and-freshness",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An operational database must feed BigQuery within minutes, including historical rows, without nightly dumps locking tables. What ingestion design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nightly full dump exported during business hours, accepting table locks and day-old warehouse data for analysts"
+      },
+      {
+        "id": "b",
+        "text": "Datastream CDC with initial backfill, streaming changes into BigQuery with merge handling for updates"
+      },
+      {
+        "id": "c",
+        "text": "Application dual-writes to database and BigQuery, hoping partial failures never leave the two stores diverged"
+      },
+      {
+        "id": "d",
+        "text": "Pub/Sub messages emitted by triggers on every table, hand-building change capture inside the source database"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Datastream provides managed change data capture from operational databases, performing an initial backfill then streaming inserts, updates and deletes into BigQuery. That avoids dump locks and dual-write divergence. Hand-built trigger capture burdens the source and misses edge cases the managed service handles, including schema changes and restart recovery from a known position. Worked example: backfill loads history once, a committed update appears in BigQuery minutes later, and a source outage resumes streaming from the retained position without a fresh dump. Dumps lock and go stale, dual-writes diverge on partial failure, and trigger-based capture recreates CDC badly inside the system least able to spare the load. Updates and deletes must merge by primary key so BigQuery reflects current state, not just appends.",
+    "references": [
+      "https://cloud.google.com/datastream/docs/overview"
+    ],
+    "tags": [
+      "datastream",
+      "backfill",
+      "freshness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-035",
+    "slug": "bigquery-partition-granularity-choice",
+    "topicSlug": "storing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A fact table receives hourly loads and queries usually filter the last six hours, but daily partitions force scanning full days. What partitioning design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep daily partitions and cluster by hour, assuming clustering prunes as precisely as partition boundaries do"
+      },
+      {
+        "id": "b",
+        "text": "Partition by customer instead, spreading each hour across many partitions that queries must all open anyway"
+      },
+      {
+        "id": "c",
+        "text": "Hourly partitioning on event time, matching the dominant query filter and load cadence of the table"
+      },
+      {
+        "id": "d",
+        "text": "Remove partitioning and rely on slot reservations, paying to scan full history for six-hour questions daily"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Partition granularity should match the dominant time filter: hourly partitions let six-hour queries prune to a few partitions instead of whole days. Clustering helps within partitions but does not replace pruning boundaries. Partitioning by customer destroys time pruning, and removing partitions makes every recent query pay for all history retained in the table. Worked example: a six-hour dashboard query scans roughly a quarter of one day of data instead of several full days, and bytes billed fall proportionally with no query changes. Clustering cannot prune partitions that were opened, customer partitioning fights the time filter, and reservations change capacity pricing without reducing bytes scanned per query. Partition count limits and small-partition overhead bound how fine granularity should go.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/partitioned-tables"
+    ],
+    "tags": [
+      "bigquery",
+      "partition",
+      "granularity",
+      "choice"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-036",
+    "slug": "lookml-semantic-layer-versus-duplicated-views",
+    "topicSlug": "analysis",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Twelve dashboards define revenue differently in copied SQL views, and finance cannot reconcile them. What analysis-layer design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Document the correct revenue formula in a wiki, expecting dashboard authors to copy it faithfully forever"
+      },
+      {
+        "id": "b",
+        "text": "Let each team keep its view and add a reconciliation dashboard explaining why the numbers always differ"
+      },
+      {
+        "id": "c",
+        "text": "Freeze all dashboards and email a weekly spreadsheet, removing self-service analysis to end the arguments"
+      },
+      {
+        "id": "d",
+        "text": "A governed semantic layer in LookML with one revenue definition reused by every explore and dashboard"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A semantic layer defines measures, dimensions and joins once, so every consumer computes revenue identically and changes propagate from one place. Copied views drift under deadline pressure regardless of documentation. Reconciliation dashboards institutionalise disagreement, and spreadsheets abandon governed self-service while creating ungoverned copies of both data and definitions. Worked example: finance updates the revenue definition in LookML once, all twelve dashboards agree the next morning, and the reconciliation meeting is cancelled because there is nothing to reconcile. Wiki formulas are unenforced, per-team views guarantee drift, and spreadsheet distribution trades a definition problem for a governance and freshness problem. BigQuery authorised views or a shared semantic definition must cover tools outside Looker too.",
+    "references": [
+      "https://cloud.google.com/looker/docs"
+    ],
+    "tags": [
+      "lookml",
+      "semantic",
+      "layer",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-037",
+    "slug": "terraform-promotion-for-data-platform",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Datasets, topics and Composer environments were clicked into existence per environment and dev no longer resembles prod. What operating model fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Terraform modules for platform resources, promoted through environments with reviewed plans and state per stage"
+      },
+      {
+        "id": "b",
+        "text": "Screenshot prod configuration and recreate it by hand in dev, accepting drift whenever someone forgets a step"
+      },
+      {
+        "id": "c",
+        "text": "Give every engineer owner rights in prod, so fixes happen directly where the problem is first noticed"
+      },
+      {
+        "id": "d",
+        "text": "Copy prod data into dev weekly, assuming identical data makes configuration differences irrelevant to testing"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Infrastructure as code makes dataset, topic and environment configuration reviewable, repeatable and promotable, with plan output showing exactly what changes per stage. Manual recreation drifts silently, direct prod edits bypass review, and copied data does not fix configuration divergence. State management per environment keeps blast radius contained when a change goes wrong. Worked example: a new dataset with labels, access and expiration is reviewed as a plan, applied to dev, then promoted unchanged to prod, and drift detection later flags a manual edit. Hand recreation guarantees divergence, owner rights in prod remove guardrails, and data copies cannot reveal that dev retention or access settings differ from prod. Data itself and secrets values, which belong in data pipelines and Secret Manager respectively.",
+    "references": [
+      "https://cloud.google.com/docs/terraform"
+    ],
+    "tags": [
+      "terraform",
+      "promotion",
+      "data",
+      "platform"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-038",
+    "slug": "spanner-versus-cloud-sql-for-global-writes",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A payments ledger needs strongly consistent writes from three continents with automatic failover and no manual sharding. What storage design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cloud SQL with read replicas in each region, accepting that writes still funnel to one primary region"
+      },
+      {
+        "id": "b",
+        "text": "Cloud Spanner with multi-region configuration, giving global consistency and managed scaling for the ledger"
+      },
+      {
+        "id": "c",
+        "text": "BigQuery tables updated by streaming inserts, treating an analytics store as the transactional ledger backend"
+      },
+      {
+        "id": "d",
+        "text": "Firestore documents per account, reconciling balances in application code whenever concurrent writes collide"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Spanner provides horizontally scalable, strongly consistent transactions across regions, which matches a global ledger that cannot tolerate replica lag or manual sharding. Cloud SQL replicas scale reads, not multi-region writes. BigQuery is analytical, not transactional, and application-level reconciliation of money balances is exactly the correctness burden a database should carry. Worked example: writes commit consistently from any region, a regional failure fails over automatically, and balance reads never observe the stale replica state that would double-spend funds. Replica reads do not solve write geography, analytics stores lack transaction guarantees, and hand reconciliation of payments fails under concurrency and partial outages. Spanner premium pricing is justified by consistency needs, not by ordinary regional workloads.",
+    "references": [
+      "https://cloud.google.com/spanner/docs/overview"
+    ],
+    "tags": [
+      "spanner",
+      "versus",
+      "cloud",
+      "global"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-039",
+    "slug": "dataflow-triggers-and-allowed-lateness",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Click events arrive up to two hours late. Hourly counts must publish on time but also correct themselves when late data lands. What streaming design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Processing-time windows that close each hour, discarding the mobile events that arrive after the window ends"
+      },
+      {
+        "id": "b",
+        "text": "Wait two extra hours before publishing any hourly count, making every dashboard stale to accommodate late data"
+      },
+      {
+        "id": "c",
+        "text": "Event-time windows with a trigger firing on time and allowed lateness emitting updated panes for late arrivals"
+      },
+      {
+        "id": "d",
+        "text": "Recompute the whole day hourly in batch, abandoning streaming because late data makes windows complicated"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Watermarks, triggers and allowed lateness exist precisely for this tension: emit an on-time pane when the watermark passes window end, then emit accumulating or retracting updates as late data arrives within the allowed horizon. Processing time misattributes delayed events, waiting punishes all consumers, and full batch recompute throws away streaming freshness. Worked example: the 10:00 count publishes at 10:05, late mobile clicks update it at 11:30 within allowed lateness, and downstream consumers see a corrected pane rather than a wrong final number. Discarding late events undercounts mobile traffic systematically, universal delay breaks freshness agreements, and batch recompute costs grow with history instead of window size. Accumulating panes simplify consumers that replace prior values; retracting suits additive sinks.",
+    "references": [
+      "https://cloud.google.com/dataflow/docs/concepts/streaming-pipelines"
+    ],
+    "tags": [
+      "dataflow",
+      "triggers",
+      "allowed",
+      "lateness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-040",
+    "slug": "bigtable-row-key-hotspot-design",
+    "topicSlug": "storing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Sensor writes keyed by timestamp alone hotspot one Bigtable node while others idle, and reads need latest readings per device. What key design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep timestamp-first keys and add nodes, hoping more capacity fixes writes landing on one key range"
+      },
+      {
+        "id": "b",
+        "text": "Random UUID row keys for every reading, spreading writes perfectly while making per-device reads full scans"
+      },
+      {
+        "id": "c",
+        "text": "Hash the timestamp only, spreading writes but destroying the time-ordered reads operators actually perform"
+      },
+      {
+        "id": "d",
+        "text": "Row key starting with device id, then reversed timestamp, spreading writes and serving latest-first reads"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Bigtable row keys determine data distribution and read efficiency together. Device-first keys spread writes across devices, and reversed timestamp within a device returns latest readings first in a bounded scan. Timestamp-first keys concentrate current writes on one range, random keys destroy locality, and hashing time breaks the dominant query pattern. Worked example: writes distribute across nodes by device, a latest-reading query reads the first rows under one device prefix, and node CPU evens out without adding capacity. More nodes cannot split a hot key range being written now, random keys make device history unfindable, and hashed time sacrifices the read pattern for write spread alone. Salting helps when device ids themselves are skewed, at the cost of scatter-gather reads.",
+    "references": [
+      "https://cloud.google.com/bigtable/docs/schema-design"
+    ],
+    "tags": [
+      "bigtable",
+      "hotspot",
+      "design"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-041",
+    "slug": "bi-engine-acceleration-boundaries",
+    "topicSlug": "analysis",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Looker dashboards over BigQuery are slow for repeated executive queries, but ad-hoc analyst SQL is fine. What acceleration design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "BI Engine reservations for the dashboard workloads, sized and monitored against cache hit behaviour"
+      },
+      {
+        "id": "b",
+        "text": "Materialise every dashboard table nightly, accepting stale executive figures to make queries feel instant"
+      },
+      {
+        "id": "c",
+        "text": "Buy maximum slot reservations for all projects, paying peak capacity so repeated queries scan faster daily"
+      },
+      {
+        "id": "d",
+        "text": "Move dashboards to Connected Sheets extracts, freezing data in spreadsheets outside governed access controls"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "BI Engine caches BigQuery data in memory to accelerate BI queries, fitting repeated dashboard patterns without stale materialisations. Reservations should be sized to working set and monitored for hit rates. Nightly materialisation trades freshness, maximum slots pay for repeated scans, and spreadsheet extracts abandon governance and row-level controls. Worked example: executive dashboards render in seconds from BI Engine cache while underlying data stays current, and reservation sizing follows measured working set rather than guesswork. Stale materialisations mislead executives confidently, brute-force slots pay repeatedly for identical scans, and extracts create ungoverned copies with access-control gaps. Repeated BI-style aggregations over a bounded working set, not arbitrary ad-hoc exploration. Compare dashboard latency and slot consumption before and after enabling reservations.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/bi-engine-intro"
+    ],
+    "tags": [
+      "engine",
+      "acceleration",
+      "boundaries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-042",
+    "slug": "dataflow-backlog-alerting-on-system-lag",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A streaming pipeline silently fell three hours behind during a source surge and dashboards looked merely quiet. What operational design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Alert only on pipeline job failure, although a running job can fall arbitrarily far behind without failing"
+      },
+      {
+        "id": "b",
+        "text": "Alerts on Dataflow system lag and backlog age, tied to a runbook for scaling and source surge response"
+      },
+      {
+        "id": "c",
+        "text": "Dashboard freshness tile checked each morning, relying on someone noticing quiet data before executives do"
+      },
+      {
+        "id": "d",
+        "text": "Autoscaling alone with no alerts, assuming capacity always expands fast enough for any source surge"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Streaming health is lag, not just job status: system lag and data watermark age show how far behind event time processing has fallen. Alerting on those signals with thresholds matched to freshness agreements catches silent backlogs. Failure alerts miss degradation, manual tiles depend on attention, and autoscaling has limits and ramp time during surges. Worked example: lag crosses fifteen minutes during the surge, on-call scales workers and sheds a non-critical branch, and dashboards recover before the three-hour silence repeats. Running-but-behind is the dangerous state failure alerts cannot see, morning checks discover stale data after decisions, and unmonitored autoscaling fails exactly at its limits. A fraction of the freshness agreement, so response starts before consumers are breached.",
+    "references": [
+      "https://cloud.google.com/dataflow/docs"
+    ],
+    "tags": [
+      "dataflow",
+      "backlog",
+      "alerting",
+      "system"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-043",
+    "slug": "private-service-connect-for-on-prem-access",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "On-prem systems must reach Google APIs and a partner service without public internet paths, with explicit endpoint control. What network design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Public endpoints with strong passwords, treating authentication as a substitute for private network paths"
+      },
+      {
+        "id": "b",
+        "text": "VPN to a single VM proxying all API traffic, creating a bottleneck and single point of failure"
+      },
+      {
+        "id": "c",
+        "text": "Private Service Connect endpoints in the VPC, with DNS and firewall rules scoped to approved services"
+      },
+      {
+        "id": "d",
+        "text": "Open firewall egress to all Google IP ranges, assuming destination breadth equals endpoint-level control"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Private Service Connect exposes Google APIs and published services through private endpoints inside the VPC, keeping traffic off the public internet with per-service control. Passwords do not change network exposure, a proxy VM concentrates risk and throughput, and broad egress rules cannot express which services are approved for which workloads. Worked example: on-prem jobs reach BigQuery and the partner service through private endpoints, public routes are removed, and firewall logs show only approved service traffic leaving the VPC. Authentication and network privacy solve different problems, proxy bottlenecks fail under load, and broad egress permits exfiltration paths the design was meant to close. Private DNS zones resolving service names to endpoint addresses for on-prem clients.",
+    "references": [
+      "https://cloud.google.com/vpc/docs/private-service-connect"
+    ],
+    "tags": [
+      "private",
+      "service",
+      "connect",
+      "prem"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-044",
+    "slug": "pub-sub-dead-letter-and-poison-messages",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One malformed message repeatedly fails a subscriber, blocking redelivery and filling logs, while good messages wait. What handling design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retry forever with no attempt limit, assuming the malformed message will eventually parse correctly someday"
+      },
+      {
+        "id": "b",
+        "text": "Drop any message that fails once, losing good messages caught in transient downstream outages as well"
+      },
+      {
+        "id": "c",
+        "text": "Ack every message before processing, so failures vanish silently and finance reconciles missing events later"
+      },
+      {
+        "id": "d",
+        "text": "Dead-letter topic after bounded delivery attempts, with inspection and replay tooling for quarantined messages"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Dead-letter topics bound redelivery: after a configured number of attempts, poison messages move aside for inspection while good traffic flows. Replay tooling lets corrected messages re-enter deliberately. Infinite retry blocks progress, drop-on-first-failure loses transient cases, and ack-before-processing converts errors into silent data loss that reconciliation discovers expensively. Worked example: the malformed message lands in the dead-letter topic after five attempts, subscribers drain the backlog, and engineers fix the producer schema from the quarantined payload evidence. Poison messages never heal by retrying, single-failure drops punish transient outages, and early acknowledgement hides exactly the failures operators need to see. Original attributes and delivery count, so replay preserves ordering keys and provenance. Any dead-letter arrival pages the owning team; silence there is the healthy state.",
+    "references": [
+      "https://cloud.google.com/pubsub/docs/dead-letter-topics"
+    ],
+    "tags": [
+      "dead",
+      "letter",
+      "poison",
+      "messages"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-045",
+    "slug": "cloud-storage-autoclass-versus-lifecycle-rules",
+    "topicSlug": "storing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A data lake bucket holds objects with unpredictable access: some read weekly for years, most never after a month. Manual tiering keeps missing. What storage design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Autoclass on the bucket, letting access patterns move objects between storage classes automatically"
+      },
+      {
+        "id": "b",
+        "text": "Standard class for everything forever, paying hot storage prices for objects nobody reads after ingestion"
+      },
+      {
+        "id": "c",
+        "text": "Archive class for everything on day one, making weekly-read objects slow and costly to retrieve each time"
+      },
+      {
+        "id": "d",
+        "text": "Monthly manual review moving objects by age alone, although age poorly predicts which objects get read"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Autoclass transitions objects between storage classes based on actual access, suiting unpredictable patterns where age-based lifecycle rules misfire. It removes manual tiering toil and retrieval surprises are bounded by design. Standard-everything overpays, archive-everything punishes active objects, and age-only rules archive some hot objects while keeping cold ones expensive. Worked example: untouched objects drift to colder classes and cost falls, while the weekly-read reference files stay in Standard because access keeps them there automatically. Hot-everything wastes budget at lake scale, cold-everything taxes real reads, and manual age rules encode a prediction the access data already contradicts. When retention and deletion dates are known compliance rules rather than access guesses. Class distribution and retrieval charges, proving Autoclass savings against the previous baseline.",
+    "references": [
+      "https://cloud.google.com/storage/docs/autoclass"
+    ],
+    "tags": [
+      "cloud",
+      "storage",
+      "autoclass",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-046",
+    "slug": "bigquery-ml-forecasting-boundary",
+    "topicSlug": "analysis",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Analysts need weekly demand forecasts from warehouse history, with SQL skills only and no ML platform team. What approach fits first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build a Vertex AI custom training pipeline first, although nobody can maintain it after the launch quarter"
+      },
+      {
+        "id": "b",
+        "text": "BigQuery ML time-series models trained in SQL, evaluated on holdout weeks before any platform build"
+      },
+      {
+        "id": "c",
+        "text": "Export history to spreadsheets for manual trend lines, losing reproducibility and any honest accuracy measure"
+      },
+      {
+        "id": "d",
+        "text": "Use last week actuals as the forecast permanently, assuming demand never trends or seasons across the year"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "BigQuery ML lets SQL analysts train forecasting models where data lives, with evaluation against holdout periods proving accuracy before heavier platform investment. Custom Vertex pipelines earn their complexity when features, serving or scale demand it. Spreadsheet trend lines are unreproducible, and naive last-week forecasts ignore the seasonality demand planning exists to capture. Worked example: a time-series model beats the naive baseline on eight holdout weeks including a holiday, so analysts ship SQL-scheduled forecasts and revisit platform needs with evidence. Unmaintainable pipelines decay after launch, manual spreadsheets cannot be audited, and naive forecasts fail exactly during seasonal peaks when planning matters most. Holdout accuracy against a naive baseline, reported by horizon, not training fit alone.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/bqml-introduction"
+    ],
+    "tags": [
+      "bigquery",
+      "forecasting",
+      "boundary"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-047",
+    "slug": "bigquery-custom-quotas-per-team",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One team ad-hoc queries repeatedly consume the project query quota and production pipelines fail with quota errors. What control fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the project quota repeatedly, letting ad-hoc demand grow until production fails at a higher level"
+      },
+      {
+        "id": "b",
+        "text": "Ban ad-hoc querying entirely, forcing analysts through pipeline owners for every exploratory question asked"
+      },
+      {
+        "id": "c",
+        "text": "Custom query quotas per user or team project, reserving production headroom from ad-hoc consumption"
+      },
+      {
+        "id": "d",
+        "text": "Schedule production at night only, surrendering daytime freshness because quota governance feels too hard"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Custom quotas cap bytes scanned per user or project per day, protecting production workloads from exploratory consumption while keeping ad-hoc access alive. Raising quotas without allocation just moves the collision, banning exploration destroys analyst value, and night-only production concedes freshness to avoid a governance setting the platform already provides. Worked example: the ad-hoc team hits its own daily cap with a clear error, production pipelines run untouched, and quota review uses actual scan history to size each team fairly. Unallocated quota growth repeats the incident at higher cost, bans drive shadow extracts, and schedule surrender punishes consumers for an allocation problem. From historical bytes scanned by team, with headroom and a review cadence as usage grows.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/custom-quotas"
+    ],
+    "tags": [
+      "bigquery",
+      "custom",
+      "quotas",
+      "team"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-048",
+    "slug": "disaster-recovery-for-bigquery-datasets",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A regional outage must not lose the warehouse, and recovery objectives are four hours data loss, eight hours restore. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rely on BigQuery durability within one region, assuming storage durability equals regional disaster recovery"
+      },
+      {
+        "id": "b",
+        "text": "Export tables to CSV on an analyst laptop weekly, treating personal storage as the recovery strategy"
+      },
+      {
+        "id": "c",
+        "text": "Rebuild the warehouse from source systems after disaster, although sources retain only ninety days history"
+      },
+      {
+        "id": "d",
+        "text": "Cross-region dataset replication or scheduled snapshots to a second region, with tested restore runbooks"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Durability within a region protects against hardware failure, not regional loss. Meeting stated RPO and RTO needs data copies in a second region, through dataset replication or scheduled snapshots and transfers, plus rehearsed restore procedures. Laptop exports are ungoverned and stale, and rebuilding from ninety-day sources cannot recreate years of warehouse history. Worked example: a restore drill in the second region brings core datasets queryable inside the objective, and gaps found in permissions and scheduled queries are fixed before a real outage. Regional durability is not disaster recovery, personal exports fail governance and freshness, and source rebuild loses history the warehouse exists to preserve. Access policies, authorised views and scheduled query definitions, not just table data alone.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs"
+    ],
+    "tags": [
+      "disaster",
+      "recovery",
+      "bigquery",
+      "datasets"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-049",
+    "slug": "bulk-migration-with-storage-transfer-service",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Eighty terabytes in another cloud bucket must move to Cloud Storage, then stay synchronised during a month-long cutover. What transfer design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage Transfer Service jobs for bulk move and incremental sync, with checksum validation per object"
+      },
+      {
+        "id": "b",
+        "text": "Download to office workstations and re-upload, making corporate bandwidth the migration critical path"
+      },
+      {
+        "id": "c",
+        "text": "Rewrite applications to read both clouds forever, avoiding migration by accepting permanent dual-cloud complexity"
+      },
+      {
+        "id": "d",
+        "text": "Copy only recent data and abandon history, although compliance requires the full eighty terabytes retained"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Storage Transfer Service moves large datasets between cloud storage providers with scheduling, incremental synchronisation and integrity checking, without routing data through office networks. That fits bulk plus cutover sync. Workstation transfer is bandwidth-bound and fragile, permanent dual-read complicates every consumer, and abandoning history breaks the compliance requirement outright. Worked example: the bulk job moves history over days, daily syncs keep the target current, checksums verify objects, and cutover flips reads with minutes of delta to reconcile. Office bandwidth cannot move eighty terabytes reliably, dual-cloud reads tax every future query, and partial migration fails the retention duty that motivated the move. Source-cloud egress charges often dominate transfer cost and must be budgeted before starting.",
+    "references": [
+      "https://cloud.google.com/storage-transfer/docs/overview"
+    ],
+    "tags": [
+      "bulk",
+      "migration",
+      "with",
+      "storage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-050",
+    "slug": "spanner-interleaved-tables-design",
+    "topicSlug": "storing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Orders and order lines are always queried together by order, and joins across separate tables dominate Spanner read cost. What schema design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Denormalise lines into a JSON column on orders, losing typed querying and constraints on line attributes"
+      },
+      {
+        "id": "b",
+        "text": "Interleave order lines under orders by shared key prefix, colocating rows that are read together"
+      },
+      {
+        "id": "c",
+        "text": "Shard orders manually across databases by month, forcing application routing for every order lookup made"
+      },
+      {
+        "id": "d",
+        "text": "Move lines to BigQuery and join at read time, splitting transactional reads across two storage systems"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Interleaved tables colocate child rows with parents by key prefix in Spanner, making parent-child reads local and efficient while preserving relational structure and constraints. JSON blobs sacrifice queryability, manual sharding burdens the application, and cross-system joins cannot serve transactional reads. Interleaving fits when access is overwhelmingly through the parent key. Worked example: fetching an order with its lines reads colocated rows in one operation, latency falls, and line-level constraints remain enforced by the schema rather than application hope. JSON denormalisation hides structure from queries, manual sharding recreates database work in code, and analytics joins cannot answer transactional point reads consistently. Monotonically increasing order ids can hotspot writes and may need key design attention.",
+    "references": [
+      "https://cloud.google.com/spanner/docs/schema-design"
+    ],
+    "tags": [
+      "spanner",
+      "interleaved",
+      "tables",
+      "design"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-051",
+    "slug": "dataform-assertions-for-published-tables",
+    "topicSlug": "analysis",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A Dataform pipeline publishes gold tables that occasionally contain duplicate keys and null measures, found by dashboard users. What quality design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add dashboard filters hiding duplicates, letting each consumer patch around the same upstream defects"
+      },
+      {
+        "id": "b",
+        "text": "Publish first and run quality checks afterwards, emailing corrections once users have seen wrong figures"
+      },
+      {
+        "id": "c",
+        "text": "Dataform assertions on keys and measures gating publication, failing the run before bad tables publish"
+      },
+      {
+        "id": "d",
+        "text": "Manual spot checks by the pipeline owner each morning, depending on one person availability and attention"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Assertions in the transformation framework test uniqueness, non-null and custom conditions as part of the run, so defective tables fail before publication rather than after consumption. Dashboard patches duplicate fixes, post-publication checks notify after damage, and manual spot checks do not scale or survive holidays. Quality gates belong in the pipeline definition. Worked example: a duplicate-key assertion fails the run, gold keeps yesterday correct tables, and the owner fixes the join fan-out instead of dashboard users discovering doubled revenue. Consumer-side filters diverge, after-the-fact checks certify damage already seen, and human spot checks miss exactly the busy mornings when defects ship. Primary key uniqueness, non-null measures and row-count bands against source expectations. Run failure alerts to owners with the assertion query results attached as evidence.",
+    "references": [
+      "https://cloud.google.com/dataform/docs/assertions"
+    ],
+    "tags": [
+      "dataform",
+      "assertions",
+      "published",
+      "tables"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-052",
+    "slug": "composer-dag-testing-and-promotion",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Composer DAGs are edited in the production environment and a syntax error stopped all scheduling last week. What delivery design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Edit DAGs directly in prod more carefully, relying on individual caution to prevent the next outage"
+      },
+      {
+        "id": "b",
+        "text": "Keep a backup copy of DAG files on a shared drive, restoring manually after the next scheduling failure"
+      },
+      {
+        "id": "c",
+        "text": "One giant DAG for every pipeline, so fewer files exist to break although blast radius becomes total"
+      },
+      {
+        "id": "d",
+        "text": "DAGs in Git with CI syntax and unit tests, deployed to Composer environments through reviewed promotion"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Treating DAGs as code means version control, automated parsing and unit tests in CI, and promotion between Composer environments instead of live editing. That catches syntax and import errors before scheduling depends on them. Careful editing is not a control, shared-drive backups restore after damage, and a monolith DAG maximises blast radius per mistake. Worked example: CI rejects a DAG with a broken import, prod scheduling never sees it, and the fix promotes through dev with tests green before reaching production Composer. Caution does not scale across a team, backups accept the outage first, and monolith DAGs turn small errors into platform-wide scheduling failures. Task dependency structure, retry settings and operator argument validation for critical DAGs.",
+    "references": [
+      "https://cloud.google.com/composer/docs/concepts/overview"
+    ],
+    "tags": [
+      "composer",
+      "testing",
+      "promotion"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-053",
+    "slug": "cloud-run-ingestion-api-with-checkpointing",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A partner API allows one hundred requests per minute with paginated results. Ingestion must resume after failure without duplicates or gaps. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cloud Run job paginating with stored checkpoints and idempotent loads keyed by record id"
+      },
+      {
+        "id": "b",
+        "text": "A long-running notebook polling the API manually, restarting from page one whenever the session dies"
+      },
+      {
+        "id": "c",
+        "text": "Parallel requests ignoring rate limits, hoping the partner tolerates bursts beyond the agreed quota"
+      },
+      {
+        "id": "d",
+        "text": "Daily full re-download of all records, deduplicating later although volume makes each run hours long"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Rate-limited paginated ingestion needs checkpointed progress, respectful throttling with backoff, and idempotent destination loads so resume neither duplicates nor skips records. Cloud Run jobs suit scheduled batch execution with managed scaling. Manual notebooks lose state, ignoring quotas risks partner suspension, and full re-download grows cost with total history every run. Worked example: the job dies at page four hundred, resumes from its checkpoint, respects the minute quota with backoff, and merged record ids show no duplicates in the destination table. Manual polling cannot survive failures, quota abuse endangers the partnership, and full reloads punish growth while still needing deduplication logic downstream. Durable storage updated transactionally with each page load, not local container disk.",
+    "references": [
+      "https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+    ],
+    "tags": [
+      "cloud",
+      "ingestion",
+      "with",
+      "checkpointing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-054",
+    "slug": "alloydb-columnar-engine-for-htap-queries",
+    "topicSlug": "storing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An AlloyDB transactional system also serves heavy analytical aggregations that slow order processing. A separate warehouse sync adds an hour delay. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run analytics on the primary row store harder, accepting order-processing slowdowns during reporting peaks"
+      },
+      {
+        "id": "b",
+        "text": "AlloyDB columnar engine for analytical queries on live data, keeping transactions on the row store"
+      },
+      {
+        "id": "c",
+        "text": "Export to BigQuery hourly and accept stale analytics, although decisions need current transactional state"
+      },
+      {
+        "id": "d",
+        "text": "Add read replicas for analytics only, assuming row-store replicas make aggregation scans cheap enough"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "AlloyDB columnar engine accelerates analytical scans over live transactional data, addressing HTAP needs without sync delay to a warehouse. Row-store aggregation competes with transactions, hourly exports go stale, and replicas still execute row-oriented scans. The boundary is workload shape: sustained warehouse-scale analytics still belongs in BigQuery, not the operational store. Worked example: aggregation queries use columnar acceleration and finish in seconds on current data, while order transactions keep their latency because analytical scans no longer fight the row store. Primary-store analytics tax transactions, stale exports miss decision freshness, and replicas replicate the same inefficient scan shape to more hardware. Cross-system history, huge scans and many concurrent analysts beyond operational reporting. Compare analytical query latency and transaction impact before and after enabling columnar.",
+    "references": [
+      "https://cloud.google.com/alloydb/docs"
+    ],
+    "tags": [
+      "alloydb",
+      "columnar",
+      "engine",
+      "htap"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-055",
+    "slug": "vector-search-for-document-retrieval",
+    "topicSlug": "analysis",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Support agents need semantic search over product manuals stored with embeddings, filtered by product line, inside the warehouse estate. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keyword search only over manual text, missing paraphrased questions agents actually ask during calls"
+      },
+      {
+        "id": "b",
+        "text": "Export manuals to a separate vector database immediately, duplicating governance before proving retrieval value"
+      },
+      {
+        "id": "c",
+        "text": "BigQuery vector index over embeddings with metadata filters, evaluated on labelled agent queries"
+      },
+      {
+        "id": "d",
+        "text": "Embeddings stored as arrays with full scans per query, accepting cost growth as the corpus expands"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "BigQuery vector search with an index supports approximate nearest-neighbour retrieval over embeddings alongside warehouse governance and metadata filtering. Evaluating on labelled queries proves retrieval quality before platform sprawl. Keyword-only misses paraphrase, a separate vector store duplicates access control, and unindexed scans grow cost linearly with corpus size. Worked example: agent questions retrieve the right manual sections filtered to the product line, labelled evaluation shows precision gains over keyword search, and access stays under warehouse IAM. Keyword matching fails natural phrasing, premature platform duplication splits governance, and brute-force scans punish corpus growth that an index exists to handle. Labelled query sets measuring whether correct sections rank in top results per product line. Re-embed changed manuals on a schedule tied to document version, not full corpus nightly.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/vector-search-intro"
+    ],
+    "tags": [
+      "vector",
+      "search",
+      "document",
+      "retrieval"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-056",
+    "slug": "organisation-policy-guardrails-for-projects",
+    "topicSlug": "design-systems",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "New projects keep appearing with public buckets and service account keys, discovered months later by audit. What preventive design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Monthly audit emails listing violations, relying on project owners to fix findings whenever time allows"
+      },
+      {
+        "id": "b",
+        "text": "A wiki of secure project standards, expecting every new project creator to read and follow it fully"
+      },
+      {
+        "id": "c",
+        "text": "Delete offending projects on discovery, although some now support production workloads with real users"
+      },
+      {
+        "id": "d",
+        "text": "Organisation policies denying public access and key creation, with exceptions through reviewed folder placement"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Organisation policies enforce guardrails at creation time, preventing public buckets and long-lived keys rather than detecting them months later. Exceptions belong in reviewed folder structures with compensating controls. Audit emails and wikis are detective or advisory, and deleting production projects trades a security finding for an outage. Worked example: a new project cannot create a public bucket or service account key, the attempt fails with a clear policy message, and audit finds configuration compliant by construction. Detective controls leave exposure windows, documentation does not enforce, and destructive remediation harms the workloads security exists to protect. Public access prevention, key creation denial and resource location restrictions for regulated data. Time-boxed, owned and reviewed, placed in folders where policy scope is deliberate.",
+    "references": [
+      "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+    ],
+    "tags": [
+      "organisation",
+      "policy",
+      "guardrails",
+      "projects"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-057",
+    "slug": "kafka-offsets-into-dataflow-exactly-once",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Orders stream from Kafka into BigQuery and replays after deploys duplicate rows. The sink must reflect each order once. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dataflow reading Kafka with committed offsets and idempotent BigQuery merge on order id"
+      },
+      {
+        "id": "b",
+        "text": "Append every Kafka record to BigQuery and dedupe in dashboards, letting consumers each solve duplicates"
+      },
+      {
+        "id": "c",
+        "text": "Disable Kafka retention so replays cannot happen, losing recovery ability when the pipeline is down"
+      },
+      {
+        "id": "d",
+        "text": "Ack offsets before writing to BigQuery, so failures lose orders silently instead of duplicating them"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Exactly-once effect comes from combining offset management with an idempotent sink: replayed records merge on order id instead of appending duplicates. Dashboard dedupe duplicates logic, disabling retention destroys recovery, and ack-before-write trades duplicates for silent loss. The guarantee lives in sink semantics, not in hoping replays never occur. Worked example: a deploy replays ten thousand records, merges absorb them by order id, finance totals stay correct, and offset commits resume consumption without a gap. Consumer-side dedupe diverges, retention removal breaks outage recovery, and early acknowledgement converts visible duplicates into invisible missing orders. A stable business key with update semantics, not arrival timestamp or offset alone. Schema registry compatibility checks so producers cannot break consumers silently.",
+    "references": [
+      "https://cloud.google.com/dataflow/docs/concepts/streaming-pipelines"
+    ],
+    "tags": [
+      "kafka",
+      "offsets",
+      "into",
+      "dataflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-058",
+    "slug": "physical-versus-logical-storage-billing",
+    "topicSlug": "storing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "BigQuery storage cost surprised finance after enabling time travel and fail-safe retention on churn-heavy tables. What billing design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable time travel everywhere immediately, losing recovery ability to cut a bill nobody has modelled"
+      },
+      {
+        "id": "b",
+        "text": "Evaluate physical storage billing for churn-heavy tables, modelling time-travel and fail-safe bytes first"
+      },
+      {
+        "id": "c",
+        "text": "Delete old partitions aggressively, although retention requirements still apply to the churn-heavy tables"
+      },
+      {
+        "id": "d",
+        "text": "Accept the bill without analysis, assuming storage pricing cannot be influenced by table behaviour"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "BigQuery offers logical and physical storage billing; physical charges for actual bytes including time-travel and fail-safe storage, which can win or lose depending on compression and churn. Modelling per dataset from storage metadata beats blanket changes. Disabling recovery features blindly trades safety for savings, and aggressive deletion may break retention duties. Worked example: metadata shows churn-heavy tables carry large time-travel bytes, physical billing modelling predicts savings for those datasets, and stable archives stay on the cheaper model for them. Blind feature removal sacrifices recovery, deletion violates retention, and unmodelled acceptance leaves a controllable cost permanently unexplained to finance. Table storage metadata separating active, time-travel and fail-safe bytes per dataset. When churn patterns or retention settings change materially for large datasets.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs"
+    ],
+    "tags": [
+      "physical",
+      "versus",
+      "logical",
+      "storage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-059",
+    "slug": "connected-sheets-governance-boundary",
+    "topicSlug": "analysis",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts extract warehouse data to spreadsheets weekly, copies proliferate, and row-level controls stop applying. What governed alternative fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ban spreadsheets entirely, forcing analysts into tools they will route around with shadow extracts anyway"
+      },
+      {
+        "id": "b",
+        "text": "Email CSV extracts from a service account weekly, centralising the ungoverned copies instead of removing them"
+      },
+      {
+        "id": "c",
+        "text": "Connected Sheets over BigQuery with IAM and row policies enforced, replacing static extracts for analysis"
+      },
+      {
+        "id": "d",
+        "text": "Give analysts direct table export rights, trusting each person to delete copies when finished analysing"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Connected Sheets queries BigQuery live from Sheets while IAM, authorised views and row-level policies still apply, meeting analysts where they work without static copies. Bans drive shadow behaviour, emailed CSVs institutionalise extracts, and export rights rely on individual deletion discipline. Governance that fits workflow beats governance that fights it. Worked example: analysts pivot live governed data in Sheets, row policies limit each person to their region, and the weekly extract email is retired without losing the analysis habit. Prohibition creates workarounds, centralised extracts remain ungoverned copies, and trust-based deletion fails audit the first time a laptop is lost. Connected Sheets query limits and extract controls still need configuration per dataset sensitivity. Drive sharing and download settings reviewed for files connected to sensitive datasets.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/connected-sheets"
+    ],
+    "tags": [
+      "connected",
+      "sheets",
+      "governance",
+      "boundary"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-060",
+    "slug": "dataplex-glossary-and-stewardship",
+    "topicSlug": "maintain",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Business terms differ across datasets and nobody owns definitions, so analysts argue whether customer means account or person. What governance design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shared document defining terms once, expecting dataset owners to update it whenever meanings evolve"
+      },
+      {
+        "id": "b",
+        "text": "Rename columns across all datasets immediately, although downstream queries will break without a transition plan"
+      },
+      {
+        "id": "c",
+        "text": "Let each domain define customer locally, accepting cross-domain reports will never reconcile their counts"
+      },
+      {
+        "id": "d",
+        "text": "Dataplex business glossary with named stewards per term, linked to datasets and reviewed on change"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A business glossary in the data catalog links governed term definitions to datasets, with stewards accountable for meaning and change review. That makes definitions discoverable where analysts search. Static documents go stale, mass renames break consumers, and local definitions guarantee irreconcilable cross-domain reporting. Stewardship is an ownership model, not just a tool feature. Worked example: searching customer shows the governed definition, its steward and linked datasets, and a proposed meaning change goes through steward review before reports shift. Documents drift from reality, renames without transition break production queries, and local meanings make enterprise reporting a permanent argument. Business owners accountable for meaning, with data engineers supporting technical lineage. Versioned definitions with effective dates so historical reports remain interpretable.",
+    "references": [
+      "https://cloud.google.com/dataplex/docs/introduction"
+    ],
+    "tags": [
+      "dataplex",
+      "glossary",
+      "stewardship"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-061",
+    "slug": "eventarc-routing-versus-direct-calls",
+    "topicSlug": "design-systems",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "File arrivals, database changes and scheduler ticks must trigger several independent processors, and direct service calls are tangling producers with consumers. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Eventarc routing events to independent targets, decoupling producers from processor count and identity"
+      },
+      {
+        "id": "b",
+        "text": "Producers calling each processor directly in sequence, so adding a consumer means editing every producer"
+      },
+      {
+        "id": "c",
+        "text": "One mega-function handling all event types, concentrating failure and deployment risk in a single unit"
+      },
+      {
+        "id": "d",
+        "text": "Polling storage buckets from every processor, multiplying list operations and latency for each consumer"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Eventarc delivers events from Google sources and custom publishers to targets such as Cloud Run and Workflows, decoupling producers from consumers. New processors subscribe without producer changes, and each target scales and fails independently. Direct calls couple release cycles, mega-functions concentrate risk, and polling wastes operations while adding latency. Worked example: a file arrival triggers validation, enrichment and notification targets independently, a fourth processor joins by subscription alone, and one target failure does not block the others. Sequential direct calls couple every release, monolith handlers share blast radius, and polling multiplies cost while still reacting slower than events. At-least-once delivery means targets must handle duplicate events idempotently by design. Trigger filters on event type and attributes so targets receive only relevant events.",
+    "references": [
+      "https://cloud.google.com/eventarc/docs/overview"
+    ],
+    "tags": [
+      "eventarc",
+      "routing",
+      "versus",
+      "direct"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-062",
+    "slug": "bigquery-data-transfer-for-saas-sources",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Marketing data from a SaaS platform is downloaded as CSV by an analyst each Monday and loaded manually. What ingestion design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Continue manual CSV downloads with a checklist, depending on one analyst availability every Monday morning"
+      },
+      {
+        "id": "b",
+        "text": "BigQuery Data Transfer Service scheduled loads from the SaaS source, with monitored run history"
+      },
+      {
+        "id": "c",
+        "text": "Build a custom API scraper first, although a managed connector already covers this SaaS source natively"
+      },
+      {
+        "id": "d",
+        "text": "Ask the vendor to email files to a shared inbox, parsing attachments with a function nobody monitors"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Managed transfer connectors load SaaS data into BigQuery on schedule with run history and failure visibility, replacing manual downloads. Custom scrapers earn their maintenance only when no connector fits or semantics differ. Email attachment parsing is fragile and unmonitored, and checklist-dependent manual work fails on holidays and staff changes. Worked example: Monday marketing tables refresh before analysts arrive, a failed transfer alerts the owner with run detail, and the manual download ritual disappears from the calendar. Manual processes break silently, bespoke scrapers duplicate managed capability, and inbox parsing hides failures until dashboards go stale. SaaS field changes must be detected so downstream models fail loudly, not silently. Transfer backfill runs for historical ranges when the connector supports them.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs"
+    ],
+    "tags": [
+      "bigquery",
+      "data",
+      "transfer",
+      "saas"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-063",
+    "slug": "assured-workloads-compliance-boundary",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A public-sector workload needs FedRAMP-aligned controls, data residency and personnel access restrictions enforced as a package. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Manually configure each control per project, hoping settings stay aligned as projects multiply over time"
+      },
+      {
+        "id": "b",
+        "text": "Apply labels marking projects as compliant, treating metadata as a substitute for enforced controls"
+      },
+      {
+        "id": "c",
+        "text": "Assured Workloads folder with the required compliance regime, inheriting controls for projects inside it"
+      },
+      {
+        "id": "d",
+        "text": "Use a standard folder and audit quarterly, accepting drift between audits on regulated workloads"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Assured Workloads packages compliance controls such as residency, access restrictions and encryption requirements into a folder boundary that projects inherit. That prevents per-project drift on regulated workloads. Manual configuration diverges, labels enforce nothing, and quarterly audit discovers violations after exposure. The boundary must be structural when regulators ask how controls are guaranteed. Worked example: new projects created in the Assured Workloads folder inherit residency and access controls automatically, and auditors see the regime applied by construction rather than by checklist. Hand configuration drifts under delivery pressure, labels are decoration, and detective audit leaves regulated exposure windows between reviews. Existing projects may need recreation inside the boundary rather than simple folder moves. Compliance owners with documented risk acceptance, never project teams alone.",
+    "references": [
+      "https://cloud.google.com/assured-workloads/docs/overview"
+    ],
+    "tags": [
+      "assured",
+      "workloads",
+      "compliance",
+      "boundary"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-064",
+    "slug": "data-fusion-versus-dataflow-for-visual-etl",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A team of analysts needs visual pipelines from SAP and databases into BigQuery, with limited coding skills, while engineers run streaming elsewhere. What tooling split fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Force analysts to write Beam code for batch loads, although their skills and needs are visual pipeline design"
+      },
+      {
+        "id": "b",
+        "text": "Replace all Dataflow streaming with visual batch tools, losing event-time processing the business relies on"
+      },
+      {
+        "id": "c",
+        "text": "Spreadsheet macros moving SAP extracts manually, scaling a desktop habit into a production data platform"
+      },
+      {
+        "id": "d",
+        "text": "Cloud Data Fusion for analyst visual batch ETL, Dataflow retained for engineer-owned streaming pipelines"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Tool choice should follow team skills and workload shape: Data Fusion provides visual batch integration with connectors for enterprise sources, suiting analyst-built ETL. Dataflow remains the streaming and code-first engine. Forcing Beam on analysts slows delivery, replacing streaming with batch breaks freshness, and macros are not a platform. Worked example: analysts build SAP-to-BigQuery pipelines visually with governed connections, engineers keep streaming on Dataflow, and both land in the same warehouse standards. Skill-mismatched tooling stalls delivery, batch replacement breaks streaming guarantees, and desktop macros fail audit, scale and holiday cover simultaneously. Naming, labels, scheduling windows and quality checks across both pipeline styles. Complex custom transforms or streaming semantics beyond visual pipeline capabilities.",
+    "references": [
+      "https://cloud.google.com/data-fusion/docs/concepts/overview"
+    ],
+    "tags": [
+      "data",
+      "fusion",
+      "versus",
+      "dataflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-065",
+    "slug": "firestore-indexes-and-query-shape",
+    "topicSlug": "storing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A mobile app queries orders by customer and status sorted by date, and Firestore rejects the query demanding an index. What design response fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create the composite index matching filter and sort fields, reviewing index cost against query patterns"
+      },
+      {
+        "id": "b",
+        "text": "Fetch all customer orders and filter in the app, transferring data the query should never have moved"
+      },
+      {
+        "id": "c",
+        "text": "Denormalise status into separate collections per value, multiplying writes whenever an order changes state"
+      },
+      {
+        "id": "d",
+        "text": "Move app data to BigQuery for querying, although the app needs transactional document reads and writes"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Firestore requires composite indexes for multi-field filter and sort queries, and creating the index the query shape demands is the intended design step. Client-side filtering wastes bandwidth and leaks data, collection-per-status multiplies write complexity, and BigQuery cannot serve app transactional reads. Index design should follow real query patterns, not speculation. Worked example: the composite index builds, customer order history returns sorted in one query, and index usage review later removes an unused index that was taxing every write. Fetching everything punishes mobile users, status collections complicate every transition, and analytics stores cannot replace the app transactional backend. Each index adds write and storage cost, so unused indexes should be pruned regularly. Avoid single documents updated by all users, which serialise writes and throttle throughput.",
+    "references": [
+      "https://cloud.google.com/firestore/docs/query-data/indexing"
+    ],
+    "tags": [
+      "firestore",
+      "indexes",
+      "query",
+      "shape"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-066",
+    "slug": "geospatial-analysis-in-bigquery-gis",
+    "topicSlug": "analysis",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Delivery analysis needs distance and polygon containment over millions of points joined to zones, currently exported to desktop GIS weekly. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Continue desktop GIS exports weekly, accepting stale zone analysis and ungoverned data copies on laptops"
+      },
+      {
+        "id": "b",
+        "text": "BigQuery GIS functions over geography types, joining points to zones where the warehouse data already lives"
+      },
+      {
+        "id": "c",
+        "text": "Approximate distance with latitude subtraction in SQL, producing wrong results near zone boundaries"
+      },
+      {
+        "id": "d",
+        "text": "Store coordinates as text and parse in dashboards, pushing geometry logic into every consumer query"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "BigQuery GIS supports geography types and spatial functions such as distance and containment, letting zone analysis run at warehouse scale on current data. Desktop exports go stale and ungoverned, naive coordinate arithmetic is geometrically wrong, and text parsing per dashboard duplicates fragile logic. Spatial types also enable clustering for query efficiency. Worked example: millions of delivery points join to service zones in one query, boundary cases use true containment, and weekly analysis becomes a scheduled warehouse job instead of a laptop ritual. Stale exports mislead planning, flat-earth approximations misclassify boundary deliveries, and per-dashboard parsing guarantees inconsistent zone logic. Geography versus geometry choice affects distance accuracy over large areas and must be deliberate.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/geospatial-intro"
+    ],
+    "tags": [
+      "geospatial",
+      "analysis",
+      "bigquery"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-067",
+    "slug": "budget-alerts-and-billing-export-analysis",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Cloud spend doubled in a month and nobody can attribute it until the invoice arrives. What cost governance design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wait for monthly invoices and investigate retrospectively, accepting a month of uncontrolled spend each cycle"
+      },
+      {
+        "id": "b",
+        "text": "Cap every project hard at last month spend, breaking production growth to enforce an arbitrary ceiling"
+      },
+      {
+        "id": "c",
+        "text": "Billing export to BigQuery with budget alerts per project, reviewed weekly against workload owners"
+      },
+      {
+        "id": "d",
+        "text": "Email all engineers asking who spent more, relying on memory instead of billing data by project and label"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Exporting billing data to BigQuery enables near-real-time cost attribution by project, service and label, while budget alerts warn owners before month end. Retrospective invoices discover problems after money is spent, hard caps break legitimate growth, and memory-based attribution produces arguments instead of evidence. Labels on resources make ownership queryable. Worked example: billing export shows one project Dataflow cost tripling after a deploy, the owner is alerted mid-month, and a runaway job is fixed before the invoice doubles again. Invoice retrospection wastes a month, arbitrary caps punish growth, and anecdotal attribution cannot separate which service or team drove the increase. Owner and environment labels on billable resources, enforced by policy where possible. Thresholds at fractions of budget with owners named, avoiding alert fatigue from noise.",
+    "references": [
+      "https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+    ],
+    "tags": [
+      "budget",
+      "alerts",
+      "billing",
+      "export"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-068",
+    "slug": "memorystore-cache-versus-database-reads",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Product catalogue reads hit the database millions of times daily for data changing hourly, and latency spikes at peak. What serving design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scale the database primary vertically forever, paying premium compute for repeated identical catalogue reads"
+      },
+      {
+        "id": "b",
+        "text": "Cache in each application instance indefinitely, serving stale prices after catalogue updates publish"
+      },
+      {
+        "id": "c",
+        "text": "Pre-render catalogue to static files daily, accepting day-old prices during promotions that change hourly"
+      },
+      {
+        "id": "d",
+        "text": "Memorystore cache for hot catalogue entries with TTL aligned to hourly change, database as source of truth"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A managed cache absorbs repeated hot reads with TTL bounding staleness to the change cadence, while the database remains authoritative. Vertical scaling pays premium for cacheable work, unbounded instance caches serve stale prices, and daily static files break hourly promotion accuracy. Cache invalidation and hit-rate monitoring complete the design. Worked example: peak catalogue traffic serves from Memorystore in milliseconds, database load falls sharply, and hourly price changes appear within the agreed TTL window. Bigger primaries tax every read equally, indefinite caches lie about prices, and static snapshots cannot honour hourly commercial changes. Cache outage must degrade to database reads without cascading overload onto the primary. From change cadence and staleness tolerance agreed with catalogue owners, not guesswork.",
+    "references": [
+      "https://cloud.google.com/memorystore/docs"
+    ],
+    "tags": [
+      "memorystore",
+      "cache",
+      "versus",
+      "database"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-069",
+    "slug": "managed-kafka-versus-pub-sub-choice",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Existing producers and consumers speak Kafka protocol with topic retention and consumer groups, and migration must not rewrite clients. What messaging design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Managed Service for Apache Kafka preserving protocol and semantics, rather than forcing a Pub/Sub rewrite"
+      },
+      {
+        "id": "b",
+        "text": "Rewrite every client to Pub/Sub immediately, accepting migration risk across dozens of producer teams"
+      },
+      {
+        "id": "c",
+        "text": "Run self-managed Kafka on VMs, owning patching, scaling and failure recovery for a commodity capability"
+      },
+      {
+        "id": "d",
+        "text": "Bridge Kafka to Pub/Sub permanently, adding a translation layer whose semantics nobody fully owns"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "When client protocol and Kafka semantics are the constraint, managed Kafka preserves compatibility while removing cluster operations. Pub/Sub is excellent for Google-native eventing but forces client rewrites here. Self-managed clusters own avoidable toil, and permanent bridges create semantic translation debt. The decision follows existing ecosystem gravity, not abstract product preference. Worked example: producers connect unchanged to managed Kafka, retention and consumer groups behave as before, and the platform team stops patching brokers at weekends. Big-bang rewrites risk every producer at once, self-management spends scarce platform time, and bridges obscure ordering and delivery guarantees between systems. New Google-native eventing without Kafka protocol constraints or existing client estate. Throughput, retention and consumer lag behaviour under production-like load before cutover.",
+    "references": [
+      "https://cloud.google.com/managed-service-for-apache-kafka/docs/overview"
+    ],
+    "tags": [
+      "managed",
+      "kafka",
+      "versus",
+      "choice"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-070",
+    "slug": "vertex-ai-feature-store-skew-prevention",
+    "topicSlug": "analysis",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A churn model trained on warehouse features serves online with features computed differently in application code, and accuracy collapses. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retrain the model more often on warehouse data, hoping freshness compensates for mismatched serving features"
+      },
+      {
+        "id": "b",
+        "text": "Feature store serving the same feature definitions online and offline, eliminating training-serving skew"
+      },
+      {
+        "id": "c",
+        "text": "Copy feature logic into application code carefully, relying on two implementations staying identical forever"
+      },
+      {
+        "id": "d",
+        "text": "Serve predictions in batch only, abandoning the real-time churn intervention the model was built for"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Training-serving skew arises when offline and online feature computation diverge; a feature store defines features once and serves them consistently to training and online prediction, with point-in-time correctness for training data. Retraining cannot fix mismatched inputs, duplicated logic drifts, and batch-only serving abandons the intervention window. Worked example: online features match training definitions from the feature store, prediction distribution aligns with validation, and churn interventions fire in real time as designed. Fresher training on wrong serving inputs still mispredicts, parallel implementations diverge under change, and batch serving misses the moment intervention matters. Training features must reflect values known at prediction time, never future information. Feature distribution monitoring online versus training baselines, alerted to model owners.",
+    "references": [
+      "https://cloud.google.com/vertex-ai/docs/featurestore/overview"
+    ],
+    "tags": [
+      "vertex",
+      "feature",
+      "store",
+      "skew"
+    ],
+    "source": "ai-muse"
   }
 ]

@@ -1362,5 +1362,1441 @@
       "data"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "fab-035",
+    "slug": "variable-library-for-environment-configuration",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Dev, test and prod workspaces run identical notebooks, but lakehouse names and thresholds differ per stage and edits keep leaking into prod. What configuration design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A variable library with a value set per stage, referenced by items instead of hard-coded names"
+      },
+      {
+        "id": "b",
+        "text": "Separate notebook copies per workspace with names edited by hand, promoted by copying files between stages manually"
+      },
+      {
+        "id": "c",
+        "text": "One shared configuration table in prod read by every stage, so all environments always use identical values everywhere"
+      },
+      {
+        "id": "d",
+        "text": "Pipeline parameters typed in at each manual run, relying on the operator to remember the right stage values"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Variable libraries separate configuration from item definitions: each deployment stage carries its own value set, and notebooks, pipelines and dataflows reference variables rather than literals. Promotion then moves the same item definition while values resolve per stage, removing hand edits after deployment. Hard-coded copies drift, and a shared prod table makes dev runs write with prod settings. Worked example: the threshold variable is 100 in dev for fast tests and 100000 in prod; the promoted notebook is byte-identical, yet each stage resolves its own value set at run time and no post-deploy edit is needed. Manual copies and typed parameters depend on memory, so one forgotten edit silently points a test run at prod data or the reverse, which is the failure already observed. Connections, credentials and capacity assignment remain stage concerns even when variables resolve cleanly.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/cicd/"
+    ],
+    "tags": [
+      "variable",
+      "library",
+      "environment",
+      "configuration"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-036",
+    "slug": "copy-job-versus-pipeline-copy-for-cdc-replication",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A SQL source changes continuously and the lakehouse copy must stay within minutes, capturing inserts, updates and deletes without building watermark logic. What do you choose?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A nightly full pipeline copy with truncate and reload, accepting a day of staleness for simpler scheduling logic"
+      },
+      {
+        "id": "b",
+        "text": "A Copy job with change data capture, replicating changes incrementally into the lakehouse destination tables"
+      },
+      {
+        "id": "c",
+        "text": "A Dataflow Gen2 refreshed hourly, reshaping the whole source table through Power Query on every single refresh cycle"
+      },
+      {
+        "id": "d",
+        "text": "A notebook polling the source every minute with hand-written merge logic and its own change-tracking state table"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Copy job is the managed ingestion item built for incremental replication, including change data capture from supported sources, so deletes and updates arrive without custom watermark or merge code. It suits keeping a destination synchronised continuously. A pipeline copy activity is better when ingestion is one orchestrated step among many with custom control flow around it. Worked example: a customer row deleted at source disappears from the lakehouse copy on the next CDC cycle, while a hand-written watermark poll based on modified timestamps would never notice the deletion at all. Full reloads miss the freshness goal and cost grows with table size, while hand-rolled polling rebuilds CDC badly and usually loses deletes, ordering and restart safety. When copy is one step in a wider orchestrated flow with branching, notifications and downstream transforms.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/"
+    ],
+    "tags": [
+      "copy",
+      "versus",
+      "pipeline",
+      "copy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-037",
+    "slug": "spark-shuffle-spill-from-undersized-executors",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A notebook join over skewed keys spills heavily to disk, executors run out of memory, and reruns with more partitions barely help. What is the first optimisation to test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More partitions everywhere, so each task is smaller even though the hot key still lands on one executor alone"
+      },
+      {
+        "id": "b",
+        "text": "A bigger capacity SKU only, assuming raw capacity units fix a single skewed task that cannot fit in memory"
+      },
+      {
+        "id": "c",
+        "text": "Larger executor memory with skew handling, checking the Spark UI stage metrics before and after the change"
+      },
+      {
+        "id": "d",
+        "text": "Caching every input dataframe first, so the join reads from memory instead of shuffling the skewed keys at all"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Shuffle spill and executor OOM on a skewed join mean one task holds far more data than others; partition count does not split a single hot key. Raising executor memory, enabling adaptive query execution skew handling, or salting the hot key addresses the actual bottleneck. The Spark UI stage view shows skew, spill bytes and task duration spread, which proves the diagnosis. Worked example: one retailer key holds forty percent of rows; salting it across ten buckets cuts the longest task from fifty minutes to six, while doubling partitions earlier changed nothing measurable. Capacity alone does not change per-executor memory, and caching inputs does not remove the shuffle; both spend money while the hot task still spills and fails. A large gap between median and maximum task duration and shuffle read within the same stage.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "spark",
+      "shuffle",
+      "spill",
+      "from"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-038",
+    "slug": "onelake-security-roles-versus-workspace-roles",
+    "topicSlug": "implement-manage",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Contractors need read access to two gold tables in a lakehouse but must not see bronze files or other tables in the same item. What access design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Workspace Viewer role for the contractors, trusting them not to open bronze tables they can technically reach"
+      },
+      {
+        "id": "b",
+        "text": "A copied lakehouse containing only gold tables, refreshed nightly so contractors never touch the original item"
+      },
+      {
+        "id": "c",
+        "text": "Item sharing of the whole lakehouse with read permission, then hiding bronze folders by renaming them obscurely"
+      },
+      {
+        "id": "d",
+        "text": "OneLake security roles scoped to those tables and folders, without granting a broad workspace role"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Workspace roles are coarse: Viewer can read items across the workspace. OneLake security provides folder and table level roles inside a lakehouse, so access can be limited to named tables while bronze stays invisible. Copies add refresh and reconciliation burden, and obscurity is not a security boundary. Least privilege should be enforced by the platform, not by convention or naming. Worked example: contractors query the two gold tables through the SQL endpoint, while a direct path to the bronze folder returns access denied, and no duplicate lakehouse needs refreshing or reconciling. Viewer and whole-item sharing both expose more than the requirement allows; the copy meets access needs but creates the second governed copy the design was trying to avoid. Check how OneLake security interacts with SQL endpoint permissions so both paths enforce the same boundary.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/onelake/security/get-started-security"
+    ],
+    "tags": [
+      "onelake",
+      "security",
+      "roles",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-039",
+    "slug": "delta-schema-evolution-on-merge",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A supplier feed adds a new column mid-quarter. The silver Delta merge must accept it without failing, but must not silently accept renamed or dropped columns. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Merge with schema evolution enabled for additive changes, plus a contract check that rejects renames and drops"
+      },
+      {
+        "id": "b",
+        "text": "Rewrite the whole silver table from bronze each night, so any source shape is accepted without merge failures"
+      },
+      {
+        "id": "c",
+        "text": "Cast the feed to a fixed schema and drop unknown columns quietly, keeping loads green whatever the supplier sends"
+      },
+      {
+        "id": "d",
+        "text": "Disable schema checks entirely on write, letting every new shape land and fixing downstream reports when they break"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Delta mergeSchema allows additive evolution during merge or overwrite, so a new column lands without a table rebuild. That convenience needs a guardrail: a contract check comparing incoming columns with the expected set catches renames and drops, which additive evolution alone would mask by leaving old columns null. Silent dropping loses data the business may need later. Worked example: the new discount_reason column appears in silver after the next merge with nulls for history, while a later rename of amount to amt fails the contract check before merge runs. Full rewrites waste compute and still accept bad shapes, quiet dropping destroys information, and unchecked writes push breakage into reports where it is hardest to trace back. Widening types needs explicit handling; a string replacing a decimal should fail contract validation loudly.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "delta",
+      "schema",
+      "evolution",
+      "merge"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-040",
+    "slug": "capacity-throttling-from-interactive-overuse",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "At month end, report users hit delays and background pipelines queue, although average daily capacity use looks moderate. The capacity metrics app shows interactive operations spiking. What decision fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the single capacity SKU permanently, paying peak prices all month for a two-day interactive surge pattern"
+      },
+      {
+        "id": "b",
+        "text": "Separate reporting and engineering workspaces onto different capacities, then smooth month-end interactive peaks"
+      },
+      {
+        "id": "c",
+        "text": "Pause background pipelines during business hours, giving reports priority by starving the loads that feed them"
+      },
+      {
+        "id": "d",
+        "text": "Move every workspace to trial capacity for month end, assuming trial limits will absorb the interactive spike"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Fabric capacities pool compute units across assigned workspaces, with smoothing and throttling when demand exceeds the SKU. Interactive operations such as report queries are prioritised and can throttle background work. Separating workloads onto capacities isolates month-end reporting from engineering loads, and metrics by item show which operations drive the spike before money is spent on a bigger SKU. Worked example: metrics show one semantic model consuming most interactive units at month end; moving engineering to its own capacity lets pipelines finish while reporting throttling is handled as a reporting problem. A permanent SKU raise pays for peak all month, pausing pipelines makes reports stale, and trial capacity is not a production overflow mechanism with predictable limits. Throttling events and delayed or rejected operations in the capacity metrics app during the spike window.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/enterprise/"
+    ],
+    "tags": [
+      "capacity",
+      "throttling",
+      "from",
+      "interactive"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-041",
+    "slug": "item-sharing-versus-workspace-membership",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A partner team needs one semantic model for their reports. They should not browse the workspace, edit items, or see the underlying lakehouse. What do you grant?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add the partner team as workspace Contributors, then ask them to only open the semantic model they were given"
+      },
+      {
+        "id": "b",
+        "text": "Export the model definition and data to files for the partner, refreshing the export whenever definitions change"
+      },
+      {
+        "id": "c",
+        "text": "Share the semantic model item with build permission only, keeping workspace membership and lakehouse access closed"
+      },
+      {
+        "id": "d",
+        "text": "Share the lakehouse and model together, since report builders usually need source tables for troubleshooting anyway"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Item sharing grants access to a single item without workspace membership, and build permission on a semantic model lets consumers create reports without editing the model or reaching source data. Workspace Contributor is far broader than the need, and exports create stale copies with no governance. Sharing keeps one governed model while the boundary stays at the item. Worked example: partner analysts build reports against the shared model and see refreshed figures, while the workspace item list and lakehouse tables remain invisible to their accounts entirely. Contributor access violates least privilege, exports diverge from the governed model, and sharing the lakehouse exposes row-level detail the model was designed to summarise away. Model RLS still applies to shared consumers, so test with a partner-equivalent account and role.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/"
+    ],
+    "tags": [
+      "item",
+      "sharing",
+      "versus",
+      "workspace"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-042",
+    "slug": "eventhouse-update-policy-versus-scheduled-transform",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Raw telemetry lands in an Eventhouse table and a cleaned, typed table must stay current within seconds for KQL dashboards, without a scheduler. What mechanism fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A pipeline copying the raw table every fifteen minutes, transforming in a notebook and appending to the cleaned table"
+      },
+      {
+        "id": "b",
+        "text": "A materialized view refreshed on a schedule, accepting stale dashboards between refreshes for simpler operations"
+      },
+      {
+        "id": "c",
+        "text": "Dashboard queries cleaning raw data at read time, repeating parsing logic in every KQL query each user runs"
+      },
+      {
+        "id": "d",
+        "text": "An update policy transforming rows on ingestion into the cleaned table, defined with a KQL function"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Update policies run a transformation function as data is ingested into a source table and write results to a target table, giving near-real-time cleaned data with no scheduler. That matches seconds-level freshness for KQL consumers. Scheduled copies add latency and moving parts, and cleaning at query time repeats cost and logic across every dashboard. Worked example: a sensor row arrives, the update policy parses its payload and writes typed columns to the cleaned table, and the dashboard sees it seconds later with no pipeline run involved. Fifteen-minute copies miss the freshness goal, scheduled views go stale between refreshes, and per-query parsing makes every consumer pay for the same transformation repeatedly. Ingestion failures and update policy errors, so malformed rows do not silently vanish from the target.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/"
+    ],
+    "tags": [
+      "eventhouse",
+      "update",
+      "policy",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-043",
+    "slug": "direct-lake-fallback-detection",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A Direct Lake semantic model suddenly queries slowly after a large load, and users suspect it fell back to DirectQuery. What evidence settles it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check framing and fallback indicators in model diagnostics, correlating the slow window with the load completion"
+      },
+      {
+        "id": "b",
+        "text": "Assume fallback whenever queries slow down, and switch the model to Import mode permanently to be safe"
+      },
+      {
+        "id": "c",
+        "text": "Compare report visuals before and after, treating identical numbers as proof the storage mode never changed"
+      },
+      {
+        "id": "d",
+        "text": "Raise capacity first and retest, since more compute units always restore Direct Lake framing automatically"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Direct Lake reads Delta files directly and can fall back to DirectQuery when limits such as row count, file size or framing state are exceeded, which changes performance characteristics. Diagnostics and framing history show whether fallback occurred and why. Identical numbers prove nothing about mode, and capacity does not fix a framing or file-layout cause. Worked example: diagnostics show fallback began right after the load wrote many small files; optimising the table and reframing returns the model to Direct Lake and query times recover. Switching to Import abandons the freshness design on a guess, visual comparison cannot detect mode, and capacity spend does not address file layout or framing triggers. Optimised Delta tables with V-Order and reasonable file sizes support fast Direct Lake scans.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/enterprise/"
+    ],
+    "tags": [
+      "direct",
+      "lake",
+      "fallback",
+      "detection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-044",
+    "slug": "schema-enabled-lakehouse-organisation",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One lakehouse holds bronze, silver and gold tables for three domains and the flat table list is unmanageable, with name collisions starting. What organisation fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create a separate lakehouse per table, so every table has its own item, permissions and refresh ownership"
+      },
+      {
+        "id": "b",
+        "text": "Enable schemas in the lakehouse and group tables by domain and layer, keeping one item to govern"
+      },
+      {
+        "id": "c",
+        "text": "Prefix every table name with domain and layer strings, relying on naming discipline to prevent future collisions"
+      },
+      {
+        "id": "d",
+        "text": "Move gold tables to a warehouse and keep bronze in the lakehouse, splitting governance across two item types"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Schema-enabled lakehouses organise tables and views under named schemas, like a database, which resolves collisions and makes ownership readable without multiplying items. Prefixes are convention, not structure, and a lakehouse per table fragments security and shortcuts. Splitting by layer across item types may suit some designs, but here the problem is organisation, not engine fit. Worked example: sales.bronze_orders and finance.bronze_orders coexist without collision, and security roles can be reasoned about per schema instead of per prefixed name across a flat list. Item-per-table explodes governance, prefixes drift as teams improvise, and splitting engines answers a question nobody asked while the naming problem remains inside each item. Check shortcut paths, SQL endpoint references and existing queries that assume the flat default schema.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas"
+    ],
+    "tags": [
+      "schema",
+      "enabled",
+      "lakehouse",
+      "organisation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-045",
+    "slug": "metadata-driven-foreach-file-ingestion",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Two hundred supplier files arrive daily with varying names in one folder. A pipeline must ingest each new file once and record what was processed. What pattern fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One copy activity per supplier hardcoded in the pipeline, adding activities manually whenever a supplier changes"
+      },
+      {
+        "id": "b",
+        "text": "A notebook globbing the folder and loading everything each run, deduplicating later in silver by file content hash"
+      },
+      {
+        "id": "c",
+        "text": "Lookup the file list, ForEach over new files with a processed-file ledger, copying each into bronze partitions"
+      },
+      {
+        "id": "d",
+        "text": "A Dataflow Gen2 pointed at the folder, trusting its refresh to notice new files and skip ones already loaded"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "A metadata-driven pipeline lists files, filters against a ledger of processed names, and iterates with ForEach so new suppliers need no pipeline edit. The ledger makes reruns safe and auditable. Hardcoded activities do not scale, reloading everything wastes compute and pushes dedupe downstream, and dataflow refresh semantics are not a file ledger. Worked example: a rerun after failure processes only the forty files missing from the ledger, and the ledger shows exactly which supplier file produced each bronze partition for audit. Hardcoding breaks at two hundred suppliers, full reloads grow daily, and trusting refresh behaviour leaves no record of what was ingested or skipped after an incident. Name plus modified time or content hash, so a corrected resend is reprocessed deliberately.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/"
+    ],
+    "tags": [
+      "metadata",
+      "driven",
+      "foreach",
+      "file"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-046",
+    "slug": "warehouse-query-insights-for-slow-sql",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Warehouse queries from one report intermittently run ten minutes instead of seconds. No code changed. What is the evidence-led first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rebuild every table in the warehouse nightly, assuming fragmentation is the cause without measuring any query"
+      },
+      {
+        "id": "b",
+        "text": "Add indexes to the largest tables, although Fabric warehouse storage does not use traditional rowstore indexes"
+      },
+      {
+        "id": "c",
+        "text": "Tell report users to run queries off-peak, treating contention as unavoidable and unmeasurable in the platform"
+      },
+      {
+        "id": "d",
+        "text": "Use query insights and DMVs to find the slow executions, their waits and whether result caching applied"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Fabric warehouse exposes query insights views and DMVs showing execution history, duration, and resource waits, so intermittent slowness can be tied to specific queries, concurrency or cache behaviour. Evidence first prevents blind rebuilds. Traditional index creation is not the warehouse tuning lever; distribution, statistics, caching and workload isolation are the relevant mechanisms to examine. Worked example: insights show the slow runs coincide with a large load and miss the result cache after data changes, so scheduling and cache expectations, not table rebuilds, fix the complaint. Blind rebuilds cost capacity without a hypothesis, index advice imports habits from another engine, and off-peak advice abandons diagnosis the platform already supports with data. Repeated identical queries on unchanged data can serve from cache; changed data invalidates that benefit.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/query-insights"
+    ],
+    "tags": [
+      "warehouse",
+      "query",
+      "insights",
+      "slow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-047",
+    "slug": "private-endpoints-for-workspace-network-access",
+    "topicSlug": "implement-manage",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Regulators require Fabric traffic to stay off the public internet for a finance workspace, while other workspaces stay reachable normally. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Managed private endpoints and workspace-level network rules for finance, leaving other workspaces unchanged"
+      },
+      {
+        "id": "b",
+        "text": "Tenant-wide public access disabled overnight, forcing every workspace private before clients are ready for it"
+      },
+      {
+        "id": "c",
+        "text": "IP allow-listing only, assuming source addresses alone satisfy the private-traffic requirement for regulators"
+      },
+      {
+        "id": "d",
+        "text": "VPN access for analysts only, while pipelines and lakehouse endpoints remain reachable over public routes"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Fabric supports tenant and workspace level network security, including private link and managed private endpoints for outbound connections to data sources. Scoping rules to the finance workspace meets the regulatory boundary without breaking unrelated teams. IP rules restrict who connects but traffic still traverses public endpoints, and analyst VPNs do not govern pipeline egress. Worked example: finance pipelines reach the source database through a managed private endpoint, public access to that workspace is blocked, and marketing workspaces continue working without client changes. Tenant-wide cutover breaks unprepared consumers, allow-lists are not private connectivity, and protecting only human access leaves the data path itself exposed to the same objection. Client connectivity, DNS resolution and gateway paths for every consumer of the restricted workspace.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/security/"
+    ],
+    "tags": [
+      "private",
+      "endpoints",
+      "workspace",
+      "network"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-048",
+    "slug": "open-mirroring-for-a-custom-application",
+    "topicSlug": "ingest-transform",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A bespoke logistics application writes to its own store. Its changes must appear in OneLake near real time, and no built-in mirroring connector exists for it. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nightly CSV exports from the application, loaded by pipeline each morning with a day of staleness for operations"
+      },
+      {
+        "id": "b",
+        "text": "Open mirroring: the application writes change files to the mirroring landing zone for Fabric to replicate"
+      },
+      {
+        "id": "c",
+        "text": "Direct writes from the application into lakehouse Delta tables, coupling app releases to Delta log internals"
+      },
+      {
+        "id": "d",
+        "text": "A mirrored database of a different system that resembles it, hoping schema similarity makes replication work"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Open mirroring lets any application publish change data in the expected format to a landing zone, and Fabric replicates it into mirrored Delta tables in OneLake. That gives near-real-time availability without a native connector. Direct Delta writes from an app are fragile, and nightly exports miss the freshness requirement operations actually stated. Worked example: the logistics app appends change files as shipments update, and analysts query the mirrored table minutes later, while the app team never manages Delta transaction logs themselves. Exports are stale by design, direct Delta coupling breaks on format details, and mirroring an unrelated system cannot replicate data it does not hold in the first place. Change files need sequence discipline so updates and deletes apply in the order they occurred.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/"
+    ],
+    "tags": [
+      "open",
+      "mirroring",
+      "custom",
+      "application"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-049",
+    "slug": "eventhouse-hot-cache-versus-retention",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Operators query the last three days of telemetry constantly and older data rarely, but compliance needs a year retained. Queries over old data are slow and capacity is tight. What policy design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the full year in hot cache, paying premium storage and capacity so rare old queries stay equally fast"
+      },
+      {
+        "id": "b",
+        "text": "Delete data after three days and export monthly archives elsewhere, splitting compliance evidence across systems"
+      },
+      {
+        "id": "c",
+        "text": "Short hot-cache period for recent data with long retention, accepting slower cold queries for rare lookups"
+      },
+      {
+        "id": "d",
+        "text": "Shorten retention to ninety days, assuming compliance will accept faster queries instead of the required year"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Eventhouse separates caching policy, which controls how much data sits on fast local storage, from retention policy, which controls how long data is kept. A short hot window serves operational queries cheaply while a year of retention satisfies compliance, with cold queries slower but possible. Conflating the two either overspends or deletes required evidence. Worked example: three hot days answer operator dashboards instantly, a compliance query over month-old data still succeeds from cold storage in minutes, and capacity cost drops materially. Full-year hot cache pays for speed nobody uses, early deletion breaks the stated requirement, and shortening retention trades compliance for convenience without authority to do so. Actual query age distribution from usage, not guesses about how far back operators look.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/"
+    ],
+    "tags": [
+      "eventhouse",
+      "cache",
+      "versus",
+      "retention"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-050",
+    "slug": "fabric-sql-database-versus-warehouse-for-an-app",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A new internal app needs transactional reads and writes with occasional joins to lakehouse gold data for reporting. The team proposes building it on the warehouse. What fits better?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The warehouse as the app backend, issuing frequent single-row updates against an analytics-optimised store"
+      },
+      {
+        "id": "b",
+        "text": "Lakehouse Delta tables written by the app directly, handling concurrency and transactions in application code"
+      },
+      {
+        "id": "c",
+        "text": "Eventhouse tables for app state, querying current records with KQL whenever the app needs a point lookup"
+      },
+      {
+        "id": "d",
+        "text": "A Fabric SQL database for the app transactions, with its data available in OneLake for analytics"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Fabric SQL database is the transactional store in the platform, suited to application reads and writes, and its data is mirrored into OneLake for analytics without extra pipelines. Warehouses optimise analytical scans and multi-statement transactions for reporting, not high-frequency single-row app traffic. Delta and Eventhouse are not OLTP backends for application state. Worked example: the app updates order status transactionally in the SQL database, while analysts join the OneLake copy to gold dimensions for reporting, with no export job between them. Warehouse point updates fight the engine design, hand-managed Delta concurrency invites corruption, and KQL lookups are the wrong tool for transactional application state. Mirroring an existing Azure SQL database may beat migrating the app store into Fabric.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/database/sql/overview"
+    ],
+    "tags": [
+      "fabric",
+      "database",
+      "versus",
+      "warehouse"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-051",
+    "slug": "warehouse-copy-into-for-file-loads",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A warehouse team loads large Parquet files from OneLake daily and the pipeline copy activity is the bottleneck, with transforms already written in T-SQL. What load design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "COPY INTO from OneLake files into warehouse tables, keeping transforms in T-SQL stored procedures"
+      },
+      {
+        "id": "b",
+        "text": "Spark notebooks converting files to CSV first, then pipeline copy into the warehouse row by row each day"
+      },
+      {
+        "id": "c",
+        "text": "Dataflow Gen2 reshaping every file through Power Query before writing to warehouse tables on a schedule"
+      },
+      {
+        "id": "d",
+        "text": "Manual uploads through the portal each morning, relying on an operator to pick the right files and tables"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "COPY INTO is the warehouse-native bulk load for files in OneLake or external storage, parallelised by the warehouse engine and composable with T-SQL transforms. It avoids an extra compute hop when the destination and logic already live in the warehouse. Row-by-row copies and manual uploads do not scale, and Power Query reshaping adds cost without benefit here. Worked example: the daily Parquet lands in OneLake, COPY INTO loads it in minutes, and the existing stored procedure merges into the star schema, removing the pipeline bottleneck entirely. CSV conversion plus row copies multiplies work, dataflow reshaping duplicates T-SQL logic, and manual uploads fail audit and holiday cover requirements immediately. Reasonably sized Parquet files with consistent schema load far better than thousands of tiny files.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/"
+    ],
+    "tags": [
+      "warehouse",
+      "copy",
+      "into",
+      "file"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-052",
+    "slug": "notebook-high-concurrency-session-sharing",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Fifty analysts run small notebooks against one lakehouse each morning and session startup dominates their wait. Isolation requirements are modest. What configuration fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A dedicated large Spark pool per analyst, so fifty pools idle most of the day waiting for small queries"
+      },
+      {
+        "id": "b",
+        "text": "High-concurrency Spark sessions shared across users, with fair scheduling and per-user limits monitored"
+      },
+      {
+        "id": "c",
+        "text": "One shared notebook everyone edits together, avoiding session startup by removing individual workspaces entirely"
+      },
+      {
+        "id": "d",
+        "text": "Pipeline activities replacing notebooks, forcing exploratory analysis into scheduled production-style runs daily"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "High-concurrency mode lets multiple users share Spark sessions with isolation between them, cutting startup latency for many small interactive workloads. It suits modest isolation needs and bursty analyst demand. Dedicated pools per user waste capacity, a single shared notebook destroys individual work, and pipelines are for production orchestration, not exploration. Worked example: morning notebook startup drops from minutes to seconds as analysts attach to shared sessions, while capacity metrics show steadier use than fifty separately warming pools produced. Per-user pools pay idle cost, shared editing creates chaos and security problems, and forcing exploration into pipelines slows the analysis the team was hired to do. When workloads need strict isolation, custom libraries per user, or heavy long-running jobs.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "notebook",
+      "high",
+      "concurrency",
+      "session"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-053",
+    "slug": "tenant-settings-delegation-to-capacity-admins",
+    "topicSlug": "implement-manage",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A central admin team cannot keep up with feature requests, but unrestricted tenant settings would let any workspace enable risky sharing. What governance design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Grant Fabric admin to every workspace owner, so requests stop queueing and settings change without central review"
+      },
+      {
+        "id": "b",
+        "text": "Lock every tenant setting centrally forever, accepting that legitimate team needs wait weeks for small changes"
+      },
+      {
+        "id": "c",
+        "text": "Delegate selected tenant settings to capacity or domain admins, keeping risky sharing controls central"
+      },
+      {
+        "id": "d",
+        "text": "Let each workspace document its own exceptions in a wiki, treating documentation as a substitute for controls"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Tenant settings can be delegated so capacity, domain or workspace admins manage scoped features while sensitive controls such as external sharing stay with central admins. That balances speed with guardrails. Broad admin grants remove the guardrails, total centralisation creates the bottleneck complained about, and wiki exceptions enforce nothing at the platform level. Worked example: domain admins enable a preview feature for their capacities the same day, while external sharing remains centrally controlled and audit shows who changed which delegated setting. Universal admin is a security incident waiting for a date, permanent lockdown drives shadow workarounds, and documentation does not stop a setting from being enabled. External sharing, export and guest access controls with tenant-wide blast radius.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/admin/tenant-settings-index"
+    ],
+    "tags": [
+      "tenant",
+      "settings",
+      "delegation",
+      "capacity"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-054",
+    "slug": "quarantine-pattern-for-bad-rows",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Supplier files occasionally contain rows with impossible dates and negative quantities. Loads must succeed for good rows, but bad rows must not reach gold or vanish silently. What pattern fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fail the entire load on any bad row, so gold stays pure while reporting stops until suppliers fix files"
+      },
+      {
+        "id": "b",
+        "text": "Coerce bad values to defaults silently, keeping loads green and gold complete-looking whatever suppliers send"
+      },
+      {
+        "id": "c",
+        "text": "Load everything into gold and filter in reports, letting each report author rediscover the quality rules alone"
+      },
+      {
+        "id": "d",
+        "text": "Validate in silver, quarantine failing rows with reasons, load the rest, and alert on quarantine volume"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A quarantine pattern separates valid rows from failures, records the reason per rejected row, and keeps gold trustworthy without halting the whole load for a few bad records. Alerting on quarantine rate catches supplier deterioration early. Failing everything trades purity for outage, silent coercion fabricates data, and report-level filtering duplicates rules inconsistently. Worked example: ninety-nine percent of rows load to gold on schedule, twelve bad rows sit in quarantine with reasons, and the supplier fixes its export after seeing the evidence pack. Total failure punishes consumers for supplier defects, defaulting invents quantities finance will trust, and per-report filters guarantee two reports disagree about the same day. When failure rate crosses a threshold suggesting the whole file is corrupt or mis-mapped.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "quarantine",
+      "pattern",
+      "rows"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-055",
+    "slug": "pipeline-failure-triage-in-monitoring-hub",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A nightly pipeline failed at 03:00 and the on-call engineer must find which activity failed, why, and whether downstream items ran. Where does evidence-led triage start?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Monitoring hub run details for the pipeline, drilling into the failed activity error and downstream runs"
+      },
+      {
+        "id": "b",
+        "text": "Rerun the whole pipeline immediately, hoping the failure was transient and evidence is unnecessary for on-call"
+      },
+      {
+        "id": "c",
+        "text": "Check report freshness only, assuming a stale report identifies which activity failed during the night run"
+      },
+      {
+        "id": "d",
+        "text": "Read notebook code line by line, treating code review as a substitute for the actual run error message"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The monitoring hub shows item run history across pipelines, notebooks and dataflows, with activity-level status and error detail for a run. Starting there identifies the failing activity and blast radius before any rerun. Blind reruns can duplicate loads and destroy evidence, report freshness shows impact not cause, and code reading cannot reveal a runtime credential or source failure. Worked example: run details show the copy activity failed on an expired credential while downstream notebooks never started, so the fix is credential rotation, not a hopeful full rerun. Rerunning first risks duplicates and loses the error context, freshness checks cannot localise failure, and static code cannot explain a 03:00 runtime condition by itself. Failure notifications should link directly to the run so triage starts at evidence, not search.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/monitor-pipeline-runs"
+    ],
+    "tags": [
+      "pipeline",
+      "failure",
+      "triage",
+      "monitoring"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-056",
+    "slug": "custom-spark-environment-for-libraries",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Notebooks need a pinned Python library version, but installing it at session start adds minutes and versions drift between users. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pip install cells at the top of every notebook, accepting startup delay and whatever version resolves that day"
+      },
+      {
+        "id": "b",
+        "text": "A custom Spark environment with pinned libraries attached to the workspace, versioned and promoted with items"
+      },
+      {
+        "id": "c",
+        "text": "One analyst notebook that others copy, treating the copy as the standard environment for the whole team"
+      },
+      {
+        "id": "d",
+        "text": "Avoid the library entirely and rewrite its logic by hand, trading maintained code for bespoke notebook functions"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Fabric environments define Spark runtime and library sets that notebooks attach to, so versions are pinned, startup is faster than per-session installs, and the environment promotes through deployment like other items. Install cells drift and slow every session, copied notebooks are not version control, and rewriting maintained libraries creates unowned code. Worked example: the environment pins the library version, sessions start without install delay, and a version bump is tested in dev before promotion instead of surprising prod notebooks overnight. Per-notebook installs are slow and unreproducible, copies diverge immediately, and hand-rewriting a library exchanges a solved problem for permanent maintenance burden. Spark configuration defaults the team has standardised, reviewed like code changes.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/environment-manage-library"
+    ],
+    "tags": [
+      "custom",
+      "spark",
+      "environment",
+      "libraries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-057",
+    "slug": "shortcut-caching-for-external-storage",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Analysts repeatedly query Parquet in external ADLS through a shortcut and egress plus latency hurt. Data changes hourly. What design balances freshness and speed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copy the external data into OneLake nightly, accepting day-old data to remove egress from analyst queries"
+      },
+      {
+        "id": "b",
+        "text": "Query the external storage directly every time, paying egress and latency on each repeated analyst scan daily"
+      },
+      {
+        "id": "c",
+        "text": "Shortcut with caching enabled where supported, sized to the hourly change cadence and monitored for staleness"
+      },
+      {
+        "id": "d",
+        "text": "Export results to CSV for analysts, freezing figures at export time and losing governed access controls"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Shortcut caching keeps a cached copy of external data in OneLake to cut repeated egress and latency while the shortcut remains the access path. Refresh cadence must respect how often source data changes, or analysts read stale figures confidently. Nightly copies are staler than the source cadence, direct querying pays repeatedly, and CSV exports abandon governance. Worked example: repeated morning queries hit the cache instead of external storage, egress cost falls, and cache refresh aligned to the hourly source update keeps figures within the agreed freshness. Nightly copies miss hourly changes, uncached querying pays the same egress forever, and exports create ungoverned copies that diverge from source within hours. Agree it with consumers in writing; caching without a freshness contract creates silent disputes.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"
+    ],
+    "tags": [
+      "shortcut",
+      "caching",
+      "external",
+      "storage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-058",
+    "slug": "dataflow-gen2-staging-compute-cost",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A Dataflow Gen2 refresh takes an hour and consumes heavy capacity, although its output is a simple filtered table. Query folding is partial. What optimisation fits first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise capacity SKU permanently, paying more every hour so an unoptimised dataflow finishes somewhat faster"
+      },
+      {
+        "id": "b",
+        "text": "Split the dataflow into ten copies by region, multiplying refresh cost while each still scans the full source"
+      },
+      {
+        "id": "c",
+        "text": "Refresh it less often and tell consumers data will be staler, without checking why the refresh is slow"
+      },
+      {
+        "id": "d",
+        "text": "Push filtering to the source with folding-friendly steps and stage only the reduced result for output"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Dataflow Gen2 performance depends on query folding to the source and on staging compute when folding stops. Filtering early with foldable steps reduces rows moved and staged. Capacity raises pay for inefficiency forever, regional copies multiply scans, and reducing freshness concedes the requirement before diagnosing the cause the platform exposes in refresh diagnostics. Worked example: moving the date filter into foldable steps cuts staged rows from fifty million to two million, refresh drops to minutes, and capacity consumption falls with it. Bigger capacity hides waste at recurring cost, splitting copies multiplies the same full scan, and staler data breaks consumer expectations without evidence it was necessary. Check folding indicators per step and the generated source query where the connector exposes it.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/"
+    ],
+    "tags": [
+      "dataflow",
+      "gen2",
+      "staging",
+      "compute"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-059",
+    "slug": "default-semantic-model-versus-custom-model",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Reports built on a lakehouse default semantic model keep breaking when tables change, and measures are duplicated across reports. What modelling decision fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build a custom semantic model with governed measures and relationships, retiring the default model for reporting"
+      },
+      {
+        "id": "b",
+        "text": "Keep the default model and document measure definitions in a wiki, hoping report authors copy them faithfully"
+      },
+      {
+        "id": "c",
+        "text": "Let each report define its own measures over lakehouse tables, accepting that totals will differ between reports"
+      },
+      {
+        "id": "d",
+        "text": "Hide all lakehouse tables from the default model, forcing authors to export data and model it locally instead"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The default semantic model is auto-generated from lakehouse tables and suits quick exploration, not governed reporting: relationships and measures need deliberate design in a custom model. Central measures stop duplication and definition drift. Wiki documentation does not enforce consistency, per-report measures guarantee disagreement, and local exports abandon governance entirely. Worked example: revenue is defined once in the custom model, every report using it agrees, and a lakehouse table change is absorbed in model design instead of breaking reports silently. Documentation cannot enforce a definition, duplicated measures diverge under deadline pressure, and local modelling creates ungoverned copies of both data and logic. A custom model can still use Direct Lake storage over the same Delta tables for freshness.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/enterprise/"
+    ],
+    "tags": [
+      "default",
+      "semantic",
+      "model",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-060",
+    "slug": "eventstream-derived-stream-filtering",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One Eventstream carries all device events, but a downstream Eventhouse table needs only alarm events while an archive needs everything. What routing design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two separate Eventstreams ingesting the same source twice, duplicating ingestion cost and source configuration"
+      },
+      {
+        "id": "b",
+        "text": "A derived stream filtering alarm events to Eventhouse, with the full stream routed to archive storage"
+      },
+      {
+        "id": "c",
+        "text": "Send everything to Eventhouse and filter in dashboards, storing and scanning non-alarm events forever there"
+      },
+      {
+        "id": "d",
+        "text": "Filter at the device firmware so only alarms are sent, losing the full archive the business also requires"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Eventstreams support transformations and derived streams, so one ingestion can branch: filtered alarms to Eventhouse for operations, full fidelity to archive. That avoids double ingestion and keeps each destination sized for its purpose. Storing everything in Eventhouse pays hot storage for cold needs, and filtering at source destroys data another consumer requires. Worked example: alarm events land in Eventhouse within seconds for operators, the archive retains every event for forensics, and the source is configured and paid for exactly once. Duplicate ingestion doubles cost and drift risk, unfiltered hot storage wastes capacity, and source filtering makes the archive requirement impossible to meet later. Event schema changes must be versioned so filters do not silently drop renamed alarm fields.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview"
+    ],
+    "tags": [
+      "eventstream",
+      "derived",
+      "stream",
+      "filtering"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-061",
+    "slug": "capacity-chargeback-by-workspace",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Finance wants monthly Fabric cost split by department, but one capacity serves all workspaces and bills arrive as a single line. What reporting design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Split the bill equally across departments, regardless of which teams actually consumed capacity units"
+      },
+      {
+        "id": "b",
+        "text": "Buy a separate capacity per department immediately, before measuring whether consumption justifies the overhead"
+      },
+      {
+        "id": "c",
+        "text": "Use capacity metrics consumption by workspace and item to allocate the capacity cost proportionally each month"
+      },
+      {
+        "id": "d",
+        "text": "Charge departments by headcount, assuming larger teams always drive proportionally more compute consumption"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Capacity metrics expose consumption units by workspace and item over time, which supports a defensible proportional allocation of the shared capacity bill. Equal splits punish light users, headcount is a proxy unrelated to compute, and separate capacities may be right later but should follow measurement, not precede it. Allocation method should be agreed with finance in advance. Worked example: metrics show engineering consumed sixty percent of units in a heavy month, finance allocates accordingly, and the conversation shifts to which items drive cost rather than arguing the split. Equal and headcount splits are arbitrary and resented, while premature capacity separation adds management overhead and loses pooling benefits before evidence supports it. Explain that smoothed consumption, not raw spikes, drives throttling and should drive allocation.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/enterprise/"
+    ],
+    "tags": [
+      "capacity",
+      "chargeback",
+      "workspace"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-062",
+    "slug": "historical-backfill-bulk-load-design",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Five years of historical files must land in bronze once, partitioned by month, without disturbing the daily incremental pipeline. What backfill design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run the daily pipeline repeatedly with fake dates, forcing incremental logic to replay five years of history"
+      },
+      {
+        "id": "b",
+        "text": "Load all history into one giant bronze table unpartitioned, letting silver queries scan everything every time"
+      },
+      {
+        "id": "c",
+        "text": "Skip history and start from today, telling analysts trend reports will simply begin whenever data begins"
+      },
+      {
+        "id": "d",
+        "text": "A one-off bulk copy partitioned by month into bronze, validated by row counts before daily loads resume"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Backfills are bulk operations with different characteristics from daily increments: partition by month so validation, reprocessing and queries can target slices, and reconcile counts per partition against source manifests. Replaying daily logic is slow and error-prone, unpartitioned history punishes every query, and skipping history breaks the trend reporting that justified the platform. Worked example: sixty monthly partitions land and reconcile, one corrupt month is reloaded alone, and the daily pipeline continues untouched while analysts gain five-year trends. Fake-date replay abuses incremental logic, a single unpartitioned table makes correction and query both painful, and missing history silently invalidates year-on-year reporting. Per-partition row counts and checksums against source manifests, signed off before silver builds.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "historical",
+      "backfill",
+      "bulk",
+      "load"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-063",
+    "slug": "native-execution-engine-for-spark-sql",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Spark SQL transforms in notebooks are capacity-hungry and mostly standard SQL over Delta tables. A trial must prove savings before rollout. What evaluation fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable the native execution engine on a representative workload and compare duration and capacity units"
+      },
+      {
+        "id": "b",
+        "text": "Rewrite all transforms in T-SQL immediately, assuming warehouse execution is always cheaper than Spark SQL"
+      },
+      {
+        "id": "c",
+        "text": "Increase executor sizes across notebooks, spending more capacity to make the same SQL finish somewhat sooner"
+      },
+      {
+        "id": "d",
+        "text": "Cache every intermediate dataframe, hoping memory reuse offsets the cost of the underlying SQL execution"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The native execution engine accelerates Spark SQL and DataFrame workloads by executing natively rather than on the JVM, often cutting duration and capacity consumption for standard operations. The honest path is a measured trial on representative queries, since unsupported operations fall back. Blind rewrites and bigger executors spend before proving where cost actually sits. Worked example: the same notebook runs in half the time with the engine enabled on supported operations, capacity units fall proportionally, and fallback operations are identified before wider rollout. Rewriting everything is expensive and unproven, larger executors raise cost per run, and indiscriminate caching consumes memory without changing execution efficiency underneath. Representative data volumes and the actual operations used, including any user-defined functions.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/"
+    ],
+    "tags": [
+      "native",
+      "execution",
+      "engine",
+      "spark"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-064",
+    "slug": "t-sql-elt-versus-spark-for-warehouse-transforms",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Gold star-schema transforms are set-based joins and aggregations over warehouse tables, but a Spark notebook reads them out and writes back nightly. What simplification fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the Spark round trip and add capacity, since moving data between engines is harmless if it is fast enough"
+      },
+      {
+        "id": "b",
+        "text": "Move transforms into warehouse stored procedures, keeping compute where the data already lives"
+      },
+      {
+        "id": "c",
+        "text": "Rebuild gold in a lakehouse with notebooks and abandon the warehouse, although consumers query warehouse SQL"
+      },
+      {
+        "id": "d",
+        "text": "Do transforms in report measures instead, pushing join logic into every semantic model that needs gold data"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "When source, logic and destination are warehouse tables with set-based SQL, stored procedures avoid exporting data to Spark and writing it back. Engine locality cuts movement, simplifies scheduling and keeps transactional consistency. Spark earns its place for lakehouse-scale or code-heavy transforms, not as a detour for SQL the warehouse runs natively. Worked example: the nightly procedure builds gold in minutes inside the warehouse, the notebook and its capacity cost disappear, and failure rollback leaves gold consistent instead of half-written. The round trip wastes capacity and consistency, abandoning the warehouse breaks consumers, and measure-level joins duplicate logic across every model that needs the same gold shape. When transforms need libraries, unstructured data or lakehouse tables as primary inputs.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/"
+    ],
+    "tags": [
+      "versus",
+      "spark",
+      "warehouse",
+      "transforms"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-065",
+    "slug": "workspace-monitoring-to-log-analytics",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Security wants Fabric activity and query logs retained centrally with the rest of Azure monitoring, beyond portal history. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Screenshot monitoring hub pages weekly for audit, treating images as the retained evidence of platform activity"
+      },
+      {
+        "id": "b",
+        "text": "Export pipeline run history to CSV monthly by hand, accepting gaps whenever the owner is on leave"
+      },
+      {
+        "id": "c",
+        "text": "Enable workspace monitoring and diagnostic settings sending logs to Log Analytics with agreed retention"
+      },
+      {
+        "id": "d",
+        "text": "Rely on portal history alone, assuming retention there satisfies central security and compliance requirements"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Workspace monitoring and diagnostic settings stream Fabric logs to Azure Log Analytics or storage, where central retention, alerting and correlation with other Azure signals happen. Portal history is for operations, not long-term audit. Manual exports and screenshots are incomplete, unqueryable and depend on a person remembering, which fails exactly when evidence is needed most. Worked example: a security query in Log Analytics correlates Fabric item access with Azure sign-in logs for the same user and window, months after the portal history would have aged out. Screenshots are not evidence systems, manual exports have gaps and no integrity, and portal-only retention cannot answer central audit questions across platforms. Log ingestion and retention settings sized to the audit requirement, not unlimited by default.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/admin/"
+    ],
+    "tags": [
+      "workspace",
+      "monitoring",
+      "analytics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-066",
+    "slug": "endorsement-and-discoverability-governance",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts cannot tell which of forty similar datasets is trusted, and uncertified copies rank equally in search. What governance mechanism fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename trusted datasets with a TRUSTED prefix, relying on naming discipline across every workspace and team"
+      },
+      {
+        "id": "b",
+        "text": "Delete all uncertified datasets immediately, although some support live reports whose owners are unknown"
+      },
+      {
+        "id": "c",
+        "text": "Publish a wiki list of approved datasets, expecting analysts to check it before every search they run"
+      },
+      {
+        "id": "d",
+        "text": "Certify the governed datasets, promote team ones, and demote duplicates so discovery surfaces trusted items"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Endorsement levels such as promoted and certified signal trust in discovery surfaces, and certified status is controlled by authorised reviewers. That makes the trusted dataset findable at the moment of search. Prefixes drift, mass deletion breaks unknown dependents, and wiki lists are stale the week after publication while search keeps surfacing duplicates. Worked example: searching sales surfaces the certified dataset first with its owner and description, duplicates are demoted, and new analysts self-serve the governed source without asking around. Naming conventions are unenforced, deletion without lineage analysis breaks live work, and external lists cannot compete with in-product discovery at query time. Designated reviewers accountable for quality, not dataset authors certifying their own work.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/governance/endorsement-overview"
+    ],
+    "tags": [
+      "endorsement",
+      "discoverability",
+      "governance"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-067",
+    "slug": "file-watermark-with-content-hash-dedupe",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Suppliers resend corrected files with the same name. Ingestion keyed on filename alone either skips corrections or reloads everything. What identity design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Track filename plus content hash in the ledger, reprocessing only files whose hash actually changed"
+      },
+      {
+        "id": "b",
+        "text": "Key on filename only and skip resends, assuming suppliers never correct a file after first sending it"
+      },
+      {
+        "id": "c",
+        "text": "Reload every file nightly and dedupe in gold, paying full ingestion cost daily for a few corrections"
+      },
+      {
+        "id": "d",
+        "text": "Rename resends manually with version suffixes, relying on operators to spot corrections in the landing folder"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Content hash gives a file a true identity: same name with new hash is a correction to reprocess, same hash is a duplicate to skip. The ledger records both, making ingestion idempotent and auditable. Filename-only keys lose corrections, full reloads waste capacity, and manual renaming depends on humans noticing what automation should detect. Worked example: a corrected pricing file arrives under the same name, its hash differs, only that file reloads, and gold reflects corrected prices without reprocessing two hundred unchanged files. Skipping resends publishes wrong prices confidently, nightly full reloads scale cost with history, and operator spotting fails on busy days and holidays alike. Reprocessed files replace their partition or merge by key, not append duplicate rows.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/"
+    ],
+    "tags": [
+      "file",
+      "watermark",
+      "with",
+      "content"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-068",
+    "slug": "small-file-compaction-scheduling",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Streaming writes leave thousands of tiny Delta files in silver. Queries slow weekly, but aggressive optimisation during business hours throttles reports. What schedule fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run OPTIMIZE after every micro-batch, compacting constantly and competing with the streaming writes themselves"
+      },
+      {
+        "id": "b",
+        "text": "Compaction with OPTIMIZE in off-peak windows, sized by file-count metrics rather than a fixed guess"
+      },
+      {
+        "id": "c",
+        "text": "Never compact and buy more capacity, paying recurring compute to scan thousands of tiny files forever"
+      },
+      {
+        "id": "d",
+        "text": "Rewrite the table weekly from scratch in business hours, accepting report throttling during the rebuild window"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Small files hurt query performance through metadata and scan overhead; Delta OPTIMIZE compacts them, but compaction itself consumes capacity. Scheduling it off-peak and triggering by measured file counts balances freshness, query speed and cost. Compacting every batch fights the writer, never compacting taxes every query, and business-hours rewrites throttle the consumers being helped. Worked example: nightly off-peak compaction keeps file counts stable, morning queries stay fast, and capacity metrics show optimisation cost far below the query savings it buys. Constant compaction wastes capacity, permanent small files tax every scan, and peak-time rewrites harm the reporting window they were meant to improve. Apply V-Order during compaction where Direct Lake or SQL reads benefit from the layout.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/delta-optimization-and-v-order"
+    ],
+    "tags": [
+      "small",
+      "file",
+      "compaction",
+      "scheduling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-069",
+    "slug": "graphql-and-user-data-functions-boundary",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A web app needs curated gold data through an API, and a small validation function must run server-side near the data. What Fabric design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Give the web app direct SQL credentials to gold tables, embedding warehouse access in application configuration"
+      },
+      {
+        "id": "b",
+        "text": "Export gold to CSV nightly for the app to read, accepting stale data and ungoverned copies in app storage"
+      },
+      {
+        "id": "c",
+        "text": "GraphQL API over the warehouse or lakehouse for queries, with user data functions for the validation logic"
+      },
+      {
+        "id": "d",
+        "text": "Build a separate external API service copying gold data out, duplicating governance and refresh pipelines"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Fabric GraphQL APIs expose curated data with platform authentication and permissions, and user data functions run custom logic server-side within Fabric governance. That keeps access controlled and data current without exporting copies. Direct SQL credentials in an app widen blast radius, CSV exports go stale, and an external copy duplicates the platform being paid for. Worked example: the app queries only exposed gold entities through GraphQL with user identity enforced, validation runs in a user data function, and no data copy leaves OneLake governance. Embedded credentials are a security liability, exports diverge within hours, and external duplication rebuilds identity, refresh and audit that Fabric already provides natively. Only the entities and fields the app needs, not whole tables by default convenience.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/api-graphql-overview"
+    ],
+    "tags": [
+      "graphql",
+      "user",
+      "data",
+      "functions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "fab-070",
+    "slug": "activator-data-quality-threshold-alerts",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Gold row counts occasionally drop forty percent when a supplier feed truncates, discovered by users hours later. What alerting design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Email the whole department after every load, training everyone to ignore routine success messages daily"
+      },
+      {
+        "id": "b",
+        "text": "Dashboard tile showing row counts, relying on someone opening it before users notice truncated data"
+      },
+      {
+        "id": "c",
+        "text": "Pipeline success notification only, although a truncated feed still produces a technically successful run"
+      },
+      {
+        "id": "d",
+        "text": "Activator rules on load metrics alerting owners when counts breach thresholds, linked to the pipeline run"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Activator can watch data and metrics for threshold breaches and notify owners proactively, which catches semantic failures that technical success hides. A truncated feed loads successfully with wrong volume, so alerting must be on the data signal, not run status. Broadcast emails create alert fatigue and passive dashboards depend on someone looking. Worked example: counts drop forty percent, Activator alerts the owner within minutes with the run link, gold is held from publication, and users never see the truncated figures. Routine broadcasts get ignored, dashboards are pull not push, and success notifications certify exactly the failure mode that matters here as healthy. Baseline-aware bands from load history, reviewed when supplier volumes legitimately change.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/"
+    ],
+    "tags": [
+      "activator",
+      "data",
+      "quality",
+      "threshold"
+    ],
+    "source": "ai-muse"
   }
 ]
