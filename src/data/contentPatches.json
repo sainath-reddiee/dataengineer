@@ -354,5 +354,135 @@
       }
     ],
     "updatedAt": "2026-12-24T00:00:00.000Z"
+  },
+  "dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page is the three-way orchestration decision, Streams and Tasks included. For the narrower two-way choice, Start with <a href=\"/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/\">Dynamic Tables vs dbt incremental \u2014 the two-way decision</a>.</p>"
+      }
+    ]
+  },
+  "materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page leads with materialized views and when they still earn their keep. For the narrower two-way choice, Start with <a href=\"/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/\">Dynamic Tables vs dbt incremental \u2014 the two-way decision</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-dynamic-tables-complete-guide-2025": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this is the tutorial on how Dynamic Tables work, not the refresh-model decision. When you are choosing, Start with <a href=\"/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/\">Dynamic Tables vs dbt incremental \u2014 how I choose</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-cost-anomaly-detection-account-usage-alerts": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page covers detection \u2014 catching the runaway query early. For the control surface that acts on it, Start with <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">Snowflake cost guardrails: budgets, alerts and resource monitors</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-cost-showback-chargeback-teams": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page covers attribution \u2014 splitting credits by team. For the control surface behind it, Start with <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">Snowflake cost guardrails: budgets, alerts and resource monitors</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-true-cost-per-dbt-model": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page covers unit economics \u2014 what one model really costs. For controlling spend overall, Start with <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">Snowflake cost guardrails: budgets, alerts and resource monitors</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-cortex-code-cost-control-2026": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page covers Cortex Code credit limits specifically. For where Cortex token costs hide in general, Start with <a href=\"/articles/snowflake-cortex-ai-hidden-token-costs/\">Snowflake Cortex AI hidden token costs</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this is the control surface for Snowflake spend. The spokes go deeper on <a href=\"/articles/snowflake-cost-anomaly-detection-account-usage-alerts/\">cost anomaly detection with ACCOUNT_USAGE</a>, <a href=\"/articles/snowflake-cost-showback-chargeback-teams/\">showback and chargeback by team</a>, and <a href=\"/articles/snowflake-true-cost-per-dbt-model/\">the true cost per dbt model</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-interview-questions-answers-2026": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this is the long-form reading version. For sequenced, say-as-is preparation, Start with <a href=\"/interview-prep/snowflake/\">the Snowflake interview prep track</a>.</p>"
+      }
+    ]
+  },
+  "advanced-snowflake-interview-questions-experienced": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page is the senior-depth set for experienced engineers. For sequenced, say-as-is preparation, Start with <a href=\"/interview-prep/snowflake/\">the Snowflake interview prep track</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-expert-interview-questions": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page is the expert-level depth set. For sequenced, say-as-is preparation, Start with <a href=\"/interview-prep/snowflake/\">the Snowflake interview prep track</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-interview-sql-patterns-window-qualify-merge": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page is the SQL-drill set \u2014 QUALIFY, windows and MERGE patterns. For sequenced, say-as-is preparation, Start with <a href=\"/interview-prep/snowflake/\">the Snowflake interview prep track</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-system-design-interview-data-engineer-india": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "cannibal-canonical-home-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Where this fits:</strong> this page is the system-design worked example. For sequenced, say-as-is preparation, Start with <a href=\"/interview-prep/snowflake/\">the Snowflake interview prep track</a>.</p>"
+      }
+    ]
   }
 }

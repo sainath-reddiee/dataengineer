@@ -7,6 +7,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, ladderRungs,
+  stripChooseLists, stripFirstSentence, dedupeFaqs, stripContainedParagraphs,
 } from '../src/lib/u2CompareHowto.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -118,6 +119,33 @@ distSample('how-to/how-to-scd-type-2-in-dbt/index.html',
   ['u2t2-contract', 'u2t2-steps', 'Timestamp-strategy snapshot', 'Why this approach', 'What breaks', 'u2t2-ladder'], 'how-to detail');
 distSample('compare/index.html', ['u2t2-cover', 'Pick:'], 'compare hub');
 distSample('how-to/index.html', ['u2t2-cover'], 'how-to hub');
+
+// --- duplication guards (cannibalisation workstream) ---
+check('stripChooseLists keeps prose, drops lists',
+  stripChooseLists('Intro.\n\n**Choose A if:**\n- fast\n\nClosing.') === 'Intro.\n\nClosing.');
+check('stripChooseLists empties list-only verdict',
+  stripChooseLists('**Choose A if:**\n- fast') === '');
+check('stripHeadingOnly via stripChooseLists',
+  stripChooseLists('Prose.\n\n## Empty\n\n## Next\n\nBody.') === 'Prose.\n\n## Next\n\nBody.');
+check('stripFirstSentence drops decide-first repeat',
+  stripFirstSentence('Decide this. Then that.', 'Decide this.') === 'Then that.');
+check('dedupeFaqs drops restating answer',
+  dedupeFaqs([{ question: 'q', answer: 'A columnar store keeps one column together on disk. More.' }],
+    'A columnar store keeps one column together on disk and skips the rest.').length === 0);
+check('stripContainedParagraphs drops contained field story',
+  stripContainedParagraphs('A field paragraph long enough to pass the containment guard here.',
+    'A field paragraph long enough to pass the containment guard here. Rest.') === '');
+// corpus: no compare page renders a choose item twice in verdict+recommendation
+let dupFree = true;
+for (const c of comparisons) {
+  const prose = stripChooseLists(c.finalVerdict);
+  for (const list of parseChooseLists(c.finalVerdict)) {
+    for (const item of list.items) if (item.length > 30 && prose.includes(item)) dupFree = false;
+  }
+}
+check('corpus: choose items appear once (cards only)', dupFree);
+check('React+SSG use stripChooseLists', comparePage.includes('stripChooseLists') && ssg.includes('stripChooseLists'));
+check('React+SSG use stripFirstSentence', guidePage.includes('stripFirstSentence') && ssg.includes('stripFirstSentence'));
 
 console.log(`verifyU2T2: ${pass} pass, ${fail} fail (choose cards ${choosePages}/${comparisons.length} compare pages)`);
 process.exit(fail ? 1 : 0);

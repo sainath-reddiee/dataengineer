@@ -52,6 +52,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { U2Ladder, U2CanonicalTable } from '@/components/U2Ladder.jsx';
+import { dedupeFaqs, stripContainedParagraphs } from '@/lib/u2CompareHowto';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
@@ -352,6 +353,10 @@ export function GlossaryPage() {
     // Calculate word count for read time and thin content detection
     const wordCount = term.fullDefinition ? term.fullDefinition.split(/\s+/).length : 0;
     const readTimeMin = Math.max(1, Math.ceil(wordCount / 200));
+    // De-duplication guards: drop field-story paragraphs already inside
+    // the full definition and FAQ answers that restate the definition.
+    const practitionerIntro = stripContainedParagraphs(term.practitionerIntro, term.fullDefinition);
+    const visibleFaqs = dedupeFaqs(term.faqs, [term.shortDefinition, term.fullDefinition].filter(Boolean).join(' '));
 
     // Build BreadcrumbList + FAQPage JSON-LD (previously missing — now emits rich snippets)
     const breadcrumbSchema = Array.isArray(breadcrumbs) && breadcrumbs.length > 0 ? {
@@ -365,10 +370,10 @@ export function GlossaryPage() {
         })),
     } : null;
 
-    const faqSchema = Array.isArray(term.faqs) && term.faqs.length > 0 ? {
+    const faqSchema = visibleFaqs.length > 0 ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: term.faqs.map((f) => ({
+        mainEntity: visibleFaqs.map((f) => ({
             '@type': 'Question',
             name: f.question,
             acceptedAnswer: { '@type': 'Answer', text: f.answer },
@@ -408,10 +413,10 @@ export function GlossaryPage() {
     const tocItems = [
         { id: 'tldr', label: 'Definition' },
         ...(term.keyPoints?.length > 0 ? [{ id: 'key-takeaways', label: 'Key Takeaways' }] : []),
-        ...(term.practitionerIntro ? [{ id: 'from-the-field', label: 'From the field' }] : []),
+        ...(practitionerIntro ? [{ id: 'from-the-field', label: 'From the field' }] : []),
         ...(term.gotchas ? [{ id: 'gotchas', label: "Gotchas & what I'd actually do" }] : []),
         ...definitionHeadings,
-        ...(term.faqs?.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
+        ...(visibleFaqs.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
     ];
 
     return (
@@ -493,14 +498,14 @@ export function GlossaryPage() {
                                 )}
 
                                 {/* Practitioner Intro — field-story framing */}
-                                {term.practitionerIntro && (
+                                {practitionerIntro && (
                                     <section id="from-the-field" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
                                         <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
                                             <BookOpen className="w-5 h-5 text-rust-500" />
                                             From the field
                                         </h2>
                                         <article className="mt-2">
-                                            {renderMarkdown(term.practitionerIntro)}
+                                            {renderMarkdown(practitionerIntro)}
                                         </article>
                                     </section>
                                 )}
@@ -525,14 +530,14 @@ export function GlossaryPage() {
 
 
                                 {/* FAQs — Collapsible Accordion */}
-                                {term.faqs?.length > 0 && (
+                                {visibleFaqs.length > 0 && (
                                     <section id="faq" className="mt-12 scroll-mt-24">
                                         <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
                                             <HelpCircle className="w-6 h-6 text-rust-500" />
                                             Frequently Asked Questions
                                         </h2>
                                         <div className="mt-5 space-y-3">
-                                            {term.faqs.map((faq, idx) => (
+                                            {visibleFaqs.map((faq, idx) => (
                                                 <div
                                                     key={idx}
                                                     className="overflow-hidden rounded-xl border border-paper-500 bg-paper-50"

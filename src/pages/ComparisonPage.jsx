@@ -42,7 +42,7 @@ import { DarkNewsletterBlock } from '@/components/hybrid';
 import { buildTechArticleSchema, normalizeSources } from '@/lib/pseo/pageMeta';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
-import { parseChooseLists } from '@/lib/u2CompareHowto';
+import { parseChooseLists, stripChooseLists } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
@@ -329,11 +329,14 @@ const ComparisonPage = () => {
     const features = Array.isArray(comparison.features) ? comparison.features : [];
 
     const chooseLists = parseChooseLists(comparison.finalVerdict);
+    // Choose-lists already render as verdict cards; Recommendation keeps
+    // only the remaining prose (dropped entirely if nothing remains).
+    const recommendationProse = stripChooseLists(comparison.finalVerdict);
     const tocItems = [
         { id: 'verdict', label: 'The verdict' },
         { id: 'feature-comparison', label: 'Feature comparison' },
         { id: 'pros-cons', label: 'Pros & cons' },
-        ...(comparison.finalVerdict ? [{ id: 'recommendation', label: 'Recommendation' }] : []),
+        ...(recommendationProse ? [{ id: 'recommendation', label: 'Recommendation' }] : []),
         { id: 'detailed-analysis', label: 'Detailed analysis' },
         ...(Array.isArray(comparison.faqs) && comparison.faqs.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
         ...((comparison.reviewNote || sources.length > 0) ? [{ id: 'how-reviewed', label: 'How this was reviewed' }] : []),
@@ -479,12 +482,12 @@ const ComparisonPage = () => {
                                 </div>
                             </section>
 
-                            {/* Recommendation: full final-verdict prose, after the
-                                scannable verdict/table layer (nothing trimmed) */}
-                            {comparison.finalVerdict && (
+                            {/* Recommendation: final-verdict prose minus the
+                                choose-lists already shown as verdict cards */}
+                            {recommendationProse && (
                                 <section id="recommendation" className="mt-12 scroll-mt-24">
                                     <h2 className="font-serif text-[28px] font-semibold text-ink">Recommendation</h2>
-                                    {renderMarkdown(comparison.finalVerdict)}
+                                    {renderMarkdown(recommendationProse)}
                                 </section>
                             )}
 

@@ -29,7 +29,7 @@ import { authorCardModel } from '../src/lib/contributorIdentity.js';
 import { citationFormats } from '../src/lib/citation.js';
 import { authorEntitySummary } from '../src/lib/authorEntity.js';
 import { batchBLinksFor } from '../src/data/batchBInboundLinks.js';
-import { firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, ladderRungs as ladderRungsCompareHowto } from '../src/lib/u2CompareHowto.js';
+import { firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, stripChooseLists, stripFirstSentence, dedupeFaqs, stripContainedParagraphs, ladderRungs as ladderRungsCompareHowto } from '../src/lib/u2CompareHowto.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
@@ -4998,7 +4998,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 23; // 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 24; // 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -7492,13 +7492,17 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
     keyPointsHTML += '</ul>';
   }
 
+  // De-duplication guards (React parity): field-story paragraphs already
+  // in the definition and FAQ answers restating it render only once.
+  var practitionerIntro = stripContainedParagraphs(term.practitionerIntro, term.fullDefinition);
+  var visibleFaqs = dedupeFaqs(term.faqs, [term.shortDefinition, term.fullDefinition].filter(Boolean).join(' '));
   // Build FAQ HTML and schema
   var faqHTML = '';
   var faqSchemaItems = '';
-  if (term.faqs && term.faqs.length > 0) {
+  if (visibleFaqs.length > 0) {
     faqHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Frequently Asked Questions</h2>';
-    for (var f = 0; f < term.faqs.length; f++) {
-      var faq = term.faqs[f];
+    for (var f = 0; f < visibleFaqs.length; f++) {
+      var faq = visibleFaqs[f];
       faqHTML += '<div style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border-left: 3px solid #B4441F;">';
       faqHTML += '<h3 style="color: #24221E; font-size: 1.15rem; margin-bottom: 0.5rem;">' + escapeHtml(faq.question) + '</h3>';
       faqHTML += '<p style="color: #3F3B35; font-size: 1.05rem; line-height: 1.7; margin: 0;">' + escapeHtml(faq.answer) + '</p>';
@@ -7644,10 +7648,10 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
     html += '          ' + markdownToHTML(term.gotchas) + '\n';
     html += '        </div></section>\n\n';
   }
-  if (term.practitionerIntro) {
+  if (practitionerIntro) {
     html += '        <h2>From the field</h2>\n';
     html += '        <div class="full-definition">\n';
-    html += '          ' + markdownToHTML(term.practitionerIntro) + '\n';
+    html += '          ' + markdownToHTML(practitionerIntro) + '\n';
     html += '        </div>\n\n';
   }
   html += '        <div class="full-definition">\n';
@@ -7696,7 +7700,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
       section: 'Glossary',
       keywords: term.keywords,
     }),
-    buildFaqSchema(term.faqs),
+    buildFaqSchema(visibleFaqs),
     buildBreadcrumbSchema([
       { name: 'Home', pathname: '/' },
       { name: 'Glossary', pathname: '/glossary' },
@@ -8088,7 +8092,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 
   // Convert intro and finalVerdict markdown to HTML
   var introHTML = markdownToHTML(comparison.intro || '');
-  var verdictHTML = markdownToHTML(comparison.finalVerdict || '');
+  var verdictHTML = markdownToHTML(stripChooseLists(comparison.finalVerdict || ''));
 
   // FAQs (render existing faqs[] data + emit FAQPage JSON-LD below)
   var faqsHTML = '';
@@ -8235,7 +8239,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   // Pros/cons
   html += '        ' + prosConsHTML + '\n\n';
 
-  // Recommendation: full final-verdict prose (nothing trimmed)
+  // Recommendation: verdict prose minus choose-lists shown as cards
   if (verdictHTML) {
     html += '        <h2>Recommendation</h2>\n';
     html += '        <div class="comparison-recommendation">\n          ' + verdictHTML + '\n        </div>\n\n';
@@ -8384,15 +8388,18 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
         escapeHtml(i + 1 < guide.steps.length ? 'next: ' + guide.steps[i + 1].title : 'you land at: ' + contract.landing) +
         '</p></li>';
     }).join('') + '</ol>';
-    if (guide.intro) body += '<h2>Why this approach</h2>' + paras(guide.intro) + inBodyHTML;
+    var whyIntro = stripFirstSentence(guide.intro, contract.decideFirst);
+    if (whyIntro) body += '<h2>Why this approach</h2>' + paras(whyIntro) + inBodyHTML;
+    else if (inBodyHTML) body += inBodyHTML;
     if (guide.pitfalls && guide.pitfalls.length) {
       body += '<h2>What breaks</h2><ol class="u2t2-pitfalls">' +
         guide.pitfalls.map(function (pit) { return '<li><span>' + escapeHtml(pit) + '</span></li>'; }).join('') + '</ol>';
     }
   }
-  if (guide.faqs && guide.faqs.length) {
+  var visibleGuideFaqs = dedupeFaqs(guide.faqs, [guide.shortAnswer, guide.intro].filter(Boolean).join(' '));
+  if (visibleGuideFaqs.length) {
     faqHTML += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
-    guide.faqs.forEach(function (f) {
+    visibleGuideFaqs.forEach(function (f) {
       faqHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
     });
   }
@@ -8416,7 +8423,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       sectionList('Causes', guide.causes) + paras(guide.intro) + inBodyHTML + bulletList('Prevention', guide.prevention) + faqHTML
     : kind === 'reference'
     ? verdictHTML + decisionTableHTML + sameTaskHTML + codeHTML +
-      sectionList('Syntax & examples', guide.steps) + bulletList('What breaks', guide.pitfalls) +
+      sectionList('Syntax & examples', (guide.steps || []).map(function (st) { return { ...st, body: stripFirstSentence(st.body, firstSentence(st.body)) }; }).filter(function (st) { return st.body; })) + bulletList('What breaks', guide.pitfalls) +
       paras(guide.intro) + inBodyHTML + faqHTML
     : verdictHTML + sameTaskHTML + symptomHTML + paras(guide.intro) + inBodyHTML +
       sectionList('Causes', guide.causes) + sectionList('Steps', guide.steps) + sectionList('Fixes', guide.fixes) +
@@ -8441,7 +8448,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       section: guide.platform,
       keywords: guide.keywords,
     }),
-    buildFaqSchema(guide.faqs),
+    buildFaqSchema(visibleGuideFaqs),
     buildBreadcrumbSchema([
       { name: 'Home', pathname: '/' },
       { name: hubLabel, pathname: '/' + kind },

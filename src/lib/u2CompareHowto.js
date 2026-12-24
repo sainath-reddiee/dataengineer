@@ -26,7 +26,7 @@ export function firstSentence(text) {
 export function parseChooseLists(finalVerdict) {
   const text = String(finalVerdict || '');
   const lists = [];
-  const re = /(?:^|\n)\s*(?:\*\*)?Choose\s+([^\n*:]{1,60}?)(?:\*\*)?\s+if\s*:\s*(?:\*\*)?\s*\n([\s\S]*?)(?=\n\s*(?:\*\*)?Choose\s+[^\n*:]{1,60}?(?:\*\*)?\s+if\s*:|\n#{1,6}\s|$)/g;
+  const re = /(?:^|\n)\s*(?:\*\*)?(?:Choose|Add|Stay with|Keep)\s+([^\n*:]{1,60}?)(?:\*\*)?\s+if\s*:\s*(?:\*\*)?\s*\n([\s\S]*?)(?=\n\s*(?:\*\*)?(?:Choose|Add|Stay with|Keep)\s+[^\n*:]{1,60}?(?:\*\*)?\s+if\s*:|\n#{1,6}\s|$)/g;
   let m;
   while ((m = re.exec(text)) !== null) {
     const items = m[2]
@@ -38,6 +38,86 @@ export function parseChooseLists(finalVerdict) {
     if (items.length) lists.push({ tool: cleanMd(m[1]), items });
   }
   return lists;
+}
+
+const CHOOSE_HEADER_RE = /^\s*(?:\*\*)?(?:Choose|Add|Stay with|Keep)\s+[^\n*:]{1,60}?(?:\*\*)?\s+if\s*:\s*(?:\*\*)?\s*$/;
+
+/** Drop heading-only markdown blocks (a heading with no body before the
+ * next heading / end) so no empty section renders. */
+export function stripHeadingOnlyBlocks(text) {
+  let out = String(text || '');
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(/(?:^|\n)#{1,6}\s+[^\n]+\s*(?=\n#{1,6}\s|\s*$)/g, '\n');
+  } while (out !== prev);
+  return out.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Recommendation prose with the "Choose X if" lists removed — those lists
+ * already render as verdict cards, so repeating them verbatim below is
+ * in-page duplication. Only the header + bullet lines go; any prose after
+ * a list is kept. Returns '' when nothing but the lists existed.
+ */
+export function stripChooseLists(finalVerdict) {
+  const text = String(finalVerdict || '');
+  if (!parseChooseLists(text).length) return stripHeadingOnlyBlocks(text);
+  const kept = [];
+  let inList = false;
+  for (const line of text.split('\n')) {
+    if (CHOOSE_HEADER_RE.test(line)) { inList = true; continue; }
+    if (inList && /^\s*[-*\u2022]\s+/.test(line)) continue;
+    if (inList && line.trim() === '') continue;
+    inList = false;
+    kept.push(line);
+  }
+  return stripHeadingOnlyBlocks(kept.join('\n'));
+}
+
+/**
+ * Remove the opening sentence when it is exactly `sentence` (the how-to
+ * "Decide first" cell / reference decision-table row already showed it).
+ * Returns the remainder, possibly ''.
+ */
+export function stripFirstSentence(text, sentence) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/^.*?[.!?](?=\s|$)/s);
+  if (!m) return cleanMd(raw) === cleanMd(sentence) ? '' : raw;
+  if (cleanMd(m[0]) !== cleanMd(sentence || firstSentence(raw))) return raw;
+  return raw.slice(m[0].length).trim();
+}
+
+const normalizeText = (text) =>
+  cleanMd(String(text || '').replace(/<[^>]+>/g, ' ').replace(/^#{1,6}\s+/gm, ''))
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Drop practitioner-intro paragraphs already present in the definition. */
+export function stripContainedParagraphs(intro, container) {
+  const haystack = normalizeText(container);
+  if (!intro || !haystack) return String(intro || '');
+  return String(intro)
+    .split(/\n{2,}/)
+    .filter((para) => {
+      const needle = normalizeText(para);
+      return needle.length < 40 || !haystack.includes(needle);
+    })
+    .join('\n\n')
+    .trim();
+}
+
+/** Drop FAQ entries whose answer merely restates the definition's opening. */
+export function dedupeFaqs(faqs, definitionText) {
+  const haystack = normalizeText(definitionText);
+  if (!Array.isArray(faqs) || !haystack) return Array.isArray(faqs) ? faqs : [];
+  return faqs.filter((faq) => {
+    const first = normalizeText(firstSentence(faq?.answer));
+    return first.length < 40 || !haystack.includes(first);
+  });
 }
 
 const STOP = new Set(
@@ -115,7 +195,7 @@ export function howtoContract(guide, platformLabel) {
   return {
     result: sentences.length > 1 ? sentences[sentences.length - 1] : firstSentence(guide?.shortAnswer),
     prerequisites: steps.length
-      ? `${platformLabel || guide.platform} access, and a first check: ${cleanMd(steps[0].title).replace(/\.$/, '').toLowerCase()}`
+      ? `${platformLabel || guide.platform} access, starting with ${cleanMd(steps[0].title).replace(/\.$/, '').toLowerCase()}`
       : `${platformLabel || guide?.platform} access`,
     decideFirst: firstSentence(guide?.intro),
     landing: steps.length ? cleanMd(steps[steps.length - 1].title) : '',

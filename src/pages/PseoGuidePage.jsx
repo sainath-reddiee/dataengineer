@@ -10,7 +10,7 @@ import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { loadFacetMap, facetOptions, facetLabel, matchesQuery, paramList, withParam, toggleParam, passesFacet, FIX_TIME_ORDER } from '@/lib/pseo/facetTags';
 import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
-import { firstSentence, assignCodeToSteps, howtoContract } from '@/lib/u2CompareHowto';
+import { firstSentence, assignCodeToSteps, howtoContract, stripFirstSentence, dedupeFaqs } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
 
@@ -466,28 +466,37 @@ export const PseoGuidePage = ({ kind }) => {
   const breadcrumbs = generateBreadcrumbs(`/${kind}/${slug}`, guide.title);
   const faqSchema = guide.faqs?.length ? {
     '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: guide.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+    mainEntity: dedupeFaqs(guide.faqs, [guide.shortAnswer, guide.intro].filter(Boolean).join(' ')).map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
   } : null;
 
+  const contract = kind === 'how-to' ? howtoContract(guide, platformLabel(guide.platform)) : null;
+  // "Decide first" already shows the intro's opening sentence; the
+  // Why-this-approach section starts from the next sentence.
+  const whyIntro = kind === 'how-to' ? stripFirstSentence(guide.intro, contract?.decideFirst) : guide.intro;
+  // Reference decision table shows each step's first sentence; the
+  // Syntax section keeps the remainder so rows are not repeated as H3s.
+  const syntaxSteps = kind === 'reference'
+    ? (guide.steps || []).map((st) => ({ ...st, body: stripFirstSentence(st.body, firstSentence(st.body)) })).filter((st) => st.body)
+    : guide.steps;
+  const visibleFaqs = dedupeFaqs(guide.faqs, [guide.shortAnswer, guide.intro].filter(Boolean).join(' '));
   const toc = (kind === 'how-to'
     ? [
         guide.steps?.length && 'Steps',
-        guide.intro && 'Why this approach',
+        whyIntro && 'Why this approach',
         guide.pitfalls?.length && 'What breaks',
-        guide.faqs?.length && 'Frequently asked questions',
+        visibleFaqs.length && 'Frequently asked questions',
       ]
     : kind === 'errors'
     ? [guide.fixes?.length && 'Fixes', guide.codeExamples?.length && 'Code examples', 'Verify',
        guide.causes?.length && 'Causes', guide.prevention?.length && 'Prevention',
-       guide.faqs?.length && 'Frequently asked questions']
+       visibleFaqs.length && 'Frequently asked questions']
     : kind === 'reference'
     ? [guide.codeExamples?.length && 'Code examples', guide.steps?.length && 'Syntax & examples',
-       guide.pitfalls?.length && 'What breaks', guide.faqs?.length && 'Frequently asked questions']
+       guide.pitfalls?.length && 'What breaks', visibleFaqs.length && 'Frequently asked questions']
     : [guide.causes?.length && 'Causes', guide.steps?.length && 'Steps',
        guide.fixes?.length && 'Fixes', guide.codeExamples?.length && 'Code examples',
        guide.pitfalls?.length && 'What breaks', guide.prevention?.length && 'Prevention',
-       guide.faqs?.length && 'Frequently asked questions']).filter(Boolean);
-  const contract = kind === 'how-to' ? howtoContract(guide, platformLabel(guide.platform)) : null;
+       visibleFaqs.length && 'Frequently asked questions']).filter(Boolean);
   const codeByStep = kind === 'how-to' ? assignCodeToSteps(guide.steps, guide.codeExamples) : [];
 
   const platform = platformLabel(guide.platform);
@@ -622,7 +631,7 @@ export const PseoGuidePage = ({ kind }) => {
               </section>
             )}
             <SectionList heading="Causes" items={guide.causes} />
-            <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
+            <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{whyIntro}</p>
 
             {overlay.inBody?.length > 0 && (
               <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
@@ -643,10 +652,10 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 
             <BulletSection heading="Prevention" items={guide.prevention} />
-            {guide.faqs?.length > 0 && (
+            {visibleFaqs.length > 0 && (
               <section id="frequently-asked-questions" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Frequently asked questions</h2>
-                {guide.faqs.map((f, i) => (
+                {visibleFaqs.map((f, i) => (
                   <div key={i} className="mt-6">
                     <h3 className="font-serif text-[19px] font-semibold leading-snug text-ink">{f.question}</h3>
                     <p className="mt-1.5 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{f.answer}</p>
@@ -698,7 +707,7 @@ export const PseoGuidePage = ({ kind }) => {
               </section>
             )}
 
-            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={guide.steps} numbered={kind !== 'reference'} />
+            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} />
             <BulletSection heading="What breaks" items={guide.pitfalls} />
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
 
@@ -838,7 +847,7 @@ export const PseoGuidePage = ({ kind }) => {
                   </ol>
                 </section>
 
-                {guide.intro && (
+                {whyIntro && (
                   <section id="why-this-approach" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                     <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Why this approach</h2>
                     <p className="mt-4 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
@@ -876,7 +885,7 @@ export const PseoGuidePage = ({ kind }) => {
             ) : (
               <>
                 <SectionList heading="Causes" items={guide.causes} />
-                <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={guide.steps} numbered={kind !== 'reference'} />
+                <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} />
                 <SectionList heading="Fixes" items={guide.fixes} numbered />
                 {guide.codeExamples?.length > 0 && (
                   <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
