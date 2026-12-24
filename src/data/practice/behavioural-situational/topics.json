@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "ownership-incidents",
+    "name": "Ownership & incidents",
+    "description": "Owning failures, incidents and unowned problems end to end.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "behavioural",
+        "unit": "behavioural-escalating-bad-data-before-launch",
+        "unitAnchor": "behavioural-escalating-bad-data-before-launch",
+        "title": "Tell me about a time you found a data problem close to a launch. Did you stop the launch?"
+      },
+      {
+        "track": "behavioural",
+        "unit": "behavioural-communicating-an-incident-to-executives",
+        "unitAnchor": "behavioural-communicating-an-incident-to-executives",
+        "title": "Tell me about communicating a serious data incident to senior leadership. How did you structure it?"
+      }
+    ]
+  },
+  {
+    "slug": "conflict-stakeholders",
+    "name": "Conflict & stakeholders",
+    "description": "Disagreement, pushback and stakeholder trust under pressure.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "behavioural",
+        "unit": "behavioural-scope-creep-you-contained",
+        "unitAnchor": "behavioural-scope-creep-you-contained",
+        "title": "Tell me about a project where scope kept growing. How did you contain it without damaging the relationship?"
+      },
+      {
+        "track": "behavioural",
+        "unit": "behavioural-disagreeing-with-your-manager-s-roadmap",
+        "unitAnchor": "behavioural-disagreeing-with-your-manager-s-roadmap",
+        "title": "Tell me about disagreeing with your manager on technical direction. How did you handle it?"
+      }
+    ]
+  },
+  {
+    "slug": "judgement-prioritisation",
+    "name": "Judgement & prioritisation",
+    "description": "Prioritisation, saying no, deadlines and ambiguous scope.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "behavioural",
+        "unit": "behavioural-an-estimate-you-missed-badly",
+        "unitAnchor": "behavioural-an-estimate-you-missed-badly",
+        "title": "Tell me about a time your estimate was badly wrong. What did you do when you realised?"
+      },
+      {
+        "track": "behavioural",
+        "unit": "behavioural-a-metric-definition-changed-mid-quarter",
+        "unitAnchor": "behavioural-a-metric-definition-changed-mid-quarter",
+        "title": "Tell me about a time a key metric definition changed mid-flight. How did you handle the fallout?"
+      }
+    ]
+  },
+  {
+    "slug": "growth-motivation",
+    "name": "Growth & motivation",
+    "description": "Learning, feedback, mentoring and why-this-role judgement.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "behavioural",
+        "unit": "behavioural-reviewing-a-junior-s-costly-mistake",
+        "unitAnchor": "behavioural-reviewing-a-junior-s-costly-mistake",
+        "title": "Tell me about a time a junior engineer on your team made a costly mistake. What did you do?"
+      },
+      {
+        "track": "behavioural",
+        "unit": "behavioural-a-pilot-that-failed-honestly",
+        "unitAnchor": "behavioural-a-pilot-that-failed-honestly",
+        "title": "Tell me about an experiment or pilot you ran that failed. How did you handle the result?"
+      }
+    ]
+  }
+]

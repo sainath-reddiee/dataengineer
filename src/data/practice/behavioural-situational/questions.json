@@ -1,0 +1,1500 @@
+[
+  {
+    "id": "beh-001",
+    "slug": "an-estimate-you-missed-badly",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Two weeks into a four-week migration you discover the source API paginates differently than documented and the real work is closer to seven weeks. The launch date is tied to a board review. What is the strongest first move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Escalate today with evidence, a revised range, and descope options that protect the board-facing deliverable"
+      },
+      {
+        "id": "b",
+        "text": "Work weekends quietly for two weeks and only escalate if the original date still looks impossible as a first step"
+      },
+      {
+        "id": "c",
+        "text": "Ask the source team to fix their documentation first, then re-estimate once they respond to you as a first step"
+      },
+      {
+        "id": "d",
+        "text": "Deliver the full scope on time by skipping reconciliation tests and adding them after the review"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The signal is already strong: documented behaviour is false, so the estimate built on it is void. Escalating immediately with evidence converts a surprise failure into a managed trade-off while descope options still exist. Quiet heroics hide the risk until the options are gone, and the stakeholder loses the chance to protect the board deliverable by cutting elsewhere. Waiting on the source team outsources your forecast to people with no stake in your date. Skipping reconciliation to hit the date trades a visible schedule problem for an invisible correctness problem, which is worse for a board-facing number. Early, evidenced escalation with options is the ownership signal interviewers look for. Related trap: Because the miss changed the method, not just the number: unknowns now get a time-boxed spike, estimates are ranges with stated assumptions, and the first contradicting signal triggers a re-forecast the same week.",
+    "references": [],
+    "tags": [
+      "estimate",
+      "missed",
+      "badly"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-002",
+    "slug": "scope-creep-you-contained",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A dashboard project gains a new chart request every few days, each described as tiny. The committed launch is in three weeks. What best protects both the date and the relationship?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accept each tiny request because refusing small asks damages trust more than a short delay would as a first step"
+      },
+      {
+        "id": "b",
+        "text": "Log each request with its cost and agree that additions swap against existing scope or move the date"
+      },
+      {
+        "id": "c",
+        "text": "Freeze all changes until after launch and tell requesters to raise everything again next quarter in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Build the charts in a separate personal workspace so the main project plan stays officially unchanged"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Individually tiny requests are collectively the schedule. Pricing each one and forcing an explicit swap keeps the stakeholder in control of priorities while making the cost of growth visible, which preserves trust better than silent absorption followed by a missed date. Accepting everything because each ask is small ignores that testing, review, and maintenance scale with count, not with how the request was phrased. A hard freeze protects the date but teaches stakeholders the process cannot hear real needs, so they route around it. Shadow work in a personal workspace creates unowned production assets. The swap rule is the mature middle: yes, at a stated price. Related trap: Then the swap rule still works: we re-baseline openly, the original commitment moves with stakeholder sign-off, and nobody discovers the trade at the deadline. Value arguments deserve explicit decisions, not silent drift.",
+    "references": [],
+    "tags": [
+      "scope",
+      "creep",
+      "contained"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-003",
+    "slug": "escalating-bad-data-before-launch",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "The evening before a pricing dashboard launch you find revenue is overstated by about 4 percent for one region due to duplicated rows. Finance wants to launch on schedule. What is the best recommendation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Launch everything on schedule because 4 percent is small and finance has already committed to the date for the current cycle"
+      },
+      {
+        "id": "b",
+        "text": "Block the entire launch until every region is re-audited end to end, however long that takes for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Launch other regions, hold or clearly caveat the affected region, and fix duplication before its numbers drive pricing"
+      },
+      {
+        "id": "d",
+        "text": "Quietly adjust the regional total down by 4 percent in the dashboard layer so it looks right without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The defect is bounded: one region, known direction, known cause. Containing it there protects pricing decisions from wrong numbers without punishing unaffected regions or breaking the commitment wholesale. Launching everything treats a known bias as acceptable because it is small, but pricing decisions compound small biases across every transaction. Blocking everything until a full re-audit finishes is disproportionate and teaches teams that surfacing defects causes maximal pain, which suppresses future reporting. Adjusting the total in the dashboard hides the duplication, breaks reconciliation with source, and will be wrong as soon as the duplication rate changes. Proportionate containment with a visible caveat is the judgement being tested. Related trap: I would record the known defect, the caveat shown to consumers, and the fix date in writing, then ship the containment. Disagreeing with evidence and then executing cleanly is different from silent compliance or sabotage by delay.",
+    "references": [],
+    "tags": [
+      "escalating",
+      "data",
+      "before",
+      "launch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-004",
+    "slug": "disagreeing-with-your-manager-s-roadmap",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Your manager commits the team to rebuilding pipelines on a new orchestrator. You believe the current tool is adequate and migration will consume a quarter. What is the strongest approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Comply silently in meetings while telling teammates the migration is a waste of the quarter"
+      },
+      {
+        "id": "b",
+        "text": "Build a competing prototype in secret and present it as proof the decision was wrong all along"
+      },
+      {
+        "id": "c",
+        "text": "Refuse the migration work until leadership provides a written justification you personally accept"
+      },
+      {
+        "id": "d",
+        "text": "Bring costed evidence privately, ask what problem the migration solves, agree revisit criteria, then commit"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Disagreement is valuable only when it is evidenced, private, and followed by commitment. Costing your objection and asking what problem the decision solves may reveal constraints you cannot see, and agreed revisit criteria give the concern a legitimate future hearing. Silent compliance paired with corridor criticism is the worst combination: the decision gets no benefit of your evidence and the team gets your cynicism. A secret prototype is an ambush that wins arguments and loses trust. Refusing assigned work over a preference confuses professional judgement with veto power. Senior engineers are judged on how they lose arguments as much as how they win them. Related trap: I would help fix it without score-settling, then revisit the decision criteria we agreed. Being right early is worth little if the team cannot recover together, and I would examine why my evidence did not persuade.",
+    "references": [],
+    "tags": [
+      "disagreeing",
+      "with",
+      "your",
+      "manager"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-005",
+    "slug": "reviewing-a-junior-s-costly-mistake",
+    "topicSlug": "growth-motivation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A junior engineer runs an unfiltered delete in production and removes a day of orders before noticing. You are the senior on call. What is the best sequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restore from backup or time travel, inform affected consumers, then add a guardrail and coach without blame"
+      },
+      {
+        "id": "b",
+        "text": "Restore the data quietly and tell nobody, since the junior is already upset and no harm remains for now at least"
+      },
+      {
+        "id": "c",
+        "text": "Report the junior to their manager immediately so the performance process can begin without delay for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Remove the junior's production access permanently and route all their future work through you where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Containment and honesty come first: restore the data, tell consumers whose numbers were wrong, and only then learn. The deeper question is why an unfiltered delete was possible at all, so the durable fix is a guardrail such as restricted delete permissions, mandatory filters, or approval for destructive statements. Quiet restoration hides impact from people who may have already acted on missing orders. Leading with a performance report teaches every junior to hide mistakes, which guarantees the next one surfaces later and larger. Permanent access removal punishes instead of teaching and creates a bottleneck. Blame-free coaching plus engineered prevention is the senior response. Related trap: Separately from the incident, and about patterns rather than one event. One mistake with a system gap is coaching material; repeated carelessness after guardrails exist is a performance topic for their manager.",
+    "references": [],
+    "tags": [
+      "reviewing",
+      "junior",
+      "costly",
+      "mistake"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-006",
+    "slug": "a-metric-definition-changed-mid-quarter",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Mid-quarter, sales leadership redefines active customer from ordered-in-90-days to ordered-in-180-days, lifting the headline number. Targets were set on the old definition. What should you do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Update the dashboard SQL to the new definition everywhere so all reports stay consistent from today as a first step"
+      },
+      {
+        "id": "b",
+        "text": "Version the metric, restate history, dual-report during transition, and keep targets tied to their definition"
+      },
+      {
+        "id": "c",
+        "text": "Refuse the change until next quarter because definitions must never move inside a reporting period in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Apply the new definition only to the current quarter so the trend shows improvement against target"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Redefinitions are sometimes legitimate, but they must never silently rewrite history or detach targets from the definition they were set under. Versioning, restating, and dual-reporting let everyone see the bridge between old and new and judge performance honestly. Updating SQL everywhere without a version marker makes past reports irreproducible and the trend meaningless. Refusing any mid-period change is rigid and ignores that definitions sometimes genuinely improve. Applying the new definition only to the current period manufactures improvement against target, which is exactly the integrity failure this scenario tests. Transparency mechanics are how engineers protect honest numbers. Related trap: Then scrutiny doubles: I would show the bridge from old to new, keep the old series visible during transition, and let the business owner sign the redefinition publicly. Flattering changes need more transparency, not less.",
+    "references": [],
+    "tags": [
+      "metric",
+      "definition",
+      "changed",
+      "quarter"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-007",
+    "slug": "communicating-an-incident-to-executives",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A pipeline failure means the morning executive dashboard shows yesterday's revenue as if current. The CEO's staff meeting starts in 30 minutes. What is the best communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wait until the pipeline is fixed, then inform leadership that there was a brief issue earlier as a first step"
+      },
+      {
+        "id": "b",
+        "text": "Send a detailed technical root-cause analysis to all executives so they understand the failure fully where possible"
+      },
+      {
+        "id": "c",
+        "text": "Alert leadership now: impact, affected numbers, workaround, fix estimate, and a committed next update time"
+      },
+      {
+        "id": "d",
+        "text": "Ask the dashboard owner to add a small footnote and let the meeting proceed as planned today for now at least"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Leadership is about to decide on wrong numbers presented as current, so the first duty is a fast, plain alert: what is wrong, what it affects, what to use instead, and when the next update lands. Waiting until fixed means decisions happen on stale data and trust collapses when that surfaces. A deep root-cause document answers a question nobody in that meeting is asking and buries the impact. A footnote is technically disclosure but practically invisible at the moment of decision. Incident communication is judged by whether decision-makers were protected in time, with unknowns stated honestly and a cadence they can rely on. Related trap: Say so explicitly, with what is ruled out and when the next evidence arrives. Executives tolerate unknowns stated early; they lose trust when confident statements get retracted twice.",
+    "references": [],
+    "tags": [
+      "communicating",
+      "incident",
+      "executives"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-008",
+    "slug": "technical-debt-versus-a-feature-deadline",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A brittle ingestion job fails twice a month and blocks every feature touching its tables. Product wants a new feature on those tables this sprint. What is the strongest proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refuse feature work until the ingestion job is fully rewritten to a standard you are proud of"
+      },
+      {
+        "id": "b",
+        "text": "Build the feature on top as requested and mention the brittleness in a comment for later"
+      },
+      {
+        "id": "c",
+        "text": "Rewrite the ingestion job secretly inside the feature ticket without telling product the timeline risk"
+      },
+      {
+        "id": "d",
+        "text": "Ship the feature with a scoped hardening slice, priced by failure cost, and defer the rest explicitly"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The debt is already taxing delivery through failures and blocked changes, so pricing it in those units makes a scoped hardening slice a commercial decision rather than an engineering preference. Refusing all feature work until a perfect rewrite lands ignores that the business may rationally accept some fragility for speed. Building silently on top compounds the tax and leaves the next engineer to discover it during an incident. A secret rewrite steals the schedule decision from product and destroys trust when it slips. Explicit, priced, partial repayment with the remainder deferred on the record is how senior engineers negotiate debt. Related trap: In their units: incidents avoided, lead time recovered, or features unblocked, with a small slice and a measurable payoff. Abstract code quality arguments lose to roadmap pressure every time.",
+    "references": [],
+    "tags": [
+      "technical",
+      "debt",
+      "versus",
+      "feature"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-009",
+    "slug": "inheriting-an-undocumented-legacy-pipeline",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You inherit a nightly job feeding finance reports. Nobody knows its logic, the author left, and it fails silently about monthly. What is the best first month plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Map consumers, add output reconciliation and failure alerts, pin current behaviour, then refactor carefully"
+      },
+      {
+        "id": "b",
+        "text": "Rewrite the job in a modern framework immediately so the team stops depending on legacy code without new tooling"
+      },
+      {
+        "id": "c",
+        "text": "Leave it untouched until it breaks badly, since changing unknown logic risks finance reporting as a first step"
+      },
+      {
+        "id": "d",
+        "text": "Ask finance to rebuild their reports from raw sources so the legacy job can be switched off where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "An unknown critical system needs characterisation before change: who consumes it, what grain and totals it must produce, and alerts that convert silent failure into visible failure. Pinning current behaviour with tests makes later refactoring safe. An immediate rewrite bets finance reporting on your guesses about undocumented logic, including quirks consumers may depend on. Leaving it untouched accepts monthly silent corruption of finance numbers. Pushing the rebuild onto finance outsources your ownership and multiplies definitions. The senior sequence is observe, guard, document, then improve, prioritised by blast radius rather than by how ugly the code looks. Related trap: Characterisation tests: capture current outputs for known inputs and assert they do not change unintentionally. They pin behaviour, including quirks, so refactoring becomes safe before it becomes correct.",
+    "references": [],
+    "tags": [
+      "inheriting",
+      "undocumented",
+      "legacy",
+      "pipeline"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-010",
+    "slug": "evaluating-a-tool-the-team-wanted",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Your team is enthusiastic about a new data quality platform. A vendor discount expires in two weeks and no pilot has run. What is the strongest course?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sign now to lock the discount, then run the pilot during implementation to validate the choice for now at least"
+      },
+      {
+        "id": "b",
+        "text": "Run a time-boxed pilot on real pipelines against pre-agreed criteria, and let the discount expire if needed"
+      },
+      {
+        "id": "c",
+        "text": "Reject the tool because the team already has tests, without examining what the platform adds for the current cycle"
+      },
+      {
+        "id": "d",
+        "text": "Let the most enthusiastic engineer decide, since ownership and morale matter more than evaluation rigour"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Enthusiasm and a discount deadline are both reasons to slow the decision mechanics down, not skip them. Criteria agreed before the pilot, a representative workload, and total cost including exit give the trial power to actually fail, which is what makes a pass meaningful. Signing first converts the pilot into justification theatre and the discount into a multi-year commitment. Reflexive rejection because tests exist ignores that the platform might genuinely add coverage or workflow value. Delegating to the biggest enthusiast guarantees advocacy, not evaluation. Senior judgement separates the decision process from the excitement around it. Related trap: Then I would stage adoption with a blast-radius limit and a review date, rather than blocking outright. Pilots prove function; staged rollout tests operability, support, and cost at scale.",
+    "references": [],
+    "tags": [
+      "evaluating",
+      "tool",
+      "team",
+      "wanted"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-011",
+    "slug": "a-pilot-that-failed-honestly",
+    "topicSlug": "growth-motivation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "An AI-assisted data cleaning pilot was meant to cut manual fixes by 30 percent. After six weeks it cuts 5 percent and adds review overhead. Sponsors want to extend it another quarter. What is strongest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extend the pilot another quarter because the team has invested heavily and results may improve with tuning without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Report the 5 percent improvement as success and quietly drop the original 30 percent target from slides for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Recommend stopping or sharply rescoping against the pre-agreed threshold, presenting measured results and salvageable parts"
+      },
+      {
+        "id": "d",
+        "text": "Expand the pilot to more teams so a larger sample can produce a more favourable average result without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The pilot answered its question: effect far below threshold, with added overhead. Honouring pre-agreed kill criteria protects the organisation from sunk-cost escalation and preserves credibility for the next experiment. Extending because of investment already spent is the classic fallacy pilots exist to prevent. Rebranding the target after seeing results teaches sponsors that numbers bend under pressure. Expanding scope to hunt for a favourable average is data dredging, not evaluation. A clean stop with salvaged instrumentation and documented learning is a success of process even when the hypothesis fails, and interviewers reward candidates who can say so. Related trap: Better than expected, because the kill criteria were theirs too, agreed before results existed. Pre-commitment turns a painful reversal into a shared decision executed as planned.",
+    "references": [],
+    "tags": [
+      "pilot",
+      "that",
+      "failed",
+      "honestly"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-012",
+    "slug": "a-code-review-that-got-heated",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A reviewer repeatedly blocks your pipeline change over style preferences while a deadline approaches, and comments are turning sharp. What is the best move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Approve your own change through an admin override because the deadline matters more than review"
+      },
+      {
+        "id": "b",
+        "text": "Reply to every comment at length until the reviewer gives up from exhaustion and approves it"
+      },
+      {
+        "id": "c",
+        "text": "Escalate to your manager immediately and ask them to instruct the reviewer to approve the change"
+      },
+      {
+        "id": "d",
+        "text": "Take it to a call, separate blocking correctness issues from preferences, and agree against team standards"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The disagreement mixes two categories: correctness, which can block, and preference, which should not, especially under deadline. A call restores tone and lets both sides test claims against agreed standards rather than taste. Self-approving through an override destroys the review system's legitimacy for everyone. Winning by comment exhaustion teaches reviewers that blocking is punished with volume. Immediate managerial escalation skips the adult conversation and makes future reviews adversarial. Senior engineers unblock by categorising objections, appealing to standards, and repairing tone, then they fix the norm so the next review is cheaper. Related trap: Own it directly and early, apologise for tone without surrendering the technical point, and reset. Candidates who cannot admit their part in escalation rarely de-escalate anything.",
+    "references": [],
+    "tags": [
+      "code",
+      "review",
+      "that",
+      "heated"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-013",
+    "slug": "triage-of-a-data-request-queue",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Your team receives sixty data requests a month and can complete twenty-five. Requesters lobby you individually and everything is urgent. What system best fixes this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A visible queue sized by decision value and effort, reviewed with stakeholders who trade requests openly"
+      },
+      {
+        "id": "b",
+        "text": "First-come-first-served with strict arrival order so the process is defensible to every requester where possible"
+      },
+      {
+        "id": "c",
+        "text": "Prioritise whoever escalates highest, since seniority is the organisation's real priority signal for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Work longer hours until the queue clears, then ask leadership for more headcount with evidence"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Capacity is fixed in the short term, so the honest problem is allocation, and allocation needs visibility: what each request decides, what it costs, and what it displaces. Stakeholder trade-off reviews move the pain to the right owners. Arrival order is defensible but value-blind, so trivial early requests starve critical later ones. Escalation-based priority rewards lobbying and punishes teams that follow process. Heroic hours hide the structural gap and burn out the team before headcount arrives. Making the queue a shared, visible market for scarce capacity is the leadership move being tested. Related trap: With the visible trade: yes, and here is what moves, decided with the owners of what moves. Leaders accept trade-offs they can see; they reject unexplained refusal.",
+    "references": [],
+    "tags": [
+      "triage",
+      "data",
+      "request",
+      "queue"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-014",
+    "slug": "renegotiating-a-small-ask-with-big-cost",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A stakeholder asks to add one column to a finance table. The column requires changing the table grain and restating two years of history. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add the column as requested and absorb the restatement work quietly over the following weekends where possible"
+      },
+      {
+        "id": "b",
+        "text": "Explain the grain and restatement cost, then offer a side table or view that answers their question sooner"
+      },
+      {
+        "id": "c",
+        "text": "Refuse because finance tables are frozen and any change risks breaking downstream reconciliation in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Add the column with approximate values for history so the table looks complete without restating"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The ask is small in syntax and large in semantics: grain change plus history restatement plus consumer retesting. Explaining those drivers and offering a cheaper structure that serves the underlying decision respects both the stakeholder's need and the system's integrity. Silent absorption hides cost and teaches that estimates are fiction. Flat refusal protects the table but abandons the decision the stakeholder faces. Approximate history values corrupt finance data while appearing complete, the worst outcome. Senior engineers translate hidden cost into visible choices and design the cheapest honest path to the decision. Related trap: In consequences: this changes what each row means, so history must be rebuilt and every consumer retested. Concrete consequences persuade where architecture vocabulary does not.",
+    "references": [],
+    "tags": [
+      "renegotiating",
+      "small",
+      "with",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-015",
+    "slug": "a-peer-who-was-struggling",
+    "topicSlug": "growth-motivation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A peer's pipelines keep failing and you have been quietly fixing them for a month. Their manager thinks everything is fine. What is the best course?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep fixing silently because the team output matters more than who gets credit for the work for now at least"
+      },
+      {
+        "id": "b",
+        "text": "Stop fixing without warning so the failures become visible and their manager finally notices where possible"
+      },
+      {
+        "id": "c",
+        "text": "Talk to the peer, agree time-boxed support, and ensure their manager sees the real workload and risk"
+      },
+      {
+        "id": "d",
+        "text": "Tell other teammates about the situation so collective pressure motivates the peer to improve"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Silent covering feels kind but corrupts every signal: the peer gets no feedback, the manager sees false capacity, and you accumulate resentment. A private conversation, time-boxed support, and honest visibility to their manager protect both the person and the work. Continuing indefinitely makes you complicit in hiding a problem you cannot solve as a peer. Abruptly stopping to manufacture visibility sacrifices consumers to make a point. Recruiting teammates into pressure is gossip dressed as management. The boundary being tested is support with honesty and an end date, leaving formal performance judgement where it belongs. Related trap: When shared work is at risk despite support, or when they ask me to. I share facts about impact, not character judgements, and ideally they know the conversation is happening.",
+    "references": [],
+    "tags": [
+      "peer",
+      "struggling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-016",
+    "slug": "receiving-hard-feedback",
+    "topicSlug": "growth-motivation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Your manager tells you your design reviews feel like interrogations and juniors avoid bringing you early drafts. What is the strongest response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Explain that rigorous review is your job and juniors need to develop thicker skin for senior roles"
+      },
+      {
+        "id": "b",
+        "text": "Stop reviewing junior work altogether so nobody feels interrogated by your comments any more"
+      },
+      {
+        "id": "c",
+        "text": "Ask your manager to collect anonymous complaints so you can judge whether the feedback is fair"
+      },
+      {
+        "id": "d",
+        "text": "Ask for examples, change review behaviour concretely, and check back with juniors and your manager later"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The feedback describes a real cost: early drafts are where senior input is cheapest, and juniors avoiding you means defects surface later. Asking for examples, changing observable behaviour such as labelling preferences and asking questions before verdicts, and verifying with the same people later shows coachability. Defending rigour confuses the standard with the delivery; both can be fixed independently. Withdrawing from reviews removes the cost by removing the value. Demanding an evidence dossier before changing anything signals that feedback must win a trial to count. Interviewers hire people whose behaviour actually moves when told the truth. Related trap: Ask specific questions after specific events: what would have made that review easier to act on? General requests for feedback produce general politeness.",
+    "references": [],
+    "tags": [
+      "receiving",
+      "hard",
+      "feedback"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-017",
+    "slug": "presenting-data-work-to-non-technical-leaders",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You have fifteen minutes with operations leaders to win funding for data quality work. They care about shipment delays, not pipelines. What structure works best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Open with delay cost caused by bad data, show the fix and its price, state uncertainty, and make the ask"
+      },
+      {
+        "id": "b",
+        "text": "Walk through the target architecture layer by layer so leaders understand the engineering thoroughly where possible"
+      },
+      {
+        "id": "c",
+        "text": "Present failure statistics for every pipeline so the scale of technical debt is undeniable and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Ask for a general data quality budget and promise to prioritise the work once funding is secured"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Leaders fund outcomes in their units: delays avoided, cost removed, risk retired. Leading with shipment impact, then the fix, its price, and an explicit ask respects their decision frame. Architecture tours answer questions they are not asking and consume the minutes where the decision could happen. Failure statistics without business translation read as engineering complaining. A vague budget request with prioritisation later asks for trust without giving them anything to judge. Translation is not dumbing down; it is doing the work of connecting technical cause to business consequence, which is a core senior skill. Related trap: Give the range and what would narrow it, with cost and time. A precise number built on shaky inputs is a liability the first time reality disagrees with it.",
+    "references": [],
+    "tags": [
+      "presenting",
+      "data",
+      "work",
+      "technical"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-018",
+    "slug": "ownership-across-regions-and-time-zones",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A project depends on a platform team twelve time zones away. Every question costs a day and the deadline is fixed. What change helps most?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Daily video calls at a rotating hour so both teams share the inconvenience of staying aligned and review it later"
+      },
+      {
+        "id": "b",
+        "text": "Written decision log, structured handoffs with state and owners, and overlap time reserved for true blockers"
+      },
+      {
+        "id": "c",
+        "text": "Ask leadership to reassign the work to your region because cross-zone dependency is unworkable for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Send longer, more detailed messages covering every possibility so no follow-up question is needed"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The bottleneck is decision latency, not communication volume. A decision log, handoffs carrying state and next actions, and protected overlap for genuine blockers let work progress while each region sleeps. Rotating painful meetings distribute misery without reducing latency. Reassignment may be impossible and concedes a solvable coordination problem. Ever-longer messages bury the decision inside speculation and still cannot answer the question nobody predicted. Designing asynchronous clarity is a senior operating skill, and the evidence is cycle time, not meeting count. Related trap: Escalation path agreed in advance: who can decide in each region, and what severity justifies waking someone. Urgency without pre-agreed authority becomes either delay or resentment.",
+    "references": [],
+    "tags": [
+      "ownership",
+      "across",
+      "regions",
+      "time"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-019",
+    "slug": "a-pii-near-miss",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "You discover a shared dashboard extract contains customer phone numbers visible to a broad internal group. Nobody outside the company has seen it. What is the best sequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the extract quietly and rebuild it without phone numbers so no incident record is created without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Email the dashboard owner and wait for them to decide whether the exposure matters enough to fix for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Restrict access immediately, report through the privacy channel with facts, audit similar extracts, add a guardrail"
+      },
+      {
+        "id": "d",
+        "text": "Leave access as is because internal visibility is acceptable and phone numbers help support teams for now at least"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Containment first, then honest reporting: restrict access, give the privacy function facts quickly, audit for siblings, and engineer a guardrail so the class of error cannot recur silently. Quiet deletion is concealment; if the exposure surfaces later, the cover-up becomes the story and trust is gone. Waiting on the owner leaves sensitive data exposed while responsibility diffuses. Broad internal visibility of phone numbers violates least-privilege regardless of convenience. Near misses are free lessons only when reported; interviewers treat prompt, factual escalation as evidence of integrity under embarrassment. Related trap: Report anyway, with facts and containment already done. Organisations punish concealment far harder than near misses, and the next exposure may not be a near miss.",
+    "references": [],
+    "tags": [
+      "near",
+      "miss"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-020",
+    "slug": "a-warehouse-cost-surprise",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Warehouse spend jumps 60 percent in a week. Finance asks why. Your first analysis shows one dashboard refreshing every minute against a large table. What is the best response sequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tell finance the increase reflects business growth and ask them to raise the budget accordingly"
+      },
+      {
+        "id": "b",
+        "text": "Shut down the dashboard permanently without telling its users, since it caused the cost spike"
+      },
+      {
+        "id": "c",
+        "text": "Wait for the monthly bill to confirm the trend before investigating individual queries or owners"
+      },
+      {
+        "id": "d",
+        "text": "Throttle or fix the refresh, attribute remaining drivers by owner, and add budget alerts with named owners"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A minute-level refresh against a large table is a driver you can contain today, but one driver rarely explains everything, so attribution by query and owner continues while the bleed stops. Claiming growth without unit-cost evidence is guessing in finance's direction. Silently killing the dashboard punishes users who may depend on it and teaches teams to hide workloads. Waiting for the monthly bill converts a fixable spike into a month of waste. The senior pattern is contain, attribute, then guardrail with alerts routed to owners who can act, so the next spike is caught in hours. Related trap: Cost per unit of business output: per order, per active customer, per report. Absolute cost rising with volume is fine; unit cost rising is the signal to chase.",
+    "references": [],
+    "tags": [
+      "warehouse",
+      "cost",
+      "surprise"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-021",
+    "slug": "forecasting-a-deadline-you-would-miss",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Three weeks before a committed launch, remaining work clearly exceeds capacity even with overtime. The stakeholder has announced the date externally. What is the strongest move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Flag it now with evidence and costed options: descope, phase the launch, or move the date with a plan"
+      },
+      {
+        "id": "b",
+        "text": "Say nothing yet and work overtime, since announcing a possible miss may cause unnecessary panic where possible"
+      },
+      {
+        "id": "c",
+        "text": "Cut testing and reconciliation quietly so the announced date can still be met on paper in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Ask for two more engineers immediately, assuming extra hands will close the gap in three weeks"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The forecast has already turned; the only question is whether the stakeholder learns it while options exist. Flagging now with costed choices lets them protect the external commitment by phasing or descoping deliberately. Silence plus overtime gambles their credibility on your hope and usually still misses. Quietly cutting testing trades a schedule problem for a correctness problem in front of an external audience. Extra engineers in the final weeks often slow coupled work through ramp and coordination, so help must be priced, not assumed. Early bad news with options is the trust-preserving behaviour being tested. Related trap: Bottom-up on the unknowns, not percentage-complete on the whole. The last twenty percent of data work hides reconciliation, access, and consumer testing, so I estimate those explicitly.",
+    "references": [],
+    "tags": [
+      "forecasting",
+      "deadline",
+      "would",
+      "miss"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-022",
+    "slug": "quality-versus-speed-at-launch",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A partner launch needs a data feed Friday. The feed is correct but lacks documentation and one non-critical field is intermittently null. A second defect double-counts revenue in rare cases. What ships?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delay the whole launch until documentation, nulls, and counting are all perfect for the partner as a first step"
+      },
+      {
+        "id": "b",
+        "text": "Ship with the null field documented and caveated, hold or fix the double-counting defect before any release"
+      },
+      {
+        "id": "c",
+        "text": "Ship everything on Friday because the partner date is fixed and defects can be patched next week in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Ship everything but mention all defects in release notes so the partner can judge the risks as a first step"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The defects belong to different classes. Missing documentation and an intermittent non-critical null are visible imperfections that can be labelled, caveated, and scheduled. Double-counted revenue is silent corruption: the partner will act on wrong money numbers without knowing. Delaying everything for perfection sacrifices a real commitment to cosmetic standards. Shipping everything for the date treats corrupting and cosmetic defects as equivalent. Burying corruption in release notes is disclosure without protection. Triage by reversibility and visibility, refusing only what harms decisions invisibly, is the judgement this scenario measures. Related trap: Silent data corruption: wrong numbers presented as right. Visible imperfection can be labelled and lived with; invisible wrongness poisons decisions and trust together.",
+    "references": [],
+    "tags": [
+      "quality",
+      "versus",
+      "speed",
+      "launch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-023",
+    "slug": "a-stakeholder-asking-for-raw-personal-data",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A marketing manager asks you to email a spreadsheet of customer names, emails, and purchase history for a campaign analysis. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send the spreadsheet because the manager is internal and the campaign is a legitimate business need for now at least"
+      },
+      {
+        "id": "b",
+        "text": "Send it with a warning to delete the file after use and not forward it to anyone else for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Decline the raw extract, clarify the campaign question, and provide aggregated or masked data that answers it"
+      },
+      {
+        "id": "d",
+        "text": "Refuse flatly citing policy and close the ticket without offering any alternative way forward for now at least"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The request combines sensitive identifiers with purchase history in the least controllable format possible. Refusing the extract while answering the underlying campaign question with aggregated or masked data protects customers without blocking the work. Internal sender and legitimate purpose do not make an emailed spreadsheet safe; it will be forwarded, stored, and forgotten. A delete-after-use warning is unenforceable and transfers risk to the requester. Flat policy refusal without an alternative teaches stakeholders to find unofficial channels. Senior engineers treat privacy as a design constraint: minimum data, approved path, and a useful alternative delivered fast. Related trap: Welcome the escalation with the same facts and alternative. A refusal that survives daylight is defensible; I would rather be overruled formally than bypassed quietly.",
+    "references": [],
+    "tags": [
+      "stakeholder",
+      "asking",
+      "personal",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-024",
+    "slug": "automating-a-manual-report",
+    "topicSlug": "growth-motivation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An analyst spends six hours weekly assembling a report in a spreadsheet, with occasional copy errors. The logic changes slightly most months. What is the best automation approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fully automate the entire report end to end so no human touches it from the first week"
+      },
+      {
+        "id": "b",
+        "text": "Leave it manual because changing logic means automation will always be out of date anyway"
+      },
+      {
+        "id": "c",
+        "text": "Ask the analyst to document the spreadsheet thoroughly and continue assembling it more carefully"
+      },
+      {
+        "id": "d",
+        "text": "Automate the stable extraction and calculations, keep a review step for monthly logic changes, run in parallel first"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The process has a stable core worth automating and a changing edge where human judgement belongs. Automating extraction and standard calculations removes most hours and copy errors, while a review step absorbs monthly logic changes safely. Full automation from week one bets trust on unproven logic and usually drives the analyst back to a shadow spreadsheet. Leaving it manual ignores six weekly hours and recurring errors because part of the process changes. Documentation alone does not remove toil or mistakes. Parallel running until outputs reconcile is how replacement earns adoption, which is where automation value actually lands. Related trap: Parallel running and reconciliation: prove the automated version matches or explain every difference, for enough cycles that trust is earned rather than demanded.",
+    "references": [],
+    "tags": [
+      "automating",
+      "manual",
+      "report"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-025",
+    "slug": "onboarding-a-new-engineer",
+    "topicSlug": "growth-motivation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A new data engineer joins your team owning forty pipelines. You have limited time. What onboarding design gets them productive fastest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A system map, a bounded real first change with a buddy, graduated ownership, and weekly blocker check-ins"
+      },
+      {
+        "id": "b",
+        "text": "Share the full documentation library and schedule deep-dives on every pipeline over the first month where possible"
+      },
+      {
+        "id": "c",
+        "text": "Assign them only small ticket fixes for a quarter until they have absorbed the system gradually for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Have them shadow you in every meeting and incident so they learn by observing your work where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Productivity comes from doing real work with a safety net: a map to orient, a bounded production change to build confidence and context, a buddy for fast unblocking, and graduated ownership as readiness shows. Front-loaded documentation and deep-dives produce passive familiarity that evaporates without application. A quarter of trivial tickets teaches ticket mechanics, not the system, and signals low trust. Pure shadowing creates dependence on your calendar and judgement. Interviewers use onboarding stories to judge whether your expertise scales through other people or bottlenecks on you personally. Related trap: Real but bounded: touches the main path, small blast radius, reviewable in one sitting. Toy tasks teach nothing about the system; critical-path tasks teach fear.",
+    "references": [],
+    "tags": [
+      "onboarding",
+      "engineer"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-026",
+    "slug": "documentation-nobody-read",
+    "topicSlug": "growth-motivation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You wrote a thorough wiki for your pipelines, yet teammates still ask you the same questions and incidents ignore it. What is the best fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Announce the wiki again in team channels and ask everyone to read it before asking questions until the next review"
+      },
+      {
+        "id": "b",
+        "text": "Move answers to where questions occur: alert-linked runbooks, code-adjacent decisions, and delete stale pages"
+      },
+      {
+        "id": "c",
+        "text": "Expand the wiki with more detail so every possible question is covered somewhere inside it and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Stop documenting entirely since the team clearly prefers asking you directly for every answer as a first step"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The failure is placement and timing, not effort or completeness. People need answers at the moment of an alert or a code change, not in a wiki they must remember to search under pressure. Linking runbooks from alerts and keeping decisions beside code meets them there, while deleting stale material restores trust in what remains. Re-announcing the wiki blames readers for a design problem. Expanding it deepens the haystack. Abandoning documentation makes you the permanent single point of failure. Measuring docs by incidents shortened rather than pages written is the senior shift. Related trap: Owner plus review trigger tied to system change, and deleting aggressively. A short current runbook beats a comprehensive stale wiki that nobody trusts.",
+    "references": [],
+    "tags": [
+      "documentation",
+      "nobody",
+      "read"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-027",
+    "slug": "a-blameless-postmortem-you-led",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After an outage caused partly by an engineer's rushed change, leadership wants a postmortem. You facilitate. What approach produces real improvement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Identify who approved the rushed change and recommend consequences so standards are seen to matter without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Focus the session on the single root cause so the team leaves with one clear lesson learned, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Evidence-based timeline, contributing system factors, blameless discussion, and owned dated fixes tracked to completion"
+      },
+      {
+        "id": "d",
+        "text": "Write the report yourself from memory quickly and circulate it for comments within the hour without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Outages are produced by systems that allow one rushed change to cause large harm: missing guardrails, weak review, poor rollback. A blameless, evidence-anchored timeline surfaces those factors honestly, and owned dated actions convert learning into changed systems. Hunting for who to punish guarantees the next timeline is sanitised and useless. Single-root-cause thinking stops at the trigger and misses every contributing condition. A solo report from memory is fast, wrong in details, and owned by nobody. Facilitation quality is judged by completed fixes and non-recurrence, not by how thorough the document felt. Related trap: Address it through management channels separately, while the postmortem fixes the system that let one person's bad day become an outage. Mixing the two poisons both.",
+    "references": [],
+    "tags": [
+      "blameless",
+      "postmortem"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-028",
+    "slug": "blocked-by-another-team-s-dependency",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Your launch needs a schema change from a platform team whose roadmap is full. Your deadline is in three weeks. What approach is most likely to work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Escalate to both managers today so leadership can reprioritise the platform roadmap for you"
+      },
+      {
+        "id": "b",
+        "text": "Build your launch on an undocumented workaround and never tell the platform team about it"
+      },
+      {
+        "id": "c",
+        "text": "Send daily reminder messages to the platform team until your request reaches the top of their queue"
+      },
+      {
+        "id": "d",
+        "text": "Shrink the ask to the minimum viable change, show downstream impact, offer pairing help, agree a date"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Influence without authority works by reducing the other team's cost and increasing the visible value: a minimal ask, impact evidence, offered help, and a date tied to a real need. Immediate escalation spends political capital before direct negotiation is tried and makes the platform team defensive. Undocumented workarounds become production liabilities the platform team discovers during an incident. Daily reminders are pressure without value and train people to ignore you. Senior engineers get unblocked by making yes cheap, and they preserve the relationship because the next dependency is already coming. Related trap: When the trade-off genuinely exceeds both teams' authority, after direct attempts with evidence. Escalation should present a decision, not a complaint about another team.",
+    "references": [],
+    "tags": [
+      "blocked",
+      "another",
+      "team",
+      "dependency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-029",
+    "slug": "changing-your-mind-with-data",
+    "topicSlug": "growth-motivation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "You championed a new modelling approach for a month. A colleague's analysis now shows it performs worse than the current one on real data. What is the strongest response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Verify the analysis, then publicly update your recommendation and credit the colleague who found it"
+      },
+      {
+        "id": "b",
+        "text": "Question the colleague's methodology in the meeting until the room doubts the analysis enough where possible"
+      },
+      {
+        "id": "c",
+        "text": "Continue the rollout because reversing now would waste the month already invested in the approach"
+      },
+      {
+        "id": "d",
+        "text": "Quietly slow the project down and let it fade without formally reversing your recommendation"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The evidence, once verified, outranks authorship. Publicly reversing and crediting the challenger converts a personal loss into team credibility and teaches everyone that data wins arguments here. Attacking methodology to create doubt, when you suspect the analysis is right, is ego defence that colleagues recognise instantly. Continuing because of sunk investment compounds the error with real cost. Letting the project fade silently leaves stakeholders planning around a recommendation you no longer believe. Interviewers probe this story for intellectual honesty under ego pressure, which predicts how you will behave with production evidence. Related trap: Effect size versus measurement error, and whether the result survives a second cut of the data. I concede to replicated evidence, not to the loudest chart in the room.",
+    "references": [],
+    "tags": [
+      "changing",
+      "your",
+      "mind",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-030",
+    "slug": "advocating-for-tests-nobody-wanted",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Your team ships pipeline changes without tests because deadlines dominate. Two recent changes silently corrupted reports. What advocacy approach works best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Propose a mandate that no change merges below eighty percent coverage starting next sprint until the next review"
+      },
+      {
+        "id": "b",
+        "text": "Add targeted tests for the failure modes that already hurt, report catches visibly, and expand from proven value"
+      },
+      {
+        "id": "c",
+        "text": "Write a long document on testing best practices and ask the team to read it before planning and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Refuse to review untested changes until the team adopts a testing standard you define until the next review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Resistance to testing is usually a speed argument, so the counter is evidence in the team's own currency: incidents remembered, defects escaped, catches made. Starting with the failure modes that already corrupted reports produces visible wins within weeks and converts sceptics. Coverage mandates invite gaming and resentment while testing the wrong things. Best-practice documents persuade nobody under deadline pressure. Refusing reviews is coercion that makes you the bottleneck and the enemy. Senior engineers sell quality work as risk reduction with a wedge small enough to start and results loud enough to expand. Related trap: Fast tests on critical paths, slow suites in parallel or nightly, and deleting flaky tests ruthlessly. A suite people distrust or wait on gets bypassed.",
+    "references": [],
+    "tags": [
+      "advocating",
+      "tests",
+      "nobody",
+      "wanted"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-031",
+    "slug": "a-stakeholder-bypassing-process",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A stakeholder, frustrated by your queue, gets an analyst to build an unreviewed revenue table that executives now use. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Demand the table be deleted immediately because it was built outside the agreed process, at least until the next planning cycle"
+      },
+      {
+        "id": "b",
+        "text": "Leave it alone since executives are happy with the numbers and challenging it creates conflict for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Validate the table, bring it under ownership, understand the queue frustration, and fix the legitimate path's speed"
+      },
+      {
+        "id": "d",
+        "text": "Report the stakeholder and analyst to leadership so bypassing process has visible consequences in the short term"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Two problems exist: an unreviewed revenue table in executive use, and a process frustrating enough to route around. Validating and adopting the table closes the correctness risk, while fixing queue speed and transparency removes the motive. Deleting it instantly leaves executives without numbers and guarantees a less visible replacement. Leaving it because executives are happy ignores that unreviewed revenue logic is exactly where silent errors live. Punishing the people teaches concealment, not compliance. Defending process as a service, and improving it when bypasses signal friction, is the leadership behaviour being measured. Related trap: Then containment and reporting come first, as with any exposure, before process improvement. Sympathy for the motive never delays closing a real risk.",
+    "references": [],
+    "tags": [
+      "stakeholder",
+      "bypassing",
+      "process"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-032",
+    "slug": "a-career-setback",
+    "topicSlug": "growth-motivation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "You are passed over for a lead role you wanted. Feedback cites limited cross-team influence. What response best serves your career?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Withdraw from cross-team work since influence clearly is not rewarded in this organisation anyway"
+      },
+      {
+        "id": "b",
+        "text": "Confront the decision-makers and demand a detailed justification comparing you with the appointee"
+      },
+      {
+        "id": "c",
+        "text": "Work longer hours on your current projects to prove commitment until the next promotion cycle"
+      },
+      {
+        "id": "d",
+        "text": "Build cross-team scope deliberately, seek feedback on influence moments, and reassess after a defined period"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The feedback names a buildable gap: influence beyond your team. Taking cross-team scope, practising the specific behaviours, and reassessing on a defined timeline converts disappointment into evidence. Withdrawing guarantees the same feedback next cycle. Demanding comparative justification poisons relationships and rarely changes outcomes. Longer hours on the same scope prove stamina, not influence, and risk burnout. Interviewers listen for whether setbacks produce a plan with checkpoints and honest reassessment, including leaving if the structure cannot reward growth, rather than bitterness or blind endurance. Related trap: By checking whether the stated gaps match observable evidence and whether the same bar applied to peers. Both can be partly true; I act on the part I control.",
+    "references": [],
+    "tags": [
+      "career",
+      "setback"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-033",
+    "slug": "working-with-a-difficult-product-manager",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Your product manager reprioritises the roadmap weekly and commits dates to stakeholders without consulting engineering. What is the best first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Agree decision rights and a change protocol where reprioritisation names what stops and dates need estimates"
+      },
+      {
+        "id": "b",
+        "text": "Refuse all new priorities until the roadmap is frozen for a full quarter by leadership for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Quietly keep working on the original plan and let the PM discover the divergence later without new tooling"
+      },
+      {
+        "id": "d",
+        "text": "Ask your manager to replace the PM because the partnership style is fundamentally incompatible where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The problems are structural: unclear decision rights and invisible change cost. A protocol where reprioritisation names what stops, and external dates require estimates, fixes incentives without a personality war. Demanding a frozen roadmap ignores that priorities sometimes legitimately change. Quietly following the old plan is passive resistance that explodes at delivery. Seeking replacement before attempting a working agreement signals you need ideal partners. Senior engineers negotiate how decisions work, adapt their own habits too, and judge partnerships by shipped outcomes rather than style comfort. Related trap: Then make change cost visible: every reprioritisation names what stops. Churn with visible cost becomes a business choice; churn without it becomes engineering whiplash.",
+    "references": [],
+    "tags": [
+      "working",
+      "with",
+      "difficult",
+      "product"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-034",
+    "slug": "estimating-an-unknown-migration",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Leadership wants a firm date for migrating 200 legacy reports. Nobody knows how many contain undocumented business logic. What estimating approach is strongest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Survey the team, average their guesses, and present the result as a firm committed date where possible"
+      },
+      {
+        "id": "b",
+        "text": "Range by unknown, spike the riskiest reports first, and commit in stages as uncertainty burns down"
+      },
+      {
+        "id": "c",
+        "text": "Estimate based on report count and average build time, since logic complexity averages out in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Refuse to estimate until every report is fully analysed, however long that analysis takes"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The dominant unknown is undocumented logic, whose distribution is skewed: most reports are trivial, a few hide months. Ranging by unknown and spiking the riskiest first buys the information that actually determines the date, then staged commitment tightens the forecast honestly. Averaged guesses manufacture precision. Count-based averages ignore the skew that causes migration overruns. Refusing any estimate until full analysis ends abdicates forecasting entirely. Interviewers reward candidates who quantify uncertainty, sequence learning by risk, and communicate what will narrow the range and when. Related trap: Range plus what narrows it and when: after the access spike on Friday, this becomes a date. Uncertainty with a burn-down plan reads as competence.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "unknown",
+      "migration"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-035",
+    "slug": "a-change-freeze-exception",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "During a quarter-end change freeze, a bug is overstating revenue in finance reports. Fixing it requires a production change. What is the best course?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wait until the freeze ends because freeze rules exist precisely to stop changes like this one without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Deploy the fix quietly through an admin account since the freeze is clearly causing harm here for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Request a formal exception with impact evidence, tested fix, rollback plan, and monitoring, then execute if approved"
+      },
+      {
+        "id": "d",
+        "text": "Adjust the finance reports manually each day until the freeze ends and the fix can deploy without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The freeze controls change risk, but here waiting also carries risk: finance deciding on overstated revenue. A formal exception comparing both risks, with a tested fix, rollback, and monitoring, respects the guardrail's purpose while addressing real harm. Blind waiting treats the rule as more important than the correctness it protects. Quiet deployment through admin access is a governance breach regardless of motive. Manual daily adjustments are error-prone, unaudited, and hide the defect's scope. Disciplined exceptions, rare and evidenced, are how senior engineers work with guardrails rather than around them. Related trap: Rarely enough that each gets scrutiny. If exceptions are weekly, the freeze design or the planning upstream is broken, and that is the real fix.",
+    "references": [],
+    "tags": [
+      "change",
+      "freeze",
+      "exception"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-036",
+    "slug": "an-upstream-contract-break",
+    "topicSlug": "ownership-incidents",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An upstream team renames a column without notice and your finance pipeline fails silently, serving stale data for a day. What response creates lasting protection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fix your pipeline to the new column name and move on, since upstream teams will always change things"
+      },
+      {
+        "id": "b",
+        "text": "Escalate to leadership demanding the upstream team be blocked from schema changes without your approval"
+      },
+      {
+        "id": "c",
+        "text": "Add a daily manual check of the upstream schema so you notice the next rename before finance does"
+      },
+      {
+        "id": "d",
+        "text": "Contain and backfill, share consumer impact evidence, agree a schema contract, and add ingestion validation"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Fixing the column name restores today and guarantees tomorrow's repeat. Lasting protection combines a contract with the producer, ideally automated in their pipeline, and consumer-side validation that quarantines bad data instead of serving stale numbers silently. Demanding veto power over another team's schema is neither obtainable nor desirable. Manual daily checks do not scale and fail on holidays. Sharing impact evidence converts blame into a shared engineering problem. Interviewers look for candidates who leave systems more robust after being burned, rather than merely repaired. Related trap: Validation at ingestion: schema checks, volume and distribution monitors, quarantine for failures. Contracts reduce breaks; consumer-side checks bound the damage when they happen anyway.",
+    "references": [],
+    "tags": [
+      "upstream",
+      "contract",
+      "break"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-037",
+    "slug": "resisting-a-vanity-metric",
+    "topicSlug": "judgement-prioritisation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Leadership celebrates total dashboard views rising monthly, while revenue per active customer quietly declines. You own the metrics layer. What is the strongest move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Show the divergence, propose outcome metrics tied to decisions, and dual-report while trust transfers"
+      },
+      {
+        "id": "b",
+        "text": "Build a better views dashboard with more breakdowns so leadership can explore the growth story where possible"
+      },
+      {
+        "id": "c",
+        "text": "Remove the views metric from all reports immediately to force attention onto revenue quality for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Add revenue per customer as a small secondary tile beneath the views headline and say nothing"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Views can rise through confusion, duplication, or low-value traffic while the business weakens, which is the definition of a vanity metric. Demonstrating divergence with real periods and proposing decision-linked outcome metrics, dual-reported during transition, changes what leadership watches without a public execution of their favourite number. Prettier breakdowns deepen the illusion. Abrupt removal creates a political fight and a data vacuum. A silent secondary tile changes nothing because attention follows the headline. Senior data engineers are responsible for whether the numbers an organisation celebrates deserve celebration. Related trap: Keep their metric visible during transition while the outcome metric earns trust, and let divergence episodes make the argument. Publicly killing a leader's favourite number rarely persuades.",
+    "references": [],
+    "tags": [
+      "resisting",
+      "vanity",
+      "metric"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-038",
+    "slug": "a-knowledge-silo-including-your-own",
+    "topicSlug": "growth-motivation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "You are the only person who understands the billing pipeline. Incidents wait for you, including on leave. What is the best remedy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Write comprehensive documentation of the billing pipeline and announce it is available to everyone"
+      },
+      {
+        "id": "b",
+        "text": "Name a secondary owner, pair on changes, test runbooks by having others execute them, rotate on-call"
+      },
+      {
+        "id": "c",
+        "text": "Ask leadership for a raise and title reflecting that the pipeline depends entirely on you in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Keep the knowledge but publish your phone number and response expectations for leave periods"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Single-person knowledge is an operational risk and a personal trap: the system is fragile and your leave is fictional. A secondary owner who has actually operated the pipeline, paired changes, runbooks validated by non-author execution, and on-call rotation convert tacit knowledge into team capability. Documentation alone, untested, rarely survives contact with a real incident. Monetising the silo deepens the dependency leadership should be removing. Publishing availability on leave institutionalises the failure. Interviewers reward candidates who make themselves replaceable in operations so they can become valuable in larger scope. Related trap: Have a non-author execute it in a drill while the author stays silent. Every question they ask is a documentation defect found cheaply.",
+    "references": [],
+    "tags": [
+      "knowledge",
+      "silo",
+      "including",
+      "your"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-039",
+    "slug": "pressure-to-make-numbers-look-better",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Before a board review, a leader asks you to exclude a poorly performing region from the growth chart so the trend looks clean. What is the right response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exclude the region but add a footnote, since disclosed exclusions are acceptable in board materials"
+      },
+      {
+        "id": "b",
+        "text": "Produce both versions and let the leader choose which chart to present to the board for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Refuse the exclusion, present the full trend with regional drivers explained, and document the request"
+      },
+      {
+        "id": "d",
+        "text": "Exclude the region this once because the board review stakes are high and the region is small"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Excluding the weak region to clean the trend is misrepresentation regardless of footnotes nobody reads at board speed. Presenting the full number with driver analysis gives leadership an honest story they can defend under questioning, which protects them as well as you. Producing both versions outsources the integrity decision to the person applying pressure. A one-time exception for high stakes is precisely when integrity matters most, and it sets the precedent for every future review. Documenting the request protects everyone if the number is later challenged. This scenario has one correct shape: refuse the manipulation, offer every legitimate explanation. Related trap: Same line, with documentation and escalation paths if needed. Integrity that bends for hierarchy is not integrity, and managers respect a clear, calm refusal more than compliance they cannot trust.",
+    "references": [],
+    "tags": [
+      "pressure",
+      "make",
+      "numbers",
+      "look"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "beh-040",
+    "slug": "an-async-decision-that-stalled",
+    "topicSlug": "conflict-stakeholders",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A design decision has looped in a document thread for three weeks with no owner and growing comment threads. What move best creates closure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Schedule a ninety-minute meeting with all commenters to talk until consensus emerges naturally"
+      },
+      {
+        "id": "b",
+        "text": "Implement your preferred option quietly and present the working result as the decision"
+      },
+      {
+        "id": "c",
+        "text": "Ask each stakeholder to vote in the thread and implement whichever option wins the majority"
+      },
+      {
+        "id": "d",
+        "text": "Summarise options and trade-offs, name a decider and deadline, and treat silence after it as consent"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Async discussion loops when nobody owns closure and commenting costs nothing. A summary that frames options, a named decider, a deadline, and a pre-agreed default convert commentary into a decision while still recording dissent for legitimacy. A large meeting often reproduces the same loop at higher cost and rewards the loudest voices. Implementing quietly is steamrolling that destroys trust in the process. Voting without a decider ignores that some stakeholders bear the consequences and others merely have preferences, and majority preference is not accountability. Closure mechanics, not more discussion, are what stalled decisions need, and designing them is a senior operating skill. Related trap: Explicitly invite input from affected roles before the deadline and record dissent faithfully. Silence-equals-consent is fair only when everyone genuinely had the chance and context to object.",
+    "references": [],
+    "tags": [
+      "async",
+      "decision",
+      "that",
+      "stalled"
+    ],
+    "source": "ai-muse"
+  }
+]

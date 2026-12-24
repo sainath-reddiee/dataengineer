@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "design-prompts",
+    "name": "Design prompts",
+    "description": "First moves on a fresh design prompt: clarify, grain, contracts.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "system-design-clickstream-ingestion-at-scale",
+        "unitAnchor": "system-design-clickstream-ingestion-at-scale",
+        "title": "Design ingestion for 200 million clickstream events a day, queryable within five minutes, with replay for any of the last 90 days."
+      },
+      {
+        "track": "system-design",
+        "unit": "system-design-payments-ledger-analytics",
+        "unitAnchor": "system-design-payments-ledger-analytics",
+        "title": "Design analytics for a payments platform where finance must reconcile every transaction to the ledger, and product wants near-real-time success rates."
+      }
+    ]
+  },
+  {
+    "slug": "trade-offs",
+    "name": "Trade-offs",
+    "description": "Platform, modelling, performance and processing trade-offs with costs.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "system-design-streaming-versus-micro-batch",
+        "unitAnchor": "system-design-streaming-versus-micro-batch",
+        "title": "When would you choose true streaming over micro-batch for a data pipeline, and what does each choice cost you?"
+      },
+      {
+        "track": "system-design",
+        "unit": "system-design-lakehouse-versus-warehouse",
+        "unitAnchor": "system-design-lakehouse-versus-warehouse",
+        "title": "How do you decide between a lakehouse table format and a native warehouse for a new analytics platform?"
+      }
+    ]
+  },
+  {
+    "slug": "estimation",
+    "name": "Estimation",
+    "description": "Capacity, volume, cost and freshness arithmetic stated out loud.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "system-design-estimating-ingestion-throughput",
+        "unitAnchor": "system-design-estimating-ingestion-throughput",
+        "title": "Estimate the ingestion capacity needed for 300 million events a day with a peak hour carrying 15 percent of daily volume."
+      },
+      {
+        "track": "system-design",
+        "unit": "system-design-estimating-storage-for-history",
+        "unitAnchor": "system-design-estimating-storage-for-history",
+        "title": "Estimate storage for five years of transaction history: 20 million rows a day, 500 bytes a row, with compression and replicas."
+      }
+    ]
+  },
+  {
+    "slug": "failure-modes",
+    "name": "Failure modes",
+    "description": "What breaks, how it is detected, and how replay recovers it.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "system-design",
+        "unit": "system-design-failure-poison-message-in-a-stream",
+        "unitAnchor": "system-design-failure-poison-message-in-a-stream",
+        "title": "A malformed event repeatedly crashes your streaming consumer. How do you design so one bad record cannot halt the pipeline?"
+      },
+      {
+        "track": "system-design",
+        "unit": "system-design-failure-schema-break-upstream",
+        "unitAnchor": "system-design-failure-schema-break-upstream",
+        "title": "An upstream system changes a column type overnight and ingestion starts failing. Walk through your response and the design that limits damage."
+      }
+    ]
+  }
+]

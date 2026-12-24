@@ -1,0 +1,1494 @@
+[
+  {
+    "id": "sdd-001",
+    "slug": "clickstream-ingestion-at-scale",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A product team needs clickstream data queryable within five minutes and replayable for 90 days at 200 million events daily. Which design best satisfies both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Immutable raw events in object storage, micro-batch curation, and replay from raw for logic fixes"
+      },
+      {
+        "id": "b",
+        "text": "Direct streaming into curated tables only, deleting raw events once aggregates are computed where possible"
+      },
+      {
+        "id": "c",
+        "text": "Hourly batch loads into curated tables, with replay handled by re-requesting events from clients"
+      },
+      {
+        "id": "d",
+        "text": "A single large table partitioned by ingestion time, updated in place whenever late events arrive"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Freshness and replay pull in opposite directions unless raw events are preserved immutably. Landing append-only raw with event ids, then curating by micro-batch, gives five-minute freshness while keeping a replayable source of truth for logic fixes and late data. Streaming only into curated tables destroys the evidence needed to rebuild after a bug. Hourly batches miss the freshness requirement and client re-requests are not a replay strategy. Partitioning by ingestion time scatters late events across partitions and in-place updates make restatement unauditable. The raw-plus-curation split is the foundational pattern this design question tests. Related trap: Late events write to their event-time partition and mark affected aggregates for restatement within a bounded window. Consumers read a freshness watermark so they know which partitions are still settling.",
+    "references": [],
+    "tags": [
+      "clickstream",
+      "ingestion",
+      "scale"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-002",
+    "slug": "payments-ledger-analytics",
+    "topicSlug": "design-prompts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Finance needs ledger-exact reconciliation while product wants minute-level payment success rates. Which architecture serves both without corrupting either?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One real-time table for both, with finance instructed to ignore small timing differences until the next review"
+      },
+      {
+        "id": "b",
+        "text": "Immutable event log, reconciled settled tables for finance, labelled provisional stream for product metrics"
+      },
+      {
+        "id": "c",
+        "text": "Nightly finance extracts only, and product waits until morning for success rate reporting and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Product stream writes success flags back into the ledger so both views always agree and review it later"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The two consumers need different truths: settled and exact for finance, provisional and fresh for product. An immutable event log feeding both, with reconciliation against independent ledger control totals and a labelled watermark on the provisional stream, keeps each honest. One shared real-time table forces finance to tolerate unexplained differences, which destroys audit trust. Nightly-only fails product's operational need. Writing analytics flags back into the ledger corrupts the system of record. Naming and separating provisional from settled truth is the core design judgement in payments analytics. Related trap: As its own event and fact row linked to the original transaction, restating the settlement date view only in a clearly versioned restatement, never by editing the original row.",
+    "references": [],
+    "tags": [
+      "payments",
+      "ledger",
+      "analytics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-003",
+    "slug": "feature-store-for-ml-models",
+    "topicSlug": "design-prompts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A model performs well offline but poorly in production. Investigation shows training used feature values as of extraction date, not prediction time. What design prevents this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger training datasets so leakage effects average out across more labelled examples, keeping everything else as it is today"
+      },
+      {
+        "id": "b",
+        "text": "Serving the training dataset values online so production matches the offline distribution exactly in the short term"
+      },
+      {
+        "id": "c",
+        "text": "Point-in-time joins using event timestamps, single feature definitions, and versioned backfills from raw events"
+      },
+      {
+        "id": "d",
+        "text": "Retraining more frequently so the gap between training and serving values stays small without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Using values from after the prediction moment leaks the future into training, inflating offline scores while production, which cannot see the future, disappoints. Point-in-time joins that take each feature as of the label timestamp, from definitions shared between training and serving, remove both leakage and skew. More data does not average away systematic leakage. Serving stale training values makes production match a wrong offline world. Frequent retraining shrinks but never closes the leak. Temporal correctness is the defining discipline of feature store design, and this scenario isolates exactly that judgement. Related trap: The new definition gets a new version; existing models keep serving the pinned version until retrained and evaluated. Silent definition drift under a live model is an incident, not an improvement.",
+    "references": [],
+    "tags": [
+      "feature",
+      "store",
+      "models"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-004",
+    "slug": "multi-tenant-saas-reporting",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A SaaS analytics platform serves 5,000 tenants from shared tables. One tenant must never see another's data, and large tenants dominate volume. What design is strongest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A separate database per tenant for all 5,000 tenants, managed by scripts the team maintains"
+      },
+      {
+        "id": "b",
+        "text": "Shared tables with tenant filters written into each dashboard query by report authors"
+      },
+      {
+        "id": "c",
+        "text": "One shared compute pool sized for peak, since tenant workloads average out across the day"
+      },
+      {
+        "id": "d",
+        "text": "Tenant in the grain and clustering, session-bound row security, tiered compute quotas, adversarial isolation tests"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Shared infrastructure with enforced boundaries beats both extremes. Tenant-keyed layout gives pruning and feasible deletion, session-bound row security removes reliance on report authors remembering filters, tiered quotas contain noisy neighbours, and adversarial tests prove isolation continuously. A database per tenant for thousands of tenants multiplies schema migration and operational cost beyond most teams. Dashboard-level filters fail the first time someone forgets. One peak-sized pool lets a single heavy tenant starve everyone else. The design judgement is placing isolation in the platform layer where it cannot be forgotten, while keeping operations tractable. Related trap: Their raw and curated data pin to that region with region-scoped serving, and cross-region aggregates exclude or anonymise them. Residency is an architecture constraint, not a filter added later.",
+    "references": [],
+    "tags": [
+      "multi",
+      "tenant",
+      "saas",
+      "reporting"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-005",
+    "slug": "iot-telemetry-platform",
+    "topicSlug": "design-prompts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One million devices report every minute. Dashboards need the last day, reliability analysis needs three years. Which storage design fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hot store for recent raw data, compressed columnar history, and downsampled aggregates preserving extremes"
+      },
+      {
+        "id": "b",
+        "text": "All raw readings kept in one hot table with indexes so any query pattern stays fast for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Only hourly averages retained beyond a day, since raw telemetry has no long-term value without new tooling"
+      },
+      {
+        "id": "d",
+        "text": "Raw data written to files with no curation, and analysts scan files directly for every query where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Access patterns split sharply by age: recent data needs low-latency serving, old data needs cheap scans and preserved extremes. Tiering hot raw, compressed history, and downsamples carrying min, max, and count matches cost to value at each age. One hot table for years of telemetry makes every query pay for history it does not read. Averages-only retention destroys the spikes reliability work exists to study. Uncurated file scans push parsing and deduplication cost onto every analyst query. Designing retention tiers from query patterns, not from storage prices alone, is the core judgement. Related trap: Ingestion applies backpressure with per-device quotas, accepts data into raw storage first, and processes curation in event-time order behind the live stream so dashboards stay current.",
+    "references": [],
+    "tags": [
+      "telemetry",
+      "platform"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-006",
+    "slug": "fraud-signal-pipeline",
+    "topicSlug": "design-prompts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A fraud system must score within two seconds and defend every decision to auditors months later. Which design satisfies both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Warehouse-based scoring refreshed every few minutes, with decisions reconstructed from tables when audited as a first step"
+      },
+      {
+        "id": "b",
+        "text": "Streaming features with in-memory state, explicit timeout fallbacks by risk tier, and immutable decision logging"
+      },
+      {
+        "id": "c",
+        "text": "A single fail-closed rule blocking all transactions whenever any scoring component is unavailable for the current cycle"
+      },
+      {
+        "id": "d",
+        "text": "Logging only declined transactions, since approved ones rarely need audit or dispute handling as a first step"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Latency forces features into streaming state and memory-backed serving; audit forces complete decision logging with the exact feature vector and model version. Both are satisfiable together, and neither is optional. Warehouse refresh cycles cannot meet a two-second budget, and reconstructing decisions from mutated tables cannot prove what the model saw. Failing closed on everything converts a component outage into a revenue outage. Logging only declines destroys training data and dispute evidence for approved transactions later confirmed fraudulent. The design tension between speed and accountability is resolved by logging decisions as immutable events in the same path that makes them. Related trap: Degrade by tier: low-risk transactions proceed with velocity-only checks, high-value ones step up to additional verification. A single fail-open or fail-closed rule for everything is the wrong granularity.",
+    "references": [],
+    "tags": [
+      "fraud",
+      "signal",
+      "pipeline"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-007",
+    "slug": "inventory-cdc-with-deletes",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "An e-commerce site oversells because inventory availability refreshes hourly and ignores deletes. What design fixes this properly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Poll the inventory table every five minutes and overwrite the availability table with the latest snapshot without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Cache availability in the application and decrement it locally on each order the site receives, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Log-based CDC into an append-only change log, guarded merge to current state, tombstoned deletes, scheduled reconciliation"
+      },
+      {
+        "id": "d",
+        "text": "Rebuild availability nightly from orders and receipts, accepting daytime drift as a business cost for the current cycle"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Overselling comes from stale state and invisible deletes. Log-based CDC captures every change including deletes, the append-only log enables replay and debugging, guarded merges make out-of-order delivery harmless, and reconciliation catches silent drift. Five-minute polling still misses deletes between snapshots and cannot explain intermediate states. Application-local decrementing diverges across instances and channels. Nightly rebuilds accept the exact daytime drift causing oversells. Availability is a correctness problem wearing a freshness costume, and CDC with reconciliation is the standard answer for good reason. Related trap: Resume from the last committed log position if retention allows; otherwise take a fresh snapshot pinned to a log position and stream from there, reconciling counts before reopening availability.",
+    "references": [],
+    "tags": [
+      "inventory",
+      "with",
+      "deletes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-008",
+    "slug": "ad-impression-measurement",
+    "topicSlug": "design-prompts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Advertisers dispute impression counts and bot traffic inflates raw numbers. Which measurement design best withstands disputes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Aggressive bot deletion at ingestion so stored data contains only traffic believed to be human"
+      },
+      {
+        "id": "b",
+        "text": "Sampling impressions at ten percent and scaling counts up for advertiser billing reports"
+      },
+      {
+        "id": "c",
+        "text": "Letting each advertiser define their own filtering rules applied to a shared event stream"
+      },
+      {
+        "id": "d",
+        "text": "Immutable events, deduplication by id, versioned bot filtering that can restate history, reproducible advertiser reports"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Disputes are settled by reproduction: raw immutable events, explicit deduplication, and a filter version that can be re-run to restate history transparently. Deleting suspected bots at ingestion destroys the evidence needed to defend or correct counts when filters improve. Sampling introduces statistical argument into billing, where advertisers expect exactness. Per-advertiser filter definitions fragment the truth and make cross-campaign comparison meaningless. Measurement systems earn trust by making every reported number reproducible from preserved evidence under stated rules, which is the design principle this scenario tests. Related trap: Reproduction: raw events, deduplication rules, filter version applied, and the resulting counts, with a bridge explaining any restatement since the original report.",
+    "references": [],
+    "tags": [
+      "impression",
+      "measurement"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-009",
+    "slug": "experimentation-platform-data",
+    "topicSlug": "design-prompts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An experiment shows a significant lift, but the variant split is 52/48 instead of the intended 50/50. What is the correct interpretation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sample ratio mismatch signals broken randomisation or logging; results are untrustworthy until the cause is found"
+      },
+      {
+        "id": "b",
+        "text": "The lift is real and slightly understated, since the variant received more users than planned for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Reweight the groups to fifty-fifty in analysis and report the adjusted lift as final, at least until the next planning cycle"
+      },
+      {
+        "id": "d",
+        "text": "Run the experiment longer so the split naturally converges back toward fifty-fifty over time for now at least"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A 52/48 split at scale is astronomically unlikely under correct randomisation, so something in assignment, exposure logging, or identity handling is broken, and that breakage usually correlates with user characteristics that bias results. The lift cannot be trusted, understated or otherwise, until the mechanism is found. Reweighting assumes the missing users are random, which is exactly what mismatch calls into question. Running longer does not repair a biased assignment mechanism; it accumulates more biased data. Sample ratio mismatch is the experimentation platform's smoke alarm, and treating it as a stop signal is the judgement being tested. Related trap: Stop trusting results and debug assignment, logging, or identity stitching before reading any metric. A broken randomisation invalidates every downstream number, however significant it looks.",
+    "references": [],
+    "tags": [
+      "experimentation",
+      "platform",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-010",
+    "slug": "reverse-etl-to-operational-tools",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Warehouse segments sync hourly to ad platforms. A broken upstream join could triple an audience and burn budget overnight. What design prevents this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Full audience reloads every hour so destinations always match the warehouse exactly, which avoids reopening settled decisions"
+      },
+      {
+        "id": "b",
+        "text": "Diff-based syncs with audience-size guardrails, dry-run diffs, versioned definitions, and a per-destination kill switch"
+      },
+      {
+        "id": "c",
+        "text": "Manual approval of every sync by the marketing team before it reaches ad platforms, keeping everything else as it is today"
+      },
+      {
+        "id": "d",
+        "text": "Syncing less frequently, daily instead of hourly, so broken joins have time to be noticed until the next review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The danger is automated propagation of a data bug into real spend and spam. Diff-based syncs make changes inspectable, size guardrails hold anomalous audiences for approval, versioned definitions explain membership, and a kill switch bounds damage. Full reloads maximise flicker and hide what changed. Manual approval of every hourly sync collapses under its own toil and gets rubber-stamped. Daily syncs merely delay the same explosion while making segments staler. Guardrails proportional to blast radius are the design principle for any pipeline whose output acts in the real world. Related trap: The guardrail holds the sync and alerts the owner with the diff summary. Legitimate doublings get approved in minutes; broken joins get caught before spend or spam.",
+    "references": [],
+    "tags": [
+      "reverse",
+      "operational",
+      "tools"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-011",
+    "slug": "api-ingestion-under-rate-limits",
+    "topicSlug": "design-prompts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A vendor API allows 100 requests per minute and daily reporting needs its data. Full extraction takes six hours of quota. What design is sustainable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Full extraction nightly with retries, accepting occasional throttling during reporting hours without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Parallel extraction with multiple API keys to multiply the effective rate limit available for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Incremental cursor extraction with checkpoints, overlap windows, rate-aware pacing, and immutable raw landing"
+      },
+      {
+        "id": "d",
+        "text": "Extracting only the records dashboards currently use and ignoring the rest of the dataset for now at least"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Quota is the binding constraint, so extraction must be incremental, resumable, and never repeated for reprocessing. Cursor checkpoints with overlap windows catch late updates, pacing respects limits, and raw landing means transformation fixes cost no quota. Nightly full extraction spends the entire budget and invites throttling exactly when reporting needs data. Multiple keys to evade limits risks account termination and violates vendor terms. Extracting only currently-used records destroys future analysis and reconciliation. Designing within a partner's constraints, with arithmetic shown, is the professional skill this scenario measures. Related trap: Snapshot diffing on stable ids and hashes, accepting higher quota cost, or negotiate a change feed. Pretending full scans are incremental does not survive quota arithmetic.",
+    "references": [],
+    "tags": [
+      "ingestion",
+      "under",
+      "rate",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-012",
+    "slug": "metrics-layer-for-self-service-bi",
+    "topicSlug": "design-prompts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Every department's dashboard shows different revenue. Leadership wants self-service BI without definition chaos. What design addresses the root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A wiki page documenting the official revenue definition for dashboard authors to follow"
+      },
+      {
+        "id": "b",
+        "text": "Locking BI tools so only the data team can build dashboards for the whole company"
+      },
+      {
+        "id": "c",
+        "text": "One mega-table with every column, so all dashboards at least start from identical raw data"
+      },
+      {
+        "id": "d",
+        "text": "Version-controlled metric definitions compiled to all tools, certified datasets, owners, and tested changes"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Definition drift happens because logic lives in hundreds of dashboards. Defining metrics once in code and compiling them to each tool makes drift structurally impossible, while certified datasets and owners keep the catalogue trustworthy. A wiki documents intent but enforces nothing at query time. Locking BI to the data team kills self-service and creates a ticket queue. A shared mega-table still leaves every author writing their own revenue logic on top. The metrics layer moves semantics from documents into the query path, which is why it resolves the argument instead of refereeing it. Related trap: They define a clearly named variant in the layer or analyse in a sandbox labelled uncertified. Variants are legitimate; silent redefinition of the shared name is not.",
+    "references": [],
+    "tags": [
+      "metrics",
+      "layer",
+      "self",
+      "service"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-013",
+    "slug": "data-quality-platform",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Quality checks on 300 pipelines either block everything or get ignored. What design makes failures matter without halting the platform?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tiered enforcement: blocking gates with last-good serving on critical paths, warnings elsewhere, quarantine and owners"
+      },
+      {
+        "id": "b",
+        "text": "Uniform blocking on all checks so quality standards are identical across every pipeline, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Warning-only checks everywhere, with a weekly quality report for teams to review, which avoids reopening settled decisions"
+      },
+      {
+        "id": "d",
+        "text": "Checks only at the final serving layer, since earlier checks duplicate effort across pipelines without new tooling"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Criticality differs by consumer, so enforcement must differ too. Blocking executive paths while serving labelled last-good data protects decisions without freezing the platform; warnings with tickets suit lower-stakes paths. Uniform blocking makes one team's late file everyone's outage and teaches teams to bypass checks. Warning-only systems decay into ignored reports. Serving-layer-only checks detect problems after bad data has propagated through every intermediate table. Tiering, quarantine with replay, and owned alerts convert quality from slogan to operating system, which is the design judgement here. Related trap: From historical distributions with seasonal awareness, reviewed when they fire. Static thresholds on growing data guarantee either silence or alarm floods within a quarter.",
+    "references": [],
+    "tags": [
+      "data",
+      "quality",
+      "platform"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-014",
+    "slug": "lineage-and-impact-analysis",
+    "topicSlug": "design-prompts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A source column rename breaks dashboards nobody knew depended on it. What lineage design prevents recurrence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A dependency spreadsheet each team updates when they change their pipelines or dashboards until the next review"
+      },
+      {
+        "id": "b",
+        "text": "Automatic column-level lineage from executed queries, impact surfaced in change review with owner acknowledgement"
+      },
+      {
+        "id": "c",
+        "text": "Table-level lineage only, since column detail is excessive for impact analysis purposes, relying on the team to adapt around it"
+      },
+      {
+        "id": "d",
+        "text": "Asking dashboard owners to register dependencies manually in a catalogue each quarter until the next review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Manual dependency records rot because updating them is nobody's urgent work. Automatic capture from executed SQL and pipeline manifests stays current without goodwill, column-level precision keeps impact lists credible, and wiring impact into change review gives it consequence before breakage. Spreadsheets and quarterly registration are accurate briefly, then confidently wrong. Table-level lineage flags so many false impacts that owners learn to ignore it. The design principle is capturing lineage as a by-product of execution and presenting it at the decision point, not as documentation homework. Related trap: Wire it into gates: schema changes with downstream consumers require acknowledgement from affected owners in the change process. Information without workflow consequence is decoration.",
+    "references": [],
+    "tags": [
+      "lineage",
+      "impact",
+      "analysis"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-015",
+    "slug": "search-analytics-pipeline",
+    "topicSlug": "design-prompts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A search team optimises ranking on click-through rate and quality complaints rise. What measurement design fixes the incentive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase click logging fidelity so click-through rate can be computed more precisely by position without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Survey users monthly about search satisfaction and use scores to tune ranking parameters, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Combine position-bias-corrected clicks with zero-result, reformulation, and judged relevance, under experiment guardrails"
+      },
+      {
+        "id": "d",
+        "text": "Rank by result freshness alone, since users mostly want the newest matching content available without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Click-through is corrupted by position bias and clickbait: items rank higher because they are clicked, and clicked because they rank higher. Honest measurement triangulates corrected clicks with zero-result rate, reformulation behaviour, and human relevance judgements, tested through experiments with guardrails. More precise click logging measures the biased signal better without removing bias. Monthly surveys are too coarse and slow to tune ranking. Freshness-only ranking ignores relevance entirely. The design lesson generalises: when a metric becomes the target, the pipeline must measure the outcome the metric was proxying. Related trap: Human relevance judgements on sampled queries, zero-result rate, reformulation rate, and time-to-successful-click. Clicks alone cannot distinguish satisfaction from desperation.",
+    "references": [],
+    "tags": [
+      "search",
+      "analytics",
+      "pipeline"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-016",
+    "slug": "streaming-versus-micro-batch",
+    "topicSlug": "trade-offs",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A dashboard refreshed hourly by executives is proposed for true streaming at significant platform cost. What is the strongest counter-argument?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Streaming is always the future-proof choice and hourly consumers will eventually want seconds"
+      },
+      {
+        "id": "b",
+        "text": "Micro-batch cannot handle late-arriving data, so streaming is required for correctness"
+      },
+      {
+        "id": "c",
+        "text": "Executives deserve the freshest possible numbers regardless of platform cost or complexity"
+      },
+      {
+        "id": "d",
+        "text": "No consumer acts within the latency saved, so micro-batch delivers the same decisions at far lower complexity"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Architecture should follow decision latency, not aspiration. If executives look hourly, seconds-level streaming changes no decision while adding state management, debugging difficulty, and continuous cost. Future-proofing arguments ignore that streaming platforms themselves evolve and must be operated meanwhile. Micro-batch handles late data through bounded restatement from raw, so correctness does not require streaming. Freshness as prestige is how platforms accumulate expensive machinery serving nobody. The senior move is asking what action the saved minutes enable, and building exactly that much latency. Related trap: Usually minutes with honesty about staleness, not seconds. Ask what decision changes between one minute and fifteen; often none, which settles the architecture. Micro-batch replays by rerunning a window from raw. Streaming replay needs state rebuild and offset management, which teams underestimate until the first serious bug.",
+    "references": [],
+    "tags": [
+      "streaming",
+      "versus",
+      "micro",
+      "batch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-017",
+    "slug": "lakehouse-versus-warehouse",
+    "topicSlug": "trade-offs",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A small data team must choose a platform for SQL dashboards and governance-heavy reporting, with minimal ML. What reasoning is soundest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Warehouse integration reduces operational burden for this workload; benchmark representative queries before committing"
+      },
+      {
+        "id": "b",
+        "text": "Lakehouse is always cheaper because object storage costs less than warehouse storage per terabyte for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Choose whichever platform the team saw most recently at a conference to keep skills current, at least until the next planning cycle"
+      },
+      {
+        "id": "d",
+        "text": "Build on raw files with custom tooling to avoid all vendor lock-in from the start, keeping everything else as it is today"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Platform choice follows workload and team capacity. SQL dashboards with governance and a small team favour integrated warehouse tooling, provided representative benchmarks confirm performance and cost. Storage price per terabyte is a small part of total cost beside compute and engineering time. Conference-driven selection optimises novelty over fit. Custom tooling on raw files maximises lock-in to your own maintenance burden. The disciplined answer benchmarks real queries, prices people alongside licences, and weights openness by whether multiple engines will genuinely read the data. Related trap: Multiple engines needing the same data, heavy ML training on raw files, or strict exit and portability requirements. Open formats pay when openness is actually exercised.",
+    "references": [],
+    "tags": [
+      "lakehouse",
+      "versus",
+      "warehouse"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-018",
+    "slug": "normalised-versus-denormalised-gold",
+    "topicSlug": "trade-offs",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A dashboard team wants one wide table; a dimension attribute it includes is corrected monthly across history. What design consideration dominates?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wide tables are always faster, so correction cost is a minor detail to handle later, relying on the team to adapt around it"
+      },
+      {
+        "id": "b",
+        "text": "Monthly history-wide corrections make denormalised updates expensive; a star schema or snapshot approach fits better"
+      },
+      {
+        "id": "c",
+        "text": "Normalisation is always correct in Gold, regardless of query patterns or concurrency needs, relying on the team to adapt around it"
+      },
+      {
+        "id": "d",
+        "text": "Store the attribute as free text in the fact so corrections can be applied with simple updates for now at least"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The deciding factor is change pattern versus query pattern. A monthly correction across history in a wide fact means rewriting large partitions repeatedly, while a dimension update touches one row; alternatively, freezing the attribute as-was at event time may be the actual reporting requirement, which should be decided explicitly. Wide-is-faster ignores update cost. Normalisation absolutism ignores dashboard latency and consumer simplicity. Free-text attributes destroy consistency and filtering. Gold modelling judgement is matching structure to how data changes and how it is consumed, dataset by dataset, with grain documented. Related trap: Type 2 history in a dimension is clean; denormalising historical attributes into facts freezes them at event time, which is sometimes exactly right for reporting as-was.",
+    "references": [],
+    "tags": [
+      "normalised",
+      "versus",
+      "denormalised",
+      "gold"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-019",
+    "slug": "partitioning-and-clustering-strategy",
+    "topicSlug": "trade-offs",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Query logs show 90 percent of queries filter by event date, then region. A proposal partitions the fact table by customer id. What is wrong with it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Customer id partitioning is correct because high cardinality always gives the finest pruning, at least until the next planning cycle"
+      },
+      {
+        "id": "b",
+        "text": "Date partitioning is outdated and modern engines scan full tables efficiently enough anyway, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Partitioning must match actual filters; customer partitioning prunes nothing for date-and-region queries and fragments storage"
+      },
+      {
+        "id": "d",
+        "text": "Partitioning choice does not matter because compute auto-scales to handle any scan size, at least until the next planning cycle"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Layout only helps when it aligns with predicates queries actually use. Date partitioning prunes to the days requested, clustering by region refines further; customer-id partitioning creates enormous partition counts while date queries still scan everything. High cardinality is a liability for partitioning, not precision. Engines scanning full tables efficiently still bill for bytes scanned. Auto-scaling compute converts bad layout into larger invoices, not free performance. The discipline is deriving layout from query evidence and verifying with bytes scanned, then revisiting as patterns evolve. Related trap: Event-time partitions need bounded restatement when late data lands; ingestion-time partitions avoid restatement but scatter one event day across many partitions for queries.",
+    "references": [],
+    "tags": [
+      "partitioning",
+      "clustering",
+      "strategy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-020",
+    "slug": "scd-type-2-versus-snapshots",
+    "topicSlug": "trade-offs",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Finance must reproduce the exact customer base as of each month-end for auditors. Which dimension design fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SCD Type 2 intervals, since auditors can reconstruct any date with effective-date joins"
+      },
+      {
+        "id": "b",
+        "text": "Type 1 current values with a change log kept in a separate audit table somewhere"
+      },
+      {
+        "id": "c",
+        "text": "Daily snapshots of every dimension regardless of size, retained forever without compression"
+      },
+      {
+        "id": "d",
+        "text": "Periodic snapshots at month-end, reproducing whole-base state exactly as auditors require"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Auditor as-of questions ask what the whole base looked like on a date, which snapshots answer directly and reproducibly. Type 2 can reconstruct state in principle, but interval joins under late corrections are exactly where reproduction disputes arise. Type 1 destroys history and a side change log rarely reconstructs cleanly. Daily snapshots of everything forever ignore storage and governance cost where month-end cadence suffices. Matching history model to question shape, event-time attribution versus whole-base as-of, is the modelling judgement; both patterns are legitimate for different consumers. Related trap: They split intervals retroactively and restate affected facts' attribution. Without a restatement policy, two runs of the same report disagree and nobody knows why.",
+    "references": [],
+    "tags": [
+      "type",
+      "versus",
+      "snapshots"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-021",
+    "slug": "central-platform-versus-domain-ownership",
+    "topicSlug": "trade-offs",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A company wants domain teams to own data products but has no shared platform, standards, or catalogue. What is the likely outcome and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inconsistent silos; build paved-road platform capabilities and contracts first, then federate ownership"
+      },
+      {
+        "id": "b",
+        "text": "Faster delivery, since removing the central team removes the bottleneck on every dataset without new tooling"
+      },
+      {
+        "id": "c",
+        "text": "Better quality, because domain teams naturally apply rigorous standards without central help for now at least"
+      },
+      {
+        "id": "d",
+        "text": "Lower cost, since each domain will independently choose the cheapest tooling available where possible"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Ownership without enablement produces duplicated pipelines, incompatible definitions, and uneven quality, which consumers experience as chaos. The fix is sequencing: platform team provides ingestion templates, quality checks, contracts, and catalogue as paved roads, then domains own modelling and datasets within guardrails. Removing central capacity does not remove the work; it multiplies it across teams. Domain knowledge improves semantics but does not automatically create engineering standards. Independent tooling choices raise integration and support cost. Federated ownership succeeds as an operating model only when the platform makes the right way the easy way. Related trap: Identity, access control, privacy enforcement, and cost visibility. Federating accountability for compliance produces gaps exactly where regulators look.",
+    "references": [],
+    "tags": [
+      "central",
+      "platform",
+      "versus",
+      "domain"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-022",
+    "slug": "masking-versus-tokenisation",
+    "topicSlug": "trade-offs",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Analysts need to join customer records across systems but must never see email addresses. Which approach fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Masking emails in dashboards while raw values remain queryable in the underlying tables until the next review"
+      },
+      {
+        "id": "b",
+        "text": "Consistent tokenisation of emails at ingestion, preserving joins while raw values stay in a secured vault"
+      },
+      {
+        "id": "c",
+        "text": "Excluding emails entirely and joining on customer name and city instead of a stable key and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Giving analysts raw access with training and a policy document on careful handling without new tooling"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The requirement is joinability without visibility, which is exactly tokenisation: consistent surrogates preserve equality joins and grouping while raw emails never reach analyst tables. Dashboard masking over raw tables is cosmetic, since anyone with table access bypasses it. Joining on name and city is unreliable and still personal data. Training and policy do not reduce exposure when raw values sit in every query result. Matching protection technique to purpose, exclude, tokenise, or mask, with minimisation first, is the governance judgement this scenario tests. Related trap: Range queries and fuzzy matching on the raw value, and any analysis needing the actual content. If the business truly needs those, the design conversation changes to restricted enclaves.",
+    "references": [],
+    "tags": [
+      "masking",
+      "versus",
+      "tokenisation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-023",
+    "slug": "precompute-versus-on-demand",
+    "topicSlug": "trade-offs",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One executive dashboard runs the same aggregations 10,000 times daily over huge detail tables. Analysts explore varied questions weekly. What serving design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serve everything on demand so there is a single code path and no aggregate maintenance burden without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Precompute cubes covering every dimension combination analysts might ever explore in future for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Precompute aggregates for the dashboard patterns with reconciliation, serve analyst exploration on demand from detail"
+      },
+      {
+        "id": "d",
+        "text": "Cache dashboard results for a day so repeated queries stop scanning detail tables entirely without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Repetition at scale is what precomputation exists for: identical aggregations thousands of times daily should scan a small aggregate, reconciled to detail, not petabytes of detail. Varied weekly exploration does not justify cubes. Single-path purity ignores cost arithmetic. Cubes for imagined patterns become unmaintained liabilities. Day-long caching serves stale executive numbers and breaks the freshness contract. Matching serving strategy to measured query patterns, with reconciliation guarding correctness, is the performance judgement being tested. Related trap: Query logs ranked by cost and frequency, reviewed monthly. Precompute the expensive repetition that exists, not the repetition imagined in design meetings. Matched to consumer decisions, with staleness labelled. An hourly aggregate serving a real-time operations board is a correctness bug wearing a performance costume.",
+    "references": [],
+    "tags": [
+      "precompute",
+      "versus",
+      "demand"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-024",
+    "slug": "raw-retention-period",
+    "topicSlug": "trade-offs",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A team retains all raw personal data indefinitely because storage is cheap. What is the strongest challenge to this policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage costs will eventually force deletion under pressure, which is worse than planning now"
+      },
+      {
+        "id": "b",
+        "text": "Raw data becomes less useful over time, so analysts will stop querying the old partitions"
+      },
+      {
+        "id": "c",
+        "text": "Cold storage retrieval is slow, making old raw data impractical for replay scenarios"
+      },
+      {
+        "id": "d",
+        "text": "Indefinite retention accumulates privacy, erasure, and breach exposure; retain for a defined replay and audit window"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The storage bill is the smallest cost of indefinite retention. Personal data kept forever must be protected forever, erased on request from every copy including backups, and exposed in any breach, while its replay value decays after the realistic restatement window. Defining retention from audit requirements and demonstrated replay needs, tiering to cold storage, and enforcing expiry automatically keeps the benefit without the accumulating liability. Cost pressure and retrieval speed are secondary arguments. Privacy minimisation is the principle: data you do not hold cannot leak, and retention should be a decision with an owner and a duration. Related trap: Regulated audit windows, contractual dispute periods, and demonstrated restatement history. Each should name a duration and an owner, not a feeling.",
+    "references": [],
+    "tags": [
+      "retention",
+      "period"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-025",
+    "slug": "build-versus-buy-ingestion",
+    "topicSlug": "trade-offs",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A team needs ingestion from forty standard SaaS tools plus one proprietary system with strict audit requirements. What sourcing strategy fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Buy managed connectors for standard sources, build the proprietary one where control and audit matter"
+      },
+      {
+        "id": "b",
+        "text": "Build all forty-one connectors in-house to avoid licence costs and vendor lock-in entirely as a first step"
+      },
+      {
+        "id": "c",
+        "text": "Buy a platform and force the proprietary system through its generic API connector regardless of audit gaps"
+      },
+      {
+        "id": "d",
+        "text": "Hire contractors to build the standard connectors quickly, then maintain them with the core team"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Commodity connectors are a solved problem whose maintenance burden, API changes, auth, schema drift across forty sources, dwarfs licence cost for most teams. The proprietary system is where control, audit transparency, and exact behaviour justify building. Building everything converts the data team into a connector maintenance shop. Forcing the audited system through a generic connector sacrifices the requirement that mattered most. Contractors build fast and leave the maintenance mortgage behind. Sourcing by source type, with volume-based pricing modelled, is the commercial judgement this scenario tests. Related trap: API version changes, auth rotation, schema drift, and failure handling, indefinitely. The build cost is the down payment; maintenance is the mortgage.",
+    "references": [],
+    "tags": [
+      "build",
+      "versus",
+      "ingestion"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-026",
+    "slug": "batch-window-versus-freshness-sla",
+    "topicSlug": "trade-offs",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A pipeline runs hourly, takes fifty minutes, and the SLA promises data within one hour of event time. What is the design flaw?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hourly cadence is inherently too slow and the pipeline should move to true streaming instead for now at least"
+      },
+      {
+        "id": "b",
+        "text": "No headroom: one slow or failed run breaches the SLA, and processing duration was confused with freshness"
+      },
+      {
+        "id": "c",
+        "text": "The SLA should be measured from job start, which the team controls, not from event time and review it later"
+      },
+      {
+        "id": "d",
+        "text": "Fifty-minute runs are acceptable if the team monitors them closely enough during business hours"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Freshness is event-to-queryable time, and a fifty-minute run inside a sixty-minute promise leaves no room for the ordinary failures and slow days that certainly occur. Sound design fits run plus retry inside the SLA, processes incrementally, and alerts on predicted breach. Streaming is not required to fix arithmetic. Measuring from job start redefines the promise to suit the producer while consumers still experience staleness. Monitoring does not create headroom. SLA design is capacity planning with honesty about failure, which is the judgement being tested. Related trap: From event time to queryable time at the consumer surface, reported as a percentile, not from job start to job end inside the pipeline.",
+    "references": [],
+    "tags": [
+      "batch",
+      "window",
+      "versus",
+      "freshness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-027",
+    "slug": "strong-consistency-versus-availability-in-serving",
+    "topicSlug": "trade-offs",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Finance reporting and an operations dashboard read the same pipeline. Validation occasionally fails for an hour. What serving design is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both read the freshest data always, since validation failures are rare and usually minor, keeping everything else as it is today"
+      },
+      {
+        "id": "b",
+        "text": "Both wait for validation, since consistency should never be traded for availability anywhere for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Finance reads atomically published validated snapshots; operations reads provisional data with a visible watermark"
+      },
+      {
+        "id": "d",
+        "text": "Finance reads provisional data but reconciles manually when validation has failed recently in the short term"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Consequences differ by consumer, so guarantees should too. Finance needs validated, atomic publication even when that means serving last-good with visible staleness; operations can act on provisional data if its watermark is honest. Uniform freshness exposes finance to unvalidated numbers. Uniform waiting makes operations blind during exactly the incidents they monitor. Manual reconciliation after the fact is toil that fails under pressure. Tiered serving with labels at the surface is how one pipeline honours both consistency and availability without lying to either consumer. Related trap: Labels at the surface: validated as of timestamp, or provisional with watermark. Guarantees hidden in wikis do not survive contact with a deadline.",
+    "references": [],
+    "tags": [
+      "strong",
+      "consistency",
+      "versus",
+      "availability"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-028",
+    "slug": "schema-evolution-strategy",
+    "topicSlug": "trade-offs",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A producer wants to rename a column and change its meaning from gross to net revenue in the same release. What is the correct handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename in place and notify consumers in the release notes so they can update queries"
+      },
+      {
+        "id": "b",
+        "text": "Keep the column name and change only the meaning, since schemas technically remain compatible"
+      },
+      {
+        "id": "c",
+        "text": "Add the net column, drop the gross column immediately, and let consumers migrate under pressure"
+      },
+      {
+        "id": "d",
+        "text": "Treat as breaking: new versioned column or table, dual-publish during migration, bridge old and new meanings"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "This change breaks both structure and semantics, the most dangerous combination. Versioning with dual publication lets consumers migrate deliberately, and a bridge between gross and net keeps trends interpretable. In-place rename breaks every downstream query at deploy time. Changing meaning under the same name breaks nothing technically while corrupting every trend silently, which is worse. Immediate drop forces migration under incident pressure. Schema evolution discipline is mostly about making breaking changes explicit, versioned, and scheduled, rather than discovering consumers through failures. Related trap: Treat them as breaking: version the definition, communicate the bridge between old and new meaning, and restate or dual-report where trends matter. Automated checks in their pipeline with fast feedback, and a paved path for versioning. Manual approval boards become bottlenecks that producers route around.",
+    "references": [],
+    "tags": [
+      "schema",
+      "evolution",
+      "strategy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-029",
+    "slug": "cost-versus-performance-in-query-serving",
+    "topicSlug": "trade-offs",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Warehouse cost doubled while dashboard latency barely improved after a compute upgrade. What does this pattern indicate and what comes next?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wasteful queries scale cost with compute; profile top queries by cost, fix scans and refresh cadence, then right-size"
+      },
+      {
+        "id": "b",
+        "text": "The warehouse is still undersized and another upgrade will finally deliver the latency needed for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Users are running too many dashboards and access should be restricted to reduce total cost, at least until the next planning cycle"
+      },
+      {
+        "id": "d",
+        "text": "Data volume growth fully explains the cost and nothing can be done except accept the bill for the current cycle"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "When cost rises faster than performance improves, queries are wasting the added compute on full scans, row-exploding joins, or refresh cycles faster than data changes. Profiling by total cost, fixing pruning and cadence, and right-sizing per workload improves both numbers together. More compute on waste buys the same inefficiency at higher speed. Restricting access treats demand as the problem. Volume growth rarely explains a doubling without scan waste multiplying it. The diagnostic pattern, cost up and latency flat, points at query and layout waste as the first place to look. Related trap: Ranked by total cost, not individual slowness: a medium query running ten thousand times a day outweighs one slow monthly report.",
+    "references": [],
+    "tags": [
+      "cost",
+      "versus",
+      "performance",
+      "query"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-030",
+    "slug": "estimating-ingestion-throughput",
+    "topicSlug": "estimation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A system receives 300 million events daily, with 15 percent arriving in the peak hour. What ingestion rate should the design target?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3,500 events per second, the daily average, since peaks average out over the day where possible"
+      },
+      {
+        "id": "b",
+        "text": "About 12,500 events per second at peak, with headroom toward roughly 40,000 for bursts and replay"
+      },
+      {
+        "id": "c",
+        "text": "About 300 million events per second during the peak hour, requiring massive over-provisioning in the short term"
+      },
+      {
+        "id": "d",
+        "text": "Exactly 12,500 events per second with no headroom, since the peak figure is already precise"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Daily averages hide the load that breaks systems. Fifteen percent of 300 million in one hour is 45 million events, roughly 12,500 per second, and prudent design adds headroom for bursts, retries, and replay that correlate with incidents. Sizing to the 3,500 average guarantees daily peak failure. Confusing daily volume with per-second rate is a unit error estimation interviews exist to catch. Exact sizing with no headroom assumes the forecast is precise and nothing ever retries. Structured arithmetic with stated assumptions and sensitivity is the skill being measured, not memorised numbers. Related trap: Bandwidth and storage scale linearly to 125 MB/s peak and 3 TB a day raw; compute for parsing may become the bottleneck before network does. Sensitivity analysis shows which resource breaks first.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "ingestion",
+      "throughput"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-031",
+    "slug": "estimating-storage-for-history",
+    "topicSlug": "estimation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Twenty million rows daily at 500 bytes each must be kept five years for analysis. Which estimate is most defensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 10 GB total, since daily volume is the figure that determines long-term storage needs in the short term"
+      },
+      {
+        "id": "b",
+        "text": "About 500 TB, because five years of history always requires petabyte-scale infrastructure in the short term"
+      },
+      {
+        "id": "c",
+        "text": "About 18 TB raw, roughly 3 TB columnar compressed, planned higher with replicas, aggregates, and growth"
+      },
+      {
+        "id": "d",
+        "text": "Exactly 18 TB billed, since compression and replicas roughly cancel each other out in the short term"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The arithmetic chains: 10 GB a day, 3.65 TB a year, about 18 TB raw over five years, then compression divides analytic storage while replicas, aggregates, and growth multiply it back. A defensible estimate shows each factor so assumptions can be challenged. Daily volume alone ignores the retention horizon. Petabyte claims fail unit discipline. Assuming compression and replication cancel is hand-waving where numbers belong. Estimation questions reward transparent factor-by-factor reasoning and the design consequences drawn from the result, such as tiering and partitioning, over false precision. Related trap: State it explicitly, for example 30 percent yearly, and show the five-year total under that compounding; growth assumptions dominate long-horizon storage more than row size precision.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "storage",
+      "history"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-032",
+    "slug": "estimating-backfill-duration",
+    "topicSlug": "estimation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Backfilling 730 daily partitions takes four minutes per day serially. What is the soundest execution estimate and plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About four minutes total, since parallel execution removes the per-day processing time entirely"
+      },
+      {
+        "id": "b",
+        "text": "Run all 730 days concurrently at maximum warehouse size to finish within the hour"
+      },
+      {
+        "id": "c",
+        "text": "Backfill only the most recent month, since older history rarely matters for reporting"
+      },
+      {
+        "id": "d",
+        "text": "About 49 hours serially; parallelise roughly tenfold with idempotent partitions, chunk validation, and cost caps"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Total work is 730 times four minutes, roughly 49 hours serially, and parallelism divides wall-clock time only within source, cost, and contention limits. Tenfold parallelism with idempotent partition writes, per-chunk reconciliation, and a separate compute pool is a plan; unbounded concurrency against production trades a backfill for an incident and a shocking bill. Parallelism does not erase total work or cost. Truncating history silently breaks trend reporting that motivated the backfill. Estimation here includes safety and verification, not just division. Related trap: Deterministic partition overwrite or merge on keys, so rerunning a day produces identical results. Backfills always partially fail; idempotency makes resume boring. Row counts, sums, and key uniqueness reconciled to source or control totals before the next chunk proceeds. Discovering corruption after 730 days is the expensive path.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "backfill",
+      "duration"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-033",
+    "slug": "estimating-query-concurrency-cost",
+    "topicSlug": "estimation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Morning peak brings 500 dashboards refreshing every five minutes over large tables. What most reduces required compute without hurting users?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Align refresh to data cadence, pre-aggregate repeated patterns, and separate workload pools before sizing up"
+      },
+      {
+        "id": "b",
+        "text": "Provision the largest warehouse available so peak concurrency never queues any query for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Restrict analysts to off-peak hours so dashboard traffic owns the morning peak entirely without new tooling"
+      },
+      {
+        "id": "d",
+        "text": "Increase dashboard refresh to every minute so results are always fresh when viewed for the current cycle"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Repetition is the load: hundreds of dashboards re-running similar aggregations faster than data changes. Aligning refresh with data cadence, pre-aggregating hot patterns, caching results, and isolating workload pools cut required compute at the source. Maximum provisioning pays peak prices all day for waste. Banishing analysts sacrifices the people the platform serves. Faster refresh multiplies the waste. Concurrency estimation should start from queries per second times scan per query, then attack both factors before buying compute, which is the cost-engineering judgement being tested. Related trap: Dedicated compute pools for dashboards, ad-hoc analysis, and pipelines, each with queueing and timeout policy. Mixed pools let the noisiest class set everyone else's latency.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "query",
+      "concurrency",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-034",
+    "slug": "estimating-pipeline-cost-per-month",
+    "topicSlug": "estimation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A pipeline scans a full 5 TB table every hour although only 2 percent changes daily. What is the dominant cost problem and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage of the 5 TB table dominates cost; compressing it harder is the primary fix, relying on the team to adapt around it"
+      },
+      {
+        "id": "b",
+        "text": "Repeated full scans dominate cost; incremental processing of changed partitions cuts scan by orders of magnitude"
+      },
+      {
+        "id": "c",
+        "text": "Hourly cadence is inherently wasteful; moving to weekly processing is the only remedy for the current cycle"
+      },
+      {
+        "id": "d",
+        "text": "Compute size is too small, so each hourly scan runs long and accumulates more cost until the next review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Scanning 5 TB hourly is 120 TB of scan daily to process 100 GB of actual change, so scan waste, not storage, dominates the bill. Incremental processing with partition pruning attacks the dominant lever directly. Compression helps storage and scan somewhat but cannot fix scanning unchanged data twenty-four times a day. Weekly processing sacrifices freshness consumers may need when incrementality preserves it cheaply. Larger compute makes wasteful scans finish faster at similar or higher cost. Cost estimation discipline means finding the dominant term before optimising the visible ones. Related trap: Bytes scanned per run, driven by incrementality and partition pruning, followed by cadence. Storage is visible and small; scan waste is invisible and large.",
+    "references": [],
+    "tags": [
+      "estimating",
+      "pipeline",
+      "cost",
+      "month"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-035",
+    "slug": "failure-poison-message-in-a-stream",
+    "topicSlug": "failure-modes",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One malformed event crashes a streaming consumer on every restart, and lag grows for hours. What design prevents this class of outage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger consumer instances so malformed events are processed faster when they arrive, at least until the next planning cycle"
+      },
+      {
+        "id": "b",
+        "text": "Automatic offset skipping on any error, discarding records silently to keep lag low, keeping everything else as it is today"
+      },
+      {
+        "id": "c",
+        "text": "Edge schema validation, per-record error handling with dead-letter quarantine, rate alerts, and idempotent replay"
+      },
+      {
+        "id": "d",
+        "text": "Producer-side promises to never send malformed events, enforced by contract documentation in the short term"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Poison records are a certainty at scale, so the pipeline must bound their blast radius: validate at ingestion, quarantine failures with payload and reason, alert on rate, and replay idempotently after fixes. Bigger instances crash at the same record faster. Silent skipping loses data invisibly and breaks reconciliation. Producer promises without enforcement are wishes; contracts need automated checks. The design principle is graceful degradation per record rather than pipeline-wide halting, with ownership of the quarantine queue so bad data is resolved, not warehoused. Related trap: Deterministic errors, schema or parse failures, quarantine immediately; transient errors, downstream timeouts, retry with backoff. Retrying poison records is how pipelines halt politely forever.",
+    "references": [],
+    "tags": [
+      "failure",
+      "poison",
+      "message",
+      "stream"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-036",
+    "slug": "failure-schema-break-upstream",
+    "topicSlug": "failure-modes",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An upstream type change breaks ingestion at 2 a.m. Curated tables could keep loading with silent coercion. What is the correct design behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Coerce values automatically so pipelines stay green and dashboards remain fresh for morning"
+      },
+      {
+        "id": "b",
+        "text": "Drop the changed column from ingestion and continue loading the remaining columns normally"
+      },
+      {
+        "id": "c",
+        "text": "Pause all downstream reporting company-wide until the upstream team responds in the morning"
+      },
+      {
+        "id": "d",
+        "text": "Fail closed: quarantine incoming data, serve last-good with staleness labels, alert owners, backfill after fix"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Silent coercion converts a visible ingestion failure into invisible historical corruption, which costs far more to restate than a few hours of labelled staleness. Failing closed with quarantine preserves raw evidence for backfill, last-good serving protects consumers, and alerts route to owners. Dropping the column changes semantics downstream without consent. Pausing all reporting punishes unaffected datasets. The principle is that pipelines should fail loudly and contained rather than succeed wrongly, with contracts pushing detection into producer CI next time. Related trap: From raw landing if events were captured, or re-extract from source for the window, then reconcile counts and sums before reopening publication. Compatibility validation in the producer's deployment pipeline against the registered schema, failing their build before production consumers meet the change.",
+    "references": [],
+    "tags": [
+      "failure",
+      "schema",
+      "break",
+      "upstream"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-037",
+    "slug": "failure-duplicate-delivery-everywhere",
+    "topicSlug": "failure-modes",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A connector redelivers events after every restart, inflating counts. What design makes results correct despite duplicate delivery?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stable event ids, deduplication windows, and merge-on-key writes so reprocessing yields identical state"
+      },
+      {
+        "id": "b",
+        "text": "Tuning the connector until redelivery stops, since duplicates indicate a configuration bug only where possible"
+      },
+      {
+        "id": "c",
+        "text": "Deduplicating in dashboards with distinct counts, leaving underlying tables duplicated without new tooling"
+      },
+      {
+        "id": "d",
+        "text": "Processing events faster so restarts finish before redelivery windows open up for the current cycle"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "At-least-once delivery is the normal contract of distributed systems; correctness comes from idempotent effects. Stable ids plus deduplication plus merge-on-key writes make replay and redelivery harmless, and replay tests prove it. Connector tuning reduces duplicates but can never promise zero across failures. Dashboard-level distinct counts patch one surface while every other consumer inherits inflated tables. Speed does not change delivery semantics. Designing for duplicates as a certainty, rather than an anomaly, is the distributed-systems judgement this scenario measures. Related trap: Longer than the maximum redelivery delay, with merge semantics as the second line for anything older. State expiry without a backstop reopens double-counting. Derive ids from content hashes where safe, or push producers to add ids as a contract requirement. Without identity, deduplication is guesswork with false positives.",
+    "references": [],
+    "tags": [
+      "failure",
+      "duplicate",
+      "delivery",
+      "everywhere"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-038",
+    "slug": "failure-region-outage",
+    "topicSlug": "failure-modes",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A region outage hits during executive reporting. Which preparation most determines whether the platform copes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Large backups of every dataset stored in the same region for fast restore after failure, relying on the team to adapt around it"
+      },
+      {
+        "id": "b",
+        "text": "Tiered criticality, replicated critical datasets and raw data, tested failover runbooks, and honest staleness labels"
+      },
+      {
+        "id": "c",
+        "text": "A detailed incident communication template ready to send to executives within minutes, which avoids reopening settled decisions"
+      },
+      {
+        "id": "d",
+        "text": "Contracts with the cloud provider guaranteeing region recovery within the reporting window until the next review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Resilience is decided before the outage: which datasets matter, what is replicated where, how failover is triggered without split-brain, and whether any of it has been tested. Replicated critical data plus replayable raw enables last-good serving and recovery; same-region backups die with the region. Communication templates help trust but produce no data. Provider guarantees do not restore your pipelines inside a reporting window. Game-day-tested failover with tiered criticality is the difference between a designed degradation and improvisation, which is what this scenario probes. Related trap: Serving last-good can automate; resuming writes and ingestion usually needs a human decision to avoid split-brain when the primary region returns. Single-writer discipline with fencing: the secondary becomes writer explicitly, and the returning primary rejoins as replica until a planned failback.",
+    "references": [],
+    "tags": [
+      "failure",
+      "region",
+      "outage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-039",
+    "slug": "failure-silent-data-drift",
+    "topicSlug": "failure-modes",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A status field's meaning shifts gradually after a source release. Pipelines stay green while metrics drift for weeks. What monitoring catches this class of failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Schema validation at ingestion, since field changes always alter structure before meaning without new tooling"
+      },
+      {
+        "id": "b",
+        "text": "Pipeline success alerts, because drift eventually causes a job failure somewhere downstream for the current cycle"
+      },
+      {
+        "id": "c",
+        "text": "Distribution, null-rate, and category-mix monitoring trended over time, plus reconciliation to independent totals"
+      },
+      {
+        "id": "d",
+        "text": "Monthly manual review of headline metrics by the data team looking for anything unusual without new tooling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Semantic drift preserves structure while changing meaning, so schema checks and job success stay green throughout. Only monitors on the data itself, distributions, null rates, category shares, and reconciliation against independent totals, detect that values no longer mean what they meant. Manual monthly review catches drift after a quarter of decisions used wrong numbers, if it catches it at all. The design lesson is monitoring semantics, not just pipeline mechanics, and treating producer semantic changes as breaking changes requiring notice and versioning. Related trap: Null and distinct rates, category mix, numeric percentiles, and reconciliation to independent control totals, each trended rather than thresholded once. Change-point analysis on the drifting metric plus producer deployment history, confirmed with the source team before restating anything.",
+    "references": [],
+    "tags": [
+      "failure",
+      "silent",
+      "data",
+      "drift"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sdd-040",
+    "slug": "sessionisation-of-user-activity",
+    "topicSlug": "design-prompts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Late mobile events arrive hours after sessionisation and would merge sessions already reported in funnels. What design handles this honestly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Arrival-order session ids assigned at ingestion so reported sessions never change afterwards"
+      },
+      {
+        "id": "b",
+        "text": "Dropping late events entirely so funnel numbers remain stable once published each day"
+      },
+      {
+        "id": "c",
+        "text": "Recomputing all history nightly so every session always reflects the latest possible merging"
+      },
+      {
+        "id": "d",
+        "text": "Event-time sessionisation with deterministic ids, bounded restatement window, and versioned rules recorded on outputs"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Sessions are a derived interpretation of events, so the design must state its rules and its restatement bounds. Event-time sessionisation with deterministic ids makes recomputation stable, a bounded window lets late events merge sessions transparently, and versioned rules keep funnel trends interpretable when thresholds change. Arrival-order ids fragment sessions permanently under retries and delay. Dropping late events biases funnels against mobile users. Recomputing all history nightly makes every historical number perpetually provisional and expensive. Bounded restatement with explicit rules is the honest middle this design question tests. Related trap: From the product's usage pattern and sensitivity analysis, documented as a versioned rule. Thirty minutes is a convention, not a law; the sin is changing it silently between reporting periods.",
+    "references": [],
+    "tags": [
+      "sessionisation",
+      "user",
+      "activity"
+    ],
+    "source": "ai-muse"
+  }
+]

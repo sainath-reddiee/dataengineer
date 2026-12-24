@@ -1,0 +1,28 @@
+{
+  "slug": "behavioural-situational",
+  "title": "Behavioural Situational Judgement Practice",
+  "shortTitle": "Behavioural Situational",
+  "provider": "DataEngineer Hub",
+  "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
+  "description": "Situational-judgement scenarios for behavioural rounds: ownership, conflict, prioritisation and growth. Rehearses judgement calls; spoken STAR stories remain the real preparation.",
+  "longDescription": "Each question is a situational-judgement scenario, not a STAR story. It rehearses the judgement call underneath a behavioural prompt — what to own, escalate, refuse or repair first. It does not replace preparing and speaking your own STAR stories aloud with your own numbers. No vendor exam; the pass mark is a study bar for this app.",
+  "durationMinutes": 30,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Ownership & incidents",
+    "Conflict & stakeholders",
+    "Judgement & prioritisation",
+    "Growth & motivation"
+  ],
+  "difficulty": "Intermediate",
+  "officialUrl": "https://dataengineerhub.blog/interview-prep/behavioural/",
+  "prerequisites": [
+    "You have draft STAR stories from your own work to speak aloud"
+  ],
+  "heroGradient": "from-rose-600 via-pink-700 to-fuchsia-800",
+  "icon": "BookOpen",
+  "color": "rose"
+}

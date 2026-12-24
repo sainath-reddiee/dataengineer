@@ -1,0 +1,28 @@
+{
+  "slug": "system-design-decisions",
+  "title": "System Design Decisions Practice",
+  "shortTitle": "System Design Decisions",
+  "provider": "DataEngineer Hub",
+  "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
+  "description": "Design-decision scenarios: prompts, trade-offs, estimation and failure modes. Checks design judgement; does not measure end-to-end design ability.",
+  "longDescription": "Each question checks one design decision — a prompt's first move, a trade-off, an estimation, or a failure mode. That is design judgement in slices; it does not measure end-to-end design ability, which only a full spoken design against a fresh prompt can show. Pair this set with the worked scenarios on the system-design track. No vendor exam; the pass mark is a study bar for this app.",
+  "durationMinutes": 40,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Design prompts",
+    "Trade-offs",
+    "Estimation",
+    "Failure modes"
+  ],
+  "difficulty": "Advanced",
+  "officialUrl": "https://dataengineerhub.blog/interview-prep/system-design/",
+  "prerequisites": [
+    "You can sketch ingestion, modelling, quality gates and serving for one pipeline"
+  ],
+  "heroGradient": "from-indigo-600 via-violet-700 to-purple-900",
+  "icon": "Layers",
+  "color": "indigo"
+}
