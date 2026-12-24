@@ -303,7 +303,7 @@
     ],
     "relatedArticles": [
       "dbt-tests-pass-bad-data",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "sources": [
@@ -1051,7 +1051,7 @@
     ],
     "relatedArticles": [
       "dbt-tests-pass-bad-data",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "sources": [

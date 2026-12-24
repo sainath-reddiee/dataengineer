@@ -1110,8 +1110,8 @@
       "how-to-automate-ingestion-with-snowpipe-in-snowflake"
     ],
     "relatedArticles": [
-      "advanced-snowflake-interview-questions-experienced",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-expert-interview-questions",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."

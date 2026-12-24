@@ -128,7 +128,7 @@
       "how-to-build-audit-trail-in-dbt"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ],
@@ -275,7 +275,7 @@
       "how-to-calculate-running-totals-in-dbt"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ],
@@ -444,7 +444,7 @@
       "how-to-calculate-running-totals-in-dbt"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ],
@@ -579,7 +579,7 @@
       "how-to-calculate-running-totals-in-dbt"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ],
@@ -721,7 +721,7 @@
       "how-to-fix-skewed-joins-in-apache-spark"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ],

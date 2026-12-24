@@ -467,7 +467,7 @@
       "how-to-calculate-running-totals-in-dbt"
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt",
       "dbt-column-lineage-browser-select-star-limits"
     ]
@@ -660,7 +660,7 @@
     ],
     "relatedArticles": [
       "dbr-fusion-engine-migration-guide",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ]
   },

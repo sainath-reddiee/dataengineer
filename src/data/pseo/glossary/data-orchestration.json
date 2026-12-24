@@ -96,7 +96,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ]
   },

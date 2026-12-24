@@ -131,7 +131,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -315,7 +315,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -854,7 +854,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -983,7 +983,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -1112,7 +1112,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -1249,7 +1249,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -1386,7 +1386,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
@@ -1523,7 +1523,7 @@
     ],
     "relatedArticles": [
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "airflow-etl-audit-logger-snowflake"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
