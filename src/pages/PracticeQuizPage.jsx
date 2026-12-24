@@ -230,6 +230,11 @@ const PracticeQuizPage = () => {
                     No vendor exam behind this track — the time is our suggested pace for the drill, and there is no pass mark.
                   </p>
                 )}
+                {quiz.questions.some((q) => q.source?.startsWith('ai-') && !q.reviewedAt) && (
+                  <p className="mt-3 text-sm text-amber-200">
+                    Some questions in this bank are AI-assisted · pending human review. Each one is labelled on the question.
+                  </p>
+                )}
                 {bankSmaller && (
                   <p className="mt-3 text-sm text-white/85">
                     Our bank is smaller than the exam, so a timed mock here is the whole bank at exam pace — not a

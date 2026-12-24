@@ -343,7 +343,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-03",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-whole-stage-codegen-and-what-breaks-it",
@@ -390,7 +391,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-04",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-reading-spill-in-the-spark-ui",
@@ -437,7 +439,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-08",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-driver-oom-from-collect-topandas",
@@ -484,7 +487,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-09",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-repartition-vs-coalesce-before-write",
@@ -531,7 +535,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-10",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-rolling-sums-rows-vs-range-frames",
@@ -578,7 +583,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-11",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-streaming-checkpoint-identity-and-restart-safety",
@@ -625,7 +631,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-14",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-executor-sizing-from-shuffle-volume-and-spot-loss",
@@ -672,7 +679,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-15",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-testing-pyspark-transformations",
@@ -719,7 +727,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-16",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-shuffle-partition-count-default-200-vs-data-size",
@@ -766,7 +775,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-20",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1106,7 +1116,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-01",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-narrow-vs-wide-transformations-and-stage-boundaries",
@@ -1153,7 +1164,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-02",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-aqe-coalescing-shuffle-partitions",
@@ -1200,7 +1212,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-05",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-sort-merge-vs-shuffle-hash-join",
@@ -1247,7 +1260,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-06",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-bucketing-vs-partitioning-for-repeated-joins",
@@ -1294,7 +1308,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-07",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-incremental-apply-without-a-lakehouse-merge",
@@ -1341,7 +1356,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-12",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-schema-evolution-reading-parquet",
@@ -1388,7 +1404,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-13",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-backfill-with-dynamic-partition-overwrite",
@@ -1435,7 +1452,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-17",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-quarantine-vs-fail-fast-data-quality-gates",
@@ -1482,7 +1500,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-18",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-join-explosion-guardrails",
@@ -1529,7 +1548,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "SP-W3-19",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1869,7 +1889,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-01",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-leader-epoch-and-truncation",
@@ -1916,7 +1937,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-03",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-idempotent-producer-sequence-numbers",
@@ -1963,7 +1985,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-04",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-auto-commit-vs-manual-offset-commit",
@@ -2010,7 +2033,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-05",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-sticky-partitioning-and-batching-for-keyless-records",
@@ -2057,7 +2081,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-06",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-transitive-schema-compatibility",
@@ -2104,7 +2129,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-07",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-cooperative-rebalancing-behaviour",
@@ -2151,7 +2177,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-08",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-lag-in-time-not-just-messages",
@@ -2198,7 +2225,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-09",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-producer-batching-linger-and-compression-maths",
@@ -2245,7 +2273,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-14",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-schema-contract-gate-in-ci",
@@ -2292,7 +2321,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-16",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-quotas-and-noisy-tenant-throttling",
@@ -2339,7 +2369,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-17",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-topic-retention-cost-governance",
@@ -2386,7 +2417,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-18",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-safe-consumer-group-replay-reset",
@@ -2433,7 +2465,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-19",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-acl-least-privilege-for-producers-consumers",
@@ -2480,7 +2513,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-20",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2824,7 +2858,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-02",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-kafka-connect-dlq-and-error-tolerance",
@@ -2871,7 +2906,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-10",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-debezium-style-cdc-snapshot-vs-streaming",
@@ -2918,7 +2954,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-11",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-ktable-state-stores-and-changelog-restore",
@@ -2965,7 +3002,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-12",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-streams-windowing-grace-period-and-late-records",
@@ -3012,7 +3050,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-13",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "spark-kafka-outbox-pattern-vs-dual-write",
@@ -3059,7 +3098,8 @@
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only.",
      "proofKind": "Decision/lab",
      "slotId": "KF-W3-15",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },

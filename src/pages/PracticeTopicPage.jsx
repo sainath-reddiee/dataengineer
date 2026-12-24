@@ -94,7 +94,7 @@ const PracticeTopicPage = () => {
                 key={q.id}
                 className="bg-slate-900/80 border border-slate-800 rounded-xl p-6"
               >
-                <div className="text-xs text-slate-500 mb-2">Q{i + 1} · {q.difficulty}</div>
+                <div className="text-xs text-slate-500 mb-2">Q{i + 1} · {q.difficulty}{q.source?.startsWith('ai-') && !q.reviewedAt ? ' · AI-assisted · pending human review' : ''}</div>
                 <h2 className="text-lg font-semibold text-white mb-3 leading-snug">{q.stem}</h2>
                 <ul className="space-y-1.5 mb-4">
                   {q.options.map((o) => {

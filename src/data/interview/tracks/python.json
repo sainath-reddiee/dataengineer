@@ -350,7 +350,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-03",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-flattening-nested-json-without-losing-grain",
@@ -397,7 +398,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-05",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-connect-vs-read-timeouts",
@@ -444,7 +446,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-06",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-retry-adapter-configuration",
@@ -491,7 +494,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-07",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-concurrency-vs-aggregate-rate-limit",
@@ -538,7 +542,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-08",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-schema-drift-extra-missing-retyped",
@@ -585,7 +590,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-09",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-explicit-coercion-with-quarantine-counts",
@@ -632,7 +638,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-10",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-parameterised-queries-never-string-built-sql",
@@ -679,7 +686,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-15",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-connection-pool-exhaustion",
@@ -726,7 +734,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-16",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-conditional-requests-with-etag",
@@ -773,7 +782,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-25",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1121,7 +1131,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-02",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-mock-the-boundary-not-the-logic",
@@ -1168,7 +1179,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-17",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-parametrised-boundary-tests",
@@ -1215,7 +1227,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-18",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-cli-contract-and-exit-codes",
@@ -1262,7 +1275,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-20",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-structured-logging-with-run-id",
@@ -1309,7 +1323,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-21",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1657,7 +1672,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-01",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-parquet-vs-csv-for-landed-data",
@@ -1704,7 +1720,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-04",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-lazy-vs-eager-dataframe-execution",
@@ -1751,7 +1768,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-11",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-dtype-memory-blow-up",
@@ -1798,7 +1816,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-13",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-row-inserts-vs-bulk-load",
@@ -1845,7 +1864,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-14",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-profiling-before-optimising",
@@ -1892,7 +1912,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-22",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-set-based-dedupe-vs-nested-loops",
@@ -1939,7 +1960,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-23",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2279,7 +2301,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-12",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2627,7 +2650,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-19",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "python-lab-script-to-scheduled-pipeline",
@@ -2674,7 +2698,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "PY-W2-24",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }

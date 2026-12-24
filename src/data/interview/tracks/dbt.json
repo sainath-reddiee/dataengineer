@@ -348,7 +348,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Add it to staging first (one line), then flow it through; the shortcut is exactly how five marts end up with five definitions of the same column."
+     "trapAnswer": "Add it to staging first (one line), then flow it through; the shortcut is exactly how five marts end up with five definitions of the same column.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-config-precedence",
@@ -396,7 +397,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "An in-model or YAML override on that model outranks the project file; grep for `materialized` in the model and its YAML before blaming dbt."
+     "trapAnswer": "An in-model or YAML override on that model outranks the project file; grep for `materialized` in the model and its YAML before blaming dbt.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-renaming-models-safely",
@@ -444,7 +446,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Consumers outside the DAG: BI tools, spreadsheets, other projects reading the relation by name. Exposures and lineage exist to enumerate exactly those."
+     "trapAnswer": "Consumers outside the DAG: BI tools, spreadsheets, other projects reading the relation by name. Exposures and lineage exist to enumerate exactly those.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-ephemeral-inlining-cost",
@@ -492,7 +495,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Usually compute dominates; storing a small intermediate table costs paise while recomputing a heavy join five times costs credits and wall-clock."
+     "trapAnswer": "Usually compute dominates; storing a small intermediate table costs paise while recomputing a heavy join five times costs credits and wall-clock.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -835,7 +839,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "The model's `on_schema_change`; with the default, the column never landed and nothing failed — check target schema against compiled SELECT."
+     "trapAnswer": "The model's `on_schema_change`; with the default, the column never landed and nothing failed — check target schema against compiled SELECT.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-incremental-strategy-reruns",
@@ -883,7 +888,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Duplicates. Reruns are a when, not an if; idempotency must come from the strategy, not from hoping the scheduler behaves."
+     "trapAnswer": "Duplicates. Reruns are a when, not an if; idempotency must come from the strategy, not from hoping the scheduler behaves.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-microbatch-windows",
@@ -931,7 +937,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Merge leaves the deleted row in the target because absence is not an update; slice replacement removes it because the window is rebuilt from source truth."
+     "trapAnswer": "Merge leaves the deleted row in the target because absence is not an update; slice replacement removes it because the window is rebuilt from source truth.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-source-deletes-incremental",
@@ -979,7 +986,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Lookback widens which existing rows are reprocessed; a deleted row exists in no window. Absence carries no signal merge can act on."
+     "trapAnswer": "Lookback widens which existing rows are reprocessed; a deleted row exists in no window. Absence carries no signal merge can act on.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-is-incremental-first-run",
@@ -1027,7 +1035,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Relation missing → guard false → full rebuild from the unfiltered query, which is the safe self-healing path if the filter is inside the guard."
+     "trapAnswer": "Relation missing → guard false → full rebuild from the unfiltered query, which is the safe self-healing path if the filter is inside the guard.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-backfill-one-date",
@@ -1075,7 +1084,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — it replays duplicates and blows the window. A scoped, idempotent slice merge plus reconciliation is both faster and more provably correct."
+     "trapAnswer": "No — it replays duplicates and blows the window. A scoped, idempotent slice merge plus reconciliation is both faster and more provably correct.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1418,7 +1428,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Snapshot corruption or duplicate source keys at snapshot time; exactly one current row per key is the invariant to test."
+     "trapAnswer": "Snapshot corruption or duplicate source keys at snapshot time; exactly one current row per key is the invariant to test.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-point-in-time-snapshot-join",
@@ -1466,7 +1477,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "February revenue moves segments retroactively, so published numbers stop being reproducible — the exact failure snapshots exist to prevent."
+     "trapAnswer": "February revenue moves segments retroactively, so published numbers stop being reproducible — the exact failure snapshots exist to prevent.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-snapshot-missed-intermediate-changes",
@@ -1514,7 +1526,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Strategy decides how change is detected at run time; neither strategy can see states that no longer exist when the run happens. Frequency or CDC is the lever."
+     "trapAnswer": "Strategy decides how change is detected at run time; neither strategy can see states that no longer exist when the run happens. Frequency or CDC is the lever.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-snapshot-hard-delete-invalidation",
@@ -1562,7 +1575,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Hard-delete invalidation on the snapshot feeding the mart, then whether the mart filters current rows at all."
+     "trapAnswer": "Hard-delete invalidation on the snapshot feeding the mart, then whether the mart filters current rows at all.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1905,7 +1919,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Grain enforcement — duplicate lines now flow into revenue sums undetected. Replace the test with the combination version instead of removing coverage."
+     "trapAnswer": "Grain enforcement — duplicate lines now flow into revenue sums undetected. Replace the test with the combination version instead of removing coverage.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-generic-vs-singular-tests",
@@ -1953,7 +1968,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Maintenance and inconsistency — each copy drifts; generic tests exist so one fix improves every application at once."
+     "trapAnswer": "Maintenance and inconsistency — each copy drifts; generic tests exist so one fix improves every application at once.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-unit-tests-mocked-inputs",
@@ -2001,7 +2017,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Data tests on the built relation; unit tests deliberately replace real inputs, so they verify logic, never data quality."
+     "trapAnswer": "Data tests on the built relation; unit tests deliberately replace real inputs, so they verify logic, never data quality.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-freshness-thresholds-cadence",
@@ -2049,7 +2066,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "A silently stopped source load — models build green on stale data and dashboards look plausible while ageing. Tune thresholds, never delete the tripwire."
+     "trapAnswer": "A silently stopped source load — models build green on stale data and dashboards look plausible while ageing. Tune thresholds, never delete the tripwire.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-test-severity-store-failures",
@@ -2097,7 +2115,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Nothing blocks; a real breakage ships with the same warning as the nightly quirk. Thresholds are what separate tolerated noise from incident."
+     "trapAnswer": "Nothing blocks; a real breakage ships with the same warning as the nightly quirk. Thresholds are what separate tolerated noise from incident.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-reconciliation-test-design",
@@ -2145,7 +2164,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Passes while two days are wrong. Reconciliation grain must match the grain at which errors occur and finance reports: daily."
+     "trapAnswer": "Passes while two days are wrong. Reconciliation grain must match the grain at which errors occur and finance reports: daily.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2488,7 +2508,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Yes: git history is forever, clones multiply, and rotation means rewriting history. Secrets belong in environment/secret managers, referenced via env_var."
+     "trapAnswer": "Yes: git history is forever, clones multiply, and rotation means rewriting history. Secrets belong in environment/secret managers, referenced via env_var.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-generate-schema-name",
@@ -2536,7 +2557,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "The concatenated default name; dashboards were granted on `finance`, dbt built into `prod_finance`. Check compiled relation names before granting."
+     "trapAnswer": "The concatenated default name; dashboards were granted on `finance`, dbt built into `prod_finance`. Check compiled relation names before granting.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-package-pinning-upgrades",
@@ -2584,7 +2606,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Production, if CI floats. Pinning moves discovery to a reviewed upgrade PR with tests attached."
+     "trapAnswer": "Production, if CI floats. Pinning moves discovery to a reviewed upgrade PR with tests attached.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-adapter-dispatch-macros",
@@ -2632,7 +2655,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Override points: consumers replace one implementation without forking the whole macro, and new adapters add files instead of editing a growing conditional."
+     "trapAnswer": "Override points: consumers replace one implementation without forking the whole macro, and new adapters add files instead of editing a growing conditional.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-grants-surviving-rebuilds",
@@ -2680,7 +2704,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Race windows where dashboards fail between rebuild and re-grant, plus access intent living in a cron job nobody reviews. Config makes grants atomic with the build."
+     "trapAnswer": "Race windows where dashboards fail between rebuild and re-grant, plus access intent living in a cron job nobody reviews. Config makes grants atomic with the build.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -3023,7 +3048,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Your mart against last week's upstream shape. Artifact freshness is part of CI correctness; regenerate state from every production run."
+     "trapAnswer": "Your mart against last week's upstream shape. Artifact freshness is part of CI correctness; regenerate state from every production run.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-selector-syntax",
@@ -3071,7 +3097,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "`run` builds models only; downstream tests and any non-model nodes need `build`, and rpt_revenue may sit outside the selected graph entirely."
+     "trapAnswer": "`run` builds models only; downstream tests and any non-model nodes need `build`, and rpt_revenue may sit outside the selected graph entirely.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-retry-from-failure",
@@ -3119,7 +3146,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Mostly idempotent if strategies are keyed, but it burns credits, extends the outage window, and re-exposes append-style models to duplication. Retry exists for transient failure economics."
+     "trapAnswer": "Mostly idempotent if strategies are keyed, but it burns credits, extends the outage window, and re-exposes append-style models to duplication. Retry exists for transient failure economics.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-build-vs-run-test",
@@ -3167,7 +3195,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "build — protection must be ordered before consumption, not reported after publication."
+     "trapAnswer": "build — protection must be ordered before consumption, not reported after publication.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-empty-flag-schema-checks",
@@ -3215,7 +3244,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Value-level ones: duplicates, wrong totals, freshness, volume drops. It is a schema gate complementing, never replacing, data tests on real or sampled data."
+     "trapAnswer": "Value-level ones: duplicates, wrong totals, freshness, volume drops. It is a schema gate complementing, never replacing, data tests on real or sampled data.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -3270,7 +3300,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "The exposure declaration; lineage only shows what was declared, and undeclared consumers are invisible until they page you."
+     "trapAnswer": "The exposure declaration; lineage only shows what was declared, and undeclared consumers are invisible until they page you.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-semantic-layer-ratio-metrics",
@@ -3318,7 +3349,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Volume skew between days grows, so equal-weighting daily rates diverges further from the true ratio exactly when leadership watches closest."
+     "trapAnswer": "Volume skew between days grows, so equal-weighting daily rates diverges further from the true ratio exactly when leadership watches closest.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-model-access-groups",
@@ -3366,7 +3398,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Documentation relies on everyone reading and remembering; access config fails compilation at the moment of violation, for every future joiner automatically."
+     "trapAnswer": "Documentation relies on everyone reading and remembering; access config fails compilation at the moment of violation, for every future joiner automatically.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-model-versions-deprecation",
@@ -3414,7 +3447,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Inflates it by lines-per-order with no error anywhere — the most dangerous change class, which is why it gets a version, not a quiet edit."
+     "trapAnswer": "Inflates it by lines-per-order with no error anywhere — the most dangerous change class, which is why it gets a version, not a quiet edit.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-orchestration-sla-alerting",
@@ -3462,7 +3496,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Yesterday's data, green, email silent. Clock scheduling without a freshness gate cannot distinguish late source from healthy run."
+     "trapAnswer": "Yesterday's data, green, email silent. Clock scheduling without a freshness gate cannot distinguish late source from healthy run.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -3517,7 +3552,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Warehouse concurrency queueing and resource contention; 32 simultaneous heavy queries share fixed compute, each runs slower, some spill or time out."
+     "trapAnswer": "Warehouse concurrency queueing and resource contention; 32 simultaneous heavy queries share fixed compute, each runs slower, some spill or time out.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-slow-model-triage",
@@ -3565,7 +3601,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Masked. Cost per run stays inflated, the fanout keeps growing, and the incident recurs at a higher burn rate. Shape first, size second."
+     "trapAnswer": "Masked. Cost per run stays inflated, the fanout keeps growing, and the incident recurs at a higher burn rate. Shape first, size second.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-transient-tables-snowflake",
@@ -3613,7 +3650,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Snapshot history — it accumulates states the source has overwritten; losing it loses the past itself, not just a rebuildable copy."
+     "trapAnswer": "Snapshot history — it accumulates states the source has overwritten; losing it loses the past itself, not just a rebuildable copy.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-silent-empty-model-diagnosis",
@@ -3661,7 +3699,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "The predicate is deterministically false for every row; empty is the correct output of the written logic, not a glitch. Read compiled SQL before rerunning anything."
+     "trapAnswer": "The predicate is deterministically false for every row; empty is the correct output of the written logic, not a glitch. Read compiled SQL before rerunning anything.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "dbt-ist-utc-cutoff-incident",
@@ -3709,7 +3748,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "The orders are present but mis-dated; scheduling changes when you read, not which business date a timestamp belongs to. Conversion fixes attribution."
+     "trapAnswer": "The orders are present but mis-dated; scheduling changes when you read, not which business date a timestamp belongs to. Conversion fixes attribution.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }

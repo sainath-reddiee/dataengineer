@@ -327,7 +327,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Shared conformed core plus a support extension keyed the same way. Extension yes, rival definition no."
+     "trapAnswer": "Shared conformed core plus a support extension keyed the same way. Extension yes, rival definition no.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-degenerate-dimension-identifier",
@@ -371,7 +372,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Status history is a real dimension or accumulating snapshot; the order number itself remains degenerate on the line fact."
+     "trapAnswer": "Status history is a real dimension or accumulating snapshot; the order number itself remains degenerate on the line fact.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-surrogate-key-stability",
@@ -415,7 +417,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Deterministic hashing helps distributed loads, but collisions, key-format changes, and PII-in-hash concerns need explicit handling; it is a choice, not a free lunch."
+     "trapAnswer": "Deterministic hashing helps distributed loads, but collisions, key-format changes, and PII-in-hash concerns need explicit handling; it is a choice, not a free lunch.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-accumulating-snapshot-milestones",
@@ -459,7 +462,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Keep event facts in Silver/Bronze for audit; the snapshot is a presentation grain. Both grains can coexist with declared purposes."
+     "trapAnswer": "Keep event facts in Silver/Bronze for audit; the snapshot is a presentation grain. Both grains can coexist with declared purposes.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-ragged-hierarchy-bridge",
@@ -503,7 +507,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Generate a flattened view from the bridge with documented fill semantics, and test rollup totals against leaf totals — the tool's limit must not redefine the data."
+     "trapAnswer": "Generate a flattened view from the bridge with documented fill semantics, and test rollup totals against leaf totals — the tool's limit must not redefine the data.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-bridge-allocation-weights",
@@ -547,7 +552,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Version the bridge or restate with audit trail; silently editing weights rewrites commission history people were paid on."
+     "trapAnswer": "Version the bridge or restate with audit trail; silently editing weights rewrites commission history people were paid on.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-hash-key-input-normalisation",
@@ -591,7 +597,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Collision strength was never the bug — input normalisation was. A stronger hash of inconsistent inputs duplicates just as reliably."
+     "trapAnswer": "Collision strength was never the bug — input normalisation was. A stronger hash of inconsistent inputs duplicates just as reliably.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-periodic-snapshot-averaging",
@@ -635,7 +642,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Last snapshot in month, not average — different question, different aggregation, both defined in the metric layer."
+     "trapAnswer": "Last snapshot in month, not average — different question, different aggregation, both defined in the metric layer.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-chasm-trap-two-facts",
@@ -679,7 +687,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Breaks equal amounts and hides the grain error. Pre-aggregation is the fix; DISTINCT is a coincidence generator."
+     "trapAnswer": "Breaks equal amounts and hides the grain error. Pre-aggregation is the fix; DISTINCT is a coincidence generator.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-unwinding-forked-dimension",
@@ -723,7 +732,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Policy without migration help produces shadow copies. Fund the migration, prove equivalence, then enforce."
+     "trapAnswer": "Policy without migration help produces shadow copies. Fund the migration, prove equivalence, then enforce.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-identity-resolution-survivorship",
@@ -767,7 +777,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Shared family emails and recycled addresses fuse strangers. Multi-signal matching with thresholds, or accept duplicates."
+     "trapAnswer": "Shared family emails and recycled addresses fuse strangers. Multi-signal matching with thresholds, or accept duplicates.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1098,7 +1109,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "History overwritten before the upgrade is unrecoverable. If full history might ever matter, start Type 2."
+     "trapAnswer": "History overwritten before the upgrade is unrecoverable. If full history might ever matter, start Type 2.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-overlapping-scd2-windows-repair",
@@ -1142,7 +1154,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "DISTINCT hides duplication in one report and breaks legitimate repeats elsewhere. Fix the dimension invariant and test it in CI."
+     "trapAnswer": "DISTINCT hides duplication in one report and breaks legitimate repeats elsewhere. Fix the dimension invariant and test it in CI.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-late-facts-restatement-window",
@@ -1186,7 +1199,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Accuracy with versioning, yes; silent mutation of closed periods destroys comparability and audit trust. Restatement is a governed event, not a background process."
+     "trapAnswer": "Accuracy with versioning, yes; silent mutation of closed periods destroys comparability and audit trust. Restatement is a governed event, not a background process.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1525,7 +1539,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Architecture follows change rate, audit need, and consumer shape — fashion is not a requirement. Name the force or simplify."
+     "trapAnswer": "Architecture follows change rate, audit need, and consumer shape — fashion is not a requirement. Name the force or simplify.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-one-big-table-decision-numbers",
@@ -1569,7 +1584,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Measure first — slow BI is often unfiltered scans or wrong grain, not join count. Flattening to hide a query problem exports the cost to every load."
+     "trapAnswer": "Measure first — slow BI is often unfiltered scans or wrong grain, not join count. Flattening to hide a query problem exports the cost to every load.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-obt-cost-evidence-at-scale",
@@ -1613,7 +1629,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Dogma loses to evidence in both directions. Pilot, measure total cost, and let workloads differ."
+     "trapAnswer": "Dogma loses to evidence in both directions. Pilot, measure total cost, and let workloads differ.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1952,7 +1969,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Neither — an unexplained number is unusable for decisions. Itemise, decide, name variants distinctly."
+     "trapAnswer": "Neither — an unexplained number is unusable for decisions. Itemise, decide, name variants distinctly.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2291,7 +2309,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Only against a trusted reference — reconciliation, sampling audits, cross-system agreement. Without a reference, claim validity, not accuracy."
+     "trapAnswer": "Only against a trusted reference — reconciliation, sampling audits, cross-system agreement. Without a reference, claim validity, not accuracy.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-uniqueness-test-at-grain",
@@ -2335,7 +2354,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Replace it with the grain-correct test; deleting removes duplicate detection entirely to fix a specification error."
+     "trapAnswer": "Replace it with the grain-correct test; deleting removes duplicate detection entirely to fix a specification error.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-orphan-threshold-severity-policy",
@@ -2379,7 +2399,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Dropping understates totals invisibly. Unknown member keeps totals reconciled and the problem measurable."
+     "trapAnswer": "Dropping understates totals invisibly. Unknown member keeps totals reconciled and the problem measurable.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-quarantine-replay-idempotent",
@@ -2423,7 +2444,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Later dedupe is where duplicates go to become permanent. Merge at grain during replay, or don't replay."
+     "trapAnswer": "Later dedupe is where duplicates go to become permanent. Merge at grain during replay, or don't replay.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-blocking-publish-month-end",
@@ -2467,7 +2489,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Rerunning without diagnosis can pass by timing luck while the defect persists. Understand, bound, then decide."
+     "trapAnswer": "Rerunning without diagnosis can pass by timing luck while the defect persists. Understand, bound, then decide.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-vendor-feed-contract-escalation",
@@ -2511,7 +2534,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Robustness for known variance, yes; unlimited absorption hides the defect and its cost from the party who can fix it."
+     "trapAnswer": "Robustness for known variance, yes; unlimited absorption hides the defect and its cost from the party who can fix it.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2850,7 +2874,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Defensive consumers help, but `SELECT *` is itself the fragility. Explicit columns plus contract enforcement beats hoping every consumer guessed right."
+     "trapAnswer": "Defensive consumers help, but `SELECT *` is itself the fragility. Explicit columns plus contract enforcement beats hoping every consumer guessed right.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-tokenisation-vs-masking-joins",
@@ -2894,7 +2919,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — email space is enumerable; unsalted hashes are reversible by dictionary attack and still personal data under most regimes. Salted/keyed hashing or vault tokens, with governance."
+     "trapAnswer": "No — email space is enumerable; unsalted hashes are reversible by dictionary attack and still personal data under most regimes. Salted/keyed hashing or vault tokens, with governance.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-schema-drift-three-cases",
@@ -2938,7 +2964,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "It defers drift to query time, where every consumer discovers it separately and inconsistently. Detect at ingestion, decide once."
+     "trapAnswer": "It defers drift to query time, where every consumer discovers it separately and inconsistently. Detect at ingestion, decide once.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-erasure-vs-scd2-history",
@@ -2982,7 +3009,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Over-deletion breaks financial records that retention law may require keeping. Erase personal data, preserve lawful aggregates — scope set with legal counsel."
+     "trapAnswer": "Over-deletion breaks financial records that retention law may require keeping. Erase personal data, preserve lawful aggregates — scope set with legal counsel.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-renaming-gold-column-expand-contract",
@@ -3026,7 +3054,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Permanent aliases become undocumented dual truth. Alias with expiry date and usage monitoring, or don't start."
+     "trapAnswer": "Permanent aliases become undocumented dual truth. Alias with expiry date and usage monitoring, or don't start.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "modelling-dq-deprecating-gold-table-safely",
@@ -3070,7 +3099,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Quarter-end and year-end jobs complain exactly once, at the worst moment. Log evidence over silence."
+     "trapAnswer": "Quarter-end and year-end jobs complain exactly once, at the worst moment. Log evidence over silence.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }

@@ -812,7 +812,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — HAVING runs with GROUP BY, still before windows; only an outer query or QUALIFY can filter them."
+     "trapAnswer": "No — HAVING runs with GROUP BY, still before windows; only an outer query or QUALIFY can filter them.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-ntile-uneven-buckets",
@@ -856,7 +857,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Not necessarily — NTILE cuts by row position, splitting equals across Q1/Q2; add a tie-breaker for determinism and disclose the split."
+     "trapAnswer": "Not necessarily — NTILE cuts by row position, splitting equals across Q1/Q2; add a tie-breaker for determinism and disclose the split.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1279,7 +1281,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "`COUNT(DISTINCT COALESCE(customer_id,-1))` = 3 here; the sentinel must be a value that cannot occur naturally."
+     "trapAnswer": "`COUNT(DISTINCT COALESCE(customer_id,-1))` = 3 here; the sentinel must be a value that cannot occur naturally.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-average-of-averages",
@@ -1323,7 +1326,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Only when every group has equal denominator, or when the metric is deliberately defined per-branch rather than per-ticket — then label it so."
+     "trapAnswer": "Only when every group has equal denominator, or when the metric is deliberately defined per-branch rather than per-ticket — then label it so.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-ratio-of-sums",
@@ -1367,7 +1371,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Yes, equal denominators make average-of-ratios equal ratio-of-sums; the equality is the exception that hides the bug in test data."
+     "trapAnswer": "Yes, equal denominators make average-of-ratios equal ratio-of-sums; the equality is the exception that hides the bug in test data.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1802,7 +1807,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — rows now differ, DISTINCT keeps both; dedupe on the business key, not whole-row equality."
+     "trapAnswer": "No — rows now differ, DISTINCT keeps both; dedupe on the business key, not whole-row equality.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-scd1-vs-scd2-decision",
@@ -1846,7 +1852,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Version spam and join complexity for attributes nobody reports historically; version the attributes with as-was demand, overwrite the rest."
+     "trapAnswer": "Version spam and join complexity for attributes nobody reports historically; version the attributes with as-was demand, overwrite the rest.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-cdc-deletes-tombstones",
@@ -1890,7 +1897,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Cancelled P2 — filtering deletes converts a delete into a no-op and the policy lives forever."
+     "trapAnswer": "Cancelled P2 — filtering deletes converts a delete into a no-op and the policy lives forever.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-merge-duplicate-source-keys",
@@ -1934,7 +1942,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — rows still duplicate the key; DISTINCT dedupes whole rows, not keys. Grain collapse needs a winner rule."
+     "trapAnswer": "No — rows still duplicate the key; DISTINCT dedupes whole rows, not keys. Grain collapse needs a winner rule.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-late-arriving-dimension-unknown-member",
@@ -1978,7 +1987,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Revenue reporting stalls or closes incomplete; unknown-member loading keeps totals right and attributes pending, with the gap visible."
+     "trapAnswer": "Revenue reporting stalls or closes incomplete; unknown-member loading keeps totals right and attributes pending, with the gap visible.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-watermark-boundary-overlap-merge",
@@ -2022,7 +2032,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Skipped permanently — watermark must derive from data actually processed, not wall-clock time."
+     "trapAnswer": "Skipped permanently — watermark must derive from data actually processed, not wall-clock time.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2457,7 +2468,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Pruning can help inside one query, but the view contract still exposes every column and breaks on schema change; explicit projection is the durable fix."
+     "trapAnswer": "Pruning can help inside one query, but the view contract still exposes every column and breaks on schema change; explicit projection is the durable fix.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-data-skew-salting",
@@ -2501,7 +2513,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Faster straggler, same imbalance and higher bill; skew is a distribution problem, not a capacity problem."
+     "trapAnswer": "Faster straggler, same imbalance and higher bill; skew is a distribution problem, not a capacity problem.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-clustering-partition-key-choice",
@@ -2545,7 +2558,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Date, because pruning comes from filters; join keys matter for distribution/co-location, a separate decision."
+     "trapAnswer": "Date, because pruning comes from filters; join keys matter for distribution/co-location, a separate decision.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2596,7 +2610,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "False alarm factory; NULL renders as a gap, prompting investigation instead of a performance panic."
+     "trapAnswer": "False alarm factory; NULL renders as a gap, prompting investigation instead of a performance panic.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-null-safe-equality",
@@ -2640,7 +2655,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Sentinel collisions return; NULL-safe equality needs no invented values and states intent."
+     "trapAnswer": "Sentinel collisions return; NULL-safe equality needs no invented values and states intent.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-ist-utc-day-boundary",
@@ -2684,7 +2700,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Hardcoded offsets multiply and break; named timezones per reporting region scale, offsets do not."
+     "trapAnswer": "Hardcoded offsets multiply and break; named timezones per reporting region scale, offsets do not.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-json-flatten-grain",
@@ -2728,7 +2745,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Collapses to one 900 — the distinct-sum fallacy again; fix grain, not arithmetic."
+     "trapAnswer": "Collapses to one 900 — the distinct-sum fallacy again; fix grain, not arithmetic.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-empty-string-vs-null",
@@ -2772,7 +2790,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Counts and joins silently include blanks; boundary normalisation removes the remembering burden from every query."
+     "trapAnswer": "Counts and joins silently include blanks; boundary normalisation removes the remembering burden from every query.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2823,7 +2842,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Whole-row duplicates can be real events; UNION deletes revenue. Dedupe on event identity, not row equality."
+     "trapAnswer": "Whole-row duplicates can be real events; UNION deletes revenue. Dedupe on event identity, not row equality.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-cte-materialisation-reuse",
@@ -2867,7 +2887,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — inlining is legal and sometimes faster; the bug is assuming either behaviour without checking the plan."
+     "trapAnswer": "No — inlining is legal and sometimes faster; the bug is assuming either behaviour without checking the plan.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-recursive-cte-cycles",
@@ -2911,7 +2932,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Depth makes rows distinct, so UNION does not stop the loop; path-based exclusion does."
+     "trapAnswer": "Depth makes rows distinct, so UNION does not stop the loop; path-based exclusion does.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-except-cutover-reconciliation",
@@ -2955,7 +2977,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Both count 2, sum 5 — identical aggregates, disjoint sets. Only set comparison proves equality."
+     "trapAnswer": "Both count 2, sum 5 — identical aggregates, disjoint sets. Only set comparison proves equality.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -3006,7 +3029,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "DISTINCT keeps both, totals still wrong, and nobody was alerted; gates surface defects, silent dedupe hides them."
+     "trapAnswer": "DISTINCT keeps both, totals still wrong, and nobody was alerted; gates surface defects, silent dedupe hides them.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "sql-w1-control-totals-hash-reconciliation",
@@ -3050,7 +3074,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Still match; offsetting errors are invisible to totals. Controls must bind values to keys."
+     "trapAnswer": "Still match; offsetting errors are invisible to totals. Controls must bind values to keys.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }

@@ -120,6 +120,7 @@ export function buildBank(cheatsheets, owner = {}, tracks = []) {
           tip: unit.trap ? `Trap: ${unit.trap}` : null,
           source: `/interview-prep/${track.track}/#${unit.id}`,
           drillPattern: unit.drillPattern || null,
+          provenance: unit.provenance || null,
           trackUnit: true,
         });
       }

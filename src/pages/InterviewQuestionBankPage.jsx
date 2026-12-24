@@ -188,6 +188,7 @@ const InterviewQuestionBankPage = () => {
                             <span className="ac-bq">{item.question}</span>
                             <span className="ac-bmeta">
                               <span className={`ac-chip ac-chip-diff ${difficultyClass(item.difficulty)}`}>{item.difficulty}</span>
+                              {item.provenance === 'ai-muse-pending-review' && <span className="ac-chip">AI-assisted · pending human review</span>}
                               {item.questionType && <span className="ac-chip ac-chip-type">{labelize(item.questionType)}</span>}
                               <span className="ac-chip">{STACK_LABEL[item.stack] || item.stack}</span>
                               {answerTimeLabel(item.answer) && (
