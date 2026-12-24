@@ -10149,8 +10149,11 @@ function buildPracticeQuestionPreview(quizSlug) {
   const sample = questions.slice(0, 8);
   let html = '\n      <h2>Sample questions with explanations</h2>\n';
   html += '      <p>The items below are from this bank so you can study real stems without running JavaScript. The interactive quiz on this page has the full set, a timed mock exam, and per-topic scoring.</p>\n';
+  if (questions.some((q) => q.source?.startsWith('ai-') && !q.reviewedAt)) {
+    html += '      <p><strong>AI-assisted · pending human review:</strong> some questions in this bank carry that label on the question itself; they are validator-checked against official docs and not presented as human-reviewed.</p>\n';
+  }
   sample.forEach((q, i) => {
-    html += `      <h3>${i + 1}. ${escapeHtml(q.stem || '')}</h3>\n      <ul>\n`;
+    html += `      <h3>${i + 1}. ${escapeHtml(q.stem || '')}</h3>\n${q.source?.startsWith('ai-') && !q.reviewedAt ? '      <p><em>AI-assisted · pending human review</em></p>\n' : ''}      <ul>\n`;
     (q.options || []).forEach((o) => {
       const mark = (q.correctIds || []).includes(o.id) ? ' — correct' : '';
       html += `        <li>${escapeHtml(o.text || '')}${escapeHtml(mark)}</li>\n`;

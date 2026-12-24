@@ -551,6 +551,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
                         <span class="ac-kicker">Unit ${pad2(startIndex + i + 1)} · ${escapeHtml(u.concept || '')}</span>
                         ${u.difficulty ? `<span class="ac-chip">${escapeHtml(u.difficulty)}</span>` : ''}
                         ${u.frequency ? `<span class="ac-chip${/constantly|very common|asked/i.test(u.frequency) ? ' ac-chip-hot' : ''}">${escapeHtml(u.frequency)}</span>` : ''}
+                        ${u.provenance === 'ai-muse-pending-review' ? '<span class="ac-chip">AI-assisted · pending human review</span>' : ''}
                       </div>
                       ${unitBodyHtml(u)}
                     </div>
@@ -563,7 +564,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
                     <details id="${escapeHtml(u.id)}">
                       <summary>
                         <span class="ac-inum">${pad2(startIndex + expanded.length + i + 1)}</span>
-                        <span class="ac-iq">${escapeHtml(u.question)}<span class="ac-ic">${escapeHtml([u.concept, u.difficulty, u.frequency].filter(Boolean).join(' · '))}</span></span>
+                        <span class="ac-iq">${escapeHtml(u.question)}<span class="ac-ic">${escapeHtml([u.concept, u.difficulty, u.frequency, u.provenance === 'ai-muse-pending-review' ? 'AI-assisted · pending human review' : null].filter(Boolean).join(' · '))}</span></span>
                         <span class="ac-open" aria-hidden="true"><span class="ac-open-label">Expand +</span><span class="ac-close-label">Close −</span></span>
                       </summary>
                       <div class="ac-in">${unitBodyHtml(u, { showQuestion: false })}
@@ -972,7 +973,7 @@ export function buildPracticeTopicPages() {
     const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
     for (const topic of topics) {
       const items = questions.filter((q) => q.topicSlug === topic.slug);
-      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong><br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
+      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong>${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}<br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
       pages.push({
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,

@@ -354,7 +354,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-01",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-versioning-delete-markers-mfa-delete-shape",
@@ -401,7 +402,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-02",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-prefix-throughput-and-hot-partitions",
@@ -448,7 +450,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-03",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-lake-formation-vs-raw-iam-grants",
@@ -495,7 +498,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-04",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-crawler-schema-evolution-surprises",
@@ -542,7 +546,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-06",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-glue-partitioning-on-write",
@@ -589,7 +594,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-07",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-partition-projection-vs-catalog-partitions",
@@ -636,7 +642,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-09",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-lambda-limits-for-data-work",
@@ -683,7 +690,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-12",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-firehose-buffering-and-format-conversion",
@@ -730,7 +738,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-16",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-transient-emr-with-spot-safely",
@@ -777,7 +786,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-19",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-copy-from-s3-with-manifest-and-validation",
@@ -824,7 +834,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-21",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-vpc-endpoints-and-kms-for-private-lake-access",
@@ -871,7 +882,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-24",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1207,7 +1219,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-08",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-ctas-conversion-to-partitioned-parquet",
@@ -1254,7 +1267,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-10",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-runaway-query-guardrails",
@@ -1301,7 +1315,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-11",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-glue-vs-lambda-vs-emr-decision",
@@ -1348,7 +1363,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-14",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-kinesis-shards-ordering-throughput",
@@ -1395,7 +1411,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-15",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-emr-vs-glue-for-spark",
@@ -1442,7 +1459,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-18",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-athena-vs-redshift-cost-crossover",
@@ -1489,7 +1507,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-22",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1833,7 +1852,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-13",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-msk-vs-kinesis-decision",
@@ -1880,7 +1900,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-17",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-dms-cdc-full-load-plus-ongoing-replication",
@@ -1927,7 +1948,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-23",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2275,7 +2297,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-05",
-     "questionType": "practical"
+     "questionType": "practical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-redshift-distribution-and-sort-keys",
@@ -2322,7 +2345,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-20",
-     "questionType": "theoretical"
+     "questionType": "theoretical",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "aws-cost-allocation-and-iac-drift",
@@ -2369,7 +2393,8 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "slotId": "AW-W2-25",
-     "questionType": "experienced"
+     "questionType": "experienced",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }

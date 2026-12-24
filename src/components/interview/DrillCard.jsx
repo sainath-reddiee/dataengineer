@@ -16,6 +16,7 @@ const DrillCard = ({ item, revealed, onReveal, onRate }) => (
     <div className="ac-drill-meta">
       <span className="ac-chip">{item.difficulty}</span>
       {item.section && <span className="ac-chip">{item.section}</span>}
+      {item.provenance === 'ai-muse-pending-review' && <span className="ac-chip">AI-assisted · pending human review</span>}
       {item.sheetTitle && <span className="ac-chip">{item.sheetTitle}</span>}
     </div>
     <h2>{item.question}</h2>

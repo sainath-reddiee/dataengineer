@@ -104,7 +104,7 @@ export default function UnitCard({
   unit, index, drill, state = 'todo', done = false, ticked = false,
   drilled = false, onToggle, variant = 'expanded', last = false,
 }) {
-  const caption = [unit.concept, unit.difficulty, unit.frequency, done ? 'Done' : null]
+  const caption = [unit.concept, unit.difficulty, unit.frequency, unit.provenance === 'ai-muse-pending-review' ? 'AI-assisted · pending human review' : null, done ? 'Done' : null]
     .filter(Boolean).join(' · ');
   if (variant === 'index') {
     return (

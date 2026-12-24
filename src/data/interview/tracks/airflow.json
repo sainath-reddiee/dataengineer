@@ -349,7 +349,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — for revenue, a noticed gap means wrong reports were already consumed. Replay by design, throttle with max_active_runs, and alert on run age instead."
+     "trapAnswer": "No — for revenue, a noticed gap means wrong reports were already consumed. Replay by design, throttle with max_active_runs, and alert on run age instead.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-timezone-dst-scheduling",
@@ -397,7 +398,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "That is a manual job disguised as a schedule — it will be forgotten once, and the edit itself changes interval generation. Declare the timezone once and let the timetable absorb transitions."
+     "trapAnswer": "That is a manual job disguised as a schedule — it will be forgotten once, and the edit itself changes interval generation. Declare the timezone once and let the timetable absorb transitions.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-asset-scheduling-vs-cron",
@@ -445,7 +447,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — a consumer with five producers and no timeout waits forever when one producer dies silently. Event-driven still needs freshness deadlines and alerting."
+     "trapAnswer": "No — a consumer with five producers and no timeout waits forever when one producer dies silently. Event-driven still needs freshness deadlines and alerting.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-depends-on-past-ordering",
@@ -493,7 +496,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "It limits concurrency but a failed older run does not stop a newer run from starting once a slot frees. Order-sensitive state needs depends_on_past semantics, not just a concurrency cap."
+     "trapAnswer": "It limits concurrency but a failed older run does not stop a newer run from starting once a slot frees. Order-sensitive state needs depends_on_past semantics, not just a concurrency cap.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-late-partner-data-correction",
@@ -541,7 +545,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Then history stays wrong and every trend report lies. Correct the interval, restate affected dates, and communicate the restatement — that is what trustworthy pipelines do."
+     "trapAnswer": "Then history stays wrong and every trend report lies. Correct the interval, restate affected dates, and communicate the restatement — that is what trustworthy pipelines do.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-asset-event-storm-guards",
@@ -589,7 +594,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Manual toggles get forgotten in both directions. Build flood tolerance into the consumer; backfills are routine, not exceptional."
+     "trapAnswer": "Manual toggles get forgotten in both directions. Build flood tolerance into the consumer; backfills are routine, not exceptional.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -644,7 +650,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — the return still travels through XCom in the metadata database. Return a path or table name; move the data through storage or the warehouse."
+     "trapAnswer": "No — the return still travels through XCom in the metadata database. Return a path or table name; move the data through storage or the warehouse.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-operator-hook-connection",
@@ -692,7 +699,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Test DAGs get copied into production and Git history is forever. Even test credentials go in a connection; the habit is the control."
+     "trapAnswer": "Test DAGs get copied into production and Git history is forever. Even test credentials go in a connection; the habit is the control.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-dynamic-task-mapping-runtime",
@@ -740,7 +748,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Mapping creates instances; pools and per-DAG caps still govern concurrency. Expansion without a cap is a self-inflicted burst."
+     "trapAnswer": "Mapping creates instances; pools and per-DAG caps still govern concurrency. Expansion without a cap is a self-inflicted burst.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-templating-interval-bounds",
@@ -788,7 +797,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "That re-derives interval logic in every query and breaks on non-daily schedules. Pass both bounds explicitly; the timetable owns interval maths."
+     "trapAnswer": "That re-derives interval logic in every query and breaks on non-daily schedules. Pass both bounds explicitly; the timetable owns interval maths.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-context-op-kwargs",
@@ -836,7 +846,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "That is a database hit per parse per DAG and freezes structure between parses. Read Variables inside tasks; structure changes go through code deploys."
+     "trapAnswer": "That is a database hit per parse per DAG and freezes structure between parses. Read Variables inside tasks; structure changes go through code deploys.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-taskgroups-readable-graphs",
@@ -884,7 +895,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "No — retries are per task instance. Grouping is visual; a failed task retries alone unless you explicitly wire failure handling."
+     "trapAnswer": "No — retries are per task instance. Grouping is visual; a failed task retries alone unless you explicitly wire failure handling.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-dag-integrity-tests-ci",
@@ -932,7 +944,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Local environments drift from production providers and versions. CI imports in the production image — that parity is the entire point."
+     "trapAnswer": "Local environments drift from production providers and versions. CI imports in the production image — that parity is the entire point.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-setup-teardown-tasks",
@@ -980,7 +993,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Close but wrong at the edges: all_done also fires when provisioning failed, and it does not express the setup relationship for clearing and reruns. Teardown semantics match intent."
+     "trapAnswer": "Close but wrong at the edges: all_done also fires when provisioning failed, and it does not express the setup relationship for clearing and reruns. Teardown semantics match intent.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-join-trigger-rule-empty-branch",
@@ -1028,7 +1042,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Then a failed region publishes partial data as if complete. Always-publish is how silent under-reporting is manufactured."
+     "trapAnswer": "Then a failed region publishes partial data as if complete. Always-publish is how silent under-reporting is manufactured.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1371,7 +1386,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Simplest and most dangerous: upstream reruns may fetch different source data than the original run saw, turning a targeted repair into an uncontrolled reload."
+     "trapAnswer": "Simplest and most dangerous: upstream reruns may fetch different source data than the original run saw, turning a targeted repair into an uncontrolled reload.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-backfill-throttling",
@@ -1419,7 +1435,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Only if intervals are independent. Cumulative or depends_on_past chains must go oldest-first or balances corrupt — order follows data dependency, not impatience."
+     "trapAnswer": "Only if intervals are independent. Cumulative or depends_on_past chains must go oldest-first or balances corrupt — order follows data dependency, not impatience.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-backfill-contamination-control",
@@ -1467,7 +1484,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Later becomes never, and consumers build on contaminated partitions meanwhile. Stopping early bounds the suspect range and the communication problem."
+     "trapAnswer": "Later becomes never, and consumers build on contaminated partitions meanwhile. Stopping early bounds the suspect range and the communication problem.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -1810,7 +1828,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Clearing destroys state and stampedes sources with rechecks, while the dead triggerer stalls the replacements too. Fix the shared component first."
+     "trapAnswer": "Clearing destroys state and stampedes sources with rechecks, while the dead triggerer stalls the replacements too. Fix the shared component first.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2153,7 +2172,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Dev volume hides the failure. The first month-end file turns a working DAG into metadata bloat and scheduler lag — design for production volume, not sample volume."
+     "trapAnswer": "Dev volume hides the failure. The first month-end file turns a working DAG into metadata bloat and scheduler lag — design for production volume, not sample volume.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-secrets-backend-wiring",
@@ -2201,7 +2221,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "They beat plaintext in Git but leak through process inspection and config dumps, and rotation means redeploying workers. Acceptable for small setups, not the target state."
+     "trapAnswer": "They beat plaintext in Git but leak through process inspection and config dumps, and rotation means redeploying workers. Acceptable for small setups, not the target state.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2256,7 +2277,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "First find which limit binds: pool queue, executor queue, or DAG caps each look identical from the task. Raising the wrong knob changes nothing except confidence."
+     "trapAnswer": "First find which limit binds: pool queue, executor queue, or DAG caps each look identical from the task. Raising the wrong knob changes nothing except confidence.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-executor-placement",
@@ -2304,7 +2326,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Isolation is not speed — pod startup adds seconds per task. Short tasks may run slower; the win is resource isolation and elastic scale."
+     "trapAnswer": "Isolation is not speed — pod startup adds seconds per task. Short tasks may run slower; the win is resource isolation and elastic scale.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-retries-exponential-backoff",
@@ -2352,7 +2375,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Retries without a budget convert a clear failure into hours of silent delay and duplicated side effects. Cap attempts, cap delay, alert on final failure."
+     "trapAnswer": "Retries without a budget convert a clear failure into hours of silent delay and duplicated side effects. Cap attempts, cap delay, alert on final failure.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-queues-priority-weight",
@@ -2400,7 +2424,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Priority inflation makes every task critical and ordering meaningless. Reserve high weights for the few chains with real deadlines; isolate the rest by queue."
+     "trapAnswer": "Priority inflation makes every task critical and ordering meaningless. Reserve high weights for the few chains with real deadlines; isolate the rest by queue.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-execution-timeout-hangs",
@@ -2448,7 +2473,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "That is a hang with paperwork — downstream misses its deadline long before the timeout fires. Timeouts derive from deadline minus downstream runtime, not from optimism."
+     "trapAnswer": "That is a hang with paperwork — downstream misses its deadline long before the timeout fires. Timeouts derive from deadline minus downstream runtime, not from optimism.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-pool-starvation-diagnosis",
@@ -2496,7 +2522,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Until sensors and waiters fill the bigger pool too, and the warehouse then gets stampeded when files land together. Fix slot hygiene, then size."
+     "trapAnswer": "Until sensors and waiters fill the bigger pool too, and the warehouse then gets stampeded when files land together. Fix slot hygiene, then size.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-worker-oom-task-sizing",
@@ -2544,7 +2571,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Staging volume is the difference, not corruption. Memory bugs are volume-triggered; test with production-scale slices or the bug ships."
+     "trapAnswer": "Staging volume is the difference, not corruption. Memory bugs are volume-triggered; test with production-scale slices or the bug ships.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-retry-storm-containment",
@@ -2592,7 +2620,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Rights do not restore service. Self-inflicted retry storms extend everyone's outage, including ours; polite clients recover faster."
+     "trapAnswer": "Rights do not restore service. Self-inflicted retry storms extend everyone's outage, including ours; polite clients recover faster.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-failure-callbacks-alert-content",
@@ -2640,7 +2669,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "First failures usually retry to success; paging then trains ignoring. Alert when automation has exhausted itself or the deadline is threatened."
+     "trapAnswer": "First failures usually retry to success; paging then trains ignoring. Alert when automation has exhausted itself or the deadline is threatened.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -2983,7 +3013,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "It removes one hazard, not judgement: a bad version still poisons new runs. Keep deploy windows, canary DAGs, and rollback ready."
+     "trapAnswer": "It removes one hazard, not judgement: a bad version still poisons new runs. Keep deploy windows, canary DAGs, and rollback ready.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-2-to-3-migration-risks",
@@ -3031,7 +3062,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Database migrations and provider changes make in-place rollback theoretical. Blue-green or staged cutover with rehearsed restore is the professional path."
+     "trapAnswer": "Database migrations and provider changes make in-place rollback theoretical. Blue-green or staged cutover with rehearsed restore is the professional path.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-managed-vs-self-hosted",
@@ -3079,7 +3111,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Licence-free is not operations-free. Scheduler HA, database backups, upgrades, and incident response are paid in engineer time either way."
+     "trapAnswer": "Licence-free is not operations-free. Scheduler HA, database backups, upgrades, and incident response are paid in engineer time either way.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-scheduler-metadata-scaling",
@@ -3127,7 +3160,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Underutilised workers are the symptom of a starved scheduler. More workers wait more expensively; fix decision throughput first."
+     "trapAnswer": "Underutilised workers are the symptom of a starved scheduler. More workers wait more expensively; fix decision throughput first.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   },
@@ -3182,7 +3216,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Logs are per-task text; lineage is structured dataset provenance. Reconstructing provenance by grepping logs across DAGs fails exactly when you need it most."
+     "trapAnswer": "Logs are per-task text; lineage is structured dataset provenance. Reconstructing provenance by grepping logs across DAGs fails exactly when you need it most.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-rbac-least-privilege",
@@ -3230,7 +3265,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Small teams have the same accidents with fewer witnesses. Scoped roles take an hour to set up and prevent the un-attributable production change."
+     "trapAnswer": "Small teams have the same accidents with fewer witnesses. Scoped roles take an hour to set up and prevent the un-attributable production change.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-warehouse-task-governance",
@@ -3278,7 +3314,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Simpler billing shock: light queries pay giant-warehouse rates and contend with heavy merges. Separate by workload class and cap each class."
+     "trapAnswer": "Simpler billing shock: light queries pay giant-warehouse rates and contend with heavy merges. Separate by workload class and cap each class.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-data-quality-gate-task",
@@ -3326,7 +3363,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Then every consumer rediscovers the same bad data independently. Gate once at publish; consumers inherit trust instead of re-auditing."
+     "trapAnswer": "Then every consumer rediscovers the same bad data independently. Gate once at publish; consumers inherit trust instead of re-auditing.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-warehouse-contention-etl-bi",
@@ -3374,7 +3412,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "It solves queueing by overspending on every light query and still couples failure domains. Separation plus caps is cheaper and predictable."
+     "trapAnswer": "It solves queueing by overspending on every light query and still couples failure domains. Separation plus caps is cheaper and predictable.",
+     "provenance": "ai-muse-pending-review"
     },
     {
      "id": "airflow-freshness-alerting-precision",
@@ -3422,7 +3461,8 @@
       "relevance": "on-topic"
      },
      "proofKind": "Illustrative",
-     "trapAnswer": "Unacted alerts reduce safety by burying real incidents. Precision is the safety metric; volume is vanity."
+     "trapAnswer": "Unacted alerts reduce safety by burying real incidents. Precision is the safety metric; volume is vanity.",
+     "provenance": "ai-muse-pending-review"
     }
    ]
   }
