@@ -306,7 +306,7 @@
     ]
   },
   "sodacl-data-quality-checks-snowflake-dbt": {
-    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-24T00:00:00.000Z",
     "patches": [
       {
         "id": "sodacl-inline-diagram-v3",
@@ -319,6 +319,12 @@
         "op": "link",
         "find": "Elementary",
         "to": "elementary-dbt-observability-vs-sodacl"
+      },
+      {
+        "id": "t2-soda-v4-banner",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>Version note (checked 24 December 2026): SodaCL v3 vs Soda v4 contracts</h2>\n<p>The checks.yml pattern in this article is the SodaCL v3 style, which many production estates still run. Soda v4 moved the centre of gravity to data contracts with a different YAML shape and licence terms (ELv2). Before copying any example here into a new project, pin which major version you are installing — <code>soda-core-snowflake</code> version included — and check whether your estate is on v3 checks or v4 contracts, because the two are not drop-in interchangeable.</p>\n<p>My practical advice is unchanged either way: keep the gate semantics from this article (scan, fail loudly, block Gold publication, persist results), and treat a v3-to-v4 move as a migration project with its own equivalence tests, not a version bump. The migration path is covered in <a href=\"/articles/soda-v4-migration-sodacl-checks-to-data-contracts/\">Soda v4 migration: SodaCL checks to data contracts</a>, and the library design that survives either version is in <a href=\"/articles/sodacl-checks-library-design-reusable-data-quality/\">designing a SodaCL checks library</a>.</p>"
       }
     ]
   },
@@ -417,13 +423,19 @@
     ]
   },
   "india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths": {
-    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "updatedAt": "2026-12-24T00:00:00.000Z",
     "patches": [
       {
         "id": "p1-in-demand-reciprocal",
         "op": "link",
         "find": "in-demand",
         "to": "in-demand-data-engineer-ai-age-india-snowflake-cortex"
+      },
+      {
+        "id": "t2-gcc-scenario",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: prepare for scenario loops, not definition rounds</h2>\n<p>Checked 24 December 2026 against current India hiring signals: GCC data roles skew mid-to-senior and capability-led, and interview loops increasingly test scenarios — a warehouse bill that doubled, a Gold table that silently went stale, an AI-generated pipeline you must review — rather than tool definitions. Prepare two or three production stories where you owned the outcome: the cost decision, the quality gate, the rollback. Each story should end with the number you moved or the failure you prevented, in guaranteed terms you can defend.</p>\n<p>City and hybrid patterns vary by employer, so treat any fixed employer list with suspicion and verify the actual team's location policy in writing before resigning anywhere. The offer side of the same decision — fixed versus variable, notice buyout basis, appointment letter versus offer letter — is worked through in <a href=\"/articles/india-data-engineer-salary-ctc-vs-in-hand/\">CTC versus in-hand maths</a> and the <a href=\"/interview-prep/india/\">India interview track</a>.</p>"
       }
     ]
   },
@@ -609,6 +621,16 @@
         "id": "cannibal-canonical-home-20261224",
         "op": "prepend",
         "html": "<p><strong>Where this fits:</strong> this page covers unit economics — what one model really costs. For controlling spend overall, Start with <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">Snowflake cost guardrails: budgets, alerts and resource monitors</a>.</p>"
+      },
+      {
+        "id": "t2-truecost-tldr",
+        "op": "prepend",
+        "html": "<p class=\"tldr\"><strong>TL;DR:</strong> A dbt model's true cost on Snowflake is warehouse compute plus idle time, storage, cloud-services overhead and serverless/AI meters — attributed per model, not guessed from the monthly bill. This guide builds that ledger step by step, checked 24 December 2026.</p>"
+      },
+      {
+        "id": "t2-truecost-insights",
+        "op": "append",
+        "html": "<h2>December 2026 update: dbt Cost Insights, and what it does not replace</h2>\n<p>dbt Cost Insights reached GA for Snowflake, BigQuery and Databricks (Redshift in preview), with job-level drill-down added in November 2026. That is genuinely useful: vendor-maintained attribution beats a hand-rolled query-history scrape for day-to-day triage. Use it to find the expensive jobs, then use the ledger in this article for the parts a job view cannot show — idle warehouse time between runs, storage growth per table, cloud-services overhead, and AI meters that never touch a warehouse.</p>\n<p>Honest boundary: a cost dashboard tells you where credits went; it does not decide whether the model should exist, run hourly, or be incremental. That decision still needs the all-in view in <a href=\"/articles/all-in-monthly-cost-one-gold-table-snowflake/\">the monthly cost of one Gold table</a> and the guardrails in <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">budgets, alerts and showback</a>.</p>"
       }
     ]
   },
@@ -629,6 +651,12 @@
         "id": "cannibal-canonical-home-20261224",
         "op": "prepend",
         "html": "<p><strong>Where this fits:</strong> this is the control surface for Snowflake spend. The spokes go deeper on <a href=\"/articles/snowflake-cost-anomaly-detection-account-usage-alerts/\">cost anomaly detection with ACCOUNT_USAGE</a>, <a href=\"/articles/snowflake-cost-showback-chargeback-teams/\">showback and chargeback by team</a>, and <a href=\"/articles/snowflake-true-cost-per-dbt-model/\">the true cost per dbt model</a>.</p>"
+      },
+      {
+        "id": "t2-guardrails-finops",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: showback first, chargeback when trust exists</h2>\n<p>FinOps practice sequences this as inform, optimise, operate — and the order matters. Showback (reporting each team's attributed spend without billing them) builds the attribution trust that chargeback needs. Jumping straight to internal billing with shaky query tagging produces arguments about the meter instead of decisions about the spend. Attribute at the grain you can defend: warehouse, query tag, dbt model where tagging allows.</p>\n<p>Pick one unit-cost denominator per team — cost per Gold table refreshed, per dashboard, per agent question — and trend it monthly. A falling unit cost with rising total spend is usually growth; a rising unit cost is the optimisation backlog. The per-model ledger behind the denominator is in <a href=\"/articles/snowflake-true-cost-per-dbt-model/\">true cost per dbt model</a>, and the AI meter most teams forget is in <a href=\"/articles/snowflake-cortex-ai-hidden-token-costs/\">hidden Cortex token costs</a>.</p>"
       }
     ]
   },
@@ -805,6 +833,226 @@
         "id": "cag-faq-20261224",
         "op": "append",
         "html": "<h2>Frequently asked questions</h2>\n<h3>What are Snowflake Cortex agents?</h3>\n<p>Schema-level Snowflake objects that orchestrate tools — Cortex Analyst over a semantic view, Cortex Search over documents, and optional custom tools — behind one conversational interface, defined with CREATE AGENT … FROM SPECIFICATION.</p>\n<h3>Cortex agents vs Cortex Analyst</h3>\n<p>Analyst answers structured questions over a semantic view. An agent decides between Analyst, Search and other tools and composes the answer — which is exactly why it needs evaluation and guardrails before production.</p>"
+      }
+    ]
+  },
+  "semantic-metrics-layer-design": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-semantic-agent-consumer",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: the agent is now the strictest consumer</h2>\n<p>A dashboard user can spot a suspicious number and ask why. An agent usually cannot — it returns the number with confidence. That is why the semantic layer's job changed in 2026: it is no longer only about consistent BI definitions, it is the grounding contract for text-to-SQL and agent answers. Snowflake's Cortex Sense entered public preview on 9 December 2026 (rollout to all accounts announced by 15 January 2027), assembling context from semantic views, query history, dbt models, dashboards and docs; dbt's Semantic Layer and MetricFlow play the same grounding role on the dbt side. Neither replaces the design work in this article — both consume it.</p>\n<p>Practically, add three things to the checklist above: a small set of verified questions with expected answers that you re-run after every definition change, an explicit refusal path for questions the layer cannot answer, and ownership for definition conflicts when two teams disagree. Accuracy claims from vendors are measured on their benchmarks, not your Gold tables; your verified-question set is the only number that should gate a release. Start from the <a href=\"/articles/context-layer-ai-agents-semantic-ontology-data-catalog/\">context layer pattern for AI agents</a>, then wire the dbt side through <a href=\"/articles/dbt-exposures-metrics-semantic-layer-governance/\">exposures, metrics and semantic-layer governance</a>.</p>"
+      }
+    ]
+  },
+  "context-layer-ai-agents-semantic-ontology-data-catalog": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-context-cortex-sense",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: Cortex Sense is the vendor version of this layer</h2>\n<p>Checked 24 December 2026: Snowflake Cortex Sense entered public preview on 9 December 2026, with rollout to all accounts announced by 15 January 2027. It builds a business-context object from semantic views, query history, dbt models, dashboards and documents, and serves it to CoCo and Cortex Agents. Read that as validation of the pattern in this article — and as a boundary: Sense covers the Snowflake estate. Definitions that live in other systems, and the ownership decisions behind them, still need the catalog and ontology work described above.</p>\n<p>Do not let a preview feature set your architecture. The durable assets are the same either way: governed semantic definitions, lineage, freshness and an owner per metric. If those exist, Sense has something trustworthy to assemble; if they do not, it assembles confident guesses faster. The detailed status, including what its published accuracy figures do and do not prove, is in <a href=\"/articles/snowflake-cortex-sense-context-runtime/\">Cortex Sense as a context runtime</a>; the definition layer underneath is <a href=\"/articles/semantic-metrics-layer-design/\">semantic metrics layer design</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-cortex-sense-context-runtime": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-sense-status-tldr",
+        "op": "prepend",
+        "html": "<p class=\"tldr\"><strong>TL;DR:</strong> Cortex Sense is Snowflake's context runtime for agents: it assembles business definitions from semantic views, query history, dbt models, dashboards and docs so CoCo and Cortex Agents answer with your definitions, not guesses. Status checked 24 December 2026: public preview since 9 December 2026, rollout to all accounts announced by 15 January 2027 — treat it as preview, not GA. The accuracy figures below are Snowflake's own benchmark results, attributed as such; your semantic-view coverage decides your result.</p>"
+      },
+      {
+        "id": "t2-sense-preview-correction",
+        "op": "replace",
+        "find": "Cortex Sense is in private preview with no announced GA date.",
+        "replace": "Cortex Sense entered public preview on 9 December 2026, with rollout to all accounts announced by 15 January 2027 (checked 24 December 2026); it is not GA yet, so plan on preview terms — features, limits and pricing can still change."
+      }
+    ]
+  },
+  "snowflake-semantic-views-cortex-analyst-dbt-gold": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-semviews-composable",
+        "op": "beforeHeading",
+        "heading": "FAQ",
+        "html": "<h2>December 2026 update: composable views, caller's rights and Autopilot</h2>\n<p>Three preview features landed in December 2026 (checked 24 December 2026) and each changes how you structure the Gold-layer work above. Composable semantic views, previewed 11 December 2026, let one semantic view import tables, relationships and metrics from others with <code>IMPORTS</code> — useful when Finance and Product share a customer dimension but own different metrics. Caller's-rights semantic views, also previewed 11 December 2026, authorise the query as the querying role rather than the view owner, which is the behaviour governed agents need. Semantic View Autopilot, previewed in early December 2026, drafts a semantic view from Tableau, Power BI or Looker assets via Horizon Catalog connectors.</p>\n<p>Use Autopilot as a draft generator, not an author: a dashboard definition encodes presentation choices, not always business truth. Review every imported metric against the Gold table grain before Cortex Analyst sees it, and keep the verified-question test from <a href=\"/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/\">Cortex Analyst accuracy evaluation</a> as the gate. All three features are preview as of this update; do not build a hard dependency on their exact syntax yet.</p>"
+      }
+    ]
+  },
+  "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-governed-callers-rights",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: caller's-rights semantic views</h2>\n<p>Checked 24 December 2026: caller's-rights semantic views entered preview on 11 December 2026. The query is authorised as the querying role, not the semantic view's owner. For governed agents that distinction is the whole game — an agent tool that silently inherits the view owner's access turns a narrow semantic contract into a broad data grant, and your RBAC design above stops meaning what the diagram says.</p>\n<p>Until the feature is GA, keep the defensive pattern: a dedicated agent role with grants only on the semantic views and search services it needs, row access policies tested with the agent role itself (not your admin role), and evaluation questions that include at least one question the agent must refuse or return empty for. When caller's rights reaches GA in your account, re-run that refusal test before widening any grant. The MCP side of the same boundary is covered in <a href=\"/articles/governing-ai-agents-snowflake-coco-mcp-security/\">governing CoCo and MCP workflows</a>.</p>"
+      }
+    ]
+  },
+  "dbt-exposures-metrics-semantic-layer-governance": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-dbt-semantic-mcp-ossie",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: MetricFlow, agents and portability</h2>\n<p>Two shifts matter for the governance model above. First, agents became consumers: the dbt MCP server exposes models, lineage, health and semantic-layer metrics to MCP clients, so an exposure is no longer only documentation for humans — it is part of what an agent can discover and query. That raises the bar on descriptions, owners and freshness on every metric an agent can reach. The access pattern and its guardrails are in <a href=\"/articles/dbt-mcp-server-snowflake-semantic-layer/\">the dbt MCP server guide for Snowflake shops</a>.</p>\n<p>Second, portability: Apache Ossie (the Open Semantic Interchange, renamed when it entered the Apache Incubator in mid-2026) aims to move semantic definitions between tools, with converter work under way and no stable 1.0 spec yet as of December 2026. Honest position: keep authoring in MetricFlow, keep definitions clean enough to export, and do not rewrite metrics for a draft spec. The rename and converter status are tracked in <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">the Apache Ossie explainer</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-mcp-server-guide": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-snowmcp-faq-gateway",
+        "op": "append",
+        "html": "<h2>December 2026 update: gateway governance and cost</h2>\n<p>Checked 24 December 2026: Snowflake's Cortex AI Gateway tools reached GA on 8 December 2026, with an Advanced Governance tier billed per tool call, and long-running managed-MCP agent calls can now run in the background. Two consequences for the setup above. First, tool calls are a metered cost line, not a free side effect — budget agent tool calls the way you budget warehouse credits, and check the current Snowflake consumption table before quoting any per-call rate, because gateway pricing was still settling in December 2026. Second, governance belongs at the gateway: which tools exist, which role they execute as, and what gets logged.</p>\n<p>If your project is dbt-first, the complementary server is the <a href=\"/articles/dbt-mcp-server-snowflake-semantic-layer/\">dbt MCP server</a>, which exposes lineage and semantic metrics rather than warehouse execution. Running both is reasonable; running either with an over-privileged role is not — see <a href=\"/articles/governing-ai-agents-snowflake-coco-mcp-security/\">MCP security governance</a>.</p>\n<h2>Frequently asked questions</h2>\n<h3>Is the Snowflake MCP server the same as the dbt MCP server?</h3>\n<p>No. Snowflake's managed MCP server exposes Snowflake objects and agent tools; dbt's MCP server exposes dbt project metadata, lineage, model health and semantic-layer metrics. They answer different questions and are often used together.</p>\n<h3>Should an MCP tool execute as my own role?</h3>\n<p>No — use a dedicated, least-privilege role per agent or client, so grants, query history and cost attribution stay separable from human users.</p>\n<h3>What does an MCP tool call cost?</h3>\n<p>It depends on the tool: warehouse-backed tools burn warehouse credits, AI tools burn AI Credits, and gateway governance adds its own meter. Check the current consumption table for your account rather than trusting any blog rate, including this one.</p>"
+      }
+    ]
+  },
+  "governing-ai-agents-snowflake-coco-mcp-security": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-governing-tldr",
+        "op": "prepend",
+        "html": "<p class=\"tldr\"><strong>TL;DR:</strong> Govern AI agents by blast radius, not by prompt. Give each agent a distinct, least-privilege identity; expose only the MCP tools it needs; log every tool call; and keep a human gate on destructive actions. This article is the canonical security pattern for CoCo and MCP workflows on Snowflake, checked 24 December 2026.</p>"
+      },
+      {
+        "id": "t2-governing-checklist",
+        "op": "append",
+        "html": "<h2>Least-privilege checklist (December 2026)</h2>\n<ul>\n<li>One role per agent or MCP client — never a shared service account, never your personal role.</li>\n<li>Read-only by default; write tools are separate, named, and approved per use case.</li>\n<li>Semantic views and search services as the data contract, not raw Gold tables, where an agent answers business questions.</li>\n<li>Tool-call logging on, with cost attribution: gateway governance is metered, so an unlogged agent is also an unbudgeted one.</li>\n<li>A refusal test in the evaluation set: at least one question the agent must not answer with data.</li>\n<li>Secrets and tokens scoped, rotatable, and never pasted into prompts or client config committed to git.</li>\n</ul>\n<p>The warehouse-side setup is in <a href=\"/articles/snowflake-mcp-server-guide/\">the Snowflake MCP server guide</a>; the dbt-side equivalent, with lineage and metric access, is <a href=\"/articles/dbt-mcp-server-snowflake-semantic-layer/\">the dbt MCP server guide</a>.</p>"
+      }
+    ]
+  },
+  "great-expectations-vs-sodacl-data-quality-comparison": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-gx-cloud-correction",
+        "op": "replace",
+        "find": "Both have open-source cores; both have commercial cloud offerings for history, collaboration and alerting.",
+        "replace": "Both have open-source cores. The commercial picture diverged in 2026: Great Expectations Cloud was withdrawn on 1 June 2026, while Soda's commercial offering continues around its v4 contracts (ELv2); Great Expectations itself remains Apache-2.0. Checked 24 December 2026 — verify current editions before procurement."
+      },
+      {
+        "id": "t2-gx-v4-section",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: what changed since this comparison</h2>\n<p>Two facts move the decision. Soda v4 centres on data contracts rather than SodaCL checks.yml, so a team standardising today is choosing a contract format and licence (ELv2), not only a check syntax. Great Expectations Cloud was withdrawn on 1 June 2026, so any evaluation that assumed a managed GX control plane needs rework; the open-source framework remains Apache-2.0.</p>\n<p>Neither change overturns the pattern advice above: authored checks with explicit thresholds gate publication, history and trending tell you whether data drifted or broke. For the trending half, compare <a href=\"/articles/elementary-dbt-observability-vs-sodacl/\">Elementary vs SodaCL</a>; for the gate half, start with <a href=\"/articles/sodacl-data-quality-checks-snowflake-dbt/\">the SodaCL production setup</a>.</p>"
+      }
+    ]
+  },
+  "sodacl-checks-library-design-reusable-data-quality": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-library-v4",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: designing the library so it survives Soda v4</h2>\n<p>Soda v4's contract format changes the file shape, not the library design principles above: a standard set per layer, parameterised thresholds, severity and ownership per check, and an alert contract consumers can rely on. What does change is where parameters live and how reuse is expressed, so verify variable support against the exact version you pin instead of assuming v3 behaviour carries over.</p>\n<p>The safest migration order is: inventory the library by layer, mark which checks are gates versus warnings, translate one layer, and run old and new side by side on the same Gold tables until verdicts match. Only then retire the v3 files. The step-by-step is in <a href=\"/articles/soda-v4-migration-sodacl-checks-to-data-contracts/\">the Soda v4 migration guide</a>; the observability side that consumes these results is <a href=\"/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/\">data quality observability and SLOs</a>.</p>"
+      }
+    ]
+  },
+  "data-quality-observability-sodacl-trends-slos-alert-fatigue": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-observability-ai",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: observability now includes AI outputs</h2>\n<p>The same trending discipline applies to agent and Cortex outputs. A semantic view change, a prompt change or a model swap can shift answer quality without any table failing a check — pass/fail stays green while the business answer drifts. Treat evaluation scores as another scan result: store them as a time series next to freshness and row-count trends, with the definition version that produced them.</p>\n<p>Keep the SLO count small and consumer-shaped, as above: one freshness SLO for the Gold layer, one accuracy SLO from your verified-question set, one cost-per-question ceiling. Alert on the SLO burn, not on every individual failed check. The evaluation method is in <a href=\"/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/\">Cortex Analyst accuracy testing</a>, and the gate pattern that blocks bad Gold data before agents see it is <a href=\"/articles/sodacl-contract-gates-blocking-bad-gold-tables/\">SodaCL contract gates</a>.</p>"
+      }
+    ]
+  },
+  "elementary-dbt-observability-vs-sodacl": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-elementary-canonical",
+        "op": "beforeHeading",
+        "heading": "FAQ",
+        "html": "<h2>Where this comparison sits (December 2026)</h2>\n<p>This page is the trending-and-memory comparison: Elementary's dbt-native history versus SodaCL's authored gates. It is not the whole data-quality decision. If you are choosing the check framework itself, read <a href=\"/articles/great-expectations-vs-sodacl-data-quality-comparison/\">Great Expectations vs SodaCL</a>; if you already run Soda and need the operating model, read <a href=\"/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/\">observability, SLOs and alert fatigue</a>. One canonical page per question keeps the three from cannibalising each other — and keeps you from reading the same verdict three times.</p>"
+      }
+    ]
+  },
+  "snowpro-dbt-certification-roi-india-data-engineer": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-cert-path",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: sequence the certifications, verify the fees</h2>\n<p>Checked 24 December 2026: the sensible India sequence for a Snowflake/dbt engineer is SnowPro Core first (the screen most job descriptions name), then either the dbt Analytics Engineer certification if your target roles are dbt-heavy, or SnowPro Advanced: Data Engineer if they are Snowflake-platform-heavy. SnowPro Specialty: Generative AI fits only when the role actually builds Cortex features. Certification remains a screen signal, rarely a mandatory gate — production proof still decides the loop.</p>\n<p>Fees, validity windows and blueprint versions change, and this article deliberately does not print a fee table that will rot: check the official Snowflake and dbt certification pages on the day you budget, convert at that day's rate, and add a retake contingency before comparing against the worked example above. Then make the preparation hours pay twice with the <a href=\"/practice/snowpro-core/\">SnowPro Core practice set</a> and <a href=\"/practice/dbt-analytics-engineer/\">dbt Analytics Engineer practice</a>.</p>"
+      }
+    ]
+  },
+  "india-data-engineer-salary-ctc-vs-in-hand": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-salary-why-sites-disagree",
+        "op": "append",
+        "html": "<h2>Why salary sites disagree with your payslip</h2>\n<p>Salary aggregators mix CTC, fixed pay and in-hand figures from different years, cities and seniority bands, often self-reported and rarely dated. Your annexure is the only source that matters: separate guaranteed fixed from variable, find where employer PF and gratuity sit, and compute monthly in-hand from the fixed component alone. Two offers with the same CTC routinely differ by a meaningful monthly amount once variable share and notice-period terms are priced in.</p>\n<p>Tax treatment also moves: slabs, standard deduction and rebates are revised by finance acts, so any worked example — including the one above — must be rechecked against the regime and financial year that apply when you actually join. Keep the method, refresh the inputs. The negotiation side is in <a href=\"/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/\">fixed versus variable CTC negotiation</a>.</p>\n<h2>Frequently asked questions</h2>\n<h3>Should I compare offers on CTC or in-hand?</h3>\n<p>Compare guaranteed monthly in-hand first, then variable upside separately. CTC bundles employer costs and conditional pay into one flattering number.</p>\n<h3>Is a higher variable share worth it?</h3>\n<p>Only if the payout history, metrics and proration rules are in writing. An undocumented variable component should be valued at a steep discount, or zero, in your decision.</p>"
+      }
+    ]
+  },
+  "iceberg-catalog-choice-polaris-glue-unity-catalog": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-iceberg-federation",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: federation is the new catalog question</h2>\n<p>Checked 24 December 2026, the catalog decision is less about picking one winner and more about federation. Snowflake widened external-engine access to Snowflake-managed Iceberg tables through Horizon Catalog (Apache Polaris) in December 2026. Databricks Unity Catalog added registering external Iceberg tables in beta on 18 December 2026, alongside metric-view publishing. Microsoft OneLake Catalog Federation reached GA in December 2026 for connecting external catalogs without moving data. BigQuery remote catalog connections reached GA in November 2026, while its Iceberg v3 and runtime-catalog writes remained in preview as of early December 2026.</p>\n<p>Disclosure: Databricks and Microsoft Fabric are evaluated here from vendor release notes, not operated in my production stack — verify beta and preview boundaries in your own account before committing. The durable test is unchanged: can a second engine read and write the same tables, with governance intact, if you leave? Iceberg v3 status also differs per platform (GA on Snowflake and Databricks in May 2026, preview on BigQuery), so date every claim in your own decision doc. The table-format side is in <a href=\"/compare/delta-lake-vs-iceberg/\">Delta Lake vs Iceberg</a>.</p>"
+      }
+    ]
+  },
+  "airflow-asset-data-aware-scheduling-data-quality-gates": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-airflow-34-assets",
+        "op": "beforeHeading",
+        "heading": "Frequently asked questions",
+        "html": "<h2>December 2026 update: Airflow 3.4 batching and asset partitioning</h2>\n<p>Checked 24 December 2026: Airflow 3.4.0 shipped on 6 November 2026 and 3.4.1 on 14 December 2026. The change that bites asset-scheduled pipelines is batching: single-asset schedules now create one run per asset event unless batching is explicitly enabled (<code>batch_asset_events</code>). If a consumer suddenly runs far more often after upgrading, that default — not your producer — is the first suspect. Decide per consumer whether each event deserves a run or whether events should coalesce, and write the decision next to the schedule.</p>\n<p>Partitioning is the other half: Airflow 3.2 added asset partitions and 3.3 added Rollup and FanOut mappers with wait policies, so an hourly producer can feed a daily consumer without hand-rolled sensor logic. The quality-gate pattern above still applies per partition — a trusted asset event should mean that partition passed its checks, not merely that files landed. Version context is in <a href=\"/articles/airflow-3-event-driven-scheduling-vs-sensors/\">event-driven scheduling versus sensors</a>.</p>"
+      }
+    ]
+  },
+  "dbt-state-snowflake-configuration": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-dbt-state-ga",
+        "op": "append",
+        "html": "<h2>December 2026 update: dbt State GA, free plan and honest skip rates</h2>\n<p>Checked 24 December 2026: dbt State reached GA, and a free plan followed in November 2026 covering a bounded number of daily active target tables for self-hosted use — verify the current limit on dbt's pricing page before budgeting around it. Naming also moved: the Fusion engine became dbt v2 (GA 16 September 2026), so older State and Fusion references in this guide should be read with that rename in mind.</p>\n<p>Two corrections to how skip rates get quoted. First, <code>credits_used_cloud_services</code> in QUERY_HISTORY is cloud-services metering, not warehouse credits — ranking models by it misstates where compute went; use elapsed time and warehouse metering for the cost view. Second, any skip-rate range is a property of your project shape and lag tolerance, not a product promise: measure your own rate over a few weeks before claiming savings. The rename and migration order are in <a href=\"/articles/dbr-fusion-engine-migration-guide/\">dbt v2 (formerly Fusion) migration</a>.</p>\n<h2>Frequently asked questions</h2>\n<h3>Does dbt State replace slim CI state selection?</h3>\n<p>No — they solve different problems. State selection chooses what changed since a manifest; dbt State avoids rebuilding unchanged models in scheduled runs. Many teams use both.</p>\n<h3>Is the free plan enough for a small project?</h3>\n<p>Possibly, if your daily active target tables fit the current free limit. Count active tables first, then check the limit on the pricing page — do not design around a remembered number.</p>"
+      }
+    ]
+  },
+  "dbr-fusion-engine-migration-guide": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "t2-dbtv2-rename",
+        "op": "prepend",
+        "html": "<p class=\"tldr\"><strong>TL;DR:</strong> dbt Fusion became dbt v2: GA on 16 September 2026 for Snowflake, BigQuery, Databricks, Redshift and DuckDB, with the Fusion name being phased out (checked 24 December 2026). The speed story in this guide — much faster parsing and compilation from the Rust engine — still holds as a vendor claim to verify on your project; warehouse query time does not change. Migrate dev, then staging, then production, resolving deprecation warnings first.</p>"
+      },
+      {
+        "id": "t2-dbtv2-speed-claim",
+        "op": "replace",
+        "find": "Parse times up to 30x faster (vs Python). Full project compilation 2x faster.",
+        "replace": "Parse and compilation speed are the headline vendor claims (the often-quoted 30x figure is a parsing comparison against the Python engine — measure it on your own project before repeating it)."
+      },
+      {
+        "id": "t2-dbtv2-faq",
+        "op": "append",
+        "html": "<h2>Frequently asked questions</h2>\n<h3>Is dbt Fusion the same thing as dbt v2?</h3>\n<p>Yes — Fusion was the pre-GA name of the Rust-based engine; dbt v2 is the GA name from 16 September 2026. Older Fusion references in docs and articles, including this one, refer to the same engine.</p>\n<h3>Does dbt v2 make my Snowflake queries faster?</h3>\n<p>No. It speeds parsing, compilation and local feedback. Warehouse execution time depends on your SQL, warehouse sizing and data layout, exactly as before.</p>\n<h3>What breaks first in migration?</h3>\n<p>Strict YAML validation, renamed CLI flags and package compatibility, in that order for most projects. Resolve deprecation warnings on the old engine first; it is the cheapest migration insurance available.</p>\n<p>Related: <a href=\"/articles/dbt-state-snowflake-configuration/\">dbt State configuration on Snowflake</a> and <a href=\"/articles/dbt-mcp-server-snowflake-semantic-layer/\">the dbt MCP server for agent access to your project</a>.</p>"
       }
     ]
   }

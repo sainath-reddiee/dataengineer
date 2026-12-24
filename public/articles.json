@@ -2,7 +2,7 @@
   "site": "dataengineerhub.blog",
   "description": "Citation catalog for DataEngineer Hub articles: canonical URL, author, dates, summary, explicit takeaways where the article has them, and ready-to-paste citations.",
   "lastUpdated": "2026-12-24",
-  "totalArticles": 313,
+  "totalArticles": 314,
   "articlesWithExplicitTakeaways": 58,
   "author": {
     "name": "Sainath Reddy",
@@ -62,6 +62,32 @@
   ],
   "fullCatalog": "https://dataengineerhub.blog/llm-sitemap.json",
   "articles": [
+    {
+      "slug": "dbt-mcp-server-snowflake-semantic-layer",
+      "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",
+      "url": "https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/",
+      "author": "Sainath Reddy",
+      "authorUrl": "https://dataengineerhub.blog/about/",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "summary": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
+      "categories": [
+        "dbt",
+        "Snowflake"
+      ],
+      "tags": [
+        "dbt",
+        "mcp",
+        "semantic",
+        "snowflake"
+      ],
+      "citation": {
+        "apa": "Sainath Reddy (2026). dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents. DataEngineer Hub. https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/",
+        "markdown": "[dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents](https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/) — Sainath Reddy, DataEngineer Hub",
+        "bibtex": "@misc{reddy2026dbtmcpserversnowflakesem,\n  author = {Sainath Reddy},\n  title = {dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents},\n  year = {2026},\n  howpublished = {DataEngineer Hub},\n  url = {https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/}\n}",
+        "plain": "Sainath Reddy, \"dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents\", DataEngineer Hub, 2026. https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/"
+      }
+    },
     {
       "slug": "cosmos-dbt-airflow-production-pattern",
       "title": "Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task",

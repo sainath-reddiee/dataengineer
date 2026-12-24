@@ -712,8 +712,13 @@ const seoOverrides = {
   },
 
   'dbr-fusion-engine-migration-guide': {
-    title: 'Databricks Fusion Engine Migration Guide',
-    description: 'Migrate to Databricks Fusion (Photon 2.0). Compatibility checks, performance gains, and the rollout strategy for production.'
+    title: 'dbt v2 (Fusion) Migration: What Breaks, What Speeds Up',
+    description: 'dbt Fusion became dbt v2 at GA in September 2026. What the Rust engine speeds up, what breaks in migration, and the dev-to-production order that works.'
+  },
+
+  'dbt-mcp-server-snowflake-semantic-layer': {
+    title: 'dbt MCP Server: Lineage and Semantic Metrics for Agents',
+    description: 'What the dbt MCP server exposes — lineage, model health, MetricFlow metrics — how it differs from Snowflake MCP, and guardrails before connecting an agent.'
   },
 
   'snowflake-iceberg-v3-migration-guide': {

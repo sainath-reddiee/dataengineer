@@ -257,6 +257,49 @@ for (const [source, links] of Object.entries(SEO_REFRESH_LINKS)) {
   BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
 }
 
+
+// Trending refresh tranche 2 (24 Dec 2026): placement for the dbt MCP
+// net-new article + semantic/DQ cluster cross-links. Varied anchors.
+export const TRENDING_T2_LINKS = {
+  "/articles/semantic-metrics-layer-design/": [
+    { row: 'T1', href: "/articles/dbt-mcp-server-snowflake-semantic-layer/", anchor: "exposing governed metrics to agents via dbt MCP" },
+  ],
+  "/articles/snowflake-mcp-server-guide/": [
+    { row: 'T2', href: "/articles/dbt-mcp-server-snowflake-semantic-layer/", anchor: "the dbt-side MCP server: lineage and metric access" },
+  ],
+  "/glossary/model-context-protocol/": [
+    { row: 'T3', href: "/articles/dbt-mcp-server-snowflake-semantic-layer/", anchor: "dbt MCP server in a Snowflake project" },
+  ],
+  "/articles/best-mcp-servers-agentic-development/": [
+    { row: 'T4', href: "/articles/dbt-mcp-server-snowflake-semantic-layer/", anchor: "dbt MCP for lineage-aware coding agents" },
+  ],
+  "/concepts/semantic-layer/": [
+    { row: 'T5', href: "/articles/dbt-mcp-server-snowflake-semantic-layer/", anchor: "semantic metrics as agent tools" },
+    { row: 'T6', href: "/articles/snowflake-cortex-sense-context-runtime/", anchor: "Cortex Sense context runtime, preview status" },
+  ],
+  "/articles/context-layer-ai-agents-semantic-ontology-data-catalog/": [
+    { row: 'T7', href: "/articles/snowflake-cortex-sense-context-runtime/", anchor: "Snowflake's vendor context layer, dated" },
+  ],
+  "/compare/great-expectations-vs-soda/": [
+    { row: 'T8', href: "/articles/great-expectations-vs-sodacl-data-quality-comparison/", anchor: "practitioner comparison after GX Cloud withdrawal" },
+  ],
+  "/tools/sodacl-checks-generator/": [
+    { row: 'T9', href: "/articles/sodacl-checks-library-design-reusable-data-quality/", anchor: "library design behind the generated checks" },
+  ],
+  "/interview-prep/india/": [
+    { row: 'T10', href: "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/", anchor: "GCC scenario loops and offer maths" },
+  ],
+  "/compare/delta-lake-vs-iceberg/": [
+    { row: 'T11', href: "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/", anchor: "catalog federation decision, December 2026" },
+  ],
+  "/glossary/dbt-fusion/": [
+    { row: 'T12', href: "/articles/dbr-fusion-engine-migration-guide/", anchor: "dbt v2 migration after the Fusion rename" },
+  ],
+};
+for (const [source, links] of Object.entries(TRENDING_T2_LINKS)) {
+  BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
+}
+
 /** No rows held: H8/H9 landed with the AC3 integration (24 Dec 2026). */
 export const BATCH_B_HELD_ROWS = [];
 

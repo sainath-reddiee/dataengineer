@@ -5,6 +5,14 @@
     <loc>https://dataengineerhub.blog/articles/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-mcp-server-snowflake-semantic-layer-featured.svg</image:loc>
+      <image:title>dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/</loc>
     <lastmod>2026-12-23</lastmod>
     <image:image>
@@ -14,7 +22,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/elementary-dbt-observability-vs-sodacl-hero.svg</image:loc>
       <image:title>Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke</image:title>
@@ -414,7 +422,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/context-layer-ai-agents-semantic-ontology-data-catalog/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/context-layer-entity-map-inline.svg</image:loc>
       <image:title>The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog</image:title>
@@ -510,7 +518,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/sodacl-checks-library-design-reusable-data-quality-hero.svg</image:loc>
       <image:title>Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos</image:title>
@@ -694,7 +702,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/iceberg-catalog-choice-polaris-glue-unity-catalog-hero.svg</image:loc>
       <image:title>Iceberg Catalog Choice: Polaris vs AWS Glue vs Unity Catalog</image:title>
@@ -774,7 +782,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/dbt-exposures-metrics-semantic-layer-governance-hero.svg</image:loc>
       <image:title>dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What</image:title>
@@ -902,7 +910,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/semantic-metrics-layer-design/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/semantic-metrics-layer-design-hero.svg</image:loc>
       <image:title>Semantic Metrics Layer Design: One Definition for Every Dashboard</image:title>
@@ -982,7 +990,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowpro-dbt-certification-roi-india-data-engineer/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowpro-dbt-certification-roi-india-data-engineer-hero.svg</image:loc>
       <image:title>SnowPro and dbt Certification ROI in India: Salary Signal vs Practitioner Proof</image:title>
@@ -1094,7 +1102,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/great-expectations-vs-sodacl-data-quality-comparison/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/great-expectations-vs-sodacl-data-quality-comparison-hero.svg</image:loc>
       <image:title>Great Expectations vs SodaCL: A Practitioner Data Quality Comparison</image:title>
@@ -1254,7 +1262,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths-hero.svg</image:loc>
       <image:title>India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths</image:title>
@@ -1286,7 +1294,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue.svg</image:loc>
       <image:title>Data Quality Observability: Trending SodaCL Results, SLOs and Alert Fatigue</image:title>
@@ -1358,7 +1366,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg</image:loc>
       <image:title>Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails</image:title>
@@ -1398,7 +1406,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg</image:loc>
       <image:title>Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock</image:title>
@@ -1414,7 +1422,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-hero-v3.svg</image:loc>
       <image:title>India Data Engineer Salary: CTC vs In-Hand, With Worked Maths</image:title>
@@ -1462,7 +1470,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-hero-v3.svg</image:loc>
       <image:title>Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables</image:title>
@@ -1534,7 +1542,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/</loc>
@@ -1618,7 +1626,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/10/Context-Streams-Powering-AI-Answers.png</image:loc>
       <image:title>Snowflake Cortex Sense: The Context Runtime Agents Have Been Missing</image:title>
@@ -1682,7 +1690,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-mcp-server-guide/</loc>
-    <lastmod>2026-09-15</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-mcp-server-guide.png</image:loc>
       <image:title>Using MCP Servers with Snowflake: A Practitioner’s Guide</image:title>
@@ -1946,7 +1954,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/governing-ai-agents-snowflake-coco-mcp-security/</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/07/agent_governance_featured.png</image:loc>
       <image:title>Governing AI Agents: Securing Snowflake CoCo and MCP Workflows in Production</image:title>
@@ -2010,7 +2018,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-state-snowflake-configuration/</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/07/dbt_state_snowflake_featured.png</image:loc>
       <image:title>How to setup DBT state in Your Snowflake project (step-by-step Config Guide)</image:title>
@@ -2042,7 +2050,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbr-fusion-engine-migration-guide/</loc>
-    <lastmod>2026-06-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/06/fusion_featured.jpg</image:loc>
       <image:title>dbt Fusion: 30x Faster parsing(And why Migration matters)</image:title>

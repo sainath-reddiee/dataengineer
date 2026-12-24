@@ -160,6 +160,12 @@ const REFRESH_KEYWORDS = {
   'snowflake-cortex-cost-comparison': 'snowflake ai pricing cortex ai pricing per token ai credits',
   'build-snowflake-cortex-ai-agent-guide': 'cortex agents create agent data_agent_run cortex analyst search',
   'snowflake-cost-optimization-techniques-2026': 'snowflake pricing guide snowflake credit cost',
+  'dbt-mcp-server-snowflake-semantic-layer': 'dbt mcp server metricflow lineage model health',
+  'dbr-fusion-engine-migration-guide': 'dbt v2 fusion migration dbt fusion engine',
+  'snowflake-cortex-sense-context-runtime': 'cortex sense context layer snowflake preview',
+  'sodacl-data-quality-checks-snowflake-dbt': 'sodacl soda v4 data contracts checks snowflake',
+  'airflow-asset-data-aware-scheduling-data-quality-gates': 'airflow asset scheduling batch_asset_events 3.4',
+  'iceberg-catalog-choice-polaris-glue-unity-catalog': 'iceberg catalog polaris horizon unity catalog federation',
 };
 
 async function collectDocs() {

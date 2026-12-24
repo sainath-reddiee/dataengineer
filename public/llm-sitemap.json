@@ -12,11 +12,11 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-24",
-  "totalPages": 2553,
-  "totalArticles": 313,
+  "totalPages": 2554,
+  "totalArticles": 314,
   "countsBySection": {
     "home": 1,
-    "articles": 314,
+    "articles": 315,
     "weekly": 1,
     "practice": 861,
     "how-to": 360,
@@ -2323,6 +2323,13 @@
       "section": "articles",
       "title": "The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens",
       "summary": "Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/",
+      "section": "articles",
+      "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",
+      "summary": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
       "author": "Sainath Reddy"
     },
     {

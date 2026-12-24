@@ -444,6 +444,58 @@
      }
     ]
    }
+  },
+  {
+   "id": 900401,
+   "date": "2026-12-24T12:30:00",
+   "date_gmt": "2026-12-24T12:30:00",
+   "modified": "2026-12-24T12:30:00",
+   "modified_gmt": "2026-12-24T12:30:00",
+   "slug": "dbt-mcp-server-snowflake-semantic-layer",
+   "status": "publish",
+   "type": "post",
+   "seed_only": true,
+   "link": "https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/",
+   "title": {
+    "rendered": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents"
+   },
+   "content": {
+    "rendered": "<p class=\"tldr\"><strong>TL;DR:</strong> The dbt MCP server exposes your dbt project \u2014 models, lineage, model health and Semantic Layer metrics \u2014 to MCP clients such as coding agents and chat tools, so they answer from your governed definitions instead of guessing from table names. For a Snowflake and dbt shop it complements, not replaces, the Snowflake MCP server: dbt MCP explains the project, Snowflake MCP executes in the warehouse. Checked 24 December 2026; verify tool availability against your dbt plan and version before rollout.</p>\n<p>Every team that points an agent at a warehouse hits the same wall: the agent can see tables, but it does not know which model is the governed Gold table, which metric definition Finance signed off, or whether last night's run even succeeded. The dbt MCP server is dbt's answer to that wall. Model Context Protocol (MCP) is the open standard clients use to discover and call tools; dbt's server turns project metadata into tools an agent can call.</p>\n<h2>What the dbt MCP server exposes</h2>\n<p>Think in four groups. <strong>Project discovery:</strong> models, sources, exposures and their descriptions, so an agent finds the right asset instead of inventing a table name. <strong>Lineage:</strong> upstream and downstream dependencies, so impact questions \u2014 what breaks if this column changes \u2014 get a graph answer, not a guess. <strong>Health:</strong> recent run and test status, so an agent can refuse to answer from a model that failed this morning. <strong>Semantic Layer:</strong> metrics and dimensions through MetricFlow, so a business question compiles to the governed definition rather than hand-written SQL over Gold tables.</p>\n<p>That last group is the one that matters most. Text-to-SQL over raw schema fails on definition ambiguity, not syntax. A metric query through the Semantic Layer removes the ambiguity by construction \u2014 the same reason <a href=\"/articles/semantic-metrics-layer-design/\">semantic metrics layer design</a> became an agent-accuracy topic in 2026.</p>\n<figure><img src=\"/images/articles/dbt-mcp-server-snowflake-semantic-layer-diagram.svg\" alt=\"Diagram: MCP client calling dbt MCP server for lineage and metrics, and Snowflake MCP server for warehouse execution, both behind least-privilege roles\" /><figcaption>dbt MCP explains the project; Snowflake MCP executes. Keep both behind dedicated roles.</figcaption></figure>\n<h2>dbt MCP vs Snowflake MCP: which server for which question</h2>\n<p>Use dbt MCP when the question is about the project: which model owns this metric, what depends on this source, did the nightly build pass, what does this exposure feed. Use the <a href=\"/articles/snowflake-mcp-server-guide/\">Snowflake MCP server</a> when the question needs warehouse execution: Cortex Analyst answers, Cortex Search over documents, or a governed agent run. Running both is the normal end state for a Snowflake and dbt estate; running either with your personal role is the failure mode.</p>\n<p>There is overlap to manage. Both servers can end up answering business questions \u2014 one through MetricFlow definitions, one through a Snowflake semantic view. Pick one canonical definition path per metric and write it down, or you have rebuilt the two-definitions problem with better tooling. The governance pattern is in <a href=\"/articles/dbt-exposures-metrics-semantic-layer-governance/\">exposures, metrics and semantic-layer governance</a>.</p>\n<h2>Guardrails before you connect an agent</h2>\n<ul>\n<li><strong>Dedicated identity.</strong> One service identity per MCP client, least-privilege, rotatable. Never a human's credentials, never a shared admin token in client config committed to git.</li>\n<li><strong>Read-first.</strong> Discovery, lineage, health and metric queries are read operations. Any tool that can trigger runs or modify the project is a separate, explicitly approved decision.</li>\n<li><strong>Descriptions are now API.</strong> Model and metric descriptions were documentation; to an agent they are tool-selection signals. Undescribed models get guessed at. Ownership and freshness metadata matter for the same reason.</li>\n<li><strong>Health as a gate.</strong> Wire run and test status into the agent's instructions: stale or failed Gold models should produce a refusal or a caveat, not a confident number. The gate pattern mirrors <a href=\"/articles/sodacl-contract-gates-blocking-bad-gold-tables/\">SodaCL contract gates</a>.</li>\n<li><strong>Log tool calls.</strong> Which client asked, which metric, which definition version. Without the log you cannot debug a wrong answer or attribute cost. The full security pattern is <a href=\"/articles/governing-ai-agents-snowflake-coco-mcp-security/\">governing CoCo and MCP workflows</a>.</li>\n</ul>\n<h2>A sensible rollout order</h2>\n<p>Start read-only with discovery and lineage for one coding-agent client on a non-production project. Add health checks second \u2014 they are cheap and immediately prevent stale-data answers. Add Semantic Layer metric queries third, for a small set of well-owned metrics with verified expected answers, and re-run that verified set after every definition change. Only then consider broader clients or any write-capable tooling.</p>\n<p>Honest limits: MCP does not fix weak definitions, missing owners or a Gold layer nobody trusts; it exposes them faster. Preview and plan boundaries also move \u2014 dbt shipped its official MCP server during 2026 and capabilities differ by deployment, so check current dbt documentation for your plan rather than trusting any snapshot, including this one. If your definitions are clean, the payoff is real: agents that cite the governed metric instead of improvising SQL. If they are not, fix the <a href=\"/articles/context-layer-ai-agents-semantic-ontology-data-catalog/\">context layer</a> first and connect the agent second.</p>\n<h2>Decision table: where each agent question belongs</h2>\n<table><thead><tr><th>Question</th><th>Server</th><th>Why</th></tr></thead><tbody>\n<tr><td>Which model defines revenue?</td><td>dbt MCP</td><td>Metric definition and ownership live in the project</td></tr>\n<tr><td>What breaks if I rename this column?</td><td>dbt MCP</td><td>Lineage graph, downstream exposures</td></tr>\n<tr><td>Did last night's Gold build pass tests?</td><td>dbt MCP</td><td>Run and test health</td></tr>\n<tr><td>Answer this business question in SQL</td><td>Snowflake MCP / Cortex Analyst</td><td>Warehouse execution against a semantic view</td></tr>\n<tr><td>Search our runbooks for this error</td><td>Snowflake MCP / Cortex Search</td><td>Document retrieval, not project metadata</td></tr>\n<tr><td>What did this metric cost to refresh?</td><td>Neither alone</td><td>Join lineage to warehouse cost attribution</td></tr>\n</tbody></table>\n<p>The last row is the one teams forget. An agent that can explain a metric but not its refresh cost will happily recommend hourly rebuilds of an expensive model. Pair lineage with the per-model ledger in <a href=\"/articles/snowflake-true-cost-per-dbt-model/\">true cost per dbt model</a> before giving any agent optimisation advice to act on.</p>\n<h2>Frequently asked questions</h2>\n<h3>Does the dbt MCP server run my dbt project?</h3>\n<p>Its core value is read access to project metadata, lineage, health and Semantic Layer metrics. Treat any run-triggering capability as a separate approval, scoped and logged, not a default.</p>\n<h3>Do I need dbt Cloud for the dbt MCP server?</h3>\n<p>Capabilities and hosting differ by dbt deployment and plan, and they changed during 2026. Check the current dbt documentation for your setup before designing around a specific tool list.</p>\n<h3>Can dbt MCP replace a Snowflake semantic view?</h3>\n<p>They overlap on governed definitions. MetricFlow through dbt MCP and Snowflake semantic views through Cortex Analyst can both be canonical \u2014 for different metrics. The mistake is letting both define the same metric independently.</p>\n<h3>What should I fix before connecting an agent?</h3>\n<p>Metric ownership, model descriptions, freshness and test gates on Gold tables, and a small verified-question set. An agent amplifies whatever definition quality it finds.</p>"
+   },
+   "excerpt": {
+    "rendered": "<p>What the dbt MCP server exposes to agents \u2014 lineage, model health and Semantic Layer metrics \u2014 how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.</p>"
+   },
+   "author": 1,
+   "featured_media": 0,
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-mcp-server-snowflake-semantic-layer-featured.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-mcp-server-snowflake-semantic-layer-featured.svg",
+   "categories": [
+    8,
+    3
+   ],
+   "tags": [
+    47,
+    103,
+    125,
+    31
+   ],
+   "_embedded": {
+    "author": [
+     {
+      "id": 1,
+      "name": "Sainath Reddy",
+      "slug": "sainath-reddy",
+      "description": "",
+      "avatar_urls": {}
+     }
+    ],
+    "wp:featuredmedia": [
+     {
+      "id": 0,
+      "source_url": "https://dataengineerhub.blog/images/articles/dbt-mcp-server-snowflake-semantic-layer-featured.svg"
+     }
+    ]
+   }
   }
  ]
 }
