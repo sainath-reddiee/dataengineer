@@ -69,7 +69,7 @@
     "test:pseo-guardrails": "node scripts/verifyPseoGuardrails.js --strict",
     "test:pseo-guardrails:report": "node scripts/verifyPseoGuardrails.js",
     "test:pseo-guardrails:self-test": "node scripts/verifyPseoGuardrails.js --self-test",
-    "test:community": "node scripts/verifyMockExam.js && node scripts/verifyRoadmaps.js && node scripts/verifyInterviewBank.js && node scripts/verifyWarehousePricing.js",
+    "test:community": "node scripts/verifyMockExam.js && node scripts/verifyRoadmaps.js && node scripts/verifyInterviewBank.js && node scripts/verifyWarehousePricing.js && node scripts/verifyWedgeDrillPlans.js",
     "test:diagrams": "node scripts/verifyArticleDiagrams.js",
     "search:index": "node scripts/generate-site-search-index.js",
     "test:site-search": "node scripts/verifySiteSearch.js",
@@ -77,7 +77,8 @@
     "test:internal-links-gca": "node scripts/verifyInternalLinksGlossaryConcepts.js",
     "llms-txt": "node scripts/generateLlmsTxt.js",
     "articles-catalog": "node scripts/generateArticlesCatalog.js",
-    "test:llm-citation": "node scripts/verifyLlmCitation.js"
+    "test:llm-citation": "node scripts/verifyLlmCitation.js",
+    "test:wedge-drill": "node scripts/verifyWedgeDrillPlans.js"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",

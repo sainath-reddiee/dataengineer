@@ -11,6 +11,7 @@ import { TRACKS_DATA, unitCount } from '@/data/interview/tracks';
 import { getCanonicalUrl } from '@/lib/seoConfig';
 import { useInterviewProgress, trackProgress } from '@/hooks/useInterviewProgress';
 import { Mast, Segs, Stats, pad2, stateLine } from '@/components/interview/Ac3Bits';
+import { isWedgeTrack } from '@/lib/interview/wedgePlans';
 
 const GROUPS = [
   { name: 'Wedge — own these', blurb: 'The stack your target JD names first. Own these before anything adjacent.' },
@@ -169,6 +170,7 @@ export default function InterviewPrepHubPage() {
                             <p className="ac-blocks">{t.sections.map((s) => s.title).join(' · ')}</p>
                           )}
                           <div className="ac-rowlinks">
+                            {isWedgeTrack(t.track) && <Link to={`/interview-prep/${t.track}/#timebox`}>30 / 60-min plan</Link>}
                             {count > 0 && <Link to={`/interview-prep/drill?stack=${t.track}`}>Drill</Link>}
                             {(t.meta.practice || []).slice(0, 1).map((p) => (
                               <Link key={p.slug} to={`/practice/${p.slug}`}>{p.label}</Link>

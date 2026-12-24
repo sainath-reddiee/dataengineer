@@ -18,8 +18,8 @@ import { Mast, Segs, Stats } from '@/components/interview/Ac3Bits';
 
 const FILTER_KEYS = ['stack', 'sheet', 'level', 'type', 'status', 'q', 'answers'];
 
-const Drill = ({ items, includeLearning, bankQuery }) => {
-  const d = useInterviewDrill(items, { includeLearning });
+const Drill = ({ items, includeLearning, bankQuery, exactSet }) => {
+  const d = useInterviewDrill(items, { includeLearning, preserveOrder: !!exactSet });
   const [help, setHelp] = useState(false);
 
   useKeyboardShortcuts({
@@ -42,7 +42,7 @@ const Drill = ({ items, includeLearning, bankQuery }) => {
         <h2>Nothing due right now</h2>
         <p className="ac-drill-tip">Every question in this set is scheduled for later. Come back when reviews are due, or go through all of them again.</p>
         <div className="ac-ctas">
-          <Link to={`/interview-prep/drill?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(bankQuery)), all: '1' })}`} className="ac-btn ac-btn-primary">
+          <Link to={`/interview-prep/drill?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(bankQuery)), ...(exactSet ? { units: exactSet } : {}), all: '1' })}`} className="ac-btn ac-btn-primary">
             Drill all of them
           </Link>
           <Link to={`/interview-prep/questions${bankQuery ? `?${bankQuery}` : ''}`} className="ac-btn ac-btn-plain">
@@ -98,17 +98,26 @@ const InterviewDrillPage = () => {
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || undefined]));
   const bankQuery = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
   const includeLearning = params.get('all') === '1';
+  // Exact-set entry from a time-boxed plan: ?units=id,id drills exactly
+  // those units, in that order. ?limit=n caps any set (daily-drill entry).
+  const unitIds = (params.get('units') || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const limit = Math.max(0, parseInt(params.get('limit') || '0', 10) || 0);
   const { getSRS } = useQuizStore();
   const items = useMemo(() => {
     const bank = buildBank(cheatsheets, ownerQuestions, TRACKS_DATA)
       .map((item) => ({ ...item, questionType: questionTypes[item.id] || null }));
-    const matched = filterBank(bank, filters);
+    let matched = filterBank(bank, filters);
+    if (unitIds.length) {
+      const byId = new Map(bank.map((item) => [item.id, item]));
+      matched = unitIds.map((id) => byId.get(id)).filter(Boolean);
+    }
+    if (limit > 0) matched = matched.slice(0, limit);
     const statuses = (filters.status || '').split(',').filter(Boolean);
     if (!statuses.length) return matched;
     const srs = getSRS(SRS_NAMESPACE);
     return matched.filter((item) => statuses.includes(srsStatus(srs[item.id])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bankQuery]);
+  }, [bankQuery, unitIds.join(','), limit]);
 
   return (
     <>
@@ -127,6 +136,7 @@ const InterviewDrillPage = () => {
                 <p className="ac-stand">
                   Answer in your head (or out loud), reveal, then rate yourself honestly.
                   Due reviews come first, then new questions.
+                  {unitIds.length > 0 && <> This is the exact {items.length}-question set from a time-boxed plan, in start-here order.</>}
                 </p>
                 <div className="ac-ctas">
                   <Link to={`/interview-prep/questions${bankQuery ? `?${bankQuery}` : ''}`} className="ac-btn ac-btn-plain">
@@ -142,7 +152,7 @@ const InterviewDrillPage = () => {
                 { value: 'Local', label: 'schedule in your browser' },
               ]} />
             </section>
-            <Drill key={`${bankQuery}|${includeLearning}`} items={items} includeLearning={includeLearning} bankQuery={bankQuery} />
+            <Drill key={`${bankQuery}|${includeLearning}|${unitIds.join(',')}|${limit}`} items={items} includeLearning={includeLearning} bankQuery={bankQuery} exactSet={unitIds.join(',')} />
           </div>
         </div>
       </div>

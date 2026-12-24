@@ -2767,6 +2767,36 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
 .ac-page .ac-sheetlist a:hover { color: var(--ac-rust-text); text-decoration: none; }
 .ac-page .ac-sheetlist .ac-arrow { color: var(--ac-rust-text); font-weight: 600; }
 
+
+/* Time-boxed wedge plans: start-here order + 30/60-min segments.
+   Reuses the ac-route card; progress ticks are the ledger's own. */
+.ac-page .ac-timebox { margin-top: 26px; padding-bottom: 22px; scroll-margin-top: 96px; }
+.ac-page .ac-starthere { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.ac-page .ac-starthere li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ac-line); align-items: baseline; }
+.ac-page .ac-sn { font-family: var(--font-serif); font-style: italic; font-size: 18px; color: var(--ac-rust); }
+.ac-page .ac-starthere li.ac-done .ac-sn { color: var(--ac-muted); }
+.ac-page .ac-sbody a { color: var(--ac-ink); font-weight: 600; font-size: 15.5px; line-height: 1.4; display: inline-flex; align-items: center; min-height: 44px; }
+.ac-page .ac-sbody a:hover { color: var(--ac-rust-text); text-decoration: none; }
+.ac-page .ac-smeta { display: block; color: var(--ac-muted); font-size: 13px; margin-top: 1px; }
+.ac-page .ac-tb-state { color: var(--ac-muted); font-size: 13.5px; margin-top: 12px; }
+.ac-page .ac-tb-state b { color: var(--ac-rust-text); }
+.ac-page .ac-tb-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 26px; }
+.ac-page .ac-tb-plan h3 { font-family: var(--font-serif); font-size: 21px; font-weight: 600; color: var(--ac-ink); margin: 0 0 6px; }
+.ac-page .ac-tb-promise { color: var(--ac-muted); font-size: 14.5px; line-height: 1.6; }
+.ac-page .ac-tb-segs { list-style: none; margin: 8px 0 0; padding: 0; }
+.ac-page .ac-tb-segs li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--ac-line); }
+.ac-page .ac-tb-min { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--ac-rust-text); padding-top: 3px; white-space: nowrap; }
+.ac-page .ac-tb-title { display: block; font-weight: 600; color: var(--ac-ink); font-size: 15.5px; }
+.ac-page .ac-tb-detail { display: block; color: var(--ac-muted); font-size: 14px; line-height: 1.6; margin-top: 3px; }
+.ac-page .ac-tb-units { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 13.5px; }
+.ac-page .ac-tb-units a { display: inline-flex; align-items: center; min-height: 44px; }
+.ac-page .ac-tb-units a.ac-done { color: var(--ac-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ac-page .ac-tb-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-weight: 600; font-size: 14.5px; }
+.ac-page .ac-tb-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.ac-page .ac-tb-prog { display: flex; align-items: center; gap: 12px; margin-top: 8px; color: var(--ac-muted); font-size: 12.5px; }
+.ac-page .ac-tb-prog .ac-segs { flex: 1; max-width: 180px; }
+.ac-page .ac-tb-foot { color: var(--ac-muted); font-size: 13.5px; margin-top: 18px; }
+
 /* Bank ledger rows */
 .ac-page .ac-bankrow { border-bottom: 1px solid var(--ac-line); scroll-margin-top: 96px; list-style: none; }
 .ac-page .ac-banklist { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ac-ink); }
@@ -2876,6 +2906,8 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
   .ac-page .ac-section-body { max-width: 800px; margin-left: 80px; }
 .ac-page .ac-plans-wrap { margin-top: 28px; }
 .ac-page .ac-plans { grid-template-columns: 1fr; gap: 34px; }
+  .ac-page .ac-tb-plans { grid-template-columns: 1fr; gap: 34px; }
+  .ac-page .ac-starthere { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .ac-page .ac-hero { padding: 28px 20px 0; border-radius: 16px; margin-top: 18px; }

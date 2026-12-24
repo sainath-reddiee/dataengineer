@@ -12,6 +12,8 @@ import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import Newsletter from '@/components/Newsletter';
 import UnitCard from '@/components/interview/UnitCard';
 import PlanChecklist from '@/components/interview/PlanChecklist';
+import TimeBoxPlans from '@/components/interview/TimeBoxPlans';
+import { isWedgeTrack } from '@/lib/interview/wedgePlans';
 import { TRACKS_DATA, trackById, unitCount } from '@/data/interview/tracks';
 import { cheatsheets } from '@/data/cheatsheetData';
 import { getCanonicalUrl } from '@/lib/seoConfig';
@@ -185,6 +187,9 @@ export default function InterviewTrackPage() {
                   )}
                   {count > 0 && (
                     <>
+                      {isWedgeTrack(track.track) && (
+                        <a href="#timebox" className="ac-btn ac-btn-plain">30 / 60-min plan ↓</a>
+                      )}
                       <Link to={`/interview-prep/drill?stack=${track.track}`} className="ac-btn ac-btn-plain">Drill this track</Link>
                       <Link to={`/interview-prep/questions?stack=${track.track}`} className="ac-btn ac-btn-plain">Question bank: {track.title}</Link>
                     </>
@@ -201,7 +206,7 @@ export default function InterviewTrackPage() {
                   value: prog.done > 0 ? `${prog.done} / ${prog.total}` : 'Start',
                   label: prog.done > 0 ? 'done in this browser' : 'not started in this browser',
                 },
-                { value: '7 / 30', label: 'day plans' },
+                { value: isWedgeTrack(track.track) ? '30 / 60' : '7 / 30', label: isWedgeTrack(track.track) ? 'minute plans + 7/30-day' : 'day plans' },
               ]} />
             </section>
 
@@ -250,6 +255,10 @@ export default function InterviewTrackPage() {
                   ))}
                 </nav>
               </section>
+            )}
+
+            {isWedgeTrack(track.track) && count > 0 && (
+              <TimeBoxPlans track={track} progress={progress} />
             )}
 
             <main className="ac-col">

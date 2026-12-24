@@ -209,7 +209,10 @@ export function srsStatus(state, now = Date.now()) {
  * Drill order: due reviews first (most overdue first), then questions never
  * seen, then (only when `includeLearning`) the rest by due date.
  */
-export function buildDrillQueue(items, srs = {}, { now = Date.now(), includeLearning = false } = {}) {
+export function buildDrillQueue(items, srs = {}, { now = Date.now(), includeLearning = false, preserveOrder = false } = {}) {
+  // Exact-set entry (time-boxed plan): keep the caller's order verbatim;
+  // SRS state must not silently reshuffle a promised start-here order.
+  if (preserveOrder) return [...items];
   const due = [];
   const fresh = [];
   const learning = [];

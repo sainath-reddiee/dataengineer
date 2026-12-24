@@ -10,10 +10,10 @@ import { useQuizStore } from '@/hooks/useQuizStore';
 
 export const SRS_NAMESPACE = 'interview';
 
-export function useInterviewDrill(items, { includeLearning = false } = {}) {
+export function useInterviewDrill(items, { includeLearning = false, preserveOrder = false } = {}) {
   const { getSRS, setQuestionSRS } = useQuizStore();
   // Freeze the queue for the session so rating a card does not reshuffle it.
-  const [queue] = useState(() => buildDrillQueue(items, getSRS(SRS_NAMESPACE), { includeLearning }));
+  const [queue] = useState(() => buildDrillQueue(items, getSRS(SRS_NAMESPACE), { includeLearning, preserveOrder }));
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [ratings, setRatings] = useState({}); // id -> rating id

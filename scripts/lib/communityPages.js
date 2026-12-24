@@ -12,6 +12,7 @@ import { getMockLengths, getMockPlan } from '../../src/lib/practice/mockExam.js'
 import { resourceHref, resourceTypeLabel } from '../../src/lib/roadmaps/resourceHref.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { buildBank, STACKS } from '../../src/lib/interview/bank.js';
+import { buildTimeBoxPlans, isWedgeTrack } from '../../src/lib/interview/wedgePlans.js';
 import relatedBySheet from '../../src/data/interview/relatedBySheet.json' with { type: 'json' };
 import { relatedLinkList, topicRelated } from '../../src/lib/relatedLinks.js';
 import { ROADMAP_FACETS } from '../../src/data/sectionsRevamp/batch4Facets.js';
@@ -284,6 +285,7 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
       const practice = (metaOf(t).practice || []).slice(0, 1)
         .map((p) => `<a href="/practice/${p.slug}">${escapeHtml(p.label)}</a>`).join('');
       const drill = unitCountOf(t) > 0 ? `<a href="/interview-prep/drill?stack=${t.track}">Drill</a>` : '';
+      const timebox = isWedgeTrack(t.track) ? `<a href="/interview-prep/${t.track}/#timebox">30 / 60-min plan</a>` : '';
       return `
                       <article class="ac-row">
                         <div class="ac-num">${pad2(index + 1)}</div>
@@ -291,7 +293,7 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
                           <h3><a href="/interview-prep/${t.track}/">${escapeHtml(t.title)} track</a></h3>
                           <p class="ac-tag">${escapeHtml(t.tagline || '')}</p>
                           ${blocksLine}
-                          <div class="ac-rowlinks">${drill}${practice}</div>
+                          <div class="ac-rowlinks">${timebox}${drill}${practice}</div>
                         </div>
                         <div class="ac-meta">
                           <p class="ac-count">${trackTotal(t)} <span>${trackNoun(t)}</span></p>
@@ -405,6 +407,51 @@ function scenarioBodyHtml(sc) {
         ${(sc.links || []).length ? `<div class="ac-unit-foot"><span class="ac-read"><span>Read:</span>${sc.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span></div>` : ''}`;
 }
 
+
+// Time-boxed wedge plans (30/60-min + start-here order), SSG twin of
+// src/components/interview/TimeBoxPlans.jsx. Neutral Start state only:
+// progress is browser-local and React derives it from unit ticks / drill
+// SRS, so the shell never claims a done count.
+function timeBoxHtml(track, meta) {
+  if (!isWedgeTrack(track.track) || !(track.blocks || []).length) return '';
+  const { order, plans } = buildTimeBoxPlans(track, meta.practice || []);
+  const startHere = order.slice(0, 8);
+  const byId = new Map(order.map((u) => [u.id, u]));
+  const unitLinks = (ids) => ids.map((id) =>
+    `<a href="#${escapeHtml(id)}">${escapeHtml(byId.get(id)?.concept || id)}</a>`).join('');
+  return `
+            <section id="timebox" class="ac-route ac-timebox" aria-label="${escapeHtml(track.title)} start-here order and time-boxed plans">
+              <div class="ac-route-head">
+                <div><p class="ac-kicker">Start here · Time-boxed</p>
+                <h2>Only have 30 or 60 minutes?</h2></div>
+                <p class="ac-sub">Breadth-first order: the most-asked unit from every checkpoint before any block repeats.<br>Triage, not coverage — the full track is below.</p>
+              </div>
+              <ol class="ac-starthere">
+                ${startHere.map((u, i) => `<li><span class="ac-sn">${pad2(i + 1)}</span><span class="ac-sbody"><a href="#${escapeHtml(u.id)}">${escapeHtml(u.concept)}</a><span class="ac-smeta">${escapeHtml(u.blockTitle)}${u.frequency ? ` · ${escapeHtml(u.frequency)}` : ''}</span></span></li>`).join('\n                ')}
+              </ol>
+              <p class="ac-tb-state">Not started in this browser — ticks and drill ratings will show here.</p>
+              <div class="ac-tb-plans">
+                ${plans.map((plan) => `<div class="ac-tb-plan">
+                  <h3>${escapeHtml(plan.label)}</h3>
+                  <p class="ac-tb-promise">${escapeHtml(plan.promise)}</p>
+                  <ol class="ac-tb-segs">
+                    ${plan.segments.map((seg) => `<li>
+                      <span class="ac-tb-min">${seg.from}–${seg.to} min</span>
+                      <span class="ac-tb-body">
+                        <span class="ac-tb-title">${escapeHtml(seg.title)}</span>
+                        <span class="ac-tb-detail">${escapeHtml(seg.detail)}</span>
+                        ${seg.unitIds.length ? `<span class="ac-tb-units">${unitLinks(seg.unitIds)}</span>` : ''}
+                        ${seg.links.length ? `<span class="ac-tb-links">${seg.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span>` : ''}
+                        ${seg.unitIds.length ? `<span class="ac-tb-prog">${segs(seg.unitIds.length)}<span>${seg.unitIds.length} units · not started</span></span>` : ''}
+                      </span>
+                    </li>`).join('\n                    ')}
+                  </ol>
+                </div>`).join('\n                ')}
+              </div>
+              <p class="ac-tb-foot">Longer runway? The 7-day and 30-day plans at the foot of this track sequence the whole thing. Progress stays in your browser — no account, nothing uploaded.</p>
+            </section>`;
+}
+
 /** Static track pages: AC3 markup, full unit text crawlable, neutral Start. */
 export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
   const ordered = [...tracks].sort((a, b) => (metaOf(a).order || 99) - (metaOf(b).order || 99));
@@ -425,7 +472,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
     const ctas = `
               <div class="ac-ctas">
                 ${firstItem ? `<a class="ac-btn ac-btn-primary" href="#${escapeHtml(firstItem.id)}">Start: ${startLabel} 01 →</a>` : ''}
-                ${count > 0 ? `<a class="ac-btn ac-btn-plain" href="/interview-prep/drill?stack=${track.track}">Drill this track</a>
+                ${count > 0 ? `${isWedgeTrack(track.track) ? '<a class="ac-btn ac-btn-plain" href="#timebox">30 / 60-min plan ↓</a>' : ''}<a class="ac-btn ac-btn-plain" href="/interview-prep/drill?stack=${track.track}">Drill this track</a>
                 <a class="ac-btn ac-btn-plain" href="/interview-prep/questions?stack=${track.track}">Question bank: ${escapeHtml(track.title)}</a>` : ''}
                 ${(meta.practice || []).map((p) => `<a class="ac-btn ac-btn-plain" href="/practice/${p.slug}">${escapeHtml(p.label)}</a>`).join('\n                ')}
               </div>`;
@@ -655,9 +702,10 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
             ${jd}
             ${ctas}
           </div>
-          ${stats([[total, noun], [checkpointCount, checkpointCount === 1 ? 'checkpoint' : 'blocks / checkpoints'], ['Start', 'not started in this browser'], ['7 / 30', 'day plans']])}
+          ${stats([[total, noun], [checkpointCount, checkpointCount === 1 ? 'checkpoint' : 'blocks / checkpoints'], ['Start', 'not started in this browser'], isWedgeTrack(track.track) ? ['30 / 60', 'minute plans + 7/30-day'] : ['7 / 30', 'day plans']])}
         </section>
         ${route}
+        ${timeBoxHtml(track, meta)}
         <main class="ac-col">
           ${blocks}
           ${scenarios}
