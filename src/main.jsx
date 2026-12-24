@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from '@/App';
 import '@/index.css';
+import '@/u2t3.css';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';
 import { reloadForStaleChunk } from '@/utils/chunkReload';
 import { parkSsgArticleFromRoot } from '@/utils/ssgArticle';

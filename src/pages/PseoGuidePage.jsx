@@ -12,6 +12,8 @@ import { loadFacetMap, facetOptions, facetLabel, matchesQuery, paramList, withPa
 import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 import { firstSentence, assignCodeToSteps, howtoContract } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
+import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
+import { U2Ladder } from '@/components/U2Ladder.jsx';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
@@ -244,7 +246,7 @@ export const PseoGuideHubPage = ({ kind }) => {
             </p>
             <h1 className="mt-4 font-serif text-[38px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[52px]">{title}</h1>
             <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-              Written from production practice — what breaks, what I check first, and the code I actually run.
+              {HUB_STANDFIRST[kind] || 'Written from production practice — what breaks, what I check first, and the code I actually run.'}
             </p>
             <div className="relative mx-auto mt-8 max-w-xl text-left">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
@@ -343,6 +345,7 @@ export const PseoGuideHubPage = ({ kind }) => {
                     <div className="rounded-2xl border border-paper-500 bg-paper-50 px-6 py-14 text-center">
                       <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
                       <p className="text-[17px] text-ink-muted">No guides match those filters.</p>
+                      <p className="mt-2 text-ink-muted">Shorten the pasted message to its core phrase — or start from <Link className="font-semibold text-rust-600 underline" to="/articles">Articles</Link> or <Link className="font-semibold text-rust-600 underline" to="/concepts">Concepts</Link>.</p>
                       <button onClick={() => setParams({}, { replace: true })}
                         className="mt-4 font-semibold text-rust-600 underline-offset-2 hover:underline">Clear filters</button>
                     </div>
@@ -474,15 +477,17 @@ export const PseoGuidePage = ({ kind }) => {
         guide.pitfalls?.length && 'What breaks',
         guide.faqs?.length && 'Frequently asked questions',
       ]
-    : [
-        guide.causes?.length && 'Causes',
-        guide.steps?.length && (kind === 'reference' ? 'Syntax & examples' : 'Steps'),
-        guide.fixes?.length && 'Fixes',
-        guide.codeExamples?.length && 'Code examples',
-        guide.pitfalls?.length && 'What breaks',
-        guide.prevention?.length && 'Prevention',
-        guide.faqs?.length && 'Frequently asked questions',
-      ]).filter(Boolean);
+    : kind === 'errors'
+    ? [guide.fixes?.length && 'Fixes', guide.codeExamples?.length && 'Code examples', 'Verify',
+       guide.causes?.length && 'Causes', guide.prevention?.length && 'Prevention',
+       guide.faqs?.length && 'Frequently asked questions']
+    : kind === 'reference'
+    ? [guide.codeExamples?.length && 'Code examples', guide.steps?.length && 'Syntax & examples',
+       guide.pitfalls?.length && 'What breaks', guide.faqs?.length && 'Frequently asked questions']
+    : [guide.causes?.length && 'Causes', guide.steps?.length && 'Steps',
+       guide.fixes?.length && 'Fixes', guide.codeExamples?.length && 'Code examples',
+       guide.pitfalls?.length && 'What breaks', guide.prevention?.length && 'Prevention',
+       guide.faqs?.length && 'Frequently asked questions']).filter(Boolean);
   const contract = kind === 'how-to' ? howtoContract(guide, platformLabel(guide.platform)) : null;
   const codeByStep = kind === 'how-to' ? assignCodeToSteps(guide.steps, guide.codeExamples) : [];
 
@@ -560,6 +565,186 @@ export const PseoGuidePage = ({ kind }) => {
                    guideFacets?.topic && facetLabel(guideFacets.topic)]
               ).filter(Boolean).map(x=><span key={x} className="rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-[13px] font-semibold">{x}</span>)}
             </div>
+{kind === 'errors' ? (<>
+            {guide.errorMessage && (
+              <figure className="mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+                <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
+                  <button type="button" aria-label="Copy error message"
+                    onClick={() => navigator.clipboard?.writeText(guide.errorMessage || '')}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">
+                    <Copy className="h-3.5 w-3.5" />Copy
+                  </button>
+                </figcaption>
+                <div className="relative">
+                  <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
+                </div>
+                {guide.errorMessageSource && (
+                  <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>
+                )}
+              </figure>
+            )}
+            {kind === 'errors' ? (
+              <div className="u2-fixfirst">
+                <span className="u2-kicker">Fix first — the short version</span>
+                <p>{guide.shortAnswer}</p>
+              </div>
+            ) : (
+              <div className="u2-pullquote mt-6">
+                <p className="u2-kicker">{kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR'}</p>
+                <p className="u2-pullquote-text">{guide.shortAnswer}</p>
+              </div>
+            )}
+            {overlay.sameTask?.length > 0 && (
+              <nav aria-label="Same task in other platforms" className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
+                <span className="font-semibold text-ink-muted">Same task in:</span>
+                {overlay.sameTask.map((l) => (
+                  <Link key={l.href} to={l.href.replace(/\/$/, '')} title={l.anchor}
+                    className="inline-flex min-h-[36px] items-center rounded-full border border-paper-500 bg-paper-50 px-3 font-semibold hover:text-rust-700">
+                    {l.platform}
+                  </Link>
+                ))}
+              </nav>
+            )}
+
+            <SectionList heading="Fixes" items={guide.fixes} numbered />
+            {guide.codeExamples?.length > 0 && (
+              <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Code examples</h2>
+                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} />)}
+              </section>
+            )}
+
+            {kind === 'errors' && (
+              <section id="verify" className="u2-verify scroll-mt-32 lg:scroll-mt-24" aria-label="Verify the fix">
+                <span className="u2-kicker">Verify — you are done when</span>
+                <p>{errorVerifyText(guide)}</p>
+              </section>
+            )}
+            <SectionList heading="Causes" items={guide.causes} />
+            <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
+
+            {overlay.inBody?.length > 0 && (
+              <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                  {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {overlay.inBody.map((l) => (
+                    <li key={l.href} className="text-[15.5px] leading-snug">
+                      <Link to={l.href.replace(/\/$/, '')} className="font-semibold text-rust-700 underline-offset-2 [overflow-wrap:anywhere] hover:underline">
+                        {l.anchor}
+                      </Link>
+                      {l.cluster === 'tools' && <span className="text-ink-muted"> — free tool, runs in your browser</span>}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+
+            <BulletSection heading="Prevention" items={guide.prevention} />
+            {guide.faqs?.length > 0 && (
+              <section id="frequently-asked-questions" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Frequently asked questions</h2>
+                {guide.faqs.map((f, i) => (
+                  <div key={i} className="mt-6">
+                    <h3 className="font-serif text-[19px] font-semibold leading-snug text-ink">{f.question}</h3>
+                    <p className="mt-1.5 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{f.answer}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+            {(kind === 'errors' || kind === 'reference') && (
+              <U2Ladder rungs={[
+                ...((articleGroup?.links || []).slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: l.href.replace(/\/$/, ''), why: 'The full mechanism behind this page.' }))),
+                ...otherGroups.flatMap((g) => g.links.slice(0, 1).map((l) => ({ kind: g.heading.replace(/^Related /, ''), title: l.title, href: l.href.replace(/\/$/, '') }))).slice(0, 2),
+              ]} />
+            )}
+</>) : kind === 'reference' ? (<>
+            {kind === 'errors' ? (
+              <div className="u2-fixfirst">
+                <span className="u2-kicker">Fix first — the short version</span>
+                <p>{guide.shortAnswer}</p>
+              </div>
+            ) : (
+              <div className="u2-pullquote mt-6">
+                <p className="u2-kicker">{kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR'}</p>
+                <p className="u2-pullquote-text">{guide.shortAnswer}</p>
+              </div>
+            )}
+            {kind === 'reference' && guide.steps?.length > 0 && (
+              <div className="u2-table-frame u2-verdict">
+                <table>
+                  <caption className="u2-kicker">Decision table — what each form is for</caption>
+                  <tbody>
+                    {guide.steps.map((st) => (
+                      <tr key={st.title}><th scope="row">{st.title}</th>
+                        <td>{String(st.body || '').split(/(?<=[.!?])\s/)[0]}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {overlay.sameTask?.length > 0 && (
+              <nav aria-label="Same task in other platforms" className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
+                <span className="font-semibold text-ink-muted">Same task in:</span>
+                {overlay.sameTask.map((l) => (
+                  <Link key={l.href} to={l.href.replace(/\/$/, '')} title={l.anchor}
+                    className="inline-flex min-h-[36px] items-center rounded-full border border-paper-500 bg-paper-50 px-3 font-semibold hover:text-rust-700">
+                    {l.platform}
+                  </Link>
+                ))}
+              </nav>
+            )}
+
+            {guide.codeExamples?.length > 0 && (
+              <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Code examples</h2>
+                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} />)}
+              </section>
+            )}
+
+            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={guide.steps} numbered={kind !== 'reference'} />
+            <BulletSection heading="What breaks" items={guide.pitfalls} />
+            <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
+
+            {overlay.inBody?.length > 0 && (
+              <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                  {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {overlay.inBody.map((l) => (
+                    <li key={l.href} className="text-[15.5px] leading-snug">
+                      <Link to={l.href.replace(/\/$/, '')} className="font-semibold text-rust-700 underline-offset-2 [overflow-wrap:anywhere] hover:underline">
+                        {l.anchor}
+                      </Link>
+                      {l.cluster === 'tools' && <span className="text-ink-muted"> — free tool, runs in your browser</span>}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+
+            {guide.faqs?.length > 0 && (
+              <section id="frequently-asked-questions" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Frequently asked questions</h2>
+                {guide.faqs.map((f, i) => (
+                  <div key={i} className="mt-6">
+                    <h3 className="font-serif text-[19px] font-semibold leading-snug text-ink">{f.question}</h3>
+                    <p className="mt-1.5 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{f.answer}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+            {(kind === 'errors' || kind === 'reference') && (
+              <U2Ladder rungs={[
+                ...((articleGroup?.links || []).slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: l.href.replace(/\/$/, ''), why: 'The full mechanism behind this page.' }))),
+                ...otherGroups.flatMap((g) => g.links.slice(0, 1).map((l) => ({ kind: g.heading.replace(/^Related /, ''), title: l.title, href: l.href.replace(/\/$/, '') }))).slice(0, 2),
+              ]} />
+            )}
+</>) : (<>
             {kind === 'how-to' ? (
               <>
                 {/* U2 T2: result as standfirst, then the contract strip */}
@@ -579,13 +764,17 @@ export const PseoGuidePage = ({ kind }) => {
                   </div>
                 </div>
               </>
+            ) : kind === 'errors' ? (
+              <div className="u2-fixfirst">
+                <span className="u2-kicker">Fix first — the short version</span>
+                <p>{guide.shortAnswer}</p>
+              </div>
             ) : (
-              <div className="mt-6 rounded-2xl border border-rust-200 bg-rust-50 px-5 py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">TL;DR</p>
-                <p className="mt-2 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{guide.shortAnswer}</p>
+              <div className="u2-pullquote mt-6">
+                <p className="u2-kicker">{kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR'}</p>
+                <p className="u2-pullquote-text">{guide.shortAnswer}</p>
               </div>
             )}
-
             {overlay.sameTask?.length > 0 && (
               <nav aria-label="Same task in other platforms" className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
                 <span className="font-semibold text-ink-muted">Same task in:</span>
@@ -713,7 +902,6 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 
             <BulletSection heading="Prevention" items={guide.prevention} />
-
             {guide.faqs?.length > 0 && (
               <section id="frequently-asked-questions" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Frequently asked questions</h2>
@@ -727,6 +915,7 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 
             {kind === 'how-to' && <U2NextStepLadder kind="how-to" links={mergedRelated} />}
+</>)}
           </article>
 
           {/* Right rail (desktop) / after-content stack (mobile) */}

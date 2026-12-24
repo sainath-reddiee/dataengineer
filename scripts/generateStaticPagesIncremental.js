@@ -197,6 +197,7 @@ import { buildLinkGraph, groupLinks } from '../src/lib/pseo/relatedLinks.js';
 import { HOWTO_ERRORS_LINKS } from '../src/data/pseo/howtoErrorsLinks.js';
 import { curatedLinksFor, groupCuratedLinks, mergeCuratedRelated } from '../src/lib/internalLinks.js';
 import { ladderRungs } from '../src/lib/nextStepLadder.js';
+import { reorderConceptHtml, canonicalTableHTML, modelStripHTML, ladderHTML, topUpRungs, errorVerifyText, HUB_STANDFIRST } from '../src/lib/u2t3.js';
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
   glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
@@ -4499,6 +4500,30 @@ function getHybridSSGCSS(variant) {
       .hybrid-news-copy { color: #EFD9CC; line-height: 1.7; max-width: 620px; margin: 0 auto 1.5rem; }
       .hybrid-news-cta { display: inline-block; background: #B4441F; color: #fff !important; text-decoration: none; font-weight: 650; padding: 0.8rem 1.7rem; border-radius: 999px; }
       .hybrid-news-cta:hover { background: #9C3A1A; text-decoration: none !important; }
+      /* U2 T3 first-paint parity (full layer in bundled u2t3.css) */
+      .u2-kicker { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: #9C3A1A; }
+      .u2-pullquote { border-left: 3px solid #B4441F; padding: 4px 0 4px 22px; margin: 1.5rem 0 2rem; }
+      .u2-pullquote-text { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.55; color: #1B1A17; }
+      .u2-fixfirst { border-top: 3px solid #B4441F; background: #FCF4EF; padding: 18px 20px; margin: 1.75rem 0; }
+      .u2-fixfirst p { font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; line-height: 1.55; color: #1B1A17; }
+      .u2-verify { border: 1px solid rgba(27,26,23,.16); border-left: 3px solid #1B1A17; padding: 16px 20px; margin: 2rem 0; }
+      .u2-gotchas { border-left: 3px solid #B4441F; background: #FCF4EF; padding: 6px 20px 14px; margin: 2rem 0; }
+      .u2-callout-decision { border-top: 3px solid #1B1A17; padding-top: 14px; margin: 2rem 0; }
+      .u2-verdict { overflow-x: auto; margin: 1.75rem 0; } .u2-verdict table { border-collapse: collapse; width: 100%; }
+      .u2-verdict td, .u2-verdict th { border-bottom: 1px solid rgba(27,26,23,.14); padding: 8px 10px; text-align: left; }
+      .u2-verdict tr.u2-here td, .u2-verdict tr.u2-here th { background: #FCF4EF; }
+      .u2-model { border: 1px solid rgba(27,26,23,.16); padding: 16px 18px; margin: 1.75rem 0; }
+      .u2-model ol { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding-left: 1.2rem; }
+      .u2-ladder { border-top: 3px solid #1B1A17; padding-top: 14px; margin-top: 3rem; }
+      .u2-ladder ol { list-style: none; padding: 0; } .u2-ladder li { border-bottom: 1px solid rgba(27,26,23,.14); padding: 12px 2px; }
+      .u2-rung-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; font-weight: 600; color: #1B1A17; }
+      .u2-rung-why { display: block; font-size: 14px; color: #5E584F; }
+      .u2-chip { font-family: ui-monospace, Menlo, monospace; font-size: 11px; text-transform: uppercase; color: #5E584F; margin-left: .6rem; }
+      .u2-sticky-toc { position: sticky; top: 0; display: flex; gap: .45rem; overflow-x: auto; padding: .6rem 2px; background: #FAF8F4; border-top: 3px solid #1B1A17; border-bottom: 1px solid rgba(27,26,23,.16); }
+      .u2-sticky-toc a { flex: 0 0 auto; padding: .55rem 14px; border: 1px solid rgba(27,26,23,.25); border-radius: 999px; font-size: 13.5px; font-weight: 600; color: #1B1A17; text-decoration: none; white-space: nowrap; }
+      html.dark .u2-pullquote-text, html.dark .u2-fixfirst p, html.dark .u2-rung-title { color: #F6F1E8; }
+      html.dark .u2-fixfirst, html.dark .u2-gotchas, html.dark .u2-verdict tr.u2-here td { background: #2A1D16; }
+      html.dark .u2-sticky-toc { background: #161411; } html.dark .u2-sticky-toc a { color: #F6F1E8; }
       @media (max-width: 768px) { .hybrid-newsletter { margin-left: 16px; margin-right: 16px; padding: 2rem 1.2rem; } .hybrid-news-title { font-size: 1.5rem; } }
   `;
   if (variant === 'hub' || variant === 'index' || variant === 'tools') {
@@ -4752,7 +4777,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 18; // 18: U2 T2 compare/how-to verdict+table-first, contract, code-in-step, ladder; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 19; // 19: U2 T3 concepts/glossary/reference/errors/cheatsheets (stacked after T2's 18); 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -7032,18 +7057,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '      <div class="seo-content">\n';
   html += '        <p class="hybrid-kicker">Reference &middot; Glossary</p>\n';
   html += '        <h1>Data Engineering Glossary</h1>\n';
-  html += '        <p>\n';
-  html += '          Welcome to the DataEngineer Hub glossary \u2014 a comprehensive reference of <strong>essential data engineering terms</strong>\n';
-  html += '          organized by category. Whether you are preparing for interviews, studying for certifications,\n';
-  html += '          or looking up unfamiliar concepts in documentation, this glossary provides clear, practical definitions\n';
-  html += '          written by experienced data engineers.\n';
-  html += '        </p>\n';
-  html += '        <p>\n';
-  html += '          Each term includes a concise definition, key points, frequently asked questions, and links to related concepts.\n';
-  html += '          Topics span the full data engineering landscape: ETL/ELT pipelines, data warehousing, real-time streaming,\n';
-  html += '          cloud platforms, data orchestration, data quality, governance, observability, and analytics engines.\n';
-  html += '        </p>\n';
-  html += '\n';
+  html += '        <p>' + escapeHtml(HUB_STANDFIRST.glossary) + ' Search above, browse by category below, then take the decision in Concepts.</p>\n';
   html += '        <h2>Browse by Category</h2>\n';
   html += '        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 1rem;">\n';
   html += '          ' + categoryNavHTML + '\n';
@@ -7303,29 +7317,28 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        ' + hybridBreadcrumbHTML('Glossary', '/glossary/', categoryDisplay);
   html += '        <h1>What is ' + term.term + '?</h1>\n';
   html += '        ' + authorBylineHTML(term.lastUpdated);
-  html += '        <p class="hybrid-callout" data-label="TL;DR" style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">' + term.shortDefinition + '</p>\n\n';
+  html += '        <div class="u2-pullquote"><p class="u2-kicker">Definition — what it is</p><p class="u2-pullquote-text">' + escapeHtml(term.shortDefinition || '') + '</p></div>\n';
+  try {
+    var canonConcept = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8')).glossaryToConcept[term.slug];
+    html += canonicalTableHTML('glossary', canonConcept ? { concept: '/concepts/' + canonConcept + '/' } : {});
+  } catch (e) { html += canonicalTableHTML('glossary', {}); }
 
+  html += '        ' + keyPointsHTML + '\n\n';
+  if (term.gotchas) {
+    html += '        <section class="u2-gotchas"><h2>Gotchas &amp; what I would actually do</h2>\n';
+    html += '        <div class="full-definition">\n';
+    html += '          ' + markdownToHTML(term.gotchas) + '\n';
+    html += '        </div></section>\n\n';
+  }
   if (term.practitionerIntro) {
     html += '        <h2>From the field</h2>\n';
     html += '        <div class="full-definition">\n';
     html += '          ' + markdownToHTML(term.practitionerIntro) + '\n';
     html += '        </div>\n\n';
   }
-
-  // Full definition (markdown converted to HTML)
   html += '        <div class="full-definition">\n';
   html += '          ' + fullDefHTML + '\n';
   html += '        </div>\n\n';
-
-  // Key points
-  html += '        ' + keyPointsHTML + '\n\n';
-
-  if (term.gotchas) {
-    html += '        <h2>Gotchas</h2>\n';
-    html += '        <div class="full-definition">\n';
-    html += '          ' + markdownToHTML(term.gotchas) + '\n';
-    html += '        </div>\n\n';
-  }
 
   // FAQs
   html += '        ' + faqHTML + '\n\n';
@@ -7340,6 +7353,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        ' + linksHTML + '\n\n';
 
   // Navigation buttons
+  html += ladderHTML(topUpRungs([], 3));
   html += '        <p style="margin-top: 2.5rem;"><a href="https://dataengineerhub.blog/glossary/">&larr; All glossary terms</a> &middot; <a href="https://dataengineerhub.blog/articles/">Read articles</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -8006,23 +8020,22 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       items.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
   }
   var guideOverlay = HOWTO_ERRORS_LINKS.byPage[kind + ':' + guide.slug] || {};
-  var sameTaskHTML = '';
-  if (guideOverlay.sameTask && guideOverlay.sameTask.length) {
-    sameTaskHTML = '<nav aria-label="Same task in other platforms" style="margin:1rem 0;line-height:2;"><strong>Same task in:</strong> ' +
+  var sameTaskHTML = (guideOverlay.sameTask && guideOverlay.sameTask.length)
+    ? '<nav aria-label="Same task in other platforms" style="margin:1rem 0;line-height:2;"><strong>Same task in:</strong> ' +
       guideOverlay.sameTask.map(function (l) {
         return '<a href="https://dataengineerhub.blog' + l.href + '" title="' + escapeHtmlAttrSSG(l.anchor) + '" style="color:#B4441F;">' + escapeHtml(l.platform) + '</a>';
-      }).join(' · ') + '</nav>';
-  }
-  var inBodyHTML = '';
-  if (guideOverlay.inBody && guideOverlay.inBody.length) {
-    inBodyHTML = '<aside aria-label="Try it and go deeper" style="border:1px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;">' +
+      }).join(' · ') + '</nav>' : '';
+  var symptomHTML = (guide.errorMessage
+    ? '<!--email_off--><pre style="overflow-x:auto;background:#201D19;color:#F1EBE2;padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre><!--/email_off-->' : '')
+    + (guide.errorMessageSource ? paras(guide.errorMessageSource) : '');
+  var inBodyHTML = (guideOverlay.inBody && guideOverlay.inBody.length)
+    ? '<aside aria-label="Try it and go deeper" style="border:1px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;">' +
       '<p style="font-weight:700;color:#9C3A1A;margin:0 0 0.5rem;">' +
       (guideOverlay.inBody.some(function (l) { return l.cluster === 'tools'; }) ? 'Try it · Go deeper' : 'Go deeper') + '</p><ul style="padding-left:1.25rem;line-height:1.9;margin:0;">' +
       guideOverlay.inBody.map(function (l) {
         return '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;font-weight:600;">' + escapeHtml(l.anchor) + '</a>' +
           (l.cluster === 'tools' ? ' — free tool, runs in your browser' : '') + '</li>';
-      }).join('') + '</ul></aside>';
-  }
+      }).join('') + '</ul></aside>' : '';
   function codeFigureHTML(ex) {
     return '<figure style="margin:1.2rem 0;"><figcaption style="display:flex;justify-content:space-between;gap:1rem;align-items:center;">' +
       '<span style="font-weight:600;color:#24221E;">' + escapeHtml(ex.title || '') + '</span>' +
@@ -8030,6 +8043,14 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       '<!--email_off--><pre style="overflow-x:auto;background:#201D19;color:#F1EBE2;padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre><!--/email_off-->' +
       (ex.explanation ? paras(ex.explanation) : '') + '</figure>';
   }
+  var codeHTML = '';
+  if ((guide.codeExamples || []).length) codeHTML += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Code examples</h2>';
+  (guide.codeExamples || []).forEach(function (ex) {
+    if (ex.title) codeHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
+    codeHTML += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre><!--/email_off-->';
+    if (ex.explanation) codeHTML += paras(ex.explanation);
+  });
+  var faqHTML = '';
   var body = '';
   if (kind === 'how-to') {
     // U2 T2: result standfirst + contract, numbered steps with code
@@ -8054,31 +8075,40 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       body += '<h2>What breaks</h2><ol class="u2t2-pitfalls">' +
         guide.pitfalls.map(function (pit) { return '<li><span>' + escapeHtml(pit) + '</span></li>'; }).join('') + '</ol>';
     }
-  } else {
-    body += '<p class="hybrid-callout" data-label="TL;DR" style="line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
-    body += sameTaskHTML;
-    if (guide.errorMessage) body += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre><!--/email_off-->';
-    if (guide.errorMessageSource) body += paras(guide.errorMessageSource);
-    body += paras(guide.intro);
-    body += inBodyHTML;
-    body += sectionList('Causes', guide.causes);
-    body += sectionList(kind === 'reference' ? 'Syntax & examples' : 'Steps', guide.steps);
-    body += sectionList('Fixes', guide.fixes);
-    (guide.codeExamples || []).forEach(function (ex) {
-      if (ex.title) body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
-      body += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre><!--/email_off-->';
-      if (ex.explanation) body += paras(ex.explanation);
-    });
-    body += bulletList('What breaks', guide.pitfalls);
-    body += bulletList('Prevention', guide.prevention);
   }
   if (guide.faqs && guide.faqs.length) {
-    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
+    faqHTML += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
     guide.faqs.forEach(function (f) {
-      body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
+      faqHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
     });
   }
-  if (kind === 'how-to') body += u2LadderHTML('how-to', 'how-to', guide.slug);
+  if (kind === 'how-to') { body += faqHTML; body += u2LadderHTML('how-to', 'how-to', guide.slug); }
+  else {
+  var verdictHTML = kind === 'errors'
+    ? '<div class="u2-fixfirst"><span class="u2-kicker">Fix first — the short version</span><p>' + escapeHtml(guide.shortAnswer || '') + '</p></div>'
+    : '<div class="u2-pullquote"><p class="u2-kicker">' + (kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR') + '</p><p class="u2-pullquote-text">' + escapeHtml(guide.shortAnswer || '') + '</p></div>';
+  var decisionTableHTML = (kind === 'reference' && (guide.steps || []).length)
+    ? '<div class="u2-table-frame u2-verdict"><table><caption class="u2-kicker">Decision table — what each form is for</caption><tbody>' +
+      guide.steps.map(function (st) {
+        return '<tr><th scope="row">' + escapeHtml(st.title || '') + '</th><td>' +
+          escapeHtml(String(st.body || '').split(/(?<=[.!?])\s/)[0]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '';
+  var verifyHTML = kind === 'errors'
+    ? '<section class="u2-verify" aria-label="Verify the fix"><span class="u2-kicker">Verify — you are done when</span><p>' + escapeHtml(errorVerifyText(guide)) + '</p></section>' : '';
+  // U2 T3 order: errors symptom->fix->code->verify->cause; reference
+  // verdict->decision table->syntax/code->what breaks; how-to unchanged (T2).
+  body = kind === 'errors'
+    ? symptomHTML + verdictHTML + sameTaskHTML + sectionList('Fixes', guide.fixes) + codeHTML + verifyHTML +
+      sectionList('Causes', guide.causes) + paras(guide.intro) + inBodyHTML + bulletList('Prevention', guide.prevention) + faqHTML
+    : kind === 'reference'
+    ? verdictHTML + decisionTableHTML + sameTaskHTML + codeHTML +
+      sectionList('Syntax & examples', guide.steps) + bulletList('What breaks', guide.pitfalls) +
+      paras(guide.intro) + inBodyHTML + faqHTML
+    : verdictHTML + sameTaskHTML + symptomHTML + paras(guide.intro) + inBodyHTML +
+      sectionList('Causes', guide.causes) + sectionList('Steps', guide.steps) + sectionList('Fixes', guide.fixes) +
+      codeHTML + bulletList('What breaks', guide.pitfalls) + bulletList('Prevention', guide.prevention) + faqHTML;
+  if (kind === 'errors' || kind === 'reference') body += ladderHTML(topUpRungs([], 3));
+  }
   // Related links: relevance-resolved graph (same as React), real titles.
   var guideRelatedHTML = relatedLinksHTML(kind, guide.slug);
   if (kind === 'reference') body += referenceCrossDialectHTML(guide, guideRelatedHTML);
@@ -8199,7 +8229,7 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
         '<p class="u2t2-standfirst">Every guide opens with the result, what you need before you start, and the decision to make first — then numbered steps with the code inside the step that needs it.</p></header>'
       : '<p class="hybrid-kicker">' + escapeHtml(kindLabel) + '</p>' +
         '<h1>' + escapeHtml(title) + '</h1>' +
-        '<p>Written from production practice — what breaks, what I check first, and the code I actually run.</p>') +
+        '<p>' + escapeHtml(HUB_STANDFIRST[kind] || 'Written from production practice — what breaks, what I check first, and the code I actually run.') + '</p>') +
     '<p>' + nav + '</p>' + sections + '</div>' +
     hybridNewsletterHTML() + getSiteFooterHTML() + '</div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
@@ -8274,7 +8304,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
   var hubTitle = cheatsheetHubTitle(totalSheets);
-  var hubDescription = truncateMetaDescription(totalSheets + ' data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.');
+  var hubDescription = truncateMetaDescription('Data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.');
   html += '    <title>' + escapeHtml(hubTitle) + '</title>\n';
   html += '    <meta name="description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <link rel="canonical" href="https://dataengineerhub.blog/cheatsheets/" />\n';
@@ -8449,7 +8479,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   var sectionsHTML = '';
   for (var sIdx = 0; sIdx < sections.length; sIdx++) {
     var section = sections[sIdx];
-    sectionsHTML += '<div style="margin-top: 2rem;">';
+    sectionsHTML += '<div id="section-' + sIdx + '" style="margin-top: 2rem; scroll-margin-top: 72px;">';
     sectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + escapeHtml(section.title) + '</h2>';
 
     if (section.type === 'table' && section.columns && section.items) {
@@ -8554,7 +8584,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   // Build FAQ HTML
   var faqHTML = '';
   if (sheet.faqs && sheet.faqs.length > 0) {
-    faqHTML += '<div style="margin-top: 2.5rem;">';
+    faqHTML += '<div id="faqs" style="margin-top: 2.5rem; scroll-margin-top: 72px;">';
     faqHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">Frequently Asked Questions</h2>';
     for (var fq = 0; fq < sheet.faqs.length; fq++) {
       faqHTML += '<div style="margin-bottom: 1.2rem; padding: 1rem; background: rgba(0,0,0,0.15); border-radius: 8px;">';
@@ -8630,12 +8660,16 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '      ' + hybridShellOpenHTML('cheatsheets') + '\n';
   html += '        ' + hybridBreadcrumbHTML('Cheat Sheets', '/cheatsheets/', (sheet.category || '').replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); }));
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
-  html += '        ' + authorBylineHTML(sheet.lastUpdated, (sheet.difficulty || 'Intermediate') + ' \u00b7 ' + sections.length + ' sections');
-  html += '        <p>' + escapeHtml(sheet.shortDescription || '') + '</p>\n\n';
-  html += introHTML + '\n';
+  html += '        ' + authorBylineHTML(sheet.lastUpdated, sheet.difficulty || 'Intermediate');
+  html += '        <div class="u2-pullquote"><p class="u2-kicker">TL;DR — table first below</p><p class="u2-pullquote-text">' + escapeHtml(sheet.shortDescription || '') + '</p></div>\n';
+  html += '        <nav class="u2-sticky-toc" aria-label="Cheat sheet contents">' +
+    sections.map(function (sec, i) { return '<a href="#section-' + i + '">' + escapeHtml(sec.title || '') + '</a>'; }).join('') +
+    (sheet.faqs && sheet.faqs.length ? '<a href="#faqs">FAQs</a>' : '') + '</nav>\n';
   html += sectionsHTML + '\n';
+  if (introHTML) html += '<details><summary>Context — how to use this sheet, when to reach for it</summary>' + introHTML + '</details>\n';
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
+  html += ladderHTML(topUpRungs([], 3));
   html += '        <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog/cheatsheets/">&larr; All cheat sheets</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -10442,11 +10476,9 @@ function buildPracticeQuestionPreview(quizSlug) {
         const prev = conceptsData.nodes[idx - 1];
         const next = conceptsData.nodes[idx + 1];
         const siblings = conceptsData.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
-        let out = '';
-        if (extra.length) {
-          out += '<h2>Keep exploring</h2><ul>' + extra.map((l) =>
-            '<li><a href="https://dataengineerhub.blog' + l.url + '">' + escapeHtml((WIRING_LABEL[l.kind] || 'Read more') + ': ' + l.title) + '</a></li>').join('') + '</ul>';
-        }
+        let out = ladderHTML(topUpRungs(extra.map((l) => ({
+          kind: l.kind, title: l.title, href: l.url, why: WIRING_LABEL[l.kind] || 'Keep exploring.',
+        })), 3));
         if (siblings.length) {
           out += '<h2>More in ' + escapeHtml(node.group) + '</h2><ul>' + siblings.map((s) =>
             '<li><a href="https://dataengineerhub.blog/concepts/' + s.slug + '/">' + escapeHtml(s.name) + '</a></li>').join('') + '</ul>';
@@ -10521,7 +10553,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
           '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
-          '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html +
+          canonicalTableHTML('concept', {}) + '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + reorderConceptHtml(primer.html).html +
           curatedLinksHTML('/concepts/' + slug + '/') + (node ? conceptWiringHTML(node) : '');
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', slug, 'index.html');
@@ -10551,11 +10583,13 @@ function buildPracticeQuestionPreview(quizSlug) {
           '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(depth ? node.name + ' in production' : node.name) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
           (depth
-            ? '<p>' + escapeHtml(depth.hook) + '</p>' + depth.html
-            : '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' + '<p>' + escapeHtml(node.note) + '</p>') +
-          '<h2>Go deeper</h2><ul><li><a href="https://dataengineerhub.blog' + primary.url + '">' + escapeHtml(primary.label) + ': ' + escapeHtml(node.name) + '</a></li>' +
-          secondary.map((sec) => '<li><a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a></li>').join('') +
-          '</ul><p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +
+            ? '<p class="u2-standfirst">' + escapeHtml(depth.hook) + '</p>' + reorderConceptHtml(depth.html).tldrHtml +
+              canonicalTableHTML('concept', {}) +
+              modelStripHTML(reorderConceptHtml(depth.html).headings) + reorderConceptHtml(depth.html).bodyHtml
+            : '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' + '<p>' + escapeHtml(node.note) + '</p>' + canonicalTableHTML('concept', {})) +
+          ladderHTML(topUpRungs([{ kind: primary.kind, title: primary.label + ': ' + node.name, href: primary.url, why: 'The deepest page for this concept.' }]
+            .concat(secondary.map((sec) => ({ kind: sec.kind, title: sec.title || sec.label, href: sec.url }))), 3)) +
+          '<p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +
           curatedLinksHTML('/concepts/' + node.slug + '/') + conceptWiringHTML(node);
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', node.slug, 'index.html');

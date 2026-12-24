@@ -223,7 +223,7 @@ export default function CheatSheetHubPage() {
 
   // SEO (unchanged from v1; count lives in title/meta only, not UI copy).
   const pageTitle = cheatsheetHubTitle(baseSheets.length);
-  const pageDescription = truncateMetaDescription(`${baseSheets.length} data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.`);
+  const pageDescription = truncateMetaDescription(`Data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.`);
   const canonicalUrl = canonicalFor('/cheatsheets');
 
   const breadcrumbSchema = {
@@ -286,7 +286,7 @@ export default function CheatSheetHubPage() {
             Printable
           </span>
         )}
-        <span className="text-xs text-ink-faint">{sheet.sections.length} sections</span>
+        
       </span>
     );
   };

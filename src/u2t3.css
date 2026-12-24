@@ -1,0 +1,95 @@
+/* U2 T3 layer: concepts/glossary/reference + errors/cheatsheets.
+   Shared .u2-* tokens/classes mirror the T0 component layer verbatim
+   (this tranche is based on a9e6baa, before T0 lands; when serialised
+   after T0/T1 these identical rules are a harmless cascade duplicate
+   and T3-only rules below are the real addition). Dark = token swap. */
+:root {
+  --u2-paper: var(--deh-paper); --u2-card: var(--deh-paper-50);
+  --u2-tint: var(--deh-paper-300); --u2-line: var(--deh-paper-500);
+  --u2-line2: var(--deh-paper-600); --u2-ink: var(--deh-ink);
+  --u2-body: var(--deh-ink-body); --u2-muted: var(--deh-ink-muted);
+  --u2-faint: #6B655C; --u2-rust: #B4441F; --u2-rust-text: #9C3A1A;
+  --u2-rust-tint: #FCF4EF; --u2-cover: #1B1A17; --u2-cover-ink: #F6F1E8;
+  --u2-cover-body: #D8D1C4; --u2-cover-faint: #C4BDB0;
+  --u2-cover-rust: #E8936F; --u2-cover-line: #3A352E;
+}
+html.dark {
+  --u2-faint: #C4BDB0; --u2-rust: #E07850; --u2-rust-text: #E8936F;
+  --u2-rust-tint: #2A1D16; --u2-cover: #100E0C;
+}
+.u2-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--u2-rust-text); }
+.u2-standfirst { font-size: 18.5px; line-height: 1.65; color: var(--u2-muted); max-width: 700px; }
+.u2-pullquote { border: 0; border-left: 3px solid var(--u2-rust); background: transparent; padding: 4px 0 4px 22px; margin: 0 0 2.25rem; }
+.u2-pullquote .u2-kicker { margin: 0 0 .7rem; }
+.u2-pullquote-text { font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--u2-ink); margin: 0; }
+.u2-callout { padding: 18px 20px; margin: 2rem 0; border: 1px solid var(--u2-line); }
+.u2-callout .u2-kicker { display: block; margin-bottom: .5rem; }
+.u2-callout-pitfall { background: var(--u2-rust-tint); border-color: var(--u2-rust); }
+.u2-callout-decision { border: 0; border-top: 3px solid var(--u2-ink); padding-left: 0; padding-right: 0; }
+.u2-ladder { border-top: 3px solid var(--u2-ink); padding-top: 14px; margin-top: 3rem; }
+.u2-ladder > h2 { font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--u2-ink); margin: 0 0 6px; }
+.u2-ladder ol { list-style: none; margin: 0; padding: 0; counter-reset: u2-rung; }
+.u2-ladder li { border-bottom: 1px solid var(--u2-line); }
+.u2-ladder ol a { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 14px; align-items: baseline; padding: 16px 2px; min-height: 44px; text-decoration: none; }
+.u2-ladder ol a::before { counter-increment: u2-rung; content: counter(u2-rung, decimal-leading-zero); font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--u2-rust-text); }
+.u2-ladder .u2-rung-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--u2-ink); }
+.u2-ladder ol a:hover .u2-rung-title { color: var(--u2-rust-text); }
+.u2-ladder .u2-rung-why { display: block; font-size: 14.5px; line-height: 1.55; color: var(--u2-muted); margin-top: 3px; }
+.u2-chip { display: inline-block; border: 1px solid var(--u2-line2); border-radius: 999px; padding: 2px 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--u2-muted); background: var(--u2-card); white-space: nowrap; }
+.u2-table-frame { overflow-x: auto; }
+.u2-table-frame table { border-collapse: collapse; width: 100%; }
+.u2-table-frame th { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-align: left; color: var(--u2-muted); border-bottom: 2px solid var(--u2-ink); padding: 8px 10px; }
+.u2-table-frame td { border-bottom: 1px solid var(--u2-line); padding: 8px 10px; }
+
+/* ---- T3 additions ---- */
+/* Definition-vs-decision verdict table */
+.u2-verdict { margin: 1.75rem 0; }
+.u2-verdict caption { text-align: left; padding-bottom: .6rem; }
+.u2-verdict tbody th { border-bottom: 1px solid var(--u2-line); color: var(--u2-rust-text); white-space: nowrap; }
+.u2-verdict td { font-size: 15px; line-height: 1.55; color: var(--u2-body); }
+.u2-verdict tr.u2-here td, .u2-verdict tr.u2-here th { background: var(--u2-rust-tint); }
+/* Mental-model reading strip */
+.u2-model { border: 1px solid var(--u2-line); background: var(--u2-card); padding: 16px 18px; margin: 1.75rem 0; }
+.u2-model ol { list-style: none; margin: .8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 0; counter-reset: u2-model; }
+.u2-model li { display: inline-flex; align-items: center; gap: .5rem; font-size: 14.5px; font-weight: 600; color: var(--u2-ink); }
+.u2-model li::before { counter-increment: u2-model; content: counter(u2-model); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: var(--u2-rust); color: #FAF8F4; font-size: 12px; font-weight: 700; }
+.u2-model li:not(:last-child)::after { content: "→"; margin: 0 .65rem; color: var(--u2-rust-text); font-weight: 700; }
+/* Gotchas early: rust rule, labelled by its own heading */
+.u2-gotchas { border-left: 3px solid var(--u2-rust); background: var(--u2-rust-tint); padding: 6px 20px 14px; margin: 2rem 0; }
+/* Errors fix-first + verify */
+.u2-fixfirst { border-top: 3px solid var(--u2-rust); background: var(--u2-rust-tint); padding: 18px 20px; margin: 1.75rem 0; }
+.u2-fixfirst .u2-kicker { display: block; margin-bottom: .5rem; }
+.u2-fixfirst p { font-family: var(--font-serif); font-size: 19px; line-height: 1.55; color: var(--u2-ink); margin: 0; }
+.u2-verify { border: 1px solid var(--u2-line); border-left: 3px solid var(--u2-ink); background: var(--u2-card); padding: 16px 20px; margin: 2rem 0; }
+.u2-verify .u2-kicker { display: block; margin-bottom: .5rem; color: var(--u2-ink); }
+.u2-verify p { margin: 0; line-height: 1.65; color: var(--u2-body); }
+/* Cheatsheets: sticky mini-TOC (in-page only; site header stays static),
+   revision mode hides the syntax column, print keeps tables whole. */
+.u2-sticky-toc { position: sticky; top: 0; z-index: 30; display: flex; gap: .45rem; overflow-x: auto; padding: .6rem 2px; margin: 1.25rem 0 .5rem; background: var(--u2-paper); border-top: 3px solid var(--u2-ink); border-bottom: 1px solid var(--u2-line); scrollbar-width: thin; }
+.u2-sticky-toc a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--u2-line2); border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--u2-ink); background: var(--u2-card); text-decoration: none; white-space: nowrap; }
+.u2-sticky-toc a:hover { border-color: var(--u2-rust); color: var(--u2-rust-text); }
+.u2-sheet-tools { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.u2-sheet-tools button { min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid var(--u2-line2); background: var(--u2-card); color: var(--u2-ink); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.u2-sheet-tools button[aria-pressed="true"] { background: var(--u2-rust); border-color: var(--u2-rust); color: #FAF8F4; }
+/* Revision: second column (syntax) blurred until hover/focus/tap reveal.
+   Content stays in DOM for SEO/screen readers; this is recall practice. */
+.u2-revision table td:nth-child(2), .u2-revision table th:nth-child(2) { filter: blur(6px); }
+.u2-revision table td:nth-child(2):hover, .u2-revision table td:nth-child(2):focus-within { filter: none; }
+.u2-ladder ol a:focus-visible, .u2-sticky-toc a:focus-visible, .u2-sheet-tools button:focus-visible { outline: 3px solid var(--u2-rust); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .u2-pullquote { padding-left: 16px; }
+  .u2-pullquote-text { font-size: 18px; }
+  .u2-ladder ol a { grid-template-columns: 36px minmax(0,1fr); }
+  .u2-ladder .u2-chip { grid-column: 2; justify-self: start; margin-top: 6px; }
+  .u2-standfirst { font-size: 17px; }
+  .u2-verdict td { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .u2-model *, .u2-sticky-toc * { transition: none !important; animation: none !important; } }
+@media print {
+  body:has(.u2-sheet-page) header, body:has(.u2-sheet-page) footer,
+  body:has(.u2-sheet-page) aside, body:has(.u2-sheet-page) nav[aria-label="Breadcrumb"] { display: none !important; }
+  .u2-sticky-toc, .u2-sheet-tools, .u2-ladder, .u2-model { display: none !important; }
+  .u2-revision table td:nth-child(2), .u2-revision table th:nth-child(2) { filter: none !important; }
+  table, pre { break-inside: avoid; }
+  a { text-decoration: none !important; color: inherit !important; }
+}

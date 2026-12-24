@@ -51,6 +51,7 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
+import { U2Ladder, U2CanonicalTable } from '@/components/U2Ladder.jsx';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
@@ -149,7 +150,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
                 onClick={() => setOpen((v) => !v)}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-paper-500 bg-paper-50 px-4 py-3.5 text-left font-semibold text-ink lg:hidden"
             >
-                <span>More in {label} ({links.length})</span>
+                <span>More in {label}</span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
             <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
@@ -405,11 +406,11 @@ export function GlossaryPage() {
         .filter(Boolean)
         .map((label) => ({ id: slugifyHeading(label), label }));
     const tocItems = [
-        { id: 'tldr', label: 'TL;DR' },
+        { id: 'tldr', label: 'Definition' },
         ...(term.keyPoints?.length > 0 ? [{ id: 'key-takeaways', label: 'Key Takeaways' }] : []),
         ...(term.practitionerIntro ? [{ id: 'from-the-field', label: 'From the field' }] : []),
-        ...definitionHeadings,
         ...(term.gotchas ? [{ id: 'gotchas', label: "Gotchas & what I'd actually do" }] : []),
+        ...definitionHeadings,
         ...(term.faqs?.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
     ];
 
@@ -464,12 +465,11 @@ export function GlossaryPage() {
                                     </p>
 
                                     {/* TL;DR above the fold */}
-                                    <div id="tldr" className="mt-5 scroll-mt-24 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-5 sm:p-6">
-                                        <p className={KICKER}>TL;DR</p>
-                                        <p className="mt-2 text-[17px] leading-relaxed text-ink">
-                                            {term.shortDefinition}
-                                        </p>
+                                    <div id="tldr" className="u2-pullquote mt-6 scroll-mt-24">
+                                        <p className="u2-kicker">Definition — what it is</p>
+                                        <p className="u2-pullquote-text">{term.shortDefinition}</p>
                                     </div>
+                                    <U2CanonicalTable here="glossary" links={{ concept: conceptWiring.glossaryToConcept[term.slug] ? `/concepts/${conceptWiring.glossaryToConcept[term.slug]}/` : undefined }} />
                                 </header>
 
                                 {/* Key Points */}
@@ -505,14 +505,9 @@ export function GlossaryPage() {
                                     </section>
                                 )}
 
-                                {/* Full Definition */}
-                                <article className="mt-2">
-                                    {renderMarkdown(term.fullDefinition)}
-                                </article>
-
                                 {/* Gotchas / Practical Notes */}
                                 {term.gotchas && (
-                                    <section id="gotchas" className="mt-10 scroll-mt-24 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-6">
+                                    <section id="gotchas" className="u2-gotchas mt-8 scroll-mt-24">
                                         <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
                                             <span className="text-2xl text-amber-500">⚠</span>
                                             Gotchas &amp; what I'd actually do
@@ -522,6 +517,12 @@ export function GlossaryPage() {
                                         </article>
                                     </section>
                                 )}
+
+                                {/* Full Definition */}
+                                <article className="mt-2">
+                                    {renderMarkdown(term.fullDefinition)}
+                                </article>
+
 
                                 {/* FAQs — Collapsible Accordion */}
                                 {term.faqs?.length > 0 && (
@@ -609,6 +610,11 @@ export function GlossaryPage() {
                                     </div>
                                 )}
 
+                                <U2Ladder rungs={[
+                                    ...(conceptWiring.glossaryToConcept[term.slug] ? [{ kind: 'Decision', title: `${term.term} in production — the concept`, href: `/concepts/${conceptWiring.glossaryToConcept[term.slug]}/`, why: 'Where it bites and the call it forces.' }] : []),
+                                    ...((relatedLinks || []).filter((l) => l.cluster === 'articles').slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: relatedHref(l), why: 'The full mechanism, worked end to end.' }))),
+                                    ...((relatedLinks || []).filter((l) => ['cheatsheets','reference','tools'].includes(l.cluster)).slice(0, 1).map((l) => ({ kind: l.cluster === 'tools' ? 'Tool' : l.cluster === 'reference' ? 'Reference' : 'Cheat sheet', title: l.title, href: relatedHref(l) }))),
+                                ]} />
                         </main>
 
                         {/* Detail v3 rail: TOC, Articles first, siblings

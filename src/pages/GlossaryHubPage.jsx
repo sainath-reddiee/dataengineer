@@ -218,8 +218,8 @@ export function GlossaryHubPage() {
               Data engineering glossary, <em className="text-rust-500">defined properly.</em>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">
-              Every term explained the way it behaves in production — trade-offs,
-              failure modes, and the numbers that matter.
+              Definitions here, in one sentence first. The production decision
+              each term forces lives in Concepts; the full mechanism in Articles.
             </p>
             <div className="relative mx-auto mt-8 max-w-2xl text-left">
               <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" />
@@ -313,6 +313,7 @@ export function GlossaryHubPage() {
                 <div className="py-16 text-center">
                   <Search className="mx-auto mb-4 h-12 w-12 text-ink-faint" />
                   <p className="font-serif text-2xl">No terms match those filters.</p>
+                  <p className="mt-3 text-ink-muted">Try a shorter term — or start from <Link className="font-semibold text-rust-600 underline" to="/concepts">Concepts</Link> or <Link className="font-semibold text-rust-600 underline" to="/articles">Articles</Link>.</p>
                   <button onClick={clearAll}
                     className="mt-4 font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
                     Clear filters

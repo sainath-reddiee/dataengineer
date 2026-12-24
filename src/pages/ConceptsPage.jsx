@@ -8,6 +8,8 @@ import { ProductionAtlas } from '@/components/concepts/ProductionAtlas.jsx';
 import { HOOKS, groupAnchor, resolveNode } from '@/components/concepts/atlasData.js';
 import conceptWiring from '@/data/conceptWiring.json';
 import conceptDepth from '@/data/conceptDepth.json';
+import { reorderConceptHtml } from '@/lib/u2t3.js';
+import { U2Ladder, U2CanonicalTable, U2ModelStrip } from '@/components/U2Ladder.jsx';
 
 const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
 
@@ -56,37 +58,24 @@ const GROUP_TRACK = {
   'Practice, Role & Career': ['behavioural', 'Behavioural interview track'],
 };
 
-/** Batch B wiring: Articles-first extra links + siblings + prev/next. */
-function ConceptWiring({ node }) {
+/** Batch B wiring as the U2 go-deeper ladder + siblings + prev/next. */
+function ConceptWiring({ node, primary, secondary }) {
   const entry = conceptWiring.wiring[node.slug] || {};
   const extra = [entry.article, entry.reference, entry.practical].filter(Boolean);
   const idx = data.nodes.indexOf(node);
   const prev = data.nodes[idx - 1];
   const next = data.nodes[idx + 1];
   const siblings = data.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
+  const kindChip = { article: 'Article', 'how-to': 'How-to', compare: 'Compare', cheatsheets: 'Cheat sheet', reference: 'Reference', tool: 'Tool', errors: 'Error fix', glossary: 'Definition' };
+  const rungs = [
+    ...(primary ? [{ kind: kindChip[primary.kind] || 'Deep dive', title: `${primary.label}: ${node.name}`, href: primary.url, why: 'The deepest page for this concept.' }] : []),
+    ...extra.map((l) => ({ kind: kindChip[l.kind] || 'Next', title: l.title, href: l.url, why: WIRING_LABEL[l.kind] || 'Keep exploring.' })),
+    ...(secondary || []).map((l) => ({ kind: kindChip[l.kind] || 'Next', title: l.title || `${l.label}: ${node.name}`, href: l.url })),
+    ...(GROUP_TRACK[node.group] ? [{ kind: 'Practice', title: GROUP_TRACK[node.group][1], href: `/interview-prep/${GROUP_TRACK[node.group][0]}/`, why: 'How this decision gets asked in a loop.' }] : []),
+  ];
   return (
     <>
-      {(extra.length > 0 || GROUP_TRACK[node.group]) && (
-        <aside className="mt-10 rounded-[18px] border border-paper-500 bg-paper-50 p-6">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">Keep exploring</p>
-          <ul className="mt-3 space-y-2">
-            {GROUP_TRACK[node.group] && (
-              <li>
-                <Link className="font-semibold text-rust-600 underline" to={`/interview-prep/${GROUP_TRACK[node.group][0]}/`}>
-                  Interview angle: {GROUP_TRACK[node.group][1]}
-                </Link>
-              </li>
-            )}
-            {extra.map((l) => (
-              <li key={l.url}>
-                <Link className="font-semibold text-rust-600 underline" to={l.url}>
-                  {WIRING_LABEL[l.kind] || 'Read more'}: {l.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      <U2Ladder rungs={rungs} />
       {siblings.length > 0 && (
         <nav aria-label="Sibling concepts" className="mt-8">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">More in {node.group}</p>
@@ -162,19 +151,15 @@ export function ConceptDetailPage() {
           <p className="mt-4 text-sm text-ink-muted">
             By <Link className="font-semibold text-rust-600 underline" to="/about/">Sainath Reddy</Link>
           </p>
-          <p className="mt-5 text-lg leading-relaxed text-ink-muted">{depth.hook}</p>
+          <p className="u2-standfirst mt-5">{depth.hook}</p>
+          <div dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).tldrHtml }} />
+          <U2CanonicalTable here="concept" links={{ article: primary.kind === 'article' ? primary.url : undefined, glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
+          <U2ModelStrip headings={reorderConceptHtml(depth.html).headings} />
           <div
             className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
-            dangerouslySetInnerHTML={{ __html: depth.html }}
+            dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).bodyHtml }}
           />
-          <h2 className="mt-10 font-serif text-2xl font-semibold">Go deeper</h2>
-          <ul className="mt-4 space-y-2">
-            <li><Link className="font-semibold text-rust-600 underline" to={primary.url}>{primary.label}: {node.name}</Link></li>
-            {secondary.map((s) => (
-              <li key={s.url}><Link className="font-semibold text-rust-600 underline" to={s.url}>{s.title || s.label}</Link></li>
-            ))}
-          </ul>
-          <ConceptWiring node={node} />
+          <ConceptWiring node={node} primary={primary} secondary={secondary} />
           <div className="mt-14"><DarkNewsletterBlock /></div>
         </article>
       </div>
@@ -191,14 +176,8 @@ export function ConceptDetailPage() {
           <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-muted">{HOOKS[node.slug] || node.note}</p>
           <p className="mt-4 leading-relaxed text-ink-body">{node.note}</p>
-          <h2 className="mt-10 font-serif text-2xl font-semibold">Go deeper</h2>
-          <ul className="mt-4 space-y-2">
-            <li><Link className="font-semibold text-rust-600 underline" to={primary.url}>{primary.label}: {node.name}</Link></li>
-            {secondary.map((s) => (
-              <li key={s.url}><Link className="font-semibold text-rust-600 underline" to={s.url}>{s.title || s.label}</Link></li>
-            ))}
-          </ul>
-          <ConceptWiring node={node} />
+          <U2CanonicalTable here="concept" />
+          <ConceptWiring node={node} primary={primary} secondary={secondary} />
           <p className="mt-8"><Link className="font-semibold text-rust-600 underline" to="/concepts/">Back to the Production Atlas</Link></p>
         </article>
       </div>
@@ -234,6 +213,7 @@ export function ConceptDetailPage() {
         {HOOKS[node.slug] && (
           <p className="mt-5 text-lg leading-relaxed text-ink-muted">{HOOKS[node.slug]}</p>
         )}
+        <U2CanonicalTable here="concept" links={{ glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
         <img
           src={primer.hero}
           alt={`${node.name} concept diagram`}
@@ -241,26 +221,9 @@ export function ConceptDetailPage() {
         />
         <div
           className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_img]:w-full [&_img]:rounded-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
-          dangerouslySetInnerHTML={{ __html: primer.html }}
+          dangerouslySetInnerHTML={{ __html: reorderConceptHtml(primer.html).html }}
         />
 
-        {secondary.length > 0 && (
-          <aside className="mt-12 rounded-[18px] border border-paper-500 bg-paper-50 p-6">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
-              Go deeper
-            </p>
-            {secondary.map((s) => (
-              <p key={s.url} className="mt-3">
-                <Link
-                  to={s.url}
-                  className="inline-flex items-center gap-2 font-serif text-xl font-semibold text-ink hover:text-rust-600"
-                >
-                  {s.title || `${s.label}: ${node.name}`} <ArrowRight aria-hidden="true" className="h-5 w-5 text-rust-500" />
-                </Link>
-              </p>
-            ))}
-          </aside>
-        )}
 
         <Suspense fallback={null}>
           <CuratedRelatedLinks
@@ -269,7 +232,7 @@ export function ConceptDetailPage() {
           />
         </Suspense>
 
-        <ConceptWiring node={node} />
+        <ConceptWiring node={node} secondary={secondary} />
         <div className="mt-14">
           <DarkNewsletterBlock />
         </div>

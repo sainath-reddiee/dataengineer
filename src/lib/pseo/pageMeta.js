@@ -87,7 +87,7 @@ export function cheatsheetTitle(sheet) {
 
 export function glossaryHubTitle(count) {
   return fitTitle([
-    `Data Engineering Glossary: ${count} Terms Explained`,
+    'Data Engineering Glossary: Terms Explained Properly',
     'Data Engineering Glossary',
   ]);
 }
@@ -101,7 +101,7 @@ export function comparisonHubTitle(count) {
 
 export function cheatsheetHubTitle(count) {
   return fitTitle([
-    `Data Engineering Cheat Sheets: ${count} Quick References`,
+    'Data Engineering Cheat Sheets: Quick References',
     'Data Engineering Cheat Sheets',
   ]);
 }

@@ -53,6 +53,7 @@ import {
 import { MIN_INDEXABLE_WORD_COUNT } from '@/data/thinTags';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import { cheatsheetCrossLinks } from '@/data/cheatsheetCrossLinks';
+import { U2Ladder } from '@/components/U2Ladder.jsx';
 
 // Paired tools come from the per-sheet audit map
 // (src/data/cheatsheetCrossLinks.js); see relatedTools below.
@@ -118,7 +119,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
                 onClick={() => setOpen((v) => !v)}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-paper-500 bg-paper-50 px-4 py-3.5 text-left font-semibold text-ink lg:hidden"
             >
-                <span>More in {label} ({links.length})</span>
+                <span>More in {label}</span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
             <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
@@ -371,6 +372,7 @@ export default function CheatSheetPage() {
   const sheet = getCheatSheetBySlug(slug);
 
   const [relatedLinks, setRelatedLinks] = useState(null);
+  const [revision, setRevision] = useState(false);
   useEffect(() => {
     let cancelled = false;
     if (sheet) {
@@ -522,7 +524,7 @@ export default function CheatSheetPage() {
         {!isThin && faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
       </Helmet>
 
-      <div className="min-h-screen bg-paper text-ink-body">
+      <div className={`u2-sheet-page min-h-screen bg-paper text-ink-body ${revision ? 'u2-revision' : ''}`}>
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-12">
             <main className="min-w-0">
@@ -551,15 +553,33 @@ export default function CheatSheetPage() {
                   </p>
 
                   {/* TL;DR above the fold */}
-                  <div className="mt-5 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-5 sm:p-6">
-                    <p className={KICKER}>TL;DR</p>
-                    <p className="mt-2 text-[17px] leading-relaxed text-ink">
-                      {sheet.shortDescription}
-                    </p>
+                  <div className="u2-pullquote mt-6">
+                    <p className="u2-kicker">TL;DR — table first below</p>
+                    <p className="u2-pullquote-text">{sheet.shortDescription}</p>
+                  </div>
+                  <nav className="u2-sticky-toc" aria-label="Cheat sheet contents">
+                    {sheet.sections.map((section, i) => (
+                      <a key={i} href={`#section-${i}`}>{section.title}</a>
+                    ))}
+                    {sheet.faqs?.length > 0 && <a href="#faqs">FAQs</a>}
+                  </nav>
+                  <div className="u2-sheet-tools">
+                    <button type="button" aria-pressed={revision} onClick={() => setRevision((v) => !v)}>
+                      {revision ? 'Revision on — syntax hidden, hover to reveal' : 'Revision mode — hide syntax'}
+                    </button>
+                    <button type="button" onClick={() => window.print()}>Print / save PDF</button>
                   </div>
                 </header>
 
-              <div className="mt-10 space-y-6">
+              <div className="mt-6 space-y-6">
+                {sheet.sections.map((section, i) => (
+                  <SectionRenderer key={i} section={section} index={i} />
+                ))}
+
+                {(sheet.intro || sheet.whenToUse) && (
+                  <details className="rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                    <summary className="cursor-pointer font-serif text-[20px] font-semibold text-ink">Context — how to use this sheet, when to reach for it</summary>
+                    <div className="mt-5 space-y-6">
                 {/* Intro — long-form practitioner context (Phase 2 pSEO depth) */}
                 {sheet.intro && (
                   <motion.section
@@ -647,9 +667,9 @@ export default function CheatSheetPage() {
                   </motion.section>
                 )}
 
-                {sheet.sections.map((section, i) => (
-                  <SectionRenderer key={i} section={section} index={i} />
-                ))}
+                    </div>
+                  </details>
+                )}
 
                 {/* Prose cross-link block — contextual internal linking for SEO + UX */}
                 {(relatedSheets.length > 0 || relatedTools.length > 0) && (
@@ -736,6 +756,11 @@ export default function CheatSheetPage() {
                 )}
               </div>
 
+              <U2Ladder rungs={[
+                ...railLinks.filter((l) => l.cluster === 'articles').slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: relatedHref(l), why: 'The deep dive behind this sheet.' })),
+                ...relatedTools.slice(0, 1).map((t) => ({ kind: 'Tool', title: t.title, href: `/tools/${t.slug}`, why: t.tagline })),
+                ...(relatedBySheet[sheet.slug] ? [{ kind: 'Practice', title: `Interview questions from ${sheet.title}`, href: `/interview-prep/questions?sheet=${sheet.slug}`, why: 'Recall it under interview conditions.' }] : []),
+              ]} />
               <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="mt-10" />
             </main>
 
