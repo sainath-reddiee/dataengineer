@@ -3,278 +3,354 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/tag/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/ai/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/airflow/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/aws/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/azure/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/data-engineer/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/databricks/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/dbt/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/developer-productivity/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/gcp/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/python/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/salesforce/</loc>
+    <lastmod>2026-11-15</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/snowflake/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/sql/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/agent/</loc>
-  </url>
-  <url>
-    <loc>https://dataengineerhub.blog/tag/agents/</loc>
+    <lastmod>2026-10-18</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ai/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ai-coding/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/airflow/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/analytics-engineering/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/anthropic/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/aws/</loc>
+    <lastmod>2026-05-08</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/azure/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/batch/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/cdc/</loc>
-  </url>
-  <url>
-    <loc>https://dataengineerhub.blog/tag/change-data-capture/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ci-cd/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/claude-code/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/claude-md/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/column-lineage/</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/copilot/</loc>
+    <lastmod>2025-10-17</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/cortex/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/cortex-ai/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/cost-engineering/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/cost-optimisation/</loc>
-  </url>
-  <url>
-    <loc>https://dataengineerhub.blog/tag/data-engineering-2/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-quality/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-stack-weekly/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-engineering/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-masking/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-warehouse/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/databricks/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/dbt/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/dcm/</loc>
+    <lastmod>2026-11-09</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/delta-lake/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/developer-tools/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/duckdb/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/dynamic-tables/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/elt/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/etl/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/finops/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/freshness/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/fusion/</loc>
+    <lastmod>2026-06-22</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/gcp/</loc>
+    <lastmod>2025-10-08</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/governance/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/horizon/</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/iceberg/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/incremental-models/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/interview/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/late-data/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/lineage/</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/llm/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/llm-cost-optimization/</loc>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/mcp/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/migration/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ml/</loc>
+    <lastmod>2025-10-08</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/openflow/</loc>
-  </url>
-  <url>
-    <loc>https://dataengineerhub.blog/tag/optimization/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/osi/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/perfect/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/performance/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/pipelines/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/platform-engineering/</loc>
+    <lastmod>2026-11-09</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/productivity/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/prompt-engineering/</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/query-profile/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/rag/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/roi/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/salesforce/</loc>
+    <lastmod>2026-11-15</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/scd-type-2/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/security/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/semantic/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/sense/</loc>
+    <lastmod>2026-11-15</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/sla/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/snapshots/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/snowflake/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/snowflake-streams/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/soda/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/sodacl/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/sql/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/synapse/</loc>
+    <lastmod>2025-10-08</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/unit-testing/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

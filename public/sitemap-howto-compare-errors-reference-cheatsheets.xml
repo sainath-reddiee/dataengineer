@@ -3,2260 +3,3011 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/sql/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/orchestration/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/cloud/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/programming/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/architecture/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/interview/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/bestpractices/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/clickhouse-vs-druid/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/duckdb-vs-polars/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/looker-vs-power-bi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/pandas-vs-polars/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/tableau-vs-looker/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/trino-vs-presto/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/duckdb-vs-sqlite/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/duckdb-vs-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/polars-vs-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/trino-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/looker-vs-metabase/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/superset-vs-metabase/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/tableau-vs-power-bi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/clickhouse-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/apache-pinot-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/pinot-vs-druid/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/trino-vs-spark-sql/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/starrocks-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/doris-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/starrocks-vs-doris/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/pandas-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/atlan-vs-alation/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/datahub-vs-openmetadata/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/lightdash-vs-looker/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/hex-vs-mode/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/streamlit-vs-dash/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-sql-vs-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/postgresql-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-teradata/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/motherduck-vs-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/firebolt-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/hevo-vs-airbyte/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/ssis-vs-azure-data-factory/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/aws-dms-vs-debezium/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowpipe-vs-fivetran/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/hightouch-vs-census/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/rudderstack-vs-segment/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-azure-data-factory/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-workflows-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-tasks-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/github-actions-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kestra-vs-prefect/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-dynamic-tables-vs-dbt-incremental-models/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/apache-spark-vs-apache-flink/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/pyspark-vs-pandas/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/timescaledb-vs-clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/atlan-vs-datahub/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/alation-vs-collibra/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/unity-catalog-vs-apache-polaris/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-amazon-sqs/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/amazon-kinesis-vs-apache-pulsar/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/apache-flink-vs-ksqldb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/looker-studio-vs-power-bi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/cube-vs-dbt-semantic-layer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/parquet-vs-json/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/avro-vs-protobuf/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/terraform-vs-pulumi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-vs-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-vs-emr/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/synapse-vs-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/fabric-vs-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/aws-glue-vs-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/aws-glue-vs-emr/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/microsoft-fabric-vs-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/azure-data-factory-vs-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/synapse-vs-fabric/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/pulumi-vs-aws-cdk/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-cortex-vs-databricks-ai/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/fivetran-vs-airbyte/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airbyte-vs-meltano/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/fivetran-vs-stitch/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/fivetran-vs-matillion/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/fivetran-vs-hevo/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/nifi-vs-airbyte/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/debezium-vs-fivetran/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/informatica-vs-talend/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/parquet-vs-avro/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airbyte-vs-dlt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/debezium-vs-airbyte/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/stitch-vs-airbyte/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/meltano-vs-fivetran/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dlt-vs-fivetran/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-dagster/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-prefect/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dagster-vs-prefect/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/mwaa-vs-cloud-composer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-luigi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-argo-workflows/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/temporal-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kestra-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/mage-ai-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/aws-step-functions-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/prefect-vs-argo-workflows/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kedro-vs-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dagster-vs-argo-workflows/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kestra-vs-dagster/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/great-expectations-vs-soda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-tests-vs-great-expectations/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/monte-carlo-vs-soda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/elementary-vs-monte-carlo/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/elementary-vs-soda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/great-expectations-vs-elementary/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-tests-vs-soda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-vs-dataform/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-vs-sqlmesh/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-core-vs-dbt-cloud/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-vs-coalesce/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-vs-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowpark-vs-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/sqlmesh-vs-dataform/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/coalesce-vs-dataform/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/sqlmesh-vs-coalesce/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/delta-lake-vs-iceberg/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/iceberg-vs-hudi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/redshift-vs-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/bigquery-vs-redshift/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-synapse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-motherduck/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-firebolt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/clickhouse-vs-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/delta-lake-vs-hudi/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/athena-vs-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-postgresql/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/apache-iceberg-vs-parquet/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/athena-vs-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/bigquery-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/redshift-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/athena-vs-redshift/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/postgresql-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/mysql-vs-postgresql/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/duckdb-vs-motherduck/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-vs-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/clickhouse-vs-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/trino-vs-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/ducklake-vs-iceberg/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/parquet-vs-orc/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-redpanda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/flink-vs-spark-streaming/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-pulsar/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-kinesis/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-rabbitmq/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-flink/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/flink-vs-kafka-streams/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/google-pubsub-vs-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/risingwave-vs-flink/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/materialize-vs-risingwave/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/confluent-vs-redpanda/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-incremental-load-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-late-arriving-data-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-merge-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-slow-query-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-backfill-pipeline-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-changes-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-flatten-json-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-rest-api-data-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-from-object-storage-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-mask-sensitive-data-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-storage-costs-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-table-schema-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-soft-deletes-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-audit-trail-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-taskflow-api-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pass-data-between-tasks-with-xcom-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-deferrable-sensors-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dynamic-task-mapping-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-pools-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-task-priority-weights-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-slas-and-alerts-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-control-catchup-and-backfill-behaviour-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-datasets-and-data-aware-scheduling-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-celery-or-kubernetes-executor-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-airflow-variables-safely/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-branch-between-tasks-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-trigger-rules-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-retries-and-backoff-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-organise-tasks-with-task-groups-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-version-dags-safely-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-test-dags-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-trigger-dags-via-the-rest-api-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-deferrable-operators-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-custom-timetables-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-params-in-airflow-dags/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-callbacks-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-emit-lineage-with-openlineage-in-airflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-incremental-load-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-late-arriving-data-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-merge-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-slow-query-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-backfill-pipeline-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-changes-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-flatten-json-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-rest-api-data-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-from-object-storage-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-mask-sensitive-data-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-storage-costs-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-table-schema-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-soft-deletes-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-audit-trail-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-cluster-a-table-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-rows-with-conditional-merge-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-schedule-queries-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-a-dataform-pipeline-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-accelerate-dashboards-with-bi-engine-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-up-slot-reservations-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-audit-query-cost-with-information-schema-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-sql-scripts-and-stored-procedures-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-udfs-and-table-functions-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-train-a-model-with-bigquery-ml/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-vector-search-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-external-tables-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-biglake-tables-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-apply-column-level-security-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dynamic-data-masking-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-table-snapshots-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-clone-a-table-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-time-travel-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-materialized-views-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-a-search-index-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-export-data-to-cloud-storage-from-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-json-and-parquet-files-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-call-remote-functions-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-diagnose-query-stages-and-shuffle-in-bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-incremental-load-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-late-arriving-data-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-merge-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-slow-query-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-backfill-pipeline-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-changes-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-flatten-json-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-rest-api-data-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-from-object-storage-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-mask-sensitive-data-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-storage-costs-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-table-schema-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-soft-deletes-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-audit-trail-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-rows-with-conditional-delta-merge-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enable-change-data-feed-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-liquid-clustering-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-grant-unity-catalog-permissions-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-trace-lineage-in-unity-catalog-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-volumes-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-files-with-auto-loader-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-a-structured-streaming-pipeline-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-a-lakeflow-declarative-pipeline-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-orchestrate-multi-task-workflows-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-size-a-sql-warehouse-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enable-and-verify-photon-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-z-order-a-delta-table-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-and-vacuum-delta-tables-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-a-shallow-clone-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-apply-row-filters-and-column-masks-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-manage-secret-scopes-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deploy-with-databricks-asset-bundles/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-dbsql-alerts-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-up-a-genie-space-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-a-vector-search-index-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-serve-a-model-with-databricks-model-serving/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-apply-cluster-policies-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-init-scripts-in-databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-incremental-load-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-late-arriving-data-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-merge-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-slow-query-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-backfill-pipeline-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-changes-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-flatten-json-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-rest-api-data-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-from-object-storage-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-mask-sensitive-data-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-storage-costs-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-table-schema-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-soft-deletes-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-audit-trail-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-incremental-merge-models-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-microbatch-incremental-models-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-hard-deletes-in-dbt-snapshots/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-snapshot-strategy-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enforce-model-contracts-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-unit-tests-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-define-exposures-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-define-metrics-in-dbt-semantic-layer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-pre-and-post-hooks-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-reusable-macros-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-manage-dbt-packages/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-seeds-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-source-freshness-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-graph-selectors-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-slim-ci-with-state-selection-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-defer-to-production-in-dbt-development/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-generate-and-host-dbt-docs/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-model-grants-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-adapter-macros-with-dispatch-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-manage-variables-and-env-vars-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-custom-generic-tests-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-singular-tests-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-analyses-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-operations-with-run-operation-in-dbt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-parquet-on-s3-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-with-merge-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-scd-type-2-history-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-data-quality-checks-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-drift-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-iceberg-tables-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dbt-with-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-profile-slow-queries-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-memory-and-spilling-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-work-with-lists-and-structs-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-timestamps-and-time-zones-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-macros-and-table-functions-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-vector-similarity-search-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-excel-files-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-duckdb-with-python-and-arrow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-parquet-and-csv-files-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-attach-external-databases-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-duckdb-extensions/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-window-functions-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-work-with-json-and-spatial-data-in-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-export-data-from-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-motherduck-with-duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-exactly-once-producer-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-transactional-outbox-with-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-kafka-message-key-for-ordering/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-partition-count-for-kafka-topic/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-kafka-producer-batching-and-compression/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-diagnose-consumer-lag-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-kafka-consumer-fetch-and-poll-settings/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-rebalance-kafka-consumers-safely/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-poison-pill-messages-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-replay-kafka-topic-from-earlier-offset/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-evolve-avro-schema-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-log-compaction-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-retention-and-tiered-storage-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-kafka-connect-jdbc-source-connector/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-kafka-connect-transforms-and-dlq/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-join-streams-with-ksqldb-in-kafka/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-kafka-streams-aggregation/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-idempotent-kafka-consumer-sink/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-land-kafka-events-in-iceberg-table/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-kafka-with-mirrormaker-2/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-kafka-from-zookeeper-to-kraft/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-secure-kafka-with-acls-and-tls/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-monitor-kafka-broker-health-and-isr/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-test-kafka-producers-and-consumers/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-up-logical-replication-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-capture-postgres-cdc-with-debezium/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-large-table-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-index-jsonb-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-pgvector-for-similarity-search/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-autovacuum-and-fix-table-bloat/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-find-long-running-transactions-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-explain-analyze-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-index-type-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-monitor-queries-with-pg-stat-statements/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-with-on-conflict-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-scd-type-2-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-full-text-search-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-spatial-queries-with-postgis/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pool-connections-with-pgbouncer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-up-pitr-wal-archiving-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-back-up-and-restore-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upgrade-postgres-major-version/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-refresh-materialized-views-in-postgres/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-remote-data-with-postgres-fdw/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-job-queue-with-skip-locked/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-postgres-memory-settings/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-incremental-load-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-late-arriving-data-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-slow-query-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-backfill-pipeline-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-changes-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-flatten-json-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-delete-duplicates-keep-latest-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-ingest-rest-api-data-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-from-object-storage-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-mask-sensitive-data-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-row-level-security-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimize-storage-costs-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-table-schema-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-soft-deletes-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-audit-trail-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-clone-and-swap-tables-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-apply-tag-based-masking-policies-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-row-access-policies-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-build-cdc-with-streams-and-tasks-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-dynamic-table-target-lag-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-resize-and-scale-warehouses-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enable-query-acceleration-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-add-search-optimization-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-an-external-stage-on-s3-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-load-files-idempotently-with-copy-into-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-with-merge-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-restore-data-with-time-travel-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-clone-production-environments-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-resource-monitor-alerts-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-cortex-ai-functions-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-create-iceberg-tables-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-share-data-securely-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-failover-groups-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-rotate-key-pair-authentication-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-restrict-access-with-network-policies-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enforce-session-timeouts-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-result-cache-effectively-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-clustering-keys-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-automate-ingestion-with-snowpipe-in-snowflake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-broadcast-joins-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-bucket-tables-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dynamic-partition-overwrite-in-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-small-files-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-schema-evolution-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-with-delta-merge-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-kafka-with-spark-structured-streaming/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-achieve-exactly-once-with-foreachbatch-in-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-sessionize-events-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-explode-nested-json-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-diagnose-executor-oom-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-spark-connect-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-test-pyspark-jobs-with-pytest/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-arrow-optimization-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-the-spark-ui-and-history-server/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dynamic-allocation-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-partitioning-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-fix-skewed-joins-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-adaptive-query-execution-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-delta-lake-and-iceberg-with-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-watermarks-in-spark-structured-streaming/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-cache-dataframes-effectively-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-udfs-vs-native-functions-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-reduce-shuffle-in-apache-spark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-cost-based-optimisation-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-materialized-views-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-join-across-catalogs-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-access-control-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-session-properties-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-explain-analyze-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-spilling-and-memory-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-partitioned-tables-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-with-merge-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-iceberg-time-travel-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-approximate-aggregations-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-unnest-arrays-and-maps-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-compact-iceberg-tables-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dbt-with-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-delta-lake-tables-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-metadata-caching-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-connectors-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-verify-predicate-pushdown-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enable-fault-tolerant-execution-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-resource-groups-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-dynamic-filtering-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-iceberg-tables-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-optimise-query-performance-in-trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-trino-exchange-and-network-settings/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-copy-into-column-count-mismatch/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-copy-into-skipped-already-loaded-files/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-null-result-in-non-nullable-column/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-warehouse-suspended-cannot-resume/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-external-stage-file-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-dynamic-table-refresh-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-jinja-unexpected-end-of-template/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-adapter-connection-failed-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-relation-already-exists-view-table-conflict/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-version-incompatibility-require-dbt-version/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-on-run-end-hook-failure/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-unit-test-fixture-column-mismatch/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-task-stuck-queued-pool-full/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-zombie-task-heartbeat-timeout/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-xcom-pull-returns-none/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-jinja-undefined-variable-templating/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-task-received-sigterm/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-concurrent-update-serialization-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-merge-multiple-source-rows-matched/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-cannot-access-field-on-array/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-dataset-not-found-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-too-many-partition-modifications/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/databricks-cluster-cloud-provider-launch-failure/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-context-has-been-shutdown/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-vacuum-retention-period-check/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-concurrent-transaction-metadata-changed/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-structured-streaming-checkpoint-incompatible/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/databricks-external-location-access-denied/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-commit-failed-group-rebalanced/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-leader-not-available-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-producer-buffer-memory-exhausted/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-schema-registry-incompatible-schema-409/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-relation-does-not-exist-42p01/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-too-many-clients-already-53300/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-value-too-long-varchar-22001/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-invalid-input-syntax-integer-22p02/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-foreign-key-violation-23503/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-out-of-memory-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-io-error-cannot-open-file/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-csv-sniffer-invalid-input-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-insufficient-privileges-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-no-active-warehouse-selected/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-statement-reached-statement-or-warehouse-timeout/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-numeric-value-out-of-range/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-string-too-long-and-would-be-truncated/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-duplicate-row-detected-during-dml/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-stream-is-stale/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-task-failed-to-execute/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-copy-into-file-format-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-invalid-identifier-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-ambiguous-column-name-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-compilation-error-ref-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-relation-does-not-exist-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-test-failure-unique-and-not-null/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-snapshot-unique-key-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-incremental-unique-key-duplicate-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-package-dependency-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-broken-dag-import-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-connection-not-found-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-xcom-error-value-too-large/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-scheduler-does-not-appear-to-be-running/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-quota-exceeded-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-table-not-found-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-streaming-buffer-update-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-outofmemoryerror-java-heap-space/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-lake-schema-mismatch-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-lake-concurrent-append-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-offset-out-of-range-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-max-poll-interval-exceeded-rebalance/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-division-by-zero-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-no-current-database-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-syntax-error-unexpected-token/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-object-already-exists-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-date-not-recognized-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-invalid-argument-types-for-function/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-source-freshness-failure/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-macro-undefined-compilation-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-profile-not-found-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-duplicate-resource-name-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-incremental-schema-change-fail/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-dag-cycle-detected/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-sensor-timeout/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-variable-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-database-is-locked/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-syntax-error-unexpected-keyword/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-cannot-read-and-write-same-table/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-resources-exceeded-shuffle/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-bad-int64-value/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-analysis-exception-cannot-resolve-column/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-executor-lost-container-killed-memory/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-fetch-failed-exception-shuffle/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-merge-multiple-source-rows-matched/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-time-travel-version-not-available/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/databricks-unity-catalog-permission-denied/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-record-too-large-exception/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-unknown-topic-or-partition/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-deserialization-poison-pill/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/python-pandas-cannot-convert-non-finite-to-integer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/python-unicodedecodeerror-utf8/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-network-policy-ip-not-allowed-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-resource-monitor-quota-exceeded-warehouse-suspended/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-invalid-utf8-detected-in-string/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-copy-into-multiple-errors-encountered-during-load/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-unsupported-subquery-type-cannot-be-evaluated/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-maximum-expressions-in-list-exceeded-16384/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-time-travel-data-not-available-retention/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-failure-using-stage-area-access-denied/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-compilation-error-depends-on-disabled-node/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-database-error-in-model-wrapper/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-env-var-required-but-not-provided/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-selection-criterion-does-not-match-any-enabled-nodes/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-state-manifest-previous-state-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-model-contract-enforcement-type-mismatch/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-private-model-access-group-reference-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/dbt-could-not-find-adapter-type-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-dagbag-import-timeout-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-task-exited-return-code-negsignal-sigkill/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-executor-reports-task-finished-although-queued/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-sqlalchemy-queuepool-limit-overflow-timeout/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-fernet-key-invalid-token-decryption-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-deferred-task-no-triggerer-running/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-syntax-error-expected-end-of-input/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-no-matching-signature-for-function/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-unrecognized-name-column-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-cannot-query-without-partition-filter/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-access-denied-permission-tables-get/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/bigquery-resources-exceeded-allotted-memory/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-gc-overhead-limit-exceeded/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-analysis-exception-table-or-view-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-task-not-serializable-exception/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-analysis-exception-ambiguous-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-lake-concurrent-delete-read-exception/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/pyspark-py4jjavaerror-error-occurred-while-calling-collect/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-binder-error-referenced-column-not-found/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-catalog-error-table-does-not-exist/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-conversion-error-could-not-convert-string/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-canceling-statement-due-to-statement-timeout/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-deadlock-detected-error/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/postgres-duplicate-key-violates-unique-constraint/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-array-object-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-copy-into-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-merge-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-create-table-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-grant-privileges-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-show-describe-commands-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-json-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-merge-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-create-table-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-export-data-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-information-schema-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-qualify-pivot-unpivot-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-date-time-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-json-jsonb-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-array-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/postgres-copy-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-json-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-pivot-unpivot-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-copy-attach-commands-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-qualify-exclude-replace-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-date-time-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-array-map-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-json-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-approx-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/trino-show-describe-commands-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-date-time-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-array-map-struct-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-json-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-numeric-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-conditional-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-regexp-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-merge-into-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-pivot-lateral-view-explode-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-window-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-date-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-json-semi-structured-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-array-struct-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-list-array-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-date-time-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-string-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-date-time-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/duckdb-aggregate-functions-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-build-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-run-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-test-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-snapshot-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-seed-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-docs-generate-serve-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-source-freshness-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/dbt-compile-command-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-dags-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-tasks-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-connections-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-variables-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-pools-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-db-cli-reference/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-credits-cost-model-explained/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-warehouse-sizing-cost-explained/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-slots-vs-on-demand-pricing-explained/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/databricks-dbu-pricing-model-explained/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/snowflake-sql/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/sql-window-functions/</loc>

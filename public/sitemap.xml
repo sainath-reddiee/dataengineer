@@ -10,12 +10,14 @@
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-practice.xml</loc>
+    <lastmod>2026-12-23</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-tools.xml</loc>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-concepts-glossary.xml</loc>
+    <lastmod>2026-12-19</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-howto-compare-errors-reference-cheatsheets.xml</loc>
@@ -23,6 +25,7 @@
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-tags-categories.xml</loc>
+    <lastmod>2026-12-24</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-core.xml</loc>

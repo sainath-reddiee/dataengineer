@@ -3,609 +3,810 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/glossary/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/concepts/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-spark/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/olap/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/duckdb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/vector-database/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/feature-store/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/semantic-layer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-skew/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/shuffle/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/predicate-pushdown/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/metricflow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/vector-embedding/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/rag/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/online-feature-store/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/debezium/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/kafka-connect/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/outbox-pattern/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dlt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/schema-evolution/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/event-driven-architecture/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-pulsar/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/ksqldb/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/log-compaction/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/lambda-architecture/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/kappa-architecture/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/batch-processing/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/ducklake/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/partition-evolution/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/hidden-partitioning/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/copy-on-write/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/merge-on-read/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snapshot-isolation/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/bloom-filter/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/vectorized-execution/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/cost-based-optimizer/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/adaptive-query-execution/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/broadcast-join/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/trino/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/clickhouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/polars/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/bigquery/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/aws-glue/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/microsoft-fabric/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dagster/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/prefect/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-snapshots/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-exposures/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-vault/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/conformed-dimension/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/one-big-table/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/master-data-management/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/entity-resolution/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/golden-record/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-classification/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/attribute-based-access-control/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/role-based-access-control/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/policy-as-code/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-profiling/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake-horizon/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/model-context-protocol/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/rag-chunking/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/hybrid-search/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/hnsw-index/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/point-in-time-correctness/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/training-serving-skew/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/databricks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/iac/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowpark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/object-storage/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/serverless-warehouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/compute-storage-separation/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/elastic-compute/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/private-connectivity/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/warehouse-cost-optimization/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowpark-container-services/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/cortex-ai/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/failover-group/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/model-serving/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/llm-gateway/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/prompt-caching/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-governance/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-lineage/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-catalog/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-mesh/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-fabric/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-product/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/column-lineage/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/row-level-security/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-masking/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-retention/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/secure-data-sharing/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/masking-policy/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/row-access-policy/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/tag-based-masking/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/unity-catalog/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/polaris-catalog/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/federated-governance/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/fivetran/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/airbyte/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/cdc/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/reverse-etl/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-pipeline/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-nifi/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-virtualization/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/upsert/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/api-ingestion/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowpipe/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/avro/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/protobuf/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-arrow/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-modeling/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/cap-theorem/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/acid/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/star-schema/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dimensional-modeling/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/surrogate-key/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/fact-table/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dimension-table/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/grain/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/denormalization/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-observability/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/freshness-sla/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/schema-drift/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/volume-anomaly/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/distribution-drift/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-downtime/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/elementary-data/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/anomaly-detection/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/openlineage/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-airflow/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/idempotency/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/backfill/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dag/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake-tasks/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/asset-based-orchestration/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-quality/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-contracts/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/great-expectations/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/soda-core/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/deduplication/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/late-arriving-data/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-unit-tests/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/soda-cl/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/reconciliation/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-warehouse/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-lake/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/scd/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/columnar-storage/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/table-format/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/medallion-architecture/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-iceberg/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-hudi/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/delta-lake/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-lakehouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dw-automation/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/oltp/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-mart/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/schema-on-read/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/partition-pruning/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/clustering/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/micro-partition/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/time-travel/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/zero-copy-clone/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/materialized-view/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/result-cache/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dynamic-tables/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake-external-tables/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/clustering-key/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/search-optimization-service/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/query-acceleration-service/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/virtual-warehouse/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/resource-monitor/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/rest-catalog/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/parquet/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/orc/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-skipping/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/z-ordering/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/liquid-clustering/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/compaction/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/etl/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/elt/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/incremental-model/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-mesh/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-contracts/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-fusion/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/sqlmesh/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-kafka/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/stateful-processing/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-flink/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/stream-processing/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/watermark/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/exactly-once/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/schema-registry/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dead-letter-queue/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/consumer-lag/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/event-time/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake-streams/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/at-least-once/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/checkpointing/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/concepts/oltp/</loc>

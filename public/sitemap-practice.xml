@@ -3,51 +3,67 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/practice/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/topics/scheduling/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/topics/executors/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/topics/xcom/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/topics/idempotency/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/no-db-calls-at-parse-time/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/catchup-backfill-storm/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/deferrable-sensor-frees-worker/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/xcom-is-not-a-dataframe/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/idempotent-load-on-retry/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/asset-schedule-not-clock/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/celery-versus-kubernetes-executor/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/data-interval-not-datetime-now/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/pool-protects-warehouse/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/sla-miss-is-not-a-failure/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/airflow-fundamentals/q/catchup-replays-missed-intervals/</loc>
@@ -501,318 +517,423 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/topics/ingestion-transformation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/topics/store-management/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/topics/operations-support/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/topics/security-governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-firehose-vs-kds-exactly-once/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-distribution-key-skew/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/step-functions-vs-mwaa-orchestration/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lake-formation-fine-grained-access/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-data-streams-shard-capacity/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-on-demand-vs-provisioned/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/firehose-dynamic-partitioning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-etl-vs-glue-for-ray/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-bookmarks/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-crawler-schema-evolution/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/emr-vs-emr-serverless/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/msk-vs-msk-serverless/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/appflow-use-cases/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dms-cdc/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-connection-jdbc-vpc/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-workflows-vs-step-functions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lambda-s3-event-ingestion/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-firehose-conversion-parquet/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-dynamicframe-vs-dataframe/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/athena-ctas-partitioning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-data-quality/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-enhanced-fan-out/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lambda-function-urls-vs-api-gw/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-streaming-etl/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dms-heterogeneous-migration/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/msk-connect-use-cases/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-producer-library-batching/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-auto-scaling-workers/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/athena-federated-queries/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-streaming-checkpoint/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-idempotency/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-dynamic-overwrite/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-firehose-s3-buffering/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-python-libraries/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kinesis-firehose-delivery-streams/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lakeflow-athena-view/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-storage-classes-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-intelligent-tiering/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-lifecycle-policies/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-dist-sort-keys/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-ra3-vs-dc2/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-serverless/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-copy-command/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-materialized-views/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-spectrum/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-data-sharing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dynamodb-partition-key/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dynamodb-capacity-modes/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-object-versioning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-object-lock/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-access-points/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/parquet-vs-orc-vs-csv/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/iceberg-on-aws/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-select-vs-athena/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/rds-aurora-vs-rds/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dynamodb-gsi-lsi/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-cross-region-replication/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-workload-management/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-vacuum-analyze/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-multipart-upload/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/s3-strong-consistency/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/dynamodb-streams-ttl/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/opensearch-vs-cloudwatch-logs/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/step-functions-error-handling/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/mwaa-airflow/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/eventbridge-scheduler/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cloudwatch-metrics-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cloudwatch-logs-insights/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/step-functions-sync-integrations/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/eventbridge-rules-patterns/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cost-explorer-reports/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/aws-budgets-alerts/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/x-ray-tracing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/sqs-dlq/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/sqs-standard-vs-fifo/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lambda-concurrency-reserved/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/systems-manager-parameter-store/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/secrets-manager-rotation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cloudformation-stacks-idempotency/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cdk-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cloudtrail-data-events/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/cloudwatch-alarms-composite/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/lake-formation-lf-tags/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/kms-customer-managed-keys/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/iam-least-privilege/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/vpc-endpoints-s3/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/macie-pii-detection/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/iam-vs-resource-policies/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/sse-kms-bucket-keys/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/iam-access-analyzer/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-column-security/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-rls/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-pii-detect/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/aws-organizations-scp/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/aws-config-rules/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/glue-workflow-tags-costs/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/emr-spot-instances/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-snapshots/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/zero-etl-aurora-redshift/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/aws-de-associate/q/storage-classes-and-lifecycle/</loc>
@@ -1131,24 +1252,31 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/lakehouse-platform/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/delta-lake/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/spark-etl/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/structured-streaming/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/production-pipelines/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/topics/governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-lake-acid/</loc>
@@ -1176,345 +1304,459 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/lakehouse-platform-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/workspace-catalog-schema-hierarchy/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/cluster-types-all-purpose-vs-job/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/photon-engine-benefit/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/dbfs-deprecation-vs-uc-volumes/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/notebook-magics/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/cluster-autoscaling/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/sql-warehouse-sizing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/workspace-assets-repos/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/workspace-identity-federation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/init-scripts-global-vs-cluster/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/lakehouse-platform-databricks-assistant/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-acid-transactions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/optimize-and-zorder/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/vacuum-retention-safety/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-schema-evolution/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-time-travel/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-merge-upsert/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-cdf-change-data-feed/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/deletion-vectors/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-partitioning-vs-liquid/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-concurrent-writes/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-generated-columns/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-constraints/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-small-file-problem/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-drop-recreate-vs-restore/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-iceberg-reads/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-default-isolation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-table-properties/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-external-table-location/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-shallow-vs-deep-clone/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-streaming-source-checkpointing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-merge-performance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-snapshot-isolation-read/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-dataframe-vs-rdd/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-lazy-evaluation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-broadcast-join/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-aqe-adaptive/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-partition-skew/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-cache-vs-persist/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-withcolumn-performance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-udfs-python-vs-pandas/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-joins-shuffle-hash/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-file-formats/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-sql-catalog-functions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-dbr-runtime-selection/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-bucketing-deprecation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-repartition-vs-coalesce/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-window-functions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-driver-memory/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-catalyst-pushdown/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-jdbc-read-parallelism/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-avoid-collect/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-triggers/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-output-modes/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-watermark/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-exactly-once/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/autoloader-vs-copy-into/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/autoloader-schema-evolution/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-foreachbatch/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-live-tables-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/dlt-expect-semantics/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/dlt-apply-changes-cdc/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-kafka-source/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-state-timeout/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-multi-query-isolation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-multi-task-dag-features/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-cluster-reuse/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/dab-databricks-asset-bundles/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/ci-cd-test-fixtures/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-notifications-webhooks/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-idempotency-task-keys/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-secrets-integration/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/jobs-serverless-compute/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/lakeflow-declarative-pipelines/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/unity-catalog-privilege-model/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-row-column-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-row-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-lineage/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-external-locations-credentials/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-system-tables/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-delta-sharing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-service-principals/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-tags-governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/uc-information-schema/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-broadcast-variable-vs-broadcast-join/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/spark-ops-history-server/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/lakehouse-monitoring/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/streaming-from-kinesis/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/dlt-streaming-vs-live-table/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/delta-vs-managed-identity/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/databricks-de/q/lakehouse-federation-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/topics/models/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/topics/governance/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/topics/debugging/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/topics/pipelines/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/topics/tests/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/contract-before-downstream-break/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/model-versions-deprecation/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/read-compiled-sql/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/empty-flag-schema-check/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/slim-ci-state-modified/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/clone-not-copy-ci-schema/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/generic-test-grain/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/slim-ci-stale-prod-manifest/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/slim-ci-defer-favor-state-stale-schema/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-hard-deletes-stay-current/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-timestamp-missed-changes/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/mart-joins-raw-refunds-layering/</loc>
@@ -1950,18 +2192,23 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/topics/facts/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/topics/scd/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/topics/keys/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/topics/measures/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/topics/data-quality/</loc>
@@ -1971,33 +2218,43 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/declare-the-grain-first/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/scd2-when-history-must-hold/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/scd1-for-corrections/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/surrogate-not-natural-key/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/bridge-for-many-to-many/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/role-playing-date/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/semi-additive-balance/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/factless-attendance/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/conformed-customer/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/late-arriving-dimension/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/dimensional-modeling/q/conformed-plan-dimension/</loc>
@@ -2451,57 +2708,75 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/topics/implement-manage/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/topics/ingest-transform/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/topics/monitor-optimize/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/incremental-copy-watermark-merge/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/late-updates-behind-watermark/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/shortcut-adls-parquet/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/mirror-azure-sql-not-primary/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/pipeline-orchestrates-notebook/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/eventstream-kql-tumbling-window/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/event-time-after-outage/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/column-security-not-masking/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/row-level-security-regions/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/deployment-rules-per-stage/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/warehouse-versus-lakehouse/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/direct-lake-not-import/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/capacity-contention-refresh/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/explode-lines-once-in-silver/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/fabric-de/q/shortcut-versus-copy-for-cross-workspace-data/</loc>
@@ -2673,57 +2948,75 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/topics/design-systems/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/topics/ingest-process/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/topics/storing/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/topics/analysis/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/topics/maintain/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/partition-prune-do-not-wrap/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/cluster-after-partition/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/pubsub-idempotent-load/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/storage-write-api-not-insert-all/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/dataflow-event-time-window/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/composer-versus-workflows/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/policy-tags-pii/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/bigtable-versus-bigquery/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/gcs-lifecycle-raw-zone/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/datastream-cdc/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/slots-versus-on-demand/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/materialized-view-not-every-dashboard/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/gcp-pde/q/bigquery-slot-reservations-versus-on-demand-for-steady/</loc>
@@ -2901,48 +3194,63 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/topics/partitions/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/topics/delivery/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/topics/sinks/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/topics/operations/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/acks-all-min-insync/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/idempotent-producer-retries/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/retention-versus-compaction/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/max-poll-interval-rebalance/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/key-chooses-partition/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/sink-needs-a-merge/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-lag-hot-partition/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/retention-ms-deletes-unread/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/transactional-read-committed/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/kafka-fundamentals/q/kraft-controller-quorum/</loc>
@@ -3396,48 +3704,63 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/topics/execution/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/topics/joins/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/topics/skew/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/topics/streaming/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/collect-oom-on-driver/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/broadcast-small-dimension/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/skew-salt-or-aqe/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/executor-oom-not-driver-memory/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/predicate-pushdown-parquet/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/watermark-streaming-state/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/avoid-python-udf-for-builtin/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/count-distinct-shuffle/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/pyspark-de/q/why-nothing-runs-until-an-action/</loc>
@@ -3891,69 +4214,91 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/topics/memory/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/topics/scripts/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/topics/quality/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/topics/testing/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/do-not-pandas-the-warehouse/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/duckdb-on-parquet-not-pandas/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/no-iterrows/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/secrets-not-in-source/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/idempotent-partition-write/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/empty-extract-is-a-failure/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/context-manager-connection/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/pytest-the-transform/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/schema-check-before-write/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/log-exceptions-with-context/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/cursor-pagination-stable-under-inserts/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/pagination-checkpoint-after-page-commit/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/rate-limit-429-retry-after/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/pagination-termination-next-link-not-short-page/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/retry-only-transient-errors/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/backoff-jitter-thundering-herd/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/idempotency-key-unknown-outcome/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/python-de/q/dict-lookup-defaults-hashability/</loc>
@@ -4386,24 +4731,31 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/architecture/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/warehouses/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/data-loading/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/security/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/data-protection/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/topics/transformations/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowflake-three-layer-architecture/</loc>
@@ -4467,252 +4819,335 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/cross-region-dr-replication-rpo/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/poor-pruning-remediation-query-profile/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowpipe-streaming-low-latency/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/functional-role-hierarchy-design/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/replication-effective-rpo-metric/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/clustering-key-cardinality-pruning/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/remote-spill-remediation/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/schema-evolution-parquet-match-by-column-name/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/scim-network-policy-precedence/</loc>
+    <lastmod>2026-04-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/shared-data-architecture-separation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/cloud-services-layer-responsibilities/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/micro-partition-immutability/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/result-cache-vs-warehouse-cache/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/editions-feature-gating/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/account-region-deployment-model/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowgrid-global-services/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-provisioning-model/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowpark-optimized-warehouse/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-size-scaling/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/auto-suspend-resume/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/multi-cluster-scaling-policy/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/query-acceleration-service/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/resource-monitor-credit-quota/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-gen2-benefits/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-concurrency-tuning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-cache-warming/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/stages-types/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/copy-on-error-semantics/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowpipe-vs-copy/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowpipe-streaming-vs-auto-ingest/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/file-format-options/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/storage-integration-benefit/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/rbac-ownership-transfer/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/secondary-roles-use-case/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/oauth-vs-key-pair/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/masking-policy-dynamic/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/row-access-policy/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/mfa-enforcement/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/time-travel-retention-edition/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/fail-safe-vs-time-travel/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/zero-copy-clone-storage-billing/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/replication-vs-cloning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/undrop-behavior/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/transient-table-cost-savings/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/continuous-backup-misconception/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/streams-on-tables/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/tasks-serverless-vs-warehouse/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/dynamic-tables-declarative/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/merge-statement-pattern/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/variant-semi-structured/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/flatten-array-navigation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/clustering-deep-vs-natural/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/search-optimization-service/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/materialized-view-restrictions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/caching-hierarchy-complete/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/access-history-use-case/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/copy-validation-mode/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/tags-vs-comments/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/snowpipe-billing-model/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/data-protection-retention-change/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/transformations-stored-proc-language/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/udf-vs-udtf/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/external-function-integration/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/secure-view-vs-view/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/ingestion-error-handling/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-resize-effect/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-scaling-vs-concurrency-summary/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/time-travel-as-of-syntax/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/architecture-primary-keys-enforced/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/account-usage-latency/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/semi-structured-get-path/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/data-protection-clone-grants/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/architecture-data-sharing-zero-copy/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/security-authentication-policies/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/architecture-snowflake-intelligence-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/architecture-query-profile-reading/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/architecture-snowpark-container-services/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/data-loading-pattern-match/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouses-credit-table/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-catalog-ownership-managed-vs-external/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-external-catalog-maintenance-owner/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-schema-evolution-field-ids/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-size-cost-per-query/</loc>
@@ -4887,24 +5322,31 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/cortex-ai-functions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/cortex-search/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/cortex-analyst/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/rag-patterns/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/fine-tuning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/topics/ai-governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-complete-basic/</loc>
@@ -4932,279 +5374,371 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-complete-basic/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-classify-categories/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-extract-json/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-sentiment-scores/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-summarize-agg/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-filter-where-clause/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-embed-function/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-translate/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-parse-document-stage/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-redact-pii/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-model-selection/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-cross-region-inference/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-guardrails/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-agg-aggregate/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-complete-structured-output/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-multimodal-input/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-similarity-semantic/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-sentiment-aspect/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-complete-temperature/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-complete-token-costs/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-observability/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-complete-streaming/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-ai-functions-batch-pattern/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-service-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-create/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-attributes-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-target-lag/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-query-api/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-chunking/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-hybrid-ranking/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-grant-usage/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-refresh-cost/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-multi-tenant-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-underlying-vectors/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-reindex/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-ranking-options/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-ingest-modifying/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-vs-vector-type/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-debug/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-ui-studio/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-search-sparse-vs-dense/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/semantic-view-what-it-is/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-rest-api/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/semantic-model-verified-queries/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/semantic-model-metrics/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-synonyms/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-multi-turn/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-failure-modes/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/semantic-view-joins/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-cost/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-streamlit-integration/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-feedback/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-analyst-search-integration/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-definition/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-components/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-in-snowflake/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-anti-hallucination/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-reranking/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-chunk-size-tradeoff/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-evaluation/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-metadata-filters/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-agentic-pattern/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-citations/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-vs-fine-tuning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-freshness-tracking/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-structured-unstructured/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/rag-prompt-templates/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-supervised/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-dataset-size/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-overfit/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-eval-set/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-use-inference/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-cost-model/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/fine-tuning-governance/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-data-perimeter/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-masking-policies/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-rbac/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-audit-trail/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-model-blocking/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-prompt-injection/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-cost-controls/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-no-train/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-model-version-pinning/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-regions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-agents-overview/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-document-ai/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cortex-embed-model-dimensions/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/vector-cosine-similarity/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-human-review/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/ai-governance-data-classification/</loc>
+    <lastmod>2026-04-26</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/snowpro-genai/q/cheap-predicates-before-ai-filter-in-a-scan/</loc>
@@ -5283,18 +5817,23 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/topics/grain/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/topics/windows/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/topics/nulls/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/topics/plans/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/topics/aggregation/</loc>
@@ -5310,33 +5849,43 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/fan-out-sums-header-twice/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/not-in-null-kills-anti-join/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/integer-division-cancel-rate/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/row-number-latest-tie/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/where-filters-before-window/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/count-distinct-in-a-window/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/sargable-date-filter/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/distinct-hides-the-grain/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/semi-join-exists/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/left-join-then-where-becomes-inner/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/practice/sql-de/q/left-join-on-vs-where/</loc>

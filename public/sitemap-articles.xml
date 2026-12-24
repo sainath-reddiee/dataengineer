@@ -3,6 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/articles/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/</loc>
@@ -310,7 +311,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/modern-open-declarative-stack-layers-inline.svg</image:loc>
       <image:title>The Modern Open Declarative Data Stack, Judged From a Snowflake Team&apos;s Seat</image:title>
@@ -1570,7 +1571,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/12/Snowflake-Horizon-catalog.png</image:loc>
       <image:title>Snowflake Horizon Context: What the Catalog Knows, and What It Enforces</image:title>
