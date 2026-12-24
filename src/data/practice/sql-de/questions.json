@@ -1983,7 +1983,7 @@
     ],
     "explanation": "Set operators work on deduplicated sets rather than row multisets, so user 7 appears once even though January holds three copies and February holds two. The six-row answer describes an inner join, which pairs every matching January row with every matching February row and multiplies multiplicity. The three-row answer describes an IN or EXISTS filter applied to January rows, which preserves left-side duplicates while testing membership. Preserving January-only users such as 9 describes a left outer join or EXCEPT-style logic, the opposite of an overlap question. The practical rule is to state the output grain first: one row per common member means set semantics or a semi-join, while event-level detail means a join whose fanout you have deliberately priced in.",
     "references": [
-      "https://docs.snowflake.com/en/sql-reference/operators-set",
+      "https://docs.snowflake.com/en/sql-reference/operators",
       "https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/"
     ],
     "tags": [
@@ -3579,6 +3579,2855 @@
       "join",
       "nearest",
       "prior"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-091",
+    "slug": "div0-and-nullif-denominator-guards-in-snowflake",
+    "topicSlug": "windows",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake: campaign B has 0 orders and 0 sessions, campaign C has 0 orders and 50 sessions. DIV0(orders, sessions) returns what for B and C?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Zero for both B and C, because DIV0 substitutes zero whenever the denominator is zero"
+      },
+      {
+        "id": "b",
+        "text": "NULL for B and zero for C, because an undefined rate stays visibly undefined in output"
+      },
+      {
+        "id": "c",
+        "text": "An error for B that aborts the query, while C returns zero as a normal computed rate"
+      },
+      {
+        "id": "d",
+        "text": "Zero for B and NULL for C, because zero orders make any computed rate undefined there"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "DIV0 is defined to return zero exactly when the denominator is zero, so campaign B with no sessions and campaign C with fifty sessions and no orders both display a zero rate, even though only C actually measured a failure to convert. The NULL-for-B answer describes NULLIF or DIV0NULL, which keep an undefined rate visibly undefined and let averages skip it. A query-aborting error describes unguarded plain division, which DIV0 exists to prevent. Reversing which campaign is NULL confuses a zero numerator, which is a legitimate measured zero, with a zero denominator, which is undefined. For published metrics the NULL form is usually the honest default, because ranking and averaging then treat no-traffic rows as absent rather than as worst performers.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/div0",
+      "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/"
+    ],
+    "tags": [
+      "div0",
+      "nullif",
+      "denominator",
+      "guards"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-092",
+    "slug": "greatest-and-least-null-handling-differs-by-dialect",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Postgres: an order has paid_at = '2026-12-01' and shipped_at = NULL. GREATEST(paid_at, shipped_at) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NULL, because any NULL argument poisons GREATEST in every SQL dialect without exception"
+      },
+      {
+        "id": "b",
+        "text": "An error, because GREATEST requires non-NULL comparable values in Postgres by default"
+      },
+      {
+        "id": "c",
+        "text": "'2026-12-01', because Postgres GREATEST ignores NULL arguments unless all are NULL"
+      },
+      {
+        "id": "d",
+        "text": "'2026-12-01' only after wrapping both arguments in COALESCE with a floor timestamp"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Postgres documents GREATEST and LEAST as ignoring NULL arguments, returning NULL only when every argument is NULL, so the single present payment timestamp wins. The poison rule describes other engines and most ordinary arithmetic, which is exactly why porting this expression without checking is dangerous: partially complete orders would silently lose their latest event. Postgres raises no error for NULL arguments here. COALESCE wrapping is the portable workaround for stricter engines, but it is not required in Postgres and it risks fabricating floor-date events when all inputs are missing. The interview-grade answer names the dialect first, then states the guard needed when the same SQL moves to an engine with different NULL semantics.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-conditional.html",
+      "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/"
+    ],
+    "tags": [
+      "greatest",
+      "least",
+      "null",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-093",
+    "slug": "try-cast-quarantine-instead-of-batch-failure",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake feed amounts as text: '120.50', 'N/A', NULL. TRY_CAST(raw AS NUMBER(12,2)) returns what, in order?",
+    "options": [
+      {
+        "id": "a",
+        "text": "120.50, an error, NULL — TRY_CAST still aborts on the first unparseable text value"
+      },
+      {
+        "id": "b",
+        "text": "120.50, NULL, NULL — parse failures become NULL and the query completes normally"
+      },
+      {
+        "id": "c",
+        "text": "120.50, 0, NULL — failed parses default to zero so totals remain computable always"
+      },
+      {
+        "id": "d",
+        "text": "120.50, NULL, 0 — genuine NULLs become zero while parse failures become NULL instead"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "TRY_CAST converts the clean value, returns NULL for the unparseable text instead of raising, and passes the genuine NULL through, so the load completes with two indistinguishable NULLs in the typed column. The aborting behaviour describes plain CAST, which is the right choice only when a bad value signals a contract breach worth stopping for. Defaulting failures to zero would corrupt totals by inventing amounts, and no cast variant swaps genuine NULLs to zero while nulling failures. Because failure and absence collide, the production pattern retains the raw text beside the cast result and quarantines rows where raw is present but the cast is NULL, with per-load reject counts so vendor format drift surfaces as an alert rather than as quietly shrinking revenue.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/try_cast",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "cast",
+      "quarantine",
+      "instead",
+      "batch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-094",
+    "slug": "listagg-ordering-distinct-values-and-overflow",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake lines for order 1 hold SKUs B, A, A. LISTAGG(DISTINCT sku, ',') WITHIN GROUP (ORDER BY sku) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'B,A,A' — original row order preserved, duplicates kept, ordering clause ignored"
+      },
+      {
+        "id": "b",
+        "text": "'A,A,B' — sorted ascending, but DISTINCT applies to whole groups, not elements"
+      },
+      {
+        "id": "c",
+        "text": "'B,A' — distinct values only, but in first-seen order despite the ordering clause"
+      },
+      {
+        "id": "d",
+        "text": "'A,B' — distinct values only, concatenated in the specified ascending sort order"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "DISTINCT inside LISTAGG removes the repeated SKU before concatenation, and WITHIN GROUP ordering sorts the surviving values ascending, producing the deterministic string A,B. Preserving insertion order with duplicates describes LISTAGG with neither DISTINCT nor an ordering clause, and even then the order is not guaranteed between runs. Sorting while keeping duplicates is what happens when DISTINCT is omitted. First-seen distinct order ignores the explicit ordering clause, which Snowflake honours. Determinism matters because support exports get diffed, cached and compared; an arbitrary element order makes identical orders look changed. For machine consumption an array aggregate is usually better, since a delimited string cannot be joined or filtered reliably and breaks if an element ever contains the delimiter.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/listagg",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "listagg",
+      "ordering",
+      "distinct",
+      "values"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-095",
+    "slug": "flatten-outer-keeps-empty-and-missing-arrays",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake orders: id 1 items [A,B], id 2 items [], id 3 items NULL. FLATTEN with OUTER => TRUE returns how many rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Four rows: two item rows for order 1, plus one NULL-item row each for orders 2 and 3"
+      },
+      {
+        "id": "b",
+        "text": "Two rows: only order 1 contributes, because empty and NULL arrays produce no elements"
+      },
+      {
+        "id": "c",
+        "text": "Three rows: one per order, with order 1's two items combined into a single element row"
+      },
+      {
+        "id": "d",
+        "text": "Four rows: two for order 1, and orders 2 and 3 each repeated once per missing element"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "OUTER => TRUE turns the flatten into a left-join-style explosion: order 1 contributes one row per array element, while the empty-array and NULL-array orders each contribute a single row whose element fields are NULL, giving four rows total and preserving every parent order. Two rows describes the default inner flatten, which silently drops orders without items and breaks reconciliation to the raw order count. One row per order would require aggregating elements back together, the opposite of flattening. Repeating orders per missing element invents multiplicity that does not exist. The practical rule is to choose inner flatten for item-grain facts and outer flatten when order-grain completeness must survive, and to count distinct order ids after any explosion.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/flatten",
+      "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    ],
+    "tags": [
+      "flatten",
+      "outer",
+      "keeps",
+      "empty"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-096",
+    "slug": "approximate-distinct-states-merge-across-partitions",
+    "topicSlug": "plans",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Day 1 distinct users {1,2,3}, day 2 {3,4}. Merging the two daily HyperLogLog states and estimating gives approximately what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Five, because merging sketches adds the two daily distinct counts together directly"
+      },
+      {
+        "id": "b",
+        "text": "Three, because merging keeps only users present on both days of the period shown"
+      },
+      {
+        "id": "c",
+        "text": "Four, because the merged sketch represents the union and user 3 is counted once"
+      },
+      {
+        "id": "d",
+        "text": "Seven, because each daily sketch expands back into its original user identifiers"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "HyperLogLog sketches merge into a sketch of the union set, so estimating after the merge yields approximately four distinct users across both days, with the overlapping user contributing once. Adding daily counts gives five and double-counts anyone active on both days, which is precisely the rollup error sketches exist to avoid. Keeping only common users describes an intersection, not a union merge. Sketches are lossy register arrays and cannot expand back into identifiers, which is also their privacy and storage advantage. The engineering trade is a small, bounded relative error and fixed-size state per day in exchange for monthly, quarterly or segment rollups computed from stored sketches without rescanning raw events or storing every user-day pair.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/approx_count_distinct",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "approximate",
+      "distinct",
+      "states",
+      "merge"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-097",
+    "slug": "integer-division-truncation-differs-by-dialect",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Postgres: SELECT 42/100 returns what, and what does 42*1.0/100 return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.42 and 0.42 — Postgres division always yields a decimal result for any operands"
+      },
+      {
+        "id": "b",
+        "text": "0 and 0.42 — integer division truncates, while the decimal operand forces decimal maths"
+      },
+      {
+        "id": "c",
+        "text": "0 and 0 — both forms truncate because the final result type follows the numerator"
+      },
+      {
+        "id": "d",
+        "text": "An error and 0.42 — bare integer division is rejected unless a cast is supplied first"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Postgres performs integer division when both operands are integers, truncating 42/100 to 0, while multiplying by 1.0 promotes the expression to numeric and yields 0.42. The always-decimal answer describes Snowflake behaviour, which is why code tested there breaks silently when ported. The result type does not follow the numerator alone; one decimal operand is enough to promote the whole division. Postgres raises no error for integer division, making this a silent correctness trap rather than a loud failure. The portable habit is to cast or multiply by 1.0 in every rate, ratio and percentage-change formula, and to remember truncation is toward zero for negative values, so signed adjustment maths needs the same care.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-math.html",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "integer",
+      "division",
+      "truncation",
+      "differs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-098",
+    "slug": "datediff-counts-boundaries-crossed-not-elapsed-time",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake: placed '2026-12-01 23:59', shipped '2026-12-02 00:01'. DATEDIFF(day, placed, shipped) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0, because only two minutes elapsed, far less than one whole twenty-four-hour period"
+      },
+      {
+        "id": "b",
+        "text": "2, because DATEDIFF rounds any partial day up to the next whole day in its result"
+      },
+      {
+        "id": "c",
+        "text": "NULL, because DATEDIFF requires pure DATE inputs and rejects timestamp arguments here"
+      },
+      {
+        "id": "d",
+        "text": "1, because DATEDIFF counts midnight boundaries crossed, ignoring time of day entirely"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "DATEDIFF compares the requested date part of each timestamp and counts boundaries crossed, so crossing one midnight returns one day even though only two minutes elapsed. The zero answer assumes whole twenty-four-hour periods, which is elapsed-time logic DATEDIFF does not implement. Nothing is rounded up; the time components are simply discarded before comparison. Timestamps are valid inputs, so no NULL or error arises. The same boundary behaviour makes 31 January to 1 February a one-month difference and inflates ages before a birthday. Measure elapsed duration by diffing in minutes or seconds and dividing, reserve boundary counting for calendar questions the business actually asked, and bring in a calendar table when the SLA clock excludes weekends or holidays.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/datediff"
+    ],
+    "tags": [
+      "datediff",
+      "counts",
+      "boundaries",
+      "crossed"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-099",
+    "slug": "add-months-month-end-drift-on-repeated-addition",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake anchor 2026-01-31. ADD_MONTHS(ADD_MONTHS(anchor,1),1) versus ADD_MONTHS(anchor,2) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2026-03-28 versus 2026-03-31 — chaining drifts after February clamping, anchoring recovers"
+      },
+      {
+        "id": "b",
+        "text": "2026-03-31 for both — month addition remembers the original day through every step taken in sequence"
+      },
+      {
+        "id": "c",
+        "text": "2026-03-28 for both — once February clamps the day, later months can never recover it"
+      },
+      {
+        "id": "d",
+        "text": "An error versus 2026-03-31 — nested ADD_MONTHS is rejected when the day overflows month"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "February has no thirty-first day, so the first addition clamps to 28 February, and chaining a second addition from that clamped value yields 28 March: the anchor day is forgotten. Adding two months directly from the original 31 January anchor lands on 31 March, because the clamp applies only to the target month. Month addition carries no memory of an original day across separate calls, so the both-recover answer is wrong, and nothing prevents recovery when the computation starts from the anchor each cycle, so the both-drift answer is also wrong. Nested calls are legal and raise no error. Billing and subscription schedules should always derive cycle dates from the original start date, or apply LAST_DAY explicitly when the contract truly means month-end.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/add_months",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "months",
+      "month",
+      "drift",
+      "repeated"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-100",
+    "slug": "conditional-change-event-for-session-flags",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake events for one user at 10:00 app, 10:10 app, 11:00 web. CONDITIONAL_CHANGE_EVENT on channel-change-or-30-minute-gap returns which session counters?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1, 2, 3 — the counter increments on every row regardless of the condition value"
+      },
+      {
+        "id": "b",
+        "text": "0, 1, 1 — the counter increments at the second row because time moved forward"
+      },
+      {
+        "id": "c",
+        "text": "0, 0, 1 — the counter increments only where the change condition evaluates true"
+      },
+      {
+        "id": "d",
+        "text": "1, 1, 1 — the counter stays fixed within a partition until the partition changes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The counter increments only on rows where the supplied boolean is true: the first two events share channel and sit ten minutes apart, so they keep the starting counter value, while the third event changes channel after a fifty-minute gap and increments to the next session id. Incrementing every row describes ROW_NUMBER, not a conditional event counter. Time merely moving forward is not the condition; the boolean encodes the specific channel-change and gap rules. Staying fixed within a partition would make the function useless for sessionisation. Two implementation details matter in production: the first row per user has NULL lag values, so the condition needs coalescing to start a clean session, and timestamp ties need a deterministic tie-breaker so session boundaries do not flip between runs.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/conditional_change_event",
+      "https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/"
+    ],
+    "tags": [
+      "conditional",
+      "change",
+      "event",
+      "session"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-101",
+    "slug": "calendar-range-frame-versus-rows-frame-moving-average",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Postgres daily revenue exists Dec 1, Dec 2, then Dec 9 only. On Dec 9, ROWS BETWEEN 6 PRECEDING versus RANGE INTERVAL '6 days' PRECEDING averages over what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Identical windows, because daily data makes row frames and range frames equivalent"
+      },
+      {
+        "id": "b",
+        "text": "Last seven existing rows versus rows dated within six calendar days of Dec 9"
+      },
+      {
+        "id": "c",
+        "text": "Last six calendar days versus last seven existing rows, the reverse assignment here"
+      },
+      {
+        "id": "d",
+        "text": "Only Dec 9 itself versus every row in the table up to and including Dec 9 here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A ROWS frame counts physical rows in the ordered set, so on 9 December it reaches back over the sparse history and averages rows from 1 and 2 December as if they were within the week. A RANGE frame with an interval offset compares date values, so only rows dated from 3 December onward qualify, leaving just the current day after the gap. The frames coincide only when the series is complete with exactly one row per day, which is precisely the assumption missing data violates. Reversing the assignment misreads which frame is calendar-aware. The robust production pattern zero-fills a date spine first, making missing days explicit zeros; then the moving average definition is visible, denominators are honest, and either frame formulation agrees.",
+    "references": [
+      "https://www.postgresql.org/docs/current/sql-expressions.html",
+      "https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/"
+    ],
+    "tags": [
+      "calendar",
+      "range",
+      "frame",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-102",
+    "slug": "not-in-collapses-when-the-subquery-contains-null",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Customers 1,2,3; orders customer_id values 1 and NULL. WHERE id NOT IN (SELECT customer_id FROM orders) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Customers 2 and 3, because they have no matching order rows in the orders table"
+      },
+      {
+        "id": "b",
+        "text": "Customer 1 only, because IN logic inverts when a NULL appears in the subquery"
+      },
+      {
+        "id": "c",
+        "text": "Customers 1, 2 and 3, because a NULL in the list disables the filter entirely"
+      },
+      {
+        "id": "d",
+        "text": "Zero rows, because comparison against the NULL makes every NOT IN test UNKNOWN"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "NOT IN expands into a conjunction of inequality tests, and inequality against NULL evaluates to UNKNOWN rather than TRUE, so no customer row can satisfy the full predicate and the result is empty. Customers 2 and 3 are what NOT EXISTS returns, because correlation treats the NULL key as a non-match instead of poison. The filter does not invert or disable itself; three-valued logic quietly removes every row, which is why this bug survives code review and only appears when the first NULL key lands in production. The safe habits are to write anti-joins as NOT EXISTS or a left join with an IS NULL check, and to treat any legacy NOT IN over a nullable column as a defect waiting for its first NULL.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/operators-subquery",
+      "https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/"
+    ],
+    "tags": [
+      "collapses",
+      "when",
+      "subquery",
+      "contains"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-103",
+    "slug": "scalar-subquery-cardinality-and-any-all-semantics",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Config holds threshold prices 100 and 120; products cost 90, 110, 130. Price > ALL (threshold subquery) returns which products?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only 130, because ALL requires beating every threshold value returned by the subquery"
+      },
+      {
+        "id": "b",
+        "text": "110 and 130, because ALL requires beating at least one threshold value returned in the set"
+      },
+      {
+        "id": "c",
+        "text": "An error, because comparing against a multi-row subquery is never allowed in SQL"
+      },
+      {
+        "id": "d",
+        "text": "No products, because duplicate config rows make every comparison evaluate UNKNOWN"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "ALL quantifies over the whole set: a price must exceed both 100 and 120, leaving only the 130 product. Beating at least one threshold describes ANY, which would also admit 110. Multi-row comparison is legal precisely because ANY and ALL exist to express set semantics; the runtime error belongs to the bare scalar form, which promises at most one row and fails when duplicate config data breaks that promise. UNKNOWN arises from NULL comparisons, not from duplicates. The production lesson is twofold: state set intent with ANY or ALL when several values are legitimate, and when exactly one value is the contract, enforce uniqueness so the scalar error remains a loud guard against bad configuration rather than a surprise.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/operators-subquery",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "scalar",
+      "subquery",
+      "cardinality",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-104",
+    "slug": "update-from-with-duplicate-matches-is-nondeterministic",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Postgres target row id 1 matches source rows (1,100) and (1,200) in UPDATE ... FROM. The updated amount is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Always 200, because the last matching source row processed overwrites earlier matches"
+      },
+      {
+        "id": "b",
+        "text": "Always 100, because the first matching source row wins and later matches are ignored"
+      },
+      {
+        "id": "c",
+        "text": "Unspecified — either 100 or 200 may win, because duplicate matches are nondeterministic"
+      },
+      {
+        "id": "d",
+        "text": "300, because Postgres sums amounts from all matching source rows into the target"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Postgres documentation warns that when a target row joins to several source rows, only one update is applied and which source row supplies the values is not predictable. Neither first-wins nor last-wins is guaranteed; the outcome can flip with query plans, indexes or data layout, which makes the bug intermittent and hard to reproduce. Amounts are never summed across matches. The deterministic pattern reduces the source to one row per key before updating, using an explicit latest-wins or priority rule, and gates the pipeline on a duplicate-key check so feed defects fail loudly. Where the dialect supports it, MERGE is attractive precisely because duplicate matches raise an error instead of silently picking a winner.",
+    "references": [
+      "https://www.postgresql.org/docs/current/sql-update.html",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "update",
+      "from",
+      "with",
+      "duplicate"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-105",
+    "slug": "truncate-versus-delete-semantics-and-recovery",
+    "topicSlug": "change-history",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Postgres staging table is referenced by a foreign key from an audit table. TRUNCATE staging without CASCADE does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Succeeds and silently deletes the referencing audit rows to maintain consistency automatically"
+      },
+      {
+        "id": "b",
+        "text": "Fails, because TRUNCATE is blocked by foreign-key references unless CASCADE is given"
+      },
+      {
+        "id": "c",
+        "text": "Succeeds, leaving audit rows pointing at staging keys that no longer exist there"
+      },
+      {
+        "id": "d",
+        "text": "Succeeds only after automatically restarting the identity sequence on staging"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Postgres refuses to truncate a table referenced by foreign keys unless CASCADE extends the truncation to the referencing tables, protecting referential integrity from a bulk operation that does not check rows individually. It never silently deletes audit rows, and it does not leave dangling references. Identity restart is an explicit option, not an automatic side effect triggered by foreign keys. DELETE behaves differently: it processes rows, fires triggers, honours WHERE clauses and maintains foreign-key checks per row, at the cost of scanning and logging everything. For nightly staging reloads TRUNCATE is usually right once references and recovery are understood; for selective or audited removal, DELETE is the honest tool. Dialect checks matter, since implicit-commit behaviour around TRUNCATE varies across engines.",
+    "references": [
+      "https://www.postgresql.org/docs/current/sql-truncate.html",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "truncate",
+      "versus",
+      "delete",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-106",
+    "slug": "merge-when-not-matched-by-source-for-full",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake target ids 1,2,3; full source snapshot ids 1,2,4. MERGE with WHEN NOT MATCHED BY SOURCE THEN DELETE leaves which ids?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1, 2, 3 and 4 — MERGE never deletes, so id 3 survives alongside inserted id 4"
+      },
+      {
+        "id": "b",
+        "text": "1 and 2 only — rows absent from either side are both deleted by the statement"
+      },
+      {
+        "id": "c",
+        "text": "4 only — the merge replaces the target wholesale with the source snapshot rows"
+      },
+      {
+        "id": "d",
+        "text": "1, 2 and 4 — id 3 is deleted as absent from source, id 4 is inserted as new"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The BY SOURCE clause fires for target rows with no source match, deleting id 3, while the ordinary NOT MATCHED clause inserts id 4 and matched rows update, leaving 1, 2 and 4. Without that clause MERGE would keep id 3 forever, which is why full-sync jobs need it explicitly. Rows absent from the target are inserted, not deleted, so keeping only 1 and 2 misreads both clauses. MERGE is a row-by-row reconciliation, not a wholesale table replacement. The operational warning matters more than the syntax: this clause is only safe when the source is a proven complete snapshot. Attach it to an incremental or filtered feed and every legitimately absent target row is deleted, so completeness assertions must gate the statement.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/merge",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "merge",
+      "when",
+      "matched",
+      "source"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-107",
+    "slug": "multi-table-insert-first-versus-all-routing",
+    "topicSlug": "ctes-set-operations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake staging amounts 100, -5, 999999. INSERT FIRST WHEN amt<0 INTO rejected WHEN amt>100000 INTO review ELSE INTO valid routes rows how?",
+    "options": [
+      {
+        "id": "a",
+        "text": "-5 to rejected, 999999 to review, 100 to valid — each row to exactly one target"
+      },
+      {
+        "id": "b",
+        "text": "Every row into all three tables, because FIRST describes scan order, not routing"
+      },
+      {
+        "id": "c",
+        "text": "-5 to rejected and valid both, because ELSE also fires when an earlier WHEN matched"
+      },
+      {
+        "id": "d",
+        "text": "Only 100 is inserted, because rows matching a WHEN clause are excluded from targets"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "INSERT FIRST evaluates WHEN clauses in order and routes each row to the first target whose condition holds, with ELSE catching the remainder, so the negative amount is rejected, the oversized amount goes to review, and the normal amount lands in valid, exactly once each. Copying into every target describes INSERT ALL with overlapping conditions. ELSE does not also fire after a WHEN matched; first-match semantics are the point of the construct. WHEN-matched rows are inserted into their named targets, not excluded. The design obligations are ordering conditions by priority, providing an ELSE so unrouted rows cannot vanish, and reconciling routed counts against staging, since one atomic scan trades independent per-target retries for efficiency.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/insert-multi-table",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "multi",
+      "table",
+      "insert",
+      "first"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-108",
+    "slug": "zero-copy-clone-sharing-and-divergence-cost",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake: CREATE TABLE orders_test CLONE orders on a 2 TB table. Immediately after cloning, storage and availability are what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Available after copying 2 TB, with storage doubling as soon as the clone completes"
+      },
+      {
+        "id": "b",
+        "text": "Available in seconds, but read-only until the first full copy finishes in background"
+      },
+      {
+        "id": "c",
+        "text": "Available in seconds with near-zero extra storage, sharing existing micro-partitions"
+      },
+      {
+        "id": "d",
+        "text": "Unavailable to queries until grants are copied, because clones start fully locked"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Cloning copies metadata and points the new table at the existing micro-partitions, so a multi-terabyte clone is usable in seconds with negligible immediate storage. Physical copying like CTAS would take time and double storage at once, which is exactly what zero-copy cloning avoids. The clone is fully writable from the start; writes trigger copy-on-write for affected partitions on whichever side changes. Grants are a separate concern: they are not copied unless COPY GRANTS is specified, but that affects who can see the table, not whether it exists or can be queried by its owner. Cost appears gradually as the clone and source diverge, so short-lived test clones and pre-change snapshots are cheap, while a permanent clone of a high-churn table eventually pays for its own partitions.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/object-clone",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "zero",
+      "copy",
+      "clone",
+      "sharing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-109",
+    "slug": "temporary-versus-transient-table-retention",
+    "topicSlug": "plans",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake load uses a temporary staging table; the session disconnects mid-investigation. The temporary table is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kept for seven days under Time Travel, recoverable by cloning it back later"
+      },
+      {
+        "id": "b",
+        "text": "Dropped with the session, because temporary tables exist only for their session"
+      },
+      {
+        "id": "c",
+        "text": "Converted to a transient table automatically so its data survives the disconnect"
+      },
+      {
+        "id": "d",
+        "text": "Kept until manually dropped, visible to every session with the right grants set"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Temporary tables are session-scoped: they are created inside one session, invisible to others, and dropped when that session ends, which is why a disconnect mid-investigation loses the scratch data. Time Travel recovery belongs to permanent tables with retention, and even transient tables only keep a short retention without fail-safe; neither rescues a dropped temporary table. No automatic conversion to transient occurs. Visibility to other sessions describes permanent or transient tables, and a temporary table can even shadow a permanent table of the same name within its session, causing wrong-table confusion. The selection rule is lifecycle: temporary for single-session intermediate steps, transient for persistent but reloadable staging, permanent where recovery protection is worth its storage cost.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tables-temp-transient",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "temporary",
+      "versus",
+      "transient",
+      "table"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-110",
+    "slug": "copy-into-load-history-and-force-reload-duplicates",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake COPY INTO loaded f1.csv and f2.csv into events. Re-running the identical COPY statement does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Duplicates every row, because COPY INTO reloads all named files on every run"
+      },
+      {
+        "id": "b",
+        "text": "Fails with an error, because loading the same file twice is prohibited outright"
+      },
+      {
+        "id": "c",
+        "text": "Loads only f2.csv, because history tracks just the most recently loaded file"
+      },
+      {
+        "id": "d",
+        "text": "Loads zero rows, because load history recognises both files as already loaded"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Load history records each file loaded into the table, and a repeat COPY skips recognised files, loading zero rows and making simple retries idempotent. Duplication happens only when FORCE bypasses that history or file names change, which is why a careless forced reload doubles the table. No error is raised for re-presenting loaded files; skipping is the designed behaviour. History tracks all loaded files within its retention window, not just the latest. The operational consequences are to keep file names stable, purge or archive staged files before history expires, and treat FORCE as a deliberate reload that must be paired with clearing the affected slice and reconciling counts afterwards.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "copy",
+      "into",
+      "load",
+      "history"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-111",
+    "slug": "stream-offset-advances-only-on-consuming-dml",
+    "topicSlug": "change-history",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake stream holds 3 new rows. SELECT COUNT(*) FROM the stream twice, then an INSERT consuming it. Counts returned are what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3, then 3, then the offset advances so a later count returns 0 new rows"
+      },
+      {
+        "id": "b",
+        "text": "3, then 0, because the first SELECT already consumed the stream offset fully"
+      },
+      {
+        "id": "c",
+        "text": "3, then 3, then 3 again, because INSERT never advances a stream offset either"
+      },
+      {
+        "id": "d",
+        "text": "An error on the second SELECT, because streams allow only one read per offset"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Querying a stream is non-destructive: both counts return three because SELECT leaves the offset where it was, which makes debugging safe. The consuming INSERT inside a committed transaction advances the offset past those changes, so the stream then reports no new rows. Queue-pop semantics, where the first read consumes, do not apply. INSERT and MERGE are exactly the statements that advance offsets; claiming they never do inverts the mechanism. Repeated reads are unrestricted. Two production consequences follow: a rolled-back consuming transaction re-presents the same changes, so downstream merges must be idempotent, and a stream left unconsumed beyond the source retention period goes stale, forcing recreation and a reconciliation of whatever changes were stranded.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/streams-intro",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "stream",
+      "offset",
+      "advances",
+      "only"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-112",
+    "slug": "task-dags-gated-on-stream-data-presence",
+    "topicSlug": "change-history",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake hourly task merges from a stream that is empty this hour, gated by WHEN SYSTEM$STREAM_HAS_DATA. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The warehouse starts, the merge runs over zero rows, and credits are billed anyway"
+      },
+      {
+        "id": "b",
+        "text": "The task fails with an error because its WHEN condition evaluated to false here"
+      },
+      {
+        "id": "c",
+        "text": "The run is skipped before warehouse work starts, saving the compute for that hour"
+      },
+      {
+        "id": "d",
+        "text": "The schedule shifts by one hour so the next run aligns with arriving data rows"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The WHEN condition is evaluated before the task body executes, and a false result skips the run without starting warehouse compute for the merge, which is the cost-saving point of gating on stream presence. Running an empty merge anyway would waste credits and is what the gate prevents. A false condition is a normal skip, not a failure, so no error state is recorded. The schedule itself is unchanged; the next hourly evaluation simply checks again. Presence gating has limits worth stating: a handful of rows still triggers a full merge, so volume-based batching needs additional logic, and child tasks in the DAG need their predecessor behaviour verified for skipped roots so downstream steps never run on stale assumptions.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tasks-intro",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "task",
+      "dags",
+      "gated",
+      "stream"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-113",
+    "slug": "unenforced-constraints-in-snowflake-except-not-null",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake payments declares PRIMARY KEY(id) and CHECK(amt>0). Inserting (1,100) then (1,-50) does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The second insert fails on the duplicate primary key before the check is evaluated"
+      },
+      {
+        "id": "b",
+        "text": "Both inserts succeed, because only NOT NULL constraints are enforced on standard tables"
+      },
+      {
+        "id": "c",
+        "text": "The second insert fails on the CHECK constraint, though the duplicate key is allowed"
+      },
+      {
+        "id": "d",
+        "text": "Both inserts fail, because constraint declarations must be validated before any load"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "On standard Snowflake tables, primary key, foreign key, unique and check constraints are declarative: they document intent and can inform optimisation, but violating inserts succeed, so both the duplicate key and the negative amount land. NOT NULL is the enforced exception. Expecting primary-key rejection imports assumptions from transactional databases. Expecting check enforcement makes the same mistake in the other clause. Nothing requires pre-validation of declarations before loading. The production consequence is that integrity enforcement belongs in the pipeline itself: duplicate-key gates, range checks, quarantine routing and scheduled data-quality tests, with declared constraints retained as documentation. Teams needing database-enforced constraints must choose the hybrid table family deliberately rather than assuming standard tables police writes.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constraints-overview",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "unenforced",
+      "constraints",
+      "snowflake",
+      "except"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-114",
+    "slug": "identifier-case-folding-and-quoted-names",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake table has column created as \"CustomerID\" with quotes. SELECT customerid FROM the table does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Works, because Snowflake identifiers are case-insensitive however they were originally created"
+      },
+      {
+        "id": "b",
+        "text": "Works but returns NULLs, because case-mismatched columns resolve to empty values"
+      },
+      {
+        "id": "c",
+        "text": "Errors only in strict mode; by default it resolves to the mixed-case column fine"
+      },
+      {
+        "id": "d",
+        "text": "Errors, because unquoted customerid folds to CUSTOMERID, which does not match exactly"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Quoting an identifier at creation preserves its exact mixed case, while an unquoted reference folds to uppercase, so CUSTOMERID does not match the stored CustomerID and the query errors. Case-insensitivity holds only among unquoted identifiers, which all fold the same way. A mismatched name is an invalid identifier, not a NULL-producing column. There is no strict-mode toggle that changes folding rules. This trap typically enters through tools that quote identifiers automatically, producing objects that hand-written SQL cannot reference naturally. The durable convention is unquoted snake_case names everywhere, with quoted mixed-case objects renamed during migration rather than accommodated forever, and extra care when porting DDL from Postgres, which folds unquoted names to lowercase instead.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/identifiers-syntax",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "identifier",
+      "case",
+      "folding",
+      "quoted"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-115",
+    "slug": "like-wildcard-escaping-for-literal-percent-and-underscore",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake SKUs AB_1, ABC1, AB_22. WHERE sku LIKE 'AB_%' without ESCAPE returns which rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All three, because underscore matches any single character including the letter C"
+      },
+      {
+        "id": "b",
+        "text": "AB_1 and AB_22 only, because underscore in a pattern matches a literal underscore"
+      },
+      {
+        "id": "c",
+        "text": "ABC1 only, because underscore matches letters but never digits or underscores here"
+      },
+      {
+        "id": "d",
+        "text": "No rows, because patterns containing underscore require an ESCAPE clause to run"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "In LIKE patterns underscore is a single-character wildcard, so AB_% matches AB_1, AB_22 and also ABC1, where the wildcard consumes the letter C and percent consumes the digit. Treating underscore as literal is the assumption that creates the bug; literal matching requires escaping it and declaring the escape character. The wildcard matches digits and underscores as happily as letters, so excluding the genuine AB_ rows is backwards. No ESCAPE clause is required for the pattern to execute; it simply runs with wildcard semantics. Production search code must escape percent, underscore and the escape character in user input, and prefer STARTSWITH or CONTAINS when the intent is a literal prefix or substring rather than a pattern.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/operators-comparison",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "like",
+      "wildcard",
+      "escaping",
+      "literal"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-116",
+    "slug": "regexp-like-partial-matching-and-anchors",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake code 'AB123456XY'. REGEXP_LIKE(code, '[0-9]{6}') returns what, and with '^[0-9]{6}$'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "False then false, because REGEXP_LIKE always requires matching the whole string"
+      },
+      {
+        "id": "b",
+        "text": "True then true, because anchors are ignored when the pattern contains quantifiers"
+      },
+      {
+        "id": "c",
+        "text": "True then false, because unanchored patterns match any substring of the value"
+      },
+      {
+        "id": "d",
+        "text": "An error then false, because unanchored validation patterns are rejected outright"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "REGEXP_LIKE succeeds when the pattern matches anywhere in the value, and the embedded six-digit run satisfies the unanchored pattern, while the anchored version demands the entire string be six digits and correctly rejects the surrounding letters. Whole-string matching is not the default, which is the validation bug this question targets. Anchors are honoured regardless of quantifiers; they constrain where the match may begin and end. Unanchored patterns are perfectly legal and often intended for extraction, so no error arises. The habit to build is anchoring every validation pattern explicitly, grouping alternations before anchoring them, and treating partial matching as a deliberate choice for extraction rather than an accident in data-quality checks.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/regexp_like",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "regexp",
+      "like",
+      "partial",
+      "matching"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-117",
+    "slug": "time-travel-at-versus-before-for-bad-load",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake bad load statement qid-123 corrupted prices. Reading the table as it was immediately before that statement uses what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "UNDROP TABLE prices, which rolls the table back to before the corrupting load ran"
+      },
+      {
+        "id": "b",
+        "text": "BEFORE (STATEMENT => 'qid-123'), targeting the instant before the bad statement ran"
+      },
+      {
+        "id": "c",
+        "text": "AT (OFFSET => -1), which steps back exactly one statement in the table history"
+      },
+      {
+        "id": "d",
+        "text": "FLASHBACK TABLE prices, the Snowflake syntax for statement-level time travel reads"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "BEFORE with a statement id reads the table state immediately prior to that specific statement, which is the precise recovery point when legitimate and bad loads landed close together. UNDROP revives a dropped object; it does not roll back data changes in a table that still exists. OFFSET in Time Travel is measured in seconds from now, not in statements, so negative one does not mean one statement back. FLASHBACK is another vendor's terminology, not Snowflake syntax. The safe recovery workflow clones the historical state into a side table, verifies row counts and spot values against expectations, and only then swaps or merges it back, all inside the retention window beyond which recovery becomes a support-mediated fail-safe request.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-time-travel",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "time",
+      "travel",
+      "versus",
+      "before"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-118",
+    "slug": "query-profile-spilling-and-memory-pressure",
+    "topicSlug": "plans",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake profile shows a join spilling 40 GB to remote storage. The direct meaning is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The table's micro-partitions are stored remotely and must be fetched before joining"
+      },
+      {
+        "id": "b",
+        "text": "The result set exceeded the client download limit and overflowed to remote storage"
+      },
+      {
+        "id": "c",
+        "text": "Clustering keys pushed the join keys into remote partitions that scan very slowly"
+      },
+      {
+        "id": "d",
+        "text": "The join exceeded warehouse memory and wrote intermediate data to remote storage"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Spilling reports an operator, here the join, exceeding available warehouse memory and writing intermediate partitions out to storage, with remote spilling far slower than local and explaining the runtime cliff. Micro-partitions always live in remote managed storage; fetching them is normal scanning, not spilling. Result download limits are a client concern unrelated to operator memory. Clustering affects which partitions get scanned, not whether a hash table fits in memory, though reducing scanned rows can indirectly relieve pressure. The fix sequence is to shrink the operator's input through pre-aggregation and fanout fixes, address skew, and only then buy memory with a larger warehouse, remembering that multi-cluster settings add concurrency rather than per-query memory.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/ui-query-profile"
+    ],
+    "tags": [
+      "query",
+      "profile",
+      "spilling",
+      "memory"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-119",
+    "slug": "warehouse-size-versus-multi-cluster-concurrency",
+    "topicSlug": "plans",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake: 40 dashboard users queue on one Medium warehouse at peak. Enabling multi-cluster with max 4 clusters does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adds parallel clusters so queued queries run concurrently at the same per-query speed"
+      },
+      {
+        "id": "b",
+        "text": "Makes each dashboard query four times faster by splitting it across four clusters running in parallel"
+      },
+      {
+        "id": "c",
+        "text": "Quadruples memory per query, curing spilling for every dashboard query at peak"
+      },
+      {
+        "id": "d",
+        "text": "Resizes the warehouse to Large automatically whenever the queue grows too long"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Multi-cluster warehouses start additional clusters of the same size when concurrency demands it, so queued dashboard queries execute in parallel while each query's individual speed and memory stay those of a Medium. A single query is not split across clusters, so per-query latency does not divide by four. Memory per query comes from warehouse size, not cluster count, meaning spilling is cured by resizing rather than by adding clusters. No automatic resize occurs; size and cluster count are independent settings. Matching knob to symptom is the skill: queueing under many users calls for multi-cluster or workload separation, a slow heavy query alone calls for a larger size, and confusing the two burns credits without fixing the complaint users actually raised.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/warehouses-multicluster"
+    ],
+    "tags": [
+      "warehouse",
+      "size",
+      "versus",
+      "multi"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-120",
+    "slug": "search-optimization-versus-clustering-keys",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake orders clustered by date; support point lookups by order_id scan hundreds of partitions. The targeted fix is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reclustering the table by order_id, which also keeps date-range scans equally fast"
+      },
+      {
+        "id": "b",
+        "text": "A larger warehouse, which reduces the number of partitions a point lookup scans"
+      },
+      {
+        "id": "c",
+        "text": "Search optimization on equality(order_id), built for selective point-lookup predicates"
+      },
+      {
+        "id": "d",
+        "text": "Multi-cluster concurrency, which parallelises the partition scan for one lookup"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Search optimization maintains an access structure for selective predicates such as equality on order_id, letting a point lookup touch only relevant partitions while date clustering continues serving range scans. Reclustering by order_id would sacrifice the date ordering that range queries depend on, trading one access pattern for another. A larger warehouse scans the same partitions faster but does not reduce how many are scanned, so it pays more per lookup forever. Multi-cluster settings parallelise concurrent queries, not the partition scan of a single lookup. Both clustering and search optimization carry background maintenance cost as data changes, so the decision is matching each feature to the access pattern it accelerates and verifying the query savings repay the upkeep.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/search-optimization-service"
+    ],
+    "tags": [
+      "search",
+      "optimization",
+      "versus",
+      "clustering"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-121",
+    "slug": "row-access-policies-versus-secure-views",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake sales table has a row access policy mapping REGION_NORTH to region='North'. That role runs SELECT SUM(amt) FROM sales. Result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All regions are summed, because policies apply only to queries naming the region"
+      },
+      {
+        "id": "b",
+        "text": "Only North amounts are summed, because the policy filters rows inside the table"
+      },
+      {
+        "id": "c",
+        "text": "An error, because aggregate queries cannot run against policy-protected tables here"
+      },
+      {
+        "id": "d",
+        "text": "North and South both, with South masked to zero rather than filtered from results"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The policy rewrites access at the table level, so the aggregate sums only rows the role may see, without the query author writing any filter. Policies are not opt-in per query; every read path through the table inherits them, which is their advantage over BI-tool filters or per-audience views. Aggregates run normally over the visible subset. Row access policies filter rows out entirely rather than masking values to zero; masking policies are the separate feature for column values. Operational care still applies: privileged owner roles can bypass policies, mapping tables must be governed, and each role's view should be tested directly, because a mis-mapped region silently exposes or hides data for an entire team.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/security-row-intro"
+    ],
+    "tags": [
+      "access",
+      "policies",
+      "versus",
+      "secure"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-122",
+    "slug": "future-grants-versus-grants-on-existing-objects",
+    "topicSlug": "reconciliation-dq",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake schema mart has tables jan and feb. GRANT SELECT ON FUTURE TABLES IN SCHEMA mart TO analyst is issued; mar is created next day. Analyst can read what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Jan, feb and mar, because future grants apply to the schema as a whole retroactively"
+      },
+      {
+        "id": "b",
+        "text": "Jan and feb only, because future grants freeze access at the moment they are issued"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, because future grants require a separate activation step before taking effect"
+      },
+      {
+        "id": "d",
+        "text": "Mar only, because future grants cover objects created after the grant, not existing ones"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Future grants are prospective: they attach privileges to objects created after the grant statement, so the newly created March table is readable while January and February remain denied until an explicit grant on all existing tables is issued. Retroactive coverage is the common misconception behind this exact support ticket. The grant does not freeze access at issuance; new objects are precisely what it covers. No activation step exists beyond the usual usage privileges on database and schema that make objects reachable. The complete onboarding pattern pairs future grants with all-tables grants, and managed access schemas keep individual object owners from diverging from that standard as new tables arrive.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/grant-privilege"
+    ],
+    "tags": [
+      "future",
+      "grants",
+      "versus",
+      "grants"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-123",
+    "slug": "block-sampling-bias-on-clustered-data",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake orders clustered by month, recent AOV far higher. SAMPLE BLOCK (10) average estimate is badly biased because what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whole micro-partitions are sampled, so clustered layout makes the draw unrepresentative"
+      },
+      {
+        "id": "b",
+        "text": "Block sampling reads only the first ten percent of rows in insertion order always"
+      },
+      {
+        "id": "c",
+        "text": "The sample percentage applies to columns, so amount values are partially truncated during the sampling process"
+      },
+      {
+        "id": "d",
+        "text": "Sampling disables aggregation, so AVG runs over a single arbitrary partition only"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Block sampling selects entire micro-partitions, and because the table is clustered by month those partitions are internally homogeneous: drawing a few recent blocks over-represents recent high-value orders and biases the estimated average. It does not simply read the first rows in insertion order; sampled blocks can come from anywhere, which is why bias direction is unpredictable. The percentage governs rows or blocks sampled, never columns or value truncation. Aggregation works normally over whatever was sampled; the defect is representativeness, not computation. Row sampling spreads selection across the table for honest estimates, a fixed seed makes results repeatable for audits, and block sampling remains useful for fast rough profiling where physical-layout bias is acceptable.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/sample",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "block",
+      "sampling",
+      "bias",
+      "clustered"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-124",
+    "slug": "pivot-any-dynamic-columns-break-downstream-contracts",
+    "topicSlug": "aggregation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake report uses PIVOT ... FOR channel IN (ANY). A new channel value 'partner' appears in source data. The report output does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fails with an error, because PIVOT rejects category values not seen at creation"
+      },
+      {
+        "id": "b",
+        "text": "Folds partner amounts into an OTHER column that PIVOT maintains automatically"
+      },
+      {
+        "id": "c",
+        "text": "Gains a PARTNER column automatically, changing schema without any code deployment"
+      },
+      {
+        "id": "d",
+        "text": "Keeps the original columns and silently drops partner amounts from every total"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "ANY discovers distinct pivot values at runtime, so the new channel becomes a new output column and the report schema changes purely because data changed, breaking downstream models that expect a fixed column set. PIVOT raises no error for unseen values; dynamism is its advertised behaviour. No automatic OTHER bucket exists; unknown-category handling must be designed explicitly. Amounts are not dropped either; they surface in the new column, which is precisely the contract break. Production pivots should enumerate the contracted value list, bucket unknowns visibly so totals reconcile, and monitor for new category values so schema evolution happens through review rather than through a BI failure discovered by stakeholders.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/pivot",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "pivot",
+      "dynamic",
+      "columns",
+      "break"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-125",
+    "slug": "min-by-and-max-by-tie-behaviour",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake category A products pen and pad both revenue 100, mug 50. MAX_BY(product, revenue) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pen always, because ties break alphabetically by the returned value by default"
+      },
+      {
+        "id": "b",
+        "text": "Pen or pad, because tied maxima return an arbitrary associated value each run"
+      },
+      {
+        "id": "c",
+        "text": "Both pen and pad as separate rows, because MAX_BY preserves tied winners fully"
+      },
+      {
+        "id": "d",
+        "text": "An error, because MAX_BY requires a unique maximum within every group queried"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "MAX_BY returns one value associated with the maximum ordering value, and when pen and pad tie at the top revenue, either is a correct associated value, so the engine may return either and the choice is not a stable contract. No alphabetical tie-break is applied by default. The aggregate returns a single value per group, never extra rows for ties. Uniqueness of the maximum is not required and no error arises. Where reports must be reproducible, encode the tie rule explicitly, for example ordering an array aggregate by revenue descending then product name, or ranking with a deterministic tie-breaker, and document that the bare convenience form accepts any tied winner.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/min_by"
+    ],
+    "tags": [
+      "behaviour"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-126",
+    "slug": "sample-versus-population-standard-deviation",
+    "topicSlug": "aggregation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake delivery minutes 30, 40, 50. STDDEV_SAMP versus STDDEV_POP returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8.16 versus 10.00, because sample correction shrinks the reported deviation value"
+      },
+      {
+        "id": "b",
+        "text": "Identical values, because both functions compute deviation over the same three rows"
+      },
+      {
+        "id": "c",
+        "text": "NULL versus 8.16, because sample deviation requires at least thirty observations"
+      },
+      {
+        "id": "d",
+        "text": "10.00 versus 8.16, because sample divides by n-1 while population divides by n"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The mean is 40 and squared deviations sum to 200; dividing by n-1, which is 2, gives variance 100 and sample deviation 10, while dividing by n, which is 3, gives population deviation about 8.16. Bessel correction inflates the sample estimate to compensate for underestimation, so reversing the two values misstates its direction. The functions differ precisely in denominator, so identical results would only occur in the large-sample limit. No minimum observation count applies; three rows are enough, though small samples make the distinction material. Analysts disagreeing on variability usually differ here, so metric definitions should name the convention, remembering that bare STDDEV in Snowflake is the sample form.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/stddev",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "sample",
+      "versus",
+      "population",
+      "standard"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-127",
+    "slug": "boolean-aggregates-as-quality-gates",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake checks rows valid flags true, true, false; payment flags false, true, false. BOOLAND_AGG(valid), BOOLOR_AGG(is_payment) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "False and true — all-valid fails on the false row, any-payment passes on one true"
+      },
+      {
+        "id": "b",
+        "text": "True and true — boolean aggregates report whether any row satisfies each condition"
+      },
+      {
+        "id": "c",
+        "text": "False and false — a single false anywhere fails both boolean aggregate results"
+      },
+      {
+        "id": "d",
+        "text": "NULL and true — mixed true and false inputs make BOOLAND_AGG return NULL instead"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "BOOLAND_AGG is the logical AND across rows, so one false validity flag makes the all-valid verdict false, while BOOLOR_AGG is the logical OR, so one payment row makes any-payment true. Reporting any-true for both confuses the two aggregates. A false input does not poison the OR aggregate, which needs only one true. Mixed inputs produce a definite false for AND, not NULL; NULL arises from empty input or all-NULL input, since NULL values are ignored during aggregation. That NULL behaviour is the production trap: validity flags must be coalesced to false before gating, and empty batches must fail closed, otherwise unknown or absent data passes a quality gate it never actually satisfied.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/booland_agg",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "boolean",
+      "aggregates",
+      "quality",
+      "gates"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-128",
+    "slug": "object-construct-drops-null-keys-by-default",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake OBJECT_CONSTRUCT('a', 1, 'b', NULL) produces what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "{\"a\": 1, \"b\": null} — every listed key appears with its value, null included"
+      },
+      {
+        "id": "b",
+        "text": "{\"a\": 1, \"b\": \"\"} — NULL values are converted to empty strings in JSON output"
+      },
+      {
+        "id": "c",
+        "text": "{\"a\": 1} — the NULL-valued key b is omitted from the constructed object entirely"
+      },
+      {
+        "id": "d",
+        "text": "NULL — any NULL argument makes the whole constructed object evaluate to NULL"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "OBJECT_CONSTRUCT omits key-value pairs whose value is NULL, producing an object with only the a key and a payload shape that varies by row. Retaining the key with a JSON null describes OBJECT_CONSTRUCT_KEEP_NULL, the variant built for stable consumer schemas. NULL is never converted to an empty string during construction. A NULL argument does not nullify the whole object; only that pair is dropped. Whether dropping is a bug depends on the interface contract: consumers treating missing as null tolerate it and save bytes, while strict-schema consumers and diffing logic that distinguishes absent from null break intermittently. The choice must be explicit per payload, including nested objects, where each construction call selects its own variant.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/object_construct"
+    ],
+    "tags": [
+      "object",
+      "construct",
+      "drops",
+      "null"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-129",
+    "slug": "result-scan-and-last-query-id-session-scope",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake procedure inserts 500 rows, runs a logging statement, then reads RESULT_SCAN(LAST_QUERY_ID()). It sees what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The insert's rows_inserted=500, because RESULT_SCAN finds the last DML automatically within the same session"
+      },
+      {
+        "id": "b",
+        "text": "The logging statement's result, because LAST_QUERY_ID tracks the session's latest statement"
+      },
+      {
+        "id": "c",
+        "text": "An error, because RESULT_SCAN cannot be used inside stored procedures at all here"
+      },
+      {
+        "id": "d",
+        "text": "Every statement result in the session, merged into one combined result set output"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "LAST_QUERY_ID returns the most recent statement executed in the session, so once the logging statement runs, it becomes the latest statement and RESULT_SCAN re-reads its output instead of the insert statistics. RESULT_SCAN has no notion of finding the last DML; it scans exactly the query id supplied. It is fully usable inside procedures, which is where this pattern usually lives. It returns one statement's result set, never a merged session history. The robust pattern captures the query id into a variable immediately after the DML, before anything else executes, or uses scripting row-count facilities directly, because frameworks, logging and parallel branches all insert statements that silently retarget the naive form.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/result_scan",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "result",
+      "scan",
+      "last",
+      "query"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-130",
+    "slug": "reading-explain-partition-pruning-totals",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake EXPLAIN: partitionsTotal 12000, partitionsAssigned 300 for a date-filtered scan. This establishes what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The query will run about forty times faster than an unfiltered scan of the table"
+      },
+      {
+        "id": "b",
+        "text": "Only 300 rows will be read, because assigned partitions each contain a single row"
+      },
+      {
+        "id": "c",
+        "text": "Clustering is optimal, because assigned partitions below total proves ideal layout"
+      },
+      {
+        "id": "d",
+        "text": "Pruning eliminated most partitions before scanning; runtime cost still needs profile evidence"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "PartitionsAssigned far below partitionsTotal shows metadata pruning discarded most micro-partitions before any data was read, evidence the filter aligns with how the table is clustered. It does not translate into a proportional runtime guarantee, because assigned partitions vary in density and downstream joins, aggregation and spilling dominate many queries. Assigned counts partitions, not rows; each micro-partition holds many rows. Pruning working for this predicate does not prove clustering is globally optimal for other access patterns. EXPLAIN is also a pre-execution estimate, so the honest workflow pairs it with the post-run query profile showing actual bytes scanned and operator timings before declaring a performance problem solved.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/explain"
+    ],
+    "tags": [
+      "reading",
+      "explain",
+      "partition",
+      "pruning"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-131",
+    "slug": "count-if-for-funnel-step-counts",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake sessions cart flags true, true, false, NULL. COUNT_IF(cart) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3, because NULL conditions are counted as true by conditional aggregates here"
+      },
+      {
+        "id": "b",
+        "text": "2, because COUNT_IF counts only rows where the condition evaluates to true"
+      },
+      {
+        "id": "c",
+        "text": "4, because COUNT_IF counts every row and merely reports the condition state"
+      },
+      {
+        "id": "d",
+        "text": "NULL, because one NULL condition makes the whole aggregate result unknown"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "COUNT_IF increments only for rows where the condition is TRUE, so the two true flags count while false and NULL do not, giving two. NULL is treated as not-true rather than true, which suits optional funnel flags but must be remembered when NULL means unknown rather than absent. Counting every row describes COUNT(*), not a conditional aggregate. A single NULL does not poison the aggregate into NULL; conditional counting is defined to skip non-true rows. The result is zero rather than NULL when nothing matches, which simplifies funnel arithmetic, although conversion-rate division still needs an explicit zero-denominator guard, and distinct-user funnels need a distinct-count formulation instead of row counting.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/count_if",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "count",
+      "funnel",
+      "step",
+      "counts"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-132",
+    "slug": "filter-clause-versus-case-aggregation-in-postgres",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Postgres payments paid 100, failed 50, paid 20. SUM(amt) FILTER (WHERE status='paid') returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "170, because FILTER annotates rows without excluding them from the aggregate"
+      },
+      {
+        "id": "b",
+        "text": "NULL, because FILTER requires every row to satisfy its condition to compute"
+      },
+      {
+        "id": "c",
+        "text": "70, because FILTER keeps rows failing the condition and excludes paid rows"
+      },
+      {
+        "id": "d",
+        "text": "120, because FILTER aggregates only rows satisfying the paid condition given"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "FILTER restricts which rows enter the aggregate, so only the two paid amounts, 100 and 20, are summed to 120. The failed payment is excluded entirely rather than annotated or zero-filled. Aggregating all rows to 170 describes an unfiltered SUM. No requirement exists that every row pass the filter; empty filter results yield NULL for SUM, which downstream code must handle. Inverting the condition would sum only the failed row. FILTER and CASE formulations agree for SUM because SUM ignores the NULLs CASE produces, but they diverge for COUNT and for AVG with an ELSE zero branch, so the choice should be deliberate, with CASE remaining the portable spelling across engines that lack FILTER.",
+    "references": [
+      "https://www.postgresql.org/docs/current/sql-expressions.html",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "filter",
+      "clause",
+      "versus",
+      "case"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-133",
+    "slug": "array-agg-ordering-within-group",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake customer orders id 9 at 10:00, id 7 at 09:00. ARRAY_AGG(id) WITHIN GROUP (ORDER BY ts) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "[7, 9], because WITHIN GROUP ordering sorts elements by timestamp ascending"
+      },
+      {
+        "id": "b",
+        "text": "[9, 7], because array elements always follow physical insertion order stored"
+      },
+      {
+        "id": "c",
+        "text": "[7, 9] or [9, 7] unpredictably, because WITHIN GROUP cannot order arrays"
+      },
+      {
+        "id": "d",
+        "text": "An error, because ARRAY_AGG requires DISTINCT before any ordering clause"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The WITHIN GROUP clause sorts rows before aggregation, so the 09:00 order id 7 precedes the 10:00 id 9 in the resulting array. Physical insertion order is not a contract; without an ordering clause, parallel execution may present rows in any sequence and the array order becomes arbitrary. WITHIN GROUP ordering is fully supported for ARRAY_AGG and is the standard way to make element order deterministic. DISTINCT is optional and unrelated to ordering legality. Deterministic element order matters whenever arrays are compared in tests, diffed between loads, or interpreted positionally downstream, and the same discipline applies to string aggregation, where arbitrary element order makes identical groups look changed.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/array_agg"
+    ],
+    "tags": [
+      "array",
+      "ordering",
+      "within",
+      "group"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-134",
+    "slug": "strtok-to-array-and-flatten-for-tag-lists",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake product tags 'red|blue|red' split by STRTOK_TO_ARRAY then FLATTEN returns which rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two rows red and blue, because splitting a string deduplicates tokens by default"
+      },
+      {
+        "id": "b",
+        "text": "One row containing the array, because FLATTEN cannot explode function results here"
+      },
+      {
+        "id": "c",
+        "text": "Three rows red, blue, red — tokenising and flattening preserve duplicate elements"
+      },
+      {
+        "id": "d",
+        "text": "Three rows sorted blue, red, red, because flatten orders elements alphabetically"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Tokenising produces an array of three elements including the repeated red, and flattening emits one row per element in array order, duplicates included. Deduplication is never automatic in split-and-explode pipelines; it requires DISTINCT at the right grain. FLATTEN accepts array expressions including function results through lateral joins, so the explosion is legal. Element order follows the array, not alphabetical sorting. Production handling adds trimming whitespace from tokens, deciding whether empty strings keep the parent row through outer flatten, and counting distinct tags rather than rows. The deeper lesson is that delimited storage defers modelling work to every query; exploding at ingestion into a proper tag table removes the repeated cost and ambiguity.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/strtok_to_array"
+    ],
+    "tags": [
+      "strtok",
+      "array",
+      "flatten",
+      "lists"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-135",
+    "slug": "split-part-negative-index-from-the-end",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Postgres SPLIT_PART('exports/2026/report.csv', '/', -1) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'exports', because negative indexes are treated as index one by SPLIT_PART here"
+      },
+      {
+        "id": "b",
+        "text": "'report.csv', because negative indexes count parts backward from the string end"
+      },
+      {
+        "id": "c",
+        "text": "An empty string, because negative part numbers are out of range for SPLIT_PART"
+      },
+      {
+        "id": "d",
+        "text": "An error, because SPLIT_PART requires a positive part number in Postgres always"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Negative part numbers count from the end of the split result, so minus one returns the final path segment without the caller knowing the directory depth. Treating negative as one would return the first segment and defeat the feature. Empty string is the result for out-of-range positive indexes, not for valid negative ones. Postgres supports negative indexes in current versions, so no error arises, though porting this idiom to other engines requires checking their SPLIT_PART semantics. The pattern suits file names, extensions and last-segment extraction, with two cautions: a missing delimiter makes the whole string both first and last part, and multi-dot names need last-dot logic rather than first-dot splitting.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-string.html",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "split",
+      "part",
+      "negative",
+      "index"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-136",
+    "slug": "blank-strings-normalised-to-null-with-nullif-trim",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake raw statuses '', ' ', 'active'. NULLIF(TRIM(raw_status), '') returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'', '', 'active' — NULLIF compares before trimming, so blanks survive unchanged"
+      },
+      {
+        "id": "b",
+        "text": "NULL, ' ', 'active' — whitespace-only values are not empty and pass through"
+      },
+      {
+        "id": "c",
+        "text": "An error on the empty string, because NULLIF rejects empty-string arguments here"
+      },
+      {
+        "id": "d",
+        "text": "NULL, NULL, 'active' — trimming then NULLIF collapses both blank forms to NULL"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "TRIM turns the whitespace-only value into an empty string, and NULLIF then converts empty strings to NULL, so both blank forms normalise to NULL while the real status survives trimmed. The comparison happens after trimming because TRIM is the inner expression. Whitespace-only input does not pass through; trimming is exactly what exposes it as blank. Empty strings are ordinary values and raise no error. This matters because empty string and NULL behave differently everywhere: blank keys join to each other, COUNT of a column counts blanks but not NULLs, and grouping creates a phantom blank bucket. Normalising once at the clean-layer boundary gives every downstream query a single representation of missing.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/nullif",
+      "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/"
+    ],
+    "tags": [
+      "blank",
+      "strings",
+      "normalised",
+      "null"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-137",
+    "slug": "coalesce-chains-and-sentinel-values",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Customer mobile '', landline NULL. COALESCE(mobile, landline, 'UNKNOWN') returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'' — empty string is not NULL, so COALESCE returns it as the first non-NULL value"
+      },
+      {
+        "id": "b",
+        "text": "'UNKNOWN', because COALESCE skips empty strings as missing values automatically"
+      },
+      {
+        "id": "c",
+        "text": "NULL, because an empty first argument nullifies the whole COALESCE expression result"
+      },
+      {
+        "id": "d",
+        "text": "Landline's NULL, because COALESCE returns the second argument when first is blank"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "COALESCE tests nullness only, and an empty string is a genuine non-NULL value, so it is returned immediately without consulting later arguments. Skipping blanks requires normalising them to NULL first, typically with NULLIF(TRIM(...),''). An empty argument does not nullify the expression. Returning the second argument describes a blank-aware fallback that COALESCE does not implement. The broader design point is sentinel discipline: defaulting to text like UNKNOWN is fine for display, but storing that sentinel makes unrelated customers share a phone value that joins and groups falsely, so stored data should keep NULL and presentation layers should apply labels. Argument types must also unify, which sentinel text forces on numeric fallbacks.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/coalesce",
+      "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/"
+    ],
+    "tags": [
+      "coalesce",
+      "chains",
+      "sentinel",
+      "values"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-138",
+    "slug": "decode-treats-null-as-equal-case-does-not",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake status NULL. DECODE(status, NULL, 'missing', 'A', 'active', 'other') returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'other', because NULL never equals anything, so DECODE falls to the default"
+      },
+      {
+        "id": "b",
+        "text": "NULL, because a NULL input makes DECODE return NULL regardless of its branches"
+      },
+      {
+        "id": "c",
+        "text": "'missing', because DECODE treats NULL as equal to NULL when matching searches"
+      },
+      {
+        "id": "d",
+        "text": "An error, because NULL is not allowed as a DECODE search value in Snowflake"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "DECODE is the documented exception to ordinary comparison semantics: it considers two NULLs equal, so the NULL status matches the NULL search value and returns the missing label. Falling through to the default describes CASE WHEN status = NULL, where the comparison is UNKNOWN and never fires. A NULL input does not force a NULL result when a branch explicitly matches it. NULL search values are legal and are precisely how DECODE expresses null mapping compactly. Teams should still prefer CASE with IS NULL in shared code, because DECODE's special semantics surprise readers trained on three-valued logic, and the same mapping written two ways in one codebase invites exactly this class of silent branch-miss bug.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/decode",
+      "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/"
+    ],
+    "tags": [
+      "decode",
+      "treats",
+      "null",
+      "equal"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-139",
+    "slug": "zeroifnull-and-nvl2-shorthand-traps",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake amounts 100, NULL, 50. AVG(ZEROIFNULL(amt)) versus AVG(amt) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "75 versus 75, because aggregates ignore NULLs however they are wrapped first"
+      },
+      {
+        "id": "b",
+        "text": "50 versus 75, because converting NULL to zero adds a zero row to the average"
+      },
+      {
+        "id": "c",
+        "text": "75 versus 50, because ZEROIFNULL removes NULL rows from the average entirely"
+      },
+      {
+        "id": "d",
+        "text": "NULL versus 75, because ZEROIFNULL propagates NULL into aggregate results here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "ZEROIFNULL rewrites the NULL amount as a genuine zero before aggregation, so the average divides 150 by three rows and returns 50, while plain AVG ignores the NULL and divides by two, returning 75. Wrapping does not preserve ignore-NULL behaviour; it deliberately defeats it. Removing rows describes filtering, the opposite of zero-filling. NULL does not propagate through ZEROIFNULL; removing NULL is its entire purpose. SUM is unaffected, which lulls people into trusting the shorthand, but averages, counts and completeness metrics all shift, and feed gaps become indistinguishable from genuine zero revenue. Explicit COALESCE with a stated reason, applied at the right layer, keeps that decision visible in review.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/zeroifnull"
+    ],
+    "tags": [
+      "zeroifnull",
+      "nvl2",
+      "shorthand",
+      "traps"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-140",
+    "slug": "mod-sign-follows-the-dividend-in-postgres",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Postgres: SELECT -7 % 3 returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2, because modulo always returns a non-negative result below the divisor value"
+      },
+      {
+        "id": "b",
+        "text": "-2, because the remainder takes the sign of the divisor in Postgres arithmetic"
+      },
+      {
+        "id": "c",
+        "text": "1, because Postgres computes remainder on absolute values and drops the sign"
+      },
+      {
+        "id": "d",
+        "text": "-1, because the remainder takes the sign of the dividend under truncated division"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Postgres integer division truncates toward zero, so -7 divided by 3 is -2, and the remainder that satisfies the division identity is -1, carrying the dividend's sign. A non-negative result describes mathematical modulo as implemented in some other languages and engines, not Postgres remainder. The divisor here is positive, so a divisor-sign rule would give a positive remainder, contradicting the actual result. Absolute-value remainder would return positive 1, also wrong. The practical fallout is bucketing and sampling code: negative keys from adjustments or reversals produce negative buckets unless normalised with the add-divisor-and-remod pattern, and ported code must re-verify sign semantics per engine.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-math.html",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "sign",
+      "follows",
+      "dividend",
+      "postgres"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-141",
+    "slug": "trunc-versus-floor-for-negative-values",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake TRUNC(-1.7) and FLOOR(-1.7) return what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "-1 and -2, because TRUNC rounds toward zero while FLOOR rounds downward always"
+      },
+      {
+        "id": "b",
+        "text": "-2 and -2, because both functions round negative values away from zero here"
+      },
+      {
+        "id": "c",
+        "text": "-1 and -1, because both functions discard the fractional part of the value"
+      },
+      {
+        "id": "d",
+        "text": "-2 and -1, because TRUNC rounds downward while FLOOR rounds toward zero here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "TRUNC discards the fractional part, moving -1.7 toward zero to -1, while FLOOR returns the greatest integer less than or equal to the value, which is -2. Rounding away from zero describes neither function. Discarding the fraction describes TRUNC alone; FLOOR's downward direction is exactly what separates them on negatives. Reversing the directions misstates both definitions. Because the functions agree on positive inputs, code tested only with positive amounts, temperatures or deltas passes review and then mis-buckets losses, refunds and negative adjustments in production. Fixtures with negative values and an explicit bucket definition, interval-style flooring versus magnitude truncation, prevent the silent divergence.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/trunc",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "trunc",
+      "versus",
+      "floor",
+      "negative"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-142",
+    "slug": "try-to-date-and-format-model-strictness",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake TRY_TO_DATE('31-02-2026', 'DD-MM-YYYY') returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2026-02-28, because invalid days clamp to the last valid day of the month"
+      },
+      {
+        "id": "b",
+        "text": "2026-03-03, because overflow days roll forward into the following month here"
+      },
+      {
+        "id": "c",
+        "text": "NULL, because February has no 31st day and TRY_ converts the error to NULL"
+      },
+      {
+        "id": "d",
+        "text": "An error, because TRY_TO_DATE still aborts on impossible calendar dates given"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Date parsing validates calendar reality, and since 31 February does not exist, the TRY_ variant converts the would-be error into NULL so the load continues. Clamping to month-end describes month-addition arithmetic, not parsing. Rolling overflow into March describes lenient date construction in some languages, not strict format-model parsing. Aborting describes plain TO_DATE, whose loud failure is right when the contract guarantees valid dates. The production pattern retains the raw string beside the parsed value so invalid dates, format drift and genuinely missing dates remain distinguishable for quarantine, and always supplies an explicit format model rather than depending on session settings that vary by role.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/try_to_date",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "date",
+      "format",
+      "model",
+      "strictness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-143",
+    "slug": "ambiguous-day-month-formats-and-session-settings",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake TO_DATE('03/04/2026') with no format model, run under two sessions with different DATE_INPUT_FORMAT, can return what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same date in both, because slash format parsing is fixed by the SQL standard"
+      },
+      {
+        "id": "b",
+        "text": "2026-04-03 in one session and 2026-03-04 in the other, both without error"
+      },
+      {
+        "id": "c",
+        "text": "An error in both, because ambiguous dates are rejected without a format model"
+      },
+      {
+        "id": "d",
+        "text": "NULL in both, because TO_DATE requires an explicit format for slash-separated input"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Without a format model, parsing follows the session DATE_INPUT_FORMAT parameter, which varies by user, role and client, so the ambiguous value reads as 3 April under day-first settings and 4 March under month-first settings, succeeding silently both times because both are real dates. No standard fixes slash-date interpretation across sessions. Ambiguity is not detected or rejected by the parser. NULL is not returned either; a value is produced, just possibly the wrong one. Deterministic pipelines pin explicit format models in code, test under a different session format to prove independence, and push vendors toward ISO dates whose ordering cannot be misread.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/to_date",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "ambiguous",
+      "month",
+      "formats",
+      "session"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-144",
+    "slug": "epoch-seconds-versus-milliseconds-unit-trap",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake TO_TIMESTAMP(1766534400000) with no scale argument, where the value is epoch milliseconds, produces what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The correct 2025 instant, because Snowflake detects millisecond magnitude itself"
+      },
+      {
+        "id": "b",
+        "text": "An error, because epoch values above ten digits are rejected without a scale"
+      },
+      {
+        "id": "c",
+        "text": "NULL, because TO_TIMESTAMP requires a scale argument for all numeric inputs here"
+      },
+      {
+        "id": "d",
+        "text": "A far-future timestamp, because the value is interpreted as epoch seconds instead"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "TO_TIMESTAMP interprets a bare numeric argument as seconds since epoch, so a millisecond value is read as roughly a thousand times too large and lands tens of thousands of years in the future. Snowflake does not infer the unit from magnitude; the caller declares it through the scale argument, with 3 for milliseconds. Large values are not rejected, which is why the error is silent and surfaces as absurd dashboard dates. A scale argument is optional, not required. Mixed-unit feeds need magnitude-based branching, since current-era seconds have ten digits and milliseconds thirteen, plus post-conversion range validation that quarantines implausible timestamps at load time.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/to_timestamp",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "epoch",
+      "seconds",
+      "versus",
+      "milliseconds"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-145",
+    "slug": "iso-week-year-boundary-with-weekiso-and-yearofweekiso",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake date 2025-12-29: WEEKISO and YEAROFWEEKISO return what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Week 1 and ISO year 2026, because that Monday starts the first ISO week of 2026"
+      },
+      {
+        "id": "b",
+        "text": "Week 52 and ISO year 2025, because December dates always belong to the old year"
+      },
+      {
+        "id": "c",
+        "text": "Week 1 and ISO year 2025, because week numbering resets every January regardless"
+      },
+      {
+        "id": "d",
+        "text": "Week 53 and ISO year 2025, because every year has a fifty-third ISO week in it"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "ISO week 1 of 2026 begins on Monday 29 December 2025, since it contains the first Thursday of 2026, so WEEKISO returns 1 and YEAROFWEEKISO returns 2026 for that date. December dates do not automatically belong to the old ISO year; boundary weeks are assigned by the Thursday rule. Pairing week 1 with calendar year 2025 is the grouping bug that collides December days with January's genuine week 1. Not every year has a fifty-third ISO week, and 2025's weeks end before this date. Weekly trend reporting must pair WEEKISO with YEAROFWEEKISO consistently, or use an explicit calendar table when the business follows fiscal or Sunday-start weeks instead.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/date_trunc",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "week",
+      "year",
+      "boundary",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-146",
+    "slug": "dayofweekiso-monday-based-numbering",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake DAYOFWEEKISO for a Sunday returns what, in any session?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0, because Sunday is day zero in every Snowflake weekday function available"
+      },
+      {
+        "id": "b",
+        "text": "1, because the week-start parameter defaults to Sunday for all sessions here"
+      },
+      {
+        "id": "c",
+        "text": "7, because ISO numbering runs Monday 1 through Sunday 7 independent of settings"
+      },
+      {
+        "id": "d",
+        "text": "It varies, because DAYOFWEEKISO follows the WEEK_START session parameter value"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "DAYOFWEEKISO implements ISO numbering, Monday as 1 through Sunday as 7, and ignores session parameters, so Sunday always returns 7. Day-zero Sunday describes one possible DAYOFWEEK configuration, whose numbering depends on the WEEK_START session parameter and therefore varies by role and tool. Sunday as day 1 is another WEEK_START-dependent outcome, not an ISO result. The ISO variant exists precisely to remove that variability. Weekend flags should use DAYOFWEEKISO IN (6,7) or an explicit business calendar where weekends and holidays differ by region, and date code generally should be audited for hidden session-parameter dependence, including week-of-year policy and input format settings.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/dayname",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "dayofweekiso",
+      "monday",
+      "based",
+      "numbering"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-147",
+    "slug": "lead-default-value-masking-last-row-semantics",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Customer orders Dec 1 and Dec 10. LEAD(order_date) partitioned by customer returns what for Dec 10 row?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dec 1, because LEAD wraps to the partition start after the final row ends"
+      },
+      {
+        "id": "b",
+        "text": "NULL, because there is no next row in the partition for LEAD to read from"
+      },
+      {
+        "id": "c",
+        "text": "Dec 10 itself, because LEAD returns the current row when no next row exists"
+      },
+      {
+        "id": "d",
+        "text": "Current date, because LEAD defaults missing next values to today's date value"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "LEAD reads the following row within the partition, and the final order has no following row, so it returns NULL unless an explicit default argument is supplied. It never wraps to the partition start. It does not repeat the current row. Current date appears only if someone passes it as the default, which fabricates a next order and corrupts gap and churn analysis by turning right-censored observations into completed intervals. The NULL is information: no next event has occurred yet. Analytical models should preserve it and let churn definitions treat time-since-last-order as a lower bound, reserving friendly defaults for presentation formatting only.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/lead"
+    ],
+    "tags": [
+      "lead",
+      "default",
+      "value",
+      "masking"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-148",
+    "slug": "percent-rank-versus-cume-dist-denominators",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Scores 10, 20, 20, 40. For score 20 rows, PERCENT_RANK and CUME_DIST return what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.75 and 0.333 — share at or below versus rank-based spread, in that order"
+      },
+      {
+        "id": "b",
+        "text": "0.5 and 0.5 — both functions return the midpoint percentile for tied values"
+      },
+      {
+        "id": "c",
+        "text": "0.333 and 0.333 — tied rows force both functions to the same value always"
+      },
+      {
+        "id": "d",
+        "text": "0.333 and 0.75 — rank-based spread versus share of rows at or below 20"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The tied 20s hold rank 2 of 4, so PERCENT_RANK computes (2-1)/(4-1), which is 0.333, while CUME_DIST counts rows at or below 20, three of four, giving 0.75. Reversing the pair misassigns the definitions. Neither function returns a midpoint percentile for ties; both give peers identical values but through different denominators. Ties do not force the functions to agree; they diverge most visibly exactly at peer groups. Choosing between them is choosing the business question: relative rank position across the set, or cumulative share at or below a value, and column names should say which was used. The safe habit is to state the dialect, test the boundary rows explicitly, and keep the predicate sargable where the engine allows it.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/percent_rank",
+      "https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/"
+    ],
+    "tags": [
+      "percent",
+      "rank",
+      "versus",
+      "cume"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-149",
+    "slug": "nth-value-frame-must-reach-the-partition-end",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Prices by day 10, 12, 11, 15. NTH_VALUE(price, 2) OVER (ORDER BY day) with no frame clause returns what on the first row?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NULL, because the default frame ends at the current row, holding only one value"
+      },
+      {
+        "id": "b",
+        "text": "12, because NTH_VALUE always looks across the whole partition for its element"
+      },
+      {
+        "id": "c",
+        "text": "10, because NTH_VALUE falls back to the first value when the frame is short"
+      },
+      {
+        "id": "d",
+        "text": "An error, because NTH_VALUE requires an explicit frame clause to be valid SQL"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "With ORDER BY and no explicit frame, the window frame runs from the partition start to the current row, so on the first row only one value is in frame and the second value does not exist yet, yielding NULL. NTH_VALUE does not bypass the frame to search the whole partition. There is no fallback to the first value. The query is legal without a frame clause; it just means something narrower than most readers assume. Extending the frame to UNBOUNDED FOLLOWING exposes the full partition on every row. LAST_VALUE has the mirror-image trap, returning the current row under the default frame, which is why frame clauses deserve the same review attention as the function choice itself.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/nth_value",
+      "https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/"
+    ],
+    "tags": [
+      "value",
+      "frame",
+      "must",
+      "reach"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-150",
+    "slug": "ratio-to-report-share-of-partition-total",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake category revenues 30, 10, NULL. RATIO_TO_REPORT(revenue) over the category returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "75, 25, 0 — percentages of the category total, NULL treated as zero revenue"
+      },
+      {
+        "id": "b",
+        "text": "0.75, 0.25, 0 — fractions of the total, with the NULL row receiving zero share"
+      },
+      {
+        "id": "c",
+        "text": "0.75, 0.25, NULL — fractions of the 40 total, NULL row excluded and NULL share"
+      },
+      {
+        "id": "d",
+        "text": "NULL for all rows, because one NULL revenue poisons the partition denominator"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The denominator sums non-NULL revenues to 40, so 30 contributes 0.75 and 10 contributes 0.25, while the NULL row receives a NULL share. Results are fractions, not percentages; multiplying by 100 is a presentation step. NULL is not converted to a zero share, preserving the distinction between no revenue and unknown revenue. One NULL does not poison the partition sum, because aggregates ignore NULL inputs. Shares of known rows sum to one, which can quietly overstate completeness when missing revenue is material, so share reports should disclose coverage. The portable spelling divides by SUM() OVER with a denominator guard, and rounding belongs at display time only.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/ratio_to_report",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "ratio",
+      "report",
+      "share",
+      "partition"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-151",
+    "slug": "qualify-row-number-dedupe-tie-nondeterminism",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake dedupe QUALIFY ROW_NUMBER() OVER (PARTITION BY cust ORDER BY updated_at DESC) = 1, two records share the max timestamp. Survivor is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The later-inserted record, because ROW_NUMBER respects physical insertion order within the source table"
+      },
+      {
+        "id": "b",
+        "text": "Arbitrary between the tied records, because ROW_NUMBER ordering ties are unspecified"
+      },
+      {
+        "id": "c",
+        "text": "The first record alphabetically, because ties break on remaining column values"
+      },
+      {
+        "id": "d",
+        "text": "Both records, because QUALIFY keeps every row tied at the maximum timestamp"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "ROW_NUMBER assigns distinct numbers even to tied rows, but which tied row receives number one is unspecified when the ORDER BY keys are equal, so the survivor can flip with execution plans or parallelism. Physical insertion order is not a guaranteed tie-breaker in a columnar store. No alphabetical fallback exists. QUALIFY filters on the computed row number, so exactly one row per partition survives, not all tied rows. Deterministic dedupe requires a unique tie-breaker in the ORDER BY, such as an ingestion sequence, which also documents the business rule for simultaneous updates and makes audits reproducible. Exact duplicates should be collapsed first so tie-breaking only arbitrates genuine conflicts.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/qualify"
+    ],
+    "tags": [
+      "qualify",
+      "number",
+      "dedupe",
+      "nondeterminism"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-152",
+    "slug": "dense-rank-top-three-salaries-returns-extra-rows",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Department salaries 100, 100, 90, 80, 80, 70. Filtering DENSE_RANK() OVER (ORDER BY salary DESC) <= 3 keeps how many people?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Three, because a top-three filter always returns three rows per department here"
+      },
+      {
+        "id": "b",
+        "text": "Four, because the duplicate 100 salaries collapse into a single ranked row kept"
+      },
+      {
+        "id": "c",
+        "text": "Six, because DENSE_RANK assigns every distinct salary a rank below three here"
+      },
+      {
+        "id": "d",
+        "text": "Five, because ranks 1 to 3 cover salary levels 100, 90 and 80 with their ties"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Dense ranks attach to distinct salary values: 100 is rank 1 for both earners, 90 is rank 2, 80 is rank 3 for both earners, and 70 is rank 4, so the filter keeps five people across three salary bands. A top-three filter returns three rows only under ROW_NUMBER semantics, which separates ties arbitrarily without a tie-breaker. Duplicate salaries do not collapse rows; each person keeps their own row and shared rank. The 70 salary sits at rank 4, outside the filter. Whether five rows is correct depends on the business question: top three salary bands legitimately includes everyone earning them, while top three people needs ROW_NUMBER plus a documented tie policy.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/dense_rank"
+    ],
+    "tags": [
+      "dense",
+      "rank",
+      "three",
+      "salaries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-153",
+    "slug": "group-by-all-infers-grouping-columns",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake SELECT region, SUM(amt) FROM sales GROUP BY ALL groups by what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Region only, because GROUP BY ALL uses non-aggregate expressions from the select list"
+      },
+      {
+        "id": "b",
+        "text": "Every table column, because ALL means all columns participate in the grouping"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, because GROUP BY ALL disables grouping and sums the whole table once"
+      },
+      {
+        "id": "d",
+        "text": "Region and amount, because ALL includes measure columns alongside dimension columns in the query"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "GROUP BY ALL infers grouping keys from the select list, taking every expression that is not an aggregate, so region alone forms the grain and amounts sum within it. It does not group by all table columns, only selected non-aggregate expressions. It certainly does not disable grouping. The amount appears inside SUM, making it a measure rather than a key. The convenience carries a maintenance hazard: adding a column to the select list silently adds it to the grouping and changes the grain, splitting rows without any visible GROUP BY edit. Curated models should state grouping explicitly so grain changes surface in review, reserving GROUP BY ALL for exploration and generated SQL.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/group-by",
+      "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    ],
+    "tags": [
+      "group",
+      "infers",
+      "grouping",
+      "columns"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-154",
+    "slug": "multi-column-count-distinct-pair-counting",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake purchases pairs (1,A), (1,A), (1,B), (NULL,A), (2,A). COUNT(DISTINCT cust, prod) returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4, because the NULL-customer pair counts as a fourth distinct combination here"
+      },
+      {
+        "id": "b",
+        "text": "5, because COUNT DISTINCT over two columns counts rows rather than combinations"
+      },
+      {
+        "id": "c",
+        "text": "3, because distinct pairs are (1,A), (1,B), (2,A) and the NULL pair is excluded"
+      },
+      {
+        "id": "d",
+        "text": "2, because only distinct customers are counted when several columns are listed"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Multi-column COUNT DISTINCT counts distinct value combinations: the duplicate (1,A) collapses, leaving (1,A), (1,B) and (2,A), while the row with a NULL component is excluded because distinct counting skips NULL inputs. Counting the NULL pair would require coalescing it to a sentinel as an explicit business decision. It does not count raw rows; deduplication is the point. Both columns participate in the combination, not just the first. Concatenated-key workarounds risk separator collisions and NULL-string surprises, so the native multi-column form, or a distinct-pairs subquery for portability, states the intent safely and keeps pair-count definitions reviewable in code. The safe habit is to state the dialect, test the boundary rows explicitly, and keep the predicate sargable where the engine allows it.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/count"
+    ],
+    "tags": [
+      "multi",
+      "column",
+      "count",
+      "distinct"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-155",
+    "slug": "aliases-in-group-by-and-having-by-dialect",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake query groups by a SELECT alias and filters HAVING on an aggregate alias. Ported to Postgres unchanged, it does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Runs identically, because alias visibility is standardised across SQL engines"
+      },
+      {
+        "id": "b",
+        "text": "Fails, because Postgres does not expose SELECT aliases to GROUP BY or HAVING"
+      },
+      {
+        "id": "c",
+        "text": "Runs but groups differently, because Postgres resolves aliases to table columns"
+      },
+      {
+        "id": "d",
+        "text": "Fails only on HAVING, because GROUP BY alias support is universal in Postgres"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Snowflake permits referencing select-list aliases in GROUP BY and HAVING as a convenience extension, but Postgres follows logical evaluation order, where grouping and having are resolved before select aliases exist, so the ported query errors. Alias visibility is not standardised across engines. Postgres does not silently reinterpret the alias as a column in this construction; it rejects the reference. Both clauses are affected, not HAVING alone, although ORDER BY may use aliases because it logically follows SELECT. Portable models repeat the grouping expression or aggregate inside a CTE and filter on aliases outside, which also avoids alias-shadowing ambiguity when an alias matches a real column name.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/group-by",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "aliases",
+      "group",
+      "having",
+      "dialect"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-156",
+    "slug": "null-dates-in-latest-record-ranking",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake device records dated Dec 20, NULL, Dec 22. ROW_NUMBER() OVER (ORDER BY event_date DESC) = 1 selects which record?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Dec 22 record, because latest real date always ranks first in any ordering"
+      },
+      {
+        "id": "b",
+        "text": "The Dec 20 record, because NULL dates reset ordering to ascending automatically"
+      },
+      {
+        "id": "c",
+        "text": "No record, because NULL in the ordering column excludes the whole partition"
+      },
+      {
+        "id": "d",
+        "text": "The NULL-dated record, because Snowflake treats NULL as largest, first under DESC"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Snowflake orders NULL as larger than any real value, so descending order places the NULL-dated record first and a latest-record filter keeps exactly the broken row. The latest real date wins only after adding NULLS LAST or quarantining dateless rows. Ordering direction does not flip because of NULL presence. Partitions are not excluded by NULL ordering keys; the rows rank, just in a surprising position. This default also appears in Postgres for descending sorts, but defaults differ across engines and directions, so ranking logic that decides which record survives should always state NULLS FIRST or NULLS LAST explicitly and be tested with NULL fixtures.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/order-by"
+    ],
+    "tags": [
+      "null",
+      "dates",
+      "latest",
+      "record"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-157",
+    "slug": "union-branch-type-and-name-resolution",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Snowflake SELECT id (integer) UNION ALL SELECT code (text): output column name and type are what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Name ID from the first branch, values coerced to a common text type for output"
+      },
+      {
+        "id": "b",
+        "text": "Name CODE from the second branch, values kept in their original branch types"
+      },
+      {
+        "id": "c",
+        "text": "An error, because UNION branches must declare identical types to combine rows"
+      },
+      {
+        "id": "d",
+        "text": "Name ID, with text codes converted to integers and non-numeric codes nulled"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Set operations align branches by position, name the output from the first branch, and coerce values to a common type, here text, so integer ids render as text alongside the codes. The second branch contributes rows, not names or preserved types. Identical declared types are not required; coercion is the mechanism, which is why surprises hide there. Text codes are not forced into integers with NULLs for failures; unification chooses a type that can hold both sides. Defensive union writing casts each branch column explicitly, keeps column order identical across branches, and treats UNION versus UNION ALL as a separate duplicate-semantics decision rather than a performance toggle.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/operators",
+      "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/"
+    ],
+    "tags": [
+      "union",
+      "branch",
+      "type",
+      "name"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-158",
+    "slug": "values-clause-as-inline-lookup-mapping",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake orders statuses A, I, X left-joined to VALUES mapping A-active, I-inactive. Status X row returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No row for X, because VALUES mappings inner-join and drop unmapped codes here"
+      },
+      {
+        "id": "b",
+        "text": "X with label X, because unmapped codes default to themselves in VALUES joins"
+      },
+      {
+        "id": "c",
+        "text": "X with NULL label, because LEFT JOIN keeps unmapped rows visible for detection"
+      },
+      {
+        "id": "d",
+        "text": "An error, because every status must exist in the VALUES mapping to join safely"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The left join preserves every order row, and status X, absent from the mapping, receives a NULL label that monitoring can detect as an unmapped code. Dropping X would require an inner join, hiding exactly the data-quality signal worth seeing. No default-to-self behaviour exists in joins; that would need an explicit COALESCE. Referential completeness is not enforced against a VALUES list, so no error arises. Inline VALUES mappings suit small stable code sets and keep mapping data declarative, but they need uniqueness discipline to avoid join fanout, explicit casts for type alignment, and promotion to a governed reference table once mappings are shared or business-owned.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/values",
+      "https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/"
+    ],
+    "tags": [
+      "values",
+      "clause",
+      "inline",
+      "lookup"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-159",
+    "slug": "generator-rowcount-and-seq4-sequence-values",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake date spine uses GENERATOR(ROWCOUNT => 365) and offsets by raw SEQ4() values. The risk is what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No risk, because SEQ4 always returns consecutive integers from zero per query without gaps"
+      },
+      {
+        "id": "b",
+        "text": "Gaps or duplicates in spine dates, because SEQ4 values are not guaranteed gapless"
+      },
+      {
+        "id": "c",
+        "text": "Only 364 rows, because ROWCOUNT counts from zero and stops one row early here"
+      },
+      {
+        "id": "d",
+        "text": "Dates repeat yearly, because SEQ4 cycles every 256 values in generator output"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "GENERATOR guarantees the requested row count, but SEQ4 is a sequence generator whose values can skip under parallel allocation, so using raw values as day offsets can leave missing dates or duplicate them in the spine. Consecutive-from-zero is the assumption that breaks. ROWCOUNT emits exactly the requested number of rows, not one fewer. SEQ4 does not cycle at 256; that confuses it with narrower sequence variants. The exact-spine pattern renumbers with ROW_NUMBER over the sequence values, producing gapless offsets 0 through 364, and tests assert both row count and date span, because a spine with silent holes corrupts every left join and moving average built on it.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/generator",
+      "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    ],
+    "tags": [
+      "generator",
+      "rowcount",
+      "seq4",
+      "sequence"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-160",
+    "slug": "variant-key-case-sensitivity-with-get-path",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Snowflake payload {\"CustomerId\": 1}. SELECT payload:customerid::int returns what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1, because JSON key lookup folds case like unquoted SQL identifiers do here"
+      },
+      {
+        "id": "b",
+        "text": "An error, because extracting a missing key from a variant raises an exception"
+      },
+      {
+        "id": "c",
+        "text": "\"CustomerId\", because failed extraction returns the nearest matching key name"
+      },
+      {
+        "id": "d",
+        "text": "NULL, because variant key lookup is case-sensitive and customerid key is absent"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Variant object keys preserve case and lookup is exact, so requesting customerid from an object holding CustomerId finds no such key and returns SQL NULL without any error. Case folding applies to unquoted SQL identifiers, not to keys inside semi-structured data. Missing-key extraction does not raise; silent NULL is the designed behaviour, which is why mixed-case producers create half-empty columns that masquerade as missing data. No nearest-key fallback exists. The defences are contractual: standardise key casing at ingestion, coalesce known spelling variants during migrations, monitor extraction NULL rates per field, and remember that absent keys and JSON null values both surface as SQL NULL unless key existence is checked separately.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/querying-semistructured"
+    ],
+    "tags": [
+      "variant",
+      "case",
+      "sensitivity",
+      "with"
     ],
     "source": "ai-muse"
   }

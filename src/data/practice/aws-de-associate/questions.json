@@ -5891,5 +5891,410 @@
       "ingestion"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-151",
+    "slug": "eventbridge-pipes-filtering-and-enrichment",
+    "topicSlug": "ingestion-transformation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pipe should enrich only order-created queue messages before delivery. Cheapest correct stage order?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Filter on event type first, enrich only matching messages, then transform for the target"
+      },
+      {
+        "id": "b",
+        "text": "Enrich all messages, transform them, then let the target discard unwanted event types quietly"
+      },
+      {
+        "id": "c",
+        "text": "Transform every message into the target shape, then filter after enrichment has completed fully"
+      },
+      {
+        "id": "d",
+        "text": "Send everything to the target and rely on its idempotency to ignore irrelevant events"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Filtering first is the cost and correctness lever: non-matching events are dropped before any enrichment invocation, API call or target write, so the expensive stages only see records that matter. Enriching everything and discarding later pays full lookup cost for waste and risks side effects in the enrichment step. Transforming before filtering has the same flaw and can also fail on shapes the filter would have removed. Sending everything to the target pushes routing logic into every consumer and breaks the pipe contract. In the lab proof the counts reconcile exactly: received equals filtered plus enriched plus failed, which is the audit trail reviewers ask for.",
+    "references": [
+      "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html"
+    ],
+    "tags": [
+      "eventbridge",
+      "pipes",
+      "filtering",
+      "enrichment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-152",
+    "slug": "managed-apache-flink-checkpoints-and-savepoints",
+    "topicSlug": "ingestion-transformation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab Flink job needs automatic failure recovery plus a clean snapshot before a code upgrade. Correct pairing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Savepoints for automatic recovery, checkpoints only when an operator remembers to trigger them manually"
+      },
+      {
+        "id": "b",
+        "text": "Checkpoints for automatic recovery, and a savepoint taken deliberately before the upgrade restart"
+      },
+      {
+        "id": "c",
+        "text": "Disable both and rely on source replay from the earliest offset after every failure or deploy"
+      },
+      {
+        "id": "d",
+        "text": "Export state to a table nightly and rebuild operators from that export after each restart"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Checkpoints are the automatic mechanism: the service snapshots state at the configured interval and restores from the last completed one after failure, replaying source records from stored offsets. Savepoints serve the planned-change case, giving a portable, operator-controlled snapshot before upgrades or scaling changes. Reversing the two leaves recovery dependent on human memory. Replaying from the earliest offset discards state efficiency and can re-emit old windows. Nightly state exports are far too stale for streaming recovery. The lab check also verifies the sink side, because checkpointing without a transactional or idempotent sink still allows duplicate output after replay. In the lab runbook this choice, its threshold and its failure signal sit beside the dataset contract, so the reasoning stays auditable without reconstructing it from code.",
+    "references": [
+      "https://docs.aws.amazon.com/managed-flink/latest/java/checkpoints.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "managed",
+      "apache",
+      "flink",
+      "checkpoints"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-153",
+    "slug": "s3-batch-operations-manifests-and-completion-reports",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab remediation must tag two million existing objects with per-object proof. Best mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A lifecycle rule, because it reports per-object success for every existing object it touches"
+      },
+      {
+        "id": "b",
+        "text": "A recursive script from a laptop, because retries and audit trails are automatic in that model"
+      },
+      {
+        "id": "c",
+        "text": "S3 Batch Operations over a manifest, with the completion report reconciled against the manifest"
+      },
+      {
+        "id": "d",
+        "text": "Bucket replication, because tagging propagates from a newly created destination bucket automatically"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Batch Operations is built for defined-set remediation: the manifest fixes scope, the job tracks progress, retries transient failures, and the completion report gives per-object outcomes that reconcile against the manifest count. Lifecycle rules apply ongoing policy and do not produce a per-object completion report for a one-off tagging campaign. A laptop script has no durable progress state, weak retry semantics and poor auditability at million-object scale. Replication copies objects between buckets and does not tag existing objects in place. The lab runbook stores manifest, job id and completion report together so the change can be audited and the failed subset rerun precisely. The lab test pins this behaviour with a named case, because a rule living only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html"
+    ],
+    "tags": [
+      "batch",
+      "operations",
+      "manifests",
+      "completion"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-154",
+    "slug": "athena-federated-queries-and-connectors",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A weekly lab analysis joins lake data to a small operational table. Reasonable first design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copy the operational table every hour forever, because in-place querying is never acceptable practice"
+      },
+      {
+        "id": "b",
+        "text": "Export both datasets to a spreadsheet and join locally, because SQL engines cannot join across stores"
+      },
+      {
+        "id": "c",
+        "text": "Replicate the lake into the operational database so every analytical join runs on transactional storage"
+      },
+      {
+        "id": "d",
+        "text": "Use a federated query connector for the occasional join, and copy only if frequency or volume grows"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Federated querying exists precisely for occasional cross-store joins without building and operating another copy pipeline: the connector reads the operational source in place, Athena joins it with lake data, and spill handles intermediate volume. Copying hourly forever adds pipeline cost and staleness questions that a weekly check does not justify, though copying becomes right when frequency or volume rises. Spreadsheet joins do not scale or audit. Loading analytical data into the operational store endangers transactional workloads. The lab decision records the threshold, query frequency and scanned volume, at which the design flips from federated access to a landed Parquet copy. Recording the rejected alternatives beside the result matters in the lab notes, since the next engineer will otherwise re-litigate the same trade-off from scratch.",
+    "references": [
+      "https://docs.aws.amazon.com/athena/latest/ug/connect-to-a-data-source.html",
+      "https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/"
+    ],
+    "tags": [
+      "athena",
+      "federated",
+      "queries",
+      "connectors"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-155",
+    "slug": "lake-formation-tag-based-access-control",
+    "topicSlug": "security-governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab catalogue has hundreds of tables at three sensitivity levels. Scalable Lake Formation grant model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assign LF-tags by sensitivity and grant principals on tag expressions that new tables inherit"
+      },
+      {
+        "id": "b",
+        "text": "Grant every principal on every table individually, because tag expressions cannot carry permissions at all"
+      },
+      {
+        "id": "c",
+        "text": "Put sensitivity in table names and rely on naming conventions to enforce who may query what"
+      },
+      {
+        "id": "d",
+        "text": "Give everyone catalogue admin and audit misuse afterwards, because preventive control does not scale"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Tag-based access control turns sensitivity into governed metadata: resources carry LF-tags, principals receive permissions on tag expressions, and newly created resources with matching tags inherit the intended access without a fresh grant ceremony. Individual grants multiply combinatorially and drift. Naming conventions describe intent but enforce nothing. Broad admin plus after-the-fact audit is detective only and fails least privilege. The lab design also protects tag assignment itself, because changing a tag changes effective access, and keeps named-resource grants for documented exceptions. Vocabulary governance, a small controlled set of keys and values, is what keeps the model coherent as the catalogue grows. The lab record keeps the decision, the rejected alternatives and the measured result together, so a reviewer can re-run the check rather than trusting the claim.",
+    "references": [
+      "https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "lake",
+      "formation",
+      "based",
+      "access"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-156",
+    "slug": "redshift-data-sharing-across-clusters",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab consumer team needs current warehouse tables on separate compute, read-only. Best fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nightly unload and reload, because live sharing forces consumers onto the producer compute resources"
+      },
+      {
+        "id": "b",
+        "text": "Redshift data sharing, so consumers query live shared objects using their own compute allocation"
+      },
+      {
+        "id": "c",
+        "text": "Give the consumer team admin on the producer cluster and trust them not to run heavy queries"
+      },
+      {
+        "id": "d",
+        "text": "Replicate every table into a spreadsheet extract so consumers never touch warehouse storage directly"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Data sharing separates storage from consumer compute: the producer shares objects once, consumers query current data with their own resources, and revocation takes effect immediately because nothing was copied. Nightly unload and reload introduces staleness and pipeline operations that live sharing avoids, while still isolating compute less elegantly. Sharing admin access destroys isolation and least privilege. Spreadsheet extracts are unauditable and stale. The lab design shares curated views rather than base tables where row or column restriction is needed, and records producer maintenance windows because consumer availability depends on the producer side being up. In the lab runbook this choice, its threshold and its failure signal sit beside the dataset contract, so the reasoning stays auditable without reconstructing it from code.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/dg/datashare.html"
+    ],
+    "tags": [
+      "redshift",
+      "data",
+      "sharing",
+      "across"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-157",
+    "slug": "dynamodb-ttl-expiry-behaviour",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab session items must never be served after expiry, though storage cleanup can lag. Correct design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rely on TTL alone, because DynamoDB deletes every item at its exact stored expiry second"
+      },
+      {
+        "id": "b",
+        "text": "Run a nightly full-table scan delete job, because TTL consumes write capacity for each deletion"
+      },
+      {
+        "id": "c",
+        "text": "Set TTL for cleanup and filter expired items on read, because background deletion is eventual"
+      },
+      {
+        "id": "d",
+        "text": "Store expiry as an ISO string, because TTL parses human-readable timestamps more reliably than epoch"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "TTL is a background cleanup mechanism with eventual timing, commonly completing within a few days of expiry, so correctness at read time must come from filtering on the expiry attribute. Assuming exact-second deletion serves stale sessions. A scan-and-delete job burns read and write capacity that TTL deletion avoids, and still races with readers. The TTL attribute must be numeric epoch seconds; string timestamps are ignored for expiry. The lab test separates the two concerns explicitly: user-visible correctness from the read filter, storage hygiene from TTL, and it checks indexes too because expired items linger there until deletion catches up. The lab test pins this behaviour with a named case, because a rule living only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "dynamodb",
+      "expiry",
+      "behaviour"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-158",
+    "slug": "step-functions-callback-task-tokens",
+    "topicSlug": "operations-support",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab workflow waits days for human approval with no polling cost. Correct Step Functions pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A wait state loop that polls an approval table every minute until the decision appears there"
+      },
+      {
+        "id": "b",
+        "text": "Keep a Lambda function running for the whole approval period so state stays in memory safely"
+      },
+      {
+        "id": "c",
+        "text": "Split into two unrelated workflows and hope operators remember to start the second one manually"
+      },
+      {
+        "id": "d",
+        "text": "Callback with a task token, resumed by the approval system reporting success or failure explicitly"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The callback pattern is designed for long external waits: execution pauses, a task token travels to the approving system, and the workflow resumes only when that system reports an outcome. Polling loops waste executions and complicate timeout handling. Holding a Lambda open for days is impossible and wasteful. Splitting workflows loses state, correlation and audit continuity. The lab design adds heartbeat and timeout bounds so a silent approver becomes a visible failure rather than an eternal pause, and treats the token as a secret because possession alone can complete the task. Duplicate callbacks are handled as harmless errors on the external side. Recording the rejected alternatives beside the result matters in the lab notes, since the next engineer will otherwise re-litigate the same trade-off from scratch.",
+    "references": [
+      "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+    ],
+    "tags": [
+      "step",
+      "functions",
+      "callback",
+      "task"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-159",
+    "slug": "amazon-macie-sensitive-data-discovery",
+    "topicSlug": "security-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab estate has unknown personal-data locations across many buckets. Systematic first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Macie discovery jobs over the buckets, with findings triaged by data type and exposure level"
+      },
+      {
+        "id": "b",
+        "text": "Self-certification questionnaires only, because content scanning cannot identify personal data reliably"
+      },
+      {
+        "id": "c",
+        "text": "Delete every bucket older than a year, because unknown contents are safer removed than classified"
+      },
+      {
+        "id": "d",
+        "text": "Enable versioning everywhere, because version history reveals which objects contain sensitive fields"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Macie inspects object content at scale and reports what sensitive data exists where, which is the evidence needed before tightening access or retention. Self-certification misses forgotten exports and mislabelled buckets, exactly where exposure hides. Deleting old buckets destroys data that may be required and still leaves newer exposure unexamined. Versioning protects against overwrite, not against unknown sensitive content. The lab workflow scopes and samples scans to control cost, routes findings into ticketing, remediates the worst buckets first, and rescans to prove closure. Custom identifiers extend detection to internal formats that managed identifiers would not recognise. The lab record keeps the decision, the rejected alternatives and the measured result together, so a reviewer can re-run the check rather than trusting the claim.",
+    "references": [
+      "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+      "https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/"
+    ],
+    "tags": [
+      "amazon",
+      "macie",
+      "sensitive",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-160",
+    "slug": "glue-iceberg-table-optimizer-compaction",
+    "topicSlug": "operations-support",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab Iceberg table suffers small-file sprawl from streaming writes. Managed maintenance choice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ignore file counts, because object storage query engines are indifferent to small-file overhead entirely"
+      },
+      {
+        "id": "b",
+        "text": "Glue table optimizer compaction with snapshot retention matched to the recovery window required"
+      },
+      {
+        "id": "c",
+        "text": "Rewrite the whole table nightly by hand, because managed optimizers cannot compact Iceberg files"
+      },
+      {
+        "id": "d",
+        "text": "Increase query timeouts permanently, because slower scans are cheaper than maintaining table layout"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Small files impose per-file overhead on every scan, so compaction is a performance necessity for streaming-fed Iceberg tables, and the Glue table optimizer performs compaction, snapshot expiry and orphan cleanup as managed, scheduled operations. Ignoring sprawl lets queries degrade indefinitely. Hand-written nightly rewrites reinvent the optimizer with more failure modes and no built-in reporting. Longer timeouts hide the symptom while costs rise. The lab design pairs compaction with a snapshot-retention window chosen from recovery requirements, alarms on optimizer failures, and benchmarks query time before and after so the benefit is measured rather than assumed. In the lab runbook this choice, its threshold and its failure signal sit beside the dataset contract, so the reasoning stays auditable without reconstructing it from code.",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/table-optimizers.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "glue",
+      "iceberg",
+      "table",
+      "optimizer"
+    ],
+    "source": "ai-muse"
   }
 ]

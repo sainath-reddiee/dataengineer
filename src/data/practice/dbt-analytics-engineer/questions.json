@@ -3495,7 +3495,7 @@
     ],
     "explanation": "On-run-end hooks exist for exactly this lifecycle point: they execute after all nodes finish, with access to the invocation identifier, start time and the results collection describing each node's outcome, so one hook can write a complete, queryable audit record per run. A post-hook on one mart only fires if that model builds, misses failures elsewhere, and has no view of sibling results. Tests validate data and return failing rows; using one as a logging side effect corrupts its meaning and only runs when tests are selected. Exposures declare downstream consumers for lineage and documentation; they never write data. Hook design still needs care: keep the SQL small, make inserts idempotent per invocation, and ensure audit failures are visible without masking the build's real outcome.",
     "references": [
-      "https://docs.getdbt.com/docs/build/hooks",
+      "https://docs.getdbt.com/reference/resource-configs/pre-hook-post-hook",
       "https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/"
     ],
     "tags": [
@@ -3829,6 +3829,2581 @@
       "detection",
       "versus",
       "fixed"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-097",
+    "slug": "degree-limited-graph-selection-with-model-n",
+    "topicSlug": "pipelines",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An engineer fixes a currency cast in stg_payments and wants a dev build covering that model plus exactly two levels of downstream models, nothing further. Which selection expresses that bound?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dbt build --select stg_payments+2, capping downstream traversal at two generations of children"
+      },
+      {
+        "id": "b",
+        "text": "dbt build --select stg_payments+, which stops after two hops when the DAG is wide enough"
+      },
+      {
+        "id": "c",
+        "text": "dbt build --select +stg_payments, which rebuilds two levels of parents feeding the model"
+      },
+      {
+        "id": "d",
+        "text": "dbt build --select stg_payments --threads 2, limiting the build to two downstream models in each parallel wave"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Degree-limited graph operators cap how far selection walks the DAG. Appending +2 to a model name selects the model and descendants up to two generations away, which is exactly the bounded dev rebuild wanted here. The unbounded plus form selects every descendant however deep, so on a wide project it rebuilds far more than intended and gives no two-hop guarantee. Putting the plus before the name walks upstream to ancestors instead, rebuilding parents the engineer did not change while leaving the affected children stale. Threads control how many nodes run in parallel, not which nodes are selected, so that flag changes concurrency only. The discipline that makes degree selection safe is remembering what it excludes: models beyond the cap still contain data built from the old logic, so a green bounded build is iteration evidence, not merge evidence for shared models.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/graph-operators"
+    ],
+    "tags": [
+      "degree",
+      "limited",
+      "graph",
+      "selection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-098",
+    "slug": "indirect-selection-eager-versus-cautious-test-inclusion",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A pull request changes only fct_orders. Slim CI builds it, then a relationships test from fct_orders to dim_customer fails because the dev copy of dim_customer is stale. Which mechanism pulled that test into the run?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The test carries a tag that the CI job selects explicitly alongside every changed model run"
+      },
+      {
+        "id": "b",
+        "text": "Indirect selection in eager mode includes tests when any one of their parent models is selected"
+      },
+      {
+        "id": "c",
+        "text": "dbt build always runs every test in the project, regardless of which models were selected"
+      },
+      {
+        "id": "d",
+        "text": "The relationships test is defined on dim_customer, so selecting fct_orders selects it too on every subsequent run"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Tests can have more than one parent: a relationships test depends on both the model holding the foreign key and the model it points at. Indirect selection is dbt's rule for whether such a test joins a run when only some parents are selected, and the default eager posture includes it as soon as any parent is selected — here fct_orders. No tag needs to be involved, and dbt build does not run the whole project's tests when selection is narrowed; it runs selected nodes plus indirectly selected tests. The test is also not owned by dim_customer alone, which is why the stale dev copy matters. The practical fixes are cautious indirect selection for slim CI, accepting deferred cross-model checks, or deferring unselected parents to production relations so eager tests judge against real data.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/syntax",
+      "https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/"
+    ],
+    "tags": [
+      "indirect",
+      "selection",
+      "eager",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-099",
+    "slug": "what-state-modified-actually-compares",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After a one-line comment edit inside a shared macro, slim CI rebuilds dozens of models. In the same week, changing a project var default that alters revenue rounding selects nothing. What explains both outcomes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CI caches the old manifest, so selection reflects last week's project rather than the current code"
+      },
+      {
+        "id": "b",
+        "text": "Comment edits change compiled SQL row counts, and dbt rebuilds models whose output size moved"
+      },
+      {
+        "id": "c",
+        "text": "Macro bodies are hashed into dependent nodes, while var defaults are project config outside node state"
+      },
+      {
+        "id": "d",
+        "text": "Var defaults are compiled into every model body, so state selection should have caught that change"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "State selection is a manifest diff, not a data diff. Each node's stored definition includes its SQL and configs, and macro dependencies are tracked, so editing a macro body — even a comment — marks every model using that macro as modified, and the plus operator then adds their descendants. A var default lives in project configuration rather than in any node's definition, so changing it alters future output without marking nodes modified, which is the blind spot in the second half. A stale comparison manifest would cause noise in both directions, not this precise pattern. Row counts play no part in the comparison at all. The operating rules follow directly: treat shared-macro edits as wide-blast-radius changes, refresh the production manifest on every merge, and select explicitly when a var or environment change is the real change under review.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/state-selection",
+      "https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/"
+    ],
+    "tags": [
+      "what",
+      "state",
+      "modified",
+      "actually"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-100",
+    "slug": "rerunning-failures-with-result-error-selection",
+    "topicSlug": "pipelines",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A nightly dbt build fails on fct_billing and skips its four descendants. The fix requires changing a var before rerunning. Which recovery fits that requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run dbt retry, which prompts for new var values before resuming the failed nodes in place"
+      },
+      {
+        "id": "b",
+        "text": "Select fct_billing alone, because descendants rebuild automatically once their parent succeeds"
+      },
+      {
+        "id": "c",
+        "text": "Run dbt build with fail_fast enabled, which replays only the nodes that errored last night"
+      },
+      {
+        "id": "d",
+        "text": "Select result:error+ in a new invocation so the failed subgraph reruns under the corrected var"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Both retry and result-based selection recover failed subgraphs, but they differ in what can change. dbt retry faithfully resumes the previous invocation — same selection, same arguments — which is ideal for a transient warehouse error but wrong when the fix is a different var value. Selecting result:error+ reads the saved run results, picks nodes that errored plus their descendants, and runs them as a fresh invocation where vars, target and exclusions can all change. Selecting the failed model alone leaves its skipped descendants stale, because plain selection does not add children without the graph operator. fail_fast only stops a build at the first error; it replays nothing. The operational caveat is artifact persistence: both approaches need run_results.json from the failed run, so orchestrators on ephemeral workers must persist the target directory or recovery silently has nothing to resume from.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/methods",
+      "https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/"
+    ],
+    "tags": [
+      "rerunning",
+      "failures",
+      "with",
+      "result"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-101",
+    "slug": "generate-database-name-and-environment-database-routing",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A team wants every model to build into ANALYTICS_DEV for dev targets and ANALYTICS for prod, with no per-model database config. Sources must keep reading production raw data. What is the mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Override generate_database_name to route by target name, leaving source databases untouched"
+      },
+      {
+        "id": "b",
+        "text": "Set database in dbt_project.yml per folder, since project config can branch on the target"
+      },
+      {
+        "id": "c",
+        "text": "Rename the profile database per developer, which also reroutes the sources they read from"
+      },
+      {
+        "id": "d",
+        "text": "Add a post-hook to each model that moves the built table into the dev database afterwards after each build"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Model database resolution flows through one macro, generate_database_name, whose default returns the configured database or falls back to the target's. Overriding it centralises environment routing: dev targets get the dev database for every model, prod stays unchanged, and no model file carries environment logic. Folder-level config in dbt_project.yml cannot branch on target by itself, because YAML config has no conditional on the active target. Changing the profile database would also move where unqualified sources resolve, breaking the requirement to read production raw data. Post-hooks that move tables after building fight the DAG, since downstream refs resolve to the original location. The detail to respect is the macro's argument: models with an explicit custom database pass it in, and the override must honour or deliberately transform it rather than silently discarding finance-style exceptions.",
+    "references": [
+      "https://docs.getdbt.com/reference/dbt-jinja-functions"
+    ],
+    "tags": [
+      "generate",
+      "database",
+      "name",
+      "environment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-102",
+    "slug": "alias-relation-name-versus-model-name",
+    "topicSlug": "tests",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "The model fct_revenue must publish its table as revenue_daily_v2 for a finance naming standard, while three downstream models ref it. What does setting alias accomplish?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It renames the model node as well, so downstream refs must be updated to the new name"
+      },
+      {
+        "id": "b",
+        "text": "It renames the warehouse relation only; refs keep using fct_revenue and compile unchanged"
+      },
+      {
+        "id": "c",
+        "text": "It creates a second view named revenue_daily_v2 alongside the original fct_revenue table"
+      },
+      {
+        "id": "d",
+        "text": "It renames the relation only in prod, while dev builds keep using the model name instead in every environment"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Alias separates a model's DAG identity from its physical relation name. The node stays fct_revenue — file, refs, tests and lineage untouched — while the table created in the warehouse carries the alias. Downstream models therefore need no edits, which is the point of the config. It does not rename the node, so no ref updates are required, and it does not create an extra view; the single relation simply gets the alias name in every target where the config applies, not just prod. The real risk sits outside dbt: dashboards and jobs hardcoded to the old table name break while builds stay green. Declaring exposures for those consumers, and checking warehouse query history for undeclared readers, turns an alias change from a silent break into a coordinated rename.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/alias"
+    ],
+    "tags": [
+      "alias",
+      "relation",
+      "name",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-103",
+    "slug": "identifier-quoting-and-snowflake-case-sensitivity",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A Snowflake source table was created by an external tool with a quoted mixed-case column, \"CustomerID\". Staging SQL selecting customerid fails with invalid identifier. What is the sound fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable quoting for every identifier in the project so all names become case-sensitive"
+      },
+      {
+        "id": "b",
+        "text": "Grant select on the column to the dbt role, since case errors usually indicate permissions"
+      },
+      {
+        "id": "c",
+        "text": "Quote the identifier at the source boundary and alias it to customer_id in staging output"
+      },
+      {
+        "id": "d",
+        "text": "Recreate the source table from dbt with lower-case columns using a seed-style full refresh"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Snowflake folds unquoted identifiers to upper case, so customerid in SQL means CUSTOMERID, which is a different name from the quoted mixed-case column the external tool created. The contained fix is to quote that identifier exactly where it is read, in staging, and alias it to a snake_case name so every downstream model and BI tool uses fold-safe identifiers. Enabling quoting project-wide would make all names case-sensitive contracts and export the problem to every consumer. Permissions are not the issue; the error is name resolution, and a grant cannot make two different identifiers match. dbt also does not own the source table, so recreating it is neither possible nor appropriate. Normalising names once at the staging boundary is the general rule: absorb upstream naming quirks there, publish clean names everywhere else.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs",
+      "https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/"
+    ],
+    "tags": [
+      "identifier",
+      "quoting",
+      "snowflake",
+      "case"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-104",
+    "slug": "pre-hooks-and-post-hooks-versus-on-run",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An incremental events model must delete the current day's partition before loading and re-apply grants after each rebuild. Which hook placement matches that lifecycle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On-run-start for the delete and on-run-end for grants, bracketing the whole invocation"
+      },
+      {
+        "id": "b",
+        "text": "A singular test before the model for cleanup and an exposure after it for the grants"
+      },
+      {
+        "id": "c",
+        "text": "Post-hook for the delete and pre-hook for grants, since hooks run in reverse order"
+      },
+      {
+        "id": "d",
+        "text": "Pre-hook for the partition delete and post-hook for grants, both scoped to that model"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Pre-hooks and post-hooks are attached to a single model's build: pre-hook SQL runs immediately before the materialization statement, post-hook SQL immediately after, and both can reference the model's relation. That is exactly the delete-then-load-then-grant lifecycle described. On-run hooks bracket the entire invocation instead, so the delete would happen before unrelated models build and grants would wait until everything finished, leaving a rebuilt table unusable in between. Tests validate data and exposures declare consumers; neither executes cleanup or grant SQL. Hook order is not reversed — pre means before, post means after. The caution to carry is that hooks are invisible to lineage and tests, so they should hold small idempotent side effects, never row-shaping logic that reviewers and data tests need to see.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/pre-hook-post-hook"
+    ],
+    "tags": [
+      "hooks",
+      "post",
+      "hooks",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-105",
+    "slug": "run-operation-for-one-off-macro-execution",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An engineer must execute a macro once to populate a control table with missing November rows, without adding a model to the project. Which command fits, and what is its main caveat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dbt run-operation with macro arguments; idempotency is the macro author's responsibility"
+      },
+      {
+        "id": "b",
+        "text": "dbt build --select the macro name, which materialises it as a temporary control table"
+      },
+      {
+        "id": "c",
+        "text": "dbt compile --inline with the macro call, which executes the rendered SQL on the target"
+      },
+      {
+        "id": "d",
+        "text": "dbt seed with the macro output, which dbt generates by running the macro before loading each time"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "run-operation exists for exactly this shape of work: invoke a macro by name, pass arguments, and execute its statements against the target without creating a node. The caveat is everything dbt normally provides around a model — scheduling, tests, lineage, retry semantics — is absent, so rerunning a naive insert macro duplicates rows and nobody is alerted. Building a macro name as if it were a model does not work because macros are not selectable nodes. Compiling inline SQL renders it for inspection rather than executing it as an operation. Seeds load CSV files, not macro output. Used sparingly for guarded, logged, one-off operations, run-operation is the right scalpel; used for recurring load-bearing work, it becomes unowned production logic hiding outside the DAG.",
+    "references": [
+      "https://docs.getdbt.com/reference/commands/run-operation"
+    ],
+    "tags": [
+      "operation",
+      "macro",
+      "execution"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-106",
+    "slug": "failing-fast-with-raise-compiler-error-in-macros",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A date-bucketing macro accepts day, week or month. A caller passes quarter and the macro's fallback silently buckets by month, corrupting a board report. What is the durable fix inside the macro?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a data test on the output mart that checks bucket counts against the calendar table"
+      },
+      {
+        "id": "b",
+        "text": "Validate the argument and raise a compiler error naming the bad value and allowed set"
+      },
+      {
+        "id": "c",
+        "text": "Document the allowed grains in the macro description so callers stop passing quarter"
+      },
+      {
+        "id": "d",
+        "text": "Default unknown grains to day instead, since daily buckets can be re-aggregated later"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Silent fallbacks are how macro misuse becomes wrong numbers with green builds. Validating the argument inside the macro and raising a compiler error stops compilation at the call site, with a message naming the offending value and the allowed set, so every current and future caller inherits the contract. A downstream data test might catch one symptom in one mart, but only after wrong data is built, and only where someone wrote that test. Documentation helps careful readers and does nothing for the next hurried caller. Changing the fallback to day merely swaps one silent wrong answer for another and still hides the misuse. The principle generalises: wherever a macro has an enumerated or shaped input, fail fast at compile time rather than generating plausible SQL for inputs the author never intended to support.",
+    "references": [
+      "https://docs.getdbt.com/reference/dbt-jinja-functions/exceptions"
+    ],
+    "tags": [
+      "failing",
+      "fast",
+      "with",
+      "raise"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-107",
+    "slug": "dispatch-config-and-overriding-package-macros",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A team needs dbt_utils' surrogate-key macro to use a different null sentinel, without forking the package or editing files under dbt_packages. What mechanism provides that override?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A vars entry naming the sentinel, which dbt_utils reads automatically at compile time"
+      },
+      {
+        "id": "b",
+        "text": "Renaming the local macro with a project prefix, which dbt prefers over package macros"
+      },
+      {
+        "id": "c",
+        "text": "Dispatch search order placing the local project before dbt_utils for that macro namespace"
+      },
+      {
+        "id": "d",
+        "text": "Copying dbt_utils into the models folder, where local files shadow package definitions"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Dispatched macros are resolved by searching an ordered list of packages for a namespace, and the dispatch config controls that order. Putting your project first for the dbt_utils namespace means a local macro with the same name shadows the package implementation, while all other package macros resolve as before — no fork, and nothing under dbt_packages to be wiped by the next deps install. A vars entry only works if the package macro was written to read it, which is not a general override seam. Prefixing a local macro creates a different macro that existing call sites never invoke. Copying the package into models breaks package management entirely. The maintenance duty that comes with shadowing is tracking upstream signature and semantic changes on upgrade, because your override silently freezes yesterday's contract.",
+    "references": [
+      "https://docs.getdbt.com/reference/dbt-jinja-functions/dispatch"
+    ],
+    "tags": [
+      "dispatch",
+      "config",
+      "overriding",
+      "package"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-108",
+    "slug": "custom-materialization-anatomy",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Publishing a model requires building a staging table, registering its location in a catalog, then swapping a pointer — steps no built-in materialization performs. What is the appropriate dbt extension point?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A post-hook on a table model, which can replace the relation dbt just built with a pointer"
+      },
+      {
+        "id": "b",
+        "text": "An exposure with a custom type, which dbt executes after the model finishes building"
+      },
+      {
+        "id": "c",
+        "text": "A singular test that performs the registration when it detects the new staging table"
+      },
+      {
+        "id": "d",
+        "text": "A custom materialization macro that owns creation, registration, grants and hook execution"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "When creation itself must behave differently, the extension point is a custom materialization: a macro that receives the model SQL and owns the lifecycle — pre-hooks, relation creation, the registration and pointer swap, grants, post-hooks — returning the relations it created. A post-hook runs after a built-in materialization has already published the relation in the standard way, so it cannot substitute a different publish mechanism, only decorate one. Exposures declare downstream consumers; they execute nothing. Tests validate data and must never perform publishing side effects, since they may be skipped, warned or run in isolation. The price of a custom materialization is owning edge cases dbt normally handles, including full-refresh semantics and upgrade compatibility, so it earns its place only when hooks around built-ins genuinely cannot express the publish step.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/materializations"
+    ],
+    "tags": [
+      "custom",
+      "materialization",
+      "anatomy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-109",
+    "slug": "materialized-view-materialization-on-snowflake",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A sales aggregate is queried by dashboards all day while source orders land hourly. The team wants stored results without hourly dbt rebuilds, and the SQL fits warehouse restrictions. Which materialization matches?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Materialized view, letting the warehouse maintain stored results as base data changes"
+      },
+      {
+        "id": "b",
+        "text": "Ephemeral, so each dashboard query inlines the aggregate and reads fresh source rows"
+      },
+      {
+        "id": "c",
+        "text": "Incremental with append strategy, so dbt adds hourly rows without merging duplicates"
+      },
+      {
+        "id": "d",
+        "text": "View with a post-hook that caches results in a table after the first dashboard query of the day"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Materialized view materialization hands maintenance to the warehouse: dbt creates the materialized view from the model SQL, results are stored for fast reads, and the platform refreshes them as base tables change, so freshness no longer waits for the next dbt run. Ephemeral stores nothing and recomputes inside every consumer query, the opposite of the requirement. An incremental append model still needs scheduled dbt runs and would duplicate or miss corrections without merge logic. A view plus a caching post-hook invents an unmanaged cache with no invalidation story. The constraints to verify before choosing this are platform SQL restrictions for materialized views and the refresh compute bill, which lands in warehouse metering rather than dbt logs and is easy to overlook in cost attribution.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/materializations",
+      "https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/"
+    ],
+    "tags": [
+      "materialized",
+      "view",
+      "materialization",
+      "snowflake"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-110",
+    "slug": "dynamic-tables-and-target-lag-on-snowflake",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Finance requires a revenue mart at most fifteen minutes behind source, and the team does not want Airflow running dbt every fifteen minutes. Which dbt-on-Snowflake option provides that freshness contract?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Incremental materialization with a fifteen-minute microbatch window scheduled inside dbt"
+      },
+      {
+        "id": "b",
+        "text": "Dynamic table materialization with a target lag, refreshed continuously by Snowflake itself"
+      },
+      {
+        "id": "c",
+        "text": "Table materialization with a post-hook that reschedules the next build fifteen minutes later"
+      },
+      {
+        "id": "d",
+        "text": "Materialized view with a fifteen-minute cache setting configured in the model YAML file"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Dynamic tables are Snowflake's freshness-contract mechanism: declare a target lag and a refresh warehouse in dbt config, and Snowflake keeps the table within that lag of its base data without any dbt invocation. Microbatch is an incremental strategy, but something still has to run dbt on the fifteen-minute cadence, which is what the team ruled out. Post-hooks cannot schedule future builds; orchestration lives outside dbt. Materialized views refresh on warehouse maintenance rules, not a configurable fifteen-minute lag contract, and carry tighter SQL restrictions. The honest cost of the dynamic-table choice is giving up test gating and run-level control: bad source data propagates within the lag window, refresh compute bills continuously, and dbt tests become after-the-fact detection rather than a publication gate.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/snowflake-configs",
+      "https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/"
+    ],
+    "tags": [
+      "dynamic",
+      "tables",
+      "target",
+      "snowflake"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-111",
+    "slug": "per-model-snowflake-warehouse-override",
+    "topicSlug": "pipelines",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A customer-360 mart takes forty minutes on the shared extra-small warehouse, delaying the whole nightly SLA, but running all two hundred models on a large warehouse would multiply credits. What is the targeted fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise threads in the profile so the heavy mart gets more parallel slots on the warehouse"
+      },
+      {
+        "id": "b",
+        "text": "Split the mart into ephemeral models so its joins inline into downstream dashboard queries"
+      },
+      {
+        "id": "c",
+        "text": "Set snowflake_warehouse on the heavy mart so only its build uses the larger warehouse"
+      },
+      {
+        "id": "d",
+        "text": "Move the mart to a view, since views execute on the querying user's warehouse instead"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Per-model warehouse override exists for exactly this skew: one model needs serious compute, the rest do not. Setting snowflake_warehouse on the heavy mart switches the session warehouse for its build alone, so it finishes quickly while two hundred small models keep paying extra-small rates. More threads only lets dbt submit more concurrent queries to the same undersized warehouse, lengthening its internal queue without adding compute. Ephemeral inlining pushes the expensive joins into every downstream query, multiplying the cost. A view defers the work to dashboard users, who then wait forty minutes interactively. The governance point matters as much as the mechanism: warehouse overrides are cost decisions, so they belong at folder level for known-heavy classes, with per-model credit reporting to catch quiet escalation.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/snowflake-configs"
+    ],
+    "tags": [
+      "model",
+      "snowflake",
+      "warehouse",
+      "override"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-112",
+    "slug": "snapshot-check-strategy-and-check-cols",
+    "topicSlug": "governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A supplier product feed provides current price and category per SKU but no updated_at timestamp. The team needs price history. Which snapshot configuration detects changes correctly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Timestamp strategy using the snapshot run date as a synthetic updated_at column value"
+      },
+      {
+        "id": "b",
+        "text": "Check strategy with the SKU as check_cols, since the key identifies which rows changed"
+      },
+      {
+        "id": "c",
+        "text": "Timestamp strategy on price, because dbt treats numeric increases as newer versions"
+      },
+      {
+        "id": "d",
+        "text": "Check strategy with check_cols listing price and category, hashing them on every run"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Without a trustworthy updated_at, change detection has to come from comparing values, which is what check strategy does: it hashes the listed columns for each key and versions the row when the hash differs from the open snapshot row. Listing price and category scopes history to the attributes that matter. Inventing a synthetic updated_at from the run date would version every row on every run, since every row looks newly updated. Checking the SKU alone never detects attribute changes because the key is stable by definition. Timestamp strategy on price confuses a measure with a clock and breaks the first time a price falls. The caveats to state alongside are that validity starts at detection time, not true change time, and states between runs are never captured.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots"
+    ],
+    "tags": [
+      "snapshot",
+      "check",
+      "strategy",
+      "check"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-113",
+    "slug": "audit-helper-compare-relations-for-refactor-validation",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A mart refactor keeps identical row counts and revenue totals, but the reviewer wants proof that no individual order's values changed. Which tool provides row-level evidence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "audit_helper compare_relations on the order key, reporting matched and differing rows"
+      },
+      {
+        "id": "b",
+        "text": "A relationships test between the old and new mart, checking every key exists in both"
+      },
+      {
+        "id": "c",
+        "text": "dbt source freshness on both relations, confirming they were loaded at the same time"
+      },
+      {
+        "id": "d",
+        "text": "An accepted_values test on status, proving the refactor preserved category domains across both marts"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Aggregates matching is weak evidence: values can move between orders while counts and totals stay identical. compare_relations performs a keyed, row-by-row diff between the production relation and the refactored build, classifying rows as exact matches, present on one side only, or differing in named columns, with examples to inspect. A relationships test only proves keys exist on both sides, saying nothing about amounts. Freshness compares load times, not values. Accepted values checks one column's domain. The refactor workflow this enables — copy prod, build candidate in dev, diff on the grain key, explain every differing row — is what converts a reviewer's reasonable scepticism into signed-off evidence, and it catches intentional changes like rounding fixes just as clearly as accidental ones.",
+    "references": [
+      "https://hub.getdbt.com/dbt-labs/audit_helper/latest/",
+      "https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/"
+    ],
+    "tags": [
+      "audit",
+      "helper",
+      "compare",
+      "relations"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-114",
+    "slug": "unit-test-overrides-for-vars-env-and-macros",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A pricing model reads a tax-rate var and a region env_var. Its unit test passes on a developer laptop and fails in CI where the region differs. What makes the test deterministic?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Running CI with the developer's profile so ambient environment values match the laptop"
+      },
+      {
+        "id": "b",
+        "text": "Overrides in the unit test pinning the var and env_var values the model will read"
+      },
+      {
+        "id": "c",
+        "text": "Removing the region branch from the model so unit tests have nothing to disagree about"
+      },
+      {
+        "id": "d",
+        "text": "Marking the unit test severity warn so CI stays green when environments diverge again"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A unit test asserts logic against fixed inputs, and vars and env_vars are inputs just as much as mocked rows are. The overrides section pins them inside the test definition, so the model reads the declared tax rate and region wherever the test runs, and expected rows mean the same thing in CI as locally. Matching CI to one laptop's profile inverts the dependency and breaks for the next developer. Deleting legitimate regional logic to please a test is modelling by accident. Downgrading severity hides the nondeterminism instead of removing it, and the test stops protecting anything. The same override mechanism can stub macros, with the understood trade that the real macro then needs its own coverage.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/unit-tests",
+      "https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/"
+    ],
+    "tags": [
+      "unit",
+      "test",
+      "overrides",
+      "vars"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-115",
+    "slug": "source-name-versus-identifier-mapping",
+    "topicSlug": "models",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Models should reference source('orders', 'order_header'), but the warehouse table is physically named ORD_HDR_V3. Which source YAML configuration bridges the two names?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename the warehouse table to order_header using a post-hook on the staging model"
+      },
+      {
+        "id": "b",
+        "text": "Create a seed named order_header that dbt substitutes for the source at compile time"
+      },
+      {
+        "id": "c",
+        "text": "Keep name order_header for models and set identifier to the physical table name"
+      },
+      {
+        "id": "d",
+        "text": "Alias the staging model as ORD_HDR_V3 so source references resolve to the real table"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Source definitions separate logical identity from physical location. The table name is what source() calls, documentation and lineage use; identifier declares the actual relation dbt queries when the physical name differs. Models therefore read clean business names while compiled SQL targets ORD_HDR_V3, and a future physical rename is a one-line YAML change. dbt does not rename source tables, and a post-hook on staging cannot reach upstream objects it does not own. Seeds are reference data loaded by dbt, not substitutes for sources. Aliasing the staging model renames its output, not its input. Keeping naming and environment quirks inside the source definition, rather than smeared across model SQL, is the general principle this config serves.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/sources"
+    ],
+    "tags": [
+      "source",
+      "name",
+      "versus",
+      "identifier"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-116",
+    "slug": "cumulative-metrics-and-window-semantics",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Finance defines revenue month-to-date as a running sum resetting on the first of each month. The semantic layer currently returns plain daily revenue. Which metric definition expresses the finance meaning?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A simple metric on revenue with a dimension filter restricting rows to the current month"
+      },
+      {
+        "id": "b",
+        "text": "A derived metric dividing monthly revenue by the number of days elapsed in the month"
+      },
+      {
+        "id": "c",
+        "text": "A ratio metric of revenue to target, which accumulates progress through the month"
+      },
+      {
+        "id": "d",
+        "text": "A cumulative metric with grain_to_date set to month over the daily revenue measure"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Month-to-date is an accumulation semantic, and cumulative metrics are the type built for it: grain_to_date month sums the measure from the period start to each queried day and resets at the boundary. Filtering a simple metric to the current month still returns per-day values inside that month, not a running total. Dividing by elapsed days computes a daily average, a different number entirely. A ratio to target measures progress against a goal, not accumulated revenue. The supporting requirement is a proper time spine, so zero-revenue days appear and carry the running total forward instead of vanishing from the series. Defining this in the semantic layer means every consumer gets the same reset behaviour instead of reimplementing month boundaries per dashboard.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/cumulative"
+    ],
+    "tags": [
+      "cumulative",
+      "metrics",
+      "window",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-117",
+    "slug": "ratio-metrics-and-denominator-safety",
+    "topicSlug": "governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Three dashboards compute conversion rate differently: one averages daily rates, one divides totals, one shows zero on no-session days. What semantic-layer definition ends the divergence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A ratio metric over summed orders and sessions, with one declared zero-denominator rule"
+      },
+      {
+        "id": "b",
+        "text": "A derived metric averaging the daily conversion metric across the queried date range"
+      },
+      {
+        "id": "c",
+        "text": "A simple metric on a precomputed conversion column stored at session grain in the mart"
+      },
+      {
+        "id": "d",
+        "text": "A cumulative metric of orders divided by sessions at month grain for stability"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The divergence is definitional, so the fix is defining the ratio once where all consumers inherit it. A ratio metric aggregates numerator and denominator measures at the queried grain and divides the totals, which volume-weights busy days correctly, and its zero-denominator behaviour is declared in one place. Averaging daily rates gives a quiet Tuesday the same weight as a sale day and produces a number no total supports. Precomputing a conversion column at session grain bakes a per-row ratio that cannot be correctly re-aggregated. Cumulative accumulation answers a different question about running totals. Once the ratio lives in the semantic layer, dashboard disagreement becomes impossible without changing the governed definition itself, which is the point.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/ratio",
+      "https://dataengineerhub.blog/articles/semantic-metrics-layer-design/"
+    ],
+    "tags": [
+      "ratio",
+      "metrics",
+      "denominator",
+      "safety"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-118",
+    "slug": "conversion-metrics-and-entity-windows",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Marketing asks: of users who signed up in November, what share paid within thirty days? A monthly payments-over-signups ratio keeps disagreeing with cohort analysis. Which metric type models the question?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ratio metric dividing November payments by November signups at month grain"
+      },
+      {
+        "id": "b",
+        "text": "Conversion metric joining signup to payment per user within a thirty-day window"
+      },
+      {
+        "id": "c",
+        "text": "Cumulative metric accumulating payments from each signup month forward indefinitely"
+      },
+      {
+        "id": "d",
+        "text": "Derived metric subtracting churned users from signups before dividing by signups"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The question is about a per-entity journey with a time window and cohort attribution, which is precisely what conversion metrics express: base event, conversion event, shared entity, and the window inside which conversion counts. A same-month ratio mixes payments from earlier cohorts into November's numerator and misses November signups who pay in December, so it answers a period question nobody asked. Cumulative accumulation has no window or entity join, so it cannot attribute payments to signup cohorts. Subtracting churn adjusts a headcount, not a journey. The definition also forces the governance conversation into the open: the thirty-day window and the identity key joining signup to payment are part of the metric's meaning and belong in its documentation.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/conversion"
+    ],
+    "tags": [
+      "conversion",
+      "metrics",
+      "entity",
+      "windows"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-119",
+    "slug": "saved-queries-and-semantic-exports",
+    "topicSlug": "governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Every Monday an analyst manually exports five metrics by region for the board pack, and definitions drift between weeks. Which semantic-layer feature makes that cut a governed, repeatable artifact?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An exposure declaring the board pack, which dbt refreshes whenever upstream models build"
+      },
+      {
+        "id": "b",
+        "text": "A snapshot of the metrics mart, versioning metric values each time the analyst exports"
+      },
+      {
+        "id": "c",
+        "text": "A saved query pinning metrics and dimensions, with an export materialising it to a table"
+      },
+      {
+        "id": "d",
+        "text": "A seed file of board regions that dashboards join to metric queries at read time"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "A saved query names the exact combination of metrics, dimensions and filters the board pack needs, defined once under review, and an export materialises that result to a warehouse table on a schedule. The pack then reads a stable relation whose lineage traces to governed metric definitions. An exposure only declares that the board pack consumes data; it builds and refreshes nothing. Snapshotting a metrics mart versions rows for history, not a defined metric cut. A seed of regions solves a lookup, not definition drift. The operational caveats are ordering — the export must run after upstream models — and treating the exported table as a contract whose columns change when metric definitions do.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/saved-queries",
+      "https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/"
+    ],
+    "tags": [
+      "saved",
+      "queries",
+      "semantic",
+      "exports"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-120",
+    "slug": "cross-project-refs-and-dbt-mesh-boundaries",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Finance maintains its own dbt project and publishes a governed revenue model. Marketing's project must consume it with lineage and ownership intact, without hardcoding the table name. What mechanism provides that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A source definition in marketing's project pointing at finance's revenue table directly"
+      },
+      {
+        "id": "b",
+        "text": "Copying finance's model SQL into marketing's project so both build the same relation"
+      },
+      {
+        "id": "c",
+        "text": "A seed refreshed nightly from finance's table, giving marketing a local governed copy"
+      },
+      {
+        "id": "d",
+        "text": "Cross-project ref to finance's public model, resolved against its published manifest"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Mesh boundaries exist so teams can depend on each other's contracts without sharing internals. Finance marks the revenue model public, publishing it as the project's external interface, and marketing refs it by project and model name; dbt resolves the reference against finance's published manifest, preserving lineage and ownership across the boundary. A source definition pointing at the table works mechanically but records no ownership, contract or upstream lineage — the hardcoded dependency the question rules out. Copying SQL forks the definition and guarantees drift. A nightly seed copy is stale, ungoverned and loses the contract entirely. The discipline that makes this work is treating public model shape changes as versioned contract changes, with downstream CI validating against the upstream manifest.",
+    "references": [
+      "https://docs.getdbt.com/docs/mesh/about-mesh",
+      "https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/"
+    ],
+    "tags": [
+      "cross",
+      "project",
+      "refs",
+      "mesh"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-121",
+    "slug": "versioned-model-refs-and-latest-version-pointer",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A grain change requires fct_orders v2, but two marts must remain on v1 for a quarter while others migrate. How does dbt versioning stage that adoption safely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pin lagging marts to v1 explicitly and advance latest_version_pointer when v2 is default"
+      },
+      {
+        "id": "b",
+        "text": "Rename v1 models with an old suffix so unversioned refs fail until consumers migrate"
+      },
+      {
+        "id": "c",
+        "text": "Set v2 materialization to ephemeral so only models that opt in receive the new grain"
+      },
+      {
+        "id": "d",
+        "text": "Add a tag to v2 and exclude it from nightly builds until every mart has migrated"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Model versions let both definitions coexist as one logical model with versioned relations. Consumers that cannot move yet pin their ref to v1, making the dependency explicit in lineage, while unversioned refs follow latest_version_pointer, which the owning team advances only when v2 is ready to be the default. Publishing v2 therefore changes nothing for existing consumers until that deliberate pointer move. Renaming v1 to force failures breaks builds instead of staging migration. Ephemeral materialization changes how SQL is inlined, not which contract consumers get. Tagging and excluding v2 from builds leaves it untested in production conditions. A deprecation date on v1 completes the pattern by warning stragglers before removal.",
+    "references": [
+      "https://docs.getdbt.com/docs/mesh/govern/model-versions"
+    ],
+    "tags": [
+      "versioned",
+      "model",
+      "refs",
+      "latest"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-122",
+    "slug": "warn-error-as-a-deprecation-gate-in-ci",
+    "topicSlug": "pipelines",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Deprecated config warnings have scrolled through CI logs for months, and the next dbt upgrade will turn them into hard failures. What CI change stops new deprecation debt at merge time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase CI log retention so warnings remain visible when the upgrade eventually lands"
+      },
+      {
+        "id": "b",
+        "text": "Promote deprecation warnings to errors in CI with warn-error options, blocking merges"
+      },
+      {
+        "id": "c",
+        "text": "Pin the dbt version permanently in CI so deprecated config never becomes an error"
+      },
+      {
+        "id": "d",
+        "text": "Move deprecated config into macros, where dbt no longer emits deprecation warnings"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Warnings that never block anything are documentation nobody reads. warn-error-options lets CI promote selected warning classes — deprecations first — into failures, so a pull request introducing deprecated config is stopped while the fix is a one-line rename by its author. Longer log retention preserves evidence without changing behaviour. Pinning dbt forever trades a small recurring cost for an eventual forced migration under pressure, and forfeits fixes and features meanwhile. Hiding config in macros does not remove deprecation; it removes visibility. The rollout discipline is incremental promotion on legacy projects and keeping the gate in CI rather than production, so merge quality rises without ever endangering the nightly load.",
+    "references": [
+      "https://docs.getdbt.com/reference/global-configs",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "warn",
+      "error",
+      "deprecation",
+      "gate"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-123",
+    "slug": "profiles-targets-and-developer-schema-isolation",
+    "topicSlug": "pipelines",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Five developers share a Snowflake account and repeatedly overwrite each other's development tables when building the same models. What is the standard dbt isolation mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Model name prefixes per developer, removed by a script before merging to the main branch"
+      },
+      {
+        "id": "b",
+        "text": "Separate dbt projects per developer, merged weekly into a shared production project"
+      },
+      {
+        "id": "c",
+        "text": "Personal dev targets in profiles.yml, each resolving models into a developer-owned schema"
+      },
+      {
+        "id": "d",
+        "text": "Ephemeral materialization for all dev builds, so no developer creates warehouse tables"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Isolation comes from targets: each developer's profile defines a dev target whose schema is personal, so the same model name resolves to a different relation per developer, while the prod target with service credentials builds the real marts. Nobody edits model names, and the project code is identical for everyone. Prefixing model names pollutes the DAG and invites merge accidents. Separate projects fork the codebase. Ephemeral materialization would prevent inspecting built tables and still leaves downstream dev builds reading shared relations. The companion guardrails are keeping profiles and credentials out of git, defaulting to the dev target, and denying developer roles write access to production schemas so a mistaken target cannot do damage.",
+    "references": [
+      "https://docs.getdbt.com/docs/core/connect-data-platform/profiles.yml"
+    ],
+    "tags": [
+      "profiles",
+      "targets",
+      "developer",
+      "schema"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-124",
+    "slug": "manifest-run-results-and-catalog-artifacts",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Leadership wants weekly model runtimes, test failure counts and rows-affected trends. Scraping Airflow logs is fragile. Which dbt outputs are designed to feed that reporting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The compiled SQL directory, whose file timestamps record how long each model ran"
+      },
+      {
+        "id": "b",
+        "text": "dbt docs HTML pages, which embed runtime statistics for every model in the project"
+      },
+      {
+        "id": "c",
+        "text": "Warehouse query history alone, which records test outcomes alongside model runtimes"
+      },
+      {
+        "id": "d",
+        "text": "run_results for invocation outcomes and timings, joined with manifest graph metadata"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "dbt already emits structured artifacts for every invocation. run_results.json records per-node status, execution time, rows affected and failure messages for that run; manifest.json describes the project graph those nodes belong to; catalog.json adds warehouse-observed column metadata. Landing run_results per invocation and joining manifest metadata produces the runtime and failure report leadership asked for, with history preserved beyond any single worker. Compiled SQL timestamps say nothing about execution. The docs site presents descriptions and lineage, not run statistics. Warehouse query history shows SQL that ran but not dbt's node-level test outcomes or skipped-node reasoning. The operational requirement is persisting artifacts off ephemeral workers, versioned by invocation, before they vanish.",
+    "references": [
+      "https://docs.getdbt.com/reference/artifacts/dbt-artifacts",
+      "https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/"
+    ],
+    "tags": [
+      "manifest",
+      "results",
+      "catalog",
+      "artifacts"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-125",
+    "slug": "tag-selector-for-nightly-subset",
+    "topicSlug": "pipelines",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Models tagged nightly must build in the scheduled job while experimental models tagged sandbox must not. The job currently lists forty model names by hand. What selection replaces the list?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Select tag:nightly so tagged models join automatically as the project grows over time"
+      },
+      {
+        "id": "b",
+        "text": "Select path:models/nightly, since tags are stored as folders in the project layout"
+      },
+      {
+        "id": "c",
+        "text": "Select config.tag:nightly, which reads tags from the warehouse table comments instead"
+      },
+      {
+        "id": "d",
+        "text": "Exclude tag:sandbox only, which builds every other model including unfinished work"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Tags are node metadata designed for exactly this grouping: selecting tag:nightly builds every model carrying that tag, and new models join the nightly set by being tagged in code review rather than by editing a scheduler list that drifts. Path selection matches folder location, not tags, and would require physically moving models. There is no config.tag selector reading warehouse comments; tags live in the manifest from project config. Excluding only the sandbox tag builds everything else, including models nobody intended for production, which inverts the safe default. The operating discipline is governing who may add the nightly tag, since tagging becomes a production scheduling decision.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/methods"
+    ],
+    "tags": [
+      "selector",
+      "nightly",
+      "subset"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-126",
+    "slug": "intersection-versus-union-in-selection",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "CI must build models that are both in the marts folder and tagged finance, not everything matching either criterion. Which selection syntax expresses the intersection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Space-separated selectors intersect, while commas union the two selection criteria"
+      },
+      {
+        "id": "b",
+        "text": "Comma-separated selectors intersect: path:models/marts,tag:finance picks only both"
+      },
+      {
+        "id": "c",
+        "text": "Plus signs between selectors intersect them by walking the graph in both directions"
+      },
+      {
+        "id": "d",
+        "text": "Excluding the complement of finance from marts is the only way to intersect sets"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "dbt selection grammar treats a space as union and a comma as intersection within one selector argument. So path:models/marts,tag:finance selects nodes satisfying both criteria, which is the finance-owned marts subset CI wants. Space separation would build all marts plus all finance-tagged models anywhere, a much larger set. Plus signs are graph operators that add ancestors or descendants; they do not intersect criteria. Excluding complements can approximate intersection but is brittle and unreadable compared with the native grammar. Knowing union-versus-intersection is what keeps slim CI selections precise instead of accidentally rebuilding half the project. Precise selection grammar is a core slim-CI skill, not trivia.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/syntax"
+    ],
+    "tags": [
+      "intersection",
+      "versus",
+      "union",
+      "selection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-127",
+    "slug": "exclude-leaving-stale-descendants",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A broken upstream source model is excluded from tonight's build with --exclude, and the job goes green. Morning reports still show yesterday's numbers. Why did green not mean fresh?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Excluded models still run but write to a shadow schema that reports do not read from"
+      },
+      {
+        "id": "b",
+        "text": "The scheduler cached yesterday's report because the build finished faster than usual"
+      },
+      {
+        "id": "c",
+        "text": "Descendants built against the excluded model's old table, so outputs stayed at prior vintage"
+      },
+      {
+        "id": "d",
+        "text": "Excluding a model disables its tests, which froze downstream marts at last good state"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Excluding a node removes it from the run, but its descendants still build, reading whatever relation the excluded model left behind — yesterday's table. The build is green because every selected node succeeded, yet the data vintage is silently old, which is why morning reports repeat yesterday's numbers. Excluded models do not run into shadow schemas; they simply do not run. Report caching is not needed to explain stale numbers when the marts themselves contain old data. Tests being skipped does not freeze marts. The safe pattern when excluding upstream is to exclude or flag the affected descendants too, and to alert on data freshness rather than job success alone.",
+    "references": [
+      "https://docs.getdbt.com/reference/node-selection/exclude"
+    ],
+    "tags": [
+      "exclude",
+      "leaving",
+      "stale",
+      "descendants"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-128",
+    "slug": "fail-fast-build-behaviour",
+    "topicSlug": "debugging",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A two-hundred-model build hits a warehouse error in model twelve, yet dbt keeps building independent branches for an hour before reporting failure. Which config changes that, and what is the trade?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Threads set to one serialises the build so the first error blocks everything after it"
+      },
+      {
+        "id": "b",
+        "text": "Indirect selection cautious prevents independent branches from running after an error"
+      },
+      {
+        "id": "c",
+        "text": "Store failures config halts downstream models whenever a data test records failures in the build"
+      },
+      {
+        "id": "d",
+        "text": "fail_fast stops the invocation at the first error instead of completing other branches"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "By default dbt continues building nodes that do not depend on the failure, maximising completed work per invocation — useful overnight, wasteful when an early error signals a systemic problem like revoked grants. fail_fast makes the invocation stop at the first error, trading completed independent work for fast feedback, which suits CI. Single-threading serialises execution but still runs independent branches after an error, just slowly. Indirect selection governs test inclusion, not error propagation. Storing test failures records failing rows; it does not halt builds. Choosing fail_fast per environment — on in CI, off in the nightly load — matches the setting to whether speed of signal or completeness of work matters more.",
+    "references": [
+      "https://docs.getdbt.com/reference/global-configs",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "fail",
+      "fast",
+      "build",
+      "behaviour"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-129",
+    "slug": "dbt-debug-for-connection-diagnosis",
+    "topicSlug": "debugging",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A new joiner's dbt run fails with a connection error before any model compiles. Which command isolates profile, adapter and warehouse connectivity problems first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dbt debug, which validates the profile, adapter installation and warehouse connection"
+      },
+      {
+        "id": "b",
+        "text": "dbt compile, which renders all SQL and reports connection settings in compiled output"
+      },
+      {
+        "id": "c",
+        "text": "dbt list, which enumerates project nodes and therefore proves the connection works"
+      },
+      {
+        "id": "d",
+        "text": "dbt docs generate, which connects to the warehouse to build the catalog of columns"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "dbt debug is the purpose-built diagnostic: it checks the profile file is found and valid, the adapter plugin is installed, required project files exist, and it attempts a real warehouse connection, reporting each check separately. That separation tells a new joiner whether the problem is credentials, network, adapter version or project layout before any model logic is involved. Compiling renders SQL without proving connectivity for most commands. Listing nodes parses the project but does not open a warehouse connection. Generating docs does connect for catalog metadata, but as a side effect with confusing failure modes, not as a diagnostic. Debug first is the onboarding runbook step that saves an hour of guessing.",
+    "references": [
+      "https://docs.getdbt.com/reference/commands/debug"
+    ],
+    "tags": [
+      "debug",
+      "connection",
+      "diagnosis"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-130",
+    "slug": "seed-delimiter-and-header-config",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A reference file of Indian state codes arrives pipe-delimited with no header row, and dbt seed loads it as one mangled column. Which seed configs describe the file correctly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Column types alone fix parsing, because typed columns split the row on type boundaries"
+      },
+      {
+        "id": "b",
+        "text": "Delimiter and header settings in seed config tell dbt how to parse the file structure"
+      },
+      {
+        "id": "c",
+        "text": "Renaming the file extension to .psv makes dbt infer pipe delimiters automatically"
+      },
+      {
+        "id": "d",
+        "text": "Quote columns config forces dbt to treat pipe characters as column separators"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Seeds are CSV-shaped by default, so a pipe-delimited, headerless file needs explicit config: the delimiter setting for the separator character and header handling for the missing header row, alongside column names and types. Column types describe how parsed values are typed; they cannot split a row that was never tokenised correctly. File extensions do not drive dbt's seed parser inference. Quoting config controls identifier quoting in generated SQL, not file parsing. The broader lesson is that seed files are data contracts committed to git: their format quirks belong in reviewed config, and a relationships test from staging to the seed catches the next malformed reference file before it reaches a mart.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/seeds"
+    ],
+    "tags": [
+      "seed",
+      "delimiter",
+      "header",
+      "config"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-131",
+    "slug": "snapshot-target-schema-placement",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snapshots keep landing in the same schema as marts, confusing BI users who query half-built history tables. Which config relocates snapshot relations without moving models?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Alias on each snapshot renames its schema while keeping the table name unchanged"
+      },
+      {
+        "id": "b",
+        "text": "Generate schema name override moves only snapshots because they build last in the DAG"
+      },
+      {
+        "id": "c",
+        "text": "target_schema in snapshot config places snapshot tables in a dedicated history schema"
+      },
+      {
+        "id": "d",
+        "text": "Exposure definitions control which schema snapshot tables are published into"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Snapshots accept their own placement config: target_schema, and target_database where needed, direct snapshot relations into a dedicated history schema separate from marts. That separation keeps SCD2 history tables out of BI-facing schemas while models continue building where they always did. Alias renames a relation, not its schema. Overriding the schema-name macro affects every resource, not snapshots selectively, and build order has nothing to do with placement. Exposures declare consumers and move nothing. Putting snapshots in their own schema also simplifies grants: history tables can be restricted to the data team while marts stay broadly readable. Grants on the history schema should be reviewed whenever snapshot placement changes.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots"
+    ],
+    "tags": [
+      "snapshot",
+      "target",
+      "schema",
+      "placement"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-132",
+    "slug": "merge-update-columns-allowlist",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An incremental merge must update only status and amount on matched rows, preserving every other column exactly as first loaded. Which config expresses that allowlist?",
+    "options": [
+      {
+        "id": "a",
+        "text": "merge_exclude_columns lists columns to update, excluding all others from the merge"
+      },
+      {
+        "id": "b",
+        "text": "Unique key config restricts updates to key columns plus status and amount fields"
+      },
+      {
+        "id": "c",
+        "text": "On schema change append new columns limits merge updates to recently added fields"
+      },
+      {
+        "id": "d",
+        "text": "merge_update_columns lists the columns a merge may update on matched rows"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Incremental merge behaviour is configurable from both directions: merge_exclude_columns protects named columns from updating, while merge_update_columns is the allowlist form, updating only the listed columns on matched rows and preserving everything else as first loaded. The scenario wants exactly that allowlist for status and amount. Reading exclude as an update list inverts its meaning and would protect status and amount instead. Unique key defines row matching, not which columns update. Schema-change policy governs new columns arriving, not update scope. Choosing allowlist over denylist matters when source tables gain columns: an allowlist keeps new columns preserved by default, while a denylist silently starts updating them.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models"
+    ],
+    "tags": [
+      "merge",
+      "update",
+      "columns",
+      "allowlist"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-133",
+    "slug": "append-strategy-duplicate-reruns",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An append-strategy incremental model is rerun after a partial failure and the day's orders appear twice in the mart. Why did the rerun duplicate instead of reconcile?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Append inserts the filtered batch unconditionally, with no key matching to deduplicate"
+      },
+      {
+        "id": "b",
+        "text": "The unique key was ignored because append strategy requires a composite key definition"
+      },
+      {
+        "id": "c",
+        "text": "Rerunning any incremental model replays the full history unless full refresh is set"
+      },
+      {
+        "id": "d",
+        "text": "Duplicates came from the source sending the day's orders twice during the outage"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Append strategy is the simplest incremental mode: it inserts whatever rows the model's filter selects, with no unique-key matching, no merge and no deduplication. If the filter selects the same day again on rerun — because the watermark logic or manual window overlaps the partial load — those rows land twice. Unique key config is irrelevant under append because there is no matching step to use it. Reruns do not replay full history; they insert the newly selected batch, which is precisely the hazard. Blaming the source misses that idempotency is the model's responsibility. Append suits immutable event streams with strictly advancing filters; anything rerunnable or correctable needs merge or delete-plus-insert semantics.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models",
+      "https://dataengineerhub.blog/concepts/idempotency/"
+    ],
+    "tags": [
+      "append",
+      "strategy",
+      "duplicate",
+      "reruns"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-134",
+    "slug": "microbatch-lookback-for-late-events",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An hourly microbatch model misses events arriving two hours late, because each batch only processes its own event-time window. Which setting widens the window safely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Batch size set to daily makes hourly late events arrive inside the same batch"
+      },
+      {
+        "id": "b",
+        "text": "Lookback reprocesses recent batches so late events land in their correct window"
+      },
+      {
+        "id": "c",
+        "text": "Event time column removed so batches process by load time instead of event time"
+      },
+      {
+        "id": "d",
+        "text": "Full refresh each hour rebuilds the model and catches every late event reliably"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Microbatch incremental models process event-time windows in batches, and late-arriving events fall into windows already built. The lookback setting reprocesses a configurable number of recent batches on each run, so events arriving within the lookback horizon are merged into their correct window; combined with merge semantics, reprocessing is idempotent. Enlarging batches to daily delays freshness for everything to accommodate a two-hour lateness. Dropping event time destroys the window logic entirely and misattributes events to load time. Hourly full refresh catches late data at ruinous cost. Sizing lookback is a data-contract decision: it should cover observed lateness with margin, and events later than lookback need a separate backfill path.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models",
+      "https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+    ],
+    "tags": [
+      "microbatch",
+      "lookback",
+      "late",
+      "events"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-135",
+    "slug": "sync-all-columns-dropping-columns",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "With on_schema_change sync_all_columns, a source column renamed upstream causes the mart column to vanish on the next incremental run, breaking a dashboard. What did the setting promise?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sync only adds new columns and never removes existing mart columns automatically"
+      },
+      {
+        "id": "b",
+        "text": "Sync renames mart columns to match source renames by matching column positions"
+      },
+      {
+        "id": "c",
+        "text": "Sync mirrors source shape exactly, adding new columns and dropping missing ones"
+      },
+      {
+        "id": "d",
+        "text": "Sync freezes the mart schema and fails the build whenever source shape changes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Schema-change policies decide how incremental models react when the query's column set drifts from the existing table. sync_all_columns is the most aggressive: it adds new columns and drops columns no longer present, mirroring the new shape exactly — so an upstream rename looks like a drop plus an add, and the old column disappears with its dashboard references. The gentler append-new-columns policy only adds, never drops. No policy infers renames by position; that would be guessing with production data. Failing on change is the fail policy's behaviour, not sync's. Choosing sync is a deliberate statement that the mart shape should always mirror upstream, which is rarely true for dashboard-facing tables.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models"
+    ],
+    "tags": [
+      "sync",
+      "columns",
+      "dropping",
+      "columns"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-136",
+    "slug": "cli-full-refresh-overriding-config-guard",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A history model sets full_refresh false in config, yet an engineer rebuilds it fully from the command line during an incident. Which precedence allowed that, and what is the lesson?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Config false is advisory only, and dbt full-refreshes whenever row counts look stale"
+      },
+      {
+        "id": "b",
+        "text": "The incident rebuild used a different target, where config guards do not apply at all"
+      },
+      {
+        "id": "c",
+        "text": "Full refresh config only applies to seeds and snapshots, never to incremental models in any project setup"
+      },
+      {
+        "id": "d",
+        "text": "The CLI flag overrides model config, so the guard stops accidents, not deliberate flags"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Config precedence in dbt puts command-line flags above model config, so an explicit --full-refresh flag overrides a model's full_refresh false guard. That guard exists to stop accidental or scheduled full rebuilds of history tables, not to make deliberate operator action impossible — during an incident that override may even be correct. dbt does not decide staleness on its own, targets do not suspend config, and the setting certainly applies to incremental models. The governance lesson is that CLI overrides are powerful and unaudited by default: incident runbooks should require recording who ran full-refresh on guarded models, because the config alone cannot distinguish rescue from recklessness.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/full_refresh",
+      "https://dataengineerhub.blog/concepts/backfill/"
+    ],
+    "tags": [
+      "full",
+      "refresh",
+      "overriding",
+      "config"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-137",
+    "slug": "python-model-packages-config",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A dbt Python model on Snowpark needs a third-party library that is not in the default environment. Where is that dependency declared so builds are reproducible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Packages config on the Python model declares libraries the Snowpark environment installs"
+      },
+      {
+        "id": "b",
+        "text": "A requirements file beside the model, which dbt uploads automatically at build time"
+      },
+      {
+        "id": "c",
+        "text": "The profiles file, where adapter settings list Python libraries per warehouse target"
+      },
+      {
+        "id": "d",
+        "text": "A seed table of package names that the model reads and installs during execution"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "dbt Python models run inside the warehouse's Python environment — Snowpark on Snowflake — and their library dependencies are declared in the model's packages config, so every build provisions the same environment reproducibly. A stray requirements file beside the model is not something dbt uploads or honours. Profiles configure connections, not model runtime libraries. Installing packages from a seed table at execution time would be unreproducible and a supply-chain hazard. Declaring packages in config also puts the dependency through code review, where reviewers can question whether a Python model with external libraries is justified over plain SQL at all. Version-pin those packages as carefully as any other production dependency.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/python-models"
+    ],
+    "tags": [
+      "python",
+      "model",
+      "packages",
+      "config"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-138",
+    "slug": "var-with-no-default-as-required-input",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A backfill model must never run without an explicit start date, yet it silently uses a default from months ago. How does var configuration enforce explicit input?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set the default to null and rely on the warehouse to reject null date filters"
+      },
+      {
+        "id": "b",
+        "text": "Declare var without a default so compilation fails until the caller supplies a value"
+      },
+      {
+        "id": "c",
+        "text": "Document the required date in the model description and trust operators to pass it on every single run"
+      },
+      {
+        "id": "d",
+        "text": "Read the date from env_var, which dbt validates as a date before compiling models"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A var declared without a default is a required input: compilation fails with a clear error until the caller passes the value, which is exactly the guard a backfill model needs. Defaulting to null defers failure to warehouse semantics, where a null filter may return empty results silently instead of erroring. Documentation relies on operator memory during incidents, when memory is least reliable. env_var reads strings from the environment with no date validation, and hides the input from the invocation record. Required vars make the dangerous parameter explicit in every command line and Airflow task definition, where reviewers can see the window being backfilled.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/project-variables",
+      "https://dataengineerhub.blog/concepts/backfill/"
+    ],
+    "tags": [
+      "with",
+      "default",
+      "required",
+      "input"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-139",
+    "slug": "env-var-returning-strings-for-numeric-config",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A port number read through env_var is concatenated into a connection string as text and also compared numerically in a macro, behaving inconsistently. What is the underlying type rule?",
+    "options": [
+      {
+        "id": "a",
+        "text": "env_var infers numbers when the value looks numeric, but only in production targets"
+      },
+      {
+        "id": "b",
+        "text": "Environment variables are typed by the shell, so quoting decides string versus number"
+      },
+      {
+        "id": "c",
+        "text": "env_var always returns a string; numeric use requires explicit casting in the macro"
+      },
+      {
+        "id": "d",
+        "text": "dbt casts env_var to the type of its default value when a default is provided"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Environment variables are strings at the operating-system level, and env_var returns that string faithfully. Macros that compare or compute with the value must cast explicitly, otherwise string comparison and concatenation semantics leak into logic that expected numbers — the inconsistency in the scenario. There is no inference by target, shell quoting does not create typed values, and defaults do not impose types on the returned string. The defensive pattern is casting at the point of reading, in one place, so downstream macro code deals with a real number. Secrets and endpoints are env_var's home ground; numeric business parameters usually belong in vars, where YAML types survive.",
+    "references": [
+      "https://docs.getdbt.com/reference/dbt-jinja-functions/env_var"
+    ],
+    "tags": [
+      "returning",
+      "strings",
+      "numeric",
+      "config"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-140",
+    "slug": "target-name-branching-risks",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A model filters to the last seven days when target.name is dev, but a new CI target named ci_dev gets full history and times out. What design flaw does this expose?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dev filters should use threads config, which CI targets inherit from the profile"
+      },
+      {
+        "id": "b",
+        "text": "CI targets cannot run models with date filters because their schemas are ephemeral"
+      },
+      {
+        "id": "c",
+        "text": "Target name is unavailable during compilation, so the filter never applied anywhere"
+      },
+      {
+        "id": "d",
+        "text": "Branching on exact target names breaks for every new environment added later"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Conditional logic keyed to exact target names encodes an assumption that environments are a closed set. Adding ci_dev silently falls into the else branch — full history — and the timeout is the symptom. Target name is available at compile time, which is why the dev filter worked at all. Threads govern parallelism, not data volume, and ephemeral CI schemas run filtered models perfectly well. The robust patterns are branching on a var the environment sets explicitly, such as a sampling flag, or naming conventions checked by prefix with a safe default. Any environment-dependent behaviour should default to the cheap, safe path when the environment is unrecognised.",
+    "references": [
+      "https://docs.getdbt.com/reference/dbt-jinja-functions/target",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "target",
+      "name",
+      "branching",
+      "risks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-141",
+    "slug": "copy-grants-on-table-rebuild",
+    "topicSlug": "governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Every table rebuild wipes grants that BI roles depend on, and access breaks until someone re-grants manually. Which Snowflake config preserves grants across rebuilds?",
+    "options": [
+      {
+        "id": "a",
+        "text": "copy_grants carries existing privileges onto the rebuilt table automatically"
+      },
+      {
+        "id": "b",
+        "text": "Persist docs config copies grants along with descriptions during each rebuild"
+      },
+      {
+        "id": "c",
+        "text": "Transient tables retain grants because they are never fully recreated by dbt"
+      },
+      {
+        "id": "d",
+        "text": "Post-hook grants are the only mechanism, since rebuilds always reset privileges"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Table materialization recreates the relation, and a recreated Snowflake table starts with no grants — hence BI breakage after every rebuild. copy_grants instructs dbt-snowflake to copy privileges from the old table to its replacement, closing that gap declaratively. Persist docs concerns comments, not privileges. Transient tables are still recreated on rebuild; transience affects fail-safe storage, not grant persistence. Post-hook grants do work and remain a valid pattern, especially where grants are managed as code, but claiming they are the only mechanism misses the built-in config. The choice is between copying whatever grants exist and declaring desired grants explicitly, with the latter auditing better.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/snowflake-configs"
+    ],
+    "tags": [
+      "copy",
+      "grants",
+      "table",
+      "rebuild"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-142",
+    "slug": "secure-views-and-data-sharing",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A view exposing customer data is shared to another Snowflake account, and the receiving account can see the underlying query logic and bypass row filters via the view definition. Which config hardens it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Materialized view config encrypts the stored results shared with other accounts"
+      },
+      {
+        "id": "b",
+        "text": "Secure view config hides the definition and enforces the view's filters for consumers"
+      },
+      {
+        "id": "c",
+        "text": "Grants config restricts which columns the receiving account may select from"
+      },
+      {
+        "id": "d",
+        "text": "Persist docs config removes sensitive descriptions before the view is shared"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Ordinary Snowflake views expose their definition to anyone with access, and query optimisation against a normal view can leak information about filtered-out rows through predicate pushdown tricks. Secure views hide the definition and disable those optimisations, so consumers see only the rows the view intends. That is the config dbt exposes for views crossing trust boundaries, such as data sharing. Materialized views store results; they do not encrypt or hide logic. Grants control who may select, not what the definition reveals. Documentation persistence is unrelated. The cost of secure views is some query performance, which is the correct trade when the alternative is leaking customer data semantics.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/snowflake-configs"
+    ],
+    "tags": [
+      "secure",
+      "views",
+      "data",
+      "sharing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-143",
+    "slug": "transient-table-recovery-limits",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A mart table is dropped accidentally and the team expects Snowflake Time Travel to restore it, but recovery fails. Which dbt default explains the limit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dbt tables expire after one day unless a retention config extends their lifetime"
+      },
+      {
+        "id": "b",
+        "text": "Time Travel only works on views, so dropped tables cannot be restored at all"
+      },
+      {
+        "id": "c",
+        "text": "dbt builds transient tables by default, which have no fail-safe and limited recovery"
+      },
+      {
+        "id": "d",
+        "text": "The mart was incremental, and incremental tables are excluded from Time Travel"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "dbt-snowflake creates transient tables by default to save storage cost: transient tables support Time Travel for a limited window but have no fail-safe period, so once the retention window passes or the table is dropped and purged, recovery options vanish. Nothing expires tables after a day by default. Time Travel applies to permanent and transient tables, not views. Incremental materialization does not exclude a table from Time Travel either. The operational lesson is matching table type to recoverability needs: marts that are expensive or impossible to rebuild from source may warrant permanent tables with longer retention, accepting the storage cost as insurance.",
+    "references": [
+      "https://docs.getdbt.com/reference/resource-configs/snowflake-configs"
+    ],
+    "tags": [
+      "transient",
+      "table",
+      "recovery",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-144",
+    "slug": "dbt-utils-accepted-range-bounds",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Order amounts must be positive but a refund model legitimately contains negatives. How does accepted_range express bounds, and why does inclusive matter at zero?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accepted values lists every permitted amount, which the test checks row by row"
+      },
+      {
+        "id": "b",
+        "text": "Relationships test verifies amounts exist in a reference table of valid values"
+      },
+      {
+        "id": "c",
+        "text": "Unique test on amount ensures no two orders share the same value by accident"
+      },
+      {
+        "id": "d",
+        "text": "Accepted range checks values between declared bounds, with inclusivity set explicitly"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Range validation is a generic-test job: dbt_utils accepted_range asserts values fall between minimum and maximum bounds, and its inclusive settings decide whether boundary values like zero pass. That boundary decision is the business question — a zero-amount order may be a valid free item or a data error — and the test forces it to be answered explicitly. Accepted values enumerates discrete categories, not numeric ranges. Relationships checks key existence in another table. Uniqueness says nothing about validity of magnitude. Scoping the test with a where clause lets the refund model carry negatives legitimately while the orders mart enforces positivity, showing how generic tests compose with filters.",
+    "references": [
+      "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/"
+    ],
+    "tags": [
+      "utils",
+      "accepted",
+      "range",
+      "bounds"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-145",
+    "slug": "expression-is-true-for-row-level-rules",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Every invoice row must satisfy total equals subtotal plus tax, within a paisa. Which generic test expresses a row-level arithmetic rule without writing a singular test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "expression_is_true asserts a boolean SQL expression holds for every row tested"
+      },
+      {
+        "id": "b",
+        "text": "Accepted range on total checks the arithmetic against subtotal and tax columns"
+      },
+      {
+        "id": "c",
+        "text": "Equality test between total and subtotal columns verifies the tax calculation"
+      },
+      {
+        "id": "d",
+        "text": "Not null tests on all three columns together prove the arithmetic relationship"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Row-level arithmetic rules are boolean expressions over columns, and dbt_utils expression_is_true takes exactly that expression — here, absolute difference between total and subtotal plus tax within tolerance — failing rows where it does not hold. Accepted range compares one column against constants, not against other columns. An equality test between two columns cannot express a three-column sum with tolerance. Not-null tests prove presence, not correctness. Reaching for a generic test keeps the rule declarative in YAML beside the model, while a singular test remains the escape hatch for multi-model or windowed logic that a single expression cannot state. Tolerance choices in such rules should be agreed with finance, not guessed.",
+    "references": [
+      "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/"
+    ],
+    "tags": [
+      "expression",
+      "true",
+      "level",
+      "rules"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-146",
+    "slug": "recency-test-versus-source-freshness",
+    "topicSlug": "tests",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A mart must contain data from the last six hours, but source freshness only proves the raw table loaded. Which check validates the mart itself?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Source freshness with a tighter threshold proves downstream marts are equally fresh"
+      },
+      {
+        "id": "b",
+        "text": "Recency test on the mart's timestamp column asserts its newest row is recent enough"
+      },
+      {
+        "id": "c",
+        "text": "Row count comparison between source and mart proves the mart loaded recent data"
+      },
+      {
+        "id": "d",
+        "text": "Relationships test from mart to source proves every recent source row arrived"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Freshness of inputs and freshness of outputs are different claims. Source freshness checks when raw data last landed; a mart can still be stale because its build failed, was excluded, or filtered wrongly. A recency test on the mart's own timestamp asserts the newest row is within the allowed age, validating the artifact consumers actually read. Tightening source thresholds says nothing about downstream builds. Row counts can match while the newest rows are missing and old rows duplicated. Relationships tests check key existence, not timeliness. Mature pipelines check both ends: source freshness for ingestion, recency or volume tests on marts for publication.",
+    "references": [
+      "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/"
+    ],
+    "tags": [
+      "recency",
+      "test",
+      "versus",
+      "source"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-147",
+    "slug": "unit-test-csv-given-rows-typing",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A unit test feeds given rows as CSV, and a customer code 00123 arrives as integer 123, so the expected output never matches. What is the typing trap and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unit tests strip leading zeros from expected rows to normalise comparison results"
+      },
+      {
+        "id": "b",
+        "text": "The model cast the code to integer, so the test expectation should use 123 instead"
+      },
+      {
+        "id": "c",
+        "text": "CSV given rows infer types like seeds; dict rows or explicit casts preserve codes"
+      },
+      {
+        "id": "d",
+        "text": "CSV rows require quoting every value, which dbt then parses as exact strings"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Unit test fixture data has the same typing hazards as seed CSVs: values that look numeric are inferred as numbers, so a leading-zero customer code becomes an integer and string comparisons in the model behave differently than in production. Dict-format given rows state values with explicit types, and casting in the fixture definition achieves the same preservation. dbt does not normalise expected rows by stripping zeros. Changing the expectation to 123 would bless the type corruption instead of testing production behaviour. Quoting every CSV value is not a dbt parsing rule that guarantees string types. Fixtures must reproduce production types faithfully, or the test validates a fictional dataset.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/unit-tests",
+      "https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/"
+    ],
+    "tags": [
+      "unit",
+      "test",
+      "given",
+      "rows"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-148",
+    "slug": "measure-aggregation-count-distinct-entity",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A semantic measure counts distinct buyers, but queries grouping by region double-count buyers who purchased in two regions. What does count_distinct aggregation actually guarantee?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Distinct measures are additive, so regional buyer counts sum to the national total"
+      },
+      {
+        "id": "b",
+        "text": "The entity key deduplicates buyers globally before any dimension grouping applies"
+      },
+      {
+        "id": "c",
+        "text": "Count distinct in the semantic layer pre-aggregates buyers per region in the mart"
+      },
+      {
+        "id": "d",
+        "text": "Distinct counts are computed at query grain and do not sum across dimension values"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Distinct-count measures are non-additive: a buyer active in two regions counts once nationally but once in each region, so regional distinct counts sum to more than the national figure. The semantic layer computes the distinct count correctly at whatever grain is queried, but it cannot make the results additive across dimension values — that is a property of the measure, not a bug. Entity keys define what is being counted distinctly; they do not globally deduplicate before grouping. Pre-aggregating per region would bake in the double count. Consumers must be taught that distinct-buyer breakdowns overlap, and the metric description is where that warning belongs.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/measures"
+    ],
+    "tags": [
+      "measure",
+      "aggregation",
+      "count",
+      "distinct"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-149",
+    "slug": "time-dimension-granularity-truncation",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A semantic model stores order timestamps to the second, but finance queries revenue by month and gets one row per timestamp. Which dimension setting enables month rollups?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Time dimension granularity declares the stored grain so queries can truncate upward"
+      },
+      {
+        "id": "b",
+        "text": "A categorical dimension on month name groups timestamps into calendar months"
+      },
+      {
+        "id": "c",
+        "text": "The metric filter restricts rows to month boundaries before aggregation happens"
+      },
+      {
+        "id": "d",
+        "text": "Cumulative grain_to_date month collapses timestamps into monthly running totals"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Time dimensions carry granularity metadata: declaring that the timestamp dimension is stored at day or finer grain lets the semantic layer truncate it to week, month or quarter as queries request. Without that declaration, grouping by the raw timestamp produces a row per distinct value. A categorical month-name dimension loses ordering, year separation and the ability to roll to quarters. Filters restrict rows; they do not change grouping grain. Cumulative metrics accumulate over periods but still need a properly grained time dimension underneath. Declaring granularity once in the semantic model is what lets every consumer ask for month revenue without writing date-truncation SQL themselves.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/dimensions"
+    ],
+    "tags": [
+      "time",
+      "dimension",
+      "granularity",
+      "truncation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-150",
+    "slug": "metric-filter-with-dimension-template",
+    "topicSlug": "governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A governed metric must count only completed orders, but analysts keep forgetting the status filter in ad-hoc queries. Where does that filter belong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In each dashboard's default filters, documented in the team's BI style guide"
+      },
+      {
+        "id": "b",
+        "text": "In the metric definition as a filter on the status dimension, applied for all consumers"
+      },
+      {
+        "id": "c",
+        "text": "In the staging model, deleting incomplete orders before they reach the mart"
+      },
+      {
+        "id": "d",
+        "text": "In an exposure description warning analysts to filter completed orders manually"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A filter that is part of a metric's meaning belongs in the metric definition, expressed against the status dimension so the semantic layer applies it to every query automatically. Dashboard defaults protect only that dashboard and drift between tools. Deleting incomplete orders in staging destroys data other metrics legitimately need, such as funnel analysis. Exposure descriptions document consumers; they enforce nothing. The distinction to maintain is definitional filters, which live in the metric, versus analytical filters a consumer chooses per question. Completed-orders-only is definitional for revenue, so no analyst should be able to forget it. That single definition then serves dashboards, exports and ad-hoc queries alike.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/metrics",
+      "https://dataengineerhub.blog/articles/semantic-metrics-layer-design/"
+    ],
+    "tags": [
+      "metric",
+      "filter",
+      "with",
+      "dimension"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-151",
+    "slug": "primary-versus-foreign-entity-joins",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Orders and returns semantic models must join so returns can be analysed by the customer's region. Which entity declarations make that join path valid?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Customer as a categorical dimension in both models, matched by name at query time"
+      },
+      {
+        "id": "b",
+        "text": "Order as primary entity everywhere, since returns reference the original order key"
+      },
+      {
+        "id": "c",
+        "text": "Customer as primary entity in its model and foreign entity in orders and returns"
+      },
+      {
+        "id": "d",
+        "text": "Region as the primary entity, because the analysis groups returns by customer region"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Semantic joins follow entity declarations: a primary entity identifies the grain of its semantic model, and foreign entities in other models declare joinable keys. Customer primary in the customer model and foreign in orders and returns lets the semantic layer join returns through to customer attributes like region. Dimensions describe rows; they do not declare join paths, and matching by name is not a mechanism. Order being primary everywhere misstates the returns grain and still lacks the customer path. Region is an attribute being grouped by, not an entity key. Correct entity typing is what separates a semantic layer from a pile of tables with hopeful joins.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/entities"
+    ],
+    "tags": [
+      "primary",
+      "versus",
+      "foreign",
+      "entity"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-152",
+    "slug": "package-lock-mismatch-after-deps",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "CI fails because package-lock.yml disagrees with packages.yml after a teammate edited one without running dbt deps. What is the lock file's role?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The lock is a cache that CI should delete whenever package resolution fails"
+      },
+      {
+        "id": "b",
+        "text": "Packages.yml is generated from the lock, so editing the lock is the correct flow"
+      },
+      {
+        "id": "c",
+        "text": "The lock records warehouse credentials for private packages used during builds"
+      },
+      {
+        "id": "d",
+        "text": "The lock pins exact resolved package versions; deps must rerun to regenerate it"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "packages.yml declares desired package versions or ranges; package-lock.yml records the exact resolved versions, like lock files in other ecosystems, so every environment installs identical dependencies. Editing packages.yml without running dbt deps leaves the lock describing a different resolution, and CI correctly refuses the inconsistency. Deleting the lock in CI destroys reproducibility and lets versions float. The generation direction is packages to lock, never the reverse. Credentials for private packages come from environment and git configuration, not the lock. The team habit is simple: any packages.yml change commits the regenerated lock in the same pull request. Reviewers should treat lock-file diffs as dependency changes requiring the same scrutiny.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/packages"
+    ],
+    "tags": [
+      "package",
+      "lock",
+      "mismatch",
+      "after"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-153",
+    "slug": "private-git-package-dependency",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An internal dbt package lives in a private git repository and CI cannot fetch it during dbt deps. What must CI provide that a laptop already has?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Git credentials for the private repository, supplied through CI secrets or deploy keys"
+      },
+      {
+        "id": "b",
+        "text": "A copy of dbt_packages committed to the repo so CI never needs network access"
+      },
+      {
+        "id": "c",
+        "text": "The package published to the public hub, since private git packages are unsupported"
+      },
+      {
+        "id": "d",
+        "text": "Warehouse grants allowing the dbt role to read the package's models directly from the warehouse"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "dbt supports git-hosted packages, including private repositories, but fetching them requires authentication the developer's laptop supplies implicitly through local git credentials. CI has no such ambient identity, so it needs a deploy key or token provided through secrets, scoped read-only to the package repository. Committing dbt_packages bloats the repo and freezes dependencies outside the lock mechanism. Publishing internal packages publicly to satisfy CI would leak company logic. Warehouse grants govern data access, not source fetching. The recurring theme is that CI environments start empty: every credential a laptop silently provides must be deliberately provisioned. Rotate those CI credentials on the same schedule as other production secrets.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/packages",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "private",
+      "package",
+      "dependency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-154",
+    "slug": "dbt-seed-selection-and-full-refresh-scope",
+    "topicSlug": "models",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "One reference seed changed and the engineer runs dbt seed --full-refresh, recreating every seed table including a large mapping others depend on. What was the narrower command?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run dbt build, which refreshes seeds only when their CSV files have changed"
+      },
+      {
+        "id": "b",
+        "text": "Select the single changed seed so full-refresh recreates only that reference table"
+      },
+      {
+        "id": "c",
+        "text": "Delete the seed table manually so the next plain seed run recreates just it"
+      },
+      {
+        "id": "d",
+        "text": "Set the seed materialization to incremental so refreshes merge changed rows only instead of reloading"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Full-refresh recreates seed tables from their CSVs, and without selection it applies to every seed in the project — wasteful and disruptive when one small reference file changed. Selecting the changed seed scopes the recreation to that table alone. dbt build does not diff CSV contents to decide seed refreshes; seeds load when selected. Manually deleting tables outside dbt bypasses the tool's bookkeeping and grants handling. Seeds have no incremental materialization; they are reference data reloaded wholesale by design. The general habit is scoping destructive flags — full-refresh above all — to the narrowest selection that achieves the goal. Narrow scoping also keeps downstream consumers from seeing half-recreated reference data.",
+    "references": [
+      "https://docs.getdbt.com/reference/commands/seed"
+    ],
+    "tags": [
+      "seed",
+      "selection",
+      "full",
+      "refresh"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-155",
+    "slug": "model-contract-column-data-types",
+    "topicSlug": "tests",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A mart's contract declares amount as numeric, but the model SQL produces a float and downstream finance jobs break on precision. What does an enforced contract do at build time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dbt casts produced columns to contract types automatically during materialization"
+      },
+      {
+        "id": "b",
+        "text": "Contract types are documentation only, checked when consumers query the mart"
+      },
+      {
+        "id": "c",
+        "text": "Build fails when produced column types diverge from the contract's declared types"
+      },
+      {
+        "id": "d",
+        "text": "The warehouse converts float to numeric on read for any contracted table"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "An enforced model contract makes declared column names and data types a build-time gate: if the model SQL produces a float where the contract declares numeric, the build fails before publishing, instead of finance discovering precision drift downstream. dbt does not silently cast to contract types; the model author must produce the declared shape. Unenforced contracts are documentation, but enforcement is precisely the opt-in that turns declaration into protection. Warehouses do not convert types on read based on dbt metadata. Contracts earn their keep on published marts with external consumers, where shape stability matters more than author convenience. Contract changes then go through review like any other breaking interface change.",
+    "references": [
+      "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    ],
+    "tags": [
+      "model",
+      "contract",
+      "column",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-156",
+    "slug": "circular-ref-detection",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Two intermediate models are refactored to ref each other, and dbt refuses to parse the project. Why is a cycle fatal rather than merely slow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cycles cause infinite warehouse queries because each model waits on the other's table"
+      },
+      {
+        "id": "b",
+        "text": "dbt parses cycles fine but the scheduler cannot assign threads to cyclic models"
+      },
+      {
+        "id": "c",
+        "text": "Circular refs are allowed between ephemeral models but not materialized ones"
+      },
+      {
+        "id": "d",
+        "text": "The DAG must be acyclic to order builds; a cycle has no valid execution sequence"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "dbt builds models in topological order derived from ref dependencies, and a cycle has no topological order: each model needs the other's output first, so no execution sequence exists. Parsing therefore fails fast with a cycle error rather than deadlocking at runtime. The warehouse never sees queries because compilation cannot proceed. Thread assignment is irrelevant when ordering itself is undefined. Ephemeral models inline as CTEs, so a cycle among them is equally impossible to expand. The refactor fix is extracting the shared logic both models need into a third upstream model, restoring a direction to the dependency graph. Lineage graphs make such cycles visible before they reach a pull request.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/models"
+    ],
+    "tags": [
+      "circular",
+      "detection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-157",
+    "slug": "orphan-model-detection-via-manifest",
+    "topicSlug": "models",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The project has grown to three hundred models and nobody knows which marts have no consumers. How does the manifest answer that without warehouse guesswork?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nodes with no children and no exposures in the manifest are candidate orphans"
+      },
+      {
+        "id": "b",
+        "text": "Models whose tables are smallest in the warehouse are the unused ones to delete"
+      },
+      {
+        "id": "c",
+        "text": "Models without data tests are orphans, since consumed marts always carry tests"
+      },
+      {
+        "id": "d",
+        "text": "The docs site lists orphan models automatically on its project overview page"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The manifest records every node's dependencies and children, so a model with no downstream children and no declared exposures has no known consumer inside the project's declared graph — a candidate orphan for investigation. Table size says nothing about consumption. Missing tests indicate weak governance, not absence of consumers; some heavily used marts are under-tested. The docs site visualises lineage but does not produce an orphan report. Candidate is the operative word: undeclared external readers may still query the table, so warehouse query history must confirm before deletion. Manifest analysis turns a guessing exercise into a short, evidence-based review list. Repeating the check quarterly keeps project growth from outpacing ownership.",
+    "references": [
+      "https://docs.getdbt.com/reference/artifacts/manifest-json"
+    ],
+    "tags": [
+      "orphan",
+      "model",
+      "detection",
+      "manifest"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-158",
+    "slug": "require-dbt-version-guard",
+    "topicSlug": "governance",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A teammate on an old dbt version builds the project and produces subtly different compiled SQL. Which project setting prevents version drift across the team?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The profiles file pins the dbt version alongside warehouse connection settings"
+      },
+      {
+        "id": "b",
+        "text": "require-dbt-version in dbt_project.yml constrains acceptable dbt versions"
+      },
+      {
+        "id": "c",
+        "text": "Package lock records the dbt version used when dependencies were resolved"
+      },
+      {
+        "id": "d",
+        "text": "A seed table of approved versions that models check before building anything"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "dbt_project.yml can declare require-dbt-version, a version range the running dbt must satisfy before the project will parse or build. That turns silent version drift — different compiler behaviour, different defaults — into an explicit error telling the teammate to upgrade. Profiles configure connections, not tool versions. The package lock pins package versions, not dbt itself. Seed tables are data, checked by nothing at startup. Combined with pinned versions in CI and a documented local setup, the requirement keeps every environment compiling the project the same way, which is a precondition for trusting CI results. The same range should be mirrored in CI images and onboarding documentation.",
+    "references": [
+      "https://docs.getdbt.com/reference/project-configs/require-dbt-version"
+    ],
+    "tags": [
+      "require",
+      "version",
+      "guard"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-159",
+    "slug": "dbt-compile-inline-for-macro-debugging",
+    "topicSlug": "debugging",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A macro generates unexpected SQL and the engineer wants to see its rendered output without building any model. Which approach shows the expansion directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run the macro through dbt seed, which prints generated SQL before loading data"
+      },
+      {
+        "id": "b",
+        "text": "Add the macro to an exposure description so docs render its expanded SQL"
+      },
+      {
+        "id": "c",
+        "text": "Compile an inline query calling the macro and read the rendered SQL output"
+      },
+      {
+        "id": "d",
+        "text": "Enable query tags so warehouse history shows the macro's unexpanded template"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Debugging Jinja means inspecting rendered SQL, and compiling an inline snippet that calls the macro shows exactly what it expands to, without building models or touching warehouse tables. Reading target/compiled output for a model using the macro achieves the same for real call sites. Seeds load CSV data and print no macro expansion. Exposures document consumers and render no SQL. Query tags label executed statements in warehouse history; they show final SQL after execution, not a safe preview, and require running something first. The habit of reading compiled SQL before running builds prevents a whole class of macro surprises. The deciding evidence is the compiled artefact and the run result together, not the folder the file happens to sit in.",
+    "references": [
+      "https://docs.getdbt.com/reference/commands/compile"
+    ],
+    "tags": [
+      "compile",
+      "inline",
+      "macro",
+      "debugging"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dbt-160",
+    "slug": "airflow-task-granularity-for-dbt-builds",
+    "topicSlug": "models",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Airflow runs the whole dbt project as one task; a single model failure retries two hundred models and hides which test gated which mart. What granularity fixes both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One task per folder, since folders already encode dependency order between models"
+      },
+      {
+        "id": "b",
+        "text": "A single task with more retries, so transient failures eventually clear themselves"
+      },
+      {
+        "id": "c",
+        "text": "Separate tasks for run and test phases, keeping each phase as one project-wide step"
+      },
+      {
+        "id": "d",
+        "text": "Model-level tasks from the manifest, so retries and test gating scope to subgraphs"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Rendering dbt's DAG into Airflow as model-level tasks — the Cosmos pattern — scopes retries to the failed subgraph and makes test gating visible per mart, instead of one opaque task whose retry replays everything. Folder-level tasks ignore actual dependencies, which cross folders freely. More retries on a monolith multiply wasted compute and still hide failure location. Splitting run and test phases project-wide keeps the blast radius and loses the interleaving where a failed test should block its own descendants only. The trade is orchestrator overhead and manifest freshness, which is why small projects may stay monolithic while large ones split. Manifest-driven orchestration also keeps Airflow tasks synchronised as models are added.",
+    "references": [
+      "https://docs.getdbt.com/docs/deploy/deploy-jobs",
+      "https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/"
+    ],
+    "tags": [
+      "airflow",
+      "task",
+      "granularity",
+      "builds"
     ],
     "source": "ai-muse"
   }

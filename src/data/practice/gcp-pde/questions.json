@@ -7,18 +7,36 @@
     "type": "single",
     "stem": "A BigQuery dashboard filters `order_date` to the last 7 days, but the job still scans the whole 4 TB fact. The table is partitioned on `order_date`. The view in front of it filters with `DATE(order_date, 'America/Los_Angeles') BETWEEN ...`. What is the first fix?",
     "options": [
-      { "id": "a", "text": "Filter on the partition column itself, with no function wrapped around it, so partition pruning can drop the other days." },
-      { "id": "b", "text": "Cluster the table on a high-cardinality surrogate key and leave the wrapped date filter as it is." },
-      { "id": "c", "text": "Turn on BI Engine and keep the view, because BI Engine replaces partitioning, at the account level." },
-      { "id": "d", "text": "Convert the table to Bigtable so scans become cheaper — applied to the whole pipeline instead of the step that needs it." }
+      {
+        "id": "a",
+        "text": "Filter on the partition column itself, with no function wrapped around it, so partition pruning can drop the other days."
+      },
+      {
+        "id": "b",
+        "text": "Cluster the table on a high-cardinality surrogate key and leave the wrapped date filter as it is."
+      },
+      {
+        "id": "c",
+        "text": "Turn on BI Engine and keep the view, because BI Engine replaces partitioning, at the account level."
+      },
+      {
+        "id": "d",
+        "text": "Convert the table to Bigtable so scans become cheaper — applied to the whole pipeline instead of the step that needs it."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** BigQuery prunes ingestion-time or column partitions only when the filter is sargable on that column. Wrapping `order_date` in `DATE(..., timezone)` hides the column from the partition pruner, so the engine opens every partition and you pay for 4 TB. Compare the raw partition column to a date range, and apply the timezone conversion to the constants or to a separate display column.\n\n**Why “Cluster the table on a high-cardinality surrogate…” is wrong:** Clustering helps inside the partitions you already opened. It does not undo a filter that disabled pruning, so the scan stays large.\n\n**Why “Turn on BI Engine and keep the…” is wrong:** BI Engine is an in-memory acceleration cache for eligible SQL. It is not a substitute for reading only seven partitions of a 4 TB table.\n\n**Why “Convert the table to Bigtable so scans…” is wrong:** Bigtable is a wide-column store for high-throughput key lookups. Moving a dashboard fact there drops SQL, partitions, and the BI model.",
     "references": [
       "https://cloud.google.com/bigquery/docs/querying-partitioned-tables",
       "https://cloud.google.com/bigquery/docs/partitioned-tables"
     ],
-    "tags": ["bigquery", "partitioning", "cost"],
+    "tags": [
+      "bigquery",
+      "partitioning",
+      "cost"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -30,17 +48,34 @@
     "type": "single",
     "stem": "After pruning to a single day, analysts still filter `country` and `customer_id` and the slot-seconds stay high. The day's partition is about 80 GB. `country` has 12 values and `customer_id` is the usual second predicate. How do you lay the table out?",
     "options": [
-      { "id": "a", "text": "Keep the date partition and cluster on `country`, then `customer_id`, in the order queries filter them." },
-      { "id": "b", "text": "Drop partitioning and cluster only on `customer_id`, because clustering replaces partitions, for historical and new data." },
-      { "id": "c", "text": "Partition by `customer_id` so each customer is a partition — for every run that touches `country`." },
-      { "id": "d", "text": "Add a separate table per country and UNION them in every dashboard." }
+      {
+        "id": "a",
+        "text": "Keep the date partition and cluster on `country`, then `customer_id`, in the order queries filter them."
+      },
+      {
+        "id": "b",
+        "text": "Drop partitioning and cluster only on `customer_id`, because clustering replaces partitions, for historical and new data."
+      },
+      {
+        "id": "c",
+        "text": "Partition by `customer_id` so each customer is a partition — for every run that touches `country`."
+      },
+      {
+        "id": "d",
+        "text": "Add a separate table per country and UNION them in every dashboard."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Partitioning limits the days you open. Clustering sorts blocks inside those partitions so a filter on `country` and then `customer_id` can skip blocks. The column order should follow the predicates you actually use. An 80 GB day is large enough that clustering pays for itself. You do not give up the date partition to get it.\n\n**Why “Drop partitioning and cluster only on `customer_id`,…” is wrong:** Without the date partition, every query that asks for \"last 7 days\" is back to scanning the table and hoping the cluster sort is enough. The two features solve different filters.\n\n**Why “Partition by `customer_id` so each customer is…” is wrong:** Partitioning on a high-cardinality key creates a huge number of tiny partitions and hits BigQuery's partition limits. `customer_id` belongs in the cluster list, not the partition expression.\n\n**Why “Add a separate table per country and…” is wrong:** A table per country makes every cross-country question a UNION and every new country a DDL change. Clustering already isolates country blocks.",
     "references": [
       "https://cloud.google.com/bigquery/docs/clustered-tables"
     ],
-    "tags": ["bigquery", "clustering"],
+    "tags": [
+      "bigquery",
+      "clustering"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -52,18 +87,36 @@
     "type": "single",
     "stem": "A Pub/Sub push subscription feeds a service that inserts into BigQuery. After a deploy, finance sees the same `payment_id` two or three times. You need one row per payment even when Pub/Sub redelivers. What is the durable fix?",
     "options": [
-      { "id": "a", "text": "Upsert on `payment_id` so a redelivery updates the same row. Keep the consumer idempotent even if the subscription offers stronger delivery." },
-      { "id": "b", "text": "Switch the subscription to pull and assume pull never redelivers — as part of the ingesting and processing setup for the whole team, and handled downstream by whoever consumes the output." },
-      { "id": "c", "text": "Insert with streaming inserts and no key, and raise the ack deadline to 10 minutes, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "d", "text": "Ack the message before the BigQuery write so the subscriber stays fast, applied to the whole pipeline instead of the step that needs it." }
+      {
+        "id": "a",
+        "text": "Upsert on `payment_id` so a redelivery updates the same row. Keep the consumer idempotent even if the subscription offers stronger delivery."
+      },
+      {
+        "id": "b",
+        "text": "Switch the subscription to pull and assume pull never redelivers — as part of the ingesting and processing setup for the whole team, and handled downstream by whoever consumes the output."
+      },
+      {
+        "id": "c",
+        "text": "Insert with streaming inserts and no key, and raise the ack deadline to 10 minutes, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "d",
+        "text": "Ack the message before the BigQuery write so the subscriber stays fast, applied to the whole pipeline instead of the step that needs it."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Pub/Sub is at-least-once unless you have deliberately configured exactly-once delivery and every hop honors it. A deploy, a crash after the write, or a slow ack still produces a second delivery. The warehouse row has to be idempotent on the business key. A MERGE on `payment_id` makes the second delivery a no-op update instead of a second fact. That remains necessary even when the subscription itself reduces duplicates, because the bug is \"two writes,\" not \"two network packets.\"\n\n**Why “Switch the subscription to pull and assume…” is wrong:** Pull subscriptions redeliver too, whenever the ack deadline passes or the client crashes after processing and before acking.\n\n**Why “Insert with streaming inserts and no key,…” is wrong:** A longer ack deadline reduces accidental redelivery. It does not give you a key. A retry still inserts a second row.\n\n**Why “Ack the message before the BigQuery write…” is wrong:** Acking before the write drops the message if the write then fails. You trade duplicates for silent loss.",
     "references": [
       "https://cloud.google.com/pubsub/docs/exactly-once-delivery",
       "https://cloud.google.com/bigquery/docs/write-api"
     ],
-    "tags": ["pubsub", "idempotency", "bigquery"],
+    "tags": [
+      "pubsub",
+      "idempotency",
+      "bigquery"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -75,17 +128,35 @@
     "type": "single",
     "stem": "A new pipeline must land about 50,000 events per second into a partitioned BigQuery table, with a defined commit offset and without the legacy streaming-insert quotas. Which API do you build against?",
     "options": [
-      { "id": "a", "text": "The BigQuery Storage Write API, with a committed stream (or exactly-once semantics where the client can retry a stream offset)." },
-      { "id": "b", "text": "The legacy `tabledata.insertAll` streaming inserts, because they are the current recommended path, for historical and new data." },
-      { "id": "c", "text": "Load jobs that upload a CSV every second from the subscriber, using the settings inherited from the parent configuration." },
-      { "id": "d", "text": "BigQuery Omni reading the events from another cloud on each query, relying on the built-in defaults for retries and timeouts." }
+      {
+        "id": "a",
+        "text": "The BigQuery Storage Write API, with a committed stream (or exactly-once semantics where the client can retry a stream offset)."
+      },
+      {
+        "id": "b",
+        "text": "The legacy `tabledata.insertAll` streaming inserts, because they are the current recommended path, for historical and new data."
+      },
+      {
+        "id": "c",
+        "text": "Load jobs that upload a CSV every second from the subscriber, using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "d",
+        "text": "BigQuery Omni reading the events from another cloud on each query, relying on the built-in defaults for retries and timeouts."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The Storage Write API is the supported high-throughput ingest path into BigQuery. Committed streams give you an offset you can retry, which is how you avoid the \"did that insert land?\" problem of fire-and-forget streaming inserts. It is the API Google documents for new streaming ingestion.\n\n**Why “The legacy `tabledata.insertAll` streaming inserts, because they…” is wrong:** `insertAll` is the legacy streaming API. New designs should not start there, and it does not give the same stream-offset commit model.\n\n**Why “Load jobs that upload a CSV every…” is wrong:** A load job per second creates a queue of load jobs, small files, and a lag profile that fights a 50k-events-per-second feed. Load jobs fit batches, not this rate.\n\n**Why “BigQuery Omni reading the events from another…” is wrong:** BigQuery Omni queries data that already lives in another cloud. It is not an ingest API for a Pub/Sub-shaped feed you are receiving in Google Cloud.",
     "references": [
       "https://cloud.google.com/bigquery/docs/write-api"
     ],
-    "tags": ["bigquery", "storage-write-api", "streaming"],
+    "tags": [
+      "bigquery",
+      "storage-write-api",
+      "streaming"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -97,18 +168,36 @@
     "type": "single",
     "stem": "A Dataflow pipeline counts ad clicks per hour. When a mobile network delays a batch by two hours, those clicks land in the hour Dataflow processed them, and the real hour looks empty. Late data up to three hours must still correct the right hour. What do you configure?",
     "options": [
-      { "id": "a", "text": "Event-time windows on the click timestamp, with allowed lateness of three hours so late panes can update that hour." },
-      { "id": "b", "text": "Processing-time windows, and a larger worker machine type so the spike fits in memory — at the account level." },
-      { "id": "c", "text": "A global window and a daily batch, because Dataflow cannot window streams, using the inherited settings." },
-      { "id": "d", "text": "Drop elements whose event time is more than a minute behind the watermark, relying on naming conventions instead of explicit configuration." }
+      {
+        "id": "a",
+        "text": "Event-time windows on the click timestamp, with allowed lateness of three hours so late panes can update that hour."
+      },
+      {
+        "id": "b",
+        "text": "Processing-time windows, and a larger worker machine type so the spike fits in memory — at the account level."
+      },
+      {
+        "id": "c",
+        "text": "A global window and a daily batch, because Dataflow cannot window streams, using the inherited settings."
+      },
+      {
+        "id": "d",
+        "text": "Drop elements whose event time is more than a minute behind the watermark, relying on naming conventions instead of explicit configuration."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Event time is the timestamp in the click, not the timestamp of the worker. Allowed lateness keeps the window open long enough for a pane to arrive up to three hours late and update the hour the click actually happened. That is the Beam model Dataflow implements, and it is the requirement written in the stem.\n\n**Why “Processing-time windows, and a larger worker machine…” is wrong:** Processing time stamps the click when the worker sees it. A two-hour delay files the click in the wrong hour no matter how large the worker is. Memory does not rewrite the clock.\n\n**Why “A global window and a daily batch,…” is wrong:** Dataflow's model is windowing. A global window plus a daily batch gives up the hourly dashboard instead of fixing it.\n\n**Why “Drop elements whose event time is more…” is wrong:** Dropping anything older than a minute throws away the late clicks the business said must correct the hour. The chart looks tidy because the data is gone.",
     "references": [
       "https://cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
       "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data"
     ],
-    "tags": ["dataflow", "event-time", "windows"],
+    "tags": [
+      "dataflow",
+      "event-time",
+      "windows"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -120,17 +209,35 @@
     "type": "single",
     "stem": "You must schedule a DAG that runs a Dataflow flex template, then a BigQuery query that fails the DAG when a row-count test fails, then a Dataproc job, with per-task retries and a backfill of last month. The team already writes Airflow. Which control plane do you choose?",
     "options": [
-      { "id": "a", "text": "Cloud Composer, and express the three tasks, the test, the retries, and the backfill as an Airflow DAG." },
-      { "id": "b", "text": "Cloud Workflows only, because Workflows replaces Composer for data-aware backfills, with the same configuration copied across every environment." },
-      { "id": "c", "text": "A Cloud Scheduler job that starts all three services at once and hopes the query finishes before Dataproc." },
-      { "id": "d", "text": "A BigQuery scheduled query that also submits the Dataflow and Dataproc jobs." }
+      {
+        "id": "a",
+        "text": "Cloud Composer, and express the three tasks, the test, the retries, and the backfill as an Airflow DAG."
+      },
+      {
+        "id": "b",
+        "text": "Cloud Workflows only, because Workflows replaces Composer for data-aware backfills, with the same configuration copied across every environment."
+      },
+      {
+        "id": "c",
+        "text": "A Cloud Scheduler job that starts all three services at once and hopes the query finishes before Dataproc."
+      },
+      {
+        "id": "d",
+        "text": "A BigQuery scheduled query that also submits the Dataflow and Dataproc jobs."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Cloud Composer is managed Airflow. A DAG gives you task order, retries, a sensor or a branch when the row-count test fails, and `airflow dags backfill` (or a catchup run) for last month. The team already writes that model, and the jobs in the stem are the heterogeneous data tasks Airflow is for.\n\n**Why “Cloud Workflows only, because Workflows replaces Composer…” is wrong:** Workflows orchestrates HTTP and connector steps. It does not give you Airflow's data intervals, task retries as DAG tasks, or a backfill of a month of data intervals. Using it here throws away the tool the team already knows how to operate.\n\n**Why “A Cloud Scheduler job that starts all…” is wrong:** Firing all three at the hour with no edge between them races the query against Dataproc. There is no row-count gate and no backfill.\n\n**Why “A BigQuery scheduled query that also submits…” is wrong:** A scheduled query runs SQL. It is not a submitter for Dataflow and Dataproc, and it has no task graph.",
     "references": [
       "https://cloud.google.com/composer/docs/composer-3/composer-overview"
     ],
-    "tags": ["composer", "airflow", "orchestration"],
+    "tags": [
+      "composer",
+      "airflow",
+      "orchestration"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -142,17 +249,35 @@
     "type": "single",
     "stem": "A BigQuery table of customers is queried by many authorized views. `email` and `national_id` must be visible only to a small compliance group, including when someone copies the column into a new table via a job. What do you attach?",
     "options": [
-      { "id": "a", "text": "Policy tags from Data Catalog / Dataplex on those columns, with the Fine-Grained Reader role only on the compliance group." },
-      { "id": "b", "text": "A view that omits the columns, and GRANT SELECT on the base table to the same analysts." },
-      { "id": "c", "text": "Table expiration of 1 day so the PII disappears, triggered by time rather than by the arrival of the data." },
-      { "id": "d", "text": "BigQuery's BI Engine reservation, limited to the compliance project, as part of the designing data processing systems setup for the whole team." }
+      {
+        "id": "a",
+        "text": "Policy tags from Data Catalog / Dataplex on those columns, with the Fine-Grained Reader role only on the compliance group."
+      },
+      {
+        "id": "b",
+        "text": "A view that omits the columns, and GRANT SELECT on the base table to the same analysts."
+      },
+      {
+        "id": "c",
+        "text": "Table expiration of 1 day so the PII disappears, triggered by time rather than by the arrival of the data."
+      },
+      {
+        "id": "d",
+        "text": "BigQuery's BI Engine reservation, limited to the compliance project, as part of the designing data processing systems setup for the whole team."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Column-level access control uses policy tags. A user without Fine-Grained Reader on the tag cannot read the column, and BigQuery enforces that on the column even when the query goes through a view or writes a new table. The rest of the row stays available for the dashboards that do not need the identifier.\n\n**Why “A view that omits the columns, and…” is wrong:** Granting SELECT on the base table hands out `email` and `national_id` to everyone you were trying to exclude. A view only helps if the base table is not also granted.\n\n**Why “Table expiration of 1 day so the…” is wrong:** Expiring the table deletes the customers, not the permission. The next load brings the same columns back, still readable.\n\n**Why “BigQuery's BI Engine reservation, limited to the…” is wrong:** BI Engine is a query accelerator. It does not classify or restrict a column.",
     "references": [
       "https://cloud.google.com/bigquery/docs/column-level-security-intro"
     ],
-    "tags": ["iam", "policy-tags", "pii"],
+    "tags": [
+      "iam",
+      "policy-tags",
+      "pii"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -164,18 +289,36 @@
     "type": "single",
     "stem": "A product serves the latest sensor reading for a device id at a few milliseconds, with millions of writes per second. Analysts, separately, need SQL over a day of those readings. Where do the two copies live?",
     "options": [
-      { "id": "a", "text": "Bigtable for the key lookup, and BigQuery for the analytical SQL, fed by an export or a stream from the same events." },
-      { "id": "b", "text": "BigQuery only, and point the product's hot path at a SELECT of the latest row, at the account level." },
-      { "id": "c", "text": "Bigtable only, and have analysts write SQL against Bigtable — across the storing the data configuration rather than a single object." },
-      { "id": "d", "text": "Cloud Storage CSV files, read by the product on every request, as the standard approach for storing the data in this account." }
+      {
+        "id": "a",
+        "text": "Bigtable for the key lookup, and BigQuery for the analytical SQL, fed by an export or a stream from the same events."
+      },
+      {
+        "id": "b",
+        "text": "BigQuery only, and point the product's hot path at a SELECT of the latest row, at the account level."
+      },
+      {
+        "id": "c",
+        "text": "Bigtable only, and have analysts write SQL against Bigtable — across the storing the data configuration rather than a single object."
+      },
+      {
+        "id": "d",
+        "text": "Cloud Storage CSV files, read by the product on every request, as the standard approach for storing the data in this account."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Bigtable is built for high-throughput reads and writes by key. A \"latest reading for this device\" is that access pattern. BigQuery is built for scans and SQL aggregations over a day of history. Feeding both from the event stream lets each engine do the job it is priced and designed for.\n\n**Why “BigQuery only, and point the product's hot…” is wrong:** BigQuery will answer the lookup, slowly and expensively, under a latency SLO the product cannot miss. A few milliseconds at millions of writes per second is not a warehouse query.\n\n**Why “Bigtable only, and have analysts write SQL…” is wrong:** Bigtable is not a SQL warehouse. Analysts would be writing application code for every aggregate, and you would still want a columnar store for the day's scan.\n\n**Why “Cloud Storage CSV files, read by the…” is wrong:** A CSV on every product request is neither a low-latency key lookup nor a warehouse. It is a file.",
     "references": [
       "https://cloud.google.com/bigtable/docs/overview",
       "https://cloud.google.com/bigquery/docs/introduction"
     ],
-    "tags": ["bigtable", "bigquery", "storage"],
+    "tags": [
+      "bigtable",
+      "bigquery",
+      "storage"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -187,17 +330,35 @@
     "type": "single",
     "stem": "Raw JSON lands in a Cloud Storage bucket, is converted to partitioned Parquet in BigQuery within an hour, and is never read again after 30 days except for a rare replay. Storage cost on the Standard class is now larger than the BigQuery table. What do you configure?",
     "options": [
-      { "id": "a", "text": "A lifecycle rule that moves objects older than 30 days to Coldline or Archive, and deletes them on the retention the replay policy allows." },
-      { "id": "b", "text": "Set the BigQuery table to expire every night so the raw bucket can stay Standard — across the storing the data configuration rather than a single object." },
-      { "id": "c", "text": "Disable versioning and also turn off object lifecycle, because lifecycle deletes partitions, using the settings inherited from the parent configuration." },
-      { "id": "d", "text": "Move the raw JSON into Bigtable after day one — applied to the whole pipeline instead of the step that needs it." }
+      {
+        "id": "a",
+        "text": "A lifecycle rule that moves objects older than 30 days to Coldline or Archive, and deletes them on the retention the replay policy allows."
+      },
+      {
+        "id": "b",
+        "text": "Set the BigQuery table to expire every night so the raw bucket can stay Standard — across the storing the data configuration rather than a single object."
+      },
+      {
+        "id": "c",
+        "text": "Disable versioning and also turn off object lifecycle, because lifecycle deletes partitions, using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "d",
+        "text": "Move the raw JSON into Bigtable after day one — applied to the whole pipeline instead of the step that needs it."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Once the analytical copy is in BigQuery, the raw objects are a replay archive. A lifecycle rule changes storage class with age and can delete on a longer horizon. You stop paying Standard prices for objects nobody reads, and a rare replay still has the files until the delete age.\n\n**Why “Set the BigQuery table to expire every…” is wrong:** Expiring the BigQuery table deletes the data analysts query. The cost problem is the raw bucket, not the table you just built.\n\n**Why “Disable versioning and also turn off object…” is wrong:** Lifecycle rules are what move or delete the old objects. Turning them off keeps the Standard-class bill. They do not delete BigQuery partitions.\n\n**Why “Move the raw JSON into Bigtable after…” is wrong:** Bigtable is the wrong store for a replay archive of JSON files. You would pay for a key-value cluster to hold data you already have as objects.",
     "references": [
       "https://cloud.google.com/storage/docs/lifecycle"
     ],
-    "tags": ["gcs", "lifecycle", "cost"],
+    "tags": [
+      "gcs",
+      "lifecycle",
+      "cost"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -209,17 +370,35 @@
     "type": "single",
     "stem": "An AlloyDB database is the system of record for orders. The warehouse must reflect commits within a few minutes, and a nightly full dump has started to lock the primary. What do you use to feed BigQuery?",
     "options": [
-      { "id": "a", "text": "Datastream change data capture into BigQuery, and MERGE on the primary key so updates and deletes apply once." },
-      { "id": "b", "text": "A bigger nightly `pg_dump` compressed to Cloud Storage, loaded with WRITE_TRUNCATE — relying on the built-in defaults for retries and timeouts." },
-      { "id": "c", "text": "Federate every dashboard query to AlloyDB with a BigQuery external connection and no replica, at the account level." },
-      { "id": "d", "text": "Pub/Sub with the application dual-writing the same transaction to a topic and to AlloyDB, with no idempotency key." }
+      {
+        "id": "a",
+        "text": "Datastream change data capture into BigQuery, and MERGE on the primary key so updates and deletes apply once."
+      },
+      {
+        "id": "b",
+        "text": "A bigger nightly `pg_dump` compressed to Cloud Storage, loaded with WRITE_TRUNCATE — relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "c",
+        "text": "Federate every dashboard query to AlloyDB with a BigQuery external connection and no replica, at the account level."
+      },
+      {
+        "id": "d",
+        "text": "Pub/Sub with the application dual-writing the same transaction to a topic and to AlloyDB, with no idempotency key."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Datastream reads the database change stream and replicates into BigQuery without a full dump of the primary. A merge on the primary key applies inserts, updates, and deletes, so a replay does not create a second order. The primary stops taking a nightly lock from a full extract.\n\n**Why “A bigger nightly `pg_dump` compressed to Cloud…” is wrong:** A larger dump still reads the whole table and still locks or at least loads the primary. WRITE_TRUNCATE also throws away the warehouse copy for the duration of the load.\n\n**Why “Federate every dashboard query to AlloyDB with…” is wrong:** Federation sends analytical SQL at the OLTP database on every dashboard refresh. That is the load you are trying to remove, and a few-minute replica is a better isolation boundary.\n\n**Why “Pub/Sub with the application dual-writing the same…” is wrong:** Dual-writing without a key means the topic and the database disagree whenever one write fails. CDC from the database log is one stream of committed changes, which is the stream you can merge.",
     "references": [
       "https://cloud.google.com/datastream/docs/overview"
     ],
-    "tags": ["datastream", "cdc", "bigquery"],
+    "tags": [
+      "datastream",
+      "cdc",
+      "bigquery"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -231,17 +410,35 @@
     "type": "single",
     "stem": "A BigQuery project pays on-demand, and three scheduled dbt jobs plus a Looker explore now scan enough bytes that the monthly bill spikes whenever someone adds a dashboard. The jobs are steady, every hour, and you can shape them. What purchasing model fits a steady scan volume you can forecast?",
     "options": [
-      { "id": "a", "text": "A slot reservation (editions / capacity) sized to the steady jobs, with on-demand left only for unpredictable ad-hoc queries if you still need it." },
-      { "id": "b", "text": "Stay on-demand and SELECT * in the explores so the bytes are at least predictable, relying on the built-in defaults for retries and timeouts." },
-      { "id": "c", "text": "Move the fact to Cloud SQL and keep Looker pointed at it, with the retention and cleanup rules left at their defaults." },
-      { "id": "d", "text": "Disable the query cache so every dashboard pays the same amount, through a single shared setting for the entire account." }
+      {
+        "id": "a",
+        "text": "A slot reservation (editions / capacity) sized to the steady jobs, with on-demand left only for unpredictable ad-hoc queries if you still need it."
+      },
+      {
+        "id": "b",
+        "text": "Stay on-demand and SELECT * in the explores so the bytes are at least predictable, relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "c",
+        "text": "Move the fact to Cloud SQL and keep Looker pointed at it, with the retention and cleanup rules left at their defaults."
+      },
+      {
+        "id": "d",
+        "text": "Disable the query cache so every dashboard pays the same amount, through a single shared setting for the entire account."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** On-demand bills the bytes scanned. A steady hourly workload is exactly what a slot reservation is for: you pay for capacity you can schedule, and extra dashboards compete for slots instead of silently multiplying the byte bill. Ad-hoc exploration can stay on-demand in another project or reservation if its volume is bursty. You still fix the queries that scan too much. The reservation stops the pricing model from punishing a known schedule.\n\n**Why “Stay on-demand and SELECT * in the…” is wrong:** SELECT * increases bytes. Predictable in the sense of \"always expensive\" is not the goal.\n\n**Why “Move the fact to Cloud SQL and…” is wrong:** Cloud SQL is not the analytical engine for this fact, and Looker on the operational database recreates the scan problem on a worse engine.\n\n**Why “Disable the query cache so every dashboard…” is wrong:** The cache reduces repeat scans. Turning it off makes the on-demand bill worse. It does not change the pricing model.",
     "references": [
       "https://cloud.google.com/bigquery/docs/reservations-intro"
     ],
-    "tags": ["slots", "cost", "bigquery"],
+    "tags": [
+      "slots",
+      "cost",
+      "bigquery"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -253,18 +450,834 @@
     "type": "single",
     "stem": "Twelve Looker explores each recompute the same `SUM(amount) GROUP BY country, day` over a clustered fact. The definition is identical and the base table is append-only within the day. What cuts the repeated scan without giving each explore its own copy of the logic?",
     "options": [
-      { "id": "a", "text": "A BigQuery materialized view of that aggregate, and point the explores at it (or let BigQuery rewrite eligible queries onto it)." },
-      { "id": "b", "text": "Twelve scheduled queries that each write a private table with a slightly different filter — across the preparing and using data configuration rather than a single object." },
-      { "id": "c", "text": "A BI Engine reservation and no change to the SQL, even though the aggregate is recomputed from raw rows every time the cache misses." },
-      { "id": "d", "text": "Export the fact to CSV each hour and aggregate in the BI tool — relying on the built-in defaults for retries and timeouts." }
+      {
+        "id": "a",
+        "text": "A BigQuery materialized view of that aggregate, and point the explores at it (or let BigQuery rewrite eligible queries onto it)."
+      },
+      {
+        "id": "b",
+        "text": "Twelve scheduled queries that each write a private table with a slightly different filter — across the preparing and using data configuration rather than a single object."
+      },
+      {
+        "id": "c",
+        "text": "A BI Engine reservation and no change to the SQL, even though the aggregate is recomputed from raw rows every time the cache misses."
+      },
+      {
+        "id": "d",
+        "text": "Export the fact to CSV each hour and aggregate in the BI tool — relying on the built-in defaults for retries and timeouts."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A materialized view stores the aggregate and BigQuery can refresh it incrementally for supported queries, including many append-style aggregates. The twelve explores share one definition. Eligible queries can be rewritten onto the materialized view, so a new explore does not have to be taught a private table name to stop scanning the fact.\n\n**Why “Twelve scheduled queries that each write a…” is wrong:** Twelve scheduled queries are twelve definitions. They drift the first time someone edits one country's filter, which is how the metric becomes twelve metrics.\n\n**Why “A BI Engine reservation and no change…” is wrong:** BI Engine accelerates queries that hit its cache. A cache miss still scans the fact, and you have not given the explores a single maintained aggregate.\n\n**Why “Export the fact to CSV each hour…” is wrong:** Aggregating CSV in the BI tool moves the scan into every report and drops partitioning, clustering, and one governed definition.",
     "references": [
       "https://cloud.google.com/bigquery/docs/materialized-views-intro"
     ],
-    "tags": ["materialized-views", "bigquery", "bi"],
+    "tags": [
+      "materialized-views",
+      "bigquery",
+      "bi"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "gcp-013",
+    "slug": "bigquery-slot-reservations-versus-on-demand-for-steady",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A team runs predictable heavy BigQuery workloads all day and occasional ad-hoc queries. On-demand billing spikes unpredictably. What purchasing design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Slot reservations sized for the steady baseline, with workload isolation so ad-hoc queries cannot starve pipelines"
+      },
+      {
+        "id": "b",
+        "text": "Stay on-demand and ask analysts to run heavy queries at night when per-query pricing is presumably cheaper"
+      },
+      {
+        "id": "c",
+        "text": "Buy maximum slots for the peak hour and let them idle, because unused slots bank credit for later use"
+      },
+      {
+        "id": "d",
+        "text": "Move steady workloads to scheduled queries, since scheduling changes the billing model to flat rate automatically"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "On-demand pricing charges per bytes scanned, which suits spiky or light use but makes steady heavy workloads expensive and unpredictable. Editions slot reservations buy capacity, smoothing cost for the baseline, while separate reservations or assignments isolate production pipelines from ad-hoc exploration. Autoscaling can absorb peaks above baseline without paying peak prices around the clock. Worked example: baseline pipelines consume a steady slot pool all day, analysts draw from a separate capped reservation, and month-end peaks autoscale briefly. Finance gets a predictable bill and the morning pipeline stops competing with dashboard refreshes. Night-running does not change per-byte pricing, and scheduling a query changes when it runs, not how it is billed; both answers mistake timing for the pricing model itself. Slot utilisation history by project and job type over representative weeks, including peak business periods.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/reservations-intro"
+    ],
+    "tags": [
+      "bigquery",
+      "slot",
+      "reservations",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-014",
+    "slug": "partition-expiration-and-storage-cost-control",
+    "topicSlug": "storing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An events table partitioned by day grows forever; queries only need ninety days, but compliance requires seven years of raw events in cheap storage. What design satisfies both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep all partitions in BigQuery forever, because storage is cheap relative to query cost in every case"
+      },
+      {
+        "id": "b",
+        "text": "Partition expiration on the query table, with raw events archived to Cloud Storage in a colder class"
+      },
+      {
+        "id": "c",
+        "text": "Delete partitions after ninety days and rely on backups if compliance ever asks for older raw events"
+      },
+      {
+        "id": "d",
+        "text": "Cluster the table by event type so old partitions become cheaper to store as the table keeps growing"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Hot queryable storage and long-term archive are different tiers with different prices and access patterns. Expiring partitions from the BigQuery table bounds its size and scan risk, while the raw archive in Cloud Storage cold classes satisfies retention at a fraction of the cost, restorable if ever needed. Deleting outright gambles compliance on nobody asking, which is not a retention policy. Worked example: the events table holds a rolling ninety days, nightly exports land in archive storage with lifecycle rules, and a compliance restore test retrieves a two-year-old day within hours. Storage cost falls while the retention obligation stays provably met. Clustering organises data within partitions for query pruning; it does not reduce the bytes stored, so it cannot answer a growth and retention problem no matter how well chosen the cluster keys are. Schema, partition layout, and checksums, tested by periodic restore drills rather than assumed readable.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/partitioned-tables"
+    ],
+    "tags": [
+      "partition",
+      "expiration",
+      "storage",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-015",
+    "slug": "pub-sub-ordering-keys-and-their-cost",
+    "topicSlug": "ingest-process",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A payment system publishes account events to Pub/Sub; events for one account must process in order, but global ordering is unnecessary. What design applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Global ordering across the topic, because payment events are important and order should never be risked"
+      },
+      {
+        "id": "b",
+        "text": "No ordering, with consumers sorting by timestamp, because event timestamps always reflect true sequence"
+      },
+      {
+        "id": "c",
+        "text": "Ordering keys per account, accepting that ordered delivery constrains throughput per key by design"
+      },
+      {
+        "id": "d",
+        "text": "One topic per account, because ordering guarantees only exist within a single dedicated topic per entity"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Pub/Sub ordering keys guarantee delivery order for messages sharing a key while allowing parallelism across keys, which matches per-account sequencing exactly. The trade-off is throughput and head-of-line blocking per key: a stuck message delays its account's stream. Global ordering would serialise the whole system for a requirement nobody has, and timestamp sorting fails under clock skew and retries. Worked example: account events process in publish order even during a consumer deploy, while other accounts continue in parallel. When one account's events stall on a poison message, only that account pauses and the dead-letter policy surfaces it. Timestamp sorting is the seductive answer: producer clocks differ, retries reorder arrival, and equal timestamps are ambiguous, so the reconstructed order is a guess presented as a guarantee. Duplicates and redelivery; ordering does not provide exactly-once processing by itself.",
+    "references": [
+      "https://cloud.google.com/pubsub/docs/ordering"
+    ],
+    "tags": [
+      "ordering",
+      "keys",
+      "their",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-016",
+    "slug": "dataflow-exactly-once-and-idempotent-sinks",
+    "topicSlug": "ingest-process",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A streaming Dataflow job writes aggregates to BigQuery. During a worker restart, some windows are written twice and totals inflate. What is the correct mental model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dataflow guarantees exactly-once end to end, so duplicates must come from the source publishing twice"
+      },
+      {
+        "id": "b",
+        "text": "Increasing worker count prevents restarts, eliminating duplicate writes without changing the sink design at all"
+      },
+      {
+        "id": "c",
+        "text": "Writing to a partitioned table makes duplicates harmless, because partitions deduplicate rows automatically"
+      },
+      {
+        "id": "d",
+        "text": "Streaming delivery is at-least-once at sinks unless the sink is idempotent; design writes to deduplicate"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Dataflow's model provides exactly-once processing semantics internally through checkpointing and deduplication of bundles, but external sinks receive at-least-once writes unless they support idempotency, such as the Storage Write API's exactly-once mode or merge-based loading keyed by window and entity. Sink design, not hope, determines whether restarts inflate totals. Worked example: the job switches to idempotent writes keyed by window and account, and a forced worker restart during testing produces identical totals. The duplicate-inflation incident class closes without changing the streaming logic itself. Blaming the source ignores the restart correlation in the incident timeline; and partitions organise rows, they never deduplicate them, so duplicated aggregates sit side by side in the same partition. The Storage Write API with committed streams, designed for exactly-once delivery semantics.",
+    "references": [
+      "https://cloud.google.com/dataflow/docs/concepts/streaming-pipelines"
+    ],
+    "tags": [
+      "dataflow",
+      "exactly",
+      "once",
+      "idempotent"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-017",
+    "slug": "dataproc-versus-serverless-spark-versus-dataflow",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A team runs occasional Spark batch jobs for forty minutes daily and maintains a permanent Dataproc cluster that idles the rest of the day. What should they evaluate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serverless Spark or ephemeral clusters, paying for job duration instead of an idle permanent cluster"
+      },
+      {
+        "id": "b",
+        "text": "A larger permanent cluster, because jobs finish faster and total cost falls despite the idle hours daily"
+      },
+      {
+        "id": "c",
+        "text": "Dataflow for everything, because Spark jobs convert automatically and streaming is always the modern answer"
+      },
+      {
+        "id": "d",
+        "text": "Keeping the cluster but stopping it manually each evening, relying on the team to remember every day"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Permanent clusters charge for provisioned nodes whether or not work runs. Ephemeral clusters created per job, or serverless Spark, align cost with the forty minutes of actual compute and remove cluster maintenance. The trade-off is startup time and less control over the environment, which matters for latency-sensitive or highly customised workloads but not for a daily batch window. Worked example: the daily job moves to an ephemeral cluster spun up by the scheduler and deleted on completion. Monthly compute cost falls by most of its previous total, and a failed job leaves no zombie cluster billing overnight. Manual stop routines fail on the first holiday, incident, or new team member; automation of lifecycle is the point, and a bigger idle cluster only idles more expensively. Continuous utilisation, strict startup latency, or specialised configurations that serverless options cannot express.",
+    "references": [
+      "https://cloud.google.com/dataproc/docs/concepts/overview"
+    ],
+    "tags": [
+      "dataproc",
+      "versus",
+      "serverless",
+      "spark"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-018",
+    "slug": "composer-environment-sizing-and-worker-autoscaling",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Cloud Composer tasks queue for hours at month end while the environment idles mid-month. The team proposes a permanently larger environment. What is the better analysis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enlarge every component permanently, because month-end queues prove the whole environment is undersized overall"
+      },
+      {
+        "id": "b",
+        "text": "Separate scheduler, worker, and task resource needs; scale workers for peaks and right-size task requests"
+      },
+      {
+        "id": "c",
+        "text": "Move all tasks to a single large worker, because queueing comes from task distribution overhead between workers"
+      },
+      {
+        "id": "d",
+        "text": "Reduce DAG count by merging pipelines, since Composer cost is driven mainly by the number of DAG files"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Composer environments have distinct components: schedulers parse and schedule, workers execute tasks, and each task declares its own resource requests. Month-end queues usually mean worker capacity or oversized task requests, not scheduler size. Autoscaling workers and honest per-task resources absorb peaks without paying peak prices all month, while a blanket enlargement bills permanently for a monthly event. Worked example: metrics show workers saturated while schedulers idle, and several tasks request far more memory than they use. Right-sizing requests and enabling worker autoscaling clears the month-end queue at lower average cost than the proposed enlargement. Merging DAGs changes organisation, not execution capacity; the same tasks still need the same worker resources, now with worse failure isolation between pipelines. Task queue time versus execution time, plus scheduler heartbeat and parsing metrics during the peak.",
+    "references": [
+      "https://cloud.google.com/composer/docs/concepts/overview"
+    ],
+    "tags": [
+      "composer",
+      "environment",
+      "sizing",
+      "worker"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-019",
+    "slug": "authorized-views-versus-copying-filtered-data",
+    "topicSlug": "analysis",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts need aggregate sales by region but must not access customer-level rows in the source dataset. A team copies aggregates nightly to a shared dataset. What is the cleaner control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nightly aggregate copies, because views cannot enforce aggregation and analysts could reverse-engineer rows anyway"
+      },
+      {
+        "id": "b",
+        "text": "Granting analysts source access with a policy document asking them to query only aggregate columns ever"
+      },
+      {
+        "id": "c",
+        "text": "Authorized views exposing only aggregates, granted access to source data without granting analysts the source"
+      },
+      {
+        "id": "d",
+        "text": "Row-level security on the source table, because filtering rows also prevents seeing customer-level detail"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Authorized views run with the view owner's access to source data while consumers see only what the view exposes, enabling aggregate sharing without row-level access and without copies to refresh or reconcile. Copies go stale, multiply governance surface, and still need the same access decisions. Row-level security filters which rows are visible but still exposes row-level detail for permitted rows. Worked example: analysts query the regional aggregate view in real time, cannot select from the customer table, and the nightly copy job is deleted. When the aggregation definition changes, one view updates instead of a copy pipeline and its downstream reports. The policy-document answer is not a control; the first curious or careless query reads customer rows, and the audit log shows access the organisation granted while claiming to withhold it. Small-group disclosure: aggregates over tiny populations can reveal individual values and need thresholds.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/authorized-views"
+    ],
+    "tags": [
+      "authorized",
+      "views",
+      "versus",
+      "copying"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-020",
+    "slug": "row-access-policies-with-group-membership",
+    "topicSlug": "design-systems",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Regional managers should see only their region's rows in a shared BigQuery table, and managers change regions quarterly. What design keeps this maintainable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A separate table per region, rebuilt nightly, so each manager's access is a simple dataset grant decision"
+      },
+      {
+        "id": "b",
+        "text": "A view per manager with their region hardcoded, updated manually whenever assignments change each quarter"
+      },
+      {
+        "id": "c",
+        "text": "Application-side filtering in the dashboard, because the table itself is only accessed through that dashboard"
+      },
+      {
+        "id": "d",
+        "text": "Row access policies filtering by region, with grants managed through groups that reflect current assignments"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Row access policies attach a filter predicate to the table for specified grantees, so one governed table serves every region and direct queries are filtered too, not only dashboard traffic. Managing grantees through groups means a manager's region change is a group membership update, not a schema or view edit. Per-region tables multiply pipelines and break cross-region analysis for those entitled to it. Worked example: a manager moves from north to south; updating two group memberships changes her visible rows immediately, with no data movement. An auditor querying as that user confirms only southern rows return from the shared table. Dashboard-side filtering fails the moment someone queries the table directly with the same credentials, which analysts routinely do; access control must live with the data, not the presentation layer. They see no rows unless a policy grants them, which must be tested so executives are not accidentally blinded.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/row-level-security-intro"
+    ],
+    "tags": [
+      "access",
+      "policies",
+      "with",
+      "group"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-021",
+    "slug": "vpc-service-controls-perimeter-for-data-exfiltration",
+    "topicSlug": "design-systems",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Analysts legitimately query BigQuery, but security worries a compromised account could copy datasets to an external project. IAM alone permits the queries. What control addresses exfiltration?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A VPC Service Controls perimeter restricting data movement to approved projects and services"
+      },
+      {
+        "id": "b",
+        "text": "Stronger passwords and MFA, because exfiltration requires account compromise which authentication prevents entirely"
+      },
+      {
+        "id": "c",
+        "text": "Dataset-level IAM reviews quarterly, because removing stale grants eliminates the exfiltration path completely"
+      },
+      {
+        "id": "d",
+        "text": "Disabling export permissions only, because query results cannot be moved without the dedicated export feature"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "VPC Service Controls create a perimeter around Google Cloud services so data cannot be copied or accessed from outside approved boundaries, even with valid credentials. IAM decides who may act; the perimeter decides where data may go. Query results, copies, and exports are all movement paths, so controlling one feature leaves the others open to a compromised or malicious insider account. Worked example: a test with valid credentials attempts to copy a dataset to an outside project and is blocked by the perimeter, while normal in-perimeter analytics continue. Security gains an exfiltration boundary that does not depend on every grant being perfect. MFA reduces compromise probability but does nothing about the authorised insider or the session already authenticated; defence in depth needs the movement boundary as well as identity controls. Dry-run mode to discover legitimate cross-boundary flows, so enforcement does not break production pipelines.",
+    "references": [
+      "https://cloud.google.com/vpc-service-controls/docs/overview"
+    ],
+    "tags": [
+      "service",
+      "controls",
+      "perimeter",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-022",
+    "slug": "cmek-and-key-rotation-responsibilities",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A regulated workload requires customer-managed encryption keys for BigQuery and Cloud Storage. The team enables CMEK and assumes Google handles rotation and availability. What is their actual responsibility?",
+    "options": [
+      {
+        "id": "a",
+        "text": "None, because CMEK is identical to Google-managed encryption apart from a label in the console display"
+      },
+      {
+        "id": "b",
+        "text": "Key lifecycle, rotation policy, and availability: disabling or losing the key makes the data unreadable"
+      },
+      {
+        "id": "c",
+        "text": "Only choosing the key name, since Cloud KMS automatically rotates and guarantees key availability forever"
+      },
+      {
+        "id": "d",
+        "text": "Backing up the encrypted data separately, because CMEK keys themselves cannot be managed or rotated at all"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Customer-managed keys shift control and therefore responsibility: the organisation owns key creation, rotation schedules, IAM on the key, and the consequence that disabling or destroying a key renders protected data inaccessible. That control is precisely what regulators want, but it demands operational discipline, including separation of duties so data administrators cannot also destroy keys. Worked example: a key rotation drill re-encrypts new data under the new version while old data remains readable, and a simulated key-disable in a test project proves the blast radius before anyone touches production keys. The identical-to-Google-managed claim misses the point of CMEK: if nothing changed operationally, there would be no additional control to offer regulators and no additional risk to manage. Key administrators who manage lifecycle should differ from data users who merely use the key through services.",
+    "references": [
+      "https://cloud.google.com/kms/docs/cmek"
+    ],
+    "tags": [
+      "cmek",
+      "rotation",
+      "responsibilities"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-023",
+    "slug": "dlp-de-identification-for-analytics-copies",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts need realistic customer data for model development, but raw identifiers cannot leave the production dataset. What approach preserves analytical utility?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copy production data to the analytics project with a note that analysts must not look at identifier columns"
+      },
+      {
+        "id": "b",
+        "text": "Replace every identifier with a constant placeholder, because models never need to distinguish customers anyway"
+      },
+      {
+        "id": "c",
+        "text": "De-identify with format-preserving tokenisation or masking through DLP, keeping re-identification keys separate"
+      },
+      {
+        "id": "d",
+        "text": "Hash identifiers with a public unsalted hash, because hashed values are anonymous and safe to share freely"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "De-identification transforms identifiers so analysts can join and model on consistent pseudonymous values without holding raw identities. Format-preserving tokenisation keeps data realistic for pipelines, while the mapping or key stays in a separately governed location. Constant placeholders destroy joinability, and unsalted hashes of low-entropy identifiers like phone numbers are reversible by dictionary attack. Worked example: customer ids tokenise consistently across tables, so churn features join correctly, while the token vault sits in a project analysts cannot access. A model trained on the de-identified copy performs identically to the production-data prototype. The public-hash answer is a known failure: phone numbers and emails have small search spaces, so an attacker hashes candidate values and matches them, recovering identities from the supposedly anonymous copy. Quasi-identifiers such as postcode and birth date, whose combination can re-identify individuals in small groups.",
+    "references": [
+      "https://cloud.google.com/dlp/docs"
+    ],
+    "tags": [
+      "identification",
+      "analytics",
+      "copies"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-024",
+    "slug": "dataplex-data-quality-and-lineage-for-trust",
+    "topicSlug": "maintain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Consumers distrust a gold table because nobody can say where its data came from or whether checks passed. The team adds a wiki page describing the pipeline. What is missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A longer wiki page with screenshots, because trust comes from documentation thoroughness rather than evidence"
+      },
+      {
+        "id": "b",
+        "text": "A dashboard of row counts, because volume stability proves the data is correct and complete each day"
+      },
+      {
+        "id": "c",
+        "text": "Renaming the table with a certified suffix, signalling consumers that the data team vouches for it now"
+      },
+      {
+        "id": "d",
+        "text": "Automated data quality checks and captured lineage in the catalog, attached to the asset itself"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Trust needs evidence at the asset: lineage showing upstream sources and transformations, and quality checks with pass or fail results consumers can inspect before building on the table. Catalog-integrated lineage and quality, such as Dataplex provides, stay current as pipelines change, while wiki pages rot silently and row counts say nothing about correctness of values. Worked example: a consumer traces a suspicious gold column back through lineage to a source schema change, and the quality panel shows the freshness check failed that morning. The incident is diagnosed from the catalog instead of a week of message threads. The certified suffix is a label without evidence; the first wrong number under a certified name damages trust more than an honestly unlabelled table ever would. Freshness, completeness, uniqueness of keys, and validity of critical fields, with owners alerted on failure.",
+    "references": [
+      "https://cloud.google.com/dataplex/docs/introduction"
+    ],
+    "tags": [
+      "dataplex",
+      "data",
+      "quality",
+      "lineage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-025",
+    "slug": "bigquery-search-indexes-for-text-lookup",
+    "topicSlug": "analysis",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Support analysts search millions of ticket descriptions for exact phrases. Full scans with LIKE are slow and expensive. What BigQuery feature fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A search index on the text column, enabling indexed text search instead of scanning every description"
+      },
+      {
+        "id": "b",
+        "text": "Clustering by ticket identifier, because clustered tables answer text searches through block pruning efficiently"
+      },
+      {
+        "id": "c",
+        "text": "Partitioning by description length, because phrase searches then scan only partitions of matching length rows"
+      },
+      {
+        "id": "d",
+        "text": "Materialised views per common phrase, refreshed nightly, covering the searches analysts run most often"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Search indexes are built for text lookup: an inverted index over the column lets phrase and token searches find matching rows without scanning the table. Clustering prunes on sorted columns and does not index text content, while per-phrase views only cover phrases known in advance. The index has storage and maintenance cost, justified when text search is a repeated workload. Worked example: phrase searches that scanned terabytes return in seconds against the index, and analysts stop exporting tickets to external search tools. Index freshness and cost are monitored as ticket volume grows. Clustering by identifier helps point lookups by id, not phrase search inside descriptions; the engine still scans text blocks because no index over the words exists. When relevance ranking, typo tolerance, and faceting dominate, beyond exact phrase and token matching.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/search-intro"
+    ],
+    "tags": [
+      "bigquery",
+      "search",
+      "indexes",
+      "text"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-026",
+    "slug": "table-snapshots-and-clones-for-safe-experimentation",
+    "topicSlug": "storing",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A data scientist wants to experiment on a production table copy without affecting it, and storage budget matters. Full copies are proposed nightly. What is more efficient?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nightly full copies, because clones share data and therefore experiments could corrupt the production table"
+      },
+      {
+        "id": "b",
+        "text": "Table clones or snapshots, which share storage until data diverges and are created almost instantly"
+      },
+      {
+        "id": "c",
+        "text": "Exporting to CSV in Cloud Storage, because flat files are the cheapest experimentation format available overall"
+      },
+      {
+        "id": "d",
+        "text": "Granting write access to production with a naming convention for experiment tables inside the same dataset"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Clones and snapshots are metadata operations over shared storage: creation is fast, cost accrues only for diverged data, and writes to the clone never touch the source. Snapshots preserve a point-in-time state for recovery or reproducibility, while writable clones suit experimentation. Nightly full copies pay full storage and copy time for isolation that clones provide by design. Worked example: a clone of a two-terabyte table is ready in seconds, experiments modify a small fraction, and storage billed reflects only the changes. The production table's query performance and contents are untouched throughout. The corruption fear reverses the mechanism: copy-on-write sharing is exactly what guarantees clone writes land in new storage, leaving the source immutable from the clone's perspective. Snapshots are read-only point-in-time copies; clones are writable and diverge from the base table.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/table-clones-intro"
+    ],
+    "tags": [
+      "table",
+      "snapshots",
+      "clones",
+      "safe"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-027",
+    "slug": "streaming-buffer-and-dml-limitations-awareness",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Rows streamed into BigQuery minutes ago cannot be updated by a DML statement, and the team suspects data loss. What is happening?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The rows were rejected silently, because streaming inserts drop data whenever the table is being queried"
+      },
+      {
+        "id": "b",
+        "text": "DML requires a clustered table, and the unclustered streaming target rejects updates until reclustering runs"
+      },
+      {
+        "id": "c",
+        "text": "Recently streamed rows sit in the streaming buffer where DML is restricted until they are fully committed"
+      },
+      {
+        "id": "d",
+        "text": "The update statement needs a partition filter, without which BigQuery refuses DML on streamed tables"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Legacy streaming inserts land in a streaming buffer before being committed into managed storage, and DML cannot modify rows still in that buffer. The rows are queryable but not yet updateable, which surprises teams correcting fresh data. Designs needing immediate mutability should use the Storage Write API or batch loads, or schedule corrections after buffer commit. Worked example: the correction job is delayed and made idempotent, succeeding once rows commit, and the team migrates the ingestion path to the Storage Write API where the buffer limitation does not apply in the same way. Silent rejection would show in insert error responses, which the team can check; assuming loss without checking errors sends the investigation toward the producer when the data is present and queryable. Table metadata exposes streaming buffer statistics, confirming rows are pending commit rather than missing.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/streaming-data-into-bigquery"
+    ],
+    "tags": [
+      "streaming",
+      "buffer",
+      "limitations",
+      "awareness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-028",
+    "slug": "pub-sub-schemas-and-producer-contract-enforcement",
+    "topicSlug": "ingest-process",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Producers keep publishing malformed events that break downstream Dataflow jobs. Consumers add defensive parsing. Where should the contract be enforced?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In every consumer, because each team knows best which malformations its own job can tolerate downstream"
+      },
+      {
+        "id": "b",
+        "text": "In a nightly audit job, because malformed events can be identified and deleted before reports are built"
+      },
+      {
+        "id": "c",
+        "text": "Nowhere, because schema enforcement slows producers and downstream jobs should handle any input shape ever"
+      },
+      {
+        "id": "d",
+        "text": "Pub/Sub schemas validate messages at publish time, rejecting malformed events before they enter the topic"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Schema validation at the topic boundary rejects malformed messages at publish, where the producer can fix them, instead of letting every consumer rediscover the same defects. Consumer-side defensive parsing remains useful for evolution, but as the only control it multiplies work and lets bad data accumulate in subscriptions. Contract enforcement at ingress is the shift-left point for streaming systems. Worked example: after attaching an Avro schema, a producer deploy emitting a renamed field fails publish validation in staging instead of poisoning production subscriptions. Downstream jobs stop carrying parsing workarounds for that defect class. Nightly deletion accepts a day of broken streaming consumers to clean up events that should never have been accepted, and reports built in the interim already absorbed the damage. Backward-compatible changes first, versioned schemas, and consumer tolerance for new optional fields.",
+    "references": [
+      "https://cloud.google.com/pubsub/docs/schemas"
+    ],
+    "tags": [
+      "schemas",
+      "producer",
+      "contract",
+      "enforcement"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-029",
+    "slug": "firestore-versus-bigtable-versus-bigquery-for-access-patterns",
+    "topicSlug": "design-systems",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A product needs millisecond point lookups by user id for profile data, plus analytical scans over all profiles weekly. One database is proposed for everything. What is the honest design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serve point lookups from a key-value store and analytics from BigQuery, syncing between them deliberately"
+      },
+      {
+        "id": "b",
+        "text": "BigQuery for everything, because point lookups are just small queries and analytical scans are its strength"
+      },
+      {
+        "id": "c",
+        "text": "Bigtable for everything, because analytical scans can iterate row ranges if the row key is designed well"
+      },
+      {
+        "id": "d",
+        "text": "Firestore for everything, because document databases handle analytics through aggregation queries at any scale"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Access patterns decide storage: point lookups by key want a key-value or document store with millisecond latency, while weekly full scans want a columnar analytical engine. Forcing one system to serve both produces either slow lookups billed as scans or analytical queries fighting a row store. Syncing between purpose-built stores, with clear ownership of the source of truth, is the standard polyglot pattern. Worked example: profile reads hit the key-value store in milliseconds, a change stream feeds BigQuery for weekly cohort analysis, and each system's cost matches its workload. The single-database prototype had made profile pages wait seconds on analytical infrastructure. Bigtable range scans can answer some analytical questions, but ad-hoc aggregation across all profiles is exactly the workload columnar storage exists for, and row-key design cannot change that physics. Ordering or idempotency per entity, lag monitoring, and reconciliation counts between stores.",
+    "references": [
+      "https://cloud.google.com/bigtable/docs/overview"
+    ],
+    "tags": [
+      "firestore",
+      "versus",
+      "bigtable",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-030",
+    "slug": "information-schema-for-cost-and-performance-forensics",
+    "topicSlug": "maintain",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "BigQuery costs jumped last week and nobody knows which queries or teams caused it. What is the first forensic source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The billing invoice total, broken down by day, which identifies the expensive queries by their timing"
+      },
+      {
+        "id": "b",
+        "text": "INFORMATION_SCHEMA job views, showing bytes billed, slot time, and user per query over the period"
+      },
+      {
+        "id": "c",
+        "text": "Asking each team to recall heavy queries, because job metadata is not retained long enough to inspect"
+      },
+      {
+        "id": "d",
+        "text": "Query history in one analyst's console, because the most expensive work usually comes from a single user"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Job-level metadata in INFORMATION_SCHEMA records who ran what, bytes processed and billed, slot consumption, and errors, retained for months. That turns a cost spike into a ranked list of queries and owners within minutes. Invoices aggregate away the cause, and human recall systematically misses automated jobs, which are the usual suspects in unexplained spikes. Worked example: the top jobs view shows one scheduled query scanning a newly unpartitioned table every hour, accounting for most of the increase. Fixing its filter and adding a bytes-billed alert closes the incident with evidence. Console query history covers one user's interactive work and misses scheduled queries, service accounts, and other teams, which is precisely where unattended cost growth hides. Budget alerts plus per-project or per-user job monitoring, so the next spike is caught within a day.",
+    "references": [
+      "https://cloud.google.com/bigquery/docs/information-schema-jobs"
+    ],
+    "tags": [
+      "information",
+      "schema",
+      "cost",
+      "performance"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-031",
+    "slug": "dataflow-flex-templates-for-repeatable-deployment",
+    "topicSlug": "ingest-process",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A Dataflow pipeline must be launched by schedulers and other teams with different parameters, without rebuilding containers each time. What packaging fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shared notebook containing launch commands, copied by each team and edited for their parameters locally"
+      },
+      {
+        "id": "b",
+        "text": "A classic template rebuilt for every parameter combination, stored as separate artefacts per environment"
+      },
+      {
+        "id": "c",
+        "text": "A Flex Template: containerised pipeline launched with runtime parameters through a standard interface"
+      },
+      {
+        "id": "d",
+        "text": "Direct submission from a developer laptop, because pipeline code should only run where it was written"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Flex Templates package the pipeline and its dependencies in a container image with a defined parameter interface, so schedulers launch repeatable jobs with different inputs, outputs, and scaling options without code changes. Classic templates bake more into the artefact and struggle with dynamic graph construction. Notebook launch commands drift per copy and carry no versioning discipline. Worked example: three teams launch the same template with different input topics and output tables from Composer, all on the versioned image. A pipeline fix ships as a new image tag and every launcher picks it up deliberately. Rebuilding artefacts per parameter combination multiplies versions until nobody knows which template produced which output, destroying the reproducibility templates exist to provide. Required inputs, output locations, and resource bounds, failing fast at launch rather than mid-job.",
+    "references": [
+      "https://cloud.google.com/dataflow/docs"
+    ],
+    "tags": [
+      "dataflow",
+      "flex",
+      "templates",
+      "repeatable"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "gcp-032",
+    "slug": "biglake-external-tables-and-governance-over-lake-data",
+    "topicSlug": "storing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Data sits in Cloud Storage Parquet files owned by another team. Analysts need governed BigQuery access with row-level controls, without copying files. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plain external tables, because they already provide row-level security and fine-grained access control fully"
+      },
+      {
+        "id": "b",
+        "text": "Copying files into native tables nightly, because governance controls cannot apply to external data at all"
+      },
+      {
+        "id": "c",
+        "text": "Signed URLs to the files, because direct file access is simpler and analysts can govern themselves locally"
+      },
+      {
+        "id": "d",
+        "text": "BigLake external tables, bringing BigQuery governance and security controls to data in Cloud Storage"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "BigLake extends BigQuery's governance, including fine-grained access controls and metadata management, to data remaining in Cloud Storage, so lake files get warehouse-grade security without ingestion copies. Plain external tables lack those controls, and nightly copies reintroduce freshness and duplication problems. Signed URLs hand out raw file access outside any query-level governance. Worked example: analysts query Parquet in place through BigLake tables with row-level policies applied, the owning team keeps writing files as before, and no copy pipeline exists to break. Access reviews now cover lake data in the same system as warehouse data. The nightly-copy answer assumes governance requires ingestion, which was true before lakehouse table formats and BigLake; acting on it today buys duplication and staleness for controls available in place. Query performance depends on file layout and format; partitioning and clustering equivalents must be designed.",
+    "references": [
+      "https://cloud.google.com/biglake/docs/introduction"
+    ],
+    "tags": [
+      "biglake",
+      "external",
+      "tables",
+      "governance"
+    ],
+    "source": "ai-muse"
   }
 ]

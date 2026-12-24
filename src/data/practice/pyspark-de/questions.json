@@ -1993,5 +1993,2400 @@
       "failure"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "spk-051",
+    "slug": "spark-connect-client-and-server-split",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A notebook team wants analysts on laptops to query a shared Spark cluster without installing a matching JVM or Spark version locally, and platform wants to upgrade Spark without touching every laptop. Which design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spark Connect, because clients send logical plans to a server-side driver"
+      },
+      {
+        "id": "b",
+        "text": "Classic client mode, because the driver then runs inside each analyst laptop process"
+      },
+      {
+        "id": "c",
+        "text": "A shared notebook server, because one kernel can safely serve every analyst at once"
+      },
+      {
+        "id": "d",
+        "text": "JDBC-only access, because DataFrame code can be translated into SQL strings automatically"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Spark Connect was designed for exactly this decoupling: the client is a thin library that builds unresolved logical plans and sends them to a Spark server over gRPC, receiving results back as Arrow batches. The driver, its JVM, its libraries and its credentials live server-side, so analysts need no matching local Spark install and the platform can upgrade the server independently. Classic client mode does the opposite, embedding the driver in each laptop process with all the version coupling that implies. A single shared notebook kernel serialises users and mixes state. JDBC access exists for SQL, but it does not give the DataFrame API the team asked for. The trade-off to state honestly is the API surface: plan-based DataFrame work travels well, while RDD and driver-local tricks do not.",
+    "references": [
+      "https://spark.apache.org/docs/latest/spark-connect-overview.html"
+    ],
+    "tags": [
+      "spark",
+      "connect",
+      "client",
+      "server"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-052",
+    "slug": "ansi-mode-casts-and-overflow-fail-loudly",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A finance job sums invoice amounts as integers and occasionally overflows, producing wrapped negative totals that nobody notices for weeks. Which change makes this class of bug fail loudly instead?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adding a coalesce around the sum so negative totals are replaced with zero"
+      },
+      {
+        "id": "b",
+        "text": "Enabling ANSI mode so overflow raises an error rather than wrapping silently"
+      },
+      {
+        "id": "c",
+        "text": "Casting amounts to strings before summing so large values cannot overflow"
+      },
+      {
+        "id": "d",
+        "text": "Filtering out negative totals after aggregation so reports never display them"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "ANSI mode changes runtime semantics so arithmetic overflow, invalid casts and division by zero raise errors instead of silently producing wrapped values or nulls. For a finance job that is the difference between a failed run someone investigates and a wrong total someone reports. Coalescing or filtering negatives hides the symptom while keeping the corruption, and summing strings merely moves the failure elsewhere. The honest migration path is to enable ANSI, fix the expressions that legitimately need leniency with try_cast or wider types such as decimal or long, and quarantine genuinely bad input rows with counts. Money arithmetic deserves the wider type regardless; ANSI is the alarm, not the cure, and both belong in the decision.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html"
+    ],
+    "tags": [
+      "ansi",
+      "mode",
+      "casts",
+      "overflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-053",
+    "slug": "timestamp-ltz-versus-ntz-and-session-timezone",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab job aggregates orders by day from an instant timestamp. Analysts in two regions get different daily totals from the same table, with no data change. What explains it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The table was rewritten between the two analysts running their queries"
+      },
+      {
+        "id": "b",
+        "text": "Orders near midnight are duplicated once for every timezone that reads them"
+      },
+      {
+        "id": "c",
+        "text": "Day truncation of instants depends on each session timezone rendering"
+      },
+      {
+        "id": "d",
+        "text": "Aggregation results are cached per region and refreshed on different schedules"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "An LTZ timestamp is an instant; converting it to a calendar day requires a timezone, and Spark uses the session timezone for that rendering. Two sessions in different zones therefore assign near-midnight orders to different days and produce different daily totals from identical data. Nothing was rewritten, orders are not duplicated per reader, and caching does not explain a systematic boundary shift. The fix is to make the reporting timezone explicit in the aggregation, for example by converting to the business zone before truncating, and to store event instants with UTC discipline at ingestion. If the value is really a local wall-clock reading rather than an instant, NTZ is the honest type. Either way, the zone decision belongs in code and tests, not in session defaults nobody recorded.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html"
+    ],
+    "tags": [
+      "timestamp",
+      "versus",
+      "session",
+      "timezone"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-054",
+    "slug": "union-by-name-versus-positional-union",
+    "topicSlug": "streaming",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Two monthly extracts have identical column names, but one producer reordered amount and quantity. A positional union loads cleanly and totals drift. What prevents this class of silent swap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sorting both monthly extracts by amount before unioning them positionally into one combined frame"
+      },
+      {
+        "id": "b",
+        "text": "Casting every column to string so swapped values fail type checks"
+      },
+      {
+        "id": "c",
+        "text": "Adding a row count check after the union to compare monthly totals"
+      },
+      {
+        "id": "d",
+        "text": "Union by name, so columns align on names rather than positions"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Positional union aligns by index, so reordered columns of compatible numeric type swap values without any error, and the resulting totals look plausible while being wrong. UnionByName aligns on column names, making producer reordering harmless and schema differences explicit. Sorting rows does nothing about column order. Casting to string does not create a type conflict between two numeric fields and damages downstream arithmetic. Row counts match perfectly in a swap, so count checks cannot detect it. The broader rule is that frames from different producers or periods should never be combined positionally; name-based alignment plus a schema contract test turns a silent corruption class into either correct behaviour or a loud failure at the boundary.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.unionByName.html"
+    ],
+    "tags": [
+      "union",
+      "name",
+      "versus",
+      "positional"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-055",
+    "slug": "dynamic-partition-pruning-runtime-filters-from-joins",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab star join filters a region dimension to one of twenty regions, and the fact scan reads about a twentieth of its partitions despite no literal region predicate in the query. What mechanism did that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dynamic partition pruning built a runtime filter from dimension keys"
+      },
+      {
+        "id": "b",
+        "text": "The optimiser guessed the region from table statistics and pruned statically"
+      },
+      {
+        "id": "c",
+        "text": "Executors cached the other nineteen regions from an earlier unrelated query"
+      },
+      {
+        "id": "d",
+        "text": "The fact table was silently rewritten into a single-region copy at join time"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Dynamic partition pruning collects the join keys surviving the dimension filter at runtime and applies them as a pruning filter on the partitioned fact scan, so only matching region partitions are read even though the query contains no literal region predicate. Static statistics cannot know which region the filter selects, executor caching does not skip scan partitions in the plan, and no rewrite of the table occurs. The preconditions matter: fact partitioned by the join key, a selective dimension side, and support in the table format and join shape. The proof habit is reading the physical plan for the dynamic filter and comparing scanned partitions with the filter removed. Results must be identical either way, because pruning is purely an optimisation.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "dynamic",
+      "partition",
+      "pruning",
+      "runtime"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-056",
+    "slug": "cost-based-optimisation-needs-table-statistics",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab three-table join picks a poor order and broadcasts a side that turns out huge after filtering. The tables were never analysed. What is the first fix to try?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Force every join to sort-merge so the optimiser stops making choices entirely"
+      },
+      {
+        "id": "b",
+        "text": "Collect table statistics so cost estimates reflect real sizes and distributions"
+      },
+      {
+        "id": "c",
+        "text": "Increase executor memory until the broadcast side fits without spilling over"
+      },
+      {
+        "id": "d",
+        "text": "Rewrite the query as nested subqueries so join order becomes syntactically fixed"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Without statistics the cost-based optimiser guesses sizes from defaults and heuristics, so join order and broadcast decisions are made blind; collecting statistics gives it row counts and column distributions to cost plans against reality. Forcing sort-merge everywhere removes good broadcast options along with bad ones. More memory treats the symptom of a misjudged broadcast while leaving the estimate wrong for the next query. Nested subqueries do not reliably fix join order against an optimiser and harm readability. The maintenance discipline is to analyse after material loads, then compare estimated versus actual rows in executed plans to see whether estimates deserve trust. Statistics are not magic, especially under skew and correlated filters, but deciding without them is strictly worse.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "cost",
+      "based",
+      "optimisation",
+      "needs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-057",
+    "slug": "external-shuffle-service-and-executor-loss",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab cluster uses dynamic allocation, but releasing idle executors repeatedly triggers fetch failures and recomputed map stages. Which component is missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A larger driver heap, so shuffle blocks can be cached on the driver"
+      },
+      {
+        "id": "b",
+        "text": "Speculative execution, so duplicate tasks hide every fetch failure"
+      },
+      {
+        "id": "c",
+        "text": "The external shuffle service, so blocks survive executor release"
+      },
+      {
+        "id": "d",
+        "text": "Checkpointing every stage, so shuffle output is written to storage"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "When shuffle blocks live only on producing executors, releasing an executor under dynamic allocation destroys blocks that reduce tasks still need, causing fetch failures and recomputation of map stages. The external shuffle service serves those blocks from a node-level process independent of executor lifetime, making release cheap and safe. Driver heap cannot cache cluster shuffle data. Speculation duplicates tasks but does not preserve blocks from released executors. Checkpointing every stage would work at enormous I/O cost and is not the designed mechanism. The honest caveat is scope: the service protects against executor exit, not node loss, and it adds an operational component to secure and monitor. Elastic clusters pay that price because executor churn is their normal state.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "external",
+      "shuffle",
+      "service",
+      "executor"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-058",
+    "slug": "mapinpandas-versus-applyinpandas-grouping",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab job must compute a rolling balance per customer in Python because the logic is stateful. Customers' rows are scattered across partitions. Which API guarantees each customer arrives whole?",
+    "options": [
+      {
+        "id": "a",
+        "text": "mapInPandas over current partitions, trusting customers stay together"
+      },
+      {
+        "id": "b",
+        "text": "A scalar Python UDF on amount, since state can live in a global variable"
+      },
+      {
+        "id": "c",
+        "text": "collect to the driver, group in pandas there, and broadcast results back"
+      },
+      {
+        "id": "d",
+        "text": "applyInPandas grouped by customer, accepting the grouping shuffle cost"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Stateful per-customer logic needs every row for a customer in one call, in order, which is exactly the guarantee applyInPandas provides by grouping and shuffling on the key before invoking Python. mapInPandas makes no such promise; partition contents are arbitrary, so a customer split across partitions gets partial rolling balances that look plausible and are wrong. A scalar UDF with global state is worse, since tasks run in parallel processes with no shared ordering. Collecting to the driver abandons distribution and invites driver memory failure at scale. The costs to state are the shuffle, skew exposure when one group is huge, and schema discipline on outputs. If the logic can be expressed with window functions instead, that usually beats grouped Python on both safety and speed.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.mapInPandas.html"
+    ],
+    "tags": [
+      "mapinpandas",
+      "versus",
+      "applyinpandas",
+      "grouping"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-059",
+    "slug": "higher-order-functions-on-array-columns",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab orders table stores line items as an array of structs. The report needs one row per order with total after discount and count of premium items. Which approach preserves grain without a regrouping shuffle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Higher-order functions folding and filtering inside the array column"
+      },
+      {
+        "id": "b",
+        "text": "Explode items, aggregate by order, then join totals back to orders"
+      },
+      {
+        "id": "c",
+        "text": "Collect orders to the driver and loop over arrays in local Python"
+      },
+      {
+        "id": "d",
+        "text": "Split items into a separate table and rebuild arrays after aggregating"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Higher-order functions operate within the array column: transform applies the discount per element, aggregate folds elements into the order total, and filter with size counts premium items, all while keeping one row per order and staying inside Catalyst expressions. Exploding multiplies rows and forces a groupBy shuffle to restore grain, which is sometimes necessary for element-level joins but wasteful here. Collecting to the driver abandons distribution. Splitting and rebuilding arrays is the explode path with extra storage steps. The grain question decides: answers at parent grain belong inside the array, answers at element grain justify exploding. Null arrays need an explicit decision too, since missing items and empty items are different business statements.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-functions-builtin.html"
+    ],
+    "tags": [
+      "higher",
+      "order",
+      "functions",
+      "array"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-060",
+    "slug": "pivot-cardinality-and-conditional-aggregation",
+    "topicSlug": "streaming",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab report pivots by product SKU with 40,000 distinct values and produces an unusable wide table plus a slow distinct-collection pass. What is the principled redesign?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase driver memory so collecting 40,000 distinct values runs faster"
+      },
+      {
+        "id": "b",
+        "text": "Keep SKUs in rows; pivot only low-cardinality stable categories explicitly"
+      },
+      {
+        "id": "c",
+        "text": "Pivot in batches of SKUs and union the wide results into one table"
+      },
+      {
+        "id": "d",
+        "text": "Cast SKU to integer so the pivot columns sort and compress more efficiently"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Pivot creates a column per distinct value, so pivoting 40,000 SKUs manufactures a schema nobody can consume, mostly nulls, preceded by a distinct-collection job to discover values. More driver memory speeds the discovery pass without fixing the shape. Batching and unioning wide fragments compounds the contract problem. Casting changes labels, not cardinality. The redesign keeps high-cardinality dimensions in rows, where filtering and aggregation belong, and reserves pivot or conditional aggregation for few, stable categories with explicit value lists. New-category monitoring then protects the explicit list from silent exclusion. Shape decisions are contract decisions: columns are schema, rows are data, and letting data cardinality dictate schema is the underlying mistake.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html"
+    ],
+    "tags": [
+      "pivot",
+      "cardinality",
+      "conditional",
+      "aggregation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-061",
+    "slug": "semi-and-anti-joins-versus-in-subqueries",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab exclusion filter uses NOT IN over a blocklist subquery that contains one null customer id, and suddenly returns zero rows instead of excluding a few customers. Correct replacement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inner join to the blocklist followed by distinct on the customer columns of the order rows"
+      },
+      {
+        "id": "b",
+        "text": "NOT IN with the subquery wrapped in coalesce to replace nulls with zero"
+      },
+      {
+        "id": "c",
+        "text": "Left anti join to the blocklist, which excludes matches without null traps"
+      },
+      {
+        "id": "d",
+        "text": "A regular join with a where clause checking blocklist id is not null"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "NOT IN follows three-valued logic: if the subquery contains a null, comparisons against it yield unknown rather than true or false, so the predicate filters out every row. A left anti join expresses exclusion directly, returning left rows with no match and ignoring nulls on the right in the way the intent requires. Inner join plus distinct keeps only blocklisted customers, the opposite set. Coalescing null to zero can work if zero is a safe sentinel, but it is a fragile patch on a misunderstood predicate. Joining and filtering on non-null blocklist ids keeps matched rows, again inverted. Orphan detection and exclusion are anti-join shapes; existence filtering is semi-join shape; stating intent in join type prevents a whole class of silent emptiness.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-join.html"
+    ],
+    "tags": [
+      "semi",
+      "anti",
+      "joins",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-062",
+    "slug": "stratified-sampling-with-sampleby",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab review queue must contain about five hundred fraud cases from a class that is 0.1 percent of one million rows, without sampling half the legitimate rows. Which approach fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plain sampling at fifty percent, then discarding excess legitimate rows"
+      },
+      {
+        "id": "b",
+        "text": "Sorting by label and taking the first five hundred fraud rows encountered"
+      },
+      {
+        "id": "c",
+        "text": "Sampling one percent repeatedly until five hundred fraud rows accumulate"
+      },
+      {
+        "id": "d",
+        "text": "sampleBy with a high fraud fraction and low legitimate fraction, seeded"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Stratified sampling with sampleBy sets fractions per class, so fraud can be sampled at fifty percent while legitimate rows stay at one percent, yielding the needed review queue at controlled size with seed reproducibility. Plain fifty-percent sampling drags in half a million legitimate rows to discard. Taking the first fraud rows by sort order biases toward whatever ordering the data happens to have, often time. Repeated one-percent sampling until enough fraud accumulates is an unprincipled loop with duplicates and no clean fractions to document. The accompanying duties are recording the fractions, weighting back for population estimates, and remembering that seed reproducibility assumes stable data layout. Rare-group work is where sampling design stops being a convenience and becomes methodology.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.sampleBy.html"
+    ],
+    "tags": [
+      "stratified",
+      "sampling",
+      "with",
+      "sampleby"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-063",
+    "slug": "streaming-output-modes-append-update-complete",
+    "topicSlug": "streaming",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab streaming aggregation maintains counts by category that keep changing as events arrive, writing to a key-value sink that upserts by category. Which output mode matches?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Update mode, emitting only categories changed since the previous trigger"
+      },
+      {
+        "id": "b",
+        "text": "Append mode, emitting each category once when it first appears in stream"
+      },
+      {
+        "id": "c",
+        "text": "Complete mode, re-emitting every category on every trigger regardless of size"
+      },
+      {
+        "id": "d",
+        "text": "Append mode with a watermark, emitting categories after their window closes"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Update mode emits exactly the rows whose aggregated values changed in each trigger, which pairs naturally with an upsert sink keyed by category: consumers replace prior counts instead of adding duplicates. Append mode cannot represent changing aggregates, since each row is emitted once as final; with a watermark it suits windowed results that become final, not ever-evolving totals. Complete mode is semantically easy but re-emits the entire result table per trigger, so cost grows with state rather than input and eventually overwhelms the sink. The decision sequence is result semantics first, sink capability second, and an explicit consumer contract for what emitted rows mean. Mode choice stated without sink behaviour is only half a design.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "streaming",
+      "output",
+      "modes",
+      "append"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-064",
+    "slug": "file-stream-source-rate-limits-and-cleansource",
+    "topicSlug": "streaming",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab file-stream job faces a Monday backlog of 20,000 files after a weekend outage and must drain without overwhelming the sink. Which control directly bounds each trigger?",
+    "options": [
+      {
+        "id": "a",
+        "text": "cleanSource set to delete, removing files faster than they accumulate"
+      },
+      {
+        "id": "b",
+        "text": "maxFilesPerTrigger, capping files processed per micro-batch trigger"
+      },
+      {
+        "id": "c",
+        "text": "A shorter trigger interval, so batches run more frequently than before"
+      },
+      {
+        "id": "d",
+        "text": "Repartitioning after read, spreading backlog rows across more executors"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "maxFilesPerTrigger, or its byte-based sibling, caps how many newly discovered files each micro-batch processes, turning an uncontrolled backlog spike into a steady drain whose rate the sink and state store can absorb. cleanSource governs what happens to files after processing, not ingestion rate. Shorter trigger intervals without caps make bursts more frequent, not smaller. Repartitioning redistributes rows after the read spike has already happened. The design pairs a per-trigger cap with a catch-up calculation: backlog size divided by cap gives triggers to drain, which must be acceptable to freshness commitments. Archive versus delete for processed files is the companion decision, balancing audit needs against storage cost, always coordinated with checkpoint bookkeeping.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "file",
+      "stream",
+      "source",
+      "rate"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-065",
+    "slug": "aqe-skewed-join-optimisation-splitting-hot-partitions",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "In a lab join, one key holds sixty percent of fact rows and one task runs far longer than the rest, with adaptive execution enabled and thresholds met. What does the optimiser do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Moves the hot key rows to the driver and joins them in local memory"
+      },
+      {
+        "id": "b",
+        "text": "Broadcasts the entire fact table so every executor handles the hot key"
+      },
+      {
+        "id": "c",
+        "text": "Splits the skewed partition and replicates matching dimension rows per piece"
+      },
+      {
+        "id": "d",
+        "text": "Drops duplicate hot-key rows until partition sizes look balanced again"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Adaptive query execution uses shuffle statistics to detect partitions far larger than the median and splits them into smaller sub-partitions, replicating the other side's matching rows so each piece produces correct join output with balanced task sizes. Nothing moves to driver memory, the fact table is not broadcast, and rows are never dropped to fake balance. The decision-lab caveats matter: thresholds govern what counts as skewed, replication costs grow when the matching side is also large for that key, and extreme structural skew may still need salting, pre-aggregation or key redesign. Proof comes from the adaptive plan and task duration spread, with result counts verified identical. Claiming production experience here would be dishonest; the claim is documented mechanism plus a lab test design.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "skewed",
+      "join",
+      "optimisation",
+      "splitting"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-066",
+    "slug": "fair-scheduler-pools-and-job-groups",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab application serves one long batch job plus interactive queries from analysts. Under FIFO the queries starve until batch stages finish. Which in-application mechanism shares capacity proportionally?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Speculative execution, duplicating analyst queries onto idle executors"
+      },
+      {
+        "id": "b",
+        "text": "Dynamic allocation, adding executors whenever queries queue behind batch"
+      },
+      {
+        "id": "c",
+        "text": "Checkpointing the batch job so analysts can preempt it between stages"
+      },
+      {
+        "id": "d",
+        "text": "Fair scheduler pools with weights assigned per workload class"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Fair scheduler pools divide cluster capacity inside one application according to weights and minimum shares, so interactive queries progress alongside the batch job instead of waiting for FIFO order to clear. Speculation duplicates straggler tasks and does not create sharing policy. Dynamic allocation can add executors if the cluster has spare capacity, but under contention it does not decide who gets what. Checkpointing does not preempt a running job for analysts. Job groups complement pools by labelling related jobs for monitoring and grouped cancellation. The honest boundary is scope: pools are soft sharing under one driver, while hard isolation, quotas and chargeback require separate applications and cluster-level management. Weights encode a priority decision someone must own and revisit.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "fair",
+      "scheduler",
+      "pools",
+      "groups"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-067",
+    "slug": "history-server-and-event-logs-after-driver-death",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab job's driver dies overnight and by morning nobody can see which stage was running or which tasks failed. What should have been enabled before the incident?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Event logging to shared storage, replayed later by the history server"
+      },
+      {
+        "id": "b",
+        "text": "Executor log rotation, keeping only the most recent hour of output"
+      },
+      {
+        "id": "c",
+        "text": "Driver heap dumps on exit, capturing in-memory stage state for review"
+      },
+      {
+        "id": "d",
+        "text": "Speculative execution, so a duplicate driver survives the original death"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The live Spark UI is served by the driver, so driver death takes the diagnostic view with it unless event logging was writing a structured log to shared storage, which the history server can replay to reconstruct stages, tasks, executors and plans after the fact. Executor log rotation preserves text output, not the application timeline. Heap dumps are for memory forensics, not stage reconstruction, and may not exist on kill. Speculation duplicates tasks, never drivers. The operational duties are enabling logging by default, agreeing log paths, and setting retention that balances storage against post-mortem windows. Enabling it after an incident helps only the next one, which is exactly why it belongs in platform defaults rather than individual job memory.",
+    "references": [
+      "https://spark.apache.org/docs/latest/monitoring.html"
+    ],
+    "tags": [
+      "history",
+      "server",
+      "event",
+      "logs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-068",
+    "slug": "liquid-clustering-versus-partitioning-and-z-order",
+    "topicSlug": "skew",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab Delta table partitioned by customer id has millions of tiny directories and slow filtered queries, and query patterns keep changing. Which layout direction fits Databricks guidance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More partition columns, adding region and date beneath the existing customer id partition levels"
+      },
+      {
+        "id": "b",
+        "text": "Liquid clustering on actual filter columns, evolvable without full rewrites"
+      },
+      {
+        "id": "c",
+        "text": "Z-order on every column, refreshed after each load to maximise skipping"
+      },
+      {
+        "id": "d",
+        "text": "Removing all layout, letting file sizes grow until scans become sequential"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Partitioning by high-cardinality customer id creates the classic failure of countless tiny directories and files, and fixed partitioning cannot adapt when query patterns change without rewriting the table. Liquid clustering clusters incrementally on chosen filter columns, allows key changes without full rewrites, and is the documented default direction for new Delta tables on Databricks. Adding more partition levels worsens directory explosion. Z-ordering every column dilutes skipping and demands repeated broad rewrites. Abandoning layout forfeits data skipping entirely. The remaining discipline is key selection from real filter patterns, few and selective, verified by scanned-file metrics. This is decision-lab reasoning from vendor documentation, not a claim of having run such tables in production.",
+    "references": [
+      "https://docs.databricks.com/aws/en/delta/clustering"
+    ],
+    "tags": [
+      "liquid",
+      "clustering",
+      "versus",
+      "partitioning"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-069",
+    "slug": "unity-catalog-row-filters-and-column-masks",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab governance design must ensure analysts see only their region's rows and masked emails, even if someone grants them the base table directly. Which mechanism fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dynamic views per region, relying on nobody granting base tables"
+      },
+      {
+        "id": "b",
+        "text": "Application-side filtering in each dashboard before rendering results"
+      },
+      {
+        "id": "c",
+        "text": "Unity Catalog row filters and column masks attached to the table"
+      },
+      {
+        "id": "d",
+        "text": "Separate table copies per region with emails removed by hand"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Row filters and column masks attach policy to the table in Unity Catalog, so enforcement follows the data across governed query paths and survives direct base-table grants, which is exactly the stated requirement. Dynamic views depend on withholding base-table access and multiply objects per region. Application-side filtering trusts every client to implement policy identically and leaks through any other path. Hand-maintained copies drift, multiply storage and still need access control. The design duties are keeping policy functions simple, using group membership checks, clustering on filter columns for skipping, and ensuring compute uses governed access modes, since legacy isolation modes bypass enforcement. This is decision-lab reasoning from vendor documentation without production claims.",
+    "references": [
+      "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks"
+    ],
+    "tags": [
+      "unity",
+      "catalog",
+      "filters",
+      "column"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-070",
+    "slug": "photon-and-serverless-compute-when-they-pay",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab SQL-heavy aggregation runs three times faster on Photon at roughly double the DBU rate, while a Python-UDF job barely improves. Correct purchasing conclusion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable Photon everywhere, since average speedup across jobs must be positive"
+      },
+      {
+        "id": "b",
+        "text": "Reject Photon entirely, because a higher DBU rate always means higher cost"
+      },
+      {
+        "id": "c",
+        "text": "Move both jobs to serverless, which removes the need to benchmark anything"
+      },
+      {
+        "id": "d",
+        "text": "Photon pays for the SQL workload, not the UDF job; decide per workload"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Photon accelerates vectorisable SQL and DataFrame operators and falls back for Python UDFs and RDD-style code, so its value is workload-specific: three-times faster at double the rate halves cost for the SQL aggregation, while the UDF job pays the premium for little gain. Averaging across jobs hides exactly this split. Rejecting on rate alone ignores runtime in total cost. Serverless changes operations and startup behaviour but does not abolish benchmarking; constraints and pricing still need workload evidence. The decision method is representative benchmarks, plan inspection for fallback operators, and cost per completed workload at required latency. Stated as decision-lab reasoning, this avoids claiming production measurements that were never taken.",
+    "references": [
+      "https://docs.databricks.com/aws/en/compute/photon"
+    ],
+    "tags": [
+      "photon",
+      "serverless",
+      "compute",
+      "when"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-071",
+    "slug": "connect-client-upgrade-without-cluster-upgrade",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A platform team upgrades its Spark server from one minor version to the next. Analysts using Spark Connect clients keep working without reinstalling anything, while classic-mode jobs pinned to the old libraries need rebuilds. Why the difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Connect clients cache the old server binaries locally and silently keep using them"
+      },
+      {
+        "id": "b",
+        "text": "Connect clients send plans, so server upgrades stay decoupled from client libraries"
+      },
+      {
+        "id": "c",
+        "text": "Classic jobs fail only because their notebooks were not restarted after the upgrade"
+      },
+      {
+        "id": "d",
+        "text": "Server upgrades automatically rewrite classic job jars to match the new version"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "With Spark Connect the client holds no driver and no Spark runtime; it serialises an unresolved logical plan and lets the server analyse and execute it, so a server-side upgrade does not force a client reinstall as long as the protocol stays compatible. Classic mode embeds the driver and its libraries in the application, so the application's Spark version is part of its build and must be rebuilt and retested against the new runtime. Nothing caches server binaries on clients, restarting a notebook does not change its library versions, and no upgrade rewrites user jars. The decision value is operational: many lightweight clients can evolve independently of the cluster, at the price of giving up driver-local APIs and accepting a network hop for plan submission and result transfer.",
+    "references": [
+      "https://spark.apache.org/docs/latest/spark-connect-overview.html"
+    ],
+    "tags": [
+      "connect",
+      "client",
+      "upgrade",
+      "without"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-072",
+    "slug": "why-rdd-code-fails-through-connect",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab script works in classic PySpark but fails through a Spark Connect client when it calls an RDD transformation, while its DataFrame queries succeed. What is the correct explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Connect disables RDDs only when the client machine has no local JVM installed"
+      },
+      {
+        "id": "b",
+        "text": "RDD transformations require Arrow, and the Connect client was missing that library"
+      },
+      {
+        "id": "c",
+        "text": "Connect carries logical plans, and RDD closures are not part of that plan surface"
+      },
+      {
+        "id": "d",
+        "text": "The server rejected the RDD because its partitions exceeded a Connect size limit"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Spark Connect transports unresolved logical plans for DataFrame and SQL work; arbitrary RDD closures over Python objects cannot be represented in that plan protocol, so RDD APIs are unsupported through Connect by design, not by misconfiguration. The absence of a local JVM is the point of the thin client and does not selectively disable RDDs. Arrow is the result-transfer format and its presence would not add RDD support. Partition size limits are not the mechanism either. The practical rule is to rewrite relational RDD logic as DataFrame expressions, which also regains optimiser visibility, and to keep genuinely RDD-bound jobs on classic mode. Stating that boundary clearly is the decision-lab answer: Connect trades low-level API reach for decoupled, shareable access.",
+    "references": [
+      "https://spark.apache.org/docs/latest/spark-connect-overview.html"
+    ],
+    "tags": [
+      "code",
+      "fails",
+      "through",
+      "connect"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-073",
+    "slug": "try-cast-quarantine-pattern-under-ansi",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Under ANSI mode a lab ingestion job must keep running when a few source rows have non-numeric amounts, but the bad rows must be counted and quarantined, never silently nulled into totals. Which pattern fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cast with ANSI disabled for the whole job so bad amounts become null quietly"
+      },
+      {
+        "id": "b",
+        "text": "Replace non-numeric amounts with zero before casting so totals stay complete"
+      },
+      {
+        "id": "c",
+        "text": "Drop every row whose amount fails a regex, without recording how many fell"
+      },
+      {
+        "id": "d",
+        "text": "try_cast the amount, route null results from non-null input to quarantine"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "try_cast returns null instead of raising, which lets the job separate clean rows from bad ones deliberately: rows where the original text was present but the cast produced null are exactly the quarantine set, countable and inspectable. Disabling ANSI for the whole job restores silent nulls everywhere, including expressions nobody audited. Substituting zero fabricates money values and corrupts totals in a way reconciliation cannot detect. Dropping rows without counts loses the audit trail that tells you whether the source is degrading. The pattern generalises: strict mode by default, explicit leniency at the boundary where bad data enters, and a quarantine output with counts so data quality is measured rather than assumed. That is a decision-lab pattern, stated without production claims.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html"
+    ],
+    "tags": [
+      "cast",
+      "quarantine",
+      "pattern",
+      "under"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-074",
+    "slug": "division-by-zero-in-a-ratio-metric",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab metric computes conversion rate as orders divided by sessions. Some days have zero sessions, and after an upgrade the job fails instead of emitting null rates. What is the principled fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Guard the denominator with nullif so zero sessions yield an explicit null rate"
+      },
+      {
+        "id": "b",
+        "text": "Disable ANSI mode globally so division by zero quietly returns null everywhere in the job again"
+      },
+      {
+        "id": "c",
+        "text": "Add one to every denominator so the division can never encounter a zero value"
+      },
+      {
+        "id": "d",
+        "text": "Filter out zero-session days entirely so the metric table simply skips them"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "ANSI mode makes division by zero an error, which exposed a denominator the job never handled. Wrapping the denominator in nullif turns zero into null, so the rate is null exactly when it is undefined, and downstream consumers see a deliberate missing value rather than a fabricated number. Disabling ANSI globally re-enables every silent behaviour the upgrade removed, including bad casts elsewhere. Adding one to denominators biases every rate, worst on small days where accuracy matters most. Filtering the days out destroys the record that traffic was zero, which is itself a signal. The general rule is to handle undefined arithmetic at the expression, visibly, and keep strict mode as the safety net for everything not yet audited.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html"
+    ],
+    "tags": [
+      "division",
+      "zero",
+      "ratio",
+      "metric"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-075",
+    "slug": "parsing-offset-less-strings-into-instants",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A source file contains timestamps like 2026-01-15 09:30:00 with no offset, documented as Asia/Kolkata local time. A lab job parses them in a UTC session and events land five and a half hours late. Correct fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add five and a half hours to every parsed value with a manual arithmetic patch"
+      },
+      {
+        "id": "b",
+        "text": "Parse with the declared source zone stated explicitly before converting to instant"
+      },
+      {
+        "id": "c",
+        "text": "Store the strings unchanged and let each reader guess the intended timezone later"
+      },
+      {
+        "id": "d",
+        "text": "Change the cluster timezone to Asia/Kolkata so parsing matches this one source"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Offset-less strings carry no instant until a zone is declared, so the parse must state the source zone explicitly and convert from it, rather than inheriting whatever session timezone the job happens to run with. Manual hour arithmetic breaks the day the source changes zone or daylight-saving rules apply, and it hides the assumption from reviewers. Storing raw strings for readers to guess guarantees divergent interpretations. Changing the cluster zone to suit one source breaks every other source and report sharing the cluster. The durable pattern is to record the declared zone with the data contract, parse with it at the boundary, and store instants in UTC discipline thereafter. A lab test with a known instant and expected UTC value proves the conversion rather than trusting configuration.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html"
+    ],
+    "tags": [
+      "parsing",
+      "offset",
+      "less",
+      "strings"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-076",
+    "slug": "dst-arithmetic-with-ntz-readings",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Two NTZ readings, 01:30 and 03:30 on a spring-forward day in a US zone, subtract to two hours, yet only one hour elapsed. A lab scheduling calculation is wrong. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spark rounds NTZ subtraction to whole hours whenever daylight saving is involved"
+      },
+      {
+        "id": "b",
+        "text": "The readings were stored in UTC and converted twice during the subtraction step"
+      },
+      {
+        "id": "c",
+        "text": "NTZ wall-clock fields carry no zone, so the skipped hour is invisible to arithmetic"
+      },
+      {
+        "id": "d",
+        "text": "NTZ values cannot be subtracted at all and Spark silently substituted estimates"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "NTZ stores literal clock fields without an instant or zone, so subtraction is pure field arithmetic: 03:30 minus 01:30 is two hours on paper, even though the spring-forward transition removed one of those hours from real elapsed time. Spark applies no rounding rule here, no UTC conversion is happening, and the subtraction is perfectly defined, just semantically blind. Elapsed-time questions need instants, meaning LTZ values parsed with a declared zone, where the transition is part of the timeline. Wall-clock questions, such as whether a store opens at nine local time, are where NTZ is correct. Choosing the type by the question being asked, and testing across a transition date, is the decision-lab discipline this scenario is checking.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html"
+    ],
+    "tags": [
+      "arithmetic",
+      "with",
+      "readings"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-077",
+    "slug": "allowmissingcolumns-and-schema-evolution",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A new extract adds a discount column that older extracts lack. A lab union must combine old and new files, with old rows showing null discount, and the change must be visible to reviewers. Best approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Positional union after padding old files with a zero discount column by hand"
+      },
+      {
+        "id": "b",
+        "text": "Dropping discount from new files so every extract matches the oldest schema"
+      },
+      {
+        "id": "c",
+        "text": "Casting discount to string so missing values in old files stop causing errors"
+      },
+      {
+        "id": "d",
+        "text": "unionByName with allowMissingColumns, plus a schema-change note and null handling"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "UnionByName with allowMissingColumns states the evolution explicitly in code: new column present, old rows null, reviewers can see the decision and downstream aggregates must declare how null discount is treated. Hand-padding old files with zeros invents values, since unknown discount is not zero discount, and it scatters schema logic across file handling. Dropping the new column throws away data the business added on purpose. Casting to string addresses a type problem that does not exist and makes arithmetic worse. The accompanying discipline matters as much as the call: alert on schema change, decide null semantics per aggregate, and backfill only if the producer can supply true historical values. That combination is the honest schema-evolution pattern.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.unionByName.html"
+    ],
+    "tags": [
+      "allowmissingcolumns",
+      "schema",
+      "evolution"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-078",
+    "slug": "same-names-different-types-in-union",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One extract carries amount as decimal, another as string after a producer change. A lab union by name still fails. What is the correct reading of that failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Name alignment worked; the type conflict is a real contract breach to fix"
+      },
+      {
+        "id": "b",
+        "text": "Union by name is broken and positional union would have handled it cleanly"
+      },
+      {
+        "id": "c",
+        "text": "The string column should be cast silently inside the union without any record"
+      },
+      {
+        "id": "d",
+        "text": "Renaming one amount column lets both survive side by side in the result"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "UnionByName resolves which columns correspond; it does not reconcile incompatible types, and the resulting failure is the system working as intended, surfacing a producer contract breach at the boundary instead of corrupting amounts. Positional union would fail or coerce just as surely, with less clarity about which field conflicted. Silent casting inside the union hides the breach and risks nulls or truncation nobody counted; an explicit cast with quarantine is the deliberate version of that choice. Renaming creates two amount columns and pushes ambiguity to every consumer. The decision pattern is consistent: align by name, enforce types by contract, and make every reconciliation a visible, counted step rather than a side effect of combining frames.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.unionByName.html"
+    ],
+    "tags": [
+      "same",
+      "names",
+      "different",
+      "types"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-079",
+    "slug": "when-dynamic-pruning-does-not-fire",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab join filters a dimension to 18 of 20 regions and the fact scan still reads nearly every partition, with correct results. A teammate calls dynamic pruning broken. Better explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dynamic pruning only works when the dimension table is the larger side"
+      },
+      {
+        "id": "b",
+        "text": "The filter is barely selective, so pruning saves little and may be skipped"
+      },
+      {
+        "id": "c",
+        "text": "Partition pruning requires the query to contain a literal region predicate"
+      },
+      {
+        "id": "d",
+        "text": "Correct results prove pruning fired, so the scan metrics must be lying"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Dynamic partition pruning pays in proportion to selectivity: keeping eighteen of twenty regions prunes almost nothing, and the runtime may reasonably skip building a filter whose benefit is negligible, while results remain correct because pruning never changes semantics. The dimension side being smaller is the normal case, not a blocker. A literal predicate is static pruning, a different mechanism; the dynamic variant exists precisely for filters known only at runtime. Scan metrics showing a near-full read are consistent with an unselective filter, not evidence of lying instrumentation. The decision skill is predicting benefit from selectivity and partition layout before enabling or blaming the feature, then confirming in the physical plan rather than arguing from hope.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "when",
+      "dynamic",
+      "pruning",
+      "does"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-080",
+    "slug": "pruning-needs-the-partition-key-in-the-join",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A fact table is partitioned by event date, but a lab query joins it to a filtered customer dimension on customer id and scans every date partition. Why did dynamic pruning not help?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Customer dimensions are too wide for runtime filters to be built from them"
+      },
+      {
+        "id": "b",
+        "text": "Date partitioning disables all runtime filtering on every other column type"
+      },
+      {
+        "id": "c",
+        "text": "Pruning skips partitions on the partition column, which the join key is not"
+      },
+      {
+        "id": "d",
+        "text": "The join must be rewritten as a subquery before any pruning can occur"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Dynamic partition pruning uses runtime join keys to skip partitions of the fact table, so it only helps when the join key is the partition column, or maps to it. Here the fact table is partitioned by date while the selective filter arrives on customer id, leaving no partition values to prune and forcing a full scan across dates. Dimension width is not the blocker, date partitioning does not disable filtering generally, and subquery shape is not the requirement. The design lesson is that partition columns should match dominant filter and join patterns, and a mismatch is a layout decision to revisit with evidence: how selective are customer filters, how large is the scan, and what would repartitioning cost other queries. No optimiser feature rescues a layout that does not match access patterns.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "pruning",
+      "needs",
+      "partition",
+      "join"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-081",
+    "slug": "stale-statistics-after-a-big-load",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Statistics were collected when a lab table held one million rows. After growth to eighty million, plans still broadcast it as if tiny and jobs spill. What went wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Broadcast joins ignore statistics and always trust the smaller written table"
+      },
+      {
+        "id": "b",
+        "text": "Executor memory shrank automatically as the table grew over the same period"
+      },
+      {
+        "id": "c",
+        "text": "The optimiser caches the first plan forever and never replans the same query"
+      },
+      {
+        "id": "d",
+        "text": "Statistics went stale, so cost estimates describe a table that no longer exists"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Cost-based decisions consume stored statistics, and statistics collected at one million rows describe that old table, not the eighty-million-row reality, so the optimiser keeps costing the side as broadcastable long after it stopped being so. Broadcast choice does use size estimates, which is exactly why stale inputs mislead it. Executor memory did not shrink; the data outgrew the estimate. Plans are replanned per query, but replanning with stale statistics reproduces the same wrong choice. The fix is operational: refresh statistics as part of the load pipeline when size or distribution changes materially, and monitor estimated versus actual rows so drift is caught by evidence. A one-time analyse is a snapshot, and treating it as permanent truth is the failure mode.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "stale",
+      "statistics",
+      "after",
+      "load"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-082",
+    "slug": "estimates-versus-actuals-in-plan-reading",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab plan estimates a filtered scan at 2,000 rows but execution produces 2,000,000, and every downstream join choice suffers. What does this gap most likely indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Statistics or selectivity assumptions misdescribe the filter, so costs are wrong"
+      },
+      {
+        "id": "b",
+        "text": "The executors duplicated rows during the scan and inflated the actual count"
+      },
+      {
+        "id": "c",
+        "text": "Estimated rows are decorative and never influence any optimiser decision made"
+      },
+      {
+        "id": "d",
+        "text": "The filter was applied twice, once in the scan and once after the join"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A thousand-fold gap between estimated and actual rows means the optimiser costed the plan on a false picture, usually missing or stale column statistics, an unmodelled correlation, or a predicate whose selectivity defaults badly. Executors do not duplicate scan rows in normal execution, estimates are precisely what join order and strategy decisions consume, and double filtering would reduce rather than inflate actuals. The diagnostic habit is to walk the executed plan operator by operator, find the first estimate that diverges, and fix that input: refresh statistics, check the predicate against real distributions, or restructure the query so selectivity is visible. Blaming downstream joins is backwards; they were chosen rationally for the wrong numbers they were given.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "estimates",
+      "versus",
+      "actuals",
+      "plan"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-083",
+    "slug": "executor-loss-versus-node-loss-in-shuffles",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An executor is killed mid-shuffle on a healthy node with the external shuffle service running, and the job recovers without recomputing map output. Then the whole node is lost in a second lab run and recomputation happens. Why the difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The first kill was detected faster, so Spark reused blocks from driver memory"
+      },
+      {
+        "id": "b",
+        "text": "The service survives executor death on a live node, not loss of the node itself"
+      },
+      {
+        "id": "c",
+        "text": "Node loss disables lineage, forcing recomputation that executor loss avoids"
+      },
+      {
+        "id": "d",
+        "text": "Shuffle blocks are replicated across nodes only while executors stay alive"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The external shuffle service is a separate node-level process, so executor death leaves both the blocks on disk and the service that serves them intact, and reduce tasks fetch normally. Losing the node removes disk and service together, so those blocks are gone and Spark recomputes the missing map output from lineage. Detection speed and driver memory play no such role, lineage is exactly what enables recomputation in both cases, and shuffle blocks are not replicated across nodes by default. Keeping the failure scopes straight prevents overpromising: the service buys executor elasticity and softer executor loss, while node loss remains a recomputation event whose cost depends on stage lineage length and input availability.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "executor",
+      "loss",
+      "versus",
+      "node"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-084",
+    "slug": "dynamic-allocation-without-shuffle-service",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A team enables dynamic allocation on a lab cluster without the external shuffle service and sees jobs slow down despite more executors at peak. Best explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dynamic allocation always slows shuffle-heavy jobs regardless of configuration choices"
+      },
+      {
+        "id": "b",
+        "text": "Extra executors increase driver scheduling load enough to cancel all parallel benefit"
+      },
+      {
+        "id": "c",
+        "text": "Released executors take shuffle blocks with them, causing recomputation that eats gains"
+      },
+      {
+        "id": "d",
+        "text": "Idle executors were holding cached data that every later stage needed to reuse"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Dynamic allocation releases idle executors to save resources, but without the external shuffle service those executors own shuffle blocks that later stages still fetch, so release triggers fetch failures and recomputed map work that can outweigh the elasticity gains. Dynamic allocation itself is not inherently slow; with block serving decoupled from executor lifetime it works as designed. Scheduling load from more executors is real but rarely cancels parallelism outright. Cached data loss can matter in specific jobs, yet the systematic slowdown pattern points at shuffle recomputation. The configuration lesson is that features compose: elasticity, shuffle serving and caching interact, and enabling one without its partner produces behaviour that looks like the feature failing when the pairing is what is missing.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "dynamic",
+      "allocation",
+      "without",
+      "shuffle"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-085",
+    "slug": "row-wise-transform-without-a-shuffle",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab job converts amounts between currencies row by row in pandas, with no grouping logic. Using applyInPandas grouped by currency made it slower and skewed. What should replace it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "applyInPandas grouped by row id, so every group contains exactly one row"
+      },
+      {
+        "id": "b",
+        "text": "A grouped aggregation first, then the conversion applied to aggregated totals"
+      },
+      {
+        "id": "c",
+        "text": "collect each currency separately to the driver and convert with local pandas"
+      },
+      {
+        "id": "d",
+        "text": "mapInPandas per partition, since row-wise logic needs no grouping guarantee"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Row-wise conversion needs no grouping, so mapInPandas can transform each partition in place through Arrow with no exchange stage and no skew concentration. Grouping by currency forced a shuffle and funnelled the dominant currency onto few executors for zero correctness benefit. Grouping by row id adds a pointless shuffle per row. Aggregating before converting changes the maths wherever rounding or rates vary per row. Collecting to the driver serialises distributed work through one process. The selection rule is to pay for grouping only when the logic truly needs whole groups, and to prefer built-in expressions over Python entirely when they can express the transform, since they stay visible to the optimiser and avoid worker serialisation costs altogether.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.mapInPandas.html"
+    ],
+    "tags": [
+      "wise",
+      "transform",
+      "without",
+      "shuffle"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-086",
+    "slug": "huge-group-memory-failure-in-grouped-python",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Grouped Python logic works in a lab sample but one enterprise customer with millions of rows kills an executor with memory pressure, while other executors idle. Root cause and direction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The whole group must fit one executor; pre-aggregate or use window expressions"
+      },
+      {
+        "id": "b",
+        "text": "Python workers leak memory on large groups and need restarting between calls"
+      },
+      {
+        "id": "c",
+        "text": "The grouping key needs more shuffle partitions so the group splits across nodes"
+      },
+      {
+        "id": "d",
+        "text": "Arrow batch size is too small, so the group arrives in too many tiny pieces"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "applyInPandas delivers each group whole to one Python call, so a single huge customer concentrates memory and runtime on one executor while the rest idle; that is the API contract, not a leak. More shuffle partitions cannot split a group, because grouping semantics require it intact. Arrow batch sizing affects transfer chunks, not the obligation to hold the group. The directions are to reduce group size before Python through pre-aggregation, express the logic with window or aggregate functions that spill and parallelise better, or special-case hot keys with a separate path. Sampling-based lab tests miss this because the hot group is absent or tiny, which is why group-size distribution belongs in test data design for grouped APIs.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.mapInPandas.html"
+    ],
+    "tags": [
+      "huge",
+      "group",
+      "memory",
+      "failure"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-087",
+    "slug": "when-explode-is-still-the-right-tool",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Each array element in a lab table must join to a product dimension for category enrichment, then aggregate by category. A teammate insists higher-order functions avoid explode everywhere. Correct call?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use transform with a lookup map built from the dimension broadcast instead"
+      },
+      {
+        "id": "b",
+        "text": "Explode deliberately, because elements need relational joins as rows here"
+      },
+      {
+        "id": "c",
+        "text": "Filter the array to one element per row so joins stay at parent grain"
+      },
+      {
+        "id": "d",
+        "text": "Aggregate the array to a string and parse categories back out afterwards"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "When elements need joins, grouping or filtering against other tables, they have become entities and explode is the honest tool, accepting row multiplication and later regrouping as the cost of relational operations. A broadcast lookup map inside transform can work for tiny static dimensions but hides a join inside an expression, with size and freshness limits. Discarding elements to keep grain destroys data. String round-trips are fragile and untyped. The earlier grain rule cuts both ways: parent-grain answers stay in the array, element-grain questions explode. Preserving element position during explode matters when order carries meaning, and filtering before exploding reduces the multiplied row count when only some elements qualify.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-functions-builtin.html"
+    ],
+    "tags": [
+      "when",
+      "explode",
+      "still",
+      "right"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-088",
+    "slug": "null-versus-empty-array-semantics",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Orders with no items arrive as null arrays in one feed and empty arrays in another. A lab total using aggregate returns null for the first group and zero for the second, splitting reports. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Filter out null-array orders so reports only include the empty-array feed"
+      },
+      {
+        "id": "b",
+        "text": "Cast arrays to strings so null and empty become indistinguishable values"
+      },
+      {
+        "id": "c",
+        "text": "Normalise explicitly, coalescing null to empty only if missing means none"
+      },
+      {
+        "id": "d",
+        "text": "Use size on the array and treat every null result as a data error row"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Null and empty arrays are different statements: null usually means unknown or not provided, empty means known to have no items. Higher-order functions propagate null, while folding an empty array yields the initial value, so reports split unless the semantics are decided and normalised at ingestion. Coalescing null to empty is correct only when the business confirms missing means none; otherwise it fabricates certainty. Filtering out null orders hides a feed problem. String casting destroys type safety. Treating every null as an error may be right for a strict contract, but that is a data-quality decision with quarantine counts, not a reporting patch. The pattern is to decide semantics in the contract, normalise once, and test both cases.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-functions-builtin.html"
+    ],
+    "tags": [
+      "null",
+      "versus",
+      "empty",
+      "array"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-089",
+    "slug": "explicit-pivot-values-skip-discovery",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pivot over four known order statuses runs an extra job before aggregating. Supplying the status list explicitly removes it. Why, and what new duty appears?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Explicit values disable aggregation checks; totals must be verified manually instead"
+      },
+      {
+        "id": "b",
+        "text": "The list is cached on executors; cache invalidation becomes the new duty"
+      },
+      {
+        "id": "c",
+        "text": "Discovery still runs but hides inside the aggregation stage of the same job"
+      },
+      {
+        "id": "d",
+        "text": "Known values skip distinct collection; new statuses must be monitored for exclusion"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Without a value list, pivot must first collect distinct values to know the output schema, which costs an extra job and makes schema data-dependent. Supplying the four statuses lets Spark plan the aggregation directly with a stable schema. The new duty is watching for statuses outside the list, because they will be silently absent from pivoted columns; a distinct-value check or contract test should alert when a fifth status appears. Aggregation correctness is unaffected, no executor cache is involved, and discovery is genuinely skipped rather than hidden. Conditional aggregation carries the identical duty, since case expressions also enumerate categories. Explicitness trades a discovery cost for a monitoring obligation, which is usually the right bargain for reports.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html"
+    ],
+    "tags": [
+      "explicit",
+      "pivot",
+      "values",
+      "skip"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-090",
+    "slug": "conditional-sums-versus-pivot-shape",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab finance report needs revenue and order count for each of three channels, with zeros instead of nulls and stable column names. Which construction gives fullest control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Conditional aggregation with case expressions, explicit names and zero defaults"
+      },
+      {
+        "id": "b",
+        "text": "Pivot on channel twice, once per measure, then join the wide results together"
+      },
+      {
+        "id": "c",
+        "text": "Pivot on channel with revenue only and derive counts from revenue presence"
+      },
+      {
+        "id": "d",
+        "text": "Group by channel in rows and let the reporting tool reshape without a contract"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Conditional aggregation lets each output column state its measure, category, name and default in one expression, so revenue and count per channel with zero fill is direct and reviewable. Double pivoting with a join works but multiplies moving parts and null handling. Deriving counts from revenue presence is simply wrong when orders can be free or refunded. Leaving reshaping to the reporting tool may be fine for exploration, but a finance report needs a contracted shape someone owns. Pivot remains reasonable for a single measure over stable categories with explicit values. The selection skill is matching construction to control needs: the more naming, defaults and multiple measures matter, the more conditional aggregation earns its verbosity.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html"
+    ],
+    "tags": [
+      "conditional",
+      "sums",
+      "versus",
+      "pivot"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-091",
+    "slug": "semi-join-prevents-duplicate-inflation",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Orders joined to a customer-tags table for a report double-count revenue because tagged customers have several tag rows. The report only needs orders from tagged customers. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Distinct on order id after the join, keeping whichever tag row survives first"
+      },
+      {
+        "id": "b",
+        "text": "Left semi join, keeping each qualifying order exactly once regardless of tags"
+      },
+      {
+        "id": "c",
+        "text": "Group by order and sum revenue divided by the number of tag rows matched"
+      },
+      {
+        "id": "d",
+        "text": "Filter tags to one arbitrary tag per customer before joining to the orders"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The requirement is existence, not tag data, so a left semi join returns each qualifying order once no matter how many tag rows match, preserving revenue totals. Distinct after the join can collapse orders but leaves which tag survived arbitrary and still pays for duplication. Dividing revenue by tag count is arithmetic self-deception that breaks under refunds and partial matches. Pre-filtering to an arbitrary tag changes the meaning of tagged and still risks duplicates if the filter is imperfect. Semi join states the intent in the plan, lets the optimiser implement existence efficiently, and stays correct when tag multiplicity grows. Whenever a join exists only to filter, reaching for semi or anti first is the disciplined habit.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-join.html"
+    ],
+    "tags": [
+      "semi",
+      "join",
+      "prevents",
+      "duplicate"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-092",
+    "slug": "anti-join-orphan-detection",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab fact table must quarantine rows whose product id has no dimension match, with counts for the data-quality report. Which construction fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inner join facts to dimension and infer orphans from the row-count difference"
+      },
+      {
+        "id": "b",
+        "text": "Left join with a filter on dimension columns being null across every column"
+      },
+      {
+        "id": "c",
+        "text": "Left anti join facts to dimension; survivors are orphans to quarantine"
+      },
+      {
+        "id": "d",
+        "text": "NOT IN over dimension product ids, assuming the dimension contains no nulls"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Anti join returns exactly the fact rows with no dimension match, ready to quarantine and count, with intent readable in the plan. Inferring orphans from count differences gives a number but not the rows, and breaks if duplicates exist. Left join plus null filtering can work but is fragile when dimension columns are legitimately null and obscures intent. NOT IN reintroduces the null trap if the dimension ever contains a null key, returning nothing and reporting false cleanliness. Orphan rate is a core data-quality signal for dimension completeness, so the construction should be robust and self-describing. Pair the quarantine output with counts by reason and a threshold alert, rather than silently dropping unmatched facts in an inner join.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-join.html"
+    ],
+    "tags": [
+      "anti",
+      "join",
+      "orphan",
+      "detection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-093",
+    "slug": "seed-reproducibility-limits",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The same seeded sample in a lab returns different rows after the table is repartitioned, and a teammate calls seeds broken. Correct explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Seeds only work when the sample fraction is below one percent of rows"
+      },
+      {
+        "id": "b",
+        "text": "Spark reseeds from the clock whenever a table has been rewritten recently"
+      },
+      {
+        "id": "c",
+        "text": "Sampling ignores seeds unless the job also enables deterministic execution mode"
+      },
+      {
+        "id": "d",
+        "text": "Seeds fix randomness per layout; repartitioning changes row-to-random mapping"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A seed makes the random number sequence reproducible, but which rows those numbers attach to depends on partitioning and row order, so repartitioning legitimately changes the selected set while keeping the same fraction and distribution. Seeds are not fraction-limited, no clock reseeding occurs on rewrite, and no special deterministic mode is required for seeded sampling. The practical consequence is that reproducibility claims must pin data snapshot and layout, or select rows by a hash of a stable key when the exact same rows must recur across layouts. For audit samples that must be re-derivable months later, key-hash selection with a recorded threshold is stronger than a seed. Knowing which reproducibility you actually need is the design question.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.sampleBy.html"
+    ],
+    "tags": [
+      "seed",
+      "reproducibility",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-094",
+    "slug": "oversampling-bias-in-estimates",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab sample oversamples fraud fifty-fold for review, and an analyst estimates the overall fraud rate directly from sample proportions, overstating it wildly. What was missed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Strata must be weighted back to population proportions for population estimates"
+      },
+      {
+        "id": "b",
+        "text": "The sample fraction for fraud should have matched the legitimate fraction exactly"
+      },
+      {
+        "id": "c",
+        "text": "Fraud rows should be deduplicated before estimating rates from any sample"
+      },
+      {
+        "id": "d",
+        "text": "Estimates require the full table; sampled data can never support rate estimates"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Oversampling deliberately distorts class proportions to study the rare class, so raw sample proportions describe the sampling design, not the population. Population estimates must weight each stratum by the inverse of its sampling fraction, restoring true proportions. Matching fractions defeats the purpose of stratification. Deduplication is unrelated to the bias. Sampled data absolutely can support rate estimates when weights and uncertainty are handled honestly. The governance point is that fractions must travel with the sample as metadata, because a sample separated from its design invites exactly this misuse. Review queues and model training may want the distorted proportions; reporting must undo them.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.sampleBy.html"
+    ],
+    "tags": [
+      "oversampling",
+      "bias",
+      "estimates"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-095",
+    "slug": "complete-mode-cost-growth",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab dashboard stream in complete mode works with ten categories, then degrades as categories grow to two million, though input rate is unchanged. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Input rate secretly grew because category cardinality multiplies event volume"
+      },
+      {
+        "id": "b",
+        "text": "Complete mode emits the entire result table each trigger, scaling with state"
+      },
+      {
+        "id": "c",
+        "text": "The sink slows down whenever keys are strings rather than integer identifiers"
+      },
+      {
+        "id": "d",
+        "text": "Triggers fire more often as state grows, multiplying otherwise constant work"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Complete mode writes the whole result table on every trigger, so emitted volume tracks the number of categories in state, not the input rate; two million categories means two million rows per trigger regardless of how few changed. Event volume did not secretly multiply, key type is not the mechanism, and trigger frequency is configured rather than state-driven. Update mode emits only changed rows, which is the scalable pairing for evolving aggregates with an upsert sink. Complete mode retains a niche for tiny result tables and simple consumers. The general lesson is to ask what emitted volume scales with: input, changed keys, or total state, and to choose the mode whose scaling the sink and budget can survive.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "complete",
+      "mode",
+      "cost",
+      "growth"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-096",
+    "slug": "append-mode-with-windowed-aggregation",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Windowed counts in a lab stream use append mode with a watermark, and dashboards see each window once, minutes after it ends. A stakeholder wants instant partial counts too. Honest options?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the watermark so append mode emits partial window counts immediately"
+      },
+      {
+        "id": "b",
+        "text": "Switch to complete mode and let dashboards deduplicate windows themselves"
+      },
+      {
+        "id": "c",
+        "text": "Use update mode for partials, or accept append finality with stated latency"
+      },
+      {
+        "id": "d",
+        "text": "Shorten the window until append latency feels instant to dashboard viewers"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Append mode with a watermark emits each window once it is final, trading latency for exactly-once final results that simple sinks can consume. Instant partial counts are a different contract, served by update mode emitting changed windows for upsert consumers, possibly alongside the final append stream. Removing the watermark does not make append emit partials; it makes late-data handling undefined. Complete mode pushes deduplication and full-table volume onto dashboards. Shrinking windows changes the metric definition to chase latency. The honest conversation is about consumer contract: final-only with known delay, or evolving values with upsert semantics, each priced in sink complexity and correctness guarantees.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "append",
+      "mode",
+      "with",
+      "windowed"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-097",
+    "slug": "cleansource-archive-versus-delete",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Processed files in a lab stream are deleted immediately, and a later count dispute cannot be investigated because source files are gone. Which setting change addresses the audit need?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable cleanSource so files accumulate in the watched directory forever"
+      },
+      {
+        "id": "b",
+        "text": "Copy files to the sink table as binary columns alongside parsed records"
+      },
+      {
+        "id": "c",
+        "text": "Increase maxFilesPerTrigger so disputes surface before files are deleted"
+      },
+      {
+        "id": "d",
+        "text": "Archive processed files to a retained location instead of deleting them"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Archiving processed files preserves the evidence needed to replay or audit disputed counts, at a storage cost that retention policy can bound. Leaving files in the watched directory forever bloats discovery and risks confusion between processed and pending files. Storing binaries in the sink table pollutes the dataset and duplicates storage awkwardly. Raising the per-trigger cap changes drain rate, not evidence retention. The decision balances audit and replay requirements against storage cost, and it must stay coordinated with checkpoint bookkeeping so archived files are not rediscovered as new. Retention duration for the archive belongs in the data contract, alongside who may replay from it and how replays avoid double-counting downstream.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "cleansource",
+      "archive",
+      "versus",
+      "delete"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-098",
+    "slug": "backlog-drain-maths-for-file-streams",
+    "topicSlug": "streaming",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab backlog holds 20,000 files, triggers run every minute, and maxFilesPerTrigger is 200. Stakeholders ask when freshness recovers. Correct calculation and caveat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About one hundred triggers, roughly one hundred minutes, if processing keeps pace"
+      },
+      {
+        "id": "b",
+        "text": "About twenty triggers, since each trigger also archives ten files per executor"
+      },
+      {
+        "id": "c",
+        "text": "One trigger, because caps apply only to files arriving during normal operation"
+      },
+      {
+        "id": "d",
+        "text": "Impossible to estimate, because file discovery order is random across triggers"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Backlog divided by per-trigger cap gives trigger count: 20,000 files at 200 per trigger is one hundred triggers, and at one trigger per minute roughly one hundred minutes to drain, provided each batch actually finishes within its interval and new arrivals do not refill the backlog faster than it drains. Caps apply to backlog exactly as to new arrivals; that is their purpose. Archiving does not multiply throughput per executor. Discovery order may vary, but drain duration arithmetic does not depend on it. The caveat to state is processing pace: if a capped batch takes longer than the trigger interval, effective drain rate is batch time, not the configured interval, and freshness promises must use the slower number.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "backlog",
+      "drain",
+      "maths",
+      "file"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-099",
+    "slug": "skew-thresholds-and-median-comparison",
+    "topicSlug": "skew",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab join has moderately uneven partitions, largest three times the median but only a few megabytes, and no splitting occurs. A teammate expects adaptive execution to balance everything. Explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Splitting only happens for broadcast joins, never for sort-merge join stages"
+      },
+      {
+        "id": "b",
+        "text": "Skew detection needs both size and factor thresholds; small partitions do not qualify"
+      },
+      {
+        "id": "c",
+        "text": "Adaptive execution balances tasks by moving rows between executors mid-stage"
+      },
+      {
+        "id": "d",
+        "text": "The median partition must exceed the largest before splitting can be triggered"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Skewed-join optimisation triggers when a partition exceeds both an absolute size threshold and a factor relative to the median partition, because splitting tiny partitions costs more in replication and scheduling than it saves. A three-times-median partition of a few megabytes is uneven but harmless. Splitting applies to shuffle joins, not broadcast joins which have no such partitions. Rows are not migrated mid-stage; the plan adapts between stages using shuffle statistics. The median comparison runs the other way: largest versus median. Tuning thresholds is a measured decision, since lowering them invites replication overhead on ordinary variance. The lab habit is to read partition size distribution first and ask whether the straggler actually dominates stage time before touching configuration.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "skew",
+      "thresholds",
+      "median",
+      "comparison"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-100",
+    "slug": "both-sides-skew-defeats-splitting",
+    "topicSlug": "skew",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Facts and dimension both hold millions of rows for one hot key in a lab join, and adaptive splitting replicates enormous matching sets without rescuing stage time. Better direction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lower skew thresholds further so splitting starts earlier in the stage"
+      },
+      {
+        "id": "b",
+        "text": "Increase shuffle partitions until the hot key spreads across many tasks"
+      },
+      {
+        "id": "c",
+        "text": "Redesign: pre-aggregate, salt with care, or special-case the hot key path"
+      },
+      {
+        "id": "d",
+        "text": "Broadcast the dimension so hot-key matching happens on every executor"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "When both sides are huge for the same key, the join output for that key is inherently enormous, and splitting merely replicates large matching sets across pieces without reducing total work. Lower thresholds change when splitting starts, not the output size. More shuffle partitions cannot split one key's rows under hash partitioning. Broadcasting a huge dimension is infeasible and still leaves the output explosion. The redesign options attack semantics: pre-aggregate before joining if grain allows, salt only when partial results merge safely, or route the hot key through a dedicated path with its own resources and logic. Recognising when a runtime optimisation has hit a semantic wall is the experienced judgement, stated here as decision-lab reasoning rather than production anecdote.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+    ],
+    "tags": [
+      "both",
+      "sides",
+      "skew",
+      "defeats"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-101",
+    "slug": "fifo-starvation-of-short-queries",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Short analyst queries submitted after a long batch job in one lab application wait minutes despite needing seconds of compute. Executors are busy but healthy. Diagnosis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Analyst queries are stuck behind a shuffle barrier that blocks all new stages"
+      },
+      {
+        "id": "b",
+        "text": "Driver memory is exhausted by batch results, delaying query planning entirely"
+      },
+      {
+        "id": "c",
+        "text": "Executors reject small queries while a large job holds their cached blocks"
+      },
+      {
+        "id": "d",
+        "text": "FIFO scheduling lets the earlier job monopolise capacity; pools would share it"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Within one application the default FIFO scheduler runs jobs in submission order, so a long batch job's stages occupy capacity while short queries queue, even though their compute need is tiny. There is no global shuffle barrier blocking unrelated jobs, driver memory exhaustion would show as failures rather than orderly queuing, and executors do not reject queries over cached blocks. Fair scheduler pools with weights let the interactive workload claim a share concurrently, trading some batch throughput for query latency. The decision is a priority policy: how much batch delay is acceptable to keep analysts responsive, expressed as pool weights and minimum shares, measured by latency of each class rather than argued in the abstract.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "fifo",
+      "starvation",
+      "short",
+      "queries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-102",
+    "slug": "job-groups-for-grouped-cancellation",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "One analyst action in a lab notebook launches twelve Spark jobs. When the analyst cancels, only the current job stops and the rest keep running. What mechanism fixes the unit of cancellation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Job groups, labelling related jobs so they can be cancelled together"
+      },
+      {
+        "id": "b",
+        "text": "Fair pools, since weighted sharing automatically stops sibling jobs too"
+      },
+      {
+        "id": "c",
+        "text": "Executor timeouts, which kill any job running longer than its siblings"
+      },
+      {
+        "id": "d",
+        "text": "Stage retries disabled, so cancelled work cannot restart under new job ids"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Job groups exist precisely to label a set of related jobs as one logical unit for monitoring and cancellation, so cancelling the group stops all twelve jobs from the analyst action. Fair pools govern capacity sharing and do not couple job lifecycles. Executor timeouts are blunt and would kill legitimate long work. Retry settings govern task failure handling, not user cancellation scope. The pattern matters in interactive and service settings where one request fans out into many jobs and orphaned work wastes cluster capacity after the requester leaves. Setting group id and description per request, and cancelling by group on timeout or disconnect, is the operational discipline. This is decision-lab reasoning from documented APIs, not a production war story.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "groups",
+      "grouped",
+      "cancellation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-103",
+    "slug": "retention-trade-off-for-event-logs",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Event logs for thousands of daily lab applications fill shared storage within weeks, but deleting aggressively destroyed evidence for a slow-burning failure. Balanced policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete logs at application end, since live UI already showed everything"
+      },
+      {
+        "id": "b",
+        "text": "Tiered retention by age and importance, with storage quotas and alerts"
+      },
+      {
+        "id": "c",
+        "text": "Keep every log forever on the cheapest storage tier available anywhere"
+      },
+      {
+        "id": "d",
+        "text": "Log only failed applications, deciding failure before the job has run"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Event log retention trades storage cost against post-mortem evidence: keeping everything forever grows without bound, deleting at exit removes exactly the record needed when failures are noticed late, and failure cannot be known before execution to log selectively. A tiered policy keeps recent logs hot, archives or expires older ones by age and application importance, and alerts on quota pressure before storage fills. Compression and log rollover settings affect volume materially and belong in the same policy. The retention window should match how late incidents are typically discovered, which is an operational fact to measure. This is platform-design reasoning from documented mechanisms, presented without claiming production ownership of such a system.",
+    "references": [
+      "https://spark.apache.org/docs/latest/monitoring.html"
+    ],
+    "tags": [
+      "retention",
+      "trade",
+      "event",
+      "logs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-104",
+    "slug": "reconstructing-a-failed-stage-post-mortem",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Using history server replay of a lab failure, an engineer must identify whether one task straggled or the whole stage was slow. Which evidence decides?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Total application runtime alone, since stage behaviour follows from it"
+      },
+      {
+        "id": "b",
+        "text": "Driver log line count, which rises proportionally with task straggling"
+      },
+      {
+        "id": "c",
+        "text": "Per-task duration distribution within the stage, compared across executors"
+      },
+      {
+        "id": "d",
+        "text": "Number of executors registered, indicating how parallel the stage ran"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Task duration distribution inside the stage separates a straggler, where most tasks finish quickly and a few dominate, from uniform slowness where all tasks are slow together, pointing respectively at skew or a hot partition versus systemic causes like undersizing or slow storage. Total runtime cannot distinguish those shapes. Log volume correlates with many things besides straggling. Executor count says how much parallelism existed, not how work distributed across it. The history server's value is preserving exactly this per-task evidence after the driver is gone, provided event logging was enabled and retained. Reading distributions rather than averages is the diagnostic habit, in post-mortems as in live debugging.",
+    "references": [
+      "https://spark.apache.org/docs/latest/monitoring.html"
+    ],
+    "tags": [
+      "reconstructing",
+      "failed",
+      "stage",
+      "post"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-105",
+    "slug": "clustering-keys-from-real-filters",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab table is liquid-clustered by ingestion timestamp, but every query filters by region and event date, and skipping barely helps. Diagnosis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Liquid clustering needs a minimum table size before skipping starts working"
+      },
+      {
+        "id": "b",
+        "text": "Region and date filters cannot benefit from clustering in Delta tables"
+      },
+      {
+        "id": "c",
+        "text": "The table must also be partitioned by region for clustering to take effect"
+      },
+      {
+        "id": "d",
+        "text": "Clustering keys must match filter columns; ingestion time is the wrong key"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Data skipping works when clustered layout correlates file contents with filter predicates, so clustering by ingestion timestamp does little for region and date filters unless those happen to correlate. Table size affects benefit magnitude, not this mismatch. Region and date are exactly the kind of selective filter columns clustering is for. Partitioning cannot combine with liquid clustering and is not a prerequisite. The fix is to change clustering keys to the columns queries actually filter on, then let incremental clustering reorganise data and verify scanned files before and after. Key choice should come from query logs or stated access patterns, reviewed as patterns shift, rather than from whichever timestamp was convenient at table creation.",
+    "references": [
+      "https://docs.databricks.com/aws/en/delta/clustering"
+    ],
+    "tags": [
+      "clustering",
+      "keys",
+      "from",
+      "real"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-106",
+    "slug": "partitioning-still-right-sometimes",
+    "topicSlug": "skew",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab table has one stable access pattern: full-day processing by event date, moderate daily volume, retention by dropping old days. A teammate wants liquid clustering everywhere on principle. Balanced view?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Date partitioning can still fit stable day-grain access and retention drops"
+      },
+      {
+        "id": "b",
+        "text": "Liquid clustering is mandatory on Databricks and partitioning is unsupported"
+      },
+      {
+        "id": "c",
+        "text": "Partitioning by date prevents data skipping for every other query shape"
+      },
+      {
+        "id": "d",
+        "text": "Retention drops require clustering keys to include the retention column"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Liquid clustering is the documented default direction, but stable day-grain processing with retention by dropping old date partitions is a pattern partitioning serves well, with predictable layout and cheap lifecycle operations. Partitioning remains supported; it is not mandatory to migrate every table. Date partitioning does not prevent skipping on date filters, which are the stated pattern. Retention by partition drop is a partitioning feature, not a clustering requirement. The experienced judgement is matching layout to access pattern, cardinality and lifecycle needs, and migrating when patterns change or cardinality bites, rather than applying one layout by slogan. Evidence from scanned files and file counts should arbitrate contested cases in a lab before any platform-wide rule is declared.",
+    "references": [
+      "https://docs.databricks.com/aws/en/delta/clustering"
+    ],
+    "tags": [
+      "partitioning",
+      "still",
+      "right",
+      "sometimes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-107",
+    "slug": "view-bypass-versus-table-policy",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Analysts were meant to use a masking view, but a direct grant on the base table in a lab let them read raw emails. What design change closes the bypass class?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename the base table so analysts cannot guess its name from the view"
+      },
+      {
+        "id": "b",
+        "text": "Attach column masks to the table so policy applies on every governed path"
+      },
+      {
+        "id": "c",
+        "text": "Add a second masking view and instruct analysts to prefer the newer one"
+      },
+      {
+        "id": "d",
+        "text": "Revoke the view grant so analysts must request access case by case"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The bypass happened because policy lived in a view while the data lived in a separately grantable table; attaching column masks, and row filters where needed, to the table itself makes enforcement follow the data across governed access paths. Renaming is security by obscurity and breaks under catalog browsing. Another view repeats the same structural weakness. Revoking view access punishes legitimate use without closing the base-table path. The accompanying controls are governed compute access modes, least-privilege grants, and audit of who holds raw-data privileges. Policy placement is the lesson: controls attached to the asset outrank controls attached to one route toward the asset, a principle that transfers beyond any single vendor's catalog.",
+    "references": [
+      "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks"
+    ],
+    "tags": [
+      "view",
+      "bypass",
+      "versus",
+      "table"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-108",
+    "slug": "policy-function-performance-cost",
+    "topicSlug": "execution",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A row filter with a complex per-row function slows lab queries badly and defeats file skipping. Which redesign keeps policy but restores performance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the filter during business hours when analysts need fast queries"
+      },
+      {
+        "id": "b",
+        "text": "Move filtering into each dashboard so the table scan stays unfiltered"
+      },
+      {
+        "id": "c",
+        "text": "Simplify to group checks, cluster on the filter column, verify in profiles"
+      },
+      {
+        "id": "d",
+        "text": "Materialise per-region copies nightly and drop table-level policy entirely"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Row filter functions become part of the query plan, so complex per-row logic can block predicate pushdown and data skipping, turning governance into a performance incident. Simplifying to group-membership checks, keeping entitlement mappings small, clustering the table on the filter column and verifying behaviour in query profiles preserves policy while restoring skipping. Removing policy for speed trades compliance for latency without authority. Dashboard filtering reintroduces bypass paths. Nightly copies abandon table-level enforcement and add drift. Governance design therefore includes performance engineering: policy functions written as simple expressions, layout aligned to filter columns, and profile evidence that enforcement and skipping coexist before rollout to real consumers.",
+    "references": [
+      "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks"
+    ],
+    "tags": [
+      "policy",
+      "function",
+      "performance",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-109",
+    "slug": "fallback-operators-in-photon-plans",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab query on Photon shows little speedup, and the plan reveals Python UDF operators falling back to standard execution between Photon stages. Best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add more Photon workers so fallback operators run on faster hardware instead"
+      },
+      {
+        "id": "b",
+        "text": "Convert the query to RDD code, which Photon accelerates more than DataFrames"
+      },
+      {
+        "id": "c",
+        "text": "Accept the premium, since fallback stages still benefit from Photon licensing"
+      },
+      {
+        "id": "d",
+        "text": "Rewrite hot UDF logic as built-in expressions, then re-benchmark Photon value"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Photon accelerates the operators it can vectorise; Python UDFs fall back to standard row execution and can dominate runtime, leaving the premium buying acceleration only for the remaining stages. Rewriting hot UDF logic with built-in expressions brings that work inside the vectorised engine and often helps even without Photon. More workers parallelise the bottleneck without removing it and raise cost. RDD code is precisely what Photon does not accelerate. Accepting the premium without evidence is purchasing by slogan. Plan reading is the skill: identify fallback operators, quantify their share of runtime, fix the expression layer first, and only then judge whether Photon or serverless economics fit the workload.",
+    "references": [
+      "https://docs.databricks.com/aws/en/compute/photon"
+    ],
+    "tags": [
+      "fallback",
+      "operators",
+      "photon",
+      "plans"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-110",
+    "slug": "serverless-for-bursty-versus-steady-work",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab team runs short interactive queries sporadically all day and one heavy steady nightly batch. Which compute split matches documented strengths?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serverless for bursty interactive work; sized classic or jobs compute for steady batch"
+      },
+      {
+        "id": "b",
+        "text": "Serverless for the nightly batch only, since steady work needs no management"
+      },
+      {
+        "id": "c",
+        "text": "One always-on classic cluster shared by both, sized for the nightly peak"
+      },
+      {
+        "id": "d",
+        "text": "Photon disabled everywhere, because serverless and Photon cannot be combined"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Serverless compute removes cluster management and startup waiting, suiting sporadic interactive queries where idle always-on capacity would waste money, while a heavy steady nightly batch can justify sized jobs compute with predictable configuration and economics. Reversing the split wastes serverless strengths on the workload least needing elasticity. One always-on cluster sized for peak idles through the day and couples interactive latency to batch contention. Photon is in fact integral to serverless SQL offerings rather than incompatible. The decision variables are burstiness, startup latency sensitivity, customisation needs and cost per completed workload, benchmarked representatively. Platform defaults should encode the split so individual users are not re-deciding compute economics per query.",
+    "references": [
+      "https://docs.databricks.com/aws/en/compute/photon"
+    ],
+    "tags": [
+      "serverless",
+      "bursty",
+      "versus",
+      "steady"
+    ],
+    "source": "ai-muse"
   }
 ]

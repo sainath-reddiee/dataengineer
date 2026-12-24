@@ -2667,5 +2667,3747 @@
       "fingerprints"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "py-068",
+    "slug": "mutable-default-arguments",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab loader appends quarantined rows to a parameter defaulting to an empty list, and batch two contains batch one's rejects. Cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The default list is built once and shared, so appends persist between calls in this lab context"
+      },
+      {
+        "id": "b",
+        "text": "Lists are passed by reference, so the caller list is mutated during loading"
+      },
+      {
+        "id": "c",
+        "text": "The garbage collector reuses the freed list object for the next invocation"
+      },
+      {
+        "id": "d",
+        "text": "Append is not thread-safe, so concurrent batches merge their reject rows"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Defaults belong to the function object, not to each invocation, so one list accumulates every append across calls until the process restarts. That explains rejects appearing in a later batch that never produced them, and why restarting the script mysteriously fixes the run. A None sentinel with construction inside the body gives each call a private accumulator while keeping the convenient optional parameter. Pass-by-reference would require the caller to supply the list, which never happens here. Object reuse after freeing cannot resurrect contents that were deliberately appended. Thread safety is irrelevant in a single-threaded sequence and would corrupt ordering rather than preserve whole earlier batches intact. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to mutable default arguments, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+    ],
+    "tags": [
+      "mutable",
+      "default",
+      "arguments"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-069",
+    "slug": "late-binding-closures-in-loops",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab code creates one checker per feed inside a loop over feed names; afterwards every checker validates against the final feed. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lambda functions cannot capture strings, so they share one global name binding here"
+      },
+      {
+        "id": "b",
+        "text": "Closures read the shared loop variable at call time, after it settled finally here"
+      },
+      {
+        "id": "c",
+        "text": "Function objects are deduplicated by bytecode, collapsing identical lambdas together"
+      },
+      {
+        "id": "d",
+        "text": "The loop variable is deleted after iteration, so checkers fall back to a default"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Free variables are resolved at call time in the enclosing scope, and a for loop reuses one binding rather than creating a fresh scope per iteration. By the time any checker runs, that binding holds the last feed name, so all checkers agree on the wrong target. Capturing the value as a default argument evaluates it during the iteration, giving each function its own frozen copy. The variable is not deleted; it survives holding the final value, which is precisely the symptom. Lambdas capture strings perfectly well, and Python never deduplicates function objects by bytecode. Each checker is a distinct object that happens to read the same shared cell. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to late-binding closures in loops, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "late",
+      "binding",
+      "closures",
+      "loops"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-070",
+    "slug": "identity-versus-equality",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab join compares ids read from two extracts with an identity test and matches almost nothing, though printed ids look identical. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sort both extracts first, since identity only works on ordered collections"
+      },
+      {
+        "id": "b",
+        "text": "Intern every id manually so identity tests become reliable across both files"
+      },
+      {
+        "id": "c",
+        "text": "Compare with equality, reserving identity checks for singletons like None"
+      },
+      {
+        "id": "d",
+        "text": "Convert ids to floats first, because numeric identity is cached more broadly"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Two separately parsed values are distinct objects even when they represent the same identifier, so identity fails while equality succeeds. The occasional matches in small tests come from interpreter caching of small integers and interned strings, an implementation detail that vanishes at real data scale. Equality expresses the business question, whether these are the same customer, while identity answers a memory question nobody asked. Manual interning is fragile, unbounded in memory, and still the wrong abstraction for identifiers. Float conversion loses precision on long ids and changes semantics. Sorting affects order, never object identity, so it cannot repair the comparison. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to identity versus equality, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/reference/expressions.html#is",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "identity",
+      "versus",
+      "equality"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-071",
+    "slug": "copy-versus-deepcopy-of-nested-records",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab transform copies each record, updates a nested status dict, and finds source records already modified before validation. Best explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Python dicts are always global, so any edit appears in every existing record"
+      },
+      {
+        "id": "b",
+        "text": "The parser returns references into a buffer that later rows overwrite in place"
+      },
+      {
+        "id": "c",
+        "text": "Copying triggers lazy evaluation, delaying the edit until the source is read"
+      },
+      {
+        "id": "d",
+        "text": "Shallow copies share nested dicts, so edits through the copy reach originals"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Shallow copying is exactly one level deep: new outer dict, same inner objects. Both records therefore point at one status dict, and writing through either name changes what both see. Deepcopy, targeted rebuilding of the changed branch, or immutable records each break that sharing deliberately, with different cost and clarity trade-offs worth choosing consciously. Dicts are ordinary objects with no global registry. Parser buffer reuse would corrupt values, not selectively apply your own edit. There is no lazy evaluation of plain dict assignment in Python; the mutation happens immediately through the shared reference. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to copy versus deepcopy of nested records, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/copy.html"
+    ],
+    "tags": [
+      "copy",
+      "versus",
+      "deepcopy",
+      "nested"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-072",
+    "slug": "dict-insertion-order-and-updates",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab writer emits columns in dict order; after refreshing one column value in place, its position unexpectedly stays first. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Updating an existing key preserves its original insertion position in the dict"
+      },
+      {
+        "id": "b",
+        "text": "The writer caches the header row, so later column changes never reach output in this context"
+      },
+      {
+        "id": "c",
+        "text": "Keys are ordered by hash, and this key simply hashes to the first slot again"
+      },
+      {
+        "id": "d",
+        "text": "Dicts sort keys alphabetically whenever a value is replaced during iteration"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Insertion order is a language guarantee, and assignment to an existing key is a value replacement, not a new insertion, so position is retained. Only deletion followed by re-insertion counts as a fresh insertion at the end. Understanding this turns dict into a dependable ordered column map instead of a source of surprise in generated files. Dicts never sort keys implicitly, and the header here was rebuilt, ruling out caching. Hash order governed old implementations, but modern Python guarantees insertion order regardless of hash values, which the delete-and-reinsert experiment demonstrates directly. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to dict insertion order and updates, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+    ],
+    "tags": [
+      "dict",
+      "insertion",
+      "order",
+      "updates"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-073",
+    "slug": "set-reconciliation-between-extracts",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab load reports matching counts on both sides, yet downstream joins miss customers. Which check would have caught it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sampling ten rows from each side and eyeballing whether ids look plausible"
+      },
+      {
+        "id": "b",
+        "text": "Set difference both ways, naming missing and unexpected ids explicitly here in this lab context"
+      },
+      {
+        "id": "c",
+        "text": "Recounting rows after sorting, since sorted counts expose membership gaps"
+      },
+      {
+        "id": "d",
+        "text": "Comparing file sizes, because equal membership implies near-equal byte totals"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Membership questions need membership tools. Set difference in both directions converts a vague count match into named missing and unexpected identifiers that can be traced to source rows. Intersection size then quantifies genuine overlap, and duplicate detection comes from comparing list length against set length on each side before trusting the comparison. Sorting changes order, not membership, so recounting repeats the original blind spot. File sizes vary with formatting and value widths. Sampling can miss systematic swaps entirely, especially when the wrong ids come from a different but plausible-looking population. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to set reconciliation between extracts, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "reconciliation",
+      "between",
+      "extracts"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-074",
+    "slug": "multi-key-sorting-with-tuples-and-stability",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab report needs accounts A to Z, newest event first within each account. Which approach is correct and simple?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reverse the whole list after sorting ascending by account and timestamp in this context"
+      },
+      {
+        "id": "b",
+        "text": "Sort by timestamp only, because account order emerges from event timing"
+      },
+      {
+        "id": "c",
+        "text": "Tuple key of account and negated epoch, exploiting one stable sort pass"
+      },
+      {
+        "id": "d",
+        "text": "Use a comparator returning strings, since tuples cannot mix directions"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Negating the numeric epoch flips only the time direction while the account element sorts normally, and stability keeps ties deterministic. This avoids comparator functions entirely, which Python deliberately replaced with key functions for speed and clarity. For non-numeric descending fields, sorting in successive stable passes from last key to first achieves the same result. Reversing the whole list also reverses account order. Timestamp-only sorting ignores the primary grouping. Comparators returning strings are not a Python sorting mechanism, and tuple keys mix directions routinely through negation or stable passes. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to multi-key sorting with tuples and stability, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/howto/sorting.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "multi",
+      "sorting",
+      "with",
+      "tuples"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-075",
+    "slug": "partition-and-rsplit-for-filename-parsing",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab file named eu_sales_feed_20261224.csv must yield source eu_sales_feed and the date. Which parse is robust?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Split on digits, because dates are the only numeric part of any filename"
+      },
+      {
+        "id": "b",
+        "text": "Strip all underscores first, then slice the date from the final characters in this context"
+      },
+      {
+        "id": "c",
+        "text": "Left-split into fixed positions, assuming source names have one underscore"
+      },
+      {
+        "id": "d",
+        "text": "Right-split once for the date segment, keeping underscores inside the source"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Structured suffixes sit at the right end of the name, so limiting splits from the right preserves whatever the source name contains. This survives vendors adding words to feed names, the most common filename change in practice. Pairing rsplit for the date with rpartition for the extension gives explicit handling when either piece is missing. Fixed positions break the moment a source gains a word. Splitting on digits mangles names containing version numbers. Removing underscores destroys the source name you needed to keep and still leaves ambiguous boundaries. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to partition and rsplit for filename parsing, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#str.rsplit"
+    ],
+    "tags": [
+      "partition",
+      "rsplit",
+      "filename",
+      "parsing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-076",
+    "slug": "f-string-format-specs-and-debug-equals",
+    "topicSlug": "quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab summary must print 1,234,567 rows and 87.3% valid from raw numbers. Which formatting is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Comma grouping for the count and percent spec for the unscaled fraction here"
+      },
+      {
+        "id": "b",
+        "text": "Converting to strings early, because numeric specs only work on text values"
+      },
+      {
+        "id": "c",
+        "text": "Manual string slicing for commas and multiplying the ratio by one hundred"
+      },
+      {
+        "id": "d",
+        "text": "Rounding both values first, since format specs cannot change displayed scale in this context"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Format specs are declarative: grouping, precision and percent scaling happen at render time while the underlying numbers stay exact for further computation. The percent spec multiplies by one hundred itself, so pre-scaling double-counts. Keeping values numeric until the final print also lets the same numbers feed assertions and reconciliation checks. Manual comma slicing is error-prone and locale-blind. Rounding destroys information the display never asked to lose. Specs are designed for numbers; converting to text first forfeits alignment, grouping and scaling in one move. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to f-string format specs and debug equals, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/string.html#format-specification-mini-language"
+    ],
+    "tags": [
+      "string",
+      "format",
+      "specs",
+      "debug"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-077",
+    "slug": "pathlib-glob-stem-and-suffix-handling",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab inbox holds feed_20261224.csv.gz files; code must list them and extract each date. Best approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "List the directory and slice characters from fixed offsets in full paths"
+      },
+      {
+        "id": "b",
+        "text": "Glob for the compound pattern, then parse dates from each path stem value"
+      },
+      {
+        "id": "c",
+        "text": "Use suffix alone as the date, since extensions encode partition timing"
+      },
+      {
+        "id": "d",
+        "text": "Recurse with rglob everywhere, because glob cannot match compound suffixes"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Path objects keep directory, name and extension logic separate, so parsing the stem cannot be confused by dots in directory names. Glob patterns match compound suffixes directly, and returning Path objects means opening, stat and renaming need no string reassembly. Sorting by parsed date rather than raw filename protects against format drift. Fixed offsets break when directories move. Suffix is an extension, never a date. rglob changes search depth, not pattern power, and would sweep in archived subfolders unintentionally. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to pathlib glob, stem and suffix handling, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/pathlib.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "pathlib",
+      "glob",
+      "stem",
+      "suffix"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-078",
+    "slug": "bom-handling-with-utf-8-sig",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab header shows id in logs yet mapping raises KeyError for id, and repr reveals a leading escape sequence. Correct fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Skip the first column entirely, since vendor files always pad the header"
+      },
+      {
+        "id": "b",
+        "text": "Read as latin-1, which maps every byte and therefore cannot fail decoding"
+      },
+      {
+        "id": "c",
+        "text": "Decode with utf-8-sig so the byte-order mark is consumed before parsing in this lab context"
+      },
+      {
+        "id": "d",
+        "text": "Lowercase all headers, because case differences cause invisible mismatches"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The mark is metadata about encoding, not part of the first column name, and utf-8-sig exists precisely to consume it. Because the codec is a no-op on files without a mark, adopting it for vendor text removes a recurring class of header bugs without branching on source. Repr-based diagnosis confirms the cause before changing anything. Whitespace stripping does not remove a zero-width mark reliably. Case is unrelated. Skipping a real column loses data. Latin-1 never fails but silently mojibakes genuine UTF-8 text elsewhere in the file. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to bOM handling with utf-8-sig, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/codecs.html#module-encodings.utf_8_sig",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "handling",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-079",
+    "slug": "csv-newline-handling-on-write",
+    "topicSlug": "quality",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab export shows an empty line after every data row when produced on one machine but not another. Most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The reader downstream inserts blanks when it detects carriage returns here"
+      },
+      {
+        "id": "b",
+        "text": "The dialect delimiter is wrong, splitting each row into two physical lines"
+      },
+      {
+        "id": "c",
+        "text": "Rows contain trailing None values that render as blank separator lines here in this context"
+      },
+      {
+        "id": "d",
+        "text": "Missing newline='' lets file translation double the writer line terminators"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The csv module owns line termination, and the file layer must not translate underneath it. Disabling translation with newline='' is the documented requirement on both read and write paths, and it also protects quoted fields containing embedded newlines from being split early. Platform differences explain why the bug hid until the job moved machines. Delimiter errors garble columns, not blank lines. Trailing None renders as an empty field on the same line. Downstream readers do not invent blank rows; the bytes in the file already contain them. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to csv newline handling on write, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/csv.html"
+    ],
+    "tags": [
+      "newline",
+      "handling",
+      "write"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-080",
+    "slug": "streaming-gzip-text-without-full-decompression",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab extract arrives as a 900 MB .csv.gz and the container has little disk. Best reading shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stream-decompress in text mode and feed rows directly to the csv reader"
+      },
+      {
+        "id": "b",
+        "text": "Extract fully to disk first, because parsers cannot read compressed streams"
+      },
+      {
+        "id": "c",
+        "text": "Read compressed bytes and decode each chunk manually with a text decoder"
+      },
+      {
+        "id": "d",
+        "text": "Load the whole decompressed text into memory, then split it into lines here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Streaming decompression composes with streaming parsing: bytes inflate on demand, lines decode incrementally, and the csv reader consumes rows as they materialise. Memory stays flat regardless of uncompressed size, and no intermediate file needs disk or cleanup. Corruption surfaces as an exception during iteration, which reconciliation counts then guard against partial publication. Extraction wastes disk the container does not have. Manual chunk decoding reinvents boundary handling the io stack already solves. Loading all text recreates the memory problem compression was hiding. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to streaming gzip text without full decompression, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/gzip.html"
+    ],
+    "tags": [
+      "streaming",
+      "gzip",
+      "text",
+      "without"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-081",
+    "slug": "canonical-json-with-sort-keys",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab change detector hashes JSON dumps and flags unchanged records whose keys arrived in different order. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare parsed dicts only, because byte comparison is never legitimate here"
+      },
+      {
+        "id": "b",
+        "text": "Serialise canonically with sorted keys and fixed separators before hashing"
+      },
+      {
+        "id": "c",
+        "text": "Sort the record list, which also normalises key order inside each record"
+      },
+      {
+        "id": "d",
+        "text": "Hash the dict object directly, since dict hashing ignores key order fully"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Canonical serialisation makes byte equality mean data equality: same keys, same order, same separators, same hash. That is the precondition for using hashes as change detectors or cache keys. Explicit type handling matters too, because silent stringification can declare genuinely different values identical. Dicts are unhashable, so direct hashing fails. Parsed comparison is valid but loses the cheap hash-index design. Sorting the outer list does nothing for key order inside records. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to canonical JSON with sort_keys, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/json.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "canonical",
+      "json",
+      "with",
+      "sort"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-082",
+    "slug": "fromisoformat-and-z-suffix-handling",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab parser fails on timestamps ending in Z while succeeding on +00:00 forms. Most robust handling across versions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Convert timestamps to epoch by string slicing the date and time portions"
+      },
+      {
+        "id": "b",
+        "text": "Delete the Z suffix and attach the server local timezone after parsing"
+      },
+      {
+        "id": "c",
+        "text": "Normalise trailing Z to +00:00, parse, and assert the result is aware"
+      },
+      {
+        "id": "d",
+        "text": "Parse with a fixed strptime pattern that treats Z as a literal decoration"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Z and +00:00 denote the same UTC offset, so normalising the suffix preserves meaning exactly while satisfying older parsers. Asserting awareness afterwards guards against vendors quietly dropping offsets, which would otherwise shift events by hours without any error. Version-aware code can drop the normalisation once the runtime floor reaches 3.11. Deleting Z and assuming local time invents an offset. A literal-Z strptime pattern breaks when real offsets appear. String slicing discards offset and fractional precision the vendor provided. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to fromisoformat and Z suffix handling, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "fromisoformat",
+      "suffix",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-083",
+    "slug": "month-arithmetic-with-calendar-monthrange",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab job names monthly partitions by adding thirty days to the previous date and eventually skips a month. Correct approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add twenty-eight days instead, since February is the shortest month length"
+      },
+      {
+        "id": "b",
+        "text": "Use timestamps and divide by average month seconds to find partition names"
+      },
+      {
+        "id": "c",
+        "text": "Rename partitions by run date, because schedule timing defines data months"
+      },
+      {
+        "id": "d",
+        "text": "Increment year-month fields directly and clamp days via monthrange lengths in this lab context"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Calendar arithmetic must respect calendar structure: months are named units with variable lengths, not fixed durations. Stepping the year-month pair and clamping the day keeps every partition named exactly once, including leap Februaries. Iterating first-of-month dates removes day-of-month fragility altogether for partition generation. Twenty-eight-day steps drift the other way and repeat months. Average-month division accumulates error. Run date conflates execution timing with the data period being processed. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to month arithmetic with calendar monthrange, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/calendar.html#calendar.monthrange"
+    ],
+    "tags": [
+      "month",
+      "arithmetic",
+      "with",
+      "calendar"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-084",
+    "slug": "chainmap-for-layered-configuration",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab script needs CLI values to beat environment, which beats defaults, while defaults stay reusable. Best structure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ChainMap ordered overrides, environment, defaults, as a non-mutating view"
+      },
+      {
+        "id": "b",
+        "text": "Copy defaults each run and mutate the copy, discarding it after execution"
+      },
+      {
+        "id": "c",
+        "text": "Read environment inside every function so precedence resolves at call sites"
+      },
+      {
+        "id": "d",
+        "text": "Update the defaults dict with environment then CLI values in that order"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "ChainMap encodes precedence as data: map order is the policy, visible in one line and testable in isolation. Sources stay unmutated, so defaults can seed the next run and environment changes remain observable. A merged snapshot is preferable only when config must be frozen or serialised for audit. Updating defaults destroys them for subsequent runs. Copy-and-mutate works but buries precedence in imperative steps. Reading environment at call sites scatters policy and makes testing depend on process state. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to chainMap for layered configuration, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/collections.html#collections.ChainMap"
+    ],
+    "tags": [
+      "chainmap",
+      "layered",
+      "configuration"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-085",
+    "slug": "itertools-groupby-requires-sorted-input",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab aggregation over unsorted events yields account A in three separate groups with partial totals. Root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sorting is forbidden before groupby because it destroys original event order"
+      },
+      {
+        "id": "b",
+        "text": "groupby splits on key changes, so unsorted input fragments logical groups"
+      },
+      {
+        "id": "c",
+        "text": "The key function returns tuples, and tuple keys cannot be grouped reliably"
+      },
+      {
+        "id": "d",
+        "text": "Groups expire after a fixed size, forcing the iterator to start fresh groups"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Run-length grouping is a feature for streaming sorted data: constant memory and immediate emission. But it transfers the sorting obligation to the caller, and violating it produces plausible-looking partial aggregates rather than errors. Dict accumulation trades memory for order independence; choosing between them is choosing which resource to spend. Tuple keys group fine. No size limit exists. Sorting before grouping is the documented requirement, and original order within groups is preserved by stable sort. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to itertools groupby requires sorted input, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/itertools.html#itertools.groupby",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "itertools",
+      "groupby",
+      "requires",
+      "sorted"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-086",
+    "slug": "batched-iteration-for-bulk-writes",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab writer must send a million streamed rows in groups of five thousand. Which shape keeps memory flat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Materialise all rows, then slice the list into five-thousand-row windows"
+      },
+      {
+        "id": "b",
+        "text": "Write row by row but commit every five thousand to simulate batching here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Batched iteration over the stream, writing each tuple batch as it arrives"
+      },
+      {
+        "id": "d",
+        "text": "Sort rows first so batches align with primary key ranges automatically"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Batched iteration composes streaming input with batch-oriented output: the producer stays lazy, each batch is bounded, and the writer sees exactly the sequence shape bulk APIs expect. Memory is a function of batch size alone, which the operator controls. Failure handling also improves, because a rejected batch is a named, replayable slice. Materialising defeats streaming. Row-by-row writes keep round trips even with periodic commits. Sorting is unrelated to batching mechanics and adds cost without benefit here. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to batched iteration for bulk writes, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/itertools.html#itertools.batched",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "batched",
+      "iteration",
+      "bulk",
+      "writes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-087",
+    "slug": "accumulate-for-running-totals",
+    "topicSlug": "memory",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab ledger needs balance after every transaction, streamed. Which tool expresses it directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "sorted amounts with prefix sums computed by repeated slicing of the list"
+      },
+      {
+        "id": "b",
+        "text": "groupby on account, since grouping computes running totals within groups"
+      },
+      {
+        "id": "c",
+        "text": "reduce over amounts, which yields each intermediate balance as it folds"
+      },
+      {
+        "id": "d",
+        "text": "accumulate over amounts, yielding the cumulative sum at each position"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Accumulate is precisely the running-total shape: state carried forward, every intermediate value emitted, input consumed lazily. Seeding with initial makes opening balances explicit rather than a special first-row branch. Custom functions generalise it to running maxima or sum-and-count pairs without new loop scaffolding. Reduce discards intermediates, returning one final value. Repeated slicing is quadratic. Groupby partitions rows; it performs no cumulative arithmetic. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to accumulate for running totals, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    ],
+    "tags": [
+      "accumulate",
+      "running",
+      "totals"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-088",
+    "slug": "walrus-operator-in-chunked-reads",
+    "topicSlug": "testing",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab copier reads fixed chunks until exhaustion and currently duplicates the read call in two places. Cleaner pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Bind each chunk in the while condition and let empty bytes end the loop in this lab context"
+      },
+      {
+        "id": "b",
+        "text": "Catch an exception at end of file, since reads raise when data runs out"
+      },
+      {
+        "id": "c",
+        "text": "Read the entire stream first, then slice it into chunks of equal size"
+      },
+      {
+        "id": "d",
+        "text": "Loop forever and break when a chunk is shorter than the requested size"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Binding in the condition makes the read-test-use cycle a single expression, eliminating the priming read and its drift risk. Empty bytes are the documented end-of-stream signal for binary reads, so the loop terminates exactly when data does. The same shape serves line readers, socket receives and paginated fetchers. Reading everything defeats chunking. Short final chunks are valid data, and breaking on them loses bytes when reads return short mid-stream. End of file returns empty, it does not raise. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to walrus operator in chunked reads, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/reference/expressions.html#assignment-expressions"
+    ],
+    "tags": [
+      "walrus",
+      "operator",
+      "chunked",
+      "reads"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-089",
+    "slug": "match-statement-for-status-routing",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab ingestion router must handle ok, partial and failed, and quarantine anything unexpected. Which structure makes unknown states safest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "If-elif chain ending in else that loads, since most statuses mean success"
+      },
+      {
+        "id": "b",
+        "text": "Match on literal statuses with a wildcard case that quarantines unknowns"
+      },
+      {
+        "id": "c",
+        "text": "Substring checks for ok, because vendor statuses embed it in longer words"
+      },
+      {
+        "id": "d",
+        "text": "Boolean flag per status computed upfront, defaulting unknown flags to true"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Explicit literal cases enumerate the contract, and the wildcard becomes a deliberate decision point rather than an accidental success path. When a vendor adds a status, the wildcard quarantines it for review instead of loading unvetted data. Destructuring patterns extend the same clarity to payload shapes. A permissive else converts every novelty into success, the original incident. Substring checks match unintended words. Default-true flags repeat the same fail-open mistake in another form. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to match statement for status routing, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/tutorial/controlflow.html#match-statements",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "match",
+      "statement",
+      "status",
+      "routing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-090",
+    "slug": "enum-for-pipeline-states",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pipeline stores run status as free strings and a typo created a state no dashboard counts. Best modelling fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a dashboard filter listing known states and ignore everything else"
+      },
+      {
+        "id": "b",
+        "text": "Use integer codes, because numbers cannot be misspelled like strings can"
+      },
+      {
+        "id": "c",
+        "text": "Define states as an Enum so invalid values fail at construction time"
+      },
+      {
+        "id": "d",
+        "text": "Lowercase every status on write, since case caused the uncounted state"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "A closed Enum turns an open string space into a checked vocabulary: construction from external values validates, references are typo-proof, and the full state set is enumerable for dashboards and tests. Persisting the value keeps storage readable while code enjoys identity comparison. This is boundary validation applied to vocabulary. Lowercasing does not fix misspellings. Filtering dashboards hides bad states instead of preventing them. Integer codes trade typo risk for unreadable magic numbers with the same openness problem. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to enum for pipeline states, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/enum.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "enum",
+      "pipeline",
+      "states"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-091",
+    "slug": "namedtuple-versus-dataclass-records",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab parser emits immutable rows that get unpacked, hashed for dedupe and never edited. Best record type?",
+    "options": [
+      {
+        "id": "a",
+        "text": "List subclass with properties, combining index and name access manually"
+      },
+      {
+        "id": "b",
+        "text": "Plain dict, because named access and hashing come free with mappings"
+      },
+      {
+        "id": "c",
+        "text": "Mutable dataclass, since immutability blocks legitimate downstream fixes"
+      },
+      {
+        "id": "d",
+        "text": "NamedTuple, giving named access with tuple immutability and hashability"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Immutable value records prevent a whole class of accidental mutation between pipeline stages, and tuple compatibility means unpacking, comparison and hashing work without extra code. Named access keeps readability that bare tuples lose. When records need validation hooks or evolution, dataclass earns its place instead. Dicts are mutable and unhashable. Mutability is the hazard being designed out. Hand-rolled list subclasses reinvent NamedTuple badly. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to namedTuple versus dataclass records, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/typing.html#typing.NamedTuple"
+    ],
+    "tags": [
+      "namedtuple",
+      "versus",
+      "dataclass",
+      "records"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-092",
+    "slug": "property-validation-for-config-objects",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab config object must reject non-positive batch sizes whenever assigned, not only at construction. Which mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Property setter validating each assignment before storing the private value"
+      },
+      {
+        "id": "b",
+        "text": "Type hint annotation, which the runtime enforces on every attribute write"
+      },
+      {
+        "id": "c",
+        "text": "Naming convention with underscores, signalling callers not to assign directly"
+      },
+      {
+        "id": "d",
+        "text": "Freezing the object after creation, so no assignment can ever occur again"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Setter validation makes the invariant structural: every write path passes the same check, so the object cannot enter an invalid state through any route. Errors surface at the offending line with the bad value in hand. Combined with a private backing field, the public attribute becomes a controlled interface. Annotations are not runtime enforcement. Conventions are advisory. Freezing prevents legitimate reconfiguration and still needs construction-time checks. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to property validation for config objects, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/functions.html#property"
+    ],
+    "tags": [
+      "property",
+      "validation",
+      "config",
+      "objects"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-093",
+    "slug": "decorators-with-functools-wraps",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab timing decorator makes every decorated function report the same name in logs. Standard fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename loggers per module, since function names are not needed for tracing"
+      },
+      {
+        "id": "b",
+        "text": "Apply functools.wraps so wrappers inherit the original function metadata in this lab context"
+      },
+      {
+        "id": "c",
+        "text": "Avoid decorators for timing and copy timing code into each function body"
+      },
+      {
+        "id": "d",
+        "text": "Pass the function name as a decorator argument at every call site manually"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Wraps restores identity that decoration otherwise erases, keeping logs, help, pickling checks and framework introspection truthful. The __wrapped__ link also lets tooling recover the original signature. Any decorator without wraps is a small lie told to every consumer of the function. Manual name arguments duplicate information and drift. Module loggers lose per-function detail. Copy-pasted timing reintroduces the duplication decorators exist to remove. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to decorators with functools.wraps, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/functools.html#functools.wraps",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "decorators",
+      "with",
+      "functools",
+      "wraps"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-094",
+    "slug": "yield-from-delegation",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab reader streams rows from many partition generators as one sequence. Cleanest composition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Chain partitions with plus operators, since generators support addition"
+      },
+      {
+        "id": "b",
+        "text": "Collect each partition into a list, concatenate, then yield from the list"
+      },
+      {
+        "id": "c",
+        "text": "yield from each partition generator inside the outer generator function"
+      },
+      {
+        "id": "d",
+        "text": "Recurse with manual next calls and sentinel checks for exhaustion here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Delegation keeps the whole pipeline lazy: rows flow one at a time from whichever partition is active, memory stays flat, and close or exception semantics propagate correctly when the consumer stops early. The code reads as the data flow it implements. Materialising lists defeats streaming. Manual next loops reinvent delegation with more failure modes. Generators do not support addition; itertools.chain is the alternative spelling. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to yield from delegation, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "yield",
+      "from",
+      "delegation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-095",
+    "slug": "asyncio-taskgroup-structured-concurrency",
+    "topicSlug": "testing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab fetcher runs page requests concurrently and a failure leaves other requests running into the next stage. Structured fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add sleeps between requests so failures surface before siblings start"
+      },
+      {
+        "id": "b",
+        "text": "Catch all exceptions per task and return None for failed page fetches"
+      },
+      {
+        "id": "c",
+        "text": "Use threads instead, because thread failures cannot orphan running work in this context"
+      },
+      {
+        "id": "d",
+        "text": "Run fetches inside a TaskGroup so failure cancels siblings within scope"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Structured concurrency ties task lifetime to lexical scope: the block cannot exit while children run, and failure actively cancels siblings rather than abandoning them. Errors arrive grouped with context instead of vanishing into unretrieved task exceptions. This mirrors how context managers scope resource lifetime. Sleeps serialise and still orphan. Swallowing errors as None corrupts data silently. Threads orphan just as readily and add shared-state hazards. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to asyncio TaskGroup structured concurrency, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/asyncio-task.html#task-groups"
+    ],
+    "tags": [
+      "asyncio",
+      "taskgroup",
+      "structured",
+      "concurrency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-096",
+    "slug": "async-semaphore-rate-limiting",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab async client must fetch many pages but never exceed ten simultaneous requests. Correct primitive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Semaphore guarding each request, capping concurrent holders at ten here"
+      },
+      {
+        "id": "b",
+        "text": "Sleep before each request, spreading starts without bounding overlap"
+      },
+      {
+        "id": "c",
+        "text": "Thread pool of ten workers running the async fetches inside each thread in this context"
+      },
+      {
+        "id": "d",
+        "text": "Lock around each request, serialising fetches to one at a time safely"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Concurrency bounds protect both the vendor relationship and local resources like sockets and memory for in-flight responses. A semaphore expresses the bound directly in async code without blocking the event loop, and waiting tasks are nearly free. Combined with backoff on throttling, it turns a ban risk into controlled throughput. A lock over-serialises to one. Sleeps spread starts but overlap still accumulates. Threads around async code add complexity without expressing the bound better. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to async semaphore rate limiting, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore"
+    ],
+    "tags": [
+      "async",
+      "semaphore",
+      "rate",
+      "limiting"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-097",
+    "slug": "subprocess-run-with-check-and-timeout",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab script shells out to a converter with vendor filenames and must not hang or swallow failures. Safest call shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retry the command until the output file appears, however long that takes"
+      },
+      {
+        "id": "b",
+        "text": "Argument list with check, captured output and an explicit timeout set"
+      },
+      {
+        "id": "c",
+        "text": "Formatted shell string so quoting is handled by the shell automatically"
+      },
+      {
+        "id": "d",
+        "text": "Fire-and-forget Popen, checking the output file exists on the next run"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Argument lists eliminate shell injection through crafted filenames, check converts exit codes into exceptions at the call site, capture preserves diagnostics, and timeout bounds the blast radius of a hung tool. Together they make an external process behave like a well-mannered function call with a contract. Shell formatting is the injection vector. Fire-and-forget loses failure signals. Unbounded retry can hang a pipeline indefinitely on a deterministic error. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to subprocess run with check and timeout, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/subprocess.html#subprocess.run",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "subprocess",
+      "with",
+      "check",
+      "timeout"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-098",
+    "slug": "argparse-type-validation-and-choices",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab CLI accepts a mode string and discovers typos only after opening connections. Where should validation live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the first pipeline stage, which can log and skip invalid mode values"
+      },
+      {
+        "id": "b",
+        "text": "In documentation, trusting operators to type modes correctly every time"
+      },
+      {
+        "id": "c",
+        "text": "In argparse declarations, so bad values exit with usage before work starts"
+      },
+      {
+        "id": "d",
+        "text": "In a wrapper shell script that greps arguments before calling Python here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Parse-time validation fails fast with the operator still looking at the terminal, and usage text teaches correct values at the moment of error. Declaring types and choices also documents the interface in one place that --help renders automatically. Mid-run discovery wastes connections and can leave partial state. Stage-level skipping hides operator error as missing data. Documentation does not enforce. Shell wrappers duplicate parsing logic Python already provides. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to argparse type validation and choices, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/argparse.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "argparse",
+      "type",
+      "validation",
+      "choices"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-099",
+    "slug": "logger-hierarchy-and-propagation",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab package prints duplicate log lines after a module added its own handler alongside application config. Correct division?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Root logger should be disabled, leaving module handlers in full control"
+      },
+      {
+        "id": "b",
+        "text": "Duplicate lines are harmless and prove logging is working redundantly here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Each module sets propagate False so its handler is the sole destination"
+      },
+      {
+        "id": "d",
+        "text": "Modules only obtain named loggers; the application configures handlers once"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Propagation means one handler at the root serves the whole hierarchy, while logger names preserve origin for filtering and level control. Module-level handlers fight application configuration and multiply output. The library/application split keeps reusable code silent until the operator decides where logs go. Disabling propagation per module fragments control. Removing root config loses central policy. Duplicates corrupt log-based counting and alerting. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to logger hierarchy and propagation, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/logging.html#logging.Logger.propagate"
+    ],
+    "tags": [
+      "logger",
+      "hierarchy",
+      "propagation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-100",
+    "slug": "unittest-mock-patch-target-lookup",
+    "topicSlug": "testing",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab test patches the HTTP library function but the module imported it by name and real calls escape. Correct patch target?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The name inside the module under test, where lookup actually happens"
+      },
+      {
+        "id": "b",
+        "text": "Both places alternately until one works, keeping whichever passes first"
+      },
+      {
+        "id": "c",
+        "text": "The library module, because all imports resolve back to the definition"
+      },
+      {
+        "id": "d",
+        "text": "The test module namespace, since the test triggers the call indirectly"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Name resolution is the whole story: code calls whatever object its module namespace holds, so the mock must replace that binding. Understanding this turns mock failures from mystery into namespace inspection. Dependency injection avoids the issue entirely by making collaborators explicit parameters. Imports bind objects, not live links, for from-imports. The test namespace is never consulted by production code. Trial-and-error patching leaves fragile tests nobody understands. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to unittest.mock patch target lookup, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/unittest.mock.html#where-to-patch"
+    ],
+    "tags": [
+      "unittest",
+      "mock",
+      "patch",
+      "target"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-101",
+    "slug": "pytest-tmp-path-and-fixture-scope",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab test suite writes output files and tests interfere when run in different orders. Best isolation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unique filenames generated from timestamps inside one shared output folder here in this context"
+      },
+      {
+        "id": "b",
+        "text": "Per-test tmp_path directories, with wider fixture scope only for read-only data"
+      },
+      {
+        "id": "c",
+        "text": "Running tests serially in a fixed order so interference becomes predictable"
+      },
+      {
+        "id": "d",
+        "text": "Deleting the shared folder in a teardown that runs after the whole suite here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Isolation by construction beats cleanup discipline: each test owns a directory nothing else can touch, so order independence is structural. Scope declarations make any deliberate sharing visible in the fixture definition rather than emergent from file paths. Failures leave inspectable artifacts instead of overwritten evidence. Timestamp names still share a namespace and leak. Fixed order hides coupling until CI shuffles. Suite-level teardown cannot undo mid-suite interference. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to pytest tmp_path and fixture scope, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/pathlib.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "pytest",
+      "path",
+      "fixture",
+      "scope"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-102",
+    "slug": "property-based-testing-invariants",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab transform must preserve row count and round-trip values for any valid input. Which test style stresses that claim?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mock-heavy unit tests verifying each internal function is called once here in this context"
+      },
+      {
+        "id": "b",
+        "text": "Manual exploratory testing before each release by the pipeline author here"
+      },
+      {
+        "id": "c",
+        "text": "Property-based generation asserting invariants across many generated inputs"
+      },
+      {
+        "id": "d",
+        "text": "Snapshot tests comparing output files against golden copies each run here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Invariants are universal claims, so generated inputs attack them far more broadly than hand-picked examples, especially at boundaries like emptiness, duplication and extreme values. Shrinking converts a failing haystack into a debuggable needle. Example tests still document intent; properties patrol the space between examples. Snapshots freeze current behaviour including bugs. Call-count mocks test implementation, not outcomes. Manual testing does not scale or repeat. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to property-based testing invariants, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/unittest.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "property",
+      "based",
+      "testing",
+      "invariants"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-103",
+    "slug": "pyproject-dependencies-and-requires-python",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab project must install reproducibly and refuse unsupported interpreters. Which declaration achieves both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Freezing the whole environment including unrelated system packages here"
+      },
+      {
+        "id": "b",
+        "text": "A README paragraph listing versions operators should install manually"
+      },
+      {
+        "id": "c",
+        "text": "Import-time version checks scattered across modules at startup in practice"
+      },
+      {
+        "id": "d",
+        "text": "pyproject metadata with dependency bounds and an explicit requires-python in this lab context"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Declarative metadata lets tooling enforce compatibility before code runs, instead of failing mid-import on syntax or missing packages. Bounds communicate tested compatibility; locks capture exact resolution for applications. One canonical file replaces tribal knowledge about how the project is built. README prose is unenforced. Scattered checks fire late and inconsistently. Freezing everything bloats and still omits the Python floor declaration. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to pyproject dependencies and requires-python, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/tomllib.html"
+    ],
+    "tags": [
+      "pyproject",
+      "dependencies",
+      "requires",
+      "python"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-104",
+    "slug": "import-side-effects-and-main-guard",
+    "topicSlug": "testing",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab module runs its pipeline whenever anything imports it, breaking tests and tooling. Structural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move execution into main() invoked only under the main-name guard"
+      },
+      {
+        "id": "b",
+        "text": "Wrap top-level code in try/except so import failures stay silent"
+      },
+      {
+        "id": "c",
+        "text": "Rename the module so tests import a copy without the pipeline call"
+      },
+      {
+        "id": "d",
+        "text": "Set an environment flag that tests must remember to disable imports"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The main guard separates definition from execution, the foundational module contract. Imports become cheap and safe, functions become testable in isolation, and the script still runs directly. Every tool that imports code, from test runners to documentation builders, depends on this separation. Silencing exceptions hides real failures and still runs work. Copies diverge. Environment flags are forgettable and invert the safe default. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to import side effects and main guard, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/__main__.html"
+    ],
+    "tags": [
+      "import",
+      "side",
+      "effects",
+      "main"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-105",
+    "slug": "package-layout-and-absolute-imports",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab project imports fine as a script but fails under the test runner. Most durable correction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copy shared modules beside each script so sibling imports always resolve"
+      },
+      {
+        "id": "b",
+        "text": "Package the code, use absolute imports, and execute via python -m here"
+      },
+      {
+        "id": "c",
+        "text": "Run pytest from the script directory so path accidents align again here"
+      },
+      {
+        "id": "d",
+        "text": "Append the project root to sys.path inside every module that imports"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "One import resolution story across script, tests and deployment removes environment-dependent behaviour. Packaging declares the structure; absolute imports name it unambiguously; module execution preserves package context. Path hacks merely relocate the accident. sys.path edits are order-dependent and invisible. Copies diverge. Working-directory dependence breaks CI and scheduling. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to package layout and absolute imports, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/tutorial/modules.html#packages",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "package",
+      "layout",
+      "absolute",
+      "imports"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-106",
+    "slug": "type-hints-are-not-runtime-checks",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab function annotated for integers silently accepted floats and strings until arithmetic failed. Correct understanding?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Strings are valid ints when they contain digits, so no error was due here"
+      },
+      {
+        "id": "b",
+        "text": "Hints enforce types only in production builds, not in development runs here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Hints guide static tools; runtime validation must be explicit at boundaries"
+      },
+      {
+        "id": "d",
+        "text": "The annotation was ignored because the module lacked a future import here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Gradual typing is advisory by design: annotations power static analysis and documentation while runtime remains dynamic. Data crossing trust boundaries, from APIs and files, needs explicit validation regardless of annotations downstream. Confusing the two leaves ingestion code believing it is protected when it is merely described. No build flavour enforces hints. Future imports affect annotation evaluation, not checking. Digit strings are not ints until converted. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to type hints are not runtime checks, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/typing.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "type",
+      "hints",
+      "runtime",
+      "checks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-107",
+    "slug": "dataclass-field-default-factory",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab dataclass needs each instance to start with its own empty list of rows. Correct declaration?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plain empty list default, which dataclasses copy for each new instance"
+      },
+      {
+        "id": "b",
+        "text": "Class variable list cleared in post-init whenever an instance is created"
+      },
+      {
+        "id": "c",
+        "text": "None default converted lazily on first access through a property here"
+      },
+      {
+        "id": "d",
+        "text": "field with default_factory list, constructing a fresh list per instance"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The factory pattern makes per-instance construction explicit and is the sanctioned replacement for shared mutable defaults, which dataclasses reject outright. Each instance owns its list, so appends cannot bleed across records. The same approach serves dicts, sets and nested dataclass defaults. Plain mutable defaults raise rather than copy. Clearing a class variable destroys other instances' data. Lazy None conversion works but spreads ceremony to every access. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to dataclass field default_factory, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/dataclasses.html#dataclasses.field"
+    ],
+    "tags": [
+      "dataclass",
+      "field",
+      "default",
+      "factory"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-108",
+    "slug": "requests-session-reuse-and-headers",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab paginated fetch pays a fresh TLS handshake per page and repeats headers everywhere. Best restructure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One Session carrying headers and reusing pooled connections across pages in this lab context"
+      },
+      {
+        "id": "b",
+        "text": "HTTP instead of HTTPS, removing TLS setup from every page request here"
+      },
+      {
+        "id": "c",
+        "text": "Caching page URLs, because handshakes only occur for uncached addresses"
+      },
+      {
+        "id": "d",
+        "text": "Parallel bare requests, since concurrency hides handshake cost completely"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Connection reuse is the Session's core value: keep-alive avoids repeated handshakes, and shared configuration prevents header drift between pages. Adapters mounted on the session centralise retry policy. The pattern mirrors database connection pooling, applied to HTTP clients. Bare calls create throwaway pools. Parallelism multiplies handshakes. Downgrading transport sacrifices security. URL caching does not reuse connections. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to requests Session reuse and headers, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/http.client.html"
+    ],
+    "tags": [
+      "requests",
+      "session",
+      "reuse",
+      "headers"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-109",
+    "slug": "http-status-classification-for-retries",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab client retries a 400 response for an hour while the payload is simply invalid. Correct classification?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat all statuses alike and let the scheduler rerun the whole batch"
+      },
+      {
+        "id": "b",
+        "text": "Fail fast on most 4xx, retry 429 and 5xx within a bounded budget here"
+      },
+      {
+        "id": "c",
+        "text": "Retry 4xx longer, because client errors clear as servers deploy fixes"
+      },
+      {
+        "id": "d",
+        "text": "Fail fast on 5xx, since server errors indicate permanent vendor outages"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Fault ownership drives retry policy: resending an invalid request cannot succeed, while server-side and throttling failures are time-dependent. Explicit classification with bounded attempts turns error handling into a decision table instead of persistence theatre. Quarantining permanent failures preserves evidence for fixing payloads. Client errors do not heal with time. Server errors are the transient class. Whole-batch reruns repeat the same invalid request at larger cost. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to hTTP status classification for retries, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/http.html#http-status-codes",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "http",
+      "status",
+      "classification",
+      "retries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-110",
+    "slug": "exponential-backoff-with-jitter",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab fleet retries a throttled API in lockstep, recreating the spike each round. Which delay policy helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fixed one-second retries, giving the vendor predictable recovery periods"
+      },
+      {
+        "id": "b",
+        "text": "Immediate retries with more workers, finishing before throttling engages"
+      },
+      {
+        "id": "c",
+        "text": "Exponential backoff with random jitter spreading retries across windows here"
+      },
+      {
+        "id": "d",
+        "text": "Synchronised retries on minute boundaries, aligning with vendor rate windows in this context"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Synchronisation is the enemy during recovery: correlated retries recreate overload at predictable instants. Jitter decorrelates clients while exponential growth respects unknown recovery time. The combination is standard because it is provably kinder to shared services than any deterministic schedule. Fixed delays preserve lockstep. More workers worsen pressure. Boundary alignment maximises collision. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to exponential backoff with jitter, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/random.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "exponential",
+      "backoff",
+      "with",
+      "jitter"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-111",
+    "slug": "page-number-pagination-termination",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab client paginates by page number with no total provided and loops forever on a misbehaving endpoint. Robust termination?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Continue until HTTP 404, treating errors as the completion signal"
+      },
+      {
+        "id": "b",
+        "text": "Trust the first page size and compute total pages from record width"
+      },
+      {
+        "id": "c",
+        "text": "Stop after a fixed hundred pages regardless of how much data remains"
+      },
+      {
+        "id": "d",
+        "text": "Stop on empty page, cap pages, and detect pages adding no new ids"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Termination must be designed, not assumed: empty pages signal completion, caps bound runaway loops, and novelty checks catch servers ignoring parameters. Together they convert an infinite loop risk into a bounded, diagnosable failure. Count reconciliation afterwards verifies completeness. Fixed caps truncate large feeds. Errors conflate failure with completion. Record width says nothing about page count. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to page-number pagination termination, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/urllib.parse.html"
+    ],
+    "tags": [
+      "page",
+      "number",
+      "pagination",
+      "termination"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-112",
+    "slug": "api-envelope-validation",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab API returns HTTP 200 with an error envelope and the loader publishes zero rows silently. Correct guard?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Validate envelope keys and error fields before treating payload as data"
+      },
+      {
+        "id": "b",
+        "text": "Check content length only, since error envelopes are shorter than data"
+      },
+      {
+        "id": "c",
+        "text": "Retry until data appears, since empty responses are always transient"
+      },
+      {
+        "id": "d",
+        "text": "Publish zero rows, because the vendor explicitly returned success status"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Envelope validation separates transport health from business success, catching quota, permission and partial-failure messages that ride inside 200 responses. Boundary assertions keep bad payloads out of transforms and preserve them for diagnosis. Silence is the failure mode being designed against. Retrying quota errors wastes budget. Publishing emptiness corrupts downstream. Length heuristics cannot distinguish small valid payloads from errors. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to aPI envelope validation, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/json.html"
+    ],
+    "tags": [
+      "envelope",
+      "validation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-113",
+    "slug": "query-parameter-encoding",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab filter value containing an ampersand silently splits into extra query parameters. Correct construction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Strip ampersands from user values before building the query string"
+      },
+      {
+        "id": "b",
+        "text": "Pass a params mapping and let the client encode reserved characters in this lab context"
+      },
+      {
+        "id": "c",
+        "text": "Wrap the whole URL in quotes so the server parses it as one value here"
+      },
+      {
+        "id": "d",
+        "text": "Replace ampersands with the word and, preserving meaning approximately"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Encoding is a solved problem with sharp edges; delegating to the client library handles reserved characters, unicode and repeated keys uniformly. Hand-rolled replacements always miss a character class. Data values must never be able to alter query structure, the URL analogue of parameterised SQL. Stripping corrupts values. Quoting URLs is not a thing servers honour. Word substitution changes search semantics. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to query parameter encoding, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlencode",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "query",
+      "parameter",
+      "encoding"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-114",
+    "slug": "content-negotiation-and-json-decode-failures",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab endpoint returns an HTML maintenance page with HTTP 200 and parsing crashes opaquely. Best boundary handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat HTML as empty data, since maintenance implies no records exist here in this context"
+      },
+      {
+        "id": "b",
+        "text": "Strip tags from the body and parse the remaining text as records here"
+      },
+      {
+        "id": "c",
+        "text": "Verify content type, decode defensively, and log status plus body excerpt"
+      },
+      {
+        "id": "d",
+        "text": "Retry parsing with different encodings until the HTML becomes JSON here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Defensive decoding recognises that success status plus wrong format is an infrastructure failure, not data. Capturing headers and an excerpt makes the incident actionable for vendor or platform teams. Publishing emptiness during maintenance would silently erase a period of data. Encoding retries cannot fix format. Empty treatment corrupts history. Tag stripping invents records from prose. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to content negotiation and JSON decode failures, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/json.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "content",
+      "negotiation",
+      "json",
+      "decode"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-115",
+    "slug": "streaming-response-bodies-with-iter-content",
+    "topicSlug": "memory",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab export is two gigabytes and the client loads response content directly, exhausting memory. Correct shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase container memory until the largest export fits comfortably"
+      },
+      {
+        "id": "b",
+        "text": "Request compression and hope the decompressed body fits in memory"
+      },
+      {
+        "id": "c",
+        "text": "Split the export by guessing record ranges the API never documented"
+      },
+      {
+        "id": "d",
+        "text": "Stream chunks to a temp file, verify size and hash, then rename"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Streaming aligns memory with chunk size rather than payload size, and temp-file-plus-rename ensures consumers only see complete exports. Verification catches truncation that status codes cannot. This is the download counterpart of streaming reads from disk. Compression does not bound decompressed size. Guessed ranges invent API behaviour. Bigger containers postpone the same failure. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to streaming response bodies with iter_content, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/http.client.html"
+    ],
+    "tags": [
+      "streaming",
+      "response",
+      "bodies",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-116",
+    "slug": "multipart-file-upload-construction",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab upload hand-builds multipart text and the server rejects corrupted boundaries. Standard approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Supply a files mapping and let the client generate multipart encoding"
+      },
+      {
+        "id": "b",
+        "text": "Base64-encode the file into a JSON field the API never documented"
+      },
+      {
+        "id": "c",
+        "text": "Send raw bytes with a multipart header but no boundary parameter here in this context"
+      },
+      {
+        "id": "d",
+        "text": "Concatenate header strings manually with a fixed boundary word here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Multipart encoding is fiddly precisely where libraries are reliable: boundaries must not appear in payloads, headers must match part content, and lengths must agree. Delegating construction removes a class of intermittent corruption. The developer's job reduces to naming fields and opening files correctly. Undocumented encodings fail server-side. Boundary-less multipart is unparsable. Fixed boundaries collide with payload content eventually. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to multipart file upload construction, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/email.html"
+    ],
+    "tags": [
+      "multipart",
+      "file",
+      "upload",
+      "construction"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-117",
+    "slug": "bearer-token-redaction-in-logs",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab incident review finds bearer tokens throughout shared debug logs. Correct remediation pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorten token lifetime so logged values expire before anyone reads them"
+      },
+      {
+        "id": "b",
+        "text": "Mask credential headers in every log path and rotate exposed tokens"
+      },
+      {
+        "id": "c",
+        "text": "Log tokens only at debug level, which production systems never enable"
+      },
+      {
+        "id": "d",
+        "text": "Restrict log access further and leave historical tokens where they lie"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Secrets must never enter log streams because logs are copied, retained and shared far beyond the original audience. Redaction at the logging boundary covers success and exception paths alike, and rotation addresses copies already made. Debuggability survives through presence indicators. Access restriction does not unshare copies. Short lifetimes still leave windows. Debug levels get enabled precisely during incidents. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to bearer token redaction in logs, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/logging.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "bearer",
+      "token",
+      "redaction",
+      "logs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-118",
+    "slug": "api-keys-in-headers-versus-query-strings",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab vendor offers key-in-query or key-in-header authentication. Which choice reduces leakage, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Query, because headers are printed in every server access log by default"
+      },
+      {
+        "id": "b",
+        "text": "Query, because parameters are encrypted separately from the URL path"
+      },
+      {
+        "id": "c",
+        "text": "Header, because URLs are logged everywhere while headers usually are not in this lab context"
+      },
+      {
+        "id": "d",
+        "text": "Either, since HTTPS makes credential placement irrelevant to exposure"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Credential placement determines which systems copy the secret incidentally. URLs are the most logged, shared and pasted artifact in web infrastructure, so secrets belong in headers designed for them. Transport encryption never addresses endpoint logging. Parameters are part of the URL. HTTPS ends at endpoints that log. Access logs record request lines, not arbitrary headers. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to aPI keys in headers versus query strings, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/http.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "keys",
+      "headers",
+      "versus",
+      "query"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-119",
+    "slug": "webhook-replay-protection-with-timestamps",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab webhook handler verifies signatures but a captured payload replays successfully an hour later. Missing controls?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Longer signing secrets, making captured payloads harder to resend here"
+      },
+      {
+        "id": "b",
+        "text": "IP allowlisting alone, since replays originate from attacker addresses"
+      },
+      {
+        "id": "c",
+        "text": "Rejecting duplicate payload bytes, because legitimate events never repeat"
+      },
+      {
+        "id": "d",
+        "text": "Signed timestamp freshness checks plus processed-id deduplication here"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Freshness and idempotency are separate properties from authenticity. Timestamp tolerance shrinks the replay window, and remembered ids neutralise duplicates inside it, including honest sender retries. Together they give exactly-once effects over at-least-once delivery. Secret length does not stop resending valid bytes. Allowlisting helps but captured traffic can originate anywhere. Legitimate retries repeat bytes by design. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to webhook replay protection with timestamps, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/hmac.html"
+    ],
+    "tags": [
+      "webhook",
+      "replay",
+      "protection",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-120",
+    "slug": "token-bucket-rate-limit-maths",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab client must average two requests per second with small bursts allowed, without triggering throttling. Which model fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Token bucket with capacity for bursts and steady refill for average rate"
+      },
+      {
+        "id": "b",
+        "text": "Random sleeps averaging half a second between every request sent here"
+      },
+      {
+        "id": "c",
+        "text": "Concurrency cap alone, since parallel limits imply rate limits in practice"
+      },
+      {
+        "id": "d",
+        "text": "Fixed minute windows resetting counts, permitting boundary bursts here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Token buckets express both dimensions vendors enforce: burst size and sustained rate. Client-side pacing converts throttling errors into orderly waiting and protects shared quota. The maths is simple enough to test deterministically with a fake clock. Fixed windows create boundary double-bursts. Random sleeps neither bound bursts nor guarantee rate. Concurrency and rate are distinct limits. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to token bucket rate limit maths, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/time.html#time.monotonic"
+    ],
+    "tags": [
+      "token",
+      "bucket",
+      "rate",
+      "limit"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-121",
+    "slug": "circuit-breaker-states",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pipeline keeps timing out against a dead vendor, burning its whole schedule window. Which pattern bounds the damage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Immediate infinite retries, since persistence outlasts any vendor fault in this context"
+      },
+      {
+        "id": "b",
+        "text": "Circuit breaker opening after repeated failures, probing after cooldown"
+      },
+      {
+        "id": "c",
+        "text": "Longer timeouts so each call has more chance to eventually succeed here"
+      },
+      {
+        "id": "d",
+        "text": "More parallel workers so some calls succeed despite the outage here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Failing fast preserves the caller's schedule and the dependency's recovery capacity simultaneously. Half-open probing automates recovery detection without a traffic flood. The breaker turns an outage from a resource sink into a visible, bounded state. Longer timeouts burn more window. Parallelism multiplies load on a dead service. Infinite retries are the pathology itself. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to circuit breaker states, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/time.html#time.monotonic",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "circuit",
+      "breaker",
+      "states"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-122",
+    "slug": "deadline-budgets-across-call-chains",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab chain of five API calls each allows thirty seconds, overrunning a sixty-second window. Correct budgeting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorter fixed timeouts per stage summing roughly to the window length in this context"
+      },
+      {
+        "id": "b",
+        "text": "Parallelising all stages so timeouts overlap instead of accumulating"
+      },
+      {
+        "id": "c",
+        "text": "One propagated deadline; each stage times out at the remaining budget"
+      },
+      {
+        "id": "d",
+        "text": "Extending the window whenever stages report they need more time here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Deadlines make the total bound structural rather than arithmetic hope: remaining time is computed, not estimated, and retries compete for the same pool. Stages that finish early donate time to later ones automatically. The caller's window becomes a contract every component honours. Fixed splits waste slack and still drift. Parallelism changes semantics. Extending windows dissolves the constraint being managed. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to deadline budgets across call chains, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/time.html#time.monotonic",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "deadline",
+      "budgets",
+      "across",
+      "call"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-123",
+    "slug": "dead-letter-file-for-poison-records",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab batch repeatedly crashes on one malformed record among thousands of valid ones. Best isolation pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retry the whole batch until the vendor fixes the record at source here"
+      },
+      {
+        "id": "b",
+        "text": "Edit the raw file by hand each run to remove the offending record here"
+      },
+      {
+        "id": "c",
+        "text": "Skip malformed records silently so batches always report full success"
+      },
+      {
+        "id": "d",
+        "text": "Dead-letter the poison record with context and load the valid remainder"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Per-record isolation with evidence balances flow against accountability: valid data lands, bad data is preserved for replay, and reconciliation proves nothing disappeared. Systemic failures still deserve batch-level stops, distinguished by error rate rather than any single record. Silent skipping loses data invisibly. Whole-batch retry blocks indefinitely. Hand edits are unauditable and unrepeatable. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to dead-letter file for poison records, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/json.html"
+    ],
+    "tags": [
+      "dead",
+      "letter",
+      "file",
+      "poison"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-124",
+    "slug": "adding-optional-fields-without-breaking-consumers",
+    "topicSlug": "testing",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab vendor adds an optional field and strict validation starts failing every batch. Correct evolution posture?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tolerate unknown fields, retain raw payloads, promote fields deliberately"
+      },
+      {
+        "id": "b",
+        "text": "Strip unknown fields and discard raw payloads to save storage costs here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Pin the vendor to the old schema contractually and reject all additions"
+      },
+      {
+        "id": "d",
+        "text": "Auto-add every new field to curated tables without review or tests here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Additive tolerance is the foundation of evolvable ingestion: consumers depend on fields they use, not on the absence of others. Raw retention converts vendor additions into backfillable assets. Deliberate promotion keeps curated schemas governed rather than vendor-driven. Contractual pinning rarely holds. Auto-promotion pollutes curated models. Discarding raw destroys backfill options. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to adding optional fields without breaking consumers, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/json.html"
+    ],
+    "tags": [
+      "adding",
+      "optional",
+      "fields",
+      "without"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-125",
+    "slug": "boolean-string-coercion-traps",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab loader converts flag strings with bool() and every 'false' becomes True. Correct coercion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Checking string length, since false values are longer than true ones"
+      },
+      {
+        "id": "b",
+        "text": "Explicit vocabulary mapping with unknown values sent to quarantine"
+      },
+      {
+        "id": "c",
+        "text": "Lowercasing first, after which bool() understands the meaning here"
+      },
+      {
+        "id": "d",
+        "text": "Comparing to 'True' only, treating everything else as false silently"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Truthiness is about emptiness, never semantics, so string booleans need a declared vocabulary. Rejecting unknown spellings surfaces vendor changes instead of guessing. The same trap applies to numeric strings, where '0' is truthy. Length heuristics invert other vocabularies. Case does not affect truthiness. Default-false hides new true spellings. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to boolean string coercion traps, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#truth-value-testing",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "boolean",
+      "string",
+      "coercion",
+      "traps"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-126",
+    "slug": "null-representations-across-formats",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab join misses matches because sources encode missing ids as empty, NULL and None respectively. Unifying step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Drop rows with any missing representation from both sources entirely"
+      },
+      {
+        "id": "b",
+        "text": "Compare keys as strings, since string forms of nulls compare equal"
+      },
+      {
+        "id": "c",
+        "text": "Map declared null tokens to None at ingestion before computing keys"
+      },
+      {
+        "id": "d",
+        "text": "Fill missing ids with zero so every row has a joinable key value"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "One canonical null representation is a precondition for correct joins, grouping and dedupe. Declaring tokens per column avoids destroying legitimate values that resemble null markers. Normalising at the boundary means every downstream consumer inherits the same semantics. Zero invents a fake customer. Dropping loses rows. String forms of these nulls differ, which caused the bug. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to null representations across formats, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/constants.html#None",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "null",
+      "representations",
+      "across",
+      "formats"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-127",
+    "slug": "key-normalisation-for-duplicate-detection",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab dedupe misses duplicates differing only by email case and stray spaces. Safe detection approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sort emails and delete adjacent rows that look similar when printed"
+      },
+      {
+        "id": "b",
+        "text": "Overwrite stored emails with lowercase versions during ingestion here"
+      },
+      {
+        "id": "c",
+        "text": "Use fuzzy matching with a loose threshold to catch every near-duplicate in this context"
+      },
+      {
+        "id": "d",
+        "text": "Match on stripped casefolded keys while preserving original values here"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Normalised keys separate matching logic from stored truth: detection becomes robust while audit retains what the source sent. Rules stay explicit and testable, and survivor selection is a documented policy. Fuzzy matching without review merges distinct people. Overwriting destroys source fidelity. Loose fuzzy thresholds over-merge. Visual adjacency is not a rule. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to key normalisation for duplicate detection, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#str.casefold"
+    ],
+    "tags": [
+      "normalisation",
+      "duplicate",
+      "detection"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-128",
+    "slug": "watermark-boundary-inclusivity",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab incremental load misses rows sharing the exact watermark timestamp. Robust boundary handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Half-open ranges with boundary reprocessing protected by key dedupe in this lab context"
+      },
+      {
+        "id": "b",
+        "text": "Strictly-greater filtering, trusting timestamps to be unique per row"
+      },
+      {
+        "id": "c",
+        "text": "Reloading the full table nightly to cover any boundary mistakes here"
+      },
+      {
+        "id": "d",
+        "text": "Advancing the watermark before loading so failures retry from new point"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Boundaries are where incremental logic earns or loses trust. Reprocessing the boundary under dedupe protection trades tiny duplicate work for guaranteed completeness. Watermarks advance only with successful commits, so failures replay rather than skip. Timestamps repeat routinely. Full reloads abandon incrementality. Early advancement loses data on failure. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to watermark boundary inclusivity, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/datetime.html"
+    ],
+    "tags": [
+      "watermark",
+      "boundary",
+      "inclusivity"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-129",
+    "slug": "composite-cursor-for-incremental-extraction",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab extraction ordered by update timestamp skips same-timestamp records at page boundaries. Correct cursor design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Random sampling checks after extraction to estimate skipped records in this context"
+      },
+      {
+        "id": "b",
+        "text": "Composite timestamp-and-id cursor defining a total extraction order"
+      },
+      {
+        "id": "c",
+        "text": "Filtering by date only and deduplicating whatever arrives twice"
+      },
+      {
+        "id": "d",
+        "text": "Larger page sizes so boundaries fall between distinct timestamps"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Total order is the requirement for resumable extraction: every record needs a unique position the cursor can name. Composite keys supply it when timestamps tie, which bulk updates guarantee eventually. Dedupe remains a safety net, not the primary mechanism. Page size only moves boundaries. Sampling estimates loss without preventing it. Date filtering widens duplicates without ensuring completeness. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to composite cursor for incremental extraction, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/datetime.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "composite",
+      "cursor",
+      "incremental",
+      "extraction"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-130",
+    "slug": "row-hash-comparison-for-snapshot-diffs",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab snapshot diff must find changed rows among millions without column-by-column code. Sound approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Random sampling of rows to estimate whether changes occurred at all in practice"
+      },
+      {
+        "id": "b",
+        "text": "File modification times per row, inferred from snapshot creation order here"
+      },
+      {
+        "id": "c",
+        "text": "Canonical row serialisation hashed per key, comparing hashes across snapshots"
+      },
+      {
+        "id": "d",
+        "text": "Row counts per group, since changes alter group sizes detectably for this batch"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Hashing canonical rows turns change detection into a join problem databases and Python both solve efficiently. The craft lies in canonicalisation: stable ordering, explicit nulls, disciplined number formatting. Done well, phantom changes vanish and real changes are named by key. Raw lines vary with formatting. Timestamps do not identify rows. Counts and sampling cannot name changed keys. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to row hash comparison for snapshot diffs, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/hashlib.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "hash",
+      "comparison",
+      "snapshot",
+      "diffs"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-131",
+    "slug": "dict-merge-operator-precedence",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab config merge lets defaults override operator settings after using the pipe operator. Correct precedence understanding?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Left operand wins, so overrides must sit left of defaults in union"
+      },
+      {
+        "id": "b",
+        "text": "Duplicate keys raise an error, forcing explicit resolution by caller"
+      },
+      {
+        "id": "c",
+        "text": "Precedence depends on insertion order inside each operand dict here"
+      },
+      {
+        "id": "d",
+        "text": "Right operand wins, so defaults must sit left of overrides in union"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Union precedence mirrors update semantics: later, rightward sources override. Writing defaults | overrides makes layering read in increasing priority, matching how humans describe it. Inverting operands inverts policy silently, which tests on effective config should catch. Reading order does not confer priority. Duplicates merge silently. Internal order affects key position, not winner selection. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to dict merge operator precedence, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+    ],
+    "tags": [
+      "dict",
+      "merge",
+      "operator",
+      "precedence"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-132",
+    "slug": "pandas-read-csv-usecols-and-chunksize",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab CSV has forty columns but analysis needs two, and the file exceeds memory. Efficient read shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "usecols for needed columns plus chunksize streaming aggregation"
+      },
+      {
+        "id": "b",
+        "text": "Reading with the csv module and building one giant list of dicts"
+      },
+      {
+        "id": "c",
+        "text": "Sampling rows to estimate totals instead of processing the file"
+      },
+      {
+        "id": "d",
+        "text": "Full read followed by column drop, relying on swap for overflow"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Selecting columns at parse time avoids materialising data nobody consumes, and chunking bounds memory by piece size. Associative aggregation keeps results exact across chunks. Explicit dtypes prevent per-chunk inference drift, the subtle correctness companion to the memory win. Drop-after-read pays full cost first. Giant lists recreate the problem. Sampling estimates where exactness was required. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to pandas read_csv usecols and chunksize, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/csv.html"
+    ],
+    "tags": [
+      "pandas",
+      "read",
+      "usecols",
+      "chunksize"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-133",
+    "slug": "pandas-loc-iloc-and-chained-assignment",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pandas update through chained indexing warns and leaves data unchanged. Correct assignment form?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Using iloc with column names, since positions accept labels too here"
+      },
+      {
+        "id": "b",
+        "text": "Single loc call combining row mask and column for direct assignment in this lab context"
+      },
+      {
+        "id": "c",
+        "text": "Suppressing the warning so chained assignment proceeds as intended"
+      },
+      {
+        "id": "d",
+        "text": "Converting to lists, editing, and rebuilding the DataFrame each time"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "One-step loc assignment states rows and column together, guaranteeing the write lands on the intended frame. Chained indexing ambiguity between view and copy is exactly what copy-on-write removes, by making the chained form reliably a no-op. Explicit copies mark intentional independence. Suppressing warnings hides lost writes. List round-trips discard dtypes and index. iloc takes positions, not labels. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to pandas loc, iloc and chained assignment, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/copy.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "pandas",
+      "iloc",
+      "chained",
+      "assignment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-134",
+    "slug": "drop-duplicates-keep-false-for-audit",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab audit must show all rows sharing duplicated ids, including first occurrences. Which setting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "drop_duplicates default, which reports every duplicate group member"
+      },
+      {
+        "id": "b",
+        "text": "Sorting by id and diffing adjacent rows in a manual Python loop here in this context"
+      },
+      {
+        "id": "c",
+        "text": "duplicated with keep=False over the id subset, flagging whole groups"
+      },
+      {
+        "id": "d",
+        "text": "Value counts on the whole row, since payloads always match exactly"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Audit needs the full conflict set: which rows claim the same key and how their payloads differ. keep=False surfaces exactly that, separating exact copies from genuine conflicts requiring survivor rules. Default keep-first is a cleaning tool, not an audit tool. Default hides first occurrences. Manual loops reinvent the feature. Full-row counts miss key collisions with differing payloads. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to drop_duplicates keep=False for audit, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/collections.html#collections.Counter",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "drop",
+      "duplicates",
+      "keep",
+      "false"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-135",
+    "slug": "merge-indicator-for-anti-joins",
+    "topicSlug": "quality",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab reconciliation needs source ids missing from target by name. Which merge shape produces them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Outer merge without indicator, inferring origin from null patterns"
+      },
+      {
+        "id": "b",
+        "text": "Concatenating frames and dropping duplicates to reveal singletons here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Inner merge, whose result contains exactly the unmatched source rows"
+      },
+      {
+        "id": "d",
+        "text": "Left merge with indicator filtered to left-only rows for the anti-join"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Indicator makes row provenance explicit instead of inferring it from nulls, which legitimate missing values would confuse. The anti-join becomes a readable filter, and right_only simultaneously names unexpected target rows. Cardinality validation protects the comparison from duplicate-key multiplication. Inner merge keeps matches, the opposite set. Null inference is ambiguous. Concat-dedupe conflates payload differences with absence. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to merge indicator for anti-joins, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/itertools.html"
+    ],
+    "tags": [
+      "merge",
+      "indicator",
+      "anti",
+      "joins"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-136",
+    "slug": "groupby-dropna-disappearing-groups",
+    "topicSlug": "quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab grouped total is less than the source sum, with missing region keys present. Cause and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "groupby drops NaN keys by default; use dropna=False or fill unknown"
+      },
+      {
+        "id": "b",
+        "text": "Duplicate rows are deduplicated by groupby before aggregation runs in this context"
+      },
+      {
+        "id": "c",
+        "text": "The sum function skips negative amounts when keys are missing here"
+      },
+      {
+        "id": "d",
+        "text": "Floating rounding across groups accounts for the entire shortfall"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Default NaN-key exclusion is a silent data-loss shape: results look plausible while a slice vanishes. Reconciliation assertions between grouped and source totals catch it structurally. Explicit unknown categories turn missingness into a visible, countable segment for quality follow-up. Sum includes negatives. Rounding is tiny, not structural. Groupby does not dedupe rows. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to groupby dropna disappearing groups, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/statistics.html"
+    ],
+    "tags": [
+      "groupby",
+      "dropna",
+      "disappearing",
+      "groups"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-137",
+    "slug": "resample-closed-and-label-boundaries",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab daily report assigns midnight events to the previous day unexpectedly. Which settings govern this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The timezone of the machine running the resample operation in this context"
+      },
+      {
+        "id": "b",
+        "text": "closed and label parameters defining bin edges and bin naming"
+      },
+      {
+        "id": "c",
+        "text": "Sort order of events before resampling into daily buckets"
+      },
+      {
+        "id": "d",
+        "text": "Data type of the timestamp column, string versus datetime"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Interval semantics are explicit parameters because both conventions are legitimate in different domains. Choosing them deliberately, and testing exact-boundary events, prevents off-by-one-day reporting that aggregate checks rarely catch. Timezone conversion must precede binning for local-day reporting. Machine timezone does not define bin edges. Sort order is irrelevant to assignment. Datetime dtype enables resampling but does not choose edges. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to resample closed and label boundaries, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/datetime.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "resample",
+      "closed",
+      "label",
+      "boundaries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-138",
+    "slug": "parquet-partitioning-and-index-leakage",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab Parquet write produces partition directories but also a mystery index column on read. Correct write options?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Writing CSV instead, since Parquet cannot represent partitioned data"
+      },
+      {
+        "id": "b",
+        "text": "Renaming the index column downstream wherever it appears in queries here"
+      },
+      {
+        "id": "c",
+        "text": "partition_cols for layout with index=False to drop the meaningless index in this lab context"
+      },
+      {
+        "id": "d",
+        "text": "Partitioning by row id so each file holds exactly one record in practice"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Layout choices at write time determine read performance and schema cleanliness. Hive partitioning enables pruning; suppressing a meaningless index keeps the contract clean. Partition keys should match query filters with bounded cardinality, balancing pruning against file-count overhead. Id partitioning explodes file counts. Parquet partitions natively. Downstream renames treat symptoms per consumer. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to parquet partitioning and index leakage, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/pathlib.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "parquet",
+      "partitioning",
+      "index",
+      "leakage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-139",
+    "slug": "polars-lazy-scan-predicate-pushdown",
+    "topicSlug": "memory",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab job filters a huge CSV to few rows and columns but reads it fully first. Better execution model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Splitting the file manually into pieces and filtering each piece"
+      },
+      {
+        "id": "b",
+        "text": "Eager read with more memory allocated to hold the full frame here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Reading line by line in Python and filtering with string checks"
+      },
+      {
+        "id": "d",
+        "text": "Lazy scan with filter and select pushed into the file reading plan"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Predicate and projection pushdown mean the storage layer does the reduction, not memory. Lazy plans make that optimisation possible because the whole query is known before execution. Inspecting the plan verifies pushdown instead of assuming it. More memory scales cost, not efficiency. Manual parsing loses type handling. Manual splitting reinvents chunking without pushdown. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to polars lazy scan predicate pushdown, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/csv.html"
+    ],
+    "tags": [
+      "polars",
+      "lazy",
+      "scan",
+      "predicate"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-140",
+    "slug": "duckdb-querying-dataframes-in-place",
+    "topicSlug": "quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab analysis needs SQL joins across local frames and Parquet files with no server available. Fitting tool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Embedded DuckDB querying frames and files directly in process"
+      },
+      {
+        "id": "b",
+        "text": "Exporting everything to a hosted warehouse for a one-off analysis"
+      },
+      {
+        "id": "c",
+        "text": "Hand-writing nested loop joins in Python over row dictionaries"
+      },
+      {
+        "id": "d",
+        "text": "Loading files into SQLite row by row through Python inserts here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Embedded columnar SQL brings warehouse-style querying to local data without infrastructure, ideal for lab exploration and pipeline unit tests. Direct file querying avoids import ceremony. Recognising its scope keeps governed production work in governed systems. Warehouse export is heavyweight for lab work. Nested loops are slow and error-prone. Row inserts waste the columnar advantage. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to duckDB querying DataFrames in place, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/sqlite3.html"
+    ],
+    "tags": [
+      "duckdb",
+      "querying",
+      "dataframes",
+      "place"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-141",
+    "slug": "sqlalchemy-transaction-boundaries",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab load commits its first table then crashes, leaving half-applied state. Atomicity fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deleting first-table rows manually whenever a later statement fails"
+      },
+      {
+        "id": "b",
+        "text": "Single transaction block committing all statements or rolling back all"
+      },
+      {
+        "id": "c",
+        "text": "Ordering statements so the most important table commits first always in this context"
+      },
+      {
+        "id": "d",
+        "text": "Retrying the second statement until it succeeds on a later run here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Atomicity is a transaction property, not a hope: grouping statements makes the database enforce all-or-nothing. Context managers tie commit and rollback to code structure, so exception paths cannot forget cleanup. Partial-state archaeology disappears. Retries leave inconsistency windows. Manual deletes race with readers. Ordering does not create atomicity. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to sQLAlchemy transaction boundaries, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "sqlalchemy",
+      "transaction",
+      "boundaries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-142",
+    "slug": "db-api-executemany-and-rowcount",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab insert loops execute per row with frequent commits and crawls. Efficient and verifiable shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Writing rows to a file and asking operators to load it manually here"
+      },
+      {
+        "id": "b",
+        "text": "String-formatted multi-row INSERT built by joining value tuples here"
+      },
+      {
+        "id": "c",
+        "text": "executemany with parameter rows inside a transaction, verified by counts"
+      },
+      {
+        "id": "d",
+        "text": "Per-row execute without commits, trusting the driver to batch silently in this context"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Batch parameter execution minimises round trips while placeholders keep values out of SQL grammar. Transaction scope makes the batch atomic, and independent counts verify rather than assume. This is the standard bulk-write shape across DB-API drivers. String formatting invites injection and quoting bugs. Silent batching is not guaranteed. Manual loads break automation. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to dB-API executemany and rowcount, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.executemany",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "executemany",
+      "rowcount"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-143",
+    "slug": "sqlite-wal-mode-and-busy-timeout",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab SQLite database throws locked errors when reads overlap a write. Pragmas that relieve this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disabling journaling entirely so writes never block any reader"
+      },
+      {
+        "id": "b",
+        "text": "Increasing cache size until lock contention disappears from view"
+      },
+      {
+        "id": "c",
+        "text": "Opening the database read-only for writers to bypass lock checks"
+      },
+      {
+        "id": "d",
+        "text": "WAL journal mode plus a busy timeout for bounded lock waiting in this lab context"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "WAL separates readers from the single writer through snapshot reads, and busy timeout converts instant failures into bounded waits. Together they make embedded storage viable for lab tools with mixed access. The single-writer ceiling remains a design constraint to respect. Disabling journaling risks corruption. Cache size does not affect locking. Read-only writers cannot write. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to sQLite WAL mode and busy timeout, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/sqlite3.html"
+    ],
+    "tags": [
+      "sqlite",
+      "mode",
+      "busy",
+      "timeout"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-144",
+    "slug": "pyarrow-table-from-records-with-null-types",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab Arrow table fails writing because an all-null column inferred null type. Correct construction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Explicit schema declaring the column type despite null-only values"
+      },
+      {
+        "id": "b",
+        "text": "Dropping the column until data appears in some future batch here"
+      },
+      {
+        "id": "c",
+        "text": "Casting the whole table to strings after construction completes"
+      },
+      {
+        "id": "d",
+        "text": "Replacing nulls with empty strings so inference finds a type here in this context"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Declared schemas are contracts: types exist independent of observed values, so sparse batches cannot break writers. Inference is a convenience for exploration, not a pipeline foundation. The same principle governs CSV dtypes and JSON validation. Empty strings falsify data. Dropping breaks schema stability. String casting destroys types. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to pyArrow table from records with null types, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/typing.html"
+    ],
+    "tags": [
+      "pyarrow",
+      "table",
+      "from",
+      "records"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-145",
+    "slug": "struct-pack-for-binary-headers",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab vendor file starts with a big-endian length and version fields. Reliable parse method?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assuming native byte order because the producing machine is similar here in this context"
+      },
+      {
+        "id": "b",
+        "text": "struct format declaring widths and byte order, unpacked from offset zero"
+      },
+      {
+        "id": "c",
+        "text": "Slicing bytes and converting each slice with int from string form here"
+      },
+      {
+        "id": "d",
+        "text": "Reading the file as text and searching for digits near the start here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Format strings document the binary contract in code and handle endianness explicitly, the two things hand-slicing gets wrong. Length checks via calcsize catch truncated files before payload parsing. Magic-byte validation rejects wrong-format files early. Text decoding corrupts binary. Digit searching is guesswork. Native order varies by platform. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to struct pack for binary headers, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/struct.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "struct",
+      "pack",
+      "binary",
+      "headers"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-146",
+    "slug": "base64-urlsafe-encoding-and-padding",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab token containing plus and slash characters breaks when placed in a URL path. Encoding fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Removing plus and slash characters from tokens before sending"
+      },
+      {
+        "id": "b",
+        "text": "Reversing the token string so special characters move to the end in this context"
+      },
+      {
+        "id": "c",
+        "text": "URL-safe base64 variant with padding handled on decode in practice"
+      },
+      {
+        "id": "d",
+        "text": "Encoding twice with standard base64 to dilute special characters"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "URL-safe alphabets exist because transport contexts reserve characters. Choosing the variant at encode time, and restoring padding at decode, keeps tokens intact through URLs and filenames. Remembering base64 is not secrecy prevents credential mistakes. Removing characters destroys data. Reversal keeps them present. Double encoding still emits reserved characters. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to base64 urlsafe encoding and padding, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/base64.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "base64",
+      "urlsafe",
+      "encoding",
+      "padding"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-147",
+    "slug": "uuid4-versus-uuid5-deterministic-keys",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab reload duplicates records because identifiers regenerate randomly each run. Deterministic alternative?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hashing the whole row including load timestamp into the identifier here"
+      },
+      {
+        "id": "b",
+        "text": "Sequential integers assigned by row order during each load run here"
+      },
+      {
+        "id": "c",
+        "text": "UUID4 with a fixed random seed set at process start each run in practice"
+      },
+      {
+        "id": "d",
+        "text": "UUID5 over a namespace and stable business key, reproducible per record"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Identity derived from business keys makes reprocessing idempotent, the foundation of safe retries and backfills. Random ids remain right for events that are genuinely distinct occurrences. The choice is semantic, not stylistic. Seeded randomness depends on call order. Timestamps change per run. Row order shifts between extracts. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to uUID4 versus UUID5 deterministic keys, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/uuid.html"
+    ],
+    "tags": [
+      "uuid4",
+      "versus",
+      "uuid5",
+      "deterministic"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-148",
+    "slug": "compare-digest-for-secret-comparison",
+    "topicSlug": "quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab token check uses equality and reviewers flag timing leakage. Correct comparison primitive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "hmac.compare_digest for constant-time secret comparison here in this lab context"
+      },
+      {
+        "id": "b",
+        "text": "Checking length first, then equality, to fail mismatches faster"
+      },
+      {
+        "id": "c",
+        "text": "Comparing reversed strings so prefixes become suffixes instead"
+      },
+      {
+        "id": "d",
+        "text": "Adding random sleep before returning the equality result here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Constant-time comparison removes a measurable side channel that patient attackers exploit character by character. The primitive is purpose-built and costs nothing in readability. Random delays merely add noise attackers average out. Reversal moves the oracle. Sleeps average away. Length-first checks add another signal. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to compare_digest for secret comparison, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/hmac.html#hmac.compare_digest"
+    ],
+    "tags": [
+      "compare",
+      "digest",
+      "secret",
+      "comparison"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-149",
+    "slug": "random-versus-secrets-for-tokens",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab reset-token generator uses the random module seeded by time. Correct replacement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "random with a longer seed derived from the user email address in practice in this context"
+      },
+      {
+        "id": "b",
+        "text": "secrets module tokens backed by operating-system cryptographic randomness"
+      },
+      {
+        "id": "c",
+        "text": "Hashing timestamps so tokens look random to outside observers in practice"
+      },
+      {
+        "id": "d",
+        "text": "Shuffling a fixed alphabet and taking the first sixteen characters here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Predictability is fatal for credentials and invisible in functional tests, so the choice of generator is a security decision. Secrets helpers encode correct entropy and encoding defaults. Simulation randomness remains fine where prediction is harmless. Seeds do not fix PRNG predictability. Timestamp hashes are guessable. Shuffles of known alphabets have limited entropy. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to random versus secrets for tokens, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/secrets.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "random",
+      "versus",
+      "secrets",
+      "tokens"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-150",
+    "slug": "statistics-median-and-quantiles-for-latency",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab API latency report shows only the mean and capacity decisions keep missing tail pain. Better summary?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mean of logarithms reported without explaining the transformation"
+      },
+      {
+        "id": "b",
+        "text": "Total latency divided by days, smoothing spikes across the calendar"
+      },
+      {
+        "id": "c",
+        "text": "Median for typical latency plus high quantiles for tail behaviour"
+      },
+      {
+        "id": "d",
+        "text": "Maximum latency alone, since worst case is all that matters here"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Skewed distributions need order statistics: median locates the typical call, quantiles price the tail that timeouts and user pain live in. Means remain useful for total cost accounting. Reporting both prevents averages from laundering outliers. Maximum is noise-dominated. Unexplained transforms confuse. Calendar smoothing hides incidents. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to statistics median and quantiles for latency, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/statistics.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "statistics",
+      "median",
+      "quantiles",
+      "latency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-151",
+    "slug": "regex-named-groups-and-backtracking",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab log parser regex hangs on malformed input with nested quantifiers. Diagnosis and safer design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adding more nested quantifiers helps the engine prune search faster here in this context"
+      },
+      {
+        "id": "b",
+        "text": "The log file is too large; regex speed depends only on input size here"
+      },
+      {
+        "id": "c",
+        "text": "Unicode mode causes exponential behaviour on ordinary ASCII lines here"
+      },
+      {
+        "id": "d",
+        "text": "Catastrophic backtracking; simplify pattern and use named capture groups"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Backtracking blowups are algorithmic: failing inputs force exploration of combinatorial partitions. Flat patterns with named groups parse logs predictably and read as documentation. Adversarial and malformed fixtures belong in parser tests wherever input is untrusted. Size alone does not explain hangs on one line. Unicode is unrelated. More nesting worsens the explosion. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to regex named groups and backtracking, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/re.html"
+    ],
+    "tags": [
+      "regex",
+      "named",
+      "groups",
+      "backtracking"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-152",
+    "slug": "shlex-splitting-command-strings",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab config stores a converter command with a quoted path containing spaces. Correct way to build argv?",
+    "options": [
+      {
+        "id": "a",
+        "text": "shlex.split honouring quotes, then subprocess without a shell"
+      },
+      {
+        "id": "b",
+        "text": "Whitespace split, then strip quote characters from each fragment"
+      },
+      {
+        "id": "c",
+        "text": "Passing the string to a shell so quoting resolves automatically"
+      },
+      {
+        "id": "d",
+        "text": "Replacing spaces in paths with underscores before splitting here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "shlex bridges human command strings and safe argument lists, preserving quoted units without shell injection surface. The resulting argv feeds subprocess directly. Configuration stays readable while execution stays structured. Fragment stripping corrupts arguments. Shell execution adds injection risk. Renaming paths changes data. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to shlex splitting command strings, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/shlex.html"
+    ],
+    "tags": [
+      "shlex",
+      "splitting",
+      "command",
+      "strings"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-153",
+    "slug": "difflib-fuzzy-column-mapping",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab feed renames columns slightly and mapping by hand is slow, but silent fuzzy binding is risky. Balanced approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reject any feed whose headers differ at all from the previous one in practice"
+      },
+      {
+        "id": "b",
+        "text": "Generate close-match suggestions for confirmation, persist confirmed mappings in this lab context"
+      },
+      {
+        "id": "c",
+        "text": "Map columns by position, assuming order never changes between feeds in practice"
+      },
+      {
+        "id": "d",
+        "text": "Auto-apply best fuzzy match so feeds never block on renames in the general case"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Suggestion-plus-confirmation captures automation value without surrendering correctness: humans decide ambiguous bindings once, configuration remembers. Similarity ranking accelerates review dramatically. Position-based mapping breaks on the first inserted column. Auto-apply risks wrong-column data. Total rejection blocks harmless drift. Positions are unstable contracts. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to difflib fuzzy column mapping, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/difflib.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "difflib",
+      "fuzzy",
+      "column",
+      "mapping"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-154",
+    "slug": "urlparse-and-parse-qs-blank-values",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab callback URL contains an empty-valued flag parameter that parsing silently drops. Preservation option?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Using fragment parsing, since empty values migrate to the fragment"
+      },
+      {
+        "id": "b",
+        "text": "Splitting the query on ampersands manually and keeping raw pieces"
+      },
+      {
+        "id": "c",
+        "text": "keep_blank_values in parse_qs so empty parameters survive parsing"
+      },
+      {
+        "id": "d",
+        "text": "Appending a dummy value to empty parameters before parsing begins"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Defaults that discard data must be opted out of consciously when emptiness is meaningful. keep_blank_values makes preservation explicit, and list values respect repeated keys. Component-wise URL parsing beats string surgery throughout. Manual splitting reinvents decoding. Dummy values falsify data. Fragments are a different component. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to urlparse and parse_qs blank values, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.parse_qs",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "urlparse",
+      "parse",
+      "blank",
+      "values"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-155",
+    "slug": "streaming-xml-with-iterparse",
+    "topicSlug": "memory",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab XML feed is too large for tree parsing but records are independent. Streaming approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reading the file as text and regex-extracting record blocks here"
+      },
+      {
+        "id": "b",
+        "text": "Splitting the XML by line count into smaller well-formed documents"
+      },
+      {
+        "id": "c",
+        "text": "Converting to JSON first with a tool that loads the whole tree here in this context"
+      },
+      {
+        "id": "d",
+        "text": "iterparse end events per record, clearing elements after processing"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Event-driven parsing aligns memory with record size while keeping a real XML parser's correctness on entities, namespaces and encoding. Clearing discipline is the difference between streaming and slow-motion tree building. Reconciliation handles mid-stream malformation. Regex XML parsing breaks on nesting and entities. Line splits break well-formedness. Conversion still loads the tree. For lab-built ingestion the practical rule is to fail loudly at the point of detection, preserve the offending input for replay, and never let convenience defaults decide data semantics. Applied to streaming XML with iterparse, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.iterparse"
+    ],
+    "tags": [
+      "streaming",
+      "with",
+      "iterparse"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-156",
+    "slug": "zip-slip-path-traversal-on-extraction",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab extractor unpacks vendor zips and a member path contains parent-directory escapes. Required guard?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resolve each member target and verify containment before extraction"
+      },
+      {
+        "id": "b",
+        "text": "Rename the archive so member paths lose their traversal meaning"
+      },
+      {
+        "id": "c",
+        "text": "Extract as administrator so permission errors never block writes"
+      },
+      {
+        "id": "d",
+        "text": "Extract quickly before attackers can exploit the window of exposure in this context"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Archive contents are untrusted input even from known vendors, because compromise and mistakes happen upstream. Containment checks on resolved paths, including symlink awareness, keep extraction inside its sandbox. Modern tarfile filters encode the same lesson. Speed does not equal safety. Renaming archives changes nothing inside. Privilege worsens impact. Seen as a lab pattern, the win is predictability: behaviour is declared in code, verified on boundary inputs, and observable in counts when real vendor data misbehaves. Applied to zip slip path traversal on extraction, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/zipfile.html"
+    ],
+    "tags": [
+      "slip",
+      "path",
+      "traversal",
+      "extraction"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-157",
+    "slug": "tarfile-extraction-filters",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab tar extraction emits deprecation warnings about filters. Which choice suits vendor archives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extracting to root so absolute paths land where members intend here"
+      },
+      {
+        "id": "b",
+        "text": "Data filter, sanitising paths, links and dangerous permission bits"
+      },
+      {
+        "id": "c",
+        "text": "Fully trusted filter, preserving every member exactly as shipped"
+      },
+      {
+        "id": "d",
+        "text": "No filter argument, since warnings indicate optional future features"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Vendor archives are untrusted regardless of relationship, and tar metadata gives them unusual power over the filesystem. The data filter encodes safe extraction policy maintained by the standard library. Warnings mark the moment to adopt it, not noise to silence. Filters govern paths too. Trusted mode suits self-made archives only. Root extraction maximises damage. The broader lab lesson is that defaults encode policy; choosing them deliberately, then proving the choice on a worked example, prevents whole categories of silent data corruption. Applied to tarfile extraction filters, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/tarfile.html#tarfile-extraction-filter",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "tarfile",
+      "extraction",
+      "filters"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-158",
+    "slug": "temporary-files-and-delete-semantics",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab temp file must be read by a subprocess, but platform delete semantics break the handoff. Portable pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NamedTemporaryFile defaults, trusting identical cross-platform behaviour"
+      },
+      {
+        "id": "b",
+        "text": "Fixed filename in the working directory reused by every run in this lab run"
+      },
+      {
+        "id": "c",
+        "text": "TemporaryDirectory with explicit file paths living for the block duration in this lab context"
+      },
+      {
+        "id": "d",
+        "text": "Writing to a random path in the home directory without cleanup in practice"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Explicit directory-scoped lifetime removes platform guessing: files exist for exactly the block, subprocesses can open them by path, and cleanup is structural. Atomic creation avoids races in shared locations. Portability comes from managing lifetime, not hoping defaults align. Defaults differ by platform. Fixed names collide across runs. Unmanaged paths leak and expose data. In lab ingestion work the habit is to make the safe behaviour structural, prove it with a small input whose output is known, and reconcile counts before trusting the result downstream. Applied to temporary files and delete semantics, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/tempfile.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "temporary",
+      "files",
+      "delete",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-159",
+    "slug": "graceful-shutdown-on-sigterm",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab batch job is terminated by the scheduler during writes, corrupting outputs. Graceful pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disabling signals so termination requests queue until job completion"
+      },
+      {
+        "id": "b",
+        "text": "Writing outputs twice so one copy survives mid-write termination"
+      },
+      {
+        "id": "c",
+        "text": "Catching SIGKILL to run cleanup before the process is destroyed here"
+      },
+      {
+        "id": "d",
+        "text": "SIGTERM handler sets a flag; loop finishes current unit then exits"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Cooperative shutdown respects the scheduler's grace window: finish atomic units, checkpoint progress, exit promptly. Flag-based handlers avoid reentrancy hazards of doing work inside signal context. Idempotent batches make even ungraceful kills recoverable. SIGKILL cannot be caught. Ignoring termination invites force-kill mid-write. Duplicate writes do not ensure atomicity. The lab discipline is the same throughout: state the contract, test the boundary case that breaks naive code, and keep evidence when the boundary rejects data instead of guessing. Applied to graceful shutdown on SIGTERM, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/signal.html"
+    ],
+    "tags": [
+      "graceful",
+      "shutdown",
+      "sigterm"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-160",
+    "slug": "multiprocessing-pickle-and-spawn-guard",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab pool fails pickling lambda workers and recurses without a main guard. Correct worker design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Top-level picklable functions, picklable arguments, guarded entry point"
+      },
+      {
+        "id": "b",
+        "text": "Passing open file handles as task arguments to each worker process here in this context"
+      },
+      {
+        "id": "c",
+        "text": "Nested closures capturing configuration, relying on shared memory here"
+      },
+      {
+        "id": "d",
+        "text": "Starting pools at import time so workers warm up before main runs here"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Process boundaries impose serialisation contracts: code travels by reference, data by pickle, and module import must be side-effect free. Designing workers as top-level pure functions over plain data satisfies all three. The main guard prevents spawn recursion. Children do not share memory by default. Import-time pools recurse under spawn. File handles do not pickle portably. That is why lab pipelines favour explicit checks at boundaries, small worked examples with known outputs, and reconciliation afterwards, over clever code whose failure mode is silence. Applied to multiprocessing pickle and spawn guard, that means testing the exact boundary shown in the worked example rather than only the happy path, because vendor data reaches boundaries, empty values and partial failures long before it behaves like the averages in a design document.",
+    "references": [
+      "https://docs.python.org/3/library/multiprocessing.html"
+    ],
+    "tags": [
+      "multiprocessing",
+      "pickle",
+      "spawn",
+      "guard"
+    ],
+    "source": "ai-muse"
   }
 ]

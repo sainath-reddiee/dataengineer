@@ -2513,7 +2513,7 @@
     "explanation": "Values and identifiers need different defences: the date binds as a driver parameter so it can never alter statement structure, while the table name, which cannot be bound, must be validated against an allowlist declared in code. Manual quote escaping is historically where injection bugs live, especially across dialects. Python string formatting is interpolation with extra steps and no database awareness. Restricting who triggers reduces exposure but a compromised account or honest typo still reaches destructive SQL, and audit cannot distinguish intent. Defence belongs in the task design, not in hope about callers. Code review should flag any SQL string built from conf values, however harmless the source looks today; injection and quoting defects enter through convenience and survive through familiarity.",
     "references": [
       "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html",
-      "https://dataengineerhub.blog/articles/airflow-dbt-snowflake-orchestration-guide/"
+      "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
     ],
     "tags": [
       "operator",
@@ -3197,7 +3197,7 @@
     "explanation": "Killing the Airflow client does not reliably cancel server-side warehouse work, so orphaned queries continue consuming credits through retries. A warehouse statement timeout set below the task timeout kills the query first, producing clean failure and bounded spend. Longer task timeouts extend the burn. More retries stack new queries beside orphans. A bigger warehouse makes each orphaned minute more expensive. Layered timeouts are a cost-control design: every layer that can spend money needs its own bound, ordered so inner layers fail first and visibly. Review timeout layers whenever query profiles change materially; a statement timeout sized for last year's data volume becomes either a false-failure generator or an unbounded credit risk.",
     "references": [
       "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
-      "https://dataengineerhub.blog/articles/airflow-dbt-snowflake-orchestration-guide/"
+      "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
     ],
     "tags": [
       "layered",
@@ -3358,7 +3358,7 @@
     "explanation": "Query-level tags injected centrally make warehouse history itself the attribution ledger: every credit traces to team, DAG, task, and run, including backfills and retries that estimates miss. DAG counts ignore that one heavy pipeline can outspend fifty light ones. Self-reporting invites honest disagreement with no arbiter. Task duration correlates weakly with warehouse cost because warehouse size and concurrency dominate. Attribution must be measured at the spending system with identity attached at execution, or finance conversations remain opinion contests. Publish showback monthly to team leads with the top cost drivers named; attribution only changes behaviour when the people who can act see their own numbers regularly.",
     "references": [
       "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html",
-      "https://dataengineerhub.blog/articles/airflow-dbt-snowflake-orchestration-guide/"
+      "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
     ],
     "tags": [
       "cost",
@@ -3568,6 +3568,2800 @@
       "freshness",
       "error",
       "budgets"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-091",
+    "slug": "bashoperator-environment-and-templating",
+    "topicSlug": "xcom",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A nightly shell load must receive each run's logical date, and one target name contains a space. Which design is safest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Templated env values plus quoted shell variables, keeping the command itself stable"
+      },
+      {
+        "id": "b",
+        "text": "An f-string command built at parse time, embedding the date directly in the DAG file"
+      },
+      {
+        "id": "c",
+        "text": "A shared Variable overwritten before each run, read by the script at execution time"
+      },
+      {
+        "id": "d",
+        "text": "Unquoted shell expansion of templated values, letting the shell split arguments freely"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Env values are templated per task instance, so the logical date arrives as data while the command stays one reviewed string, and quoting keeps a spaced target name as a single argument. Parse-time f-strings freeze one date into the DAG and turn every schedule change into a code edit. A shared Variable races between overlapping runs and leaves no per-run record of what loaded. Unquoted expansion is exactly what splits spaced values and expands glob characters unpredictably. Treat the command as code and run values as data. That separation is what makes rendered templates auditable, retries safe, and shell behaviour boring in the best sense. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "bashoperator",
+      "environment",
+      "templating"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-092",
+    "slug": "airflow-tasks-test-versus-dags-test",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A developer wants fast proof that one new task renders its SQL and runs, without touching production scheduling. Which command fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "airflow dags trigger with a future date, creating a real run the scheduler then executes without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "airflow tasks test with a historical logical date, running just that task instance locally"
+      },
+      {
+        "id": "c",
+        "text": "Clearing the production task instance, so the scheduler reruns it with fresh templates"
+      },
+      {
+        "id": "d",
+        "text": "airflow dags test on the full DAG, because only whole-graph runs render task templates"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Tasks test executes a single task instance locally with a supplied logical date, rendering templates and running the callable while creating no scheduler state to clean up. Triggering creates a genuine production run with real side effects, the opposite of an isolated check. Clearing reruns against live data and downstream consumers, risking duplicate or partial writes. Whole-DAG local runs do render templates, but they are slower and blur which task owns a failure. Match the test surface to the question: one task for authoring, whole graph for dependency order, and a real environment for anything involving scheduling or capacity. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "airflow",
+      "tasks",
+      "test",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-093",
+    "slug": "retry-and-success-callbacks",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A load retries three times before failing, and on-call only hears about it an hour later. Which callback design fixes the silence without paging on every attempt?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Page on every retry attempt, so nobody can miss that the load is struggling tonight"
+      },
+      {
+        "id": "b",
+        "text": "Email the whole team on success only, so silence itself signals that something failed"
+      },
+      {
+        "id": "c",
+        "text": "Channel notice on retry, page on final failure, and a resolve message on success"
+      },
+      {
+        "id": "d",
+        "text": "A longer retry delay with no callbacks, so the dependency has more time to recover"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Retry callbacks fire while recovery is still possible, which is the right moment for a low-urgency channel notice, while final failure deserves the page and success can close the loop. Paging per attempt creates alert fatigue and duplicate incidents for one underlying failure. Success-only mail makes absence of mail the signal, which nobody monitors reliably at night. Longer delays may help recovery but keep the team blind for even longer when it does not. Alerting has stages because failure has stages. Matching urgency to attempt state keeps signal high and pages rare enough to still mean something. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "retry",
+      "success",
+      "callbacks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-094",
+    "slug": "default-args-inheritance-and-overrides",
+    "topicSlug": "xcom",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Every task in a DAG retries twice except a payment-file sender that must run once. What is the cleanest declaration?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retries removed everywhere, with each ordinary task repeating its own retry settings"
+      },
+      {
+        "id": "b",
+        "text": "A second DAG for the payment task, so its retry behaviour can differ from the rest until the next design review"
+      },
+      {
+        "id": "c",
+        "text": "Retry delay set very long on that task, so a second attempt effectively never happens with everything else unchanged"
+      },
+      {
+        "id": "d",
+        "text": "Retries in default_args for the DAG, with an explicit zero-retry override on that task"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Inheritance with local override is exactly the mechanism default_args provide: the common policy is declared once and the exceptional task states its divergence where reviewers will see it. Repeating retries on every task invites drift when the policy changes and one task is missed. Splitting the DAG breaks dependency visibility and ordering guarantees for one argument difference. A huge delay still retries eventually, which for a payment file means a duplicate send later. Defaults should encode the boring common case. The moment a setting is safety-critical or surprising, explicit beats inherited every time. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "default",
+      "args",
+      "inheritance",
+      "overrides"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-095",
+    "slug": "shortcircuitoperator-versus-branching",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A partner file sometimes does not arrive, and on those days the whole load should quietly do nothing. Which operator expresses that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ShortCircuitOperator returning false, so downstream tasks are skipped for that run"
+      },
+      {
+        "id": "b",
+        "text": "BranchPythonOperator returning the load task, so the chosen path runs as usual today"
+      },
+      {
+        "id": "c",
+        "text": "A sensor with a short timeout, so the run fails quickly when the file is missing"
+      },
+      {
+        "id": "d",
+        "text": "Trigger rule all_done on the load, so it runs whether or not the file ever arrived"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Short-circuit semantics are built for the gate pattern: a false result skips the downstream subgraph and the run completes, recording that doing nothing was the decision. Branching selects among paths that run; it does not express stop-everything as a normal outcome. A failing sensor turns a normal no-file day into an incident and pages someone needlessly. all_done forces execution after upstream finishes, which loads stale or partial data instead. Choose by downstream intent: gate everything, pick one path, or always run. Naming that intent first makes the operator choice mechanical. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+    ],
+    "tags": [
+      "shortcircuitoperator",
+      "versus",
+      "branching"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-096",
+    "slug": "emptyoperator-as-join-and-placeholder",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Five extracts feed three transforms, and every new source currently needs edges to all three. What refactor ends the mesh?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A sensor task between extracts and transforms, polling until every source file appears"
+      },
+      {
+        "id": "b",
+        "text": "One EmptyOperator join anchor that extracts feed and transforms depend on instead"
+      },
+      {
+        "id": "c",
+        "text": "depends_on_past on each transform, so runs serialise until all sources have landed"
+      },
+      {
+        "id": "d",
+        "text": "A single merged extract task, so there is only one upstream left to wire downstream"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "An anchor converts a cross-product of edges into two fan patterns, so each new source or transform touches the anchor only and the graph stays readable. A polling sensor adds waiting and failure modes without simplifying any dependency edges. Serialising runs changes scheduling behaviour and still leaves the edge mesh in place. Merging extracts couples independent sources into one failure and retry unit unnecessarily. Graph structure is part of the design. Anchors make intended convergence explicit, which is what reviewers and future editors actually need. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+    ],
+    "tags": [
+      "emptyoperator",
+      "join",
+      "placeholder"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-097",
+    "slug": "all-done-cleanup-tasks",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Staging tables are left behind whenever the load task fails, because cleanup downstream never runs. What change guarantees cleanup?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More retries on the load task, so it eventually succeeds and cleanup finally runs"
+      },
+      {
+        "id": "b",
+        "text": "Trigger rule all_success kept, with cleanup moved upstream of the load task instead"
+      },
+      {
+        "id": "c",
+        "text": "Trigger rule all_done on cleanup, so it runs after success, failure, or skip alike"
+      },
+      {
+        "id": "d",
+        "text": "A separate nightly DAG that drops staging tables on its own independent schedule"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "all_done waits for terminal states rather than success specifically, which is precisely the guarantee housekeeping needs after a failed or skipped load. Retries delay cleanup and still skip it when attempts are finally exhausted. Moving cleanup upstream cleans before the mess exists and leaves failure debris untouched. A nightly sweeper leaves debris blocking retries and reruns for up to a full day. Failure paths need design too. Deciding which tasks run on failure, and keeping run state honest, separates robust DAGs from happy-path DAGs. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "done",
+      "cleanup",
+      "tasks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-098",
+    "slug": "priority-weight-and-weight-rules",
+    "topicSlug": "executors",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One slot frees and both a critical-path extract and a routine report are waiting in the same pool. How does the extract reliably win?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A longer execution timeout on the extract, so the scheduler treats it as more urgent without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "depends_on_past on the report task, so it politely waits for its previous run first"
+      },
+      {
+        "id": "c",
+        "text": "A separate Variable flag the scheduler checks before dispatching lower-priority work"
+      },
+      {
+        "id": "d",
+        "text": "Higher priority weight with downstream rule, so its critical publish downstream counts"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Effective weight is the scheduler's ordering key under contention, and the downstream rule lets an extract borrow urgency from the critical task it feeds. Timeouts bound runtime; they carry no priority meaning for dispatch order at all. depends_on_past orders runs of the same task, not competition between different tasks. The scheduler does not consult Variables when ordering ready task instances. Priority is a relative signal that only works when it stays scarce. Design weights for the critical path and leave routine work at defaults. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/"
+    ],
+    "tags": [
+      "priority",
+      "weight",
+      "weight",
+      "rules"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-099",
+    "slug": "xcom-custom-backend-for-large-payloads",
+    "topicSlug": "xcom",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Two tasks exchange a 200 MB intermediate result and the metadata database is bloating. What is the sound design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Write the payload to object storage and pass only its URI through XCom between tasks"
+      },
+      {
+        "id": "b",
+        "text": "Compress the dataframe and push it through XCom, since smaller values store faster"
+      },
+      {
+        "id": "c",
+        "text": "Split the payload across many XCom keys, so no single value looks unusually large"
+      },
+      {
+        "id": "d",
+        "text": "Store the payload in a Variable, which is designed for larger shared configuration"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Object storage is built for bulk bytes with lifecycle controls, while XCom carries the small reference that makes the handoff discoverable and auditable per run. Compression shrinks bytes but still parks bulk data in a transactional database. Splitting across keys multiplies bookkeeping and still bloats the same database. Variables are shared mutable config, with races and no per-run provenance at all. Control plane carries messages, data plane carries bytes. Every Airflow design that respects that line ages well; every one that blurs it pays later. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "xcom",
+      "custom",
+      "backend",
+      "large"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-100",
+    "slug": "native-templating-with-render-template-as-native-obj",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A callable receives the text \"['eu', 'us']\" instead of a list and iterates characters. What is the root cause and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Param was declared with the wrong type; redeclaring it as a list fixes delivery with everything else unchanged"
+      },
+      {
+        "id": "b",
+        "text": "String template rendering flattened the list; native object rendering preserves its type"
+      },
+      {
+        "id": "c",
+        "text": "XCom serialisation corrupted the value; pushing it again restores the list type until the next design review"
+      },
+      {
+        "id": "d",
+        "text": "The worker Python version differs; aligning versions makes lists render as lists"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Jinja renders text by default, so structured values arrive as their string form unless native rendering returns the object for a lone-expression template. Param typing validates input at trigger time but does not change template rendering. No XCom is involved when a template feeds operator arguments directly. Rendering behaviour is an Airflow setting, not a Python version difference. Type loss at template boundaries causes bugs that look like data problems. Decide per argument whether it is text or structure, then render accordingly. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/params.html"
+    ],
+    "tags": [
+      "native",
+      "templating",
+      "with",
+      "render"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-101",
+    "slug": "connection-extra-fields-and-uri-parsing",
+    "topicSlug": "xcom",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A warehouse task connects but runs with the wrong role and warehouse, ignoring the settings the team configured. Where were those settings probably misplaced?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In default_args, which operators ignore when a connection id is also present without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "In the DAG tags, which the scheduler strips before tasks are dispatched with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "In Variables the hook never reads, instead of the connection's extra JSON fields"
+      },
+      {
+        "id": "d",
+        "text": "In XCom from a setup task, which expires before the warehouse task runs"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Hooks read provider-specific settings from the connection's extra fields by name, so settings parked anywhere else are simply never consulted at connect time. default_args pass operator arguments; they do not configure hook sessions. Tags are organisational metadata with no runtime effect on connections. XCom values persist for the run; expiry is not the failure mode here. Configuration only works where the consuming code looks for it. Knowing each hook's expected extra keys is part of using a provider well. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+    ],
+    "tags": [
+      "connection",
+      "extra",
+      "fields",
+      "parsing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-102",
+    "slug": "hook-connection-lifecycle",
+    "topicSlug": "xcom",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Idle warehouse sessions spike after every failed run of a custom Python task. What is the most likely defect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The warehouse reaps sessions too slowly, so normal task churn looks like a leak"
+      },
+      {
+        "id": "b",
+        "text": "Retries share one connection, and each attempt adds a session to the same pool"
+      },
+      {
+        "id": "c",
+        "text": "The scheduler opens a session per task instance to monitor its progress"
+      },
+      {
+        "id": "d",
+        "text": "The task opens hook connections without closing them on the failure path"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Failure paths are where cleanup is forgotten: the exception skips the close call, the retry opens another session, and idle connections accumulate per attempt. Slow reaping would show steady churn, not spikes tied to failures. Each attempt is a fresh process with its own connections, not a shared pool. The scheduler tracks state in the metadata database, not warehouse sessions. Resource lifecycle is part of task correctness. Context managers make the close unconditional, which is the only version that survives exceptions. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "hook",
+      "connection",
+      "lifecycle"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-103",
+    "slug": "sql-operator-transactions-and-statement-splitting",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A delete-then-insert partition reload fails halfway and readers see an empty partition. Which setting allowed that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Autocommit committing the delete before the insert had a chance to succeed"
+      },
+      {
+        "id": "b",
+        "text": "Statement splitting disabled, so the warehouse executed statements out of order"
+      },
+      {
+        "id": "c",
+        "text": "Retry delay too short, so the second attempt started before readers finished"
+      },
+      {
+        "id": "d",
+        "text": "The pool slot limit, so the insert waited while the delete had already run"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "With autocommit each statement is its own transaction, so the delete became visible immediately and the failed insert left the partition empty for readers. Splitting affects how statements are sent, not their execution order. Retry timing cannot create a visible empty partition on the first attempt. Pool limits delay whole tasks, not statements inside one task. Atomicity boundaries should match reader-visible changes. Decide the transaction scope from the data contract, then set operator flags to match. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/operator/index.html",
+      "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
+    ],
+    "tags": [
+      "operator",
+      "transactions",
+      "statement",
+      "splitting"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-104",
+    "slug": "latestonly-and-date-branch-operators",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "During catchup, five stale summary messages arrive for five replayed days. Which operator prevents that without touching the loads?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ShortCircuitOperator before the summary, checking whether the file arrived today"
+      },
+      {
+        "id": "b",
+        "text": "LatestOnlyOperator before the summary, so only the newest run sends a message"
+      },
+      {
+        "id": "c",
+        "text": "BranchPythonOperator before the summary, choosing between message templates"
+      },
+      {
+        "id": "d",
+        "text": "EmptyOperator before the summary, anchoring the notification to the load tasks"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "LatestOnly passes only for the most recent scheduled run, so replayed history loads quietly and exactly one current summary is sent. Short-circuit gates on a callable's truth, not on run recency. Branching chooses paths; every replayed run would still send something. An anchor organises edges and changes no execution behaviour at all. Time-conditional skips are powerful and quiet. Pair them with output-based checks so silence never masquerades as health. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+    ],
+    "tags": [
+      "latestonly",
+      "date",
+      "branch",
+      "operators"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-105",
+    "slug": "notifiers-in-airflow-3",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Forty DAGs each carry a copy-pasted Slack callback with drifting message formats. What Airflow 3 feature addresses this directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Longer callback timeouts, so every copy of the code has time to post messages until the next design review"
+      },
+      {
+        "id": "b",
+        "text": "Email on failure for all DAGs, replacing chat alerts with a single channel"
+      },
+      {
+        "id": "c",
+        "text": "Shared notifier objects attached to DAGs, so alerting logic lives in one place"
+      },
+      {
+        "id": "d",
+        "text": "A Variable holding the Slack channel, read by each callback at runtime without other design changes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Notifiers turn notification into reusable objects with shared configuration, ending copy-paste drift across DAGs while keeping context-rich messages. Timeouts do not unify forty diverging copies of the same logic. Switching channel does not fix duplication; it relocates it to email. A shared Variable centralises one value, not the message logic itself. Cross-cutting behaviour belongs in shared objects, not per-DAG copies. Alerting consistency is an operational feature, not cosmetics. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "notifiers",
+      "airflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-106",
+    "slug": "airflow-3-component-architecture",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "The UI works and existing runs finish, but a newly deployed DAG never appears. Which component is the prime suspect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The triggerer, which registers new DAGs when their first sensor defers"
+      },
+      {
+        "id": "b",
+        "text": "The API server, which imports DAG files each time the UI is refreshed"
+      },
+      {
+        "id": "c",
+        "text": "The executor, which must approve a DAG before the scheduler can see it"
+      },
+      {
+        "id": "d",
+        "text": "The DAG processor, which parses DAG files into the serialised form Airflow uses"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Parsing is the DAG processor's job in Airflow 3, so a new DAG missing from the UI while everything else works points at parsing or bundle sync. The triggerer only hosts deferred task waits; it never registers DAGs. The API server serves stored state; it does not import DAG files. Executors run dispatched tasks and play no part in DAG discovery. Component ownership is the first diagnostic cut. Map the symptom to the owner before restarting anything at random. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "airflow",
+      "component",
+      "architecture"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-107",
+    "slug": "edgeexecutor-and-edge-workers",
+    "topicSlug": "xcom",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A task must read a database inside a customer network that allows no inbound connections and no shared broker. Which executor fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "EdgeExecutor, with an edge worker polling the central API over outbound HTTPS"
+      },
+      {
+        "id": "b",
+        "text": "KubernetesExecutor, with pods scheduled into the customer network from outside"
+      },
+      {
+        "id": "c",
+        "text": "CeleryExecutor, with workers joining the central broker through the firewall"
+      },
+      {
+        "id": "d",
+        "text": "LocalExecutor on the scheduler host, reaching across the network boundary"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Edge workers initiate outbound contact and execute where the data lives, which is exactly the constraint inbound-blocked networks impose. Scheduling pods into a foreign network requires the inbound access that is forbidden. Joining a central broker needs broker connectivity the network does not allow. The scheduler host cannot reach the database; that is the whole problem. Executor choice follows network topology as much as scale. Match where tasks may run before tuning how many run at once. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "edgeexecutor",
+      "edge",
+      "workers"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-108",
+    "slug": "local-and-sequential-executors",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A production Airflow runs exactly one task at a time despite idle CPU and many ready tasks. What configuration explains it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pools set generously, so tasks queue politely instead of running in parallel during that incident window"
+      },
+      {
+        "id": "b",
+        "text": "SequentialExecutor left over from a local trial setup, serialising all execution"
+      },
+      {
+        "id": "c",
+        "text": "Catchup disabled, so the scheduler creates runs too slowly to fill workers by the old platform's default"
+      },
+      {
+        "id": "d",
+        "text": "Priority weights all equal, so the scheduler cannot choose tasks to dispatch"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "SequentialExecutor executes a single task at a time by design, which matches the symptom exactly regardless of available CPU. Generous pools permit parallelism; they do not prevent it. Catchup governs run creation for missed intervals, not task parallelism. Equal weights still dispatch; ordering differs, concurrency does not. Trial defaults are labelled by their limits. Promoting an environment means revisiting executor and database choices explicitly. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "local",
+      "sequential",
+      "executors"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-109",
+    "slug": "per-task-resources-with-executor-config",
+    "topicSlug": "executors",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A single memory-heavy task is OOM-killed while dozens of small tasks run fine on the same cluster. What is the targeted fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger default pods for every task, so the heavy task fits wherever it lands"
+      },
+      {
+        "id": "b",
+        "text": "More retries with backoff, so the task eventually lands on a emptier node"
+      },
+      {
+        "id": "c",
+        "text": "Per-task executor_config requesting more memory for that task's pod only"
+      },
+      {
+        "id": "d",
+        "text": "A dedicated pool with one slot, so the task runs alone with all node memory"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Resource overrides scoped to the heavy task give it a schedulable guarantee without inflating every other pod in the fleet. Uniform large pods waste capacity on every small task, every day. Retries do not change the memory ceiling that kills the task. Pools limit concurrency; they do not raise a pod's memory limit. Size the exception, not the fleet. Per-task resource declarations keep both cost and reliability honest. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/kubernetes.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "task",
+      "resources",
+      "with",
+      "executor"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-110",
+    "slug": "clearing-task-instances-with-flags",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A load wrote wrong rows and the publish task already consumed them. What clearing scope fixes the data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear only the publish task, so it republishes whatever the load produced"
+      },
+      {
+        "id": "b",
+        "text": "Clear only failed tasks, since successful tasks never need to run again"
+      },
+      {
+        "id": "c",
+        "text": "Mark the load as success, so downstream tasks treat the rows as correct"
+      },
+      {
+        "id": "d",
+        "text": "Clear the load including downstream, so publish reruns on corrected rows"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Downstream consumed the bad output, so resetting only the load leaves publish green on wrong data; the reset must cover consumers too. Republishing unchanged wrong rows reproduces the same bad output. only_failed skips the successful-but-wrong tasks that need rerunning. Marking success asserts correctness that does not exist and hides the defect. Rerun scope follows data flow, not task state. Trace who consumed the bad output, then clear exactly that subgraph. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "clearing",
+      "task",
+      "instances",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-111",
+    "slug": "manual-state-marking-risks",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A deadline looms, an extract keeps failing, and someone proposes marking it success so publish can run. What is the correct response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refuse unless the data verifiably landed by another route, with evidence recorded"
+      },
+      {
+        "id": "b",
+        "text": "Mark it success and add a note, since transparency makes the shortcut acceptable during that incident window"
+      },
+      {
+        "id": "c",
+        "text": "Mark it success only for this run, because downstream can be corrected tomorrow"
+      },
+      {
+        "id": "d",
+        "text": "Clear the task repeatedly until it succeeds, whatever the underlying cause is by the old platform's default"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "State marking asserts work happened; without verified data behind it, publish would certify missing or stale data to every consumer. A note documents the lie without making the data exist. Tomorrow's correction does not unpublish today's wrong numbers. Blind clearing against a real outage just burns attempts and time. Green graphs are a promise to consumers. Manual state changes must be backed by verified data, or the promise is counterfeit. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "manual",
+      "state",
+      "marking",
+      "risks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-112",
+    "slug": "paused-upon-creation",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Sixty migrated DAGs deploy at once and immediately flood the warehouse with runs. Which setting would have prevented that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Catchup disabled globally, so no DAG can ever create runs for past intervals with everything else unchanged"
+      },
+      {
+        "id": "b",
+        "text": "Paused at creation, so deployment and activation happen as separate reviewed steps"
+      },
+      {
+        "id": "c",
+        "text": "Max active runs set to zero, so every DAG waits for manual approval daily"
+      },
+      {
+        "id": "d",
+        "text": "Schedule set to None on all DAGs, so triggering becomes a manual habit until the next design review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Creating DAGs paused separates shipping code from starting schedules, letting activation proceed in reviewed batches instead of a flood. Disabling catchup changes interval behaviour forever, not just at deploy. Zero active runs is not a valid approval mechanism and blocks everything. Manual-only schedules abandon automation the migration was meant to keep. Deploy and activate are different risk decisions. Paused-at-creation is the cheap control that keeps them separate. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "paused",
+      "upon",
+      "creation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-113",
+    "slug": "once-and-continuous-schedules",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A micro-batch consumer must always be running under Airflow supervision, restarting cleanly when it exits. Which schedule expresses that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@once with retries, so the single run restarts itself after every failure"
+      },
+      {
+        "id": "b",
+        "text": "A one-minute cron schedule, creating overlapping runs that share the work"
+      },
+      {
+        "id": "c",
+        "text": "@continuous, which starts a new run whenever the previous run completes"
+      },
+      {
+        "id": "d",
+        "text": "schedule=None with an external script triggering runs in a shell loop"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Continuous scheduling models always-on work inside Airflow's supervision, with restarts as normal lifecycle rather than external glue. Retries are for failed attempts, not an always-on execution model. Overlapping cron runs duplicate consumption and fight over offsets. External trigger loops move supervision outside the platform entirely. Schedule presets encode workload shape. Interval, once, continuous, and manual are different contracts; pick the one matching the work. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "once",
+      "continuous",
+      "schedules"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-114",
+    "slug": "timedelta-versus-cron-schedules",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A six-hourly load must land on the hour to feed reports published at fixed clock times. Which schedule type fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A timedelta of six hours from a start_date chosen on the hour initially until the next design review"
+      },
+      {
+        "id": "b",
+        "text": "A continuous schedule with a six-hour execution timeout on every task"
+      },
+      {
+        "id": "c",
+        "text": "Manual triggering by the reporting team at each publication deadline without other design changes"
+      },
+      {
+        "id": "d",
+        "text": "A cron expression naming the clock times, rather than a timedelta from start"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Cron anchors runs to wall-clock times that reports and people align to, while timedelta anchors to elapsed time from an arbitrary start. Starting on the hour drifts across DST and any start_date change. Continuous scheduling models always-on work, not clock-aligned batches. Manual triggering makes a fixed publication cadence depend on humans. Choose the anchor your consumers think in: elapsed time for machines, wall clock for business rhythms. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "timedelta",
+      "versus",
+      "cron",
+      "schedules"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-115",
+    "slug": "custom-timetable-plugins",
+    "topicSlug": "executors",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A load must run only on exchange trading days, with no runs at all on holidays. What is the right mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A custom timetable encoding the trading calendar, generating only valid intervals"
+      },
+      {
+        "id": "b",
+        "text": "A daily cron plus a branch task that skips the load on non-trading days as the team first assumed"
+      },
+      {
+        "id": "c",
+        "text": "A sensor checking a holiday API before allowing the load to proceed during that incident window"
+      },
+      {
+        "id": "d",
+        "text": "Manual pausing of the DAG before every holiday weekend and long break"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Timetables decide which intervals exist, so non-trading days produce no runs, no skips, and no false freshness signals. Branch-skips create misleading run history and green-but-empty days. Runtime API checks add failure modes to every single run. Manual pausing depends on humans remembering every holiday forever. Calendar truth belongs in the schedule layer. Pushing it into tasks turns absence of work into ambiguous run history. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "custom",
+      "timetable",
+      "plugins"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-116",
+    "slug": "openlineage-emission-from-airflow",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Before renaming a source table, the team needs every downstream consumer across DAGs and dashboards. What capability answers that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Task logs searched for the table name, across every DAG run in retention without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "Lineage events emitted from tasks, forming a dataset dependency graph to query"
+      },
+      {
+        "id": "c",
+        "text": "DAG tags listing source tables, maintained by each DAG author manually"
+      },
+      {
+        "id": "d",
+        "text": "XCom values naming outputs, pulled by a reporting task each morning with everything else unchanged"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Standardised lineage events build a queryable graph of dataset dependencies, which is exactly the impact-analysis question being asked. Log search is incomplete, slow, and misses consumers outside Airflow. Manual tags drift from reality the moment a DAG changes. XCom is per-run messaging, not a cross-system dependency graph. Impact analysis needs a graph, not grep. Emit lineage as a platform default and treat missing inlets as documentation debt. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "openlineage",
+      "emission",
+      "from",
+      "airflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-117",
+    "slug": "statsd-metrics-and-scheduler-health",
+    "topicSlug": "executors",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Ready tasks accumulate while executor slots sit free and data grows stale. Where is the bottleneck?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Worker capacity, since queued tasks always mean workers are saturated"
+      },
+      {
+        "id": "b",
+        "text": "Warehouse concurrency, since slow queries hold tasks in queued state"
+      },
+      {
+        "id": "c",
+        "text": "Scheduler or metadata database throughput, since dispatch itself is falling behind"
+      },
+      {
+        "id": "d",
+        "text": "Triggerer capacity, since deferred tasks block dispatch of ready work"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Free executor slots with growing ready work means tasks are not being dispatched, which is scheduler or database throughput, not execution capacity. Saturated workers would show no free slots alongside the queue. Warehouse slowness holds running tasks, not undispatched ones. Deferred waits live in the triggerer and do not block dispatch. Diagnose by divergence between queues and capacity. The gap between ready work and free slots names the owning layer. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "statsd",
+      "metrics",
+      "scheduler",
+      "health"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-118",
+    "slug": "variables-with-json-and-sensitive-flags",
+    "topicSlug": "xcom",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Per-region thresholds change monthly and tasks need them as structured data at runtime. What storage fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A sensitive Variable per region, so thresholds stay hidden from the UI"
+      },
+      {
+        "id": "b",
+        "text": "default_args dictionaries edited in code whenever thresholds change"
+      },
+      {
+        "id": "c",
+        "text": "XCom pushed by a config task at the start of every DAG run"
+      },
+      {
+        "id": "d",
+        "text": "A JSON Variable read with deserialize_json inside the task at runtime"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "JSON Variables give structured shared config that tasks read at runtime, matching monthly change cadence without code deploys. Sensitivity masking is for secrets, and thresholds are not secret. Code edits for monthly config turn tuning into release management. A config task adds graph complexity for data that is simply shared. Match config storage to change cadence and audience: code for structure, Variables for shared tuning, secrets backends for credentials. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/variables.html"
+    ],
+    "tags": [
+      "variables",
+      "with",
+      "json",
+      "sensitive"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-119",
+    "slug": "externaltasksensor-alignment",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An hourly DAG's ExternalTaskSensor waits forever on a daily upstream task. What is the probable defect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Missing execution_delta, so it waits for an upstream logical date that never exists"
+      },
+      {
+        "id": "b",
+        "text": "The upstream DAG is paused, so its tasks cannot reach the sensor's queue as the team first assumed"
+      },
+      {
+        "id": "c",
+        "text": "The sensor pool is full, so the waiting task cannot start checking states"
+      },
+      {
+        "id": "d",
+        "text": "allowed_states excludes success, so completed upstream tasks never release it by the old platform's default"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Same-logical-date alignment is the default, and an hourly run's date has no matching daily run, so the sensor waits for a phantom. A paused upstream would show no recent runs at all in the UI. Pool exhaustion delays the sensor task itself, visibly queued. Excluding success is possible but far less common than date misalignment. Cross-DAG date arithmetic is fragile by construction. Align explicitly, or move the dependency onto data events where alignment disappears. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "externaltasksensor",
+      "alignment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-120",
+    "slug": "mapped-task-naming-with-map-index-template",
+    "topicSlug": "idempotency",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "During an incident, the failing mapped instance is 'load[17]' and nobody knows which region that is. What feature prevents this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "TaskGroups per region, so mapped instances nest under named groups"
+      },
+      {
+        "id": "b",
+        "text": "map_index_template rendering the region name as each instance's label"
+      },
+      {
+        "id": "c",
+        "text": "Priority weights per region, so important instances sort first in UI until the next design review"
+      },
+      {
+        "id": "d",
+        "text": "XCom labels pushed by each instance after it finishes running without other design changes"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Rendered map labels carry the mapped input into the UI, turning index archaeology into immediate identification during incidents. Groups organise static structure, not per-instance mapped identity. Weights affect dispatch order, not how instances are named. Post-run XCom cannot label an instance that failed mid-run. Operability is a design property. Naming instances after their data slice pays for itself in the first incident. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html",
+      "https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/"
+    ],
+    "tags": [
+      "mapped",
+      "task",
+      "naming",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-121",
+    "slug": "auth-managers-in-airflow-3",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After an Airflow 3 upgrade, users log in successfully but see no DAGs. Which layer most likely misconfigured?",
+    "options": [
+      {
+        "id": "a",
+        "text": "DAG processor parsing, which hides DAGs from users without permissions"
+      },
+      {
+        "id": "b",
+        "text": "Executor queue routing, which filters DAGs by current worker availability with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "Auth manager role and permission mapping, which resolves what each user may see"
+      },
+      {
+        "id": "d",
+        "text": "Serialised DAG storage, which expired during the upgrade window until the next design review"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Authentication succeeded while authorisation mapping failed, which is precisely the auth manager's responsibility for roles and DAG permissions. Parsing failures produce import errors, not empty permission views. Queues route tasks, never filter DAG visibility for users. Serialised DAGs regenerate from bundles; expiry would affect everyone equally. Login working is not auth working. Verify visibility, permissions, and automation identities as separate upgrade gates. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/security/index.html",
+      "https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+    ],
+    "tags": [
+      "auth",
+      "managers",
+      "airflow"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-122",
+    "slug": "importing-connections-and-variables",
+    "topicSlug": "xcom",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A rebuilt Airflow environment is missing half its connections because they were created by hand in the old UI. What practice prevents recurrence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Weekly UI screenshots archived so rebuilds can copy settings manually"
+      },
+      {
+        "id": "b",
+        "text": "A shared spreadsheet of connection settings maintained by the data team by the old platform's default"
+      },
+      {
+        "id": "c",
+        "text": "Copying the metadata database wholesale into every new environment as the team first assumed"
+      },
+      {
+        "id": "d",
+        "text": "Declarative import of connections at deploy time from versioned templates"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Imported configuration is reviewable, repeatable, and rebuild-proof, unlike hand-clicked state that exists only inside one environment. Screenshots are neither executable nor complete for secret values. Spreadsheets drift and cannot be applied by a deploy pipeline. Database copies carry run history and state that new environments must not inherit. Environments should be rebuilt from declarations, not memories. If config cannot be reapplied by a pipeline, it is not managed. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "importing",
+      "connections",
+      "variables"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-123",
+    "slug": "metadata-database-migrations",
+    "topicSlug": "executors",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An upgrade window is planned at fifteen minutes with no staging rehearsal and no tested backup restore. What is the core defect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Migration duration and rollback are unproven, so the window is based on hope"
+      },
+      {
+        "id": "b",
+        "text": "Fifteen minutes is always too short for any Airflow version upgrade without other design changes"
+      },
+      {
+        "id": "c",
+        "text": "Upgrades require pausing every DAG permanently before migration begins"
+      },
+      {
+        "id": "d",
+        "text": "Metadata backups must be taken after migration to capture the new schema until the next design review"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Without rehearsal nobody knows migration time or failure modes, and without a tested restore there is no rollback when it matters. Small upgrades can be quick; unproven duration is the defect. Pausing is temporary protection, not a permanent requirement. Pre-migration backup is the rollback point; post-migration copies serve other purposes. Upgrade safety is rehearsal plus restore proof. Version jumps are operations projects, not package installs. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "metadata",
+      "database",
+      "migrations"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-124",
+    "slug": "at-least-once-task-execution",
+    "topicSlug": "executors",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A worker died after writing rows but before reporting success, and the retry duplicated revenue. What design property was missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Zero retries on revenue tasks, so ambiguous failures never rerun work"
+      },
+      {
+        "id": "b",
+        "text": "Idempotent writes keyed to the logical slice, so reruns converge to one state"
+      },
+      {
+        "id": "c",
+        "text": "Longer heartbeat intervals, so workers report success before dying"
+      },
+      {
+        "id": "d",
+        "text": "A dedicated pool for revenue loads, isolating them from worker failures"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Ambiguous failure is unavoidable in distributed execution; keyed merge or overwrite makes the inevitable rerun harmless. Zero retries trades duplicates for missing data on ordinary failures. Heartbeats cannot guarantee reporting after a commit succeeds. Pools isolate concurrency, not failure ambiguity. Design every task as if it will run twice, because eventually it will. Convergence beats hope as an execution contract. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+    ],
+    "tags": [
+      "least",
+      "once",
+      "task",
+      "execution"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-125",
+    "slug": "checkpointing-long-running-tasks",
+    "topicSlug": "idempotency",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A six-hour single-task backfill fails at hour five and restarts from zero. What redesign fixes the economics?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase retries to five, so one attempt eventually survives the full six hours without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "Move the task to a bigger worker, so failures become statistically rarer with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "Chunk the work with durable progress, or map one task per chunk for per-chunk retry"
+      },
+      {
+        "id": "d",
+        "text": "Disable execution timeout, so nothing interrupts the task before completion"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Bounded chunks cap rework at one chunk instead of the whole job, whether progress lives in a table or in mapped task instances. More retries still restart from zero on each ambiguous failure. Bigger workers reduce some failures, not the cost when one occurs. Timeout removal does not stop worker or dependency failures. Failure cost should be proportional to chunk size, not job size. Structure long work so Airflow's retry granularity works for you. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html",
+      "https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+    ],
+    "tags": [
+      "checkpointing",
+      "long",
+      "running",
+      "tasks"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-126",
+    "slug": "sql-check-operators-as-gates",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A partner silently sends 20 percent of normal volume and dashboards publish wrong totals. Which gate catches this class of failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A sensor confirming the partner file arrived, placed before the load task during that incident window"
+      },
+      {
+        "id": "b",
+        "text": "A success callback posting row counts to chat after publish completes by the old platform's default"
+      },
+      {
+        "id": "c",
+        "text": "A retry policy on the load, so partial volume eventually completes itself"
+      },
+      {
+        "id": "d",
+        "text": "A threshold check on row count versus recent history, placed before publish"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Volume anomaly checks compare actuals against historical tolerance and fail before consumers see wrong totals. File arrival says nothing about completeness of its contents. Post-publish notification informs after damage is already visible. Retries cannot invent rows the partner never sent. Quality gates assert data contracts at the publish boundary. Arrival checks and volume checks answer different questions; pipelines need both. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/operator/index.html",
+      "https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/"
+    ],
+    "tags": [
+      "check",
+      "operators",
+      "gates"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-127",
+    "slug": "dag-documentation-with-doc-md",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "At 3 a.m. an unfamiliar DAG fails and the responder knows nothing about its purpose or owner. What should have been in place?",
+    "options": [
+      {
+        "id": "a",
+        "text": "doc_md on the DAG stating purpose, owner, inputs, outputs, and runbook link"
+      },
+      {
+        "id": "b",
+        "text": "A wiki page written at launch, searchable by the DAG author's name until the next design review"
+      },
+      {
+        "id": "c",
+        "text": "Detailed code comments throughout the DAG file for whoever opens it with everything else unchanged"
+      },
+      {
+        "id": "d",
+        "text": "A Slack channel per DAG where the original author answers questions"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "In-UI documentation meets the responder at the exact screen the incident starts on, with ownership and runbook one glance away. Wikis rot and are undiscoverable under incident pressure. Comments require repo access and reading code at 3 a.m. Author-dependent channels fail when that person is unavailable. Operability includes explainability. A DAG that cannot introduce itself will be operated by guesswork. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "documentation",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-128",
+    "slug": "shell-quoting-for-spaced-paths",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A report script writes to a folder whose name contains spaces, passed from the DAG. Runs fail with 'too many arguments'. What is the fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename the folder from inside the DAG before each run, so spaces never reach shell"
+      },
+      {
+        "id": "b",
+        "text": "Pass the path via templated env and quote the shell variable at every use site"
+      },
+      {
+        "id": "c",
+        "text": "Escape the spaces at parse time in the DAG file, freezing one path into the code"
+      },
+      {
+        "id": "d",
+        "text": "Run the script with retries, so a later attempt eventually parses arguments right"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The value arrives correctly as one env entry; unquoted shell expansion splits it into multiple arguments, and quoting preserves it as a single path. Renaming shared folders per run is destructive and races with other consumers. Parse-time escaping bakes one environment's path into code and breaks promotion. Retries repeat the identical quoting bug with identical results every attempt. Shell word-splitting is deterministic, not flaky. When arguments multiply, look at quoting before touching retries, paths, or the script itself. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+    ],
+    "tags": [
+      "shell",
+      "quoting",
+      "spaced",
+      "paths"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-129",
+    "slug": "local-dag-run-limits",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A DAG passes a full local test run but stalls in production with tasks waiting. What did the local run never exercise?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Template rendering, which only happens when the scheduler creates task instances"
+      },
+      {
+        "id": "b",
+        "text": "Dependency order, which local runs ignore and production enforces strictly always until the next design review"
+      },
+      {
+        "id": "c",
+        "text": "Scheduler, pools, queues, and executor capacity, which local execution bypasses entirely"
+      },
+      {
+        "id": "d",
+        "text": "Operator callables, which are mocked locally and only real in production workers"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Local execution runs callables in dependency order on one machine, so it proves authoring correctness while saying nothing about dispatch, capacity, or queue routing. Templates render locally too; that is much of the point of the local test commands. Dependency order is honoured locally, which is why whole-DAG local runs are useful. Callables genuinely execute locally, including their real side effects on test data. Know which components a test bypasses. Green locally plus stalled in production points at the control plane, not the task code. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+    ],
+    "tags": [
+      "local",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-130",
+    "slug": "callback-masking-root-cause",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "On-call receives a Slack API error as the failure reason, hiding why the load actually failed. What went wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The load task succeeded and Slack failed afterwards, so the alert was the failure"
+      },
+      {
+        "id": "b",
+        "text": "Retry callbacks consumed the exception, leaving only notification errors to report"
+      },
+      {
+        "id": "c",
+        "text": "The metadata database rewrote the error when the callback posted its message"
+      },
+      {
+        "id": "d",
+        "text": "The failure callback raised, replacing the original task exception in what people saw"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Callbacks execute in the task context, so an unguarded exception inside notification code can mask the root cause that on-call actually needs. A successful load would not trigger a failure callback in the first place. Retry callbacks observe attempts; they do not consume or rewrite exceptions. The database stores state faithfully; masking happens in callback code paths. Notification code must be defensive: catch its own errors, log them separately, and never let the messenger replace the message. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "callback",
+      "masking",
+      "root",
+      "cause"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-131",
+    "slug": "inherited-pool-surprise",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A new lightweight task waits hours behind heavy warehouse loads despite doing trivial work. Where is the hidden coupling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "default_args set a small shared pool that the new task silently inherited"
+      },
+      {
+        "id": "b",
+        "text": "The task name sorts last alphabetically, so the scheduler dispatches it last daily"
+      },
+      {
+        "id": "c",
+        "text": "TaskFlow tasks always run after classic operators within the same DAG run"
+      },
+      {
+        "id": "d",
+        "text": "The DAG schedule is daily, so every task inherits a full day of waiting time"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Inherited arguments apply to every task without an explicit override, so a pool chosen for heavy loads quietly throttles a trivial task added later. Dispatch order follows readiness and weight, not alphabetical task naming. TaskFlow and classic operators interleave purely by dependency readiness. Schedule frequency sets run creation, not per-task waiting inside a run. Audit effective settings per task, not just the DAG header. Inheritance is convenient exactly until it becomes invisible coupling. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+    ],
+    "tags": [
+      "inherited",
+      "pool",
+      "surprise"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-132",
+    "slug": "branch-join-never-fires",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A branch picks one of two load paths, but the join task after them never runs. What is the standard cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Branch tasks cannot feed a join task; each path needs its own separate ending"
+      },
+      {
+        "id": "b",
+        "text": "The join uses all_success, so the skipped branch blocks it forever every run"
+      },
+      {
+        "id": "c",
+        "text": "The join needs depends_on_past, so it waits for the previous run to complete"
+      },
+      {
+        "id": "d",
+        "text": "Skipped tasks delete downstream dependencies, so the join loses its upstreams"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Branching skips unchosen paths, and a join waiting for all upstreams to succeed can never fire; it needs a rule tolerating skipped branches. Branch joins are a standard pattern once the trigger rule is set correctly. depends_on_past concerns previous runs, not skipped siblings in this run. Dependencies persist; skipped is a state, not a deletion of graph edges. Every branch design ends with the join question: which upstream states let convergence proceed? Answer it explicitly in the trigger rule. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "branch",
+      "join",
+      "never",
+      "fires"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-133",
+    "slug": "anchor-trigger-rule-choice",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "An EmptyOperator anchor joins three extracts, one of which is sometimes legitimately skipped. Which trigger rule fits the anchor?",
+    "options": [
+      {
+        "id": "a",
+        "text": "all_success, so the anchor waits until every extract has succeeded every run until the next design review"
+      },
+      {
+        "id": "b",
+        "text": "all_done, so the anchor proceeds even when an extract genuinely failed today"
+      },
+      {
+        "id": "c",
+        "text": "none_failed_min_one_success, so one real success suffices and failures still block"
+      },
+      {
+        "id": "d",
+        "text": "one_success, so the anchor fires as soon as the fastest extract finishes first with everything else unchanged"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The anchor should proceed when at least one source loaded and none failed, which is exactly the contract that rule encodes. all_success makes a legitimate skip block the whole pipeline indefinitely. all_done would publish partial data after a real extract failure. one_success races ahead before slower extracts finish, losing their data. Anchors concentrate trigger-rule decisions in one visible place. Choose the rule from the data contract, not from habit. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "anchor",
+      "trigger",
+      "rule",
+      "choice"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-134",
+    "slug": "cleanup-masking-failure",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After adding all_done cleanup, a failed load started showing green runs. What design error caused that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "all_done converts upstream failures into successes once cleanup has finished"
+      },
+      {
+        "id": "b",
+        "text": "The load task stopped failing because cleanup repaired its data automatically"
+      },
+      {
+        "id": "c",
+        "text": "Skipped tasks downstream of cleanup reset the run state back to success"
+      },
+      {
+        "id": "d",
+        "text": "Cleanup success became the run's verdict, hiding the load failure from run state"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Housekeeping must run unconditionally without becoming the success criterion; run state has to keep reflecting the load outcome that consumers depend on. Trigger rules control execution, never rewrite upstream task states. Dropping staging tables does not repair a failed load's missing data. Skipped downstream tasks do not reset a run that already contains failures. Separate 'always run' from 'decides success'. Conflating them turns failure handling into failure hiding, the worst trade in orchestration. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "cleanup",
+      "masking",
+      "failure"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-135",
+    "slug": "priority-inflation",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Every team set priority_weight to the maximum, and dispatch order looks random again under contention. What is the lesson?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Priority is relative; when everything is critical, the ordering signal is destroyed"
+      },
+      {
+        "id": "b",
+        "text": "Weights need raising further, since larger values restore separation between teams until the next design review"
+      },
+      {
+        "id": "c",
+        "text": "The scheduler ignores weights above a threshold and falls back to random order"
+      },
+      {
+        "id": "d",
+        "text": "Pools must be merged into one, so weights can be compared across all tasks without other design changes"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Weights order competing tasks relative to each other, so uniform maximum values carry no information and contention resolves arbitrarily again. Raising all values together preserves the same flat, uninformative ordering. No such threshold behaviour explains the symptom; flat weights do. Merging pools removes isolation without restoring any priority signal. Govern priority like a scarce resource: defaults for routine work, elevated weights only for the critical path, reviewed when they spread. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/"
+    ],
+    "tags": [
+      "priority",
+      "inflation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-136",
+    "slug": "orphaned-xcom-payloads",
+    "topicSlug": "xcom",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A custom XCom backend works, but the payload bucket grows every month and nobody can say what is safe to delete. What was missing from the design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A bigger bucket quota, so growth stops being a problem worth investigating"
+      },
+      {
+        "id": "b",
+        "text": "A lifecycle and retention rule for payloads, aligned to rerun and audit needs"
+      },
+      {
+        "id": "c",
+        "text": "Compression on every payload, so the same retention gap grows more slowly"
+      },
+      {
+        "id": "d",
+        "text": "A nightly task listing object sizes, so the growth is at least well documented"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Transparent storage hides bytes, not ownership: failed and finished runs leave payloads behind unless expiry is designed alongside the backend. Quota raises the ceiling while orphaned sensitive data keeps accumulating. Compression slows growth without ever deciding what may be deleted. Reporting growth is not the same as governing retention or deletion. Every storage pattern needs its deletion story on day one, especially when the framework makes writing invisible. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "orphaned",
+      "xcom",
+      "payloads"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-137",
+    "slug": "native-rendering-mixed-template",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Native rendering is on, but one templated argument still arrives as a string. The template reads 'regions: {{ params.regions }}'. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Native rendering applies only to the first templated field on each operator until the next design review"
+      },
+      {
+        "id": "b",
+        "text": "Params lose their type when named in lowercase, rendering as text instead"
+      },
+      {
+        "id": "c",
+        "text": "Text around the expression forces string output; only a lone expression returns an object"
+      },
+      {
+        "id": "d",
+        "text": "The worker caches rendered templates, serving the older string version without other design changes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Native rendering preserves types only when the whole template is one expression; surrounding text makes it a string template again. Every templated field renders under the same native setting. Param naming case has no effect on rendering behaviour. Templates render per task instance, not from a stale cache. Silent type changes hide in template shape. Keep structured arguments as lone expressions, or read params directly in code. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/params.html"
+    ],
+    "tags": [
+      "native",
+      "rendering",
+      "mixed",
+      "template"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-138",
+    "slug": "uri-password-encoding",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A connection supplied by environment variable fails authentication only in production, where the password contains special characters. Likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Environment connections are read only at scheduler startup, missing rotations"
+      },
+      {
+        "id": "b",
+        "text": "Production workers reject environment connections for security policy reasons"
+      },
+      {
+        "id": "c",
+        "text": "The password expired between environments, a coincidence of timing"
+      },
+      {
+        "id": "d",
+        "text": "Unencoded special characters in the URI password corrupted field parsing"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "URIs reserve characters like @ and colon as delimiters, so an unencoded password shifts field boundaries and the parsed credentials are wrong. Stale reads would fail after rotation, not correlate with characters. Environment connections are a supported production pattern. Expiry would not track which characters the password contains. Secrets with special characters need encoding wherever they travel inside a URI. Test the parsed connection, not just the string. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+    ],
+    "tags": [
+      "password",
+      "encoding"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-139",
+    "slug": "connection-per-query-cost",
+    "topicSlug": "xcom",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A task opens a fresh hook connection for each of 500 small queries and runs slowly with session churn. Better pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One connection per task, reused across its queries, closed once at the end"
+      },
+      {
+        "id": "b",
+        "text": "One connection per query kept open, so the warehouse can cache them all without other design changes"
+      },
+      {
+        "id": "c",
+        "text": "A connection opened at DAG parse time, shared by every task in the run"
+      },
+      {
+        "id": "d",
+        "text": "No connection at all, sending queries through XCom to a central task with everything else unchanged"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Connection setup costs handshakes and session state per query; reusing one connection for the task's work removes that overhead and leak surface. Keeping 500 sessions open exhausts warehouse connection limits. Parse-time connections run on the scheduler and break isolation. XCom is for small messages, not a query execution channel. Match connection scope to task scope: open once, work, close once, on every path including failure. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+    ],
+    "tags": [
+      "connection",
+      "query",
+      "cost"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-140",
+    "slug": "watermark-in-transaction",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A load commits its data, then crashes before updating the watermark, so the next run reloads the same slice and duplicates rows. Design fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Update the watermark first, so a crash skips the slice instead of duplicating"
+      },
+      {
+        "id": "b",
+        "text": "Update the watermark in the same transaction as the data it describes"
+      },
+      {
+        "id": "c",
+        "text": "Reload with append and dedupe downstream, accepting duplicates as normal"
+      },
+      {
+        "id": "d",
+        "text": "Shorten the schedule interval, so duplicated slices are smaller each time"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Progress markers must commit atomically with the data they claim, otherwise crash windows create exactly this duplicate-or-skip ambiguity. Watermark-first converts duplicates into silent data loss on crash. Downstream dedupe is a patch that every consumer must then maintain. Smaller slices shrink duplicates without removing the defect. Atomicity is about what commits together. Data and its progress marker are one fact and belong in one transaction. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/operator/index.html",
+      "https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+    ],
+    "tags": [
+      "watermark",
+      "transaction"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-141",
+    "slug": "manual-run-latest-only-skip",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An operator manually triggers last Tuesday's run to rebuild a report, but the notification task silently skips. Which operator explains it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ShortCircuitOperator, because manual runs always evaluate its callable false with everything else unchanged"
+      },
+      {
+        "id": "b",
+        "text": "BranchDateTimeOperator, because Tuesdays fall outside every allowed window"
+      },
+      {
+        "id": "c",
+        "text": "LatestOnlyOperator, because a manual old-date run is not the latest scheduled run"
+      },
+      {
+        "id": "d",
+        "text": "EmptyOperator, because anchors skip when a run is triggered manually until the next design review"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "LatestOnly passes only for the most recent scheduled run, so replaying an older date legitimately skips its downstream by design. Short-circuit evaluates its callable regardless of trigger type. Date branching depends on configured windows, not the weekday name. Anchors do not skip based on how a run was triggered. Know which tasks are recency-gated before replaying history, or the rebuild succeeds while its visible effects quietly do not happen. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+    ],
+    "tags": [
+      "manual",
+      "latest",
+      "only",
+      "skip"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-142",
+    "slug": "notifier-composition",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A critical DAG needs both a chat alert and an email on failure, with identical content standards to other DAGs. Cleanest Airflow 3 approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Write one callback that posts chat, sends email, and formats both messages"
+      },
+      {
+        "id": "b",
+        "text": "Enable email on failure and rely on a mail-to-chat bridge for the alert"
+      },
+      {
+        "id": "c",
+        "text": "Add a downstream alert task with all_failed rule that sends both messages"
+      },
+      {
+        "id": "d",
+        "text": "Attach shared chat and email notifiers to the DAG's failure callback list"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Notifiers compose as objects, so multiple channels attach declaratively and share the same maintained implementation across DAGs. Bespoke callbacks drift per DAG and duplicate formatting logic. Bridges add fragile infrastructure and lose structured context. Alert tasks work but scatter alerting into graph structure per DAG. Declarative, shared notification beats per-DAG code. Consistency is what makes alerts recognisable under pressure. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "notifier",
+      "composition"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-143",
+    "slug": "deferred-pile-up-owner",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Thousands of deferred sensor tasks accumulate and none resume, while workers are idle. Which component is failing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The triggerer, which hosts deferred waits and resumes tasks when triggers fire"
+      },
+      {
+        "id": "b",
+        "text": "The API server, which must approve each deferred task before it resumes"
+      },
+      {
+        "id": "c",
+        "text": "The DAG processor, which reparses sensors before they can continue without other design changes"
+      },
+      {
+        "id": "d",
+        "text": "The executor, which holds deferred tasks in its queue until workers free until the next design review"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Deferred tasks release workers and wait in the triggerer, so a resume stall with idle workers points squarely at triggerer health or capacity. The API server serves requests; it does not resume deferred tasks. Parsing happens before execution, not during a deferred wait. Deferred tasks are not queued on the executor at all. Idle workers plus stuck waits is a signature, not a mystery. Map the state to its owning component first. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+    ],
+    "tags": [
+      "deferred",
+      "pile",
+      "owner"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-144",
+    "slug": "edge-reconnect-reconciliation",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An edge site loses connectivity while a task runs, then reconnects. What design property makes reconciliation safe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Longer task timeouts, so the task outlasts any connectivity outage"
+      },
+      {
+        "id": "b",
+        "text": "Idempotent task writes, so rerunning or reconciling the task cannot duplicate data"
+      },
+      {
+        "id": "c",
+        "text": "Local metadata database at the edge, synchronised back when links recover"
+      },
+      {
+        "id": "d",
+        "text": "Manual state marking after every outage, reviewed by the central team"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Connectivity loss creates ambiguity about whether work completed, and idempotent writes are what make any resolution path safe. Timeouts do not resolve ambiguity about completed side effects. Edge workers report through the API; they do not run a second metadata store. Manual marking per outage does not scale and invites state lies. Distributed execution always has an ambiguity window. Idempotency is the property that lets systems heal without human archaeology. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+    ],
+    "tags": [
+      "edge",
+      "reconnect",
+      "reconciliation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-145",
+    "slug": "sqlite-parallel-trap",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A small deployment enables LocalExecutor parallelism but keeps SQLite, and tasks fail with database locking. What is the fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reduce parallelism to one, keeping SQLite as the production metadata store"
+      },
+      {
+        "id": "b",
+        "text": "Add retries to every task, so locking errors eventually succeed on rerun"
+      },
+      {
+        "id": "c",
+        "text": "Move the metadata database to Postgres, which supports concurrent access"
+      },
+      {
+        "id": "d",
+        "text": "Move task logs to remote storage, freeing the metadata database of writes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "SQLite serialises writers, so parallel task execution needs a metadata database built for concurrency, which in practice means Postgres. Serialising execution throws away the parallelism the team wanted. Retries mask contention while state writes keep colliding. Log storage is separate from metadata database locking. Executor, metadata database, and concurrency are one decision. Changing one without the others manufactures locking failures. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "sqlite",
+      "parallel",
+      "trap"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-146",
+    "slug": "per-task-image-override",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One task needs a special library image while the fleet runs a standard image. On Kubernetes execution, what is the scoped solution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rebuild the fleet image with the library, enlarging every worker pod"
+      },
+      {
+        "id": "b",
+        "text": "Install the library at task start with pip, on every single run"
+      },
+      {
+        "id": "c",
+        "text": "Move the task to a separate DAG on a separate Airflow deployment"
+      },
+      {
+        "id": "d",
+        "text": "executor_config overriding the pod image for that task only"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Pod overrides scope image and resources to the exceptional task, keeping the standard fleet lean and reproducible. Fleet-wide images bloat every pod for one task's need. Runtime installs are slow, unpinned, and network-dependent. A second deployment is heavy machinery for one library. Scope exceptions to the task that needs them. Fleet uniformity should serve the common case, not the outlier. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/kubernetes.html"
+    ],
+    "tags": [
+      "task",
+      "image",
+      "override"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-147",
+    "slug": "clear-only-failed-after-outage",
+    "topicSlug": "idempotency",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A warehouse outage failed twelve tasks across a run; the rest succeeded with correct data. What clearing scope retries exactly the casualties?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear only_failed, so successful tasks and their data stay untouched"
+      },
+      {
+        "id": "b",
+        "text": "Clear the whole run, so every task reruns in a consistent state with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "Clear downstream of the first failure, covering everything after it without other design changes"
+      },
+      {
+        "id": "d",
+        "text": "Mark failed tasks success, since the outage was not their fault"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "only_failed targets the casualties precisely, avoiding redundant reruns of correct work and the risk of overwriting good data. Whole-run clearing redoes correct expensive work unnecessarily. Downstream clearing includes successful tasks beyond the failures. Marking success asserts data exists that was never loaded. Recovery scope should match damage scope. Precision here saves compute and avoids new incidents during recovery. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "clear",
+      "only",
+      "failed",
+      "after"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-148",
+    "slug": "repeated-manual-marks-signal",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "The same task is manually marked success every Friday. What does that pattern actually indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Operators need training, since manual marking should never happen at all during that incident window"
+      },
+      {
+        "id": "b",
+        "text": "A missing recovery or automation path in the DAG design that needs building"
+      },
+      {
+        "id": "c",
+        "text": "The task should be deleted, since humans clearly do the work instead"
+      },
+      {
+        "id": "d",
+        "text": "Friday runs should be removed from the schedule to match reality by the old platform's default"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Repeated manual intervention is a design signal: the legitimate external step should become an explicit task, sensor, or asset dependency. Training does not remove the recurring operational need. The work matters; it is the automation around it that is missing. Removing runs hides the gap instead of closing it. Audit manual actions for patterns. Each repeat is a feature request written by operations reality. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "repeated",
+      "manual",
+      "marks",
+      "signal"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-149",
+    "slug": "unpause-catchup-flood",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A DAG deployed paused is unpaused after a month, and dozens of runs flood in. What pair of settings controls this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "is_paused_upon_creation and tags, deciding how the DAG appears in UI until the next design review"
+      },
+      {
+        "id": "b",
+        "text": "max_active_tasks and pools, deciding how many runs the scheduler creates with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "catchup behaviour and start_date, deciding which missed intervals become runs"
+      },
+      {
+        "id": "d",
+        "text": "retries and retry delay, deciding how failed runs re-enter the queue"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Unpausing exposes every missed interval since start_date; catchup settings decide whether they all become runs or only the latest does. Pause-at-creation applied at deploy time, not at unpause. Concurrency limits throttle execution, not run creation count. Retries govern task attempts inside runs already created. Activation checklists must include interval consequences. Unpausing is a scheduling decision, not just a toggle. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+    ],
+    "tags": [
+      "unpause",
+      "catchup",
+      "flood"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-150",
+    "slug": "continuous-restart-design",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A continuous-schedule consumer restarts after each bounded run. What must its tasks tolerate by design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Overlapping runs sharing in-memory state between consecutive executions"
+      },
+      {
+        "id": "b",
+        "text": "Exactly-once delivery guaranteed by the continuous schedule itself"
+      },
+      {
+        "id": "c",
+        "text": "Unbounded runtime, since continuous runs are never stopped by Airflow"
+      },
+      {
+        "id": "d",
+        "text": "Restart at any point, with offsets or watermarks managed outside task memory"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Restarts are normal lifecycle for continuous work, so progress state must live in durable offsets, not process memory. Runs are sequential; in-memory handoff between them is unreliable. Scheduling provides supervision, not delivery guarantees. Runs end and restart by design; bounded work is the pattern. Design always-on tasks as restartable units with externalised progress. Supervision plus idempotency is the whole model. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "continuous",
+      "restart",
+      "design"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-151",
+    "slug": "dst-timedelta-drift",
+    "topicSlug": "scheduling",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A daily timedelta-scheduled load fires an hour late in local time after the spring clock change. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Timedelta keeps absolute 24-hour intervals, so local clock time shifts at DST"
+      },
+      {
+        "id": "b",
+        "text": "The scheduler timezone changed during the clock transition weekend without other design changes"
+      },
+      {
+        "id": "c",
+        "text": "Cron expressions inside the DAG were reinterpreted in the new offset until the next design review"
+      },
+      {
+        "id": "d",
+        "text": "Workers in another region took over and reported local times wrongly"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Fixed-length intervals preserve elapsed time, not wall-clock alignment, so local firing time moves when clocks change. Scheduler timezone is configuration, unchanged by DST itself. No cron is involved in a timedelta schedule. Worker region affects execution place, not schedule computation. If humans promise a clock time, schedule in clock terms. Elapsed-time schedules drift against every calendar event. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html"
+    ],
+    "tags": [
+      "timedelta",
+      "drift"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-152",
+    "slug": "timetable-contiguity-test",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A custom fiscal-calendar timetable occasionally double-counts a day. Which property should its unit tests assert?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every interval starts at midnight in the scheduler's local timezone as the team first assumed"
+      },
+      {
+        "id": "b",
+        "text": "Generated intervals are contiguous and non-overlapping across boundaries"
+      },
+      {
+        "id": "c",
+        "text": "Run counts per year equal the number of calendar days in that year"
+      },
+      {
+        "id": "d",
+        "text": "The timetable imports without external calls during DAG parsing during that incident window"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Double-counting means intervals overlap; contiguity assertions across fiscal boundaries catch exactly that class of defect. Midnight starts are a convention, not the correctness contract. Fiscal calendars deliberately differ from calendar-day counts. Import hygiene matters but does not prevent overlapping slices. Timetable correctness is interval arithmetic. Test the contract, especially where calendars bend. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html"
+    ],
+    "tags": [
+      "timetable",
+      "contiguity",
+      "test"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-153",
+    "slug": "lineage-invisible-custom-task",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A custom Python task moves data between tables but never appears in the lineage graph. What is missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A longer execution timeout, so lineage events have time to emit"
+      },
+      {
+        "id": "b",
+        "text": "DAG tags naming the tables, which the lineage backend indexes with everything else unchanged"
+      },
+      {
+        "id": "c",
+        "text": "Declared inlets and outlets, so lineage emission knows its datasets"
+      },
+      {
+        "id": "d",
+        "text": "XCom pushes naming outputs, which lineage reads after completion without other design changes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Automatic extraction covers supported operators; custom code must declare its datasets for events to describe them. Timeouts govern runtime, not lineage visibility. Tags are organisational metadata, not lineage input. XCom is run messaging, not a lineage declaration channel. Lineage completeness is authoring discipline. Every data-moving task should declare what it reads and writes. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+      "https://dataengineerhub.blog/concepts/apache-airflow/"
+    ],
+    "tags": [
+      "lineage",
+      "invisible",
+      "custom",
+      "task"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-154",
+    "slug": "parse-time-climbing",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "DAG parse times climb after a deploy that added top-level API calls in DAG files. What operational harm follows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tasks execute more slowly, since parsing happens inside every task"
+      },
+      {
+        "id": "b",
+        "text": "The UI hides DAGs whose parse time exceeds a display threshold"
+      },
+      {
+        "id": "c",
+        "text": "Workers reject tasks from DAGs that parsed slowly at deploy time"
+      },
+      {
+        "id": "d",
+        "text": "Slower registration of changes and scheduler loops, delaying run creation"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Parsing sits on the scheduling path; slow top-level code delays every loop that registers DAGs and creates runs. Task execution is separate from DAG file parsing. Slow parsing delays visibility rather than hiding DAGs outright. Workers execute dispatched tasks regardless of parse duration. DAG files are configuration, not programs. Top-level work taxes the control plane on every loop, forever. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html"
+    ],
+    "tags": [
+      "parse",
+      "time",
+      "climbing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-155",
+    "slug": "external-task-skipped-state",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An upstream task legitimately skips on weekends, and the downstream sensor waits until Monday. What setting releases it correctly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Include skipped in allowed_states, if skip is an acceptable upstream outcome"
+      },
+      {
+        "id": "b",
+        "text": "Add retries to the sensor, so it rechecks with fresh state each attempt"
+      },
+      {
+        "id": "c",
+        "text": "Set the sensor pool larger, so weekend waits stop blocking other tasks"
+      },
+      {
+        "id": "d",
+        "text": "Change the upstream schedule to daily, so the task never skips again"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Sensors wait for configured states; if skipped is a valid outcome, it must be listed as releasing the wait. Retries recheck the same unlisted state with the same result. Pool size affects capacity, not which states release a sensor. Changing upstream semantics to suit a sensor inverts the design. State contracts between DAGs must name every legitimate outcome, including skip, or waits become weekend-long stalls. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+    ],
+    "tags": [
+      "external",
+      "task",
+      "skipped",
+      "state"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-156",
+    "slug": "mapped-label-sensitive-data",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A mapped task label template renders customer email addresses into the UI for easy identification. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Labels must be numeric, so email addresses fail template rendering"
+      },
+      {
+        "id": "b",
+        "text": "Labels persist in UI and logs, exposing personal data beyond operational need"
+      },
+      {
+        "id": "c",
+        "text": "Email addresses contain characters that break map index ordering without other design changes"
+      },
+      {
+        "id": "d",
+        "text": "Mapped labels are visible only to the DAG author, limiting usefulness until the next design review"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Instance labels are durable metadata visible to anyone with DAG access; personal data belongs in access-controlled systems, not labels. Labels are rendered text; the issue is exposure, not format. Ordering keys on map index, not label content. Visibility is broader than the author, which is the problem. Operability labels should name slices, like regions or tables, never people. Identification needs do not override data protection. The production test is equally concrete: describe what happens on the next run, who owns the failure if it recurs, and what signal would prove the fix worked for consumers. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html"
+    ],
+    "tags": [
+      "mapped",
+      "label",
+      "sensitive",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-157",
+    "slug": "automation-identity-retest",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After an auth manager change, humans log in fine but CI can no longer trigger DAGs via the API. What was missed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CI needs its own Airflow deployment, separate from human-facing access as the team first assumed"
+      },
+      {
+        "id": "b",
+        "text": "API triggering was removed in Airflow 3 in favour of asset scheduling"
+      },
+      {
+        "id": "c",
+        "text": "Retesting automation identities, which authenticate through the same manager"
+      },
+      {
+        "id": "d",
+        "text": "The scheduler rejects API runs while any user session is active during that incident window"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Service accounts and tokens are auth-manager subjects too; upgrade verification must cover machines, not only human logins. Separate deployments per client type are not an auth requirement. API triggering remains a supported Airflow 3 capability. User sessions do not block API-triggered runs. Every identity class gets an upgrade test: admins, viewers, operators, and automation. Missing one class is how pipelines stop silently. That distinction matters beyond this scenario, because the same reasoning decides design reviews, incident triage, and whether a green graph can actually be trusted by downstream teams. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/security/index.html",
+      "https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+    ],
+    "tags": [
+      "automation",
+      "identity",
+      "retest"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-158",
+    "slug": "secret-in-import-file",
+    "topicSlug": "xcom",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A connections import file with real passwords is committed to the repo for convenience. What is the correct remediation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the file from the latest commit, which removes it from history without other design changes"
+      },
+      {
+        "id": "b",
+        "text": "Mark the repository private, which makes committed secrets acceptable"
+      },
+      {
+        "id": "c",
+        "text": "Rename the file so scanners and teammates overlook its contents with everything else unchanged"
+      },
+      {
+        "id": "d",
+        "text": "Rotate the exposed credentials and template values from the secret store instead"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Committed secrets must be treated as compromised; rotation plus deploy-time injection is the only sound remediation. History retains the file in earlier commits regardless. Private repos still leak through clones, forks, and access sprawl. Renaming is concealment, not remediation. Version control holds structure, secret stores hold values. Any crossing of that line triggers rotation, not tidying. When explaining it, tie the answer back to run state, data state, and consumer impact separately; conflating those three is where most weak Airflow answers quietly fall apart. Interviewers probe exactly here: whether the candidate can predict rerun behaviour, failure visibility, and downstream impact, rather than reciting an operator name from documentation.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+      "https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+    ],
+    "tags": [
+      "secret",
+      "import",
+      "file"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-159",
+    "slug": "mixed-version-components",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After migration, the new scheduler refuses to start while old workers still run. What class of problem is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Component version skew against the migrated metadata schema"
+      },
+      {
+        "id": "b",
+        "text": "Worker heartbeat intervals too long for the new scheduler to tolerate"
+      },
+      {
+        "id": "c",
+        "text": "DAG bundles pinned to old versions blocking scheduler startup checks"
+      },
+      {
+        "id": "d",
+        "text": "Pool slots exhausted by tasks queued before the upgrade window"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Airflow components must run compatible versions against the schema; partial upgrades strand the system between versions. Heartbeats affect zombie detection, not scheduler startup. Bundle versions affect DAG code, not component startup. Queued tasks wait; they do not prevent scheduler startup. Upgrade components as a set, in rehearsed order. Mixed versions are a failure mode, not a rollout strategy, unless explicitly supported. A strong answer also names the verification step: rerun one slice, inspect rendered values or state transitions, and confirm the output consumers see, not only the task colour. Operationally, document the decision where the next responder will find it, because the value of the mechanism is lost if only its author understands why it was chosen.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading.html",
+      "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    ],
+    "tags": [
+      "mixed",
+      "version",
+      "components"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "af-160",
+    "slug": "threshold-widened-silently",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A volume check blocks publish twice, so an engineer widens its threshold tenfold without review and it never fires again. What was lost?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publish latency, since wider thresholds make checks evaluate more slowly with everything else unchanged"
+      },
+      {
+        "id": "b",
+        "text": "The data contract the check encoded, replaced by a gate that certifies nothing"
+      },
+      {
+        "id": "c",
+        "text": "Historical row counts, which the check deletes when thresholds change until the next design review"
+      },
+      {
+        "id": "d",
+        "text": "Retry capacity, since threshold checks consume attempts when they pass"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Thresholds are reviewed business tolerance; silent widening converts a governance gate into decoration while keeping its reassuring presence. Threshold width does not affect evaluation speed materially. Checks read history; they do not delete it. Passing checks consume no retry attempts. Treat threshold changes like code changes: evidence, review, and a recorded reason. Gates that cannot fail protect nobody. The habit to build is asking which component owns the behaviour, what state it records, and how a rerun behaves, before reaching for a configuration change or a restart. In an interview, state the mechanism first, then the evidence you would check in the UI or logs, and only then the fix; that order shows operational judgement rather than memorised flags.",
+    "references": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/howto/operator/index.html",
+      "https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/"
+    ],
+    "tags": [
+      "threshold",
+      "widened",
+      "silently"
     ],
     "source": "ai-muse"
   }
