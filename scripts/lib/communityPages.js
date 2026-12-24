@@ -20,6 +20,7 @@ import { labelize } from '../../src/lib/sectionsRevamp/facetState.js';
 import { practiceQuestionTitle } from '../../src/lib/practice/questionTitle.js';
 import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
 import { estimateAll } from '../../src/lib/estimator/warehouseEstimate.js';
+import { truncateMetaDescription, interviewTrackTitle } from '../../src/lib/pseo/pageMeta.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Every bank gets a mock exam page, matching the verifier and the lazy route.
@@ -342,7 +343,7 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
               </section>`;
   return {
     path: '/interview-prep',
-    title: 'Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More',
+    title: 'Data Engineering Interview Prep — Snowflake, dbt, SQL & More',
     description: 'Interview prep tracks scoped the way JDs actually ask: say-as-is answers, traps, worked proof and drills across Snowflake, dbt, SQL, Airflow, Python, modelling, AWS, Spark/Kafka, system design, behavioural and India hiring.',
     content: `
       <div class="ac-page">
@@ -720,8 +721,8 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
 
     return {
       path: `/interview-prep/${track.track}`,
-      title: `${track.title} Interview Prep Track — Say-As-Is Answers, Traps & Drills`,
-      description: String(track.tagline || '').slice(0, 300),
+      title: interviewTrackTitle(track.title),
+      description: truncateMetaDescription(track.tagline || ''),
       content: `
       <div class="ac-page">
         <section class="ac-hero">
@@ -975,7 +976,7 @@ export function buildPracticeTopicPages() {
       pages.push({
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,
-        description: `${topic.description || topic.name} — practice questions with explanations for the ${meta.title}.`,
+        description: `${truncateMetaDescription(topic.description || topic.name, 155 - ` — practice questions with explanations for the ${meta.title}.`.length)} — practice questions with explanations for the ${meta.title}.`,
           content: `
       <h1>${escapeHtml(topic.name)}</h1>
       <p>${escapeHtml(topic.description || '')}</p>
@@ -1036,7 +1037,7 @@ export function buildPracticeQuestionPages() {
         // Unique per question (slug-derived); the old topic-only title was
         // shared by up to 35 pages (494 duplicate-title URLs, 23 Dec audit).
         title: practiceQuestionTitle(meta, q),
-        description: `${String(q.stem || '').replace(/\s+/g, ' ').slice(0, 150)} — ${meta.shortTitle} practice question with answer and explanation.`,
+        description: `${truncateMetaDescription(q.stem || '', 155 - ` — ${meta.shortTitle} practice question with answer and explanation.`.length)} — ${meta.shortTitle} practice question with answer and explanation.`,
         content: `
       <h1>${escapeHtml(practiceQuestionTitle(meta, q))}</h1>
       <p>${escapeHtml(q.stem || '')}</p>

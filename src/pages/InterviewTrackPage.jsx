@@ -17,6 +17,7 @@ import { isWedgeTrack } from '@/lib/interview/wedgePlans';
 import { TRACKS_DATA, trackById, unitCount } from '@/data/interview/tracks';
 import { cheatsheets } from '@/data/cheatsheetData';
 import { getCanonicalUrl } from '@/lib/seoConfig';
+import { interviewTrackTitle } from '@/lib/pseo/pageMeta';
 import { useInterviewProgress, trackProgress } from '@/hooks/useInterviewProgress';
 import { Mast, Segs, Stats, pad2, stateLine } from '@/components/interview/Ac3Bits';
 
@@ -146,7 +147,7 @@ export default function InterviewTrackPage() {
   return (
     <>
       <MetaTags
-        title={`${track.title} Interview Prep Track — Say-As-Is Answers, Traps & Drills`}
+        title={interviewTrackTitle(track.title)}
         description={track.tagline}
         url={`/interview-prep/${track.track}`}
         breadcrumbs={crumbs}

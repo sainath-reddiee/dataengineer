@@ -74,7 +74,7 @@ export default function InterviewPrepHubPage() {
   return (
     <>
       <MetaTags
-        title="Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More"
+        title="Data Engineering Interview Prep — Snowflake, dbt, SQL & More"
         description="Interview prep tracks scoped the way JDs actually ask: say-as-is answers, traps, worked proof and drills across Snowflake, dbt, SQL, Airflow, Python, modelling, AWS, Spark/Kafka, system design, behavioural and India hiring."
         url="/interview-prep"
         breadcrumbs={crumbs}

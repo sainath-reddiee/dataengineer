@@ -106,6 +106,31 @@ export function cheatsheetHubTitle(count) {
   ]);
 }
 
+/**
+ * Concept depth-page title: the template suffix ("in Production: Failure
+ * Modes & Decision Rules", 47 chars) pushed 80/102 concept titles past
+ * 70 chars in the 24 Dec 2026 crawl. Fit at 70 by shedding suffix
+ * segments, never the concept name; no brand suffix (removed site-wide,
+ * concepts were the leftover). H1/headline keep the full form.
+ */
+export function conceptTitle(name) {
+  return fitTitle([
+    `${name} in Production: Failure Modes & Decision Rules`,
+    `${name} in Production: Failure Modes`,
+    `${name} in Production`,
+    name,
+  ], 70);
+}
+
+/** Interview track title: same suffix-shedding fit at 70 chars. */
+export function interviewTrackTitle(trackTitle) {
+  return fitTitle([
+    `${trackTitle} Interview Prep Track — Say-As-Is Answers, Traps & Drills`,
+    `${trackTitle} Interview Prep — Say-As-Is Answers & Drills`,
+    `${trackTitle} Interview Prep Track`,
+  ], 70);
+}
+
 export function guideHubTitle(kind) {
   return kind === 'how-to'
     ? 'Data Engineering How-To Guides'

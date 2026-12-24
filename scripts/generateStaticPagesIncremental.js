@@ -291,6 +291,26 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
       });
     </script>` + '\n' + THEME_BOOTSTRAP_HTML + '\n    <script>(function(){try{if(!localStorage.getItem(\'cookie_consent\'))document.documentElement.classList.add(\'deh-need-consent\');}catch(e){document.documentElement.classList.add(\'deh-need-consent\');}})();</script>';
 
+// Shared <head> assets every SSG shell must carry: consent mode, the
+// AdSense loader, favicon/apple icon, web-app manifest and theme colour.
+// Guide (how-to/errors/reference) and concepts templates omitted this
+// block entirely — 694 indexable pages shipped with no manifest link and
+// no AdSense loader while the other ~1,600 pages had both (24 Dec 2026
+// crawl). Accidental template omission, not a section policy: no comment
+// or gate ever singled those sections out, and the React shells for the
+// same routes inherit manifest + delayed loader from index.html.
+const HEAD_ASSETS_HTML = `    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
+${CONSENT_MODE_V2_HTML}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
+      crossorigin="anonymous"></script>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#EFEAE1">
+    <link rel="alternate" type="application/rss+xml" title="DataEngineer Hub RSS Feed" href="https://dataengineerhub.blog/rss.xml" />
+`;
+
 // SEO overrides for CTR-optimized titles and descriptions
 import seoOverrides, { getSEOOverride, getDisplayTitle } from '../src/data/seoOverrides.js';
 import { THIN_TAG_SLUGS, MIN_INDEXABLE_TAG_COUNT, MIN_INDEXABLE_CATEGORY_COUNT, MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
@@ -311,7 +331,7 @@ import { reorderConceptHtml, canonicalTableHTML, modelStripHTML, ladderHTML, top
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
   glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
-  guideHubTitle, guideHubDescription,
+  guideHubTitle, guideHubDescription, conceptTitle,
   buildTechArticleSchema, buildFaqSchema, buildBreadcrumbSchema,
   normalizeSources, winnerBadgeText, AUTHOR,
 } from '../src/lib/pseo/pageMeta.js';
@@ -4997,7 +5017,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 25; // 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 26; // 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5322,11 +5342,11 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const title = escapeHtml(decodeHtmlEntities(rawTitle));
   // Visible headline matches the WordPress title React renders; <title> may use an SEO override.
   const headline = escapeHtml(decodeHtmlEntities(rawHeadline || rawTitle));
-  const description = escapeHtml(decodeHtmlEntities(rawDescription));
+  const description = escapeHtml(truncateMetaDescription(decodeHtmlEntities(rawDescription)));
   const titleJsonLd = escapeJsonLd(decodeHtmlEntities(rawTitle));
   // Schema headline must match the visible H1, not the SEO <title> override.
   const headlineJsonLd = escapeJsonLd(decodeHtmlEntities(rawHeadline || rawTitle));
-  const descriptionJsonLd = escapeJsonLd(decodeHtmlEntities(rawDescription));
+  const descriptionJsonLd = escapeJsonLd(truncateMetaDescription(decodeHtmlEntities(rawDescription)));
 
   // 🔥 CRITICAL: Use relative paths from article subdirectory
   pagePath.split('/').filter(Boolean).length;
@@ -6996,14 +7016,14 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
               </li>`;
   }
 
-  const descriptionMeta = finalCatDescription || 'Browse ' + categoryArticles.length + ' articles about ' + safeName + ' on DataEngineer Hub. In-depth tutorials and guides for data engineers.';
+  const descriptionMeta = truncateMetaDescription(finalCatDescription || 'Browse ' + categoryArticles.length + ' articles about ' + safeName + ' on DataEngineer Hub. In-depth tutorials and guides for data engineers.');
 
   // Build the HTML using string concatenation to avoid template literal issues
   let html = '<!doctype html>\n<html lang="en">\n  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
   html += '    <title>' + safeName + ' - Data Engineering Articles</title>\n';
-  html += '    <meta name="description" content="' + descriptionMeta + '" />\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n';
   html += '    <link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n';
   var catRobots = (isAdSenseNoindexPath(pagePath))
     ? 'noindex, follow'
@@ -8492,9 +8512,9 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     '<meta property="og:site_name" content="DataEngineer Hub" />\n' +
     (guide.lastUpdated ? '<meta property="article:published_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' +
       '<meta property="article:modified_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' : '') +
-    schemaHTML +
+    schemaHTML + HEAD_ASSETS_HTML +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + hybridShellOpenHTML(kind) +
     hybridBreadcrumbHTML(kindLabel, '/' + kind + '/', guide.platform || '') +
     '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' +
@@ -8565,9 +8585,9 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
         { name: 'Home', pathname: '/' },
         { name: title },
       ]),
-    ], robotsDirective) +
+    ], robotsDirective) + HEAD_ASSETS_HTML +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + '<div class="seo-content">' +
     (kind === 'how-to'
       ? '<header class="u2t2-cover"><div class="u2t2-mast"><span>How-to</span><span>Result first, code in-step</span></div>' +
@@ -9085,7 +9105,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
     articleListHTML += '\n              </li>';
   }
 
-  var descriptionMeta = tagDescription || 'Browse ' + tagArticles.length + ' articles tagged with ' + tag.name + ' on DataEngineer Hub. In-depth tutorials and guides for data engineers.';
+  var descriptionMeta = truncateMetaDescription(tagDescription || 'Browse ' + tagArticles.length + ' articles tagged with ' + tag.name + ' on DataEngineer Hub. In-depth tutorials and guides for data engineers.');
 
   // Build the HTML using string concatenation to avoid template literal issues
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
@@ -9215,9 +9235,9 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
 
   // ðŸ›¡ï¸ Sanitize user-supplied strings
   const title = escapeHtml(rawTitle);
-  const description = escapeHtml(rawDescription);
+  const description = escapeHtml(truncateMetaDescription(rawDescription));
   const titleJsonLd = escapeJsonLd(rawTitle);
-  const descriptionJsonLd = escapeJsonLd(rawDescription);
+  const descriptionJsonLd = escapeJsonLd(truncateMetaDescription(rawDescription));
 
   // Essential pages are at root level (depth = 0), so no relative prefix needed
   const depth = pagePath.split('/').filter(Boolean).length;
@@ -10901,7 +10921,8 @@ function buildTagIndexLinks() {
         const ogImage = image ? 'https://dataengineerhub.blog' + image : 'https://dataengineerhub.blog/og-image.jpg';
         const ld = [...jsonLd, { '@context': 'https://schema.org', ...conceptOrg }]
           .map((block) => '<script type="application/ld+json">\n' + escapeJsonForScript(block) + '\n</script>\n').join('');
-        return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n<meta property="og:type" content="' + ogType + '" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n<meta property="og:site_name" content="DataEngineer Hub" />\n<meta property="og:image" content="' + ogImage + '" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta name="twitter:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta name="twitter:image" content="' + ogImage + '" />\n' + ld + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n' + THEME_BOOTSTRAP_HTML + '\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+        desc = truncateMetaDescription(desc);
+        return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + '</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n<meta property="og:type" content="' + ogType + '" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n<meta property="og:site_name" content="DataEngineer Hub" />\n<meta property="og:image" content="' + ogImage + '" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta name="twitter:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta name="twitter:image" content="' + ogImage + '" />\n' + ld + HEAD_ASSETS_HTML + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
       };
       const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
       // Hub
@@ -10968,10 +10989,10 @@ function buildTagIndexLinks() {
         currentPages.add('/concepts/' + node.slug);
         const { primary, secondary } = resolveConceptNode(node, conceptsData.primers);
         const depth = conceptDepth[node.slug];
-        const depthTitle = node.name + ' in Production: Failure Modes & Decision Rules';
+        const depthTitle = conceptTitle(node.name);
         let page = depth
           ? head(depthTitle, depth.hook, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [
-              { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#article', headline: depthTitle, description: depth.hook, url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', author: { '@type': 'Person', '@id': 'https://dataengineerhub.blog/#author', name: 'Sainath Reddy', url: 'https://dataengineerhub.blog/about/' }, publisher: { '@id': 'https://dataengineerhub.blog/#organization' }, isPartOf: { '@id': 'https://dataengineerhub.blog/concepts/#collection' }, articleSection: node.group },
+              { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#article', headline: node.name + ' in Production: Failure Modes & Decision Rules', description: truncateMetaDescription(depth.hook), url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', author: { '@type': 'Person', '@id': 'https://dataengineerhub.blog/#author', name: 'Sainath Reddy', url: 'https://dataengineerhub.blog/about/' }, publisher: { '@id': 'https://dataengineerhub.blog/#organization' }, isPartOf: { '@id': 'https://dataengineerhub.blog/concepts/#collection' }, articleSection: node.group },
               conceptBreadcrumb(node.name, 'https://dataengineerhub.blog/concepts/' + node.slug + '/'),
             ], 'article')
           : head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [

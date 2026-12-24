@@ -9,6 +9,7 @@ import { HOOKS, groupAnchor, resolveNode } from '@/components/concepts/atlasData
 import conceptWiring from '@/data/conceptWiring.json';
 import conceptDepth from '@/data/conceptDepth.json';
 import { reorderConceptHtml } from '@/lib/u2t3.js';
+import { conceptTitle, truncateMetaDescription } from '@/lib/pseo/pageMeta';
 import { U2Ladder, U2CanonicalTable, U2ModelStrip } from '@/components/U2Ladder.jsx';
 
 const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
@@ -27,14 +28,15 @@ const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'
  */
 
 function Head({ title, desc, path, image }) {
+  const description = truncateMetaDescription(desc);
   return (
     <Helmet>
-      <title>{title} | DataEngineer Hub</title>
-      <meta name="description" content={desc} />
+      <title>{title}</title>
+      <meta name="description" content={description} />
       <link rel="canonical" href={`https://dataengineerhub.blog${path}`} />
       <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
       <meta property="og:title" content={title} />
-      <meta property="og:description" content={desc} />
+      <meta property="og:description" content={description} />
       <meta property="og:url" content={`https://dataengineerhub.blog${path}`} />
       {image && <meta property="og:image" content={`https://dataengineerhub.blog${image}`} />}
     </Helmet>
@@ -137,7 +139,7 @@ export function ConceptDetailPage() {
     const { primary, secondary } = resolveNode(node, data.primers);
     return (
       <div className="min-h-screen bg-paper text-ink">
-        <Head title={`${node.name} in Production: Failure Modes & Decision Rules`} desc={depth.hook} path={`/concepts/${slug}/`} />
+        <Head title={conceptTitle(node.name)} desc={depth.hook} path={`/concepts/${slug}/`} />
         <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
             <Link to="/" className="hover:text-rust-600">Home</Link>
