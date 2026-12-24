@@ -8,7 +8,7 @@
 // pattern as ToolPageShell — one breadcrumb (← Tools · Domain), title +
 // inline byline (free · in-browser), tool above the fold (intro/badge
 // prose below the tool, no badge pill), Articles first, desktop slim
-// plain-text rail / mobile collapsed "More X tools (N tools)" disclosure
+// plain-text rail / mobile collapsed "More X tools" disclosure
 // after the content, rust coffee in rail/end, one dark Weekly newsletter
 // at the end, nothing sticky or floating.
 import React, { useCallback, useMemo, useState, Suspense } from 'react';
@@ -25,6 +25,7 @@ import {
   ToolBreadcrumb,
   ToolByline,
   ToolDetailRail,
+  ToolTaskFrame,
   getToolSiblings,
 } from '@/components/tools/ToolPageShell';
 
@@ -160,6 +161,7 @@ export default function ToolShell({
           {title}
         </h1>
         <ToolByline />
+        <ToolTaskFrame slug={slug} />
 
         {/* The tool itself, above the fold — prose never pushes it down. */}
         <div id="tool" className="mt-5 scroll-mt-24 space-y-6">
@@ -168,7 +170,7 @@ export default function ToolShell({
 
         {/* Intro + badge prose follow the tool (no badge pill above it). */}
         {(intro || badge) && (
-          <div className="mt-8 max-w-3xl space-y-3 text-lg leading-relaxed text-ink-muted">
+          <div id="why" className="mt-8 max-w-3xl scroll-mt-24 space-y-3 text-lg leading-relaxed text-ink-muted">
             {intro}
             {badge && <p className="text-sm font-medium text-rust-600">{badge}</p>}
           </div>
@@ -209,7 +211,7 @@ export default function ToolShell({
               </div>
             </section>
 
-            {/* Audit cross-links (same block as ToolPageShell). */}
+            {/* Audit cross-links as learning ladder (same block as ToolPageShell). */}
             <ToolCrossLinks slug={slug} className="mt-10" />
           </main>
 

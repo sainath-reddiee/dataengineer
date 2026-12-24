@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Check, AlertTriangle, BookOpen } from 'lucide-react';
+import { glossForLabel } from '@/lib/tools/labelGlosses';
 
 export const inputCls =
   'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-rust-500';
@@ -18,7 +19,7 @@ export function Field({ label, hint, children }) {
     <label className="block">
       <span className="text-sm font-medium text-ink">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-ink-faint">{hint}</span>}
+      {(hint || glossForLabel(label)) && <span className="mt-1 block text-xs text-ink-faint">{hint || glossForLabel(label)}</span>}
     </label>
   );
 }

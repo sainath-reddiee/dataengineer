@@ -3289,3 +3289,98 @@ html.dark .u2t2-ladder ol a:hover .u2t2-rung-title { color: #E8936F; }
 @media (prefers-reduced-motion: reduce) {
   .u2t2-cover *, .u2t2-ladder * { transition: none !important; animation: none !important; }
 }
+/* =====================================================================
+   U2 T4 tools (24 Dec 2026, AC3-lite editorial): task frame, worked-
+   example banner, verdict pull-quote, learning ladder, hub preview
+   strip. Token-driven (--deh-*) so dark is a token swap, same as AC3.
+   Namespaced .u2-tool-* to sit beside the T0 .u2-* layer on rebase.
+   ===================================================================== */
+.u2-tool-frame { margin-top: 1.1rem; }
+.u2-tool-io {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem;
+  font-size: 0.95rem; color: var(--deh-ink-muted);
+}
+.u2-tool-io b { color: var(--deh-ink); font-weight: 650; }
+.u2-tool-io .u2-tool-io-k {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #B4441F;
+}
+html.dark .u2-tool-io .u2-tool-io-k { color: #E2A487; }
+.u2-tool-io .u2-tool-io-arrow { color: #B4441F; font-weight: 700; }
+html.dark .u2-tool-io .u2-tool-io-arrow { color: #E2A487; }
+.u2-tool-example {
+  margin-top: 0.8rem; border: 1.5px dashed var(--deh-paper-600);
+  border-radius: 14px; background: var(--deh-paper-100);
+  padding: 0.75rem 1rem; font-size: 0.92rem; line-height: 1.55;
+  color: var(--deh-ink-muted);
+}
+.u2-tool-example b { color: var(--deh-ink); }
+.u2-tool-example a { color: #B4441F; font-weight: 650; text-underline-offset: 3px; }
+html.dark .u2-tool-example a { color: #E2A487; }
+.u2-tool-steps {
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; list-style: none;
+  margin: 0.9rem 0 0; padding: 0.7rem 0 0;
+  border-top: 1px solid var(--deh-paper-500);
+  font-size: 0.85rem; color: var(--deh-ink-muted);
+}
+.u2-tool-steps li { display: flex; align-items: baseline; gap: 0.45rem; }
+.u2-tool-steps .u2-tool-step-n {
+  font-family: var(--font-serif); font-style: italic; color: #B4441F;
+  font-size: 1rem;
+}
+html.dark .u2-tool-steps .u2-tool-step-n { color: #E2A487; }
+.u2-tool-steps a { color: inherit; text-decoration: none; }
+.u2-tool-steps a:hover { color: #B4441F; text-decoration: underline; text-underline-offset: 3px; }
+.u2-tool-verdict {
+  border-left: 4px solid #B4441F; padding: 0.15rem 0 0.15rem 1.1rem;
+  margin: 0 0 1.1rem;
+}
+.u2-tool-verdict .u2-tool-verdict-k {
+  display: block; font-size: 0.68rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #B4441F;
+  margin-bottom: 0.3rem;
+}
+html.dark .u2-tool-verdict .u2-tool-verdict-k { color: #E2A487; }
+.u2-tool-verdict p {
+  font-family: var(--font-serif); font-size: 1.22rem; line-height: 1.45;
+  color: var(--deh-ink); margin: 0;
+}
+.u2-tool-verdict--dark p { color: #FAF8F4; }
+.u2-tool-verdict--dark .u2-tool-verdict-k { color: #E2A487; }
+.u2-tool-ladder { list-style: none; margin: 1rem 0 0; padding: 0; counter-reset: u2rung; }
+.u2-tool-ladder > li {
+  counter-increment: u2rung; display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.9rem;
+  padding: 0.95rem 0; border-top: 1px solid var(--deh-paper-500);
+  align-items: baseline;
+}
+.u2-tool-ladder > li::before {
+  content: counter(u2rung); font-family: var(--font-serif);
+  font-style: italic; font-size: 1.3rem; color: #B4441F; line-height: 1;
+}
+html.dark .u2-tool-ladder > li::before { color: #E2A487; }
+.u2-tool-rung-k {
+  display: inline-block; font-size: 0.68rem; font-weight: 800;
+  letter-spacing: 0.13em; text-transform: uppercase; color: #B4441F;
+  border: 1px solid var(--deh-paper-600); border-radius: 999px;
+  padding: 0.12rem 0.55rem; margin-bottom: 0.35rem;
+}
+html.dark .u2-tool-rung-k { color: #E2A487; }
+.u2-tool-preview {
+  background: #1B1A17; color: #FAF8F4; border-radius: 12px;
+  padding: 0.8rem 1rem; font-size: 0.85rem; line-height: 1.55;
+}
+.u2-tool-preview .u2-tool-preview-k {
+  display: block; font-size: 0.65rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #E2A487;
+  margin-bottom: 0.25rem;
+}
+.u2-tool-preview .u2-tool-preview-io { color: #CFC7B8; }
+@media (max-width: 640px) {
+  .u2-tool-verdict p { font-size: 1.1rem; }
+  .u2-tool-steps { gap: 0.3rem 1rem; font-size: 0.82rem; }
+  .u2-tool-ladder > li { grid-template-columns: 1.8rem minmax(0, 1fr); gap: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u2-tool-steps a, .u2-tool-example a { transition: none; }
+}

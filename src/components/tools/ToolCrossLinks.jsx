@@ -1,6 +1,8 @@
-// "Keep going" cross-links for tool detail pages (20 Dec 2026 audit):
-// related tools, the paired cheat sheet, the go-deeper article, and a
-// deep reference (glossary / how-to / compare / errors / reference).
+// "Keep going" learning ladder for tool detail pages (U2 T4, 24 Dec
+// 2026; links from the 20 Dec 2026 audit): sequenced rungs — read the
+// article, keep the cheat sheet, check the reference, then run the next
+// tool. Every audit link still renders; only the presentation changed
+// from a plain grouped list to a numbered path.
 // Data: src/data/toolCrossLinks.js (audit map, phase-filtered by the
 // AdSense gate). The SSG generator renders the same block into static
 // HTML, so crawlers and no-JS visitors get identical anchors.
@@ -9,10 +11,10 @@ import { toolCrossLinks } from '@/data/toolCrossLinks';
 import { articlesForTool } from '@/data/toolArticleLinks';
 
 const GROUPS = [
-  ['related', 'Related tools'],
-  ['cheatsheet', 'Cheat sheet'],
-  ['article', 'Go deeper'],
-  ['deep', 'Reference'],
+  ['article', 'Read — go deeper'],
+  ['cheatsheet', 'Keep — cheat sheet'],
+  ['deep', 'Check — reference'],
+  ['related', 'Run — next tool'],
 ];
 
 export default function ToolCrossLinks({ slug, className = '' }) {
@@ -28,17 +30,20 @@ export default function ToolCrossLinks({ slug, className = '' }) {
 
   return (
     <section
+      id="keep-going"
       aria-label="Keep going"
-      className={`rounded-2xl border border-paper-500 bg-paper-50 p-6 ${className}`}
+      className={`scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6 ${className}`}
     >
-      <h2 className="font-serif text-[22px] font-semibold text-ink">Keep going</h2>
-      <div className="mt-4 grid gap-5 sm:grid-cols-2">
+      <h2 className="font-serif text-[22px] font-semibold text-ink">
+        <span className="mr-2 italic text-rust-500" aria-hidden="true">4</span>
+        Keep going
+      </h2>
+      <ol className="u2-tool-ladder">
         {groups.map((group) => (
-          <nav key={group.key} aria-label={group.label}>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
-              {group.label}
-            </p>
-            <ul className="mt-2 space-y-1.5 text-[15px]">
+          <li key={group.key}>
+            <nav aria-label={group.label}>
+              <span className="u2-tool-rung-k">{group.label}</span>
+              <ul className="space-y-1.5 text-[15px]">
               {group.items.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -49,10 +54,11 @@ export default function ToolCrossLinks({ slug, className = '' }) {
                   </Link>
                 </li>
               ))}
-            </ul>
-          </nav>
+              </ul>
+            </nav>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

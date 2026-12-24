@@ -177,7 +177,7 @@ export default function WarehouseSizingPage() {
                 </div>
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                    <HardDrive className="w-4 h-4 text-blue-400" /> Data scanned per query (GB)
+                    <HardDrive className="w-4 h-4 text-blue-400" /> Data scanned per query (GB) <span className="font-normal text-gray-500">— drives how much compute one query needs</span>
                   </label>
                   <input
                     type="number"
@@ -190,7 +190,7 @@ export default function WarehouseSizingPage() {
                 </div>
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                    <Users className="w-4 h-4 text-blue-400" /> Concurrent users / queries
+                    <Users className="w-4 h-4 text-blue-400" /> Concurrent users / queries <span className="font-normal text-gray-500">— drives multi-cluster, not size</span>
                   </label>
                   <input
                     type="number"
@@ -253,6 +253,12 @@ export default function WarehouseSizingPage() {
               animate={{ opacity: 1, y: 0 }}
               className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 backdrop-blur-xl rounded-2xl border border-purple-700/50 p-6 lg:sticky lg:top-4"
             >
+              <p className="mb-4 border-l-4 border-rust-500 pl-3 text-[15px] leading-relaxed text-gray-100">
+                <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-rust-300">In plain English</span>
+                Start with a {result.size.label} warehouse for this workload
+                {result.multiCluster ? <>, scaling out to {result.clusters} clusters when users queue</> : null}
+                {' '}— about {formatUSD(result.monthlyCost)} a month at {hoursPerDay} active hours a day. Size up only if queries spill or miss their latency target.
+              </p>
               <div className="text-sm text-gray-300 mb-2">Recommended size</div>
               <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-2" aria-live="polite">
                 {result.size.label}

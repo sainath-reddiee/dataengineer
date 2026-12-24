@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BookOpen, Check, Copy } from 'lucide-react';
+import { glossForLabel } from '@/lib/tools/labelGlosses';
 
 export const PANEL = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
 export const INPUT =
@@ -14,7 +15,7 @@ export function Field({ label, hint, children }) {
     <label className="block">
       <span className="text-sm font-medium text-ink">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{hint}</span>}
+      {(hint || glossForLabel(label)) && <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{hint || glossForLabel(label)}</span>}
     </label>
   );
 }
@@ -71,7 +72,7 @@ export function CheckField({ label, hint, checked, onChange }) {
       />
       <span>
         <span className="block text-sm font-medium text-ink">{label}</span>
-        {hint && <span className="block text-xs leading-relaxed text-ink-muted">{hint}</span>}
+        {(hint || glossForLabel(label)) && <span className="block text-xs leading-relaxed text-ink-muted">{hint || glossForLabel(label)}</span>}
       </span>
     </label>
   );
@@ -80,7 +81,7 @@ export function CheckField({ label, hint, checked, onChange }) {
 export function PresetButtons({ presets, onPick }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-rust-500">Presets</span>
+      <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-rust-500">Worked examples</span>
       {presets.map((p) => (
         <button
           key={p.label}

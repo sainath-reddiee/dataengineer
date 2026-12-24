@@ -229,7 +229,7 @@ export default function CronBuilderPage() {
     >
 
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6 space-y-4">
-          <label className="block text-sm font-medium text-gray-300">Cron expression</label>
+          <label className="block text-sm font-medium text-gray-300">Cron expression <span className="font-normal text-gray-500">— minute hour day-of-month month day-of-week; a worked example is already filled in</span></label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
@@ -247,15 +247,15 @@ export default function CronBuilderPage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
             <div className="bg-slate-900/50 border border-slate-700 rounded p-2">
-              <div className="text-gray-500 mb-1">Minute</div>
+              <div className="text-gray-500 mb-1">Minute — when in the hour</div>
               <div className="text-white font-mono">0-59</div>
             </div>
             <div className="bg-slate-900/50 border border-slate-700 rounded p-2">
-              <div className="text-gray-500 mb-1">Hour</div>
+              <div className="text-gray-500 mb-1">Hour — when in the day</div>
               <div className="text-white font-mono">0-23</div>
             </div>
             <div className="bg-slate-900/50 border border-slate-700 rounded p-2">
-              <div className="text-gray-500 mb-1">Day of Month</div>
+              <div className="text-gray-500 mb-1">Day of Month — date</div>
               <div className="text-white font-mono">1-31</div>
             </div>
             <div className="bg-slate-900/50 border border-slate-700 rounded p-2">
@@ -263,7 +263,7 @@ export default function CronBuilderPage() {
               <div className="text-white font-mono">1-12</div>
             </div>
             <div className="bg-slate-900/50 border border-slate-700 rounded p-2">
-              <div className="text-gray-500 mb-1">Day of Week</div>
+              <div className="text-gray-500 mb-1">Day of Week — weekday</div>
               <div className="text-white font-mono">0-6</div>
             </div>
           </div>
@@ -271,7 +271,7 @@ export default function CronBuilderPage() {
 
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-            <h2 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">Human reading</h2>
+            <h2 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">In plain English</h2>
             {error ? (
               <div className="text-red-300 text-sm bg-red-900/30 border border-red-700/50 rounded-lg p-3">
                 {error}

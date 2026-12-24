@@ -9,7 +9,7 @@ import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '../src/utils/art
 import { analyzeArticleFaqs, renderArticleFaqHtml, renderArticleFaqSchema } from '../src/utils/articleFaq.js';
 import { enhanceArticleCodeBlocks } from '../src/utils/articleCodeBlocks.js';
 import { injectArticleContextualLinks } from '../src/data/articleContextualLinks.js';
-import { toolsForArticle } from '../src/data/toolArticleLinks.js';
+import { toolsForArticle, examplesForTool } from '../src/data/toolArticleLinks.js';
 import { toolCrossLinks } from '../src/data/toolCrossLinks.js';
 import { cheatsheetCrossLinks } from '../src/data/cheatsheetCrossLinks.js';
 import { articleCrossLinks } from '../src/data/articleCrossLinks.js';
@@ -727,14 +727,22 @@ function buildToolsHubPage() {
     const platforms = f.platforms.map(toolFacetLabel).join(', ');
     const io = f.inputTypes.map(toolFacetLabel).join(' / ') + ' \u2192 ' +
       f.outputTypes.map(toolFacetLabel).join(' / ');
-    return '<p class="hybrid-tool-facets">' + escToolText(platforms) + ' \u00b7 ' + escToolText(io) + '</p>';
+    return '<p class="hybrid-tool-facets"><strong>I have</strong> ' + escToolText(f.inputTypes.map(toolFacetLabel).join(' / ')) +
+      ' \u2192 <strong>I want</strong> ' + escToolText(f.outputTypes.map(toolFacetLabel).join(' / ')) +
+      (platforms ? ' \u00b7 ' + escToolText(platforms) : '') + '</p>';
   };
   const sections = CATALOG_DOMAINS.map((d) => {
     const tools = visible
       .filter((t) => (TOOL_FACETS[t.slug]?.domain || t.domain) === d.id)
       .sort(useful);
     if (!tools.length) return '';
-    const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3><p>' + escToolText(t.description) + '</p><p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p>' + facetLine(t) + '</article>').join('\n');
+    const previewStrip = (t) => {
+      if (!t.popularityRank) return '';
+      const ex = examplesForTool(t.slug)[0];
+      return ex ? '<p class="u2-tool-preview"><span class="u2-tool-preview-k">Worked example inside</span>' +
+        escToolText(ex.label) + (ex.blurb ? ' \u2014 ' + escToolText(ex.blurb) : '') + '</p>' : '';
+    };
+    const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3>' + facetLine(t) + '<p>' + escToolText(t.description) + '</p>' + previewStrip(t) + '<p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p></article>').join('\n');
     return '\n      <h2>' + escToolText(d.shortLabel) + '</h2>\n      <p>' + escToolText(d.blurb || '') +
       ' <a href="/tools/?domain=' + d.id + '">Filter ' + escToolText(d.shortLabel) + ' tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
   }).join('');
@@ -743,9 +751,9 @@ function buildToolsHubPage() {
     '</strong></a> (' + escToolText(st.hint) + ')</li>'
   ).join('\n');
   const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
-  const content = '\n      <p class="hybrid-kicker">Tools</p>\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
-    + sections
+  const content = '\n      <p class="hybrid-kicker">Tools \u00b7 Free \u00b7 No signup</p>\n      <h1>Small tools for expensive problems.</h1>\n      <p>Calculators and utilities for working data engineers: cost calculators, sizing tools, SQL and format utilities. Every tool opens on a worked example, explains its result in plain English before the raw output, and runs in your browser with no login \u2014 the values you enter are not sent to our servers.</p>\n'
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
+    + sections
     + '\n      <h2>Frequently asked questions</h2>' + faqs
     + '\n\n      <h2>Related cheat sheets</h2>\n      <p>Tools turn concepts into numbers, but you still need the concepts. Pair each calculator with the matching reference cheat sheet — all free.</p>\n      <ul>\n'
     + hubCrossLinks().toolsHub.map((l) => '        <li><a href="' + l.href + '">' + escToolText(l.anchor) + '</a></li>').join('\n')
@@ -4562,6 +4570,29 @@ function getHybridSSGCSS(variant) {
       .hybrid-tool-card p { font-size: 0.95rem !important; line-height: 1.6 !important; margin: 0 0 0.6rem !important; }
       .hybrid-tool-best { color: #B4441F !important; font-size: 0.85rem !important; font-weight: 600; margin-bottom: 0 !important; }
       .seo-content > h2 { text-align: left; border-top: 1px solid rgba(27,26,23,0.14); padding-top: 1.6rem; }
+      .hybrid-tool-facets { color: #B4441F !important; font-size: 0.85rem !important; font-weight: 600; }
+      .u2-tool-frame { margin: 1rem 0 1.6rem; }
+      .u2-tool-io { font-size: 0.95rem !important; color: #5E584F !important; }
+      .u2-tool-io-k { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #B4441F; }
+      .u2-tool-example { border: 1.5px dashed #CFC7B8; border-radius: 14px; background: #FDFCFA; padding: 0.75rem 1rem !important; font-size: 0.92rem !important; }
+      .u2-tool-steps { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; list-style: none; margin: 0.9rem 0 0 !important; padding: 0.7rem 0 0 !important; border-top: 1px solid #E4DED3; font-size: 0.85rem; color: #5E584F; }
+      .u2-tool-step-n { font-family: 'Source Serif 4', Georgia, serif; font-style: italic; color: #B4441F; margin-right: 0.4rem; }
+      .u2-tool-preview { background: #1B1A17; color: #FAF8F4 !important; border-radius: 12px; padding: 0.8rem 1rem !important; font-size: 0.85rem !important; }
+      .u2-tool-preview-k { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #E2A487; margin-bottom: 0.25rem; }
+      .u2-tool-ladder { list-style: none; margin: 1rem 0 0 !important; padding: 0 !important; counter-reset: u2rung; }
+      .u2-tool-ladder > li { counter-increment: u2rung; display: grid; grid-template-columns: 2.2rem minmax(0,1fr); gap: 0.9rem; padding: 0.95rem 0; border-top: 1px solid #E4DED3; align-items: baseline; }
+      .u2-tool-ladder > li::before { content: counter(u2rung); font-family: 'Source Serif 4', Georgia, serif; font-style: italic; font-size: 1.3rem; color: #B4441F; }
+      .u2-tool-rung-k { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #B4441F; border: 1px solid #CFC7B8; border-radius: 999px; padding: 0.12rem 0.55rem; margin-bottom: 0.35rem; }
+      html.dark body { background: #161411 !important; color: #F6F1E8; }
+      html.dark .seo-content h1, html.dark .seo-content h2, html.dark .seo-content h3 { color: #F6F1E8 !important; -webkit-text-fill-color: #F6F1E8 !important; }
+      html.dark .seo-content p, html.dark .seo-content li { color: #D8D1C4 !important; }
+      html.dark .hybrid-tool-card { background: #1C1A16; border-color: rgba(246,241,232,0.14); }
+      html.dark .hybrid-tool-card h3 a { color: #F6F1E8 !important; }
+      html.dark .u2-tool-example { background: #1C1A16; border-color: #5A5348; }
+      html.dark .site-nav { background: rgba(22,20,17,0.97); border-bottom-color: rgba(246,241,232,0.12); }
+      html.dark .site-nav-brand { color: #F6F1E8; }
+      html.dark .site-nav-links a { color: #D8D1C4; }
+      html.dark .site-footer { color: #C4BDB0; border-top-color: rgba(246,241,232,0.12); }
     `;
   }
   if (variant === 'detail') {
@@ -4777,7 +4808,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 19; // 19: U2 T3 concepts/glossary/reference/errors/cheatsheets (stacked after T2's 18); 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 20; // 20: U2 T4 tools frame/ladder/hub parity (stacked after T3's 19); 19: U2 T3 concepts/glossary/reference/errors/cheatsheets; 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -4909,15 +4940,51 @@ function crossLinkGroupHTML(label, items) {
       escapeHtml(l.anchor) + '</a></li>').join('') + '</ul>';
 }
 function toolCrossLinksHTML(slug) {
+  // U2 T4 learning ladder, same rung order/labels as React ToolCrossLinks.
   const links = toolCrossLinks(slug);
-  const groups =
-    crossLinkGroupHTML('Related tools', links.related) +
-    crossLinkGroupHTML('Cheat sheet', links.cheatsheet) +
-    crossLinkGroupHTML('Go deeper', links.article) +
-    crossLinkGroupHTML('Reference', links.deep);
-  return groups
-    ? '\n      <section aria-label="Keep going"><h2>Keep going</h2>' + groups + '</section>\n'
+  const rungs = [
+    ['Read \u2014 go deeper', links.article],
+    ['Keep \u2014 cheat sheet', links.cheatsheet],
+    ['Check \u2014 reference', links.deep],
+    ['Run \u2014 next tool', links.related],
+  ].filter(([, items]) => items.length > 0);
+  if (!rungs.length) return '';
+  return '\n      <section id="keep-going" aria-label="Keep going"><h2>4 Keep going</h2><ol class="u2-tool-ladder">' +
+    rungs.map(([label, items]) =>
+      '<li><nav aria-label="' + escapeHtml(label) + '"><span class="u2-tool-rung-k">' + escapeHtml(label) + '</span><ul>' +
+      items.map((l) => '<li><a href="https://dataengineerhub.blog' + l.href + '">' +
+        escapeHtml(l.anchor) + '</a></li>').join('') + '</ul></nav></li>'
+    ).join('') + '</ol></section>\n';
+}
+
+/**
+ * U2 T4 tool frame for SSG first paint: same input -> output strip,
+ * labelled worked example and 1-2-3-4 sequence the React shell renders
+ * above the tool, so the static shell shows the tool frame, not only
+ * the guide. The interactive tool itself needs JavaScript (noscript
+ * note below); no result is faked in static HTML.
+ */
+function toolFrameHTML(slug) {
+  const f = TOOL_FACETS[slug];
+  const io = f
+    ? '<p class="u2-tool-io"><span class="u2-tool-io-k">I have</span> <b>' +
+      escapeHtml(f.inputTypes.map(toolFacetLabel).join(' / ')) +
+      '</b> <span class="u2-tool-io-arrow" aria-hidden="true">\u2192</span> ' +
+      '<span class="u2-tool-io-k">I want</span> <b>' +
+      escapeHtml(f.outputTypes.map(toolFacetLabel).join(' / ')) + '</b></p>'
     : '';
+  const example = examplesForTool(slug)[0];
+  const exampleHTML = example
+    ? '<p class="u2-tool-example"><b>Worked example \u2014 already filled in.</b> ' +
+      escapeHtml(example.label) + (example.blurb ? ' \u2014 ' + escapeHtml(example.blurb) : '') +
+      ' Change one thing in the tool and watch the result move.</p>'
+    : '';
+  const steps = '<ol class="u2-tool-steps" aria-label="How this page works">' +
+    '<li><span class="u2-tool-step-n" aria-hidden="true">1</span>Your input</li>' +
+    '<li><span class="u2-tool-step-n" aria-hidden="true">2</span>Result, explained</li>' +
+    '<li><span class="u2-tool-step-n" aria-hidden="true">3</span>Why this result</li>' +
+    '<li><span class="u2-tool-step-n" aria-hidden="true">4</span>Keep going</li></ol>';
+  return '<div class="u2-tool-frame">' + io + exampleHTML + steps + '</div>\n';
 }
 function cheatsheetCrossLinksHTML(slug) {
   const links = cheatsheetCrossLinks(slug);
@@ -8911,6 +8978,10 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   const crossHTML = isToolsPage && pagePath !== '/tools'
     ? toolCrossLinksHTML(pagePath.slice('/tools/'.length))
     : '';
+  // U2 T4: tool-frame parity — frame directly after the H1, guide below.
+  const framedContent = isToolsPage && pagePath !== '/tools'
+    ? content.replace(/<\/h1>/, '</h1>\n' + toolFrameHTML(pagePath.slice('/tools/'.length)))
+    : content;
 
   return `<!doctype html>
 <html lang="en">
@@ -9187,7 +9258,7 @@ ${CONSENT_MODE_V2_HTML}
       </nav>`}
 
       <div class="seo-content">
-        ${content}${crossHTML}
+        ${framedContent}${crossHTML}
         ${isInterviewPage ? '' : '<a href="https://dataengineerhub.blog" class="back-link">← Back to Home</a>'}
         <noscript>
           <p style="margin-top: 2rem; padding: 1rem; background: rgba(217, 119, 6, 0.2); border-radius: 8px; color: #d97706;">

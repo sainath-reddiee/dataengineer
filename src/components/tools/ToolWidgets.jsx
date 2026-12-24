@@ -1,6 +1,7 @@
 // Shared widgets for Batch T1 tools (cream/rust). Client-side only.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { glossForLabel } from '@/lib/tools/labelGlosses';
 
 export const panelCls = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
 export const inputCls = 'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink';
@@ -12,7 +13,7 @@ export function Field({ label, hint, ...props }) {
     <label className="block">
       <span className="text-sm font-medium text-ink">{label}</span>
       <input className={inputCls} {...props} />
-      {hint && <span className="mt-0.5 block text-xs text-ink-faint">{hint}</span>}
+      {(hint || glossForLabel(label)) && <span className="mt-0.5 block text-xs text-ink-faint">{hint || glossForLabel(label)}</span>}
     </label>
   );
 }
@@ -22,7 +23,7 @@ export function SelectField({ label, hint, children, ...props }) {
     <label className="block">
       <span className="text-sm font-medium text-ink">{label}</span>
       <select className={inputCls} {...props}>{children}</select>
-      {hint && <span className="mt-0.5 block text-xs text-ink-faint">{hint}</span>}
+      {(hint || glossForLabel(label)) && <span className="mt-0.5 block text-xs text-ink-faint">{hint || glossForLabel(label)}</span>}
     </label>
   );
 }
@@ -30,7 +31,7 @@ export function SelectField({ label, hint, children, ...props }) {
 export function Presets({ items, onPick }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-rust-500">Presets</span>
+      <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-rust-500">Worked examples</span>
       {items.map((p) => (
         <button key={p.label} type="button" className={btnCls} onClick={() => onPick(p)}>{p.label}</button>
       ))}

@@ -4,7 +4,7 @@
 import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
-import ToolPageShell from '@/components/tools/ToolPageShell';
+import ToolPageShell, { ToolVerdict } from '@/components/tools/ToolPageShell';
 import { WINDOW_DATASETS, buildWindowSql, computeWindowRows } from '@/lib/tools/sqlSnowflake';
 import {
   Field, SqlOutput, Messages, RelatedLinks,
@@ -130,7 +130,7 @@ export default function WindowFunctionBuilderPage() {
           ))}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Function">
+          <Field label="Function" hint="Number, rank, or look at a neighbouring row.">
             <select value={fn} onChange={(e) => setFn(e.target.value)} className={inputCls}>
               <option>ROW_NUMBER</option>
               <option>RANK</option>
@@ -166,7 +166,7 @@ export default function WindowFunctionBuilderPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset>
-            <legend className="text-sm font-medium text-ink">PARTITION BY</legend>
+            <legend className="text-sm font-medium text-ink">PARTITION BY <span className="font-normal text-ink-faint">— restart numbering for each…</span></legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {dataset.columns.map((c) => (
                 <button
@@ -180,7 +180,7 @@ export default function WindowFunctionBuilderPage() {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="text-sm font-medium text-ink">ORDER BY (inside OVER)</legend>
+            <legend className="text-sm font-medium text-ink">ORDER BY (inside OVER) <span className="font-normal text-ink-faint">— sequence inside each group</span></legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {dataset.columns.map((c) => (
                 <button
@@ -197,11 +197,15 @@ export default function WindowFunctionBuilderPage() {
       </div>
 
       <Messages errors={built.errors} warnings={built.warnings} />
-      <SqlOutput title="SQL" sql={built.sql} />
-      {built.qualifySql && (
-        <SqlOutput title="QUALIFY variant — keep rank 1 (Snowflake / BigQuery / DuckDB)" sql={built.qualifySql} />
+      {!built.errors.length && (
+        <ToolVerdict>
+          {fn === 'ROW_NUMBER' && <>Each {partitionBy.join(' + ') || 'group'} is numbered from 1 in {orderBy.join(' + ')} {orderDir === 'desc' ? 'descending' : 'ascending'} order — keep number 1 to get one row per group.</>}
+          {fn === 'RANK' && <>Tied rows share a rank and the next rank skips — 1, 1, 3 — inside each {partitionBy.join(' + ') || 'group'}.</>}
+          {fn === 'DENSE_RANK' && <>Tied rows share a rank with no skip — 1, 1, 2 — inside each {partitionBy.join(' + ') || 'group'}.</>}
+          {fn === 'LAG' && <>Each row sees the {valueCol} from {Number(offset) || 1} row{(Number(offset) || 1) === 1 ? '' : 's'} earlier in its {partitionBy.join(' + ') || 'group'}; the first row of each group has no predecessor, so it reads {defaultValue === '' ? 'NULL' : defaultValue}.</>}
+          {fn === 'LEAD' && <>Each row sees the {valueCol} from {Number(offset) || 1} row{(Number(offset) || 1) === 1 ? '' : 's'} later in its {partitionBy.join(' + ') || 'group'}; the last row of each group has no successor, so it reads {defaultValue === '' ? 'NULL' : defaultValue}.</>}
+        </ToolVerdict>
       )}
-
       {computed && (
         <div className="overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50 p-4">
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-ink">
@@ -231,6 +235,11 @@ export default function WindowFunctionBuilderPage() {
             Rows shown in partition + ORDER BY sequence. Computed in your browser from the sample data above.
           </p>
         </div>
+      )}
+
+      <SqlOutput title="SQL" sql={built.sql} />
+      {built.qualifySql && (
+        <SqlOutput title="QUALIFY variant — keep rank 1 (Snowflake / BigQuery / DuckDB)" sql={built.qualifySql} />
       )}
 
       <RelatedLinks

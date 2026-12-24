@@ -5,8 +5,8 @@
 // below the tool), no metadata table / trust-chip pills / sibling pills
 // before the tool, no sticky or floating elements, no scroll-hint text.
 // Desktop: slim plain-text right rail (TOC, then Read next — Articles,
-// then 3 sibling tools + "All N →", then rust coffee). Mobile: rail is
-// hidden; Articles first, then a collapsed "More X tools (N tools)"
+// then 3 sibling tools + "All … tools →", then rust coffee). Mobile: rail is
+// hidden; Articles first, then a collapsed "More X tools"
 // disclosure after the content, then coffee. Exactly one dark Weekly
 // newsletter block (shared DarkNewsletterBlock) at the very end — never
 // in the rail. Backward compatible: every v1/v2 prop keeps its meaning
@@ -39,6 +39,7 @@ import { articlesForTool, examplesForTool } from '@/data/toolArticleLinks';
 import { stackpileCompanion } from '@/data/stackpileCompanions';
 import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
 import { buildToolDeepLink } from '@/lib/tools/deepLink';
+import { getToolFacets, toolFacetLabel } from '@/data/toolFacets';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
@@ -77,10 +78,15 @@ export function CopyTextButton({ getText, label = 'Copy', className = '' }) {
 }
 
 /** Light input half of the v2 input/output split. */
-export function ToolInputPanel({ title = 'Your inputs', children }) {
+export function ToolInputPanel({ title = 'Your input', children }) {
   return (
     <div className="rounded-[20px] border border-paper-500 bg-paper-50 p-6 sm:p-7">
-      {title && <h2 className="mb-5 font-serif text-xl font-semibold text-ink">{title}</h2>}
+      {title && (
+        <h2 className="mb-5 font-serif text-xl font-semibold text-ink">
+          <span className="mr-2 italic text-rust-500" aria-hidden="true">1</span>
+          {title}
+        </h2>
+      )}
       <div className="space-y-5">{children}</div>
     </div>
   );
@@ -92,17 +98,31 @@ export function ToolInputPanel({ title = 'Your inputs', children }) {
  * children render above the actions (split bars, code output, warnings).
  */
 export function ToolOutputPanel({
-  title = 'Result',
+  title = 'Result, explained',
   headlineLabel,
   headline,
   subline,
+  verdict,
   stats = [],
   actions,
   children,
 }) {
+  // U2 T4: plain-English verdict before the raw number/code. An explicit
+  // verdict wins; otherwise the subline (the supporting math in words) is
+  // promoted above the headline instead of trailing it.
+  const verdictText = verdict || subline;
   return (
     <div className="rounded-[20px] bg-[#1B1A17] p-6 text-[#FAF8F4] sm:p-7">
-      <h2 className="font-serif text-xl font-semibold">{title}</h2>
+      <h2 className="font-serif text-xl font-semibold">
+        <span className="mr-2 italic text-rust-300" aria-hidden="true">2</span>
+        {title}
+      </h2>
+      {verdictText && (
+        <div className="u2-tool-verdict u2-tool-verdict--dark mt-5">
+          <span className="u2-tool-verdict-k">In plain English</span>
+          <p>{verdictText}</p>
+        </div>
+      )}
       {headline != null && (
         <div className="mt-5">
           {headlineLabel && (
@@ -113,7 +133,7 @@ export function ToolOutputPanel({
           <div className="mt-1 break-words font-serif text-4xl font-semibold leading-tight sm:text-[2.6rem]">
             {headline}
           </div>
-          {subline && <p className="mt-1.5 text-sm text-[#B8B0A0]">{subline}</p>}
+          {verdict && subline && <p className="mt-1.5 text-sm text-[#B8B0A0]">{subline}</p>}
         </div>
       )}
       {children && <div className="mt-5 space-y-4">{children}</div>}
@@ -138,6 +158,67 @@ export function ToolWorkbench({ inputs, output, inputTitle }) {
     <div className="grid items-start gap-5 lg:grid-cols-2">
       <ToolInputPanel title={inputTitle}>{inputs}</ToolInputPanel>
       {output}
+    </div>
+  );
+}
+
+/** Plain-English verdict pull-quote — render before raw output/code. */
+export function ToolVerdict({ children, dark = false }) {
+  if (!children) return null;
+  return (
+    <div className={`u2-tool-verdict${dark ? ' u2-tool-verdict--dark' : ''}`} aria-live="polite">
+      <span className="u2-tool-verdict-k">In plain English</span>
+      <p>{children}</p>
+    </div>
+  );
+}
+
+/**
+ * U2 T4 task frame, directly under the byline and above the tool:
+ * input -> output in user language ("I have ... / I want ..."), the
+ * prefilled worked example labelled as an example (registry example or
+ * page presets), and the 1-2-3-4 sequence so learning is a path.
+ * Compact by design — the tool itself stays above the fold.
+ */
+export function ToolTaskFrame({ slug, hasPresets = false }) {
+  const facets = getToolFacets({ slug });
+  const inputs = facets.inputTypes.map(toolFacetLabel).join(' / ');
+  const outputs = facets.outputTypes.map(toolFacetLabel).join(' / ');
+  const example = examplesForTool(slug)[0];
+  return (
+    <div className="u2-tool-frame">
+      {inputs && outputs && (
+        <p className="u2-tool-io">
+          <span className="u2-tool-io-k">I have</span>
+          <b>{inputs}</b>
+          <span className="u2-tool-io-arrow" aria-hidden="true">→</span>
+          <span className="u2-tool-io-k">I want</span>
+          <b>{outputs}</b>
+        </p>
+      )}
+      {(example || hasPresets) && (
+        <p className="u2-tool-example">
+          <b>Worked example — already filled in.</b>{' '}
+          {example ? (
+            <>
+              {example.label}
+              {example.blurb ? <> — {example.blurb}</> : null}{' '}
+              <Link to={buildToolDeepLink(slug, { exampleId: example.id })}>
+                Reload this example
+              </Link>{' '}
+              or just change one thing below and watch the result move.
+            </>
+          ) : (
+            <>Change one thing below and watch the result move; the presets load other worked examples.</>
+          )}
+        </p>
+      )}
+      <ol className="u2-tool-steps" aria-label="How this page works">
+        <li><span className="u2-tool-step-n" aria-hidden="true">1</span><a href="#tool">Your input</a></li>
+        <li><span className="u2-tool-step-n" aria-hidden="true">2</span><a href="#tool">Result, explained</a></li>
+        <li><span className="u2-tool-step-n" aria-hidden="true">3</span><a href="#why">Why this result</a></li>
+        <li><span className="u2-tool-step-n" aria-hidden="true">4</span><a href="#keep-going">Keep going</a></li>
+      </ol>
     </div>
   );
 }
@@ -273,7 +354,7 @@ export function MoreToolsDisclosure({ domain, siblings = [], allCount, className
       className={`group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4 ${className}`}
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-serif text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-        {label} ({siblings.length} tool{siblings.length === 1 ? '' : 's'})
+        {label}
         <span
           className="shrink-0 text-rust-500 transition-transform group-open:rotate-180"
           aria-hidden="true"
@@ -295,7 +376,7 @@ export function MoreToolsDisclosure({ domain, siblings = [], allCount, className
               to={`/tools?cat=${domain.id}`}
               className="font-bold text-rust-600 hover:underline"
             >
-              All {allCount ?? siblings.length + 1} {domain.shortLabel} tools →
+              All {domain.shortLabel} tools →
             </Link>
           </li>
         )}
@@ -368,7 +449,7 @@ export function ToolDetailRail({
                   to={`/tools?cat=${domain.id}`}
                   className="font-bold text-rust-600 hover:underline"
                 >
-                  All {allCount ?? siblings.length + 1} {domain.shortLabel} tools →
+                  All {domain.shortLabel} tools →
                 </Link>
               </li>
             )}
@@ -418,7 +499,7 @@ export default function ToolPageShell({
   const [linkCopied, setLinkCopied] = useState(false);
 
   // Sibling tools for rail/disclosure: same-domain siblings only, so the
-  // "More X tools (N tools)" / "All N" counts are the real domain counts;
+  // disclosure stays same-domain;
   // lineage neighbours within the domain sort first. No domain in the
   // catalog → fall back to lineage neighbours under a plain "More tools".
   const relatedTools = useMemo(() => {
@@ -529,10 +610,12 @@ export default function ToolPageShell({
           </button>
         </ToolByline>
 
+        <ToolTaskFrame slug={slug} hasPresets={presets.length > 0} />
+
         {/* Example presets are tool controls — they stay with the tool. */}
         {presets.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-            <span className="font-medium">Try an example:</span>
+            <span className="font-medium">Worked examples:</span>
             {presets.map((preset) => (
               <button
                 key={preset.id || preset.label}
@@ -556,10 +639,12 @@ export default function ToolPageShell({
           {children}
         </div>
 
-        {/* Intro prose follows the tool (v3: content first, explanation after). */}
+        {/* Intro prose follows the tool (v3: content first, explanation after).
+            Step 3 anchor: why this result. */}
         {intro && (
-          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-ink-muted">{intro}</p>
+          <p id="why" className="mt-8 max-w-3xl scroll-mt-24 text-lg leading-relaxed text-ink-muted">{intro}</p>
         )}
+        {!intro && <span id="why" className="block scroll-mt-24" aria-hidden="true" />}
 
         <Suspense fallback={null}>
           <AdPlacement />

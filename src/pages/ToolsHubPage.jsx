@@ -14,8 +14,8 @@
  * section — plus New rail and Index preview). Now: popular tasks link to
  * filtered views, the Featured/New/Index-preview blocks are gone, and the
  * default domain sections exclude the most-used slugs. Filtered or
- * searched results are always complete. No debug tallies in UI; the tool
- * count appears once, in the hero kicker.
+ * searched results are always complete. No debug tallies or inventory
+ * counts in UI (U2 T4).
  *
  * Gate unchanged: every routed tool is listed and linked; indexing is
  * controlled per tool page, not on this hub.
@@ -66,6 +66,7 @@ import {
 import { getToolFacets, TOOL_FACET_VOCAB, toolFacetLabel } from '@/data/toolFacets';
 import { TOOL_ICONS } from '@/data/toolIcons';
 import { hubCrossLinks } from '@/data/hubCrossLinks';
+import { examplesForTool } from '@/data/toolArticleLinks';
 
 // Pairing sublabels for the audit-mapped cheat-sheet cards below
 // (all 7 allowlisted sheets; titles/hrefs come from the audit map).
@@ -186,6 +187,9 @@ function ToolCard({ tool }) {
   const platformChips = facets.platforms.slice(0, 2);
   const extraPlatforms = facets.platforms.length - platformChips.length;
   const io = inputOutputLine(tool);
+  // U2 T4 preview strip: top tools (editorial popularityRank) show the
+  // real worked example that is prefilled when the tool opens.
+  const preview = tool.popularityRank ? examplesForTool(tool.slug)[0] : null;
   return (
     <Link to={toolHref(tool)} className={CARD_CLASS}>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -198,9 +202,25 @@ function ToolCard({ tool }) {
         {tool.title}
       </h3>
       <p className="mt-1.5 text-sm font-medium text-rust-600 [overflow-wrap:anywhere]">{tool.tagline}</p>
+      {io && (
+        <p className="u2-tool-io mt-2.5">
+          <span className="u2-tool-io-k">I have</span>
+          <b>{facets.inputTypes.map(toolFacetLabel).join(' / ')}</b>
+          <span className="u2-tool-io-arrow" aria-hidden="true">→</span>
+          <span className="u2-tool-io-k">I want</span>
+          <b>{facets.outputTypes.map(toolFacetLabel).join(' / ')}</b>
+        </p>
+      )}
       <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
         {tool.description}
       </p>
+      {preview && (
+        <p className="u2-tool-preview mt-3">
+          <span className="u2-tool-preview-k">Worked example inside</span>
+          {preview.label}
+          {preview.blurb && <span className="u2-tool-preview-io"> — {preview.blurb}</span>}
+        </p>
+      )}
       {tool.primaryFor && (
         <p className="mt-2 text-[13px] leading-relaxed text-ink-faint [overflow-wrap:anywhere]">
           Best for: {tool.primaryFor}
@@ -229,7 +249,6 @@ function ToolCard({ tool }) {
               aria-hidden="true"
             />
           </div>
-          {io && <p className="mt-2 text-[12.5px] text-ink-faint">{io}</p>}
         </div>
       </div>
     </Link>
@@ -339,17 +358,17 @@ export default function ToolsHubPage() {
       },
       {
         id: 'purpose',
-        label: 'Purpose',
+        label: 'I want to…',
         options: visibleOptions(TOOL_FACET_VOCAB.purpose, baseTools, FACET_GETTERS.purpose),
       },
       {
         id: 'in',
-        label: 'Input',
+        label: 'I have…',
         options: visibleOptions(TOOL_FACET_VOCAB.input, baseTools, FACET_GETTERS.in),
       },
       {
         id: 'out',
-        label: 'Output',
+        label: 'I want…',
         options: visibleOptions(TOOL_FACET_VOCAB.output, baseTools, FACET_GETTERS.out),
       },
       {
@@ -573,7 +592,7 @@ export default function ToolsHubPage() {
         </div>
 
         {/* Hero: task-first search left, the one featured surface (most-used
-            rail) right. The tool count is stated once, in the kicker. */}
+            rail) right. No inventory counts (U2 T4). */}
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
           <div className="grid items-start gap-10 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
             <motion.div
@@ -582,7 +601,7 @@ export default function ToolsHubPage() {
               transition={{ duration: 0.5 }}
             >
               <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-                Tools · {baseTools.length} free · No signup
+                Tools · Free · No signup
               </p>
               <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.05] text-ink sm:text-5xl lg:text-[3.75rem]">
                 Small tools for <em className="text-rust-500">expensive problems.</em>
@@ -675,6 +694,14 @@ export default function ToolsHubPage() {
                         <span className="block text-[13px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
                           {tool.tagline}
                         </span>
+                        <span className="mt-0.5 block text-[12.5px] font-semibold text-rust-600 [overflow-wrap:anywhere]">
+                          {inputOutputLine(tool)}
+                        </span>
+                        {examplesForTool(tool.slug)[0] && (
+                          <span className="mt-0.5 block text-[12.5px] text-ink-faint [overflow-wrap:anywhere]">
+                            Example inside: {examplesForTool(tool.slug)[0].label}
+                          </span>
+                        )}
                       </span>
                       <ArrowRight
                         className="ml-auto h-4 w-4 shrink-0 self-center text-rust-500 transition-transform group-hover:translate-x-0.5"
@@ -696,6 +723,45 @@ export default function ToolsHubPage() {
               </p>
             </aside>
           </div>
+        </div>
+
+        {/* Pipeline spine promoted under the hero (U2 T4): where a tool
+            sits in the stack, before the catalogue wall. */}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {/* How the tools connect: stage tiles link to filtered views
+              instead of re-listing tool names. */}
+          <section className="pb-12" aria-label="How the tools connect">
+            <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6 sm:p-8">
+              <h2 className="font-serif text-2xl font-semibold text-ink">How the tools connect</h2>
+              <p className="mb-6 mt-2 max-w-3xl leading-relaxed text-ink-muted">
+                Tools follow the path data takes through a stack. Each tool page also lists what
+                usually comes before it and what uses its output, so one estimate can feed the next.
+              </p>
+              <ol className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
+                {TOOL_STAGES.map((stage, i) => (
+                  <li key={stage.id}>
+                    <Link
+                      to={`/tools?stage=${stage.id}`}
+                      className="group block h-full rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-300"
+                    >
+                      <span className="font-mono text-xs font-semibold text-rust-600">
+                        {i + 1}. {stage.label}
+                      </span>
+                      <span className="mt-1 block text-[12.5px] text-ink-faint">{stage.hint}</span>
+                      <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-rust-600">
+                        Browse stage
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
         </div>
 
         {/* Filter rail + results. Articles stays first above the rail. */}
@@ -847,40 +913,6 @@ export default function ToolsHubPage() {
             className="mb-0 mt-14"
           />
 
-          {/* How the tools connect: stage tiles link to filtered views
-              instead of re-listing tool names. */}
-          <section className="pt-12" aria-label="How the tools connect">
-            <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6 sm:p-8">
-              <h2 className="font-serif text-2xl font-semibold text-ink">How the tools connect</h2>
-              <p className="mb-6 mt-2 max-w-3xl leading-relaxed text-ink-muted">
-                Tools follow the path data takes through a stack. Each tool page also lists what
-                usually comes before it and what uses its output, so one estimate can feed the next.
-              </p>
-              <ol className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
-                {TOOL_STAGES.map((stage, i) => (
-                  <li key={stage.id}>
-                    <Link
-                      to={`/tools?stage=${stage.id}`}
-                      className="group block h-full rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-300"
-                    >
-                      <span className="font-mono text-xs font-semibold text-rust-600">
-                        {i + 1}. {stage.label}
-                      </span>
-                      <span className="mt-1 block text-[12.5px] text-ink-faint">{stage.hint}</span>
-                      <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-rust-600">
-                        Browse stage
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
-
           <section
             className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-[#D8C9AE] bg-[#FDFBF7] p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
             aria-label="Stackpile"
@@ -891,7 +923,7 @@ export default function ToolsHubPage() {
             <div>
               <h2 className="font-serif text-[23px] font-semibold text-ink">{STACKPILE_LINK.heading}</h2>
               <p className="mt-1.5 max-w-xl text-[14.5px] leading-relaxed text-ink-muted">
-                PDF, image, CSV, JSON and 1,000+ other free on-device tools — files never leave
+                PDF, image, CSV, JSON and other free on-device tools — files never leave
                 your device. {STACKPILE_LINK.attribution}
               </p>
             </div>
