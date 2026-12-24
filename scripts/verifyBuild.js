@@ -528,13 +528,25 @@ async function verifyBuild() {
   // ============================================================================
   log('\n🗺️  Checking sitemap for redirected article slugs...', 'blue');
   const redirectedSlugs = EXCLUDED_ARTICLE_SLUGS;
-  const sitemapCandidates = [
-    path.join(distDir, 'sitemap.xml'),
-    path.join(__dirname, '..', 'public', 'sitemap.xml'),
-  ];
-  const sitemapPath = sitemapCandidates.find((p) => fs.existsSync(p));
-  if (sitemapPath) {
-    const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  // Per-section children (WS4 P0-1): sitemap.xml is an index alias, so
+  // read the union of sitemap-*.xml children (dist first, then public).
+  const sitemapDirs = [distDir, path.join(__dirname, '..', 'public')];
+  let sitemapXml = '';
+  for (const dir of sitemapDirs) {
+    try {
+      const children = fs.readdirSync(dir)
+        .filter((n) => /^sitemap-[a-z-]+\.xml$/.test(n) && n !== 'sitemap-index.xml');
+      if (children.length) {
+        sitemapXml = children.map((n) => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
+        break;
+      }
+    } catch { /* try next dir */ }
+  }
+  if (!sitemapXml) {
+    const legacy = sitemapDirs.map((d) => path.join(d, 'sitemap.xml')).find((p) => fs.existsSync(p));
+    if (legacy) sitemapXml = fs.readFileSync(legacy, 'utf8');
+  }
+  if (sitemapXml) {
     const listedRedirects = redirectedSlugs.filter((slug) => sitemapXml.includes(`/articles/${slug}`));
     if (listedRedirects.length > 0) {
       issues.push(`❌ Sitemap lists redirected article URLs: ${listedRedirects.join(', ')}`);
@@ -563,7 +575,7 @@ async function verifyBuild() {
       log('   ✅ Sitemap contains no generated noindex pages', 'green');
     }
   } else {
-    warnings.push('⚠️  sitemap.xml not found in dist/ or public/');
+    warnings.push('⚠️  sitemap children not found in dist/ or public/');
     log('   ⚠️  sitemap.xml not found', 'yellow');
   }
 

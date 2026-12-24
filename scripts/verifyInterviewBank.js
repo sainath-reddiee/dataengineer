@@ -66,9 +66,15 @@ check(app.includes('path="interview-prep/questions"') && app.includes('path="int
 check(app.includes('path="interview-prep/:trackSlug"'), 'track route is registered');
 const pages = buildInterviewPages(bank);
 check(!pages.find((p) => p.path === '/interview-prep/drill')?.noindex, 'drill page is indexable (gate lifted 23 Dec 2026)');
-check(!/<p>[^<]{200,}/.test(pages[0].content
-  .replace(/<p>(Core questions|Questions from)[^<]*<\/p>/, '')
-  .replace(/<p>Keep going:[\s\S]*?<\/p>/g, '')), 'static bank page lists questions without answers');
+// WS4 P0-6 (24 Dec 2026): say-first answers ARE in crawlable HTML now,
+// one <details> per question; Keep-going collapsed to <=1 per stack.
+check((pages[0].content.match(/<details[ >]/g) || []).length === bank.length,
+  'static bank page carries a say-first answer per question');
+check((pages[0].content.match(/Keep going:/g) || []).length <= 10,
+  'static bank Keep-going blocks collapsed per stack');
+check(pages[0].title.includes(String(bank.length)), 'bank title states the question count');
+const drillWords = pages[1].content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+check(drillWords > 300, `drill SSG is a real landing page (${drillWords} words, WS4 P0-4 enrich)`);
 check(!fs.readFileSync(path.join(root, 'src/pages/InterviewDrillPage.jsx'), 'utf8').includes('noindex={true}'), 'drill page renders indexable');
 check(!fs.readFileSync(path.join(root, 'src/hooks/useInterviewDrill.js'), 'utf8').includes('addAttempt('), 'drills never write practice attempts');
 

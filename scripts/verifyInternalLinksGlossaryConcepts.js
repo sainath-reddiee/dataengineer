@@ -39,14 +39,19 @@ if (!/ADSENSE_REVIEW_MODE = false/.test(gate)) fail('AdSense gate should be lift
 for (const p of ['/concepts', '/glossary', '/how-to', '/errors', '/reference', '/compare']) {
   if (!gate.includes(`path === '${p}'`)) fail(`gate no longer covers ${p}`);
 }
-const sitemap = read('public/sitemap.xml');
+// Per-section children (WS4 P0-1); gate lifted 23 Dec 2026, so formerly
+// gated sections belong in the sitemap now.
+const sitemap = fs.readdirSync(path.join(root, 'public'))
+  .filter((n) => /^sitemap-[a-z-]+\.xml$/.test(n) && n !== 'sitemap-index.xml')
+  .map((n) => read(`public/${n}`))
+  .join('\n');
 const locs = (sitemap.match(/<loc>/g) || []).length;
-if (locs !== 318) fail(`sitemap must stay 318 URLs, got ${locs}`);
-if (/dataengineerhub\.blog\/(glossary|concepts|how-to|errors|reference|compare)\//.test(sitemap)) {
-  fail('gated section URL leaked into sitemap');
+if (locs < 2000) fail(`sitemap children must list >2000 URLs, got ${locs}`);
+if (!/dataengineerhub\.blog\/(glossary|concepts)\//.test(sitemap)) {
+  fail('glossary/concepts URLs missing from sitemap children');
 }
 
 if (!process.exitCode) {
   console.log(`internal-links-gca OK: ${links} detail links on ${sources.length} sources, ` +
-    `${goDeeper.length}/${concepts.nodes.length} concept goDeeper nodes, gate on, sitemap 318`);
+    `${goDeeper.length}/${concepts.nodes.length} concept goDeeper nodes, gate lifted, sitemap ${locs}`);
 }

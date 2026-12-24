@@ -271,7 +271,7 @@ class SitemapValidator {
     }
 
     if (priorities.length === 0) {
-      this.addWarning('No priorities found');
+      this.addInfo('✅ No priority tags (WS4 P0-2)');
       return true;
     }
 
@@ -314,7 +314,7 @@ class SitemapValidator {
     }
 
     if (changefreqs.length === 0) {
-      this.addWarning('No changefreq values found');
+      this.addInfo('✅ No changefreq tags (WS4 P0-2)');
       return true;
     }
 
@@ -370,9 +370,31 @@ class SitemapValidator {
       return this.generateReport();
     }
 
-    // Read content
+    // Read content. Since WS4 P0-1 sitemap.xml is an index alias;
+    // resolve its children in public/ and validate the union.
     try {
       content = fs.readFileSync(SITEMAP_PATH, 'utf8');
+      if (content.includes('<sitemapindex')) {
+        const publicDir = path.dirname(SITEMAP_PATH);
+        const childFiles = [...content.matchAll(/<loc>https:\/\/dataengineerhub\.blog\/(sitemap-[a-z-]+\.xml)<\/loc>/g)]
+          .map((m) => m[1]);
+        if (!childFiles.length) this.addError('Sitemap index lists no children');
+        const blocks = [];
+        for (const file of childFiles) {
+          const childPath = path.join(publicDir, file);
+          if (!fs.existsSync(childPath)) { this.addError(`Missing sitemap child ${file}`); continue; }
+          const child = fs.readFileSync(childPath, 'utf8');
+          if (/<priority>|<changefreq>/.test(child)) {
+            this.addError(`${file} contains priority/changefreq (removed WS4 P0-2)`);
+          }
+          if (child.includes('/mock-exam')) {
+            this.addError(`${file} lists noindex mock-exam shells (WS4 P0-4)`);
+          }
+          blocks.push(...(child.match(/<url>[\s\S]*?<\/url>/g) || []));
+          this.addInfo(`✅ ${file}: ${(child.match(/<url>/g) || []).length} URLs`);
+        }
+        content = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${blocks.join('\n')}\n</urlset>`;
+      }
     } catch (error) {
       this.addError(`Failed to read sitemap: ${error.message}`);
       return this.generateReport();

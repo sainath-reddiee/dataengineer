@@ -5,6 +5,7 @@ import { ARTICLE_COMPARE_REFERENCE_LINKS } from './pseo/articleCompareReferenceL
  * and humans see the same beginning/end mentions.
  */
 import { ARTICLE_GUIDE_RESCUE } from './articleGuideRescue.js';
+import { batchBArticleLinks } from './batchBInboundLinks.js';
 
 export const ARTICLE_CONTEXTUAL_LINKS = {
   '2extract-web-scraping-python-mcp': {
@@ -41,8 +42,28 @@ function injectCompareReferenceBlock(html, slug) {
     `<h2>Related comparisons &amp; reference</h2><ul>${items}</ul></aside>`;
 }
 
+/**
+ * Batch B (WS3 §9 A/R rows): curated inbound links from wedge articles to
+ * pillars/tracks/tools. Rendered as one end-of-body block; a row is skipped
+ * when the article already links that target (first-link-wins — a second
+ * anchor to the same URL adds no signal). Idempotent via the marker.
+ */
+function injectBatchBBlock(html, slug) {
+  if (html.includes('data-batch-b-links')) return html;
+  const rows = batchBArticleLinks(slug).filter(
+    (l) => !html.includes(`href="${l.href}"`) && !html.includes(`href="https://dataengineerhub.blog${l.href}"`)
+  );
+  if (!rows.length) return html;
+  const items = rows
+    .map((l) => `<li><a href="${l.href}">${escapeLinkTitle(l.anchor)}</a></li>`)
+    .join('');
+  return `${html}\n<aside class="deh-related-batch-b" data-batch-b-links>` +
+    `<h2>Keep going</h2><ul>${items}</ul></aside>`;
+}
+
 export function injectArticleContextualLinks(html, slug) {
   if (!html || typeof html !== 'string' || !slug) return html || '';
+  html = injectBatchBBlock(html, slug);
   const spec = ARTICLE_CONTEXTUAL_LINKS[slug];
   const guideLinks = (ARTICLE_GUIDE_RESCUE[slug] || [])
     .filter((l) => !html.includes(l.href));

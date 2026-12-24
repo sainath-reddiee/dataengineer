@@ -2774,6 +2774,18 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
   align-items: baseline; padding: 16px 2px; min-height: 44px;
 }
 .ac-page .ac-bankrow summary::-webkit-details-marker { display: none; }
+/* Batch B say-first disclosure inside SSG bank rows + drill sample: the
+   bankrow summary grid above is for the React row itself, not this. */
+.ac-page .ac-sayfirst { margin-top: 10px; }
+.ac-page .ac-sayfirst summary {
+  display: inline-flex; align-items: center; min-height: 44px;
+  cursor: pointer; list-style: none; padding: 0;
+  color: var(--ac-rust-text); font-weight: 600; font-size: 14.5px;
+}
+.ac-page .ac-sayfirst summary::-webkit-details-marker { display: none; }
+.ac-page .ac-sayfirst summary::before { content: "+ "; }
+.ac-page .ac-sayfirst[open] summary::before { content: "– "; }
+.ac-page .ac-sayfirst p { max-width: 720px; font-size: 15.5px; line-height: 1.65; margin: 4px 0 10px; }
 .ac-page .ac-bankrow .ac-bnum { font-family: var(--font-serif); font-style: italic; color: var(--ac-rust); font-size: 18px; }
 .ac-page .ac-bankrow .ac-bq { color: var(--ac-ink); font-weight: 500; font-size: 16px; line-height: 1.5; }
 .ac-page .ac-bankrow .ac-bmeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }

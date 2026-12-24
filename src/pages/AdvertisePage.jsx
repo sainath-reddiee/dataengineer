@@ -204,7 +204,7 @@ const AdvertisePage = () => {
     [`${articleCount}+`, 'published guides'],
     ['120', 'free tools'],
     ['101', 'concepts'],
-    ['584', 'practice questions'],
+    ['512', 'practice questions'],
     ...(subscribers !== null ? [[String(subscribers), 'newsletter subscribers']] : []),
     ['1', 'author, who reads every sponsor request'],
   ];

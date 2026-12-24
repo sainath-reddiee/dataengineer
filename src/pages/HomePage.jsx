@@ -380,7 +380,7 @@ const HomePage = () => {
               {[
                 {
                   href: '/articles/snowflake-cost-optimization-techniques-2026',
-                  name: 'Snowflake cost, honestly',
+                  name: 'Snowflake cost optimisation — warehouse sizing and guardrails',
                   blurb: 'Warehouse sizing, auto-suspend, resource monitors — the bill explained line by line.',
                 },
                 {
@@ -400,13 +400,38 @@ const HomePage = () => {
                 },
                 {
                   href: '/practice',
-                  name: 'Practice tests',
+                  name: 'Timed practice tests with explained answers',
                   blurb: 'Timed mocks and explained questions across SnowPro, AWS, Databricks and core skills.',
                 },
                 {
                   href: '/interview-prep',
                   name: 'Interview preparation',
                   blurb: 'Tracks for Snowflake, dbt, SQL, Airflow and more — say-as-is answers, traps, drills, scoped the way interviewers actually ask.',
+                },
+                {
+                  href: '/interview-prep/snowflake',
+                  name: 'Snowflake interview prep track — say-as-is answers with traps',
+                  blurb: 'Architecture, cost and Cortex units, each with the wrong answer that sinks people.',
+                },
+                {
+                  href: '/interview-prep/dbt',
+                  name: 'dbt interview prep track — incremental, snapshots, slim CI',
+                  blurb: 'The production dbt questions, answered the way you would say them in the room.',
+                },
+                {
+                  href: '/interview-prep/sql',
+                  name: 'SQL interview prep for data engineers — grain, windows, fanout',
+                  blurb: 'Window frames, QUALIFY and MERGE patterns with the traps interviewers set.',
+                },
+                {
+                  href: '/tools/snowflake-cost-calculator',
+                  name: 'Snowflake cost calculator — credits to dollars by edition',
+                  blurb: 'Warehouse size and hours in, monthly credit spend out — no signup.',
+                },
+                {
+                  href: '/articles/101-data-engineering-concepts-production-edition',
+                  name: '101 data engineering concepts in production order',
+                  blurb: 'The concepts atlas as one path, ordered by when each idea bites on a real estate.',
                 },
               ].map((item, index) => (
                 <Link

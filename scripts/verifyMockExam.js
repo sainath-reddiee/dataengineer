@@ -97,8 +97,8 @@ check(score.correct === 1 && score.percent === 50 && score.byTopic.t.correct ===
 const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
 check(app.includes('path="practice/:slug/mock-exam"') && app.includes("lazy(() => import('./pages/PracticeMockExamPage'))"), 'mock exam route is lazy-loaded');
 const pages = buildMockExamPages();
-check(pages.length === slugs.length && pages.every((p) => !p.noindex), 'every bank has an indexable static mock exam page (gate lifted 23 Dec 2026)');
-check(!fs.readFileSync(path.join(root, 'src/pages/PracticeMockExamPage.jsx'), 'utf8').includes('noindex={true}'), 'mock exam page renders indexable');
+check(pages.length === slugs.length && pages.every((p) => p.noindex), 'mock exam shells are noindex app pages, out of sitemap (WS4 P0-4, 24 Dec 2026)');
+check(fs.readFileSync(path.join(root, 'src/pages/PracticeMockExamPage.jsx'), 'utf8').includes('noindex={true}'), 'mock exam page renders noindex');
 check(fs.readFileSync(path.join(root, 'src/pages/PracticeHubPage.jsx'), 'utf8').includes('/mock-exam'), '/practice links the mock exams');
 // Static-page honesty: skill pages carry no exam clothes; small cert banks
 // say the bank is smaller; no 'Real exam length' unless bank >= exam.

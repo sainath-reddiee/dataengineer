@@ -79,17 +79,26 @@ assert(pageHasNoindex('<meta name="robots" content="noindex, follow" />'), 'page
 assert(!pageHasNoindex('<meta name="robots" content="index, follow" />'), 'index,follow is not noindex');
 
 mkdirSync(join(workspace, 'public'), { recursive: true });
-writeFileSync(join(workspace, 'public', 'sitemap.xml'), sitemap);
-writeFileSync(join(workspace, 'dist', 'sitemap.xml'), sitemap);
+// Per-section children (WS4 P0-1); sitemap.xml is an index alias and
+// must never be rewritten as a urlset.
+const indexXml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>https://dataengineerhub.blog/sitemap-articles.xml</loc></sitemap>\n</sitemapindex>\n';
+writeFileSync(join(workspace, 'public', 'sitemap.xml'), indexXml);
+writeFileSync(join(workspace, 'public', 'sitemap-articles.xml'), sitemap);
+writeFileSync(join(workspace, 'dist', 'sitemap-articles.xml'), sitemap);
 const reports = pruneSitemaps({ rootDir: workspace });
-assert(reports.every((report) => report.removed.includes('/articles/thin-after-ssg')), 'both sitemaps must prune');
+const pruned = reports.filter((report) => !report.skipped);
+assert(pruned.length === 2 && pruned.every((report) => report.removed.includes('/articles/thin-after-ssg')), 'both sitemap children must prune');
 assert(
-  !readFileSync(join(workspace, 'public', 'sitemap.xml'), 'utf8').includes('thin-after-ssg'),
-  'public/sitemap.xml must be rewritten'
+  readFileSync(join(workspace, 'public', 'sitemap.xml'), 'utf8') === indexXml,
+  'public/sitemap.xml index alias must be untouched'
 );
 assert(
-  !readFileSync(join(workspace, 'dist', 'sitemap.xml'), 'utf8').includes('thin-after-ssg'),
-  'dist/sitemap.xml must be rewritten'
+  !readFileSync(join(workspace, 'public', 'sitemap-articles.xml'), 'utf8').includes('thin-after-ssg'),
+  'public/sitemap-articles.xml must be rewritten'
+);
+assert(
+  !readFileSync(join(workspace, 'dist', 'sitemap-articles.xml'), 'utf8').includes('thin-after-ssg'),
+  'dist/sitemap-articles.xml must be rewritten'
 );
 rmSync(workspace, { recursive: true, force: true });
 

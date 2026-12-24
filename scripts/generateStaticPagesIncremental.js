@@ -26,6 +26,7 @@ import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { selectFrontPage } from '../src/data/homeData.js';
 import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
 import { authorCardModel } from '../src/lib/contributorIdentity.js';
+import { batchBLinksFor } from '../src/data/batchBInboundLinks.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
@@ -61,6 +62,31 @@ fs.writeFileSync = function(filePath, data, options) {
         '    <meta name="twitter:image" content="' + ogImage + '" />\n' +
         '    <meta name="twitter:image:alt" content="' + ogImageAlt + '" />\n';
       data = data.replace('</head>', () => twitterTags + '  </head>');
+    }
+  }
+  // Batch B (WS3 §9): underneath-layer links for hub/detail sources,
+  // keyed by the page's own canonical so every SSG template gets them
+  // without per-template edits. Homepage rows render in the Pillars
+  // enhancement and article rows in the article body injector, so both
+  // are skipped here. Idempotent via the data-batch-b-links marker; a
+  // row is dropped when the page already links that target.
+  if (typeof filePath === 'string' && filePath.endsWith('.html') && typeof data === 'string' &&
+      !data.includes('data-batch-b-links')) {
+    const canon = data.match(/<link\s+rel="canonical"\s+href="https:\/\/dataengineerhub\.blog(\/[^"]*)"/);
+    const sourcePath = canon ? canon[1] : null;
+    if (sourcePath && sourcePath !== '/' && !/^\/articles\/.+/.test(sourcePath)) {
+      const rows = batchBLinksFor(sourcePath).filter(
+        (l) => !l.inPlace && !data.includes('href="' + l.href + '"') &&
+               !data.includes('href="https://dataengineerhub.blog' + l.href + '"')
+      );
+      if (rows.length) {
+        const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const block = '<aside data-batch-b-links aria-label="Keep going"><h2>Keep going</h2><ul>' +
+          rows.map((l) => '<li><a href="' + l.href + '">' + esc(l.anchor) + '</a></li>').join('') +
+          '</ul></aside>';
+        if (data.includes('</main>')) data = data.replace('</main>', () => block + '</main>');
+        else if (data.includes('</body>')) data = data.replace('</body>', () => block + '</body>');
+      }
     }
   }
   return originalWriteFileSync(filePath, data, options);
@@ -1245,7 +1271,7 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Free Data Engineering Practice Tests</h1>
       <p>Practice for data-engineering certifications with question banks written to match official exam style: scenario stems, multiple choice, and a rationale that explains both the correct answer and the tempting wrong ones. No account is required. Progress stays in your browser.</p>
-      <p>These tests are study diagnostics, not leaked dumps. Memorizing items will not get you through a live exam pool. Use each miss as a pointer back to vendor docs, a <a href="/cheatsheets/">cheat sheet</a>, or a <a href="/interview-prep/">interview-prep</a> topic.</p>
+      <p>These tests are study diagnostics, not leaked dumps. Memorizing items will not get you through a live exam pool. Use each miss as a pointer back to vendor docs, a <a href="/cheatsheets/">cheat sheet</a>, or the <a href="/interview-prep/">interview prep tracks by stack</a>.</p>
 
       <h2>Available tracks</h2>
       <ul>
@@ -1275,7 +1301,7 @@ const ESSENTIAL_PAGES = [
         <li>For every miss, write one sentence in your own words and open the official doc linked in the rationale.</li>
         <li>Re-test only the weak topics. Repeat until those domains are consistently above the exam passing score.</li>
       </ol>
-      <p>Want a structured interview plan instead of a cert exam? Use the <a href="/interview-prep/">interview prep hub</a>. For production tutorials, browse <a href="/articles/">articles</a>.</p>
+      <p>Want a structured interview plan instead of a cert exam? <a href="/interview-prep/snowflake/">Start with the Snowflake interview track</a>. For production tutorials, browse <a href="/articles/">articles</a>.</p>
     `
   },
   {
@@ -6273,6 +6299,16 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
           <ol class="deh-ledger">${ledger.map(item).join('')}
           </ol>
           <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${count} articles</a>
+          <h2>Pillars &amp; practice</h2>
+          <ul>
+            <li><a href="https://dataengineerhub.blog/interview-prep/snowflake/">Snowflake interview prep track — say-as-is answers with traps</a></li>
+            <li><a href="https://dataengineerhub.blog/interview-prep/dbt/">dbt interview prep track — incremental, snapshots, slim CI</a></li>
+            <li><a href="https://dataengineerhub.blog/interview-prep/sql/">SQL interview prep for data engineers — grain, windows, fanout</a></li>
+            <li><a href="https://dataengineerhub.blog/practice/">Timed practice tests with explained answers</a></li>
+            <li><a href="https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/">Snowflake cost optimisation — warehouse sizing and guardrails</a></li>
+            <li><a href="https://dataengineerhub.blog/tools/snowflake-cost-calculator/">Snowflake cost calculator — credits to dollars by edition</a></li>
+            <li><a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 data engineering concepts in production order</a></li>
+          </ul>
           <p>Keep the reference open: ${hubCrossLinks().home.map((l) => `<a href="https://dataengineerhub.blog${l.href}">${escapeHtml(l.anchor)}</a>`).join(' and the ')}.</p>
         </div>`;
 }

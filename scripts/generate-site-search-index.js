@@ -3,7 +3,7 @@
  *
  * Builds ONE compact, prebuilt index covering every human-visible section:
  * articles (+ Weekly issues), practice (hub, tracks, mock exams, topics and
- * all 498 questions = 584), glossary, compare, how-to, errors, reference,
+ * all 512 questions = 598), glossary, compare, how-to, errors, reference,
  * cheatsheets and routed tools. No backend, no WordPress API call at search
  * time: the modal lazy-loads this file as its own chunk on first open.
  *

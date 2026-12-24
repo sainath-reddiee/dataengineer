@@ -28,7 +28,7 @@
     "faq-schema": "node scripts/generateFAQSchema.js",
     "optimize-citations": "node scripts/optimizeForAICitation.js",
     "content:audit": "node scripts/auditEditorialQuality.js",
-    "prebuild": "npm run search:index && npm run indexnow:generate && npm run sitemap:generate && npm run home-counts:generate && npm run llm-sitemap && npm run llms-full && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
+    "prebuild": "npm run search:index && npm run indexnow:generate && npm run sitemap:generate && npm run home-counts:generate && npm run llms-txt && npm run llm-sitemap && npm run llms-full && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
     "agent-skills": "node scripts/generateAgentSkillsIndex.js",
     "home-counts:generate": "node scripts/generate-home-counts.mjs",
     "test:sponsor-campaign": "node scripts/verifySponsorCampaign.js",
@@ -73,7 +73,8 @@
     "search:index": "node scripts/generate-site-search-index.js",
     "test:site-search": "node scripts/verifySiteSearch.js",
     "test:tools-cheatsheets-links": "node scripts/verifyToolsCheatsheetsLinks.js",
-    "test:internal-links-gca": "node scripts/verifyInternalLinksGlossaryConcepts.js"
+    "test:internal-links-gca": "node scripts/verifyInternalLinksGlossaryConcepts.js",
+    "llms-txt": "node scripts/generateLlmsTxt.js"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",

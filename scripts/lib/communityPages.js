@@ -75,6 +75,8 @@ export function buildMockExamPages() {
       path: `/practice/${slug}/mock-exam`,
       title,
       description,
+      // App shell, not prose (WS4 P0-4): noindex,follow + out of sitemap.
+      noindex: true,
       content: `
       <h1>${escapeHtml(meta.shortTitle)} ${isSkill ? 'timed drill' : 'timed mock exam'}</h1>
       <p>${escapeHtml(intro)} The ${isSkill ? 'drill' : 'exam'} runs in your browser and needs JavaScript.</p>
@@ -213,9 +215,10 @@ const linkList = (links) => (links || []).length
 // hydrated page instead of the old beige slab. Shell state is always the
 // neutral Start state: hollow ticks, "Not started", Start CTAs — progress
 // is browser-local and only React can know it. Full unit text stays in the
-// DOM inside <details> (crawlable, anchors preserved). The bank shell stays
-// answer-free by design (verifyInterviewBank asserts it): answers are
-// crawlable on the track and cheat-sheet pages it links to.
+// DOM inside <details> (crawlable, anchors preserved). Batch B (24 Dec
+// 2026, WS4 P0-6) put each bank question's say-first answer in a closed
+// <details> in the shell too — hidden until opened, present for crawlers;
+// full answers stay on the track and cheat-sheet pages it links to.
 
 // Registry order/group/practice/sheets/related mirror
 // src/data/interview/tracks/index.js TRACK_META (that module imports JSON
@@ -341,7 +344,7 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
             <div>
               <h2>Honest depth, labelled</h2>
               <p>Snowflake, dbt, SQL, Airflow and data-quality answers come from production pipelines. Python API ingestion and AWS are lab-labelled; Spark, Kafka and Databricks are decision-level. Counts on this page are the real core units in each track — no padded question counts, and every answer names a failure mode, a config, or a number.</p>
-              <p>Underneath the tracks: <a href="/cheatsheets/category/interview/">interview cheat sheets</a> for scan-ready revision, <a href="/articles/">articles</a> for deep dives, <a href="/concepts/">concepts</a> for production decisions, and <a href="/tools/">tools</a> you can run during prep. Long-form starting points: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Expert Interview Questions</a>.</p>
+              <p>Underneath the tracks: <a href="/cheatsheets/category/interview/">interview cheat sheets</a> for scan-ready revision, <a href="/articles/">articles</a> for deep dives, the <a href="/concepts/">concepts atlas — production decisions, not definitions</a>, and <a href="/tools/">tools</a> you can run during prep. Long-form starting points: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Expert Interview Questions</a>.</p>
             </div>
           </section>
           <section class="ac-faq">
@@ -665,7 +668,16 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
 }
 
 export function buildInterviewPages(bank = loadInterviewBank()) {
-  // Bank shell: AC3 ledger rows, answer-free by design (see header note).
+  // AC3 shell + Batch B enrichment (integrated 24 Dec 2026): AC3 ledger
+  // markup/hero, with Batch B's crawlable say-first <details> per bank
+  // question (WS4 P0-6), Keep-going collapsed to once per stack, and the
+  // enriched drill landing (scheduling prose, worked sample, per-track
+  // entries) inside the AC3 drill shell.
+  const tracks = loadInterviewTracks();
+  const sayFirst = (q) => {
+    const first = String(q.answer || '').split(/\n\n+/)[0].replace(/\s+/g, ' ').trim();
+    return first.length > 420 ? `${first.slice(0, 417).trim()}…` : first;
+  };
   let n = 0;
   const groups = STACKS.map((stack) => {
     const items = bank.filter((q) => q.stack === stack.id);
@@ -684,31 +696,66 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
                             <span class="ac-chip">${escapeHtml(q.difficulty || 'Intermediate')}</span>
                           </span>
                           ${q.source ? `<span class="ac-bfoot"><span>Answer in <a href="${escapeHtml(q.source)}">${escapeHtml(q.sheetTitle)}</a></span></span>` : ''}
-                          ${relatedListHtml(relatedBySheet[q.sheetSlug])}
+                          <details class="ac-sayfirst"><summary>Say this first</summary><p>${escapeHtml(sayFirst(q))}</p></details>
                         </span>
                         <span class="ac-bstatus">New</span>
                       </div>
                     </li>`;
     }).join('');
+    // One Keep-going block per stack (Batch B: was repeated per question).
+    const sheetSlugs = [...new Set(items.map((q) => q.sheetSlug).filter(Boolean))];
+    const keepGoing = sheetSlugs.map((slug) => relatedListHtml(relatedBySheet[slug])).find(Boolean) || '';
     return `
               <section class="ac-group">
-                <div class="ac-group-head"><h2>${escapeHtml(stack.label)}</h2><p>${items.length} questions · answers open in the interactive bank</p></div>
+                <div class="ac-group-head"><h2>${escapeHtml(stack.label)}</h2><p>${items.length} questions · say-first answer under each question</p></div>
+                ${keepGoing}
                 <ol class="ac-banklist">${rows}
                 </ol>
               </section>`;
   }).filter(Boolean).join('\n');
+
+  // Drill landing enrichment (Batch B, WS4 P0-4: enrich, keep indexable),
+  // rendered as AC3 sections inside the drill shell below.
+  const sampleUnit = tracks.find((t) => t.track === 'snowflake')?.blocks?.[0]?.units?.[0];
+  const trackEntries = tracks
+    .map((t) => {
+      const units = (t.blocks || []).reduce((a, b) => a + (b.units || []).length, 0);
+      const label = units ? `${t.title} (${units} units)` : t.title;
+      return `                  <li><a href="/interview-prep/drill/?stack=${escapeHtml(t.track)}"><span>Drill ${escapeHtml(label)}</span><span class="ac-arrow" aria-hidden="true">→</span></a></li>`;
+    })
+    .join('\n');
+  const drillEnrichment = `
+          <section class="ac-group">
+            <div class="ac-group-head"><h2>How the drill schedules reviews</h2></div>
+            <p class="ac-body">Each question you miss comes back sooner; each one you rate as known waits longer before it reappears. That spacing is the point: cramming ${bank.length} questions the night before an interview feels productive and retains almost nothing, while short daily sessions over two or three weeks move the answers into recall you can actually use when an interviewer changes the wording. Progress is stored in your browser only — no account, nothing uploaded — so use the same browser for a study run, and treat a cleared browser profile as a fresh start rather than lost work.</p>
+            <p class="ac-body">Work one stack at a time. The drill draws from the same bank as the tracks: core units from the interview tracks plus the published cheat-sheet Q&amp;A, so a question you miss here has a full answer — say-first line, 60-second expansion, worked proof and the trap follow-up — one click away on its track page. Rate honestly: marking a half-remembered answer as known is how it disappears from your queue until the interview finds it.</p>
+          </section>
+          ${sampleUnit ? `<section class="ac-group">
+            <div class="ac-group-head"><h2>A sample drill question</h2></div>
+            <p class="ac-body"><strong>${escapeHtml(sampleUnit.question)}</strong></p>
+            <details class="ac-sayfirst"><summary>Reveal the say-first answer</summary><p>${escapeHtml(sampleUnit.sayFirst)}</p><p>${escapeHtml(sampleUnit.sixty || '')}</p></details>
+            <p class="ac-body">That is the shape of every card: question, say-first answer, 60-second expansion, then your honest rating decides when it returns.</p>
+          </section>` : ''}
+          <section class="ac-group">
+            <div class="ac-group-head"><h2>Drill by track</h2><p>Every track also reads end to end from the <a href="/interview-prep/">interview prep hub</a>.</p></div>
+            <ul class="ac-sheetlist">
+${trackEntries}
+            </ul>
+            <p class="ac-body">Preparing for a certification instead? The <a href="/practice/">practice tests</a> are timed multiple-choice with explained answers — a different skill from saying an answer out loud. Every drill question is also listed, with its say-first answer, in the <a href="/interview-prep/questions/">question bank</a>.</p>
+          </section>`;
+
   return [
     {
       path: '/interview-prep/questions',
-      title: 'Data Engineering Interview Question Bank',
-      description: 'Filter data engineering interview questions by stack, topic and level, reveal answers when you are ready, and drill the ones you miss with spaced repetition.',
+      title: `${bank.length} Data Engineering Interview Questions by Stack`,
+      description: `Filter ${bank.length} data engineering interview questions by stack, topic and level, reveal the say-first answer for each, and drill the ones you miss with spaced repetition.`,
       content: `
       <div class="ac-page">
         <section class="ac-hero">
           ${mast('Interview prep · Question bank', `${STACKS.length} stacks · one ledger`)}
           <div class="ac-hero-main">
             <h1>Interview question bank, <em>answers hidden</em></h1>
-            <p class="ac-stand">Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the sheet or track with the full answer.</p>
+            <p class="ac-stand">${bank.length} core questions from every interview track plus the interview cheat sheets. The bank is the index: open the say-first answer under each question, then follow the link to the track or cheat sheet for the full answer with proof and traps. Drill mode schedules the ones you miss for review.</p>
             <div class="ac-ctas">
               <a class="ac-btn ac-btn-primary" href="/interview-prep/drill/">Drill these →</a>
               <a class="ac-btn ac-btn-plain" href="/interview-prep/">All tracks</a>
@@ -725,8 +772,8 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
     },
     {
       path: '/interview-prep/drill',
-      title: 'Interview Drill',
-      description: 'Drill data engineering interview questions one at a time with self-rating and spaced repetition.',
+      title: 'Data Engineering Interview Drill — Spaced Repetition by Track',
+      description: 'Drill data engineering interview questions one at a time with self-rating and spaced repetition, by stack: Snowflake, dbt, SQL, Airflow and more.',
       content: `
       <div class="ac-page">
         <section class="ac-hero">
@@ -760,6 +807,7 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
               <div class="ac-meta"><p class="ac-state">Browser-local</p><a class="ac-go" href="/interview-prep/questions/">Browse the bank →</a></div>
             </article>
           </section>
+          ${drillEnrichment}
         </main>
       </div>
     `,
@@ -822,7 +870,7 @@ export function buildPracticeTopicPages() {
     const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
     for (const topic of topics) {
       const items = questions.filter((q) => q.topicSlug === topic.slug);
-      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong>${escapeHtml(q.stem)}</strong><br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
+      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong><br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
       pages.push({
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,

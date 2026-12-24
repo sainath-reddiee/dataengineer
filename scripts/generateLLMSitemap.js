@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://dataengineerhub.blog';
 
 function main() {
-  const entries = loadSiteCatalog();
+  const entries = loadSiteCatalog().filter((e) => !e.path.endsWith('/mock-exam')); // noindex app shells (WS4 P0-4)
   const counts = catalogCounts(entries);
   const llmSitemap = {
     site: 'dataengineerhub.blog',

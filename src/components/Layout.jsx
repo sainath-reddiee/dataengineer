@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MetaTags from '@/components/SEO/MetaTags';
 import ToolLineage from '@/components/tools/ToolLineage';
+import BatchBRelatedLinks from '@/components/BatchBRelatedLinks';
 
 const Toaster = lazy(() =>
   import('@/components/ui/toaster').then((m) => ({ default: m.Toaster }))
@@ -30,6 +31,7 @@ const Layout = () => {
             pushed out of view when content arrives, which counts as layout shift (CLS). */}
         <main id="main-content" tabIndex={-1} className="flex-grow relative z-0 outline-none" style={{ minHeight: '100svh' }}>
           <Outlet />
+          <BatchBRelatedLinks />
           <ToolLineage />
         </main>
         <Footer />

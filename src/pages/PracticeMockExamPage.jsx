@@ -53,6 +53,7 @@ const PracticeMockExamPage = () => {
   return (
     <>
       <MetaTags
+        noindex={true}
         title={isSkill ? `${meta.shortTitle} Timed Drill` : `${meta.shortTitle} Timed Mock Exam`}
         description={isSkill
           ? `Timed ${meta.shortTitle} skill drill at a suggested pace, with a full answer review. No vendor exam or pass mark behind this track.`

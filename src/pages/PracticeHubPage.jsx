@@ -456,8 +456,9 @@ const PracticeHubPage = () => {
               ))}
             </ul>
             <p className="mt-4 text-sm text-slate-400">
-              Prepping for interviews rather than a cert? Use the{' '}
-              <Link to="/interview-prep" className="text-blue-300 hover:text-blue-200 underline">interview prep hub</Link>.
+              Prepping for interviews rather than a cert? Browse the{' '}
+              <Link to="/interview-prep" className="text-blue-300 hover:text-blue-200 underline">interview prep tracks by stack</Link>
+              {' '}— or <Link to="/interview-prep/snowflake" className="text-blue-300 hover:text-blue-200 underline">start with the Snowflake interview track</Link>.
             </p>
             <p className="mt-4 text-sm text-slate-400">
               Not sure what to study first? Follow a{' '}

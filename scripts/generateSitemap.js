@@ -1,4 +1,10 @@
-// scripts/generateSitemap.js - Full sitemap generation with categories, tags, pSEO
+// scripts/generateSitemap.js - Per-section sitemaps (WS4 P0-1/P0-2, 24 Dec 2026).
+// Children under sitemap-index.xml so GSC reports indexed-by-section;
+// sitemap.xml is an alias copy of the index for one cycle (existing GSC
+// submission). lastmod only where a real content date exists (article
+// modified, cheatsheet lastUpdated, explicit static dates) — omission
+// beats a bulk deploy-date stamp. No priority/changefreq (Google ignores
+// both). Mock-exam shells are noindex app pages: excluded (WS4 P0-4).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -19,21 +25,6 @@ const __dirname = path.dirname(__filename);
 const WORDPRESS_API_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
 const SITE_URL = 'https://dataengineerhub.blog';
 
-// Derive a realistic changefreq from how old a lastmod date is. Google largely
-// ignores changefreq today, but a value that obviously contradicts lastmod
-// (e.g. "daily" on a page that hasn't changed in a year) is a small trust
-// signal against the sitemap. Mapping:
-//   <= 14 days:  weekly
-//   <= 90 days:  monthly
-//   <= 365 days: yearly
-//   > 365 days:  yearly
-function changefreqFromAge(lastmodDate) {
-  if (!(lastmodDate instanceof Date) || isNaN(lastmodDate)) return 'monthly';
-  const ageDays = (Date.now() - lastmodDate.getTime()) / (1000 * 60 * 60 * 24);
-  if (ageDays <= 14) return 'weekly';
-  if (ageDays <= 90) return 'monthly';
-  return 'yearly';
-}
 
 // Static pages with realistic lastmod dates (not "today")
 // Only include pages that:
@@ -43,92 +34,92 @@ function changefreqFromAge(lastmodDate) {
 // Excluded: /newsletter (noindexed), /news (noindexed until WP has dated posts),
 //           /tags (noindexed), /explore (no route), /checklist (admin-only)
 const STATIC_PAGES = [
-  { url: '/', changefreq: 'daily', priority: 1.0, lastmod: 'today' },
-  { url: '/articles', changefreq: 'daily', priority: 0.9, lastmod: 'today' },
-  { url: '/weekly', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/about', changefreq: 'monthly', priority: 0.7, lastmod: '2026-03-01' },
-  { url: '/contact', changefreq: 'monthly', priority: 0.4, lastmod: '2026-03-01' },
-  { url: '/privacy-policy', changefreq: 'yearly', priority: 0.3, lastmod: '2026-10-17' },
-  { url: '/terms-of-service', changefreq: 'yearly', priority: 0.3, lastmod: '2026-10-17' },
-  { url: '/disclaimer', changefreq: 'yearly', priority: 0.3, lastmod: '2025-12-01' },
-  { url: '/refund-policy', changefreq: 'yearly', priority: 0.3, lastmod: '2026-10-17' },
-  { url: '/editorial-standards', changefreq: 'yearly', priority: 0.5, lastmod: '2026-08-31' },
-  { url: '/contribute', changefreq: 'monthly', priority: 0.5, lastmod: '2026-03-01' },
+  { url: '/', lastmod: 'today' },
+  { url: '/articles', lastmod: 'today' },
+  { url: '/weekly', lastmod: 'today' },
+  { url: '/about', lastmod: '2026-03-01' },
+  { url: '/contact', lastmod: '2026-03-01' },
+  { url: '/privacy-policy', lastmod: '2026-10-17' },
+  { url: '/terms-of-service', lastmod: '2026-10-17' },
+  { url: '/disclaimer', lastmod: '2025-12-01' },
+  { url: '/refund-policy', lastmod: '2026-10-17' },
+  { url: '/editorial-standards', lastmod: '2026-08-31' },
+  { url: '/contribute', lastmod: '2026-03-01' },
   // /news is noindexed until the WP news category has dated posts
-  { url: '/practice', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/practice', lastmod: 'today' },
   // Role roadmaps: held out by the AdSense gate (filtered here) until approval.
-  { url: '/roadmaps', changefreq: 'monthly', priority: 0.7, lastmod: '2026-10-17' },
-  { url: '/interview-prep/questions', changefreq: 'weekly', priority: 0.6, lastmod: '2026-10-17' },
-  { url: '/roadmaps/data-engineer', changefreq: 'monthly', priority: 0.6, lastmod: '2026-10-17' },
-  { url: '/roadmaps/analytics-engineer', changefreq: 'monthly', priority: 0.6, lastmod: '2026-10-17' },
-  { url: '/roadmaps/data-platform-engineer', changefreq: 'monthly', priority: 0.6, lastmod: '2026-10-17' },
-  { url: '/practice/snowpro-core', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-  { url: '/practice/snowpro-genai', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-  { url: '/practice/databricks-de', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-  { url: '/practice/aws-de-associate', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-  { url: '/advertise', changefreq: 'monthly', priority: 0.4, lastmod: 'today' },
-  { url: '/contributors', changefreq: 'monthly', priority: 0.5, lastmod: 'today' },
-  { url: '/cheatsheets', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/certification', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/snowflake-cost-calculator', changefreq: 'monthly', priority: 0.9, lastmod: 'today' },
-  { url: '/tools/snowflake-credit-cost', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/snowflake-query-cost-estimator', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/snowflake-warehouse-sizing', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/databricks-cost-calculator', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/dbt-cloud-cost-calculator', changefreq: 'monthly', priority: 0.85, lastmod: 'today' },
-  { url: '/tools/sql-formatter', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/cron-expression-builder', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/json-to-sql-ddl', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/csv-to-sql', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/dbt-schema-generator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/unix-timestamp-converter', changefreq: 'monthly', priority: 0.9, lastmod: 'today' },
-  { url: '/tools/bigquery-cost-calculator', changefreq: 'monthly', priority: 0.9, lastmod: 'today' },
-  { url: '/tools/cloud-data-warehouse-cost-comparison', changefreq: 'monthly', priority: 0.9, lastmod: 'today' },
-  { url: '/tools/sql-playground',   changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/json-parquet-avro-converter', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/kafka-partition-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/spark-executor-sizing-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/regex-tester', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/parquet-storage-estimator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/s3-storage-cost-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/cron-schedule-converter', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/sql-dialect-translator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/tools/jwt-base64-decoder', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
-  { url: '/interview-prep', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/roadmaps', lastmod: '2026-10-17' },
+  { url: '/interview-prep/questions', lastmod: '2026-12-24' }, // SSG enriched Batch B
+  { url: '/roadmaps/data-engineer', lastmod: '2026-10-17' },
+  { url: '/roadmaps/analytics-engineer', lastmod: '2026-10-17' },
+  { url: '/roadmaps/data-platform-engineer', lastmod: '2026-10-17' },
+  { url: '/practice/snowpro-core', lastmod: 'today' },
+  { url: '/practice/snowpro-genai', lastmod: 'today' },
+  { url: '/practice/databricks-de', lastmod: 'today' },
+  { url: '/practice/aws-de-associate', lastmod: 'today' },
+  { url: '/advertise', lastmod: 'today' },
+  { url: '/contributors', lastmod: 'today' },
+  { url: '/cheatsheets', lastmod: 'today' },
+  { url: '/certification', lastmod: 'today' },
+  { url: '/tools', lastmod: 'today' },
+  { url: '/tools/snowflake-cost-calculator', lastmod: 'today' },
+  { url: '/tools/snowflake-credit-cost', lastmod: 'today' },
+  { url: '/tools/snowflake-query-cost-estimator', lastmod: 'today' },
+  { url: '/tools/snowflake-warehouse-sizing', lastmod: 'today' },
+  { url: '/tools/databricks-cost-calculator', lastmod: 'today' },
+  { url: '/tools/dbt-cloud-cost-calculator', lastmod: 'today' },
+  { url: '/tools/sql-formatter', lastmod: 'today' },
+  { url: '/tools/cron-expression-builder', lastmod: 'today' },
+  { url: '/tools/json-to-sql-ddl', lastmod: 'today' },
+  { url: '/tools/csv-to-sql', lastmod: 'today' },
+  { url: '/tools/dbt-schema-generator', lastmod: 'today' },
+  { url: '/tools/unix-timestamp-converter', lastmod: 'today' },
+  { url: '/tools/bigquery-cost-calculator', lastmod: 'today' },
+  { url: '/tools/cloud-data-warehouse-cost-comparison', lastmod: 'today' },
+  { url: '/tools/sql-playground', lastmod: 'today' },
+  { url: '/tools/json-parquet-avro-converter', lastmod: 'today' },
+  { url: '/tools/kafka-partition-calculator', lastmod: 'today' },
+  { url: '/tools/spark-executor-sizing-calculator', lastmod: 'today' },
+  { url: '/tools/regex-tester', lastmod: 'today' },
+  { url: '/tools/parquet-storage-estimator', lastmod: 'today' },
+  { url: '/tools/s3-storage-cost-calculator', lastmod: 'today' },
+  { url: '/tools/cron-schedule-converter', lastmod: 'today' },
+  { url: '/tools/sql-dialect-translator', lastmod: 'today' },
+  { url: '/tools/jwt-base64-decoder', lastmod: 'today' },
+  { url: '/interview-prep', lastmod: 'today' },
   // Gate lifted 23 Dec 2026: every public hub is indexable and in the sitemap.
-  { url: '/glossary', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/compare', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/how-to', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/errors', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/reference', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/concepts', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-  { url: '/tag', changefreq: 'monthly', priority: 0.5, lastmod: 'today' },
-  { url: '/news', changefreq: 'weekly', priority: 0.6, lastmod: 'today' },
-  { url: '/newsletter', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
-  { url: '/announcements', changefreq: 'monthly', priority: 0.4, lastmod: 'today' },
-  { url: '/interview-prep/drill', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
-  { url: '/interview-prep/snowflake', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/dbt', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/sql', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/airflow', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/python', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/modelling-dq', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/aws', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/spark-kafka', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/system-design', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/behavioural', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
-  { url: '/interview-prep/india', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/glossary', lastmod: 'today' },
+  { url: '/compare', lastmod: 'today' },
+  { url: '/how-to', lastmod: 'today' },
+  { url: '/errors', lastmod: 'today' },
+  { url: '/reference', lastmod: 'today' },
+  { url: '/concepts', lastmod: 'today' },
+  { url: '/tag', lastmod: 'today' },
+  { url: '/news', lastmod: 'today' },
+  { url: '/newsletter', lastmod: 'today' },
+  { url: '/announcements', lastmod: 'today' },
+  { url: '/interview-prep/drill', lastmod: '2026-12-24' }, // SSG enriched Batch B
+  { url: '/interview-prep/snowflake', lastmod: 'today' },
+  { url: '/interview-prep/dbt', lastmod: 'today' },
+  { url: '/interview-prep/sql', lastmod: 'today' },
+  { url: '/interview-prep/airflow', lastmod: 'today' },
+  { url: '/interview-prep/python', lastmod: 'today' },
+  { url: '/interview-prep/modelling-dq', lastmod: 'today' },
+  { url: '/interview-prep/aws', lastmod: 'today' },
+  { url: '/interview-prep/spark-kafka', lastmod: 'today' },
+  { url: '/interview-prep/system-design', lastmod: 'today' },
+  { url: '/interview-prep/behavioural', lastmod: 'today' },
+  { url: '/interview-prep/india', lastmod: 'today' },
   // Cheat-sheet category archives are listing pages. Omit them from the
   // AdSense-facing sitemap while the quality gate is on.
   ...(!ADSENSE_REVIEW_MODE ? [
-    { url: '/cheatsheets/category/sql', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-    { url: '/cheatsheets/category/orchestration', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-    { url: '/cheatsheets/category/cloud', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-    { url: '/cheatsheets/category/programming', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-    { url: '/cheatsheets/category/architecture', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
-    { url: '/cheatsheets/category/interview', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
-    { url: '/cheatsheets/category/bestpractices', changefreq: 'weekly', priority: 0.75, lastmod: 'today' },
+    { url: '/cheatsheets/category/sql', lastmod: 'today' },
+    { url: '/cheatsheets/category/orchestration', lastmod: 'today' },
+    { url: '/cheatsheets/category/cloud', lastmod: 'today' },
+    { url: '/cheatsheets/category/programming', lastmod: 'today' },
+    { url: '/cheatsheets/category/architecture', lastmod: 'today' },
+    { url: '/cheatsheets/category/interview', lastmod: 'today' },
+    { url: '/cheatsheets/category/bestpractices', lastmod: 'today' },
   ] : []),
 ];
 
@@ -324,10 +315,8 @@ function generateSitemapXML(pages) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${pages.map(page => `  <url>
-    <loc>${escapeXml(toServedUrl(page.url))}</loc>
-    <lastmod>${page.lastmod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>${page.image ? `
+    <loc>${escapeXml(toServedUrl(page.url))}</loc>${page.lastmod ? `
+    <lastmod>${page.lastmod}</lastmod>` : ''}${page.image ? `
     <image:image>
       <image:loc>${escapeXml(page.image)}</image:loc>
       <image:title>${escapeXml(page.imageTitle || '')}</image:title>
@@ -336,6 +325,24 @@ ${pages.map(page => `  <url>
 </urlset>`;
 
   return xml;
+}
+
+// Per-section child sitemaps (WS4 P0-1). First matching prefix wins.
+const SITEMAP_SECTIONS = [
+  ['sitemap-articles.xml', (p) => p === '/articles/' || p.startsWith('/articles/')],
+  ['sitemap-interview.xml', (p) => p.startsWith('/interview-prep/')],
+  ['sitemap-practice.xml', (p) => p.startsWith('/practice/')],
+  ['sitemap-tools.xml', (p) => p.startsWith('/tools/')],
+  ['sitemap-concepts-glossary.xml', (p) => p.startsWith('/concepts/') || p.startsWith('/glossary/')],
+  ['sitemap-howto-compare-errors-reference-cheatsheets.xml', (p) =>
+    ['/how-to/', '/compare/', '/errors/', '/reference/', '/cheatsheets/'].some((x) => p.startsWith(x))],
+  ['sitemap-tags-categories.xml', (p) => p.startsWith('/tag/') || p.startsWith('/category/')],
+  ['sitemap-core.xml', () => true],
+];
+
+function sectionFor(url) {
+  const pathname = new URL(url).pathname.replace(/\/?$/, '/');
+  return SITEMAP_SECTIONS.find(([, test]) => test(pathname))[0];
 }
 
 // Validate sitemap
@@ -347,13 +354,8 @@ function validateSitemap(entries) {
       errors.push(`Line ${index + 1}: Invalid URL format - ${entry.url}`);
     }
 
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dateRegex.test(entry.lastmod)) {
+    if (entry.lastmod != null && !/^\d{4}-\d{2}-\d{2}$/.test(entry.lastmod)) {
       errors.push(`Line ${index + 1}: Invalid date format - ${entry.lastmod}`);
-    }
-
-    if (entry.priority < 0 || entry.priority > 1) {
-      errors.push(`Line ${index + 1}: Invalid priority - ${entry.priority}`);
     }
   });
 
@@ -404,7 +406,6 @@ function comparisonWordCount(item) {
 // direction): no thin-content or section exclusion from the sitemap.
 function loadPSEOData() {
   const entries = [];
-  const today = formatDate(new Date());
   const sections = [
     ['glossary', 'glossary'],
     ['comparisons', 'compare'],
@@ -418,17 +419,13 @@ function loadPSEOData() {
     for (const file of fs.readdirSync(sectionDir).filter(f => f.endsWith('.json'))) {
       try {
         const filePath = path.join(sectionDir, file);
-        const fileMod = fs.statSync(filePath).mtime.toISOString().split('T')[0];
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         if (!Array.isArray(data)) continue;
         for (const item of data) {
           if (!item.slug) continue;
-          entries.push({
-            url: `${SITE_URL}/${route}/${item.slug}`,
-            changefreq: changefreqFromAge(new Date(fileMod)),
-            priority: 0.7,
-            lastmod: fileMod,
-          });
+          // No per-item content date in source data; file mtime is the
+          // CI checkout date, not a content change. Omit lastmod.
+          entries.push({ url: `${SITE_URL}/${route}/${item.slug}` });
         }
       } catch (e) {
         console.warn(`  Warning: Could not parse ${file}: ${e.message}`);
@@ -441,7 +438,7 @@ function loadPSEOData() {
   try {
     const concepts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf8'));
     for (const slug of (concepts.nodes || []).map((n) => n.slug)) {
-      entries.push({ url: `${SITE_URL}/concepts/${slug}`, changefreq: 'monthly', priority: 0.7, lastmod: today });
+      entries.push({ url: `${SITE_URL}/concepts/${slug}` });
     }
   } catch (e) { console.warn(`  Warning: concepts: ${e.message}`); }
 
@@ -450,7 +447,7 @@ function loadPSEOData() {
     const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
     const toolRoutes = [...app.matchAll(/path="(tools\/[a-z0-9-]+)"/g)].map(m => m[1]);
     for (const route of new Set(toolRoutes)) {
-      entries.push({ url: `${SITE_URL}/${route}`, changefreq: 'monthly', priority: 0.8, lastmod: today });
+      entries.push({ url: `${SITE_URL}/${route}` });
     }
   } catch (e) { console.warn(`  Warning: tools: ${e.message}`); }
 
@@ -458,15 +455,15 @@ function loadPSEOData() {
   try {
     const practiceDir = path.join(__dirname, '..', 'src', 'data', 'practice');
     for (const track of fs.readdirSync(practiceDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)) {
-      entries.push({ url: `${SITE_URL}/practice/${track}`, changefreq: 'weekly', priority: 0.75, lastmod: today });
-      entries.push({ url: `${SITE_URL}/practice/${track}/mock-exam`, changefreq: 'monthly', priority: 0.6, lastmod: today });
+      entries.push({ url: `${SITE_URL}/practice/${track}` });
+      // mock-exam shells are noindex app pages (WS4 P0-4): not in sitemap.
       const topics = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'topics.json'), 'utf8'));
       for (const topic of topics) {
-        if (topic.slug) entries.push({ url: `${SITE_URL}/practice/${track}/topics/${topic.slug}`, changefreq: 'monthly', priority: 0.6, lastmod: today });
+        if (topic.slug) entries.push({ url: `${SITE_URL}/practice/${track}/topics/${topic.slug}` });
       }
       const questions = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'questions.json'), 'utf8'));
       for (const q of questions) {
-        if (q.slug) entries.push({ url: `${SITE_URL}/practice/${track}/q/${q.slug}`, changefreq: 'monthly', priority: 0.55, lastmod: today });
+        if (q.slug) entries.push({ url: `${SITE_URL}/practice/${track}/q/${q.slug}` });
       }
     }
   } catch (e) { console.warn(`  Warning: practice: ${e.message}`); }
@@ -477,33 +474,19 @@ function loadPSEOData() {
 // Keep sitemap inclusion aligned with the static page's robots directive.
 function loadCheatsheetData() {
   const entries = [];
-  const today = formatDate(new Date());
 
   for (const sheet of cheatsheets || []) {
     const wordCount = getCheatsheetIndexableWordCount(sheet);
     if (!sheet?.slug) continue;
     entries.push({
       url: `${SITE_URL}/cheatsheets/${sheet.slug}`,
-      changefreq: 'monthly',
-      priority: 0.7,
-      lastmod: sheet.lastUpdated || today,
+      ...(sheet.lastUpdated ? { lastmod: sheet.lastUpdated } : {}),
     });
   }
 
   return entries;
 }
 
-// Determine blog post priority based on recency
-function getPostPriority(post) {
-  const now = Date.now();
-  const publishDate = new Date(post.date).getTime();
-  const daysSincePublish = (now - publishDate) / (1000 * 60 * 60 * 24);
-
-  if (daysSincePublish <= 7) return 0.9;   // Last week: highest
-  if (daysSincePublish <= 30) return 0.8;   // Last month: high
-  if (daysSincePublish <= 90) return 0.7;   // Last quarter: normal
-  return 0.6;                                // Older: lower
-}
 
 // Main function
 async function generateSitemap() {
@@ -528,22 +511,12 @@ async function generateSitemap() {
         console.log(`   ⏭️  Skipping review-held-out page: ${page.url}`);
         return;
       }
-      const lastmodStr = page.lastmod === 'today' ? today : page.lastmod;
-      // Only override the hardcoded changefreq when it would obviously
-      // contradict the lastmod age (e.g. 'daily' on a page that hasn't been
-      // touched in a year). Keep the declared value if it's already realistic.
-      const parsedDate = new Date(lastmodStr);
-      const ageBased = changefreqFromAge(parsedDate);
-      const declaredOrder = { daily: 1, weekly: 2, monthly: 3, yearly: 4 };
-      const finalChangefreq =
-        (declaredOrder[page.changefreq] || 3) < (declaredOrder[ageBased] || 3)
-          ? ageBased
-          : page.changefreq;
+      // 'today' in the static table meant "hub, changes often" — stamping
+      // the deploy date on every hub is exactly the bulk-lastmod leak
+      // (WS4 P0-2). Only explicit real dates are emitted.
       sitemapEntries.push({
         url: `${SITE_URL}${page.url}`,
-        lastmod: lastmodStr,
-        changefreq: finalChangefreq,
-        priority: page.priority,
+        ...(page.lastmod && page.lastmod !== 'today' ? { lastmod: page.lastmod } : {}),
       });
     });
 
@@ -574,11 +547,6 @@ async function generateSitemap() {
       const entry = {
         url: `${SITE_URL}/articles/${post.slug}`,
         lastmod: postDate,
-        // Derive realistic changefreq from the actual post mtime so stale
-        // articles do not advertise "weekly" updates. Freshly-published or
-        // recently-modified posts still land in the "weekly" bucket.
-        changefreq: changefreqFromAge(new Date(post.modified || post.date)),
-        priority: getPostPriority(post),
         image: imageUrl,
         imageTitle: decodeHtmlEntities(post.title?.rendered) || post.slug.replace(/-/g, ' '),
       };
@@ -622,12 +590,7 @@ async function generateSitemap() {
         console.log(`   ⏭️  Skipping category with no listable articles: ${slug}`);
         return;
       }
-      sitemapEntries.push({
-        url: `${SITE_URL}/category/${slug}`,
-        lastmod: today,
-        changefreq: 'weekly',
-        priority: 0.7,
-      });
+      sitemapEntries.push({ url: `${SITE_URL}/category/${slug}` });
     });
 
     let tagCount = 0;
@@ -642,20 +605,12 @@ async function generateSitemap() {
           return;
         }
         tagCount += 1;
-        sitemapEntries.push({
-          url: `${SITE_URL}/tag/${tag.slug}`,
-          lastmod: today,
-          changefreq: 'weekly',
-          priority: 0.55,
-        });
+        sitemapEntries.push({ url: `${SITE_URL}/tag/${tag.slug}` });
       });
 
       console.log('\n📝 Adding all content sections (pSEO, concepts, tools, practice)...');
       pseoEntries = loadPSEOData();
-      pseoEntries.forEach(entry => {
-        if (!entry.lastmod) entry.lastmod = today;
-        sitemapEntries.push(entry);
-      });
+      pseoEntries.forEach(entry => sitemapEntries.push(entry));
       console.log(`   Added ${pseoEntries.length} pSEO pages to sitemap`);
     }
 
@@ -683,40 +638,46 @@ async function generateSitemap() {
 
     console.log('✅ Sitemap validation passed!');
 
-    // Generate main sitemap XML
-    const sitemapXML = generateSitemapXML(sitemapEntries);
-
-    // Write to file
+    // Split by section (WS4 P0-1) and write children + index.
+    // sitemap.xml is an alias copy of the index for one cycle so the
+    // existing GSC submission keeps working; robots.txt points at
+    // sitemap-index.xml. Submit only the index in GSC.
     const publicDir = path.join(__dirname, '..', 'public');
-    const sitemapPath = path.join(publicDir, 'sitemap.xml');
+    if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
 
-    if (!fs.existsSync(publicDir)) {
-      fs.mkdirSync(publicDir, { recursive: true });
+    const bySection = new Map(SITEMAP_SECTIONS.map(([file]) => [file, []]));
+    for (const entry of sitemapEntries) bySection.get(sectionFor(entry.url)).push(entry);
+
+    const childSummaries = [];
+    let childTotal = 0;
+    for (const [file, entries] of bySection) {
+      if (!entries.length) continue;
+      fs.writeFileSync(path.join(publicDir, file), generateSitemapXML(entries), 'utf8');
+      const lastmods = entries.map((e) => e.lastmod).filter(Boolean).sort();
+      childSummaries.push({ file, count: entries.length, lastmod: lastmods[lastmods.length - 1] || null });
+      childTotal += entries.length;
+    }
+    if (childTotal !== sitemapEntries.length) {
+      throw new Error(`Sitemap split lost URLs: children ${childTotal} != total ${sitemapEntries.length}`);
     }
 
-    fs.writeFileSync(sitemapPath, sitemapXML, 'utf8');
-
-    // Update sitemap-index.xml
     const sitemapIndexXML = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>https://dataengineerhub.blog/sitemap.xml</loc>
-    <lastmod>${today}</lastmod>
-  </sitemap>
+${childSummaries.map((c) => `  <sitemap>
+    <loc>${SITE_URL}/${c.file}</loc>${c.lastmod ? `
+    <lastmod>${c.lastmod}</lastmod>` : ''}
+  </sitemap>`).join('\n')}
 </sitemapindex>`;
-    const sitemapIndexPath = path.join(publicDir, 'sitemap-index.xml');
-    fs.writeFileSync(sitemapIndexPath, sitemapIndexXML, 'utf8');
+    fs.writeFileSync(path.join(publicDir, 'sitemap-index.xml'), sitemapIndexXML, 'utf8');
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndexXML, 'utf8');
 
-    console.log(`\n✅ Sitemap generated successfully!`);
-    console.log(`📍 Main sitemap: ${sitemapPath}`);
-    console.log(`📍 Sitemap index: ${sitemapIndexPath}`);
-    console.log(`📊 Main sitemap URLs: ${sitemapEntries.length}`);
-    console.log(`   - Static pages: ${STATIC_PAGES.length}`);
-    console.log(`   - Blog posts: ${posts.length}`);
-    console.log(`   - Categories: ${categories.length}`);
-    console.log(`   - Tags: ${tagCount}`);
-    console.log(`   - pSEO pages: ${pseoEntries.length}`);
-    console.log(`   - Cheatsheets: ${cheatsheetEntries.length}`);
+    // lastmod honesty report (WS4 P0-2 acceptance): distribution, not a stamp.
+    const lastmodCounts = {};
+    for (const e of sitemapEntries) if (e.lastmod) lastmodCounts[e.lastmod] = (lastmodCounts[e.lastmod] || 0) + 1;
+    const topLastmod = Object.entries(lastmodCounts).sort((a, b) => b[1] - a[1])[0];
+    console.log(`\n✅ Sitemaps generated: ${childTotal} URLs in ${childSummaries.length} children`);
+    for (const c of childSummaries) console.log(`   ${c.file}: ${c.count}`);
+    console.log(`   lastmod present on ${Object.values(lastmodCounts).reduce((a, b) => a + b, 0)}/${childTotal}; most-shared date ${topLastmod ? `${topLastmod[0]} x${topLastmod[1]}` : 'none'}`);
 
     return sitemapEntries;
   } catch (error) {

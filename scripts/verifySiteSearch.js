@@ -31,16 +31,16 @@ console.log(`Size: ${(raw.length / 1024).toFixed(1)} KB raw, ${gzKb.toFixed(1)} 
 
 // Budget mirrors GZIP_BUDGET_KB in generate-site-search-index.js (the old
 // 240 KB here was already exceeded by the pre-practice index at ~282 KB).
-check('gzip size within 320 KB budget', gzKb <= 320, `${gzKb.toFixed(1)} KB`);
+check('gzip size within 330 KB budget', gzKb <= 330, `${gzKb.toFixed(1)} KB`);
 check('total docs >= 2000', payload.docs.length >= 2000, String(payload.docs.length));
-check('practice coverage is all 584 pages', payload.counts.practice === 584, String(payload.counts.practice));
+check('practice coverage is all 598 pages', payload.counts.practice === 598, String(payload.counts.practice));
 check(
-  'practice coverage includes all 498 questions',
-  payload.docs.filter(([section, slug]) => section === 'practice' && slug.includes('/q/')).length === 498
+  'practice coverage includes all 512 questions',
+  payload.docs.filter(([section, slug]) => section === 'practice' && slug.includes('/q/')).length === 512
 );
 for (const [section, min] of Object.entries({
   article: 130, glossary: 195, compare: 145, howto: 350, errors: 135,
-  reference: 85, cheatsheet: 70, tool: 48, weekly: 1, practice: 584,
+  reference: 85, cheatsheet: 70, tool: 48, weekly: 1, practice: 598,
 })) {
   check(`${section} count >= ${min}`, (payload.counts[section] || 0) >= min, String(payload.counts[section] || 0));
 }

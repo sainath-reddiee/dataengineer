@@ -12,13 +12,13 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-23",
-  "totalPages": 2254,
-  "totalArticles": 304,
+  "totalPages": 2275,
+  "totalArticles": 313,
   "countsBySection": {
     "home": 1,
-    "articles": 305,
+    "articles": 314,
     "weekly": 1,
-    "practice": 584,
+    "practice": 585,
     "how-to": 360,
     "errors": 141,
     "reference": 91,
@@ -28,7 +28,7 @@
     "concepts": 102,
     "cheatsheets": 83,
     "roadmaps": 4,
-    "interview-prep": 3,
+    "interview-prep": 14,
     "category": 13,
     "tag": 79,
     "about": 1,
@@ -50,8 +50,8 @@
     {
       "url": "https://dataengineerhub.blog/",
       "section": "home",
-      "title": "Data Engineer Blog: Snowflake, dbt, SQL & Pipelines",
-      "summary": "Data engineering tutorials from production work: Snowflake, dbt, SQL, Airflow, practice tests, tools and reference guides.",
+      "title": "DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers",
+      "summary": "Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.",
       "author": "Sainath Reddy"
     },
     {
@@ -2190,6 +2190,69 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/",
+      "section": "articles",
+      "title": "Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task",
+      "summary": "How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/",
+      "section": "articles",
+      "title": "Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke",
+      "summary": "Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/",
+      "section": "articles",
+      "title": "The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation",
+      "summary": "How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/batch-scoring-snowflake-cortex-dbt/",
+      "section": "articles",
+      "title": "Batch Scoring in Snowflake with Cortex and dbt: A Lab-Tested Pattern, Honestly Labelled",
+      "summary": "How to design batch ML inference inside Snowflake with Cortex functions and dbt: feature tables, idempotent scoring runs, cost guardrails, and when to leave the warehouse.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/",
+      "section": "articles",
+      "title": "Serving-Model Design: From Gold Tables to BI, APIs and Reverse ETL Without Breaking Consumers",
+      "summary": "Design a serving layer on Gold tables with explicit contracts for BI, APIs and reverse ETL: grain, freshness, versioning, and breaking-change rules that keep consumers safe.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/end-to-end-tests-cloud-medallion-snowflake-dbt-airflow/",
+      "section": "articles",
+      "title": "End-to-End Tests for a Cloud Medallion: Snowflake, dbt and Airflow Without the Flakiness",
+      "summary": "A practical end-to-end testing strategy for a Snowflake medallion built with dbt and Airflow: test pyramid, seeded fixtures, reconciliation checks, and CI gates that catch real breaks.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/refactoring-1000-line-sql-into-dbt-models/",
+      "section": "articles",
+      "title": "Refactoring a 1,000-Line SQL Query into dbt Models Without Changing the Numbers",
+      "summary": "A behaviour-first method for splitting a legacy thousand-line SQL query into staging, intermediate, and mart dbt models, with before/after code and reconciliation proof.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/python-in-ai-age-sql-first-data-engineers/",
+      "section": "articles",
+      "title": "Python in the AI Age for SQL-First Data Engineers: Specify, Test, Then Let AI Draft",
+      "summary": "SQL-first engineers do not need to become software engineers. Learn the compact Python subset that matters, a test-gated AI workflow with pytest, and a qualitative India hiring lens.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/",
+      "section": "articles",
+      "title": "The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens",
+      "summary": "Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/weekly/",
       "section": "weekly",
       "title": "Data Stack Weekly",
@@ -2208,13 +2271,6 @@
       "section": "practice",
       "title": "Apache Airflow Fundamentals Practice Test",
       "summary": "Scenario practice for Airflow: DAG parsing, catchup, deferrable sensors, XCom, executors, and idempotent tasks.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/mock-exam/",
-      "section": "practice",
-      "title": "Airflow Fundamentals Timed Mock Exam",
-      "summary": "Timed Airflow Fundamentals mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -2320,13 +2376,6 @@
       "section": "practice",
       "title": "AWS Data Engineer Associate Practice Test",
       "summary": "Free interactive practice tests for the AWS Certified Data Engineer - Associate (DEA-C01) exam with instant feedback, domain-level scoring, and detailed explanations.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/aws-de-associate/mock-exam/",
-      "section": "practice",
-      "title": "AWS DE Associate Timed Mock Exam",
-      "summary": "Timed AWS DE Associate mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -3065,13 +3114,6 @@
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/practice/databricks-de/mock-exam/",
-      "section": "practice",
-      "title": "Databricks DE Associate Timed Mock Exam",
-      "summary": "Timed Databricks DE Associate mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
-      "author": "Sainath Reddy"
-    },
-    {
       "url": "https://dataengineerhub.blog/practice/databricks-de/topics/lakehouse-platform/",
       "section": "practice",
       "title": "Databricks Lakehouse Platform - Databricks DE Associate Study Guide",
@@ -3250,7 +3292,7 @@
       "url": "https://dataengineerhub.blog/practice/databricks-de/q/lakehouse-platform-databricks-assistant/",
       "section": "practice",
       "title": "Lakehouse Platform Databricks Assistant — Databricks DE Associate Practice",
-      "summary": "Databricks Assistant (AI/BI Genie) is a context-aware AI helper that:",
+      "summary": "Databricks Assistant — distinct from AI/BI Genie, the natural-language Q&A product for business users — is a context-aware AI helper that:",
       "author": "Sainath Reddy"
     },
     {
@@ -3551,7 +3593,7 @@
       "url": "https://dataengineerhub.blog/practice/databricks-de/q/structured-streaming-output-modes/",
       "section": "practice",
       "title": "Structured Streaming Output Modes — Databricks DE Associate Practice",
-      "summary": "A streaming aggregation groupBy(window(...)).count() writes to a Delta sink. Which output mode is REQUIRED?",
+      "summary": "A streaming aggregation groupBy(window(...)).count() writes directly to a Delta sink, and downstream wants each window once, finalised. Which output mode fits the direct Delta sink?",
       "author": "Sainath Reddy"
     },
     {
@@ -3817,14 +3859,7 @@
       "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/",
       "section": "practice",
       "title": "dbt Analytics Engineering Certification Practice Test",
-      "summary": "Scenario practice for the dbt Analytics Engineering Certification: incremental models, tests, contracts, snapshots, and slim CI.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/mock-exam/",
-      "section": "practice",
-      "title": "dbt Analytics Engineering Timed Mock Exam",
-      "summary": "Timed dbt Analytics Engineering mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
+      "summary": "Scenario practice for the dbt Analytics Engineering Certification: incremental models, tests, contracts, snapshots, and slim CI. A focused scenario bank, not a full-length replica of the 65-question exam.",
       "author": "Sainath Reddy"
     },
     {
@@ -3947,17 +3982,38 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/slim-ci-stale-prod-manifest/",
+      "section": "practice",
+      "title": "Slim CI Stale Prod Manifest — dbt Analytics Engineering Practice",
+      "summary": "Slim CI runs dbt build -s state:modified+ --defer --state ./prod-artifacts. Lately every pull request selects hundreds of models, and deferred refs sometimes point at production relations that were…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/slim-ci-defer-favor-state-stale-schema/",
+      "section": "practice",
+      "title": "Slim CI Defer Favor State Stale Schema — dbt Analytics Engineering Practice",
+      "summary": "Slim CI reuses one shared CI schema across pull requests. A changed mart passes CI, then fails in production: in CI its unselected upstream staging model resolved to a stale table left in the CI…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-hard-deletes-stay-current/",
+      "section": "practice",
+      "title": "Snapshot Hard Deletes Stay Current — dbt Analytics Engineering Practice",
+      "summary": "A dbt snapshot tracks customers with the timestamp strategy. When a customer is deleted from the source, their snapshot row keeps dbt_valid_to as null forever, so the current-customer count finance…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-timestamp-missed-changes/",
+      "section": "practice",
+      "title": "Snapshot Timestamp Missed Changes — dbt Analytics Engineering Practice",
+      "summary": "A nightly snapshot uses strategy: timestamp on updated_at. Two problems surface: one source write path updates status without bumping updated_at, so those changes never version; and a customer who…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/dimensional-modeling/",
       "section": "practice",
       "title": "Dimensional Modeling Practice Test",
       "summary": "Scenario practice for facts, grains, SCD, surrogate keys, bridges, and semi-additive measures.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/mock-exam/",
-      "section": "practice",
-      "title": "Dimensional Modeling Timed Mock Exam",
-      "summary": "Timed Dimensional Modeling mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -4062,14 +4118,7 @@
       "url": "https://dataengineerhub.blog/practice/fabric-de/",
       "section": "practice",
       "title": "Microsoft Fabric Data Engineer Practice Test (DP-700)",
-      "summary": "Scenario practice for the Fabric Data Engineer Associate exam: pipelines, OneLake, mirroring, eventstreams, warehouse security, and capacity.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/fabric-de/mock-exam/",
-      "section": "practice",
-      "title": "Fabric Data Engineer Timed Mock Exam",
-      "summary": "Timed Fabric Data Engineer mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
+      "summary": "Scenario practice for the Fabric Data Engineer Associate exam: pipelines, OneLake, mirroring, eventstreams, warehouse security, and capacity. A focused scenario bank, not a full-length replica of the DP-700 exam.",
       "author": "Sainath Reddy"
     },
     {
@@ -4174,7 +4223,7 @@
       "url": "https://dataengineerhub.blog/practice/fabric-de/q/direct-lake-not-import/",
       "section": "practice",
       "title": "Direct Lake not Import — Fabric Data Engineer Practice",
-      "summary": "A semantic model over a two-billion-row warehouse fact is imported overnight and is already stale by the time finance opens it. Analysts need Power BI over that fact without copying it into the…",
+      "summary": "A semantic model over a two-billion-row warehouse fact is imported overnight and is already stale by the time finance opens it. The workspace runs on an F128-class capacity, sized for that table.…",
       "author": "Sainath Reddy"
     },
     {
@@ -4195,14 +4244,7 @@
       "url": "https://dataengineerhub.blog/practice/gcp-pde/",
       "section": "practice",
       "title": "Google Professional Data Engineer Practice Test",
-      "summary": "Scenario practice for the Professional Data Engineer exam: BigQuery, Dataflow, Pub/Sub, Composer, IAM, and lake design.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/gcp-pde/mock-exam/",
-      "section": "practice",
-      "title": "GCP Data Engineer Timed Mock Exam",
-      "summary": "Timed GCP Data Engineer mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
+      "summary": "Scenario practice for the Professional Data Engineer exam: BigQuery, Dataflow, Pub/Sub, Composer, IAM, and lake design. A focused scenario bank, not a full-length replica of the Professional Data Engineer exam.",
       "author": "Sainath Reddy"
     },
     {
@@ -4332,13 +4374,6 @@
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/mock-exam/",
-      "section": "practice",
-      "title": "Kafka Fundamentals Timed Mock Exam",
-      "summary": "Timed Kafka Fundamentals mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
-      "author": "Sainath Reddy"
-    },
-    {
       "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/topics/partitions/",
       "section": "practice",
       "title": "Partitions and groups - Kafka Fundamentals Study Guide",
@@ -4441,13 +4476,6 @@
       "section": "practice",
       "title": "PySpark for Data Engineers Practice Test",
       "summary": "Scenario practice for production PySpark: the driver, shuffles, broadcast joins, skew, and streaming watermarks.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/pyspark-de/mock-exam/",
-      "section": "practice",
-      "title": "PySpark for Data Engineers Timed Mock Exam",
-      "summary": "Timed PySpark for Data Engineers mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -4556,13 +4584,6 @@
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/practice/python-de/mock-exam/",
-      "section": "practice",
-      "title": "Python for Data Engineers Timed Mock Exam",
-      "summary": "Timed Python for Data Engineers mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
-      "author": "Sainath Reddy"
-    },
-    {
       "url": "https://dataengineerhub.blog/practice/python-de/topics/memory/",
       "section": "practice",
       "title": "Memory and dataframes - Python for Data Engineers Study Guide",
@@ -4661,17 +4682,59 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/cursor-pagination-stable-under-inserts/",
+      "section": "practice",
+      "title": "Cursor Pagination Stable Under Inserts — Python for Data Engineers Practice",
+      "summary": "A nightly Python sync pages through an orders API with ?offset=0&limit=500, then offset=500, and so on, sorted by created_at. New orders land during the run. Some orders arrive twice in the warehouse…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/pagination-checkpoint-after-page-commit/",
+      "section": "practice",
+      "title": "Pagination Checkpoint After Page Commit — Python for Data Engineers Practice",
+      "summary": "An API backfill walks 400 cursor pages and appends each page to a raw table. The worker is killed around page 237. Restarting from page 1 takes hours and appends a second copy of the first 236 pages,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/rate-limit-429-retry-after/",
+      "section": "practice",
+      "title": "Rate Limit 429 Retry After — Python for Data Engineers Practice",
+      "summary": "Halfway through a paginated extract the API starts returning 429 Too Many Requests with Retry-After: 120. Your client retries the same page after 1 second, five times, then fails the job — and three…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/pagination-termination-next-link-not-short-page/",
+      "section": "practice",
+      "title": "Pagination Termination Next Link not Short Page — Python for Data Engineers Practice",
+      "summary": "Your extract loop stops when a page returns fewer rows than page_size=500, assuming a short page must be the last one. The vendor then starts filtering deleted records server-side: some middle pages…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/retry-only-transient-errors/",
+      "section": "practice",
+      "title": "Retry Only Transient Errors — Python for Data Engineers Practice",
+      "summary": "A Python ingestion client wraps every API call in a blanket retry: any exception or non-200 status is retried five times. A vendor schema change now returns 400 on every request, so each run burns…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/backoff-jitter-thundering-herd/",
+      "section": "practice",
+      "title": "Backoff Jitter Thundering Herd — Python for Data Engineers Practice",
+      "summary": "Two hundred Python workers call the same API. When it returns 503, every worker retries after exactly 2, then 4, then 8 seconds. The API recovers briefly, gets hit by 200 synchronised retries at…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/idempotency-key-unknown-outcome/",
+      "section": "practice",
+      "title": "Idempotency Key Unknown Outcome — Python for Data Engineers Practice",
+      "summary": "Your client POSTs an import job to a vendor API that supports an Idempotency-Key header. The request times out — you never learn whether the server committed it. Retrying as-is sometimes creates two…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/snowpro-core/",
       "section": "practice",
       "title": "SnowPro Core Certification Practice Test",
       "summary": "Free interactive practice tests for the Snowflake SnowPro Core certification with instant feedback, topic-level scoring, and detailed explanations.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/snowpro-core/mock-exam/",
-      "section": "practice",
-      "title": "SnowPro Core Timed Mock Exam",
-      "summary": "Timed SnowPro Core mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -4804,7 +4867,7 @@
       "url": "https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-auto-suspend/",
       "section": "practice",
       "title": "Warehouse Auto Suspend — SnowPro Core Practice",
-      "summary": "What is the minimum value for AUTO_SUSPEND on a Snowflake virtual warehouse?",
+      "summary": "A team sets AUTO_SUSPEND = 60 on a bursty Snowflake warehouse and asks whether going lower would save more. What is the practical floor, and why?",
       "author": "Sainath Reddy"
     },
     {
@@ -5126,7 +5189,7 @@
       "url": "https://dataengineerhub.blog/practice/snowpro-core/q/mfa-enforcement/",
       "section": "practice",
       "title": "Mfa Enforcement — SnowPro Core Practice",
-      "summary": "Which parameter enforces MFA for a specific user logging in with password auth?",
+      "summary": "How is MFA enforced for a specific Snowflake user who logs in with password authentication?",
       "author": "Sainath Reddy"
     },
     {
@@ -5417,17 +5480,31 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-catalog-ownership-managed-vs-external/",
+      "section": "practice",
+      "title": "Iceberg Catalog Ownership Managed vs External — SnowPro Core Practice",
+      "summary": "A lakehouse table already lives in Apache Iceberg with AWS Glue as its catalog; Spark jobs write it and run its compaction, and that ownership must not move. The analytics team now wants to query and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-external-catalog-maintenance-owner/",
+      "section": "practice",
+      "title": "Iceberg External Catalog Maintenance Owner — SnowPro Core Practice",
+      "summary": "An externally managed Iceberg table (external catalog, Snowflake querying it) has slowed down over two months of small streaming writes: thousands of small Parquet files, growing delete files, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-schema-evolution-field-ids/",
+      "section": "practice",
+      "title": "Iceberg Schema Evolution Field IDs — SnowPro Core Practice",
+      "summary": "An Iceberg table read by both Snowflake and Spark needs a column renamed (cust_nm to customer_name) and a new nullable column added. Two years of Parquet files carry the old name and lack the new…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/snowpro-genai/",
       "section": "practice",
       "title": "SnowPro Specialty: Gen AI Practice Test",
       "summary": "Free interactive practice tests for the Snowflake SnowPro Specialty: Generative AI certification with Cortex AI, LLMs, and RAG questions.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/snowpro-genai/mock-exam/",
-      "section": "practice",
-      "title": "SnowPro Gen AI Timed Mock Exam",
-      "summary": "Timed SnowPro Gen AI mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -5553,7 +5630,7 @@
       "url": "https://dataengineerhub.blog/practice/snowpro-genai/q/ai-sentiment-scores/",
       "section": "practice",
       "title": "AI Sentiment Scores — SnowPro Gen AI Practice",
-      "summary": "AI_SENTIMENT returns a score in the range:",
+      "summary": "What does the current AI_SENTIMENT function return for a piece of text?",
       "author": "Sainath Reddy"
     },
     {
@@ -5595,7 +5672,7 @@
       "url": "https://dataengineerhub.blog/practice/snowpro-genai/q/ai-redact-pii/",
       "section": "practice",
       "title": "AI Redact Pii — SnowPro Gen AI Practice",
-      "summary": "AI_REDACT_PII does what?",
+      "summary": "AI_REDACT does what?",
       "author": "Sainath Reddy"
     },
     {
@@ -6177,13 +6254,6 @@
       "section": "practice",
       "title": "SQL for Data Engineers Practice Test",
       "summary": "Scenario practice for warehouse SQL: grain, fan-out, anti-joins, windows, and filters that still scan.",
-      "author": "Sainath Reddy"
-    },
-    {
-      "url": "https://dataengineerhub.blog/practice/sql-de/mock-exam/",
-      "section": "practice",
-      "title": "SQL for Data Engineers Timed Mock Exam",
-      "summary": "Timed SQL for Data Engineers mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.",
       "author": "Sainath Reddy"
     },
     {
@@ -15066,7 +15136,84 @@
       "url": "https://dataengineerhub.blog/interview-prep/",
       "section": "interview-prep",
       "title": "Data Engineering Interview Prep",
-      "summary": "Interview questions, cheat sheets and a 14-day prep plan.",
+      "summary": "Interview tracks by stack: say-as-is answers, traps, worked proof and drills.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/airflow/",
+      "section": "interview-prep",
+      "title": "Airflow Interview Prep Track",
+      "summary": "DAG design, backfill and idempotency, sensors, XCom, Airflow 3 and Cosmos — orchestration ownership questions.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/aws/",
+      "section": "interview-prep",
+      "title": "AWS Interview Prep Track",
+      "summary": "S3 landing design, Glue and Athena, Step Functions, IAM and Snowflake-on-AWS integration — JD depth, lab-labelled.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/behavioural/",
+      "section": "interview-prep",
+      "title": "Behavioural & STAR Interview Prep Track",
+      "summary": "Ownership, conflict, incidents, judgement and motivation — STAR stories structured so the numbers land first.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/dbt/",
+      "section": "interview-prep",
+      "title": "dbt Interview Prep Track",
+      "summary": "Layering, incremental models, snapshots, tests and contracts, macros, slim CI and scheduling — production dbt, say-as-is.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/india/",
+      "section": "interview-prep",
+      "title": "India hiring layer Interview Prep Track",
+      "summary": "In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and cert ROI.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/modelling-dq/",
+      "section": "interview-prep",
+      "title": "Modelling & DQ Interview Prep Track",
+      "summary": "Dimensional modelling, SCD, metric contracts, SodaCL gates, quarantine and replay — trust questions with numbers.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/python/",
+      "section": "interview-prep",
+      "title": "Python Interview Prep Track",
+      "summary": "API ingestion, retries and idempotency, files and formats, dataframe decisions and testing — lab-labelled for SQL-first engineers.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/snowflake/",
+      "section": "interview-prep",
+      "title": "Snowflake Interview Prep Track",
+      "summary": "Architecture, warehouse cost, loading and CDC, performance, governance, Cortex and Iceberg — the questions Snowflake loops actually chain.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/spark-kafka/",
+      "section": "interview-prep",
+      "title": "Spark, Kafka & Databricks Interview Prep Track",
+      "summary": "Partitioning and skew, delivery semantics, watermarks and platform decisions — decision-level, honest about depth.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/sql/",
+      "section": "interview-prep",
+      "title": "SQL Interview Prep Track",
+      "summary": "Grain, joins, windows, aggregation correctness, SCD2 and performance narration — pattern recognition with trap-bearing worked examples.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/interview-prep/system-design/",
+      "section": "interview-prep",
+      "title": "System design Interview Prep Track",
+      "summary": "Twelve worked scenarios: clarify, grain and contracts, ingestion, modelling, quality gates, serving, cost, failure and replay.",
       "author": "Sainath Reddy"
     },
     {

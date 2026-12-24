@@ -80,6 +80,11 @@ export function pruneSitemapFile(sitemapPath, distDir, io = fs) {
   }
 
   const xml = io.readFileSync(sitemapPath, 'utf8');
+  // Index files (sitemap.xml alias + sitemap-index.xml) list children,
+  // not URLs — never rewrite them as urlsets (WS4 P0-1).
+  if (xml.includes('<sitemapindex')) {
+    return { removed: [], kept: 0, skipped: true, sitemapPath };
+  }
   const result = filterSitemapXml(xml, distDir, io);
   if (result.removed.length > 0) {
     io.writeFileSync(sitemapPath, result.xml, 'utf8');
@@ -90,10 +95,20 @@ export function pruneSitemapFile(sitemapPath, distDir, io = fs) {
 export function pruneSitemaps({ rootDir } = {}, io = fs) {
   const root = rootDir || path.join(__dirname, '..');
   const distDir = path.join(root, 'dist');
-  return [
-    path.join(root, 'public', 'sitemap.xml'),
-    path.join(root, 'dist', 'sitemap.xml'),
-  ].map((sitemapPath) => pruneSitemapFile(sitemapPath, distDir, io));
+  // Per-section children in public/ and dist/ (WS4 P0-1), plus the
+  // legacy single-file locations for older checkouts.
+  const candidates = [];
+  for (const dir of [path.join(root, 'public'), distDir]) {
+    candidates.push(path.join(dir, 'sitemap.xml'));
+    try {
+      for (const name of io.readdirSync(dir)) {
+        if (/^sitemap-[a-z-]+\.xml$/.test(name) && name !== 'sitemap-index.xml') {
+          candidates.push(path.join(dir, name));
+        }
+      }
+    } catch { /* dir absent: pruneSitemapFile skips */ }
+  }
+  return [...new Set(candidates)].map((sitemapPath) => pruneSitemapFile(sitemapPath, distDir, io));
 }
 
 function isDirectRun() {

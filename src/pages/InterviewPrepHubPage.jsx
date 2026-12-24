@@ -225,7 +225,7 @@ export default function InterviewPrepHubPage() {
                   <p>
                     Underneath the tracks: <Link to="/cheatsheets/category/interview/">interview cheat sheets</Link> for
                     scan-ready revision, <Link to="/articles">articles</Link> for deep dives,{' '}
-                    <Link to="/concepts">concepts</Link> for production decisions, and{' '}
+                    the <Link to="/concepts">concepts atlas — production decisions, not definitions</Link>, and{' '}
                     <Link to="/tools">tools</Link> you can run during prep.
                   </p>
                 </div>

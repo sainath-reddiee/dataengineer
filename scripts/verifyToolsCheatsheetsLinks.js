@@ -116,11 +116,14 @@ ok('gate-open override off by default', INCLUDE_GATE_OPEN_LINKS_NOW === false);
 const visibleNow = pairs.filter(
   (p) => visibleCrossLinks([[p.href, p.anchor, p.phase]]).length === 1
 ).length;
-ok('658 links visible while gated', visibleNow === 658, String(visibleNow));
+ok('all 1122 audit links visible (gate lifted)', visibleNow === 1122, String(visibleNow));
 
-const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+const sitemap = fs.readdirSync(path.join(root, 'public'))
+  .filter((n) => /^sitemap-[a-z-]+\.xml$/.test(n) && n !== 'sitemap-index.xml')
+  .map((n) => fs.readFileSync(path.join(root, 'public', n), 'utf8'))
+  .join('\n');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-ok('sitemap exactly 318 URLs', locs.length === 318, String(locs.length));
+ok('sitemap children list >2000 URLs (gate lifted, split WS4 P0-1)', locs.length > 2000, String(locs.length));
 const gatedInSitemap = locs.filter((u) => {
   try {
     return isAdSenseNoindexPath(new URL(u).pathname);

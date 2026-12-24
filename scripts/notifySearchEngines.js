@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const SITE_URL = 'https://dataengineerhub.blog';
-const SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
+const SITEMAP_URL = `${SITE_URL}/sitemap-index.xml`;
 const NOTIFICATION_CACHE = path.join(__dirname, '..', '.notification-cache.json');
 
 // Generate or load IndexNow API key

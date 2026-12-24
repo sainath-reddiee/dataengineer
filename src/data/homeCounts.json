@@ -1,6 +1,78 @@
 {
   "frontPagePosts": [
     {
+      "slug": "cosmos-dbt-airflow-production-pattern",
+      "title": "Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task",
+      "excerpt": "How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "elementary-dbt-observability-vs-sodacl",
+      "title": "Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke",
+      "excerpt": "Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "data-quarantine-pattern-runbook-snowflake-dbt",
+      "title": "The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation",
+      "excerpt": "How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "batch-scoring-snowflake-cortex-dbt",
+      "title": "Batch Scoring in Snowflake with Cortex and dbt: A Lab-Tested Pattern, Honestly Labelled",
+      "excerpt": "How to design batch ML inference inside Snowflake with Cortex functions and dbt: feature tables, idempotent scoring runs, cost guardrails, and when to leave the warehouse.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "serving-model-design-gold-bi-api-reverse-etl-contracts",
+      "title": "Serving-Model Design: From Gold Tables to BI, APIs and Reverse ETL Without Breaking Consumers",
+      "excerpt": "Design a serving layer on Gold tables with explicit contracts for BI, APIs and reverse ETL: grain, freshness, versioning, and breaking-change rules that keep consumers safe.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow",
+      "title": "End-to-End Tests for a Cloud Medallion: Snowflake, dbt and Airflow Without the Flakiness",
+      "excerpt": "A practical end-to-end testing strategy for a Snowflake medallion built with dbt and Airflow: test pyramid, seeded fixtures, reconciliation checks, and CI gates that catch real breaks.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "refactoring-1000-line-sql-into-dbt-models",
+      "title": "Refactoring a 1,000-Line SQL Query into dbt Models Without Changing the Numbers",
+      "excerpt": "A behaviour-first method for splitting a legacy thousand-line SQL query into staging, intermediate, and mart dbt models, with before/after code and reconciliation proof.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "python-in-ai-age-sql-first-data-engineers",
+      "title": "Python in the AI Age for SQL-First Data Engineers: Specify, Test, Then Let AI Draft",
+      "excerpt": "SQL-first engineers do not need to become software engineers. Learn the compact Python subset that matters, a test-gated AI workflow with pytest, and a qualitative India hiring lens.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
+      "slug": "in-demand-data-engineer-ai-age-india-snowflake-cortex",
+      "title": "The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens",
+      "excerpt": "Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.",
+      "date": "2026-12-23T15:50:00",
+      "category": "Articles",
+      "tags": []
+    },
+    {
       "slug": "dbt-unit-test-join-leading-zero-lost-identifier",
       "title": "A dbt unit test for the join that kept every row and lost an identifier",
       "excerpt": "A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.",
@@ -281,229 +353,10 @@
           "slug": "data-quality"
         }
       ]
-    },
-    {
-      "slug": "relational-model-explained",
-      "title": "The Relational Model Explained: Tables, Keys and Why It Still Runs Data",
-      "excerpt": "The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd&#x27;s 1970 idea.",
-      "date": "2026-12-20T14:35:00",
-      "category": "SQL",
-      "tags": [
-        {
-          "slug": "relational-model"
-        },
-        {
-          "slug": "sql"
-        },
-        {
-          "slug": "data-modelling"
-        },
-        {
-          "slug": "normalisation"
-        },
-        {
-          "slug": "databases"
-        }
-      ]
-    },
-    {
-      "slug": "inmon-vs-kimball",
-      "title": "Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically",
-      "excerpt": "Inmon versus Kimball data warehouse design: corporate information factory versus dimensional modelling, where each wins, how modern teams combine them, and what to build first.",
-      "date": "2026-12-20T14:34:00",
-      "category": "Articles",
-      "tags": [
-        {
-          "slug": "inmon"
-        },
-        {
-          "slug": "kimball"
-        },
-        {
-          "slug": "dimensional-modelling"
-        },
-        {
-          "slug": "data-warehouse"
-        },
-        {
-          "slug": "data-modelling"
-        }
-      ]
-    },
-    {
-      "slug": "full-table-scan-explained",
-      "title": "Full Table Scan Explained: When It Is Fine and When It Is a Fire",
-      "excerpt": "A full table scan reads every partition of a table. When that is the correct plan, when it signals broken pruning or a missing filter, and how to diagnose it from a Snowflake query profile.",
-      "date": "2026-12-20T14:33:00",
-      "category": "Snowflake",
-      "tags": [
-        {
-          "slug": "full-table-scan"
-        },
-        {
-          "slug": "snowflake"
-        },
-        {
-          "slug": "query-optimisation"
-        },
-        {
-          "slug": "partition-pruning"
-        },
-        {
-          "slug": "sql"
-        }
-      ]
-    },
-    {
-      "slug": "delta-load-incremental-loading",
-      "title": "Delta Load Explained: Incremental Loading Without Losing Rows",
-      "excerpt": "Delta load explained: watermark-based incremental loading, change detection, merge keys, late and deleted rows, reconciliation, and when a full load beats a clever delta.",
-      "date": "2026-12-20T14:32:00",
-      "category": "Articles",
-      "tags": [
-        {
-          "slug": "delta-load"
-        },
-        {
-          "slug": "incremental-loading"
-        },
-        {
-          "slug": "cdc"
-        },
-        {
-          "slug": "watermark"
-        },
-        {
-          "slug": "data-pipelines"
-        }
-      ]
-    },
-    {
-      "slug": "dataops-practices-data-teams-guide",
-      "title": "DataOps: Running Data Pipelines Like Software, Without the Theatre",
-      "excerpt": "DataOps applies version control, CI, automated testing, observability and clear ownership to data pipelines. The practices that actually reduce incidents, in the order a small team should adopt them.",
-      "date": "2026-12-20T14:31:00",
-      "category": "dbt",
-      "tags": [
-        {
-          "slug": "dataops"
-        },
-        {
-          "slug": "dbt"
-        },
-        {
-          "slug": "ci-cd"
-        },
-        {
-          "slug": "data-quality"
-        },
-        {
-          "slug": "airflow"
-        }
-      ]
-    },
-    {
-      "slug": "data-warehouse-explained",
-      "title": "What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition",
-      "excerpt": "What a data warehouse is, how it differs from a database, data lake and lakehouse, the layers inside one, and the modelling and cost decisions that decide whether yours works.",
-      "date": "2026-12-20T14:30:00",
-      "category": "Snowflake",
-      "tags": [
-        {
-          "slug": "data-warehouse"
-        },
-        {
-          "slug": "data-modelling"
-        },
-        {
-          "slug": "olap"
-        },
-        {
-          "slug": "snowflake"
-        },
-        {
-          "slug": "data-engineering"
-        }
-      ]
-    },
-    {
-      "slug": "data-notebooks-jupyter-explained",
-      "title": "Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype",
-      "excerpt": "What data notebooks are, why Jupyter-style cells changed analysis, where notebooks shine and where they quietly rot production pipelines, and how to use them with engineering discipline.",
-      "date": "2026-12-20T14:29:00",
-      "category": "Python",
-      "tags": [
-        {
-          "slug": "notebooks"
-        },
-        {
-          "slug": "jupyter"
-        },
-        {
-          "slug": "python"
-        },
-        {
-          "slug": "data-engineering"
-        },
-        {
-          "slug": "databricks"
-        },
-        {
-          "slug": "concepts"
-        }
-      ]
-    },
-    {
-      "slug": "data-engineering-lifecycle-explained",
-      "title": "The Data Engineering Lifecycle, End to End",
-      "excerpt": "Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner&#x27;s map of the data engineering lifecycle and where projects actually fail.",
-      "date": "2026-12-20T14:28:00",
-      "category": "Snowflake",
-      "tags": [
-        {
-          "slug": "data-engineering-lifecycle"
-        },
-        {
-          "slug": "ingestion"
-        },
-        {
-          "slug": "transformation"
-        },
-        {
-          "slug": "snowflake"
-        },
-        {
-          "slug": "dbt"
-        }
-      ]
-    },
-    {
-      "slug": "data-engineering-architecture",
-      "title": "Data Engineering Architecture: Layers, Decisions and Failure Modes",
-      "excerpt": "Data engineering architecture explained: ingestion, storage, transformation, orchestration, serving and governance layers, the decisions at each boundary, and how architectures fail in production.",
-      "date": "2026-12-20T14:27:00",
-      "category": "Articles",
-      "tags": [
-        {
-          "slug": "data-architecture"
-        },
-        {
-          "slug": "data-engineering"
-        },
-        {
-          "slug": "pipelines"
-        },
-        {
-          "slug": "orchestration"
-        },
-        {
-          "slug": "governance"
-        }
-      ]
     }
   ],
-  "generatedAt": "2026-12-23T14:48:32.895Z",
-  "articles": 304,
+  "generatedAt": "2026-12-23T19:06:38.386Z",
+  "articles": 313,
   "reference": {
     "concepts": 101,
     "how-to": 359,

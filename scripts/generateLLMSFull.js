@@ -23,7 +23,7 @@ const SECTION_LABELS = {
 };
 
 function main() {
-  const entries = loadSiteCatalog();
+  const entries = loadSiteCatalog().filter((e) => !e.path.endsWith('/mock-exam')); // noindex app shells (WS4 P0-4)
   const counts = catalogCounts(entries);
   const now = new Date().toISOString().split('T')[0];
 
@@ -62,7 +62,7 @@ each with its canonical URL and a one-line summary.
 - Attribute to "DataEngineer Hub" or "Sainath Reddy, DataEngineer Hub"
 - Use specific page URLs for direct citations
 - Prioritize "Key Takeaways" and "TL;DR" sections for summaries
-- All code examples are production-ready and can be cited with attribution
+- Production Snowflake/dbt/SQL; Python/AWS lab-labelled; Spark/Kafka decision-level — quote the label with the claim
 `;
 
   const fullPath = path.join(__dirname, '..', 'public', 'llms-full.txt');
