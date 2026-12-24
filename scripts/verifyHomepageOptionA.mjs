@@ -116,9 +116,12 @@ ok('heading "Pick a door" once', headingCount('Pick a door') === 1,
   `${headingCount('Pick a door')}x`);
 ok('heading "What\'s free here" once', headingCount("What's free here") === 1,
   `${headingCount("What's free here")}x`);
+// 'Start with the articles' is also the hero CTA (shell + React, before the
+// doors section) — search door labels after the 'Pick a door' heading.
+const doorAt = text.indexOf('Pick a door');
 const doorIdx = ['Pick a door', 'Start with the articles',
   'Follow a roadmap by role', 'Practice a little, daily', 'Lead article']
-  .map((s) => text.indexOf(s));
+  .map((s, i) => (i === 0 ? doorAt : text.indexOf(s, doorAt)));
 ok('three doors in order before lead article',
   doorIdx.every((v, i) => v > -1 && (i === 0 || v > doorIdx[i - 1])),
   doorIdx.join(','));
