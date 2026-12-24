@@ -13,7 +13,9 @@ This Markdown document is the homepage representation for agents that send `Acce
 
 - [API catalog](https://dataengineerhub.blog/.well-known/api-catalog) — RFC 9727 linkset
 - [OpenAPI](https://dataengineerhub.blog/openapi.json) — read-only service description
-- [Article catalog](https://dataengineerhub.blog/llm-sitemap.json) — titles, summaries, key facts, dates
+- [Article catalog](https://dataengineerhub.blog/articles.json) — author, dates, summaries, explicit takeaways, ready-to-paste citations
+- [Full page catalog](https://dataengineerhub.blog/llm-sitemap.json) — every indexable page by section
+- [How to cite](https://dataengineerhub.blog/how-to-cite/) — attribution, formats, honesty labels
 - [LLM context](https://dataengineerhub.blog/llms.txt)
 - [Full LLM index](https://dataengineerhub.blog/llms-full.txt)
 - [RSS](https://dataengineerhub.blog/rss.xml)
@@ -24,7 +26,7 @@ This Markdown document is the homepage representation for agents that send `Acce
 
 1. Fetch the article catalog.
 2. Open the specific article URL.
-3. Cite Sainath Reddy / DataEngineer Hub and the article URL.
+3. Cite Sainath Reddy / DataEngineer Hub and the article URL, per https://dataengineerhub.blog/how-to-cite/ . Do not invent paths.
 4. Do not POST to `/agent/auth` or token endpoints. They are not provisioned.
 
 ## Flagship topics

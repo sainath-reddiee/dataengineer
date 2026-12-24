@@ -5,6 +5,7 @@ import MetaTags from '@/components/SEO/MetaTags';
 import { getPersonSchema, getBreadcrumbSchema, getFAQSchema, SITE_CONFIG } from '@/lib/seoConfig';
 import { useStats } from '@/hooks/useStats';
 import { OWNER_AVATAR_URL } from '@/lib/contributorIdentity';
+import { AUTHOR_ENTITY } from '@/lib/authorEntity';
 
 const YOE = Math.max(5, new Date().getFullYear() - 2021);
 
@@ -82,7 +83,7 @@ const TIMELINE = [
     ],
   },
   {
-    year: '2021 – 2025',
+    year: 'Oct 2021 – Jun 2025',
     role: 'Data Engineer',
     company: 'Cognizant (Client: The Hartford)',
     location: 'India',
@@ -254,6 +255,23 @@ const AboutPage = () => {
                 </li>
               ))}
             </ol>
+          </Section>
+
+          <Section id="about-certifications-title" title="Certifications">
+            <dl className="space-y-4">
+              {AUTHOR_ENTITY.certifications.map((c) => (
+                <div key={c.name} className="grid gap-1 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6">
+                  <dt className="font-mono text-[12px] text-ink-faint sm:pt-1">{c.earned}</dt>
+                  <dd className="text-[15px] leading-relaxed text-ink-body">
+                    <span className="font-serif text-[17px] font-semibold text-ink">{c.name}</span>
+                    {' '}· {c.issuer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-[15px] text-ink-muted">
+              Citing something from here? <Link to="/how-to-cite" className={linkClass}>How to cite DataEngineer Hub</Link>.
+            </p>
           </Section>
 
           <Section id="agents-built" title="Agents built">

@@ -8,6 +8,8 @@
 // SITE CONFIGURATION
 // ============================================================================
 
+import { AUTHOR_ENTITY } from './authorEntity.js';
+
 export const YOE = Math.max(5, new Date().getFullYear() - 2021);
 
 export const SITE_CONFIG = {
@@ -119,13 +121,18 @@ export function getPersonSchema() {
       '@type': 'Organization',
       name: 'Anblicks',
     },
-    hasCredential: [
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'SnowPro Core Certification',
-        credentialCategory: 'Professional Certification',
-      },
-    ],
+    // Dated credentials from the author-entity single source; earned
+    // dates only, no validity/expiry claim.
+    hasCredential: AUTHOR_ENTITY.certifications.map((c) => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: c.name,
+      credentialCategory: 'Professional Certification',
+      recognizedBy: { '@type': 'Organization', name: c.issuer },
+      description: `Earned ${c.earned}`,
+    })),
+    alumniOf: AUTHOR_ENTITY.timeline.slice(1).map((t) => ({
+      '@type': 'Organization', name: t.company.replace(/ \(client:.*\)$/, ''),
+    })),
     sameAs: SITE_CONFIG.author.sameAs,
     hasOccupation: {
       '@type': 'Occupation',

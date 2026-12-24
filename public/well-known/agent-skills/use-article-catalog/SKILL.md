@@ -21,7 +21,7 @@ This site is a **public publication**. No login, token, or agent registration is
 
 1. `GET https://dataengineerhub.blog/.well-known/api-catalog` (`application/linkset+json`)
 2. `GET https://dataengineerhub.blog/openapi.json` for the read-only service description
-3. `GET https://dataengineerhub.blog/llm-sitemap.json` for the article catalog
+3. `GET https://dataengineerhub.blog/articles.json` for the article citation catalog; `GET https://dataengineerhub.blog/llm-sitemap.json` for every indexable page
 4. `GET https://dataengineerhub.blog/llms.txt` for a compact topic map
 5. `GET https://dataengineerhub.blog/auth.md` for access rules
 
@@ -29,7 +29,7 @@ Homepage `Link` headers already point at these with `api-catalog`, `service-desc
 
 ## Catalog fields
 
-Each `pages[]` item includes `url`, `title`, `summary`, `keyFacts`, `entities`, `questionAnswered`, `lastUpdated`, `author`, `category`, and `wordCount`. Prefer `keyFacts` and `lastUpdated` over guessing.
+articles.json `articles[]` items include `slug`, `title`, `url`, `author`, `datePublished`, `dateModified`, `summary`, `categories`, `tags`, explicit `takeaways` where the article has them, and `citation` (apa/markdown/bibtex/plain). llm-sitemap.json `pages[]` items include `url`, `section`, `title`, `summary`, `author`. Prefer `takeaways` and `dateModified` over guessing. Do not invent paths.
 
 ## Fetching an article
 
@@ -37,4 +37,4 @@ Use the `url` from the catalog. For a Markdown view of the homepage, send `Accep
 
 ## Citation
 
-See the `cite-dataengineer-hub` skill. Always cite the specific article URL and "Sainath Reddy, DataEngineer Hub".
+See the `cite-dataengineer-hub` skill and https://dataengineerhub.blog/how-to-cite/ . Always cite the specific article URL and "Sainath Reddy, DataEngineer Hub".

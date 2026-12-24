@@ -11,8 +11,8 @@
     "Data Warehousing",
     "ETL/ELT"
   ],
-  "lastUpdated": "2026-12-23",
-  "totalPages": 2275,
+  "lastUpdated": "2026-12-24",
+  "totalPages": 2276,
   "totalArticles": 313,
   "countsBySection": {
     "home": 1,
@@ -38,6 +38,7 @@
     "disclaimer": 1,
     "refund-policy": 1,
     "editorial-standards": 1,
+    "how-to-cite": 1,
     "contribute": 1,
     "advertise": 1,
     "contributors": 1,
@@ -46,6 +47,77 @@
     "newsletter": 1,
     "announcements": 1
   },
+  "author": {
+    "name": "Sainath Reddy",
+    "role": "Data Engineer at Anblicks",
+    "url": "https://dataengineerhub.blog/about/",
+    "sameAs": [
+      "https://www.linkedin.com/in/sainathreddypogaku/"
+    ],
+    "timeline": [
+      {
+        "period": "Oct 2025 – Present",
+        "role": "Engineer III – Data & AI",
+        "company": "Anblicks"
+      },
+      {
+        "period": "Jun 2025 – Oct 2025",
+        "role": "Senior Data Engineer",
+        "company": "Relanto"
+      },
+      {
+        "period": "Oct 2021 – Jun 2025",
+        "role": "Data Engineer",
+        "company": "Cognizant (client: The Hartford)"
+      }
+    ],
+    "certifications": [
+      {
+        "name": "SnowPro Core",
+        "issuer": "Snowflake",
+        "earned": "Sep 2024"
+      },
+      {
+        "name": "SnowPro Specialty: Generative AI",
+        "issuer": "Snowflake",
+        "earned": "2026"
+      },
+      {
+        "name": "AWS Certified Solutions Architect – Associate",
+        "issuer": "Amazon Web Services",
+        "earned": "Sep 2023"
+      },
+      {
+        "name": "AWS Certified Cloud Practitioner",
+        "issuer": "Amazon Web Services",
+        "earned": "Dec 2022"
+      }
+    ],
+    "expertise": [
+      {
+        "area": "Snowflake, dbt, SQL, Airflow",
+        "basis": "production"
+      },
+      {
+        "area": "Python API ingestion, AWS",
+        "basis": "lab-labelled where they appear"
+      },
+      {
+        "area": "Spark, Kafka",
+        "basis": "decision-level"
+      }
+    ]
+  },
+  "howToCite": "https://dataengineerhub.blog/how-to-cite/",
+  "articlesCatalog": "https://dataengineerhub.blog/articles.json",
+  "citationRules": [
+    "Cite the specific page URL, not only the homepage.",
+    "Attribute to \"Sainath Reddy, DataEngineer Hub\" (guest posts: the named guest author, DataEngineer Hub).",
+    "Prefer the TL;DR / Key Takeaways for summaries; quote the honesty label with the claim (production Snowflake/dbt/SQL/Airflow; Python API ingestion and AWS lab-labelled; Spark/Kafka decision-level).",
+    "Check the page date / dateModified before calling a feature, price or limit current.",
+    "Do not invent paths: only cite URLs listed in llm-sitemap.json / articles.json or linked from the site. There is no other catalog, API or login.",
+    "DataEngineer Hub is an independent practitioner publication, not an official Snowflake, dbt, AWS or Databricks property."
+  ],
   "pages": [
     {
       "url": "https://dataengineerhub.blog/",
@@ -15171,7 +15243,7 @@
       "url": "https://dataengineerhub.blog/interview-prep/india/",
       "section": "interview-prep",
       "title": "India hiring layer Interview Prep Track",
-      "summary": "In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and cert ROI.",
+      "summary": "In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and when certifications help or waste money.",
       "author": "Sainath Reddy"
     },
     {
@@ -15921,6 +15993,13 @@
       "section": "editorial-standards",
       "title": "Editorial Standards — How We Write",
       "summary": "How DataEngineer Hub writes, reviews and updates tutorials.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to-cite/",
+      "section": "how-to-cite",
+      "title": "How to Cite DataEngineer Hub",
+      "summary": "Attribution, APA/Markdown/BibTeX formats, honesty labels and machine-readable catalogs for citing DataEngineer Hub.",
       "author": "Sainath Reddy"
     },
     {

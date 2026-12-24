@@ -3,7 +3,7 @@
   "info": {
     "title": "DataEngineer Hub public content APIs",
     "summary": "Read-only catalogs and feeds for AI agents and crawlers",
-    "description": "Machine-readable indexes of the public DataEngineer Hub publication. All operations are unauthenticated GET. This is a content site, not a write API. Do not POST registration or token endpoints — none are offered.",
+    "description": "Machine-readable indexes of the public DataEngineer Hub publication. All operations are unauthenticated GET. This is a content site, not a write API. Do not POST registration or token endpoints \u2014 none are offered.",
     "version": "1.0.0",
     "contact": {
       "name": "Sainath Reddy",
@@ -25,7 +25,7 @@
       "get": {
         "operationId": "getArticleCatalog",
         "summary": "Structured article catalog",
-        "description": "JSON catalog of published tutorials with titles, summaries, key facts, entities, and dates.",
+        "description": "JSON catalog of every indexable page with titles, summaries, sections, author entity and citation rules.",
         "responses": {
           "200": {
             "description": "Article catalog",
@@ -34,9 +34,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "site": { "type": "string" },
-                    "totalArticles": { "type": "integer" },
-                    "pages": { "type": "array", "items": { "type": "object" } }
+                    "site": {
+                      "type": "string"
+                    },
+                    "totalArticles": {
+                      "type": "integer"
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
                   }
                 }
               }
@@ -178,6 +187,53 @@
         "responses": {
           "200": {
             "description": "Link headers for the catalog"
+          }
+        }
+      }
+    },
+    "/articles.json": {
+      "get": {
+        "operationId": "getArticlesCatalog",
+        "summary": "Article citation catalog",
+        "description": "Every article with author, datePublished/dateModified, summary, explicit takeaways where the article has them, and APA/Markdown/BibTeX citations.",
+        "responses": {
+          "200": {
+            "description": "Article citation catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalArticles": {
+                      "type": "integer"
+                    },
+                    "articlesWithExplicitTakeaways": {
+                      "type": "integer"
+                    },
+                    "articles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/how-to-cite/": {
+      "get": {
+        "operationId": "getHowToCite",
+        "summary": "How to cite DataEngineer Hub",
+        "responses": {
+          "200": {
+            "description": "Citation rules and formats",
+            "content": {
+              "text/html": {}
+            }
           }
         }
       }

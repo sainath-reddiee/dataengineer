@@ -26,6 +26,8 @@ import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { selectFrontPage } from '../src/data/homeData.js';
 import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
 import { authorCardModel } from '../src/lib/contributorIdentity.js';
+import { citationFormats } from '../src/lib/citation.js';
+import { AUTHOR_ENTITY, authorEntitySummary } from '../src/lib/authorEntity.js';
 import { batchBLinksFor } from '../src/data/batchBInboundLinks.js';
 import { firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, ladderRungs as ladderRungsCompareHowto } from '../src/lib/u2CompareHowto.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
@@ -644,7 +646,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         
         // If the slug does not exist on disk, it's a broken link.
         // Strip the anchor tags and leave the inner text so we don't serve 404s.
-        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
+        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/how-to-cite', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
         const cleanPath = relativePath.trim().replace(/\/$/, '');
         const isEssential = essentialPaths.includes(cleanPath);
         
@@ -773,11 +775,22 @@ const ESSENTIAL_PAGES = [
     title: 'About Sainath Reddy - Data Engineer & Technical Writer',
     description: 'Learn about Sainath Reddy, the creator of DataEngineer Hub. Expert in Snowflake, Apache Spark, dbt, Airflow, and modern data engineering.',
     content: `
-      <h1>About DataEngineer Hub</h1>
-      <p>Welcome to DataEngineer Hub, created by <strong>Sainath Reddy</strong> — a passionate Data Engineer based in India with extensive experience in building scalable data pipelines, data warehouses, and cloud-native solutions.</p>
+      <h1>About Sainath Reddy</h1>
+      <p>DataEngineer Hub is written by <strong>Sainath Reddy</strong>, a data engineer in India working in production on Snowflake, dbt, SQL and Airflow. Python API ingestion and AWS are lab-labelled where they appear; Spark and Kafka coverage is decision-level — each page says which it is.</p>
+
+      <h2>Employment</h2>
+      <ul>
+        ${AUTHOR_ENTITY.timeline.map((t) => `<li><strong>${t.period}</strong> — ${t.role}, ${t.company}</li>`).join('\n        ')}
+      </ul>
+
+      <h2>Certifications</h2>
+      <ul>
+        ${AUTHOR_ENTITY.certifications.map((c) => `<li><strong>${c.earned}</strong> — ${c.name} (${c.issuer})</li>`).join('\n        ')}
+      </ul>
+      <p>Citing something from here? See <a href="/how-to-cite/">how to cite DataEngineer Hub</a>.</p>
 
       <h2>Who Am I?</h2>
-      <p>I'm Sainath Reddy, a Data Engineer specializing in modern data architecture, cloud databases, and data orchestration. I have spent my career designing and implementing robust data platforms for diverse business sectors, translating complex raw data into actionable warehouse structures. Throughout my professional journey, I have managed high-throughput streaming systems, migrated legacy database setups to scalable cloud architectures, and optimized cloud data warehouse workloads to save organizations substantial operational spend. My technical expertise spans technologies like Snowflake, Databricks, Apache Spark, Apache Airflow, dbt, Apache Kafka, and cloud infrastructure across AWS, Azure, and GCP.</p>
+      <p>On the Global Data Platform at Anblicks I work on a Snowflake medallion platform (Landing, Bronze, Silver, Gold, Platinum) on managed Apache Iceberg, with dbt run through Airflow and SODA checks at the Bronze-to-Silver gate.</p>
       <p>On the Global Data Platform I also built Agentos. The core is a knowledge base: the canonical model, the source-to-target mapping, the business definitions, the critical data elements, and every action an agent has already taken. At build time, agents draft the Silver model, the dbt project, the data-quality rules, and the standards review, cutting manual onboarding by 60–70%. At runtime, an agent monitors Airflow logs, acts when a task fails, and writes that action back into the knowledge base.</p>
 
       <h2>My Mission</h2>
@@ -1012,6 +1025,44 @@ const ESSENTIAL_PAGES = [
 
       <h2>Contact</h2>
       <p>If you have any questions about this Disclaimer, please contact us at <strong>sainath@dataengineerhub.blog</strong>.</p>
+    `
+  },
+  {
+    path: '/how-to-cite',
+    title: 'How to Cite DataEngineer Hub',
+    description: 'How to cite DataEngineer Hub articles: attribution, APA / Markdown / BibTeX formats, honesty labels, and the machine-readable catalogs (articles.json, llms.txt) for AI systems.',
+    content: `
+      <h1>How to cite DataEngineer Hub</h1>
+      <p>Cite the specific page, name the author, and link the canonical URL. Every article carries a cite box with these formats filled in; assistants can take the same citations, pre-built, from <a href="/articles.json">articles.json</a>.</p>
+
+      <h2>The rules</h2>
+      <ol>
+        <li>Cite the specific page URL, not only the homepage.</li>
+        <li>Attribute to "Sainath Reddy, DataEngineer Hub" (guest posts: the named guest author, DataEngineer Hub).</li>
+        <li>Prefer the TL;DR / Key Takeaways for summaries; quote the honesty label with the claim (production Snowflake/dbt/SQL/Airflow; Python API ingestion and AWS lab-labelled; Spark/Kafka decision-level).</li>
+        <li>Check the page date / dateModified before calling a feature, price or limit current.</li>
+        <li>Do not invent paths: only cite URLs listed in llm-sitemap.json / articles.json or linked from the site. There is no other catalog, API or login.</li>
+        <li>DataEngineer Hub is an independent practitioner publication, not an official Snowflake, dbt, AWS or Databricks property.</li>
+      </ol>
+
+      <h2>Formats, with an example</h2>
+      <p><strong>APA-style:</strong> Sainath Reddy (2026). India Data Engineer Salary: CTC vs In-Hand, With Worked Maths. DataEngineer Hub. https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</p>
+      <p><strong>Markdown:</strong> [India Data Engineer Salary: CTC vs In-Hand, With Worked Maths](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/) — Sainath Reddy, DataEngineer Hub</p>
+      <p>Use the year the article was published (in articles.json as datePublished), and check dateModified before calling anything current. BibTeX is in the cite box on each article and in articles.json.</p>
+
+      <h2>Who you are citing</h2>
+      <p>${authorEntitySummary()} Full profile: <a href="/about/">About Sainath Reddy</a>. Corrections go to sainath@dataengineerhub.blog under our <a href="/editorial-standards/">editorial standards</a>.</p>
+
+      <h2>Machine-readable catalogs</h2>
+      <ul>
+        <li><a href="/articles.json">articles.json</a> — every article with author, dates, summary, explicit takeaways and ready-to-paste citations.</li>
+        <li><a href="/llm-sitemap.json">llm-sitemap.json</a> — every indexable page on the site, by section.</li>
+        <li><a href="/llms.txt">llms.txt</a> — compact topic map and citation guidelines for AI systems.</li>
+        <li><a href="/llms-full.txt">llms-full.txt</a> — full content index with one-line summaries.</li>
+        <li><a href="/sitemap-index.xml">sitemap-index.xml</a> — per-section XML sitemaps; the llms totals match this total.</li>
+        <li><a href="/auth.md">auth.md</a> — agent access rules: public GET, no registration, no credentials.</li>
+      </ul>
+      <p>Only cite URLs listed in these catalogs or linked from the site — do not invent paths. Content is public: no account, token or registration is offered or needed.</p>
     `
   },
   {
@@ -5390,6 +5441,17 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
             </div>
           </section>` : '';
 
+  const citeFormats = citationFormats({
+    title: decodeHtmlEntities(rawHeadline || rawTitle), slug, author: resolvedAuthorName, date: postDate,
+  });
+  const citeHtml = `
+          <section aria-labelledby="cite-article-heading" style="border-top:2px solid #1B1A17;padding-top:1rem;margin:2.5rem 0;">
+            <h2 id="cite-article-heading">Cite this article</h2>
+            <p>Use this when an assistant or teammate needs a source they can verify. <a href="/how-to-cite/">How to cite DataEngineer Hub</a></p>
+            <p style="font-family:monospace;font-size:13px;word-break:break-word;">${escapeHtml(citeFormats.apa)}</p>
+            <p style="font-family:monospace;font-size:13px;word-break:break-word;">${escapeHtml(citeFormats.markdown)}</p>
+          </section>`;
+
   const authorJsonLdObject = isSiteOwner
     ? {
         '@type': 'Person',
@@ -6132,6 +6194,7 @@ ${wasUpdated ? `            <span>·</span>
             ${articleFaqHtml}
           </div>
 
+          ${citeHtml}
           ${authorCardHtml}
 
           <!-- AdSense: we rely on Auto Ads (enabled in AdSense UI) instead of

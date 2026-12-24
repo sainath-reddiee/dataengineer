@@ -29,6 +29,7 @@ const SECTIONS = [
 const COMPANY = [
   { name: 'About', href: '/about' },
   { name: 'Editorial Standards', href: '/editorial-standards' },
+  { name: 'How to cite', href: '/how-to-cite' },
   { name: 'Contact', href: '/contact' },
   { name: 'Advertise', href: '/advertise' },
   { name: 'Sponsored announcements', href: '/announcements' },
@@ -57,6 +58,7 @@ const ASK_AI = [
 const AGENTS = [
   { name: 'llms.txt', href: '/llms.txt' },
   { name: 'llms-full.txt', href: '/llms-full.txt' },
+  { name: 'articles.json', href: '/articles.json' },
   { name: 'sitemap', href: '/sitemap-index.xml' },
   { name: 'RSS', href: '/rss.xml' },
   { name: 'robots', href: '/robots.txt' },

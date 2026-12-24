@@ -41,6 +41,8 @@ Allow: /robots.txt
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /llm-sitemap.json
+Allow: /articles.json
+Allow: /how-to-cite/
 Allow: /rss.xml
 Allow: /auth.md
 Allow: /openapi.json

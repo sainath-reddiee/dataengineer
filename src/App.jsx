@@ -28,6 +28,7 @@ const NewsletterPage = lazy(() => import('./pages/NewsletterPage'));
 const DisclaimerPage = lazy(() => import('./pages/DisclaimerPage'));
 const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
 const EditorialStandardsPage = lazy(() => import('./pages/EditorialStandardsPage'));
+const HowToCitePage = lazy(() => import('./pages/HowToCitePage'));
 const ReadingListPage = lazy(() => import('./pages/ReadingListPage'));
 const ContributePage = lazy(() => import('./pages/ContributePage'));
 const ContributorsPage = lazy(() => import('./pages/ContributorsPage'));
@@ -625,6 +626,7 @@ function App() {
           <Route path="disclaimer" element={<SafeRoute fallbackText="Loading Disclaimer..."><DisclaimerPage /></SafeRoute>} />
           <Route path="refund-policy" element={<SafeRoute fallbackText="Loading Refund Policy..."><RefundPolicyPage /></SafeRoute>} />
           <Route path="editorial-standards" element={<SafeRoute fallbackText="Loading Editorial Standards..."><EditorialStandardsPage /></SafeRoute>} />
+          <Route path="how-to-cite" element={<SafeRoute fallbackText="Loading How to Cite..."><HowToCitePage /></SafeRoute>} />
           <Route path="reading-list" element={<SafeRoute fallbackText="Loading Reading List..."><ReadingListPage /></SafeRoute>} />
           <Route path="contribute" element={<SafeRoute fallbackText="Loading..."><ContributePage /></SafeRoute>} />
           <Route path="contributors" element={<SafeRoute fallbackText="Loading Contributors..."><ContributorsPage /></SafeRoute>} />

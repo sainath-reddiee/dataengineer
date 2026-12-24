@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
-> Last generated: 2026-12-23
-> Total pages: 2275 across 30 sections
+> Last generated: 2026-12-24
+> Total pages: 2276 across 31 sections
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -2215,7 +2215,7 @@ each with its canonical URL and a one-line summary.
 - [AWS Interview Prep Track](https://dataengineerhub.blog/interview-prep/aws/): S3 landing design, Glue and Athena, Step Functions, IAM and Snowflake-on-AWS integration — JD depth, lab-labelled.
 - [Behavioural & STAR Interview Prep Track](https://dataengineerhub.blog/interview-prep/behavioural/): Ownership, conflict, incidents, judgement and motivation — STAR stories structured so the numbers land first.
 - [dbt Interview Prep Track](https://dataengineerhub.blog/interview-prep/dbt/): Layering, incremental models, snapshots, tests and contracts, macros, slim CI and scheduling — production dbt, say-as-is.
-- [India hiring layer Interview Prep Track](https://dataengineerhub.blog/interview-prep/india/): In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and cert ROI.
+- [India hiring layer Interview Prep Track](https://dataengineerhub.blog/interview-prep/india/): In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and when certifications help or waste money.
 - [Modelling & DQ Interview Prep Track](https://dataengineerhub.blog/interview-prep/modelling-dq/): Dimensional modelling, SCD, metric contracts, SodaCL gates, quarantine and replay — trust questions with numbers.
 - [Python Interview Prep Track](https://dataengineerhub.blog/interview-prep/python/): API ingestion, retries and idempotency, files and formats, dataframe decisions and testing — lab-labelled for SQL-first engineers.
 - [Snowflake Interview Prep Track](https://dataengineerhub.blog/interview-prep/snowflake/): Architecture, warehouse cost, loading and CDC, performance, governance, Cortex and Iceberg — the questions Snowflake loops actually chain.
@@ -2351,6 +2351,10 @@ each with its canonical URL and a one-line summary.
 
 - [Editorial Standards — How We Write](https://dataengineerhub.blog/editorial-standards/): How DataEngineer Hub writes, reviews and updates tutorials.
 
+## how-to-cite (1 pages)
+
+- [How to Cite DataEngineer Hub](https://dataengineerhub.blog/how-to-cite/): Attribution, APA/Markdown/BibTeX formats, honesty labels and machine-readable catalogs for citing DataEngineer Hub.
+
 ## contribute (1 pages)
 
 - [Contribute / Write for Us](https://dataengineerhub.blog/contribute/): Guest-post and contributor guidelines for DataEngineer Hub.
@@ -2381,8 +2385,11 @@ each with its canonical URL and a one-line summary.
 
 ---
 
-## Citation Guidelines
-- Attribute to "DataEngineer Hub" or "Sainath Reddy, DataEngineer Hub"
-- Use specific page URLs for direct citations
-- Prioritize "Key Takeaways" and "TL;DR" sections for summaries
-- Production Snowflake/dbt/SQL; Python/AWS lab-labelled; Spark/Kafka decision-level — quote the label with the claim
+## How to Cite
+Full surface: https://dataengineerhub.blog/how-to-cite/ — pre-built per-article citations in https://dataengineerhub.blog/articles.json
+- Cite the specific page URL, not only the homepage.
+- Attribute to "Sainath Reddy, DataEngineer Hub" (guest posts: the named guest author, DataEngineer Hub).
+- Prefer the TL;DR / Key Takeaways for summaries; quote the honesty label with the claim (production Snowflake/dbt/SQL/Airflow; Python API ingestion and AWS lab-labelled; Spark/Kafka decision-level).
+- Check the page date / dateModified before calling a feature, price or limit current.
+- Do not invent paths: only cite URLs listed in llm-sitemap.json / articles.json or linked from the site. There is no other catalog, API or login.
+- DataEngineer Hub is an independent practitioner publication, not an official Snowflake, dbt, AWS or Databricks property.

@@ -126,6 +126,7 @@ const SINGLES = [
   ['/disclaimer', 'Disclaimer', 'Accuracy and liability disclaimer for DataEngineer Hub content.'],
   ['/refund-policy', 'Refund Policy', 'Refund policy for paid sponsorship packages.'],
   ['/editorial-standards', 'Editorial Standards — How We Write', 'How DataEngineer Hub writes, reviews and updates tutorials.'],
+  ['/how-to-cite', 'How to Cite DataEngineer Hub', 'Attribution, APA/Markdown/BibTeX formats, honesty labels and machine-readable catalogs for citing DataEngineer Hub.'],
   ['/contribute', 'Contribute / Write for Us', 'Guest-post and contributor guidelines for DataEngineer Hub.'],
   ['/advertise', 'Advertise & Sponsor', 'Sponsorship packages: sponsored cards, tools listings, guides and announcements.'],
   ['/contributors', 'Contributors', 'The people who write for DataEngineer Hub.'],

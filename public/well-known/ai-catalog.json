@@ -13,7 +13,18 @@
       "representativeQueries": [
         "list DataEngineer Hub Snowflake tutorials",
         "find the latest dbt article on this site",
-        "what key facts does the Time Travel article include"
+        "how do I cite a DataEngineer Hub article"
+      ]
+    },
+    {
+      "identifier": "urn:air:dataengineerhub.blog:catalog:articles-citation",
+      "displayName": "Article citation catalog",
+      "type": "application/json",
+      "url": "https://dataengineerhub.blog/articles.json",
+      "representativeQueries": [
+        "cite this DataEngineer Hub article in APA or BibTeX",
+        "what are the key takeaways of this article",
+        "who wrote this and when was it updated"
       ]
     },
     {

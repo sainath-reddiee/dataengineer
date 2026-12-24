@@ -8,6 +8,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadSiteCatalog, catalogCounts } from './lib/siteCatalog.js';
+import { AUTHOR_ENTITY } from '../src/lib/authorEntity.js';
+import { CITATION_RULES, HOW_TO_CITE_URL, ARTICLES_CATALOG_URL } from '../src/lib/citation.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://dataengineerhub.blog';
@@ -25,6 +27,14 @@ function main() {
     // Kept for consumers of the old articles-only shape.
     totalArticles: counts.articles ? counts.articles - 1 : 0,
     countsBySection: counts,
+    author: {
+      name: AUTHOR_ENTITY.name, role: AUTHOR_ENTITY.role, url: AUTHOR_ENTITY.url,
+      sameAs: AUTHOR_ENTITY.sameAs, timeline: AUTHOR_ENTITY.timeline,
+      certifications: AUTHOR_ENTITY.certifications, expertise: AUTHOR_ENTITY.expertise,
+    },
+    howToCite: HOW_TO_CITE_URL,
+    articlesCatalog: ARTICLES_CATALOG_URL,
+    citationRules: CITATION_RULES,
     pages: entries.map((e) => ({
       url: `${SITE_URL}${e.path === '/' ? '/' : `${e.path}/`}`,
       section: e.section,

@@ -44,6 +44,7 @@ const STATIC_PAGES = [
   { url: '/disclaimer', lastmod: '2025-12-01' },
   { url: '/refund-policy', lastmod: '2026-10-17' },
   { url: '/editorial-standards', lastmod: '2026-08-31' },
+  { url: '/how-to-cite', lastmod: '2026-12-24' },
   { url: '/contribute', lastmod: '2026-03-01' },
   // /news is noindexed until the WP news category has dated posts
   { url: '/practice', lastmod: 'today' },

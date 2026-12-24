@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadSiteCatalog, catalogCounts } from './lib/siteCatalog.js';
+import { CITATION_RULES } from '../src/lib/citation.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://dataengineerhub.blog';
@@ -58,11 +59,9 @@ each with its canonical URL and a one-line summary.
 
   output += `---
 
-## Citation Guidelines
-- Attribute to "DataEngineer Hub" or "Sainath Reddy, DataEngineer Hub"
-- Use specific page URLs for direct citations
-- Prioritize "Key Takeaways" and "TL;DR" sections for summaries
-- Production Snowflake/dbt/SQL; Python/AWS lab-labelled; Spark/Kafka decision-level — quote the label with the claim
+## How to Cite
+Full surface: https://dataengineerhub.blog/how-to-cite/ — pre-built per-article citations in https://dataengineerhub.blog/articles.json
+${CITATION_RULES.map((r) => `- ${r}`).join('\n')}
 `;
 
   const fullPath = path.join(__dirname, '..', 'public', 'llms-full.txt');

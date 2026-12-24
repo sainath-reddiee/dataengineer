@@ -46,6 +46,7 @@ const AudioReader = React.lazy(() => import('@/components/AudioReader'));
 const GiscusComments = React.lazy(() => import('@/components/GiscusComments'));
 const EmailDigestBanner = React.lazy(() => import('@/components/EmailDigestBanner'));
 const AuthorBioCard = React.lazy(() => import('@/components/AuthorBioCard'));
+const CiteThisArticle = React.lazy(() => import('@/components/CiteThisArticle'));
 const SponsorPlacement = React.lazy(() => import('@/components/SponsorPlacement'));
 const SponsorSideCard = React.lazy(() => import('@/components/SponsorSideCard'));
 const ArticleFaq = React.lazy(() => import('@/components/ArticleFaq'));
@@ -800,6 +801,9 @@ const ArticlePage = () => {
               </p>
             ) : (
               <>
+                <Suspense fallback={null}>
+                  <CiteThisArticle title={safePost.title} slug={slug} author={authorDisplayName} date={safePost.date} />
+                </Suspense>
                 <Suspense fallback={null}>
                   <AuthorBioCard author={safePost.authorData} />
                 </Suspense>

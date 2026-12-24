@@ -22,6 +22,27 @@
       ]
     },
     {
+      "anchor": "https://dataengineerhub.blog/articles.json",
+      "service-desc": [
+        {
+          "href": "https://dataengineerhub.blog/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://dataengineerhub.blog/how-to-cite/",
+          "type": "text/html"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://dataengineerhub.blog/articles.json",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
       "anchor": "https://dataengineerhub.blog/rss.xml",
       "service-desc": [
         {

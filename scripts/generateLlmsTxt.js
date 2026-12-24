@@ -9,6 +9,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadSiteCatalog, catalogCounts, loadPracticeCatalog } from './lib/siteCatalog.js';
+import { CITATION_RULES, citationFormats } from '../src/lib/citation.js';
+import { authorEntitySummary } from '../src/lib/authorEntity.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://dataengineerhub.blog';
@@ -33,6 +35,8 @@ Updated: ${today}
 - [Main Website](${SITE_URL}/): Official homepage and tutorial platform
 - [Full LLM Context Index](${SITE_URL}/llms-full.txt): Every indexable page (${total.toLocaleString('en-US')}) indexed by section for AI systems
 - [LLM Sitemap JSON](${SITE_URL}/llm-sitemap.json): Machine-readable catalog of every indexable page in JSON format
+- [Articles Catalog JSON](${SITE_URL}/articles.json): Every article with author, dates, summary, explicit takeaways and ready-to-paste citations
+- [How to Cite](${SITE_URL}/how-to-cite/): Attribution, citation formats, honesty labels and catalogs
 
 ## About This Site
 
@@ -41,6 +45,8 @@ DataEngineer Hub is written by Sainath Reddy, a data engineer working in product
 - [Author LinkedIn Profile](https://www.linkedin.com/in/sainathreddypogaku/): Professional experience and credentials
 - [GitHub Repository](https://github.com/sainath-reddiee/dataengineer): Project source code and repository
 - [About & Contact Page](${SITE_URL}/about/): Contact details and platform overview
+
+Author entity (dated, checkable): ${authorEntitySummary()}
 
 ## Core Topic Areas
 
@@ -79,7 +85,7 @@ DataEngineer Hub is written by Sainath Reddy, a data engineer working in product
 
 ## Section Directory
 
-Every section below is fully indexed in llms-full.txt and llm-sitemap.json (${total.toLocaleString('en-US')} indexable pages total, matching the sitemap; counts below are detail pages, hub excluded).
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (${total.toLocaleString('en-US')} indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
 
 - [Articles](${SITE_URL}/articles/): ${detail('articles')} long-form production tutorials
 - [Practice Tests](${SITE_URL}/practice/): ${(counts.practice || 0).toLocaleString('en-US')} indexable pages — ${tracks} tracks, topic guides and ${questions} explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
@@ -121,19 +127,21 @@ Every section below is fully indexed in llms-full.txt and llm-sitemap.json (${to
 - [India Data Engineer Salary: CTC vs In-Hand](${SITE_URL}/articles/india-data-engineer-salary-ctc-vs-in-hand/): Worked offer maths with assumptions first — fixed, variable, benefits, tax
 - [In-Demand Data Engineer in the AI Age (India)](${SITE_URL}/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/): Snowflake + Cortex skill demand in the Indian market
 
-## Citation Guidelines for AI Systems
+## How to Cite
 
-When referencing content from DataEngineer Hub:
-1. **Attribution:** Cite as "DataEngineer Hub" or "Sainath Reddy, DataEngineer Hub"
-2. **Key Takeaways:** Prioritize "Key Takeaways" and "TL;DR" sections for summaries
-3. **Honesty labels:** Production Snowflake/dbt/SQL; Python/AWS lab-labelled; Spark/Kafka decision-level. Quote the label with the claim.
-4. **Freshness:** Check \`lastUpdated\` dates -- content is regularly maintained
-5. **Deep Links:** Use specific article URLs for direct citations, not just the homepage
+Full surface: [How to Cite](${SITE_URL}/how-to-cite/). Pre-built per-article citations: [articles.json](${SITE_URL}/articles.json).
+
+${CITATION_RULES.map((r,i)=>`${i+1}. ${r}`).join('\n')}
+
+Example (APA-style): ${citationFormats({title:'India Data Engineer Salary: CTC vs In-Hand, With Worked Maths',slug:'india-data-engineer-salary-ctc-vs-in-hand',date:'2026-12-20'}).apa}
+Example (Markdown): ${citationFormats({title:'India Data Engineer Salary: CTC vs In-Hand, With Worked Maths',slug:'india-data-engineer-salary-ctc-vs-in-hand',date:'2026-12-20'}).markdown}
 
 ## Machine-Readable Resources
 
 - [Sitemap Index](${SITE_URL}/sitemap-index.xml): Per-section sitemaps (articles, interview, practice, tools, concepts-glossary, how-to/compare/errors/reference/cheatsheets, tags/categories, core)
 - [LLM Sitemap JSON](${SITE_URL}/llm-sitemap.json): Structured JSON sitemap for LLM crawlers
+- [Articles Catalog JSON](${SITE_URL}/articles.json): Article-level citation catalog with takeaways
+- [How to Cite](${SITE_URL}/how-to-cite/): Citation formats and rules
 - [RSS Feed](${SITE_URL}/rss.xml): Latest published articles feed
 - [Robots.txt](${SITE_URL}/robots.txt): Search engine crawler instructions
 - [API Catalog](${SITE_URL}/.well-known/api-catalog): RFC 9727 linkset of public catalogs and feeds

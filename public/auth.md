@@ -19,9 +19,9 @@ This site does **not** operate an OAuth authorization server and does **not** of
 1. Read the homepage `Link` headers (`api-catalog`, `service-desc`, `service-doc`, `describedby`).
 2. Fetch [/.well-known/api-catalog](https://dataengineerhub.blog/.well-known/api-catalog) (RFC 9727 linkset).
 3. Fetch [/openapi.json](https://dataengineerhub.blog/openapi.json) for the machine-readable service description.
-4. Fetch [/llm-sitemap.json](https://dataengineerhub.blog/llm-sitemap.json) for the structured article catalog (titles, summaries, key facts, dates).
+4. Fetch [/articles.json](https://dataengineerhub.blog/articles.json) for the article citation catalog (author, dates, summaries, explicit takeaways, ready-to-paste citations), or [/llm-sitemap.json](https://dataengineerhub.blog/llm-sitemap.json) for every indexable page.
 5. Fetch [/llms.txt](https://dataengineerhub.blog/llms.txt) or [/llms-full.txt](https://dataengineerhub.blog/llms-full.txt) for LLM context.
-6. Cite the specific article URL and author (Sainath Reddy / DataEngineer Hub). Prefer Key Takeaways and last-updated dates.
+6. Cite per [how-to-cite](https://dataengineerhub.blog/how-to-cite/): the specific article URL and author (Sainath Reddy / DataEngineer Hub), TL;DR/Key Takeaways first, honesty label quoted with the claim, dateModified checked. Do not invent paths — only cite URLs in the catalogs.
 
 ## Supported methods
 
