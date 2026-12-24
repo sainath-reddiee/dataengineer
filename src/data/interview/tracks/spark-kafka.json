@@ -777,6 +777,370 @@
      "slotId": "SP-W3-20",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "spark-kafka-jdbc-reads-partition-column-bounds-and-source-load",
+     "concept": "JDBC reads: partition column, bounds and source load",
+     "question": "JDBC reads: partition column, bounds and source load — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Parallel JDBC reads split by a partition column range; skewed bounds or a non-indexed column hammer the source database.",
+     "sixty": "Spark JDBC partitioning divides a numeric or date partition column between lower and upper bounds into numPartitions range predicates, each running as a separate query and connection. Bounds must reflect the real data distribution: if 90 percent of rows sit in the first tenth of the range, one partition does 90 percent of the work. The partition column should be indexed, connections multiply against source limits, and fetch size decides round trips. A single unpartitioned JDBC read is one connection and one task. Worked proof: Lab: orders table, ids 1 to 10M, but 9M rows have ids under 1M after a bulk import. numPartitions 20 over bounds 1..10M puts roughly 9M rows in the first two partitions and starves the rest. Fix: choose bounds from percentiles, partition by a uniformly distributed indexed column such as a hash bucket, or supply explicit predicates per partition. Measure rows per partition before blaming Spark.",
+     "proof": {
+      "label": "JDBC reads: partition column, bounds and source load",
+      "code": "# worked proof: jdbc reads: partition column, bounds and source load\n# Lab: orders table, ids 1 to 10M, but 9M rows have ids under 1M after a bulk import. numPartitions 20 over bounds 1..10M puts roughly 9M rows in the first two partitions and starves the rest. Fix: choose bounds from percentiles, partition by a uniformly distributed indexed column such as a hash bucket, or supply explicit predicates per partition. Measure rows per partition before blaming Spark.",
+      "note": "Lab: orders table, ids 1 to 10M, but 9M rows have ids under 1M after a bulk import. numPartitions 20 over bounds 1..10M puts roughly 9M rows in the first two partitions and starves the rest. Fix: choose bounds from percentiles, partition by a uniformly distributed indexed column such as a hash bucket, or supply explicit predicates per partition. Measure rows per partition before blaming Spark."
+     },
+     "wrongAnswer": "Setting numPartitions to 200 guarantees 200 balanced parallel reads.",
+     "trap": "The source DBA complains your read opened 200 connections. What went wrong?",
+     "trapAnswer": "numPartitions is also a connection count. Parallelism against a shared operational database must be negotiated: cap partitions, use a replica, set fetch size sensibly, and schedule heavy extracts off-peak.",
+     "followUps": [
+      {
+       "q": "When is a single-partition JDBC read acceptable?",
+       "a": "Small reference tables where one connection finishes in seconds. The failure mode is using the default for a fact table and serialising the whole extract through one task."
+      },
+      {
+       "q": "How do you pick bounds without guessing?",
+       "a": "Query percentiles or min/max per bucket from the source first, then set bounds or explicit predicates so each partition holds similar row counts. Distribution data beats round numbers."
+      }
+     ],
+     "drillPattern": "jdbc-reads-partition-column-bounds-and-source-load",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      },
+      {
+       "label": "Apache Spark",
+       "href": "/glossary/apache-spark/"
+      }
+     ],
+     "drill": {
+      "label": "jdbc reads: partition column, bounds and source load",
+      "href": "/practice/pyspark-de/q/jdbc-reads-partition-column-bounds-and-source-load/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-08",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-pandas-udfs-and-arrow-batch-sizing",
+     "concept": "Pandas UDFs and Arrow batch sizing",
+     "question": "Pandas UDFs and Arrow batch sizing — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Pandas UDFs process Arrow batches vectorised in Python; batch size trades memory against per-call overhead.",
+     "sixty": "Scalar pandas UDFs receive pandas Series batches transferred via Apache Arrow, avoiding row-by-row serialisation of plain Python UDFs while still leaving the JVM. spark.sql.execution.arrow.maxRecordsPerBatch bounds batch size: too large risks Python worker memory, too small pays call overhead per batch. Grouped-map pandas UDFs receive whole groups, so group size, not batch size, decides memory, and a hot group can OOM a worker. Native functions remain first choice; pandas UDFs suit vectorised library logic Spark cannot express. Worked proof: Lab: a scoring function over 100M rows. Plain Python UDF: row-at-a-time serialisation dominates. Pandas UDF with 10k-row Arrow batches: vectorised numpy scoring, several times faster in the lab note. Raising batches to 1M rows OOMs Python workers on wide rows; lowering to 100 rows makes call overhead dominate again. Record batch size, row width and worker memory together; the optimum is a measured point, not a default to copy.",
+     "proof": {
+      "label": "Pandas UDFs and Arrow batch sizing",
+      "code": "# worked proof: pandas udfs and arrow batch sizing\n# Lab: a scoring function over 100M rows. Plain Python UDF: row-at-a-time serialisation dominates. Pandas UDF with 10k-row Arrow batches: vectorised numpy scoring, several times faster in the lab note. Raising batches to 1M rows OOMs Python workers on wide rows; lowering to 100 rows makes call overhead dominate again. Record batch size, row width and worker memory together; the optimum is a measured point, not a default to copy.",
+      "note": "Lab: a scoring function over 100M rows. Plain Python UDF: row-at-a-time serialisation dominates. Pandas UDF with 10k-row Arrow batches: vectorised numpy scoring, several times faster in the lab note. Raising batches to 1M rows OOMs Python workers on wide rows; lowering to 100 rows makes call overhead dominate again. Record batch size, row width and worker memory together; the optimum is a measured point, not a default to copy."
+     },
+     "wrongAnswer": "Pandas UDFs run inside the JVM, so they cost the same as native functions.",
+     "trap": "A grouped-map UDF OOMs only on one key. Why?",
+     "trapAnswer": "Grouped-map receives the entire group in one pandas frame. A hot key with millions of rows materialises as one huge frame in one worker. Cap group size, pre-aggregate, or restructure so the hot key is handled separately.",
+     "followUps": [
+      {
+       "q": "How do you choose maxRecordsPerBatch?",
+       "a": "From row width and Python worker memory: estimate bytes per batch, leave headroom for the library's own allocations, then measure. Wide rows need smaller batches than narrow ones."
+      },
+      {
+       "q": "When is a plain Python UDF still acceptable?",
+       "a": "Low-volume logic, prototyping, or functions with no vectorised form, with the cost stated. On hot paths over large data it should be a measured exception, not the default."
+      }
+     ],
+     "drillPattern": "pandas-udfs-and-arrow-batch-sizing",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Apache Arrow",
+       "href": "/concepts/apache-arrow/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "pandas udfs and arrow batch sizing",
+      "href": "/practice/pyspark-de/q/pandas-udfs-and-arrow-batch-sizing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-09",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-explode-vs-explode-outer-and-array-grain",
+     "concept": "explode vs explode_outer and array grain",
+     "question": "explode vs explode_outer and array grain — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "explode drops rows with empty or null arrays; explode_outer keeps them with a null element, preserving parent grain.",
+     "sixty": "Exploding an array changes row grain from parent to element. explode emits one row per element and silently removes parents whose array is empty or null. explode_outer emits those parents once with a null element, so counts of parents survive the transformation. posexplode also carries element position when order inside the array matters. The choice is a grain decision: whether a parent with no children exists in the output is a business rule, not a syntax preference. Worked proof: Lab: 1,000 orders, 120 with empty items array, remaining 880 holding 3,520 items total. explode returns 3,520 rows and order count collapses to 880 distinct parents. explode_outer returns 3,640 rows: 3,520 item rows plus 120 null-item rows, preserving all 1,000 parents. A revenue-per-order report built on the first version silently loses the empty orders; the test asserts distinct parent count before and after.",
+     "proof": {
+      "label": "explode vs explode_outer and array grain",
+      "code": "# worked proof: explode vs explode_outer and array grain\n# Lab: 1,000 orders, 120 with empty items array, remaining 880 holding 3,520 items total. explode returns 3,520 rows and order count collapses to 880 distinct parents. explode_outer returns 3,640 rows: 3,520 item rows plus 120 null-item rows, preserving all 1,000 parents. A revenue-per-order report built on the first version silently loses the empty orders; the test asserts distinct parent count before and after.",
+      "note": "Lab: 1,000 orders, 120 with empty items array, remaining 880 holding 3,520 items total. explode returns 3,520 rows and order count collapses to 880 distinct parents. explode_outer returns 3,640 rows: 3,520 item rows plus 120 null-item rows, preserving all 1,000 parents. A revenue-per-order report built on the first version silently loses the empty orders; the test asserts distinct parent count before and after."
+     },
+     "wrongAnswer": "explode and explode_outer differ only in performance, not in output rows.",
+     "trap": "After explode_outer, sum of item amount per order shows null for empty orders. Bug?",
+     "trapAnswer": "No, that is the preserved parent showing it has no items. Decide explicitly whether downstream wants null, zero via coalesce, or exclusion, and encode that decision rather than letting it happen by accident.",
+     "followUps": [
+      {
+       "q": "When do you need posexplode?",
+       "a": "When element order carries meaning, such as first item or step sequence, and downstream logic depends on position. Otherwise position is noise that complicates dedup and joins."
+      },
+      {
+       "q": "How do you test grain after an explode?",
+       "a": "Assert distinct parent keys before and after, and total element count against array lengths. Grain assertions catch silent parent loss that row counts alone hide."
+      }
+     ],
+     "drillPattern": "explode-vs-explode-outer-and-array-grain",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Pyspark Snippet Generator",
+       "href": "/tools/pyspark-snippet-generator/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "explode vs explode_outer and array grain",
+      "href": "/practice/pyspark-de/q/explode-vs-explode-outer-and-array-grain/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-13",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-json-parsing-modes-and-corrupt-record-handling",
+     "concept": "JSON parsing modes and corrupt-record handling",
+     "question": "JSON parsing modes and corrupt-record handling — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "from_json with a declared schema plus a corrupt-record column quarantines bad payloads instead of nulling whole rows silently.",
+     "sixty": "Parsing JSON against a declared schema is a contract: fields, types and nesting are explicit. In permissive mode, malformed records produce null fields, which can look like legitimate missing data. Capturing the corrupt record into a dedicated column preserves the raw payload for quarantine and replay. Fail-fast mode stops the job on first corruption, suiting strict contracts. Schema inference per batch guesses types from samples and drifts when payloads change shape. Worked proof: Lab: 1M events, 0.1 percent malformed JSON, so 1,000 bad payloads. Permissive parsing without a corrupt column yields 1,000 rows of nulls indistinguishable from sparse events. With a corrupt-record column, those 1,000 rows route to quarantine with raw payloads, 999,000 parse cleanly, and counts reconcile exactly. Fail-fast would kill the batch on the first bad payload. Three modes, three operational postures, chosen per contract strictness.",
+     "proof": {
+      "label": "JSON parsing modes and corrupt-record handling",
+      "code": "# worked proof: json parsing modes and corrupt-record handling\n# Lab: 1M events, 0.1 percent malformed JSON, so 1,000 bad payloads. Permissive parsing without a corrupt column yields 1,000 rows of nulls indistinguishable from sparse events. With a corrupt-record column, those 1,000 rows route to quarantine with raw payloads, 999,000 parse cleanly, and counts reconcile exactly. Fail-fast would kill the batch on the first bad payload. Three modes, three operational postures, chosen per contract strictness.",
+      "note": "Lab: 1M events, 0.1 percent malformed JSON, so 1,000 bad payloads. Permissive parsing without a corrupt column yields 1,000 rows of nulls indistinguishable from sparse events. With a corrupt-record column, those 1,000 rows route to quarantine with raw payloads, 999,000 parse cleanly, and counts reconcile exactly. Fail-fast would kill the batch on the first bad payload. Three modes, three operational postures, chosen per contract strictness."
+     },
+     "wrongAnswer": "Schema inference on each batch keeps parsing correct as payloads evolve.",
+     "trap": "A producer adds a nested field and your parsed output shows nulls for it. Why?",
+     "trapAnswer": "The declared schema does not include the new field, so it is ignored by design. That is contract behaviour: add the field deliberately with a schema change and tests, rather than inference silently absorbing shape changes.",
+     "followUps": [
+      {
+       "q": "get_json_object versus from_json?",
+       "a": "get_json_object extracts one path at a time and reparses per call; from_json parses once against a full schema. For structured payloads with several fields, from_json is cleaner and faster."
+      },
+      {
+       "q": "What belongs in quarantine besides the payload?",
+       "a": "Source coordinates such as topic, partition and offset or file and line, arrival time, and the parse error. Replay needs to find and reprocess the exact record after a fix."
+      }
+     ],
+     "drillPattern": "json-parsing-modes-and-corrupt-record-handling",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "How To Read Kafka With Spark Structured Streaming",
+       "href": "/how-to/how-to-read-kafka-with-spark-structured-streaming/"
+      },
+      {
+       "label": "Schema Drift",
+       "href": "/glossary/schema-drift/"
+      }
+     ],
+     "drill": {
+      "label": "json parsing modes and corrupt-record handling",
+      "href": "/practice/pyspark-de/q/json-parsing-modes-and-corrupt-record-handling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-14",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-speculative-execution-stragglers-versus-skew",
+     "concept": "Speculative execution: stragglers versus skew",
+     "question": "Speculative execution: stragglers versus skew — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Speculation relaunches slow tasks on other executors; it fixes sick nodes, not skewed partitions that are slow everywhere.",
+     "sixty": "Decision/lab framing: with speculation enabled, Spark monitors task progress within a stage and launches duplicate attempts of tasks running much slower than peers, keeping whichever finishes first. This rescues stages held hostage by a degraded node, noisy neighbour or failing disk. It cannot fix data skew, because the duplicate attempt processes the same oversized partition and runs just as long, wasting resources. Speculation also interacts with non-idempotent side effects in task code, which can execute twice. Worked proof: Lab contrast: stage of 200 tasks, median 30 seconds. Case one: a single task runs 9 minutes on a throttled node with median-sized input; speculation relaunches it elsewhere and it finishes in 35 seconds. Case two: a single task holds 40 percent of shuffle read; its speculative copy also runs 9 minutes. Same symptom, opposite verdicts, separated by comparing task input size against task duration in the UI.",
+     "proof": {
+      "label": "Speculative execution: stragglers versus skew",
+      "code": "# worked proof: speculative execution: stragglers versus skew\n# Lab contrast: stage of 200 tasks, median 30 seconds. Case one: a single task runs 9 minutes on a throttled node with median-sized input; speculation relaunches it elsewhere and it finishes in 35 seconds. Case two: a single task holds 40 percent of shuffle read; its speculative copy also runs 9 minutes. Same symptom, opposite verdicts, separated by comparing task input size against task duration in the UI.",
+      "note": "Lab contrast: stage of 200 tasks, median 30 seconds. Case one: a single task runs 9 minutes on a throttled node with median-sized input; speculation relaunches it elsewhere and it finishes in 35 seconds. Case two: a single task holds 40 percent of shuffle read; its speculative copy also runs 9 minutes. Same symptom, opposite verdicts, separated by comparing task input size against task duration in the UI."
+     },
+     "wrongAnswer": "Enable speculation and skew stops mattering because slow tasks get help.",
+     "trap": "Your tasks write to an external API inside a map. Speculation on?",
+     "trapAnswer": "Dangerous. Duplicate attempts can duplicate side effects. Side-effecting task code needs idempotence keys before speculation, retries or even normal task re-execution are safe.",
+     "followUps": [
+      {
+       "q": "How do you tell a straggler from skew in the UI?",
+       "a": "Compare duration against input and shuffle-read size per task. Slow with median input suggests a sick node; slow with outsized input is skew. The fix differs completely."
+      },
+      {
+       "q": "What does speculation cost when nothing is wrong?",
+       "a": "Duplicate attempts consume executor slots and can contend with real work, especially near stage end. Thresholds should require clear evidence of slowness before relaunching."
+      }
+     ],
+     "drillPattern": "speculative-execution-stragglers-versus-skew",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Data Skew",
+       "href": "/glossary/data-skew/"
+      },
+      {
+       "label": "Skew",
+       "href": "/practice/pyspark-de/topics/skew/"
+      }
+     ],
+     "drill": {
+      "label": "speculative execution: stragglers versus skew",
+      "href": "/practice/pyspark-de/q/speculative-execution-stragglers-versus-skew/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-16",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-partition-discovery-basepath-and-corrupt-files",
+     "concept": "Partition discovery, basePath and corrupt files",
+     "question": "Partition discovery, basePath and corrupt files — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Reading a partition subdirectory without basePath loses partition columns; ignoring corrupt files hides data loss unless counted.",
+     "sixty": "Decision/lab framing: Spark infers partition columns from directory names under the base path. Reading a nested date folder directly makes that folder the base, so date stops being a column and filters or writes downstream break. basePath restores discovery from the dataset root. Separately, ignoreCorruptFiles skips unreadable files and continues, which keeps jobs alive but silently drops data unless file counts and row counts are reconciled. recursiveFileLookup changes whether nested folders are scanned at all. Worked proof: Lab: dataset partitioned by year and month; reading only the 2026/12 folder without basePath returns rows with no year or month columns, and a downstream filter on month fails or, worse, a write loses partitioning. With basePath at the dataset root, both columns reappear with correct values. Corrupt-file test: truncate one of 100 files; with ignoring enabled the job succeeds on 99 files, and only a file-count reconciliation reveals the missing one percent.",
+     "proof": {
+      "label": "Partition discovery, basePath and corrupt files",
+      "code": "# worked proof: partition discovery, basepath and corrupt files\n# Lab: dataset partitioned by year and month; reading only the 2026/12 folder without basePath returns rows with no year or month columns, and a downstream filter on month fails or, worse, a write loses partitioning. With basePath at the dataset root, both columns reappear with correct values. Corrupt-file test: truncate one of 100 files; with ignoring enabled the job succeeds on 99 files, and only a file-count reconciliation reveals the missing one percent.",
+      "note": "Lab: dataset partitioned by year and month; reading only the 2026/12 folder without basePath returns rows with no year or month columns, and a downstream filter on month fails or, worse, a write loses partitioning. With basePath at the dataset root, both columns reappear with correct values. Corrupt-file test: truncate one of 100 files; with ignoring enabled the job succeeds on 99 files, and only a file-count reconciliation reveals the missing one percent."
+     },
+     "wrongAnswer": "Partition columns are stored inside Parquet files, so read path does not matter.",
+     "trap": "Job succeeds nightly but row counts drift down slowly. Suspect what?",
+     "trapAnswer": "Corrupt or partially written files being skipped, or partition folders outside the read path. Reconcile expected versus read file counts and row counts per partition; silent skipping converts data loss into slow drift.",
+     "followUps": [
+      {
+       "q": "When is ignoreCorruptFiles defensible?",
+       "a": "When availability beats completeness for that dataset and skipped files are counted, alerted and backfilled. Without the counting, it is silent data loss with good uptime."
+      },
+      {
+       "q": "How do you make partition reads robust in code?",
+       "a": "Always read from the dataset root or set basePath explicitly, assert expected partition columns exist in the schema, and fail loudly when they do not."
+      }
+     ],
+     "drillPattern": "partition-discovery-basepath-and-corrupt-files",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Apache Parquet",
+       "href": "/concepts/apache-parquet/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "partition discovery, basepath and corrupt files",
+      "href": "/practice/pyspark-de/q/partition-discovery-basepath-and-corrupt-files/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-18",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-streaming-source-rate-limits-and-backlog-drain-maths",
+     "concept": "Streaming source rate limits and backlog drain maths",
+     "question": "Streaming source rate limits and backlog drain maths — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Rate limits cap each micro-batch so backlog drains predictably; size them from sink throughput, not from hope.",
+     "sixty": "Decision/lab framing: maxOffsetsPerTrigger for Kafka and maxFilesPerTrigger for file sources bound how much a micro-batch ingests. Without limits, a backlog after downtime becomes one giant batch that can OOM state or overwhelm the sink. With limits too tight, the stream never catches up because ingestion rate stays below arrival rate. The sizing equation is records per batch divided by batch duration must exceed arrival rate with headroom, while batch size stays within sink and state capacity. Worked proof: Lab maths: arrival 20k records per second, sink sustains 50k per second, backlog 36M records after a 30-minute outage. At maxOffsetsPerTrigger 500k with 10-second batches, drain rate is 50k per second gross, 30k net of arrivals, clearing the backlog in about 20 minutes. At 100k per trigger, gross rate equals arrival rate and the backlog never shrinks. Both settings look safe; only the arithmetic separates recovery from permanent lag.",
+     "proof": {
+      "label": "Streaming source rate limits and backlog drain maths",
+      "code": "# worked proof: streaming source rate limits and backlog drain maths\n# Lab maths: arrival 20k records per second, sink sustains 50k per second, backlog 36M records after a 30-minute outage. At maxOffsetsPerTrigger 500k with 10-second batches, drain rate is 50k per second gross, 30k net of arrivals, clearing the backlog in about 20 minutes. At 100k per trigger, gross rate equals arrival rate and the backlog never shrinks. Both settings look safe; only the arithmetic separates recovery from permanent lag.",
+      "note": "Lab maths: arrival 20k records per second, sink sustains 50k per second, backlog 36M records after a 30-minute outage. At maxOffsetsPerTrigger 500k with 10-second batches, drain rate is 50k per second gross, 30k net of arrivals, clearing the backlog in about 20 minutes. At 100k per trigger, gross rate equals arrival rate and the backlog never shrinks. Both settings look safe; only the arithmetic separates recovery from permanent lag."
+     },
+     "wrongAnswer": "Remove rate limits after downtime so the stream catches up as fast as possible.",
+     "trap": "Lag falls during the day but never reaches zero. What does that tell you?",
+     "trapAnswer": "Net drain rate is positive but small relative to backlog, or arrivals spike back. Compute gross processing rate minus arrival rate against backlog size; if the quotient exceeds the recovery window, raise limits or sink capacity deliberately.",
+     "followUps": [
+      {
+       "q": "How do rate limits interact with availableNow?",
+       "a": "availableNow respects source limits across its micro-batches, which is why it drains backlogs safely where the deprecated once trigger did not. Limits are what make scheduled draining predictable."
+      },
+      {
+       "q": "What metrics prove drain sizing is right?",
+       "a": "Input rate versus processing rate per batch, batch duration against trigger interval, and lag trend. Processing rate must exceed input rate with headroom until lag reaches the target."
+      }
+     ],
+     "drillPattern": "streaming-source-rate-limits-and-backlog-drain-maths",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "How To Read Kafka With Spark Structured Streaming",
+       "href": "/how-to/how-to-read-kafka-with-spark-structured-streaming/"
+      },
+      {
+       "label": "Streaming",
+       "href": "/practice/pyspark-de/topics/streaming/"
+      }
+     ],
+     "drill": {
+      "label": "streaming source rate limits and backlog drain maths",
+      "href": "/practice/pyspark-de/q/streaming-source-rate-limits-and-backlog-drain-maths/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-19",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
     }
    ]
   },
@@ -1550,6 +1914,682 @@
      "slotId": "SP-W3-19",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "spark-kafka-rdd-vs-dataframe-what-catalyst-can-and-cannot",
+     "concept": "RDD vs DataFrame: what Catalyst can and cannot see",
+     "question": "RDD vs DataFrame: what Catalyst can and cannot see — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "DataFrames expose schema and expressions to Catalyst; RDDs hide opaque functions, so Spark cannot optimise inside them.",
+     "sixty": "A DataFrame plan carries named columns, types and expression trees, so Catalyst can prune columns, push predicates and choose join strategies, and Tungsten encodes rows in a compact binary format. An RDD transformation is an arbitrary closure over objects: Spark schedules it faithfully but cannot see which fields are read, which rows a filter drops, or how to fuse operations. In PySpark there is no typed Dataset, so the practical choice is DataFrame for relational work and RDD only for genuinely unstructured, custom partitioning or low-level control needs. Worked proof: Lab: events DataFrame with 40 columns, query selects 2 columns and filters event_date. Physical plan scan shows only the needed columns and pushed filters. Convert the same logic to RDD map/filter closures: the plan becomes opaque Python functions, every field is deserialised per row, and no column pruning is possible. Behaviour to record: scanned bytes and stage time drop on the DataFrame version; the RDD version reads the same files but moves more data through Python workers.",
+     "proof": {
+      "label": "RDD vs DataFrame: what Catalyst can and cannot see",
+      "code": "# worked proof: rdd vs dataframe: what catalyst can and cannot see\n# Lab: events DataFrame with 40 columns, query selects 2 columns and filters event_date. Physical plan scan shows only the needed columns and pushed filters. Convert the same logic to RDD map/filter closures: the plan becomes opaque Python functions, every field is deserialised per row, and no column pruning is possible. Behaviour to record: scanned bytes and stage time drop on the DataFrame version; the RDD version reads the same files but moves more data through Python workers.",
+      "note": "Lab: events DataFrame with 40 columns, query selects 2 columns and filters event_date. Physical plan scan shows only the needed columns and pushed filters. Convert the same logic to RDD map/filter closures: the plan becomes opaque Python functions, every field is deserialised per row, and no column pruning is possible. Behaviour to record: scanned bytes and stage time drop on the DataFrame version; the RDD version reads the same files but moves more data through Python workers."
+     },
+     "wrongAnswer": "RDDs are always faster because they are lower level and closer to the engine.",
+     "trap": "When would you still choose an RDD in PySpark?",
+     "trapAnswer": "When the data has no stable schema, when custom partitioners or per-partition stateful logic are the point, or when an existing RDD-based library is being wrapped. Even then, convert back to a DataFrame at the boundary so downstream joins and writes regain optimisation.",
+     "followUps": [
+      {
+       "q": "Does converting a DataFrame to RDD and back lose anything besides optimisation?",
+       "a": "Yes: schema and nullability knowledge, expression-level lineage, and the binary row encoding. The round trip also forces object serialisation, so it should be a deliberate boundary, not a habit."
+      },
+      {
+       "q": "How do you prove Catalyst helped rather than assume it?",
+       "a": "Read the physical plan for pushed filters and pruned columns, then compare input bytes and shuffle volume in the Spark UI between the two versions on identical input."
+      }
+     ],
+     "drillPattern": "rdd-vs-dataframe-what-catalyst-can-and-cannot",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      },
+      {
+       "label": "Apache Spark",
+       "href": "/glossary/apache-spark/"
+      }
+     ],
+     "drill": {
+      "label": "rdd vs dataframe: what catalyst can and cannot see",
+      "href": "/practice/pyspark-de/q/rdd-vs-dataframe-what-catalyst-can-and-cannot/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-01",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-accumulators-and-broadcast-variables-retry-semantics",
+     "concept": "Accumulators and broadcast variables: retry semantics",
+     "question": "Accumulators and broadcast variables: retry semantics — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Broadcast variables are read-only shared lookup data; accumulators are write-only counters whose values retries can inflate.",
+     "sixty": "A broadcast variable ships one read-only copy to each executor instead of serialising the value into every task closure. An accumulator lets tasks add to a driver-side counter, but tasks only add: they cannot read the running value, and speculative or retried task attempts can add more than once. Accumulator updates inside transformations are therefore only reliable when the transformation runs exactly once per record, which retries and speculation do not guarantee; updates in actions are safer but still not transactional. Worked proof: Lab: count malformed rows with an accumulator inside a map over 1M rows, then force task retries by killing an executor mid-stage. The accumulator reports more than the true malformed count because retried partitions re-add their increments. Contrast with a groupBy count of a malformed flag, which recomputes deterministically and returns the same number on every run. Broadcast proof: a 50 MB lookup dictionary broadcast once per executor versus captured in closures shipped with each of 2,000 tasks.",
+     "proof": {
+      "label": "Accumulators and broadcast variables: retry semantics",
+      "code": "# worked proof: accumulators and broadcast variables: retry semantics\n# Lab: count malformed rows with an accumulator inside a map over 1M rows, then force task retries by killing an executor mid-stage. The accumulator reports more than the true malformed count because retried partitions re-add their increments. Contrast with a groupBy count of a malformed flag, which recomputes deterministically and returns the same number on every run. Broadcast proof: a 50 MB lookup dictionary broadcast once per executor versus captured in closures shipped with each of 2,000 tasks.",
+      "note": "Lab: count malformed rows with an accumulator inside a map over 1M rows, then force task retries by killing an executor mid-stage. The accumulator reports more than the true malformed count because retried partitions re-add their increments. Contrast with a groupBy count of a malformed flag, which recomputes deterministically and returns the same number on every run. Broadcast proof: a 50 MB lookup dictionary broadcast once per executor versus captured in closures shipped with each of 2,000 tasks."
+     },
+     "wrongAnswer": "Accumulators give exact global counts because Spark deduplicates task updates automatically.",
+     "trap": "Your accumulator says 1,240 bad rows but the quarantine table holds 1,180. Which number do you trust?",
+     "trapAnswer": "The table. It was written by a deterministic transformation over the data itself. The accumulator absorbed duplicate increments from retried or speculative attempts, so it is a debugging signal, not a reconciliation source.",
+     "followUps": [
+      {
+       "q": "When is a broadcast variable the wrong tool?",
+       "a": "When the value is large relative to executor memory, changes per batch, or is really a join side that should be a broadcast join with a plan-visible threshold instead of hand-managed state."
+      },
+      {
+       "q": "How would you count bad rows exactly and cheaply?",
+       "a": "Add a boolean flag column in the transformation and aggregate it, or write bad rows to quarantine and count that output. Both are recomputed from data, so retries cannot inflate them."
+      }
+     ],
+     "drillPattern": "accumulators-and-broadcast-variables-retry-semantics",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      },
+      {
+       "label": "Apache Spark",
+       "href": "/glossary/apache-spark/"
+      }
+     ],
+     "drill": {
+      "label": "accumulators and broadcast variables: retry semantics",
+      "href": "/practice/pyspark-de/q/accumulators-and-broadcast-variables-retry-semantics/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-02",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-partial-aggregation-combine-before-the-shuffle",
+     "concept": "Partial aggregation: combine before the shuffle",
+     "question": "Partial aggregation: combine before the shuffle — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Aggregating partially inside each partition before shuffling cuts network volume when keys repeat within partitions.",
+     "sixty": "A two-phase aggregation first combines rows with the same key inside each input partition, shuffles only the partial results, then merges them per key. groupByKey-style logic skips the first phase and shuffles every raw row. The saving depends on key repetition per partition: high repetition collapses shuffle volume dramatically, while near-unique keys gain nothing and pay hashing overhead. Spark's DataFrame aggregate does partial aggregation automatically; the trap is hand-rolled RDD logic or user-defined aggregation that defeats it. Worked proof: Lab numbers: 500M click rows, 10k distinct campaigns, 1,000 input partitions. Partial aggregation emits at most 10k partials per partition, so at most 10M rows shuffle instead of 500M, a 50x reduction before compression. Flip the cardinality to 400M distinct user ids and partials barely collapse: shuffle stays near 500M rows and the extra hash table only costs memory. Decision input is distinct-keys-per-partition, measured, not assumed.",
+     "proof": {
+      "label": "Partial aggregation: combine before the shuffle",
+      "code": "# worked proof: partial aggregation: combine before the shuffle\n# Lab numbers: 500M click rows, 10k distinct campaigns, 1,000 input partitions. Partial aggregation emits at most 10k partials per partition, so at most 10M rows shuffle instead of 500M, a 50x reduction before compression. Flip the cardinality to 400M distinct user ids and partials barely collapse: shuffle stays near 500M rows and the extra hash table only costs memory. Decision input is distinct-keys-per-partition, measured, not assumed.",
+      "note": "Lab numbers: 500M click rows, 10k distinct campaigns, 1,000 input partitions. Partial aggregation emits at most 10k partials per partition, so at most 10M rows shuffle instead of 500M, a 50x reduction before compression. Flip the cardinality to 400M distinct user ids and partials barely collapse: shuffle stays near 500M rows and the extra hash table only costs memory. Decision input is distinct-keys-per-partition, measured, not assumed."
+     },
+     "wrongAnswer": "Always group raw rows first so the reducer sees complete data and stays correct.",
+     "trap": "Does partial aggregation change results for averages?",
+     "trapAnswer": "Only if implemented naively. Averaging partial averages is wrong unless weighted by counts; Spark carries sum and count pairs through the shuffle and divides at the end. Any hand-rolled combiner must carry sufficient statistics, not finished values.",
+     "followUps": [
+      {
+       "q": "Which aggregates cannot be partially combined exactly?",
+       "a": "Exact median and exact distinct count have no small sufficient statistic. Spark uses approximate sketches for those, or shuffles raw values when exactness is demanded."
+      },
+      {
+       "q": "How do you check partial aggregation happened?",
+       "a": "Look for a partial aggregate node before the exchange in the physical plan and compare shuffle write records against input records in the stage metrics."
+      }
+     ],
+     "drillPattern": "partial-aggregation-combine-before-the-shuffle",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Shuffle",
+       "href": "/glossary/shuffle/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "partial aggregation: combine before the shuffle",
+      "href": "/practice/pyspark-de/q/partial-aggregation-combine-before-the-shuffle/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-03",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-approximate-distinct-count-and-sketch-error",
+     "concept": "Approximate distinct count and sketch error",
+     "question": "Approximate distinct count and sketch error — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "approx_count_distinct uses a HyperLogLog sketch: bounded memory and mergeable, with a stated relative error instead of exactness.",
+     "sixty": "Exact count distinct must shuffle and deduplicate every distinct value, so cost grows with cardinality. A HyperLogLog sketch hashes values into a fixed-size register array and estimates cardinality from hash patterns; sketches merge across partitions by taking register-wise maxima, so the shuffle carries kilobytes instead of billions of keys. The trade is explicit: a relative standard deviation parameter, 0.05 by default, bounds expected error, and small cardinalities are estimated less precisely in relative terms. Worked proof: Lab: 2B device ids, true distinct 180M. Exact distinct shuffles deduplicated keys per partition and dominates stage time. approx_count_distinct with rsd 0.02 returns an estimate within roughly 2 percent, about plus or minus 3.6M, with a sketch of a few kilobytes per group. Decision: acceptable for a dashboard trend, unacceptable for billing or dedup keys. Record the estimate beside the exact count on a sampled day to calibrate before trusting it.",
+     "proof": {
+      "label": "Approximate distinct count and sketch error",
+      "code": "# worked proof: approximate distinct count and sketch error\n# Lab: 2B device ids, true distinct 180M. Exact distinct shuffles deduplicated keys per partition and dominates stage time. approx_count_distinct with rsd 0.02 returns an estimate within roughly 2 percent, about plus or minus 3.6M, with a sketch of a few kilobytes per group. Decision: acceptable for a dashboard trend, unacceptable for billing or dedup keys. Record the estimate beside the exact count on a sampled day to calibrate before trusting it.",
+      "note": "Lab: 2B device ids, true distinct 180M. Exact distinct shuffles deduplicated keys per partition and dominates stage time. approx_count_distinct with rsd 0.02 returns an estimate within roughly 2 percent, about plus or minus 3.6M, with a sketch of a few kilobytes per group. Decision: acceptable for a dashboard trend, unacceptable for billing or dedup keys. Record the estimate beside the exact count on a sampled day to calibrate before trusting it."
+     },
+     "wrongAnswer": "Approximate distinct is just exact distinct with sampling, so error scales with sample size.",
+     "trap": "Finance wants distinct paying accounts from the sketch because it is faster. Your answer?",
+     "trapAnswer": "No. Money-adjacent counts need exactness and auditability; a 2 percent band on paying accounts is a revenue dispute. Use the sketch for exploration and capacity signals, exact distinct for anything invoiced or reconciled.",
+     "followUps": [
+      {
+       "q": "Why do sketches merge so cheaply across partitions?",
+       "a": "Merging is register-wise maximum over fixed-size arrays, so partial sketches combine without seeing raw values. That is what makes the shuffle tiny regardless of cardinality."
+      },
+      {
+       "q": "When does the approximation mislead most?",
+       "a": "At small cardinalities, where a handful of values gives a noisy estimate, and when stakeholders read the estimate as exact. Label the output as estimated wherever it is published."
+      }
+     ],
+     "drillPattern": "approximate-distinct-count-and-sketch-error",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Shuffle",
+       "href": "/glossary/shuffle/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "approximate distinct count and sketch error",
+      "href": "/practice/pyspark-de/q/approximate-distinct-count-and-sketch-error/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-04",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-null-semantics-in-joins-and-aggregates",
+     "concept": "Null semantics in joins and aggregates",
+     "question": "Null semantics in joins and aggregates — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Null keys never match in an equi-join, count of a column skips nulls, and sum over all nulls returns null, not zero.",
+     "sixty": "Spark follows SQL three-valued logic: comparisons with null yield unknown, so an inner join on a nullable key silently drops null-key rows from both sides, and a left join keeps them unmatched. count(*) counts rows, count(col) counts non-null values, and sum or avg over an all-null group returns null. The null-safe equality operator matches null to null when that is genuinely intended. These behaviours are correct SQL semantics that surprise people expecting Python None handling. Worked proof: Lab: orders 1M rows, 30k with null customer_id; customers 200k rows. Inner join returns at most 970k matched orders; the 30k null-key orders vanish without error. count(customer_id) reports 970k while count(*) reports 1M. A region whose amounts are all null shows sum as null, and a downstream coalesce decision decides whether that means zero revenue or missing data. Three different null behaviours, one test table exposes all of them.",
+     "proof": {
+      "label": "Null semantics in joins and aggregates",
+      "code": "# worked proof: null semantics in joins and aggregates\n# Lab: orders 1M rows, 30k with null customer_id; customers 200k rows. Inner join returns at most 970k matched orders; the 30k null-key orders vanish without error. count(customer_id) reports 970k while count(*) reports 1M. A region whose amounts are all null shows sum as null, and a downstream coalesce decision decides whether that means zero revenue or missing data. Three different null behaviours, one test table exposes all of them.",
+      "note": "Lab: orders 1M rows, 30k with null customer_id; customers 200k rows. Inner join returns at most 970k matched orders; the 30k null-key orders vanish without error. count(customer_id) reports 970k while count(*) reports 1M. A region whose amounts are all null shows sum as null, and a downstream coalesce decision decides whether that means zero revenue or missing data. Three different null behaviours, one test table exposes all of them."
+     },
+     "wrongAnswer": "Null keys match each other in a join because both sides are equally empty.",
+     "trap": "A left join row count is higher than the left table. Nulls or duplicates?",
+     "trapAnswer": "Duplicates on the right side multiply rows; null keys on the left simply stay unmatched and cannot multiply anything. Check right-side key duplication first, then decide whether null-key rows should be quarantined or coalesced to a sentinel before joining.",
+     "followUps": [
+      {
+       "q": "When would you use null-safe equality in a join?",
+       "a": "When null is a meaningful category that should match itself, such as reconciling two extracts where missing keys must pair up for comparison. It should be a stated decision, not a default."
+      },
+      {
+       "q": "How do you stop null-key rows vanishing silently?",
+       "a": "Count them before the join, route them to quarantine with a reason, or coalesce to an explicit unknown member. The rule is that dropped rows must be a decision with a number attached."
+      }
+     ],
+     "drillPattern": "null-semantics-in-joins-and-aggregates",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Joins",
+       "href": "/practice/pyspark-de/topics/joins/"
+      },
+      {
+       "label": "Sql",
+       "href": "/interview-prep/sql/"
+      }
+     ],
+     "drill": {
+      "label": "null semantics in joins and aggregates",
+      "href": "/practice/pyspark-de/q/null-semantics-in-joins-and-aggregates/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-05",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-input-partition-sizing-maxpartitionbytes-and-file-splits",
+     "concept": "Input partition sizing: maxPartitionBytes and file splits",
+     "question": "Input partition sizing: maxPartitionBytes and file splits — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Input partitions come from file splits sized by maxPartitionBytes; one huge unsplittable file means one task however big the cluster.",
+     "sixty": "For splittable formats like Parquet, Spark packs files into input partitions targeting spark.sql.files.maxPartitionBytes, 128 MB by default, adding an open-cost allowance per file so many small files pack together. A single large splittable file can be split across tasks; a single large unsplittable file, such as one gzip CSV, cannot, and one task reads it alone. Input parallelism is therefore decided by layout before any shuffle setting matters, and AQE cannot invent parallelism a single input partition never had. Worked proof: Lab: 12.8 GB of Parquet as 100 files of 128 MB gives roughly 100 input partitions at default settings. The same bytes as 12,800 files of 1 MB pack into far fewer partitions thanks to open-cost packing, but listing and footer reads dominate. One 12.8 GB gzip CSV gives exactly 1 partition and 1 task. Three layouts, same bytes, wildly different parallelism: the fix is layout and split size, not executor count.",
+     "proof": {
+      "label": "Input partition sizing: maxPartitionBytes and file splits",
+      "code": "# worked proof: input partition sizing: maxpartitionbytes and file splits\n# Lab: 12.8 GB of Parquet as 100 files of 128 MB gives roughly 100 input partitions at default settings. The same bytes as 12,800 files of 1 MB pack into far fewer partitions thanks to open-cost packing, but listing and footer reads dominate. One 12.8 GB gzip CSV gives exactly 1 partition and 1 task. Three layouts, same bytes, wildly different parallelism: the fix is layout and split size, not executor count.",
+      "note": "Lab: 12.8 GB of Parquet as 100 files of 128 MB gives roughly 100 input partitions at default settings. The same bytes as 12,800 files of 1 MB pack into far fewer partitions thanks to open-cost packing, but listing and footer reads dominate. One 12.8 GB gzip CSV gives exactly 1 partition and 1 task. Three layouts, same bytes, wildly different parallelism: the fix is layout and split size, not executor count."
+     },
+     "wrongAnswer": "Adding executors parallelises reading a single huge file automatically.",
+     "trap": "Your scan stage runs 8 tasks on a 400-core cluster. First checks?",
+     "trapAnswer": "Input partition count and file layout: how many files, how large, splittable or not, and what maxPartitionBytes is set to. Cluster size is irrelevant until the scan can produce enough partitions to feed it.",
+     "followUps": [
+      {
+       "q": "When would you lower maxPartitionBytes?",
+       "a": "When files are large and splittable but task count is too low for available cores, accepting more scheduling overhead for better parallelism. Measure task duration before and after."
+      },
+      {
+       "q": "Why does open cost matter for small files?",
+       "a": "Each file costs listing, footer parsing and connection setup regardless of size. The open-cost allowance stops Spark creating a partition per tiny file, but the metadata overhead itself remains a layout problem."
+      }
+     ],
+     "drillPattern": "input-partition-sizing-maxpartitionbytes-and-file-splits",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Apache Parquet",
+       "href": "/concepts/apache-parquet/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "input partition sizing: maxpartitionbytes and file splits",
+      "href": "/practice/pyspark-de/q/input-partition-sizing-maxpartitionbytes-and-file-splits/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-06",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-dynamic-allocation-and-shuffle-tracking",
+     "concept": "Dynamic allocation and shuffle tracking",
+     "question": "Dynamic allocation and shuffle tracking — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Dynamic allocation adds and removes executors with load; shuffle tracking lets idle executors leave without losing shuffle output.",
+     "sixty": "With dynamic allocation, Spark requests executors when tasks queue and releases them after idle timeouts, suiting bursty or shared workloads. The historical blocker was shuffle files living on executor disks: removing an executor destroyed its shuffle output and forced recomputation. Shuffle tracking, or an external shuffle service, decouples shuffle data from executor lifetime so executors can be released safely. Minimum and maximum executor bounds plus idle timeouts decide how aggressively the cluster breathes, and cold-start latency is the price of releasing too eagerly. Worked proof: Lab decision numbers: a job alternates 10-minute heavy stages with 5-minute driver-side gaps. Fixed allocation holds 100 executors through the gaps; dynamic allocation with a 60-second idle timeout releases most of them and re-requests on the next stage, trading a short ramp-up for roughly half the executor-minutes. Without shuffle tracking, releasing an executor holding shuffle output for the next stage forces upstream recomputation, which can erase the saving entirely.",
+     "proof": {
+      "label": "Dynamic allocation and shuffle tracking",
+      "code": "# worked proof: dynamic allocation and shuffle tracking\n# Lab decision numbers: a job alternates 10-minute heavy stages with 5-minute driver-side gaps. Fixed allocation holds 100 executors through the gaps; dynamic allocation with a 60-second idle timeout releases most of them and re-requests on the next stage, trading a short ramp-up for roughly half the executor-minutes. Without shuffle tracking, releasing an executor holding shuffle output for the next stage forces upstream recomputation, which can erase the saving entirely.",
+      "note": "Lab decision numbers: a job alternates 10-minute heavy stages with 5-minute driver-side gaps. Fixed allocation holds 100 executors through the gaps; dynamic allocation with a 60-second idle timeout releases most of them and re-requests on the next stage, trading a short ramp-up for roughly half the executor-minutes. Without shuffle tracking, releasing an executor holding shuffle output for the next stage forces upstream recomputation, which can erase the saving entirely."
+     },
+     "wrongAnswer": "Dynamic allocation is free capacity because executors return instantly when needed.",
+     "trap": "A streaming job with steady load: dynamic allocation on or off?",
+     "trapAnswer": "Usually off or tightly bounded. Steady load gains little, executor churn risks state and shuffle disruption, and ramp-up latency lands directly on micro-batch duration. Dynamic allocation earns its keep on bursty batch and shared clusters.",
+     "followUps": [
+      {
+       "q": "What breaks if idle timeout is too short?",
+       "a": "Executors are released between stages and re-requested immediately, adding scheduling churn and cold starts while saving almost nothing. Timeout should reflect real gap patterns in the workload."
+      },
+      {
+       "q": "External shuffle service versus shuffle tracking?",
+       "a": "Both protect shuffle output from executor removal. The external service is a separate daemon holding shuffle files; shuffle tracking keeps executors with needed output alive until it is consumed. Platform support decides which is available."
+      }
+     ],
+     "drillPattern": "dynamic-allocation-and-shuffle-tracking",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Shuffle",
+       "href": "/glossary/shuffle/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "dynamic allocation and shuffle tracking",
+      "href": "/practice/pyspark-de/q/dynamic-allocation-and-shuffle-tracking/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-07",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-foreachbatch-epoch-idempotence-for-streaming-sinks",
+     "concept": "foreachBatch epoch idempotence for streaming sinks",
+     "question": "foreachBatch epoch idempotence for streaming sinks — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "foreachBatch hands each micro-batch with its epoch id; exactly-once effect comes from making the sink write idempotent on that id or keys.",
+     "sixty": "Structured Streaming guarantees at-least-once delivery to a foreachBatch function across failures: a batch can be replayed after a crash between sink write and checkpoint commit. The epoch id identifies the micro-batch, so the sink can record processed epochs transactionally with the data, or merge on business keys so replay converges to the same state. Without one of those, replay duplicates rows. The checkpoint remembers source progress; only sink-side idempotence protects the output. Worked proof: Lab: micro-batch epoch 42 writes 10k rows to a warehouse table, then the job is killed before checkpoint commit. On restart epoch 42 replays. Append-only sink: 20k rows, duplicates. Merge-on-key sink or epoch table checked in the same transaction: still 10k rows. The test is kill-and-restart with row counts compared, and it must be run before calling the pipeline exactly-once in any interview or design doc.",
+     "proof": {
+      "label": "foreachBatch epoch idempotence for streaming sinks",
+      "code": "# worked proof: foreachbatch epoch idempotence for streaming sinks\n# Lab: micro-batch epoch 42 writes 10k rows to a warehouse table, then the job is killed before checkpoint commit. On restart epoch 42 replays. Append-only sink: 20k rows, duplicates. Merge-on-key sink or epoch table checked in the same transaction: still 10k rows. The test is kill-and-restart with row counts compared, and it must be run before calling the pipeline exactly-once in any interview or design doc.",
+      "note": "Lab: micro-batch epoch 42 writes 10k rows to a warehouse table, then the job is killed before checkpoint commit. On restart epoch 42 replays. Append-only sink: 20k rows, duplicates. Merge-on-key sink or epoch table checked in the same transaction: still 10k rows. The test is kill-and-restart with row counts compared, and it must be run before calling the pipeline exactly-once in any interview or design doc."
+     },
+     "wrongAnswer": "The checkpoint alone makes foreachBatch writes exactly-once end to end.",
+     "trap": "Your sink is an HTTP API with no transactions. How do you make replay safe?",
+     "trapAnswer": "Send an idempotency key per record or per epoch that the API deduplicates on, and treat timeouts as unknown outcomes to reconcile, not successes. If the API cannot deduplicate, state at-least-once honestly and design downstream dedup.",
+     "followUps": [
+      {
+       "q": "Epoch id or business key for dedup: which is stronger?",
+       "a": "Business-key merge survives checkpoint resets and replays from earlier offsets; epoch tracking only covers replay of the same batch identity. Key-based idempotence is the stronger guarantee where keys exist."
+      },
+      {
+       "q": "What does the checkpoint actually guarantee here?",
+       "a": "Source offset progress and state recovery so batches are not lost. It cannot roll back an external sink write, which is why sink idempotence carries the exactly-once effect."
+      }
+     ],
+     "drillPattern": "foreachbatch-epoch-idempotence-for-streaming-sinks",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "How To Read Kafka With Spark Structured Streaming",
+       "href": "/how-to/how-to-read-kafka-with-spark-structured-streaming/"
+      },
+      {
+       "label": "Streaming",
+       "href": "/practice/pyspark-de/topics/streaming/"
+      }
+     ],
+     "drill": {
+      "label": "foreachbatch epoch idempotence for streaming sinks",
+      "href": "/practice/pyspark-de/q/foreachbatch-epoch-idempotence-for-streaming-sinks/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-10",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-trigger-choice-availablenow-vs-processingtime",
+     "concept": "Trigger choice: availableNow vs processingTime",
+     "question": "Trigger choice: availableNow vs processingTime — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "availableNow drains everything present at start in bounded micro-batches then stops; processingTime keeps a query running on an interval.",
+     "sixty": "Trigger type decides query lifetime and batching, not query logic. processingTime runs continuously, starting a micro-batch at the interval or when the previous finishes. availableNow processes all data available at query start, respecting source rate limits across multiple micro-batches, then terminates, which suits scheduler-driven incremental jobs with the same checkpoint. The deprecated once trigger put the whole backlog in one batch and ignored rate limits, so a long outage became one enormous batch. Worked proof: Lab: Kafka source with maxOffsetsPerTrigger 100k and a 2M-record backlog after downtime. availableNow drains it as roughly 20 bounded micro-batches, checkpointing each, then exits for the scheduler. once would attempt one 2M-record batch. processingTime every minute keeps the cluster allocated between batches. Same query code, three cost and failure profiles; the checkpoint makes the scheduled pattern resume exactly where the last run stopped.",
+     "proof": {
+      "label": "Trigger choice: availableNow vs processingTime",
+      "code": "# worked proof: trigger choice: availablenow vs processingtime\n# Lab: Kafka source with maxOffsetsPerTrigger 100k and a 2M-record backlog after downtime. availableNow drains it as roughly 20 bounded micro-batches, checkpointing each, then exits for the scheduler. once would attempt one 2M-record batch. processingTime every minute keeps the cluster allocated between batches. Same query code, three cost and failure profiles; the checkpoint makes the scheduled pattern resume exactly where the last run stopped.",
+      "note": "Lab: Kafka source with maxOffsetsPerTrigger 100k and a 2M-record backlog after downtime. availableNow drains it as roughly 20 bounded micro-batches, checkpointing each, then exits for the scheduler. once would attempt one 2M-record batch. processingTime every minute keeps the cluster allocated between batches. Same query code, three cost and failure profiles; the checkpoint makes the scheduled pattern resume exactly where the last run stopped."
+     },
+     "wrongAnswer": "availableNow is just a faster processingTime interval for low-latency streaming.",
+     "trap": "Data arriving during an availableNow run: processed or not?",
+     "trapAnswer": "Not in that run. availableNow processes what existed at query start; arrivals during execution wait for the next scheduled run, which is exactly the incremental-batch contract. Freshness requirements decide whether that is acceptable.",
+     "followUps": [
+      {
+       "q": "When does continuous processing fit?",
+       "a": "Rarely: it is experimental, supports limited operations, and trades exactly-once for lower latency. Most latency needs are met by short processingTime intervals with bounded batches."
+      },
+      {
+       "q": "Can trigger type change between runs on one checkpoint?",
+       "a": "Yes, trigger choice is not part of checkpoint identity, so a job can drain with availableNow after downtime and return to processingTime. Query logic and state compatibility are the constrained parts."
+      }
+     ],
+     "drillPattern": "trigger-choice-availablenow-vs-processingtime",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Spark Structured Streaming",
+       "href": "/cheatsheets/spark-structured-streaming/"
+      },
+      {
+       "label": "Streaming",
+       "href": "/practice/pyspark-de/topics/streaming/"
+      }
+     ],
+     "drill": {
+      "label": "trigger choice: availablenow vs processingtime",
+      "href": "/practice/pyspark-de/q/trigger-choice-availablenow-vs-processingtime/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-11",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-state-store-choice-and-state-growth-control",
+     "concept": "State store choice and state growth control",
+     "question": "State store choice and state growth control — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Stateful streaming keeps per-key state in a state store; unbounded keys without expiry grow state until batches slow or fail.",
+     "sixty": "Aggregations, deduplication and stream-stream joins keep state across micro-batches in a state store, checkpointed for recovery. The default HDFS-backed store loads state into executor memory; the RocksDB provider keeps state on local disk with incremental checkpointing, suiting large state. State size is driven by distinct keys and retention: without a watermark or TTL bounding how long keys live, state grows with every new key forever, and batch duration and checkpoint size grow with it. Worked proof: Lab: deduplication on event_id with no watermark over a stream adding 1M new ids daily. State grows by roughly 1M entries a day; after 30 days the store holds 30M ids and checkpoint writes dominate batch time. Add a watermark bounding lateness to one day and state stabilises near one day of ids. Decision numbers are keys per day, retention window and bytes per entry, multiplied before choosing a provider.",
+     "proof": {
+      "label": "State store choice and state growth control",
+      "code": "# worked proof: state store choice and state growth control\n# Lab: deduplication on event_id with no watermark over a stream adding 1M new ids daily. State grows by roughly 1M entries a day; after 30 days the store holds 30M ids and checkpoint writes dominate batch time. Add a watermark bounding lateness to one day and state stabilises near one day of ids. Decision numbers are keys per day, retention window and bytes per entry, multiplied before choosing a provider.",
+      "note": "Lab: deduplication on event_id with no watermark over a stream adding 1M new ids daily. State grows by roughly 1M entries a day; after 30 days the store holds 30M ids and checkpoint writes dominate batch time. Add a watermark bounding lateness to one day and state stabilises near one day of ids. Decision numbers are keys per day, retention window and bytes per entry, multiplied before choosing a provider."
+     },
+     "wrongAnswer": "State store size is fixed by executor memory, so growth self-limits safely.",
+     "trap": "Switching state store provider on a running query with existing checkpoint: safe?",
+     "trapAnswer": "Treat it as a migration, not a config flip. State format and checkpoint compatibility must be verified for the Spark version in use; the safe path is a planned restart with state rebuild or a tested upgrade procedure, proven in a lab first.",
+     "followUps": [
+      {
+       "q": "RocksDB provider: what does it buy and cost?",
+       "a": "Disk-resident state with incremental checkpointing, so larger state and faster checkpoint commits, at the cost of local disk dependence and operational complexity. Small state does not need it."
+      },
+      {
+       "q": "How do you monitor state health?",
+       "a": "Track state rows and bytes per operator, batch duration trend and checkpoint commit time. Growth that tracks distinct-key growth without plateau means retention is unbounded."
+      }
+     ],
+     "drillPattern": "state-store-choice-and-state-growth-control",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Spark Structured Streaming",
+       "href": "/cheatsheets/spark-structured-streaming/"
+      },
+      {
+       "label": "Streaming",
+       "href": "/practice/pyspark-de/topics/streaming/"
+      }
+     ],
+     "drill": {
+      "label": "state store choice and state growth control",
+      "href": "/practice/pyspark-de/q/state-store-choice-and-state-growth-control/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-12",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-executor-memory-overhead-and-container-kills",
+     "concept": "Executor memory overhead and container kills",
+     "question": "Executor memory overhead and container kills — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Executor containers die from total memory, not heap alone: overhead, Python workers and off-heap count against the container limit.",
+     "sixty": "Decision/lab framing: an executor's container limit covers JVM heap plus memory overhead for off-heap buffers, shuffle and network, plus Python worker processes in PySpark. spark.executor.memory sizes the heap; spark.executor.memoryOverhead reserves the rest. Raising heap without overhead can push total usage over the container limit, and the cluster manager kills the container with an exit code that looks like a mysterious executor loss rather than a Java out-of-memory error. Cores per executor multiply concurrent task buffers inside the same container. Worked proof: Lab arithmetic: executor heap 8 GB, overhead default near 10 percent, Python workers scoring batches holding 2 GB, shuffle buffers spiking 1.5 GB. Total demand approaches 12.5 GB against a 10 GB container: container killed, no heap dump. Fix options priced explicitly: raise overhead and container size, cut cores per executor from 5 to 3 so fewer concurrent buffers, or shrink Arrow batches. Each trades parallelism or cost against survival, measured by rerun.",
+     "proof": {
+      "label": "Executor memory overhead and container kills",
+      "code": "# worked proof: executor memory overhead and container kills\n# Lab arithmetic: executor heap 8 GB, overhead default near 10 percent, Python workers scoring batches holding 2 GB, shuffle buffers spiking 1.5 GB. Total demand approaches 12.5 GB against a 10 GB container: container killed, no heap dump. Fix options priced explicitly: raise overhead and container size, cut cores per executor from 5 to 3 so fewer concurrent buffers, or shrink Arrow batches. Each trades parallelism or cost against survival, measured by rerun.",
+      "note": "Lab arithmetic: executor heap 8 GB, overhead default near 10 percent, Python workers scoring batches holding 2 GB, shuffle buffers spiking 1.5 GB. Total demand approaches 12.5 GB against a 10 GB container: container killed, no heap dump. Fix options priced explicitly: raise overhead and container size, cut cores per executor from 5 to 3 so fewer concurrent buffers, or shrink Arrow batches. Each trades parallelism or cost against survival, measured by rerun."
+     },
+     "wrongAnswer": "Executor lost with no out-of-memory error means the cluster is unstable.",
+     "trap": "You raised executor memory and kills got worse. Explain.",
+     "trapAnswer": "Heap grew inside a fixed container, leaving less room for overhead and Python workers, so total memory breached the limit sooner. Heap, overhead and container size move together or not at all.",
+     "followUps": [
+      {
+       "q": "How do you distinguish container kill from heap OOM?",
+       "a": "Container kills show cluster-manager exit codes and no Java heap error; heap OOM shows executor logs with out-of-memory traces. The two have opposite fixes, so read the exit evidence first."
+      },
+      {
+       "q": "Why do cores per executor matter for memory?",
+       "a": "Each concurrent task holds its own buffers and possibly a Python worker, so memory demand scales with cores inside one container. Fewer, larger executors concentrate risk; more, smaller ones spread it."
+      }
+     ],
+     "drillPattern": "executor-memory-overhead-and-container-kills",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      },
+      {
+       "label": "Apache Spark",
+       "href": "/glossary/apache-spark/"
+      }
+     ],
+     "drill": {
+      "label": "executor memory overhead and container kills",
+      "href": "/practice/pyspark-de/q/executor-memory-overhead-and-container-kills/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-15",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-data-locality-and-delay-scheduling",
+     "concept": "Data locality and delay scheduling",
+     "question": "Data locality and delay scheduling — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Spark prefers tasks where data already sits and waits briefly for locality before launching remotely and paying network transfer.",
+     "sixty": "Decision/lab framing: locality levels run from process-local and node-local through rack-local to anywhere. Delay scheduling waits a short configurable time for a local slot before accepting a remote one, trading a little idle time against reading data over the network. On disaggregated object storage, locality mostly evaporates because data is remote by design, and bandwidth plus file layout matter more. Locality still bites for cached partitions and shuffle fetch, where the data genuinely lives on specific executors. Worked proof: Lab decision: HDFS-backed cluster, scan stage shows mostly node-local tasks and fast reads. Migrate storage to object store and locality levels collapse to anywhere, yet performance holds because network bandwidth is high and files are well sized. Contrast a cached intermediate reused across stages: losing executor locality there forces recomputation or remote fetch. The lesson is to check which data locality actually applies to before tuning wait times.",
+     "proof": {
+      "label": "Data locality and delay scheduling",
+      "code": "# worked proof: data locality and delay scheduling\n# Lab decision: HDFS-backed cluster, scan stage shows mostly node-local tasks and fast reads. Migrate storage to object store and locality levels collapse to anywhere, yet performance holds because network bandwidth is high and files are well sized. Contrast a cached intermediate reused across stages: losing executor locality there forces recomputation or remote fetch. The lesson is to check which data locality actually applies to before tuning wait times.",
+      "note": "Lab decision: HDFS-backed cluster, scan stage shows mostly node-local tasks and fast reads. Migrate storage to object store and locality levels collapse to anywhere, yet performance holds because network bandwidth is high and files are well sized. Contrast a cached intermediate reused across stages: losing executor locality there forces recomputation or remote fetch. The lesson is to check which data locality actually applies to before tuning wait times."
+     },
+     "wrongAnswer": "Locality settings are the first knob for slow scans on object storage.",
+     "trap": "Tasks wait idle while executors sit free. Locality or bug?",
+     "trapAnswer": "Possibly delay scheduling waiting for local slots beyond a sensible wait. Check locality wait configuration and where the data lives; waiting for locality that object storage cannot provide is pure idle time.",
+     "followUps": [
+      {
+       "q": "When does locality still matter on modern stacks?",
+       "a": "Cached partitions, shuffle fetch and state stores live on executors, so placement affects those paths even when base data sits in object storage."
+      },
+      {
+       "q": "How do you read locality in the Spark UI?",
+       "a": "Task locality levels are reported per stage. A scan dominated by anywhere tasks on HDFS suggests placement or wait problems; on object storage it is expected."
+      }
+     ],
+     "drillPattern": "data-locality-and-delay-scheduling",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Object Storage",
+       "href": "/glossary/object-storage/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "data locality and delay scheduling",
+      "href": "/practice/pyspark-de/q/data-locality-and-delay-scheduling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-17",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-task-stage-and-fetch-failure-triage",
+     "concept": "Task, stage and fetch failure triage",
+     "question": "Task, stage and fetch failure triage — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Task failures retry locally, fetch failures rerun upstream stages, and repeated failures on one executor point at the node, not the code.",
+     "sixty": "Decision/lab framing: Spark retries a failed task up to spark.task.maxFailures before failing the stage. A fetch failure, where shuffle output cannot be read because an executor died, invalidates downstream work and reruns the producing stage for the missing partitions. Exclusion mechanisms stop scheduling tasks on repeatedly failing executors. Triage reads the failure shape: same task failing everywhere suggests data or code; many tasks failing on one executor suggests node health; fetch failures after executor loss suggest shuffle durability. Worked proof: Lab triage drill: kill an executor mid-shuffle. Downstream tasks report fetch failures, the producing stage reruns for lost partitions, and the job completes with added minutes. Contrast a poison record crashing every attempt of one task on different executors until maxFailures aborts the stage: same red UI, opposite cause. The distinguishing evidence is failure distribution across executors and whether input size or node identity predicts failure.",
+     "proof": {
+      "label": "Task, stage and fetch failure triage",
+      "code": "# worked proof: task, stage and fetch failure triage\n# Lab triage drill: kill an executor mid-shuffle. Downstream tasks report fetch failures, the producing stage reruns for lost partitions, and the job completes with added minutes. Contrast a poison record crashing every attempt of one task on different executors until maxFailures aborts the stage: same red UI, opposite cause. The distinguishing evidence is failure distribution across executors and whether input size or node identity predicts failure.",
+      "note": "Lab triage drill: kill an executor mid-shuffle. Downstream tasks report fetch failures, the producing stage reruns for lost partitions, and the job completes with added minutes. Contrast a poison record crashing every attempt of one task on different executors until maxFailures aborts the stage: same red UI, opposite cause. The distinguishing evidence is failure distribution across executors and whether input size or node identity predicts failure."
+     },
+     "wrongAnswer": "Any stage failure means the job logic is wrong and must be rewritten.",
+     "trap": "Retries eventually succeed but runtime doubles nightly. Accept or investigate?",
+     "trapAnswer": "Investigate. Chronic retries signal node health, memory pressure or shuffle loss being absorbed silently. Retry success hides the cause while taxing every run; failure counts per executor belong on a dashboard.",
+     "followUps": [
+      {
+       "q": "What does raising maxFailures buy and cost?",
+       "a": "More tolerance for transient node failures, at the cost of longer time before a genuinely poison task fails the job. It should match observed transient failure rates, not optimism."
+      },
+      {
+       "q": "How does shuffle tracking change fetch-failure odds?",
+       "a": "By protecting shuffle output from executor removal, it reduces fetch failures caused by dynamic allocation, though hard node death can still lose shuffle data."
+      }
+     ],
+     "drillPattern": "task-stage-and-fetch-failure-triage",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Shuffle",
+       "href": "/glossary/shuffle/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      }
+     ],
+     "drill": {
+      "label": "task, stage and fetch failure triage",
+      "href": "/practice/pyspark-de/q/task-stage-and-fetch-failure-triage/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-W2-20",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
     }
    ]
   },
@@ -2515,6 +3555,734 @@
      "slotId": "KF-W3-20",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "spark-kafka-ordering-guarantee-scope-partition-not-topic",
+     "concept": "Ordering guarantee scope: partition, not topic",
+     "question": "Ordering guarantee scope: partition, not topic — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Kafka guarantees order only inside one partition; a stable key keeps one entity's events ordered, topic-wide order needs one partition.",
+     "sixty": "Records are appended to a partition log in offset order, and consumers read that order. Across partitions there is no global sequence: parallel producers and consumers interleave arbitrarily. Keying by entity id routes all of that entity's events to one partition, preserving per-entity order while keeping parallelism across entities. Changing the key, or the partition count, can move an entity to a different partition and break its ordering across the change boundary. Worked proof: Lab: order events keyed by order_id across 12 partitions. Within one order, created, paid, shipped arrive in offset order on one partition. Across orders, interleaving is arbitrary and timestamps, not offsets, order the topic. Switch the key to customer_id mid-stream and one order's later events may land on another partition, so a consumer can see shipped before paid. The proof is per-key offset sequences, checked before and after the key change.",
+     "proof": {
+      "label": "Ordering guarantee scope: partition, not topic",
+      "code": "# worked proof: ordering guarantee scope: partition, not topic\n# Lab: order events keyed by order_id across 12 partitions. Within one order, created, paid, shipped arrive in offset order on one partition. Across orders, interleaving is arbitrary and timestamps, not offsets, order the topic. Switch the key to customer_id mid-stream and one order's later events may land on another partition, so a consumer can see shipped before paid. The proof is per-key offset sequences, checked before and after the key change.",
+      "note": "Lab: order events keyed by order_id across 12 partitions. Within one order, created, paid, shipped arrive in offset order on one partition. Across orders, interleaving is arbitrary and timestamps, not offsets, order the topic. Switch the key to customer_id mid-stream and one order's later events may land on another partition, so a consumer can see shipped before paid. The proof is per-key offset sequences, checked before and after the key change."
+     },
+     "wrongAnswer": "Kafka preserves producer send order across the whole topic by default.",
+     "trap": "Business demands global order across all events. Your answer?",
+     "trapAnswer": "One partition gives global order and caps throughput and consumer parallelism at one. Usually the real requirement is per-entity order, which keying provides; make the business state which entity's order matters before paying the single-partition price.",
+     "followUps": [
+      {
+       "q": "Do retries threaten per-partition order?",
+       "a": "With idempotent producers and bounded in-flight requests, ordering per partition is preserved across retries. Without idempotence, retried batches can reorder, which is a producer configuration decision."
+      },
+      {
+       "q": "How do consumers observe ordering with several partitions assigned?",
+       "a": "Each partition's records arrive in offset order, but batches from different partitions interleave. Application logic must not assume cross-partition sequence from poll order."
+      }
+     ],
+     "drillPattern": "ordering-guarantee-scope-partition-not-topic",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Partitions",
+       "href": "/practice/kafka-fundamentals/topics/partitions/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "ordering guarantee scope: partition, not topic",
+      "href": "/practice/kafka-fundamentals/q/ordering-guarantee-scope-partition-not-topic/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-01",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-consumer-fetch-sizing-latency-versus-throughput",
+     "concept": "Consumer fetch sizing: latency versus throughput",
+     "question": "Consumer fetch sizing: latency versus throughput — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "fetch.min.bytes and fetch.max.wait.ms trade latency for larger fetch batches; max.partition.fetch.bytes bounds per-partition memory.",
+     "sixty": "A fetch request returns when fetch.min.bytes of data is available or fetch.max.wait.ms elapses. Raising the minimum batches more records per request, improving throughput and reducing request overhead, at the cost of added latency on sparse partitions. fetch.max.bytes caps the whole response and max.partition.fetch.bytes caps each partition, bounding consumer memory; a single record batch larger than the cap is still returned so the consumer can progress. These knobs shape request economics, not delivery guarantees. Worked proof: Lab numbers: partition producing 10 KB per second. fetch.min.bytes 1 returns near-instant tiny fetches, roughly one request per record batch. fetch.min.bytes 100 KB with max wait 500 ms returns at most every 500 ms with about 5 KB, latency-bound because data arrives slowly. On a partition producing 5 MB per second, the same settings return full 100 KB batches quickly. Same config, opposite behaviour, decided by arrival rate per partition.",
+     "proof": {
+      "label": "Consumer fetch sizing: latency versus throughput",
+      "code": "# worked proof: consumer fetch sizing: latency versus throughput\n# Lab numbers: partition producing 10 KB per second. fetch.min.bytes 1 returns near-instant tiny fetches, roughly one request per record batch. fetch.min.bytes 100 KB with max wait 500 ms returns at most every 500 ms with about 5 KB, latency-bound because data arrives slowly. On a partition producing 5 MB per second, the same settings return full 100 KB batches quickly. Same config, opposite behaviour, decided by arrival rate per partition.",
+      "note": "Lab numbers: partition producing 10 KB per second. fetch.min.bytes 1 returns near-instant tiny fetches, roughly one request per record batch. fetch.min.bytes 100 KB with max wait 500 ms returns at most every 500 ms with about 5 KB, latency-bound because data arrives slowly. On a partition producing 5 MB per second, the same settings return full 100 KB batches quickly. Same config, opposite behaviour, decided by arrival rate per partition."
+     },
+     "wrongAnswer": "Bigger fetch settings always reduce consumer lag.",
+     "trap": "Lag is high and fetch sizes are already large. Where else do you look?",
+     "trapAnswer": "Processing time per record, partition count versus consumer count, and downstream sink throughput. Fetch sizing moves data to the consumer; it cannot make slow processing or a saturated sink faster.",
+     "followUps": [
+      {
+       "q": "How does fetch sizing interact with max.poll.records?",
+       "a": "Fetch settings bound bytes moved per request; max.poll.records bounds records handed to the application per poll. Both shape batch size, at different layers, and both affect processing time between polls."
+      },
+      {
+       "q": "Why can a fetch exceed max.partition.fetch.bytes?",
+       "a": "If the first record batch in a partition exceeds the cap, it is returned anyway so the consumer is never stuck unable to read an oversized batch. The cap is a sizing guide, not an absolute wall."
+      }
+     ],
+     "drillPattern": "consumer-fetch-sizing-latency-versus-throughput",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Partitions",
+       "href": "/practice/kafka-fundamentals/topics/partitions/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/glossary/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "consumer fetch sizing: latency versus throughput",
+      "href": "/practice/kafka-fundamentals/q/consumer-fetch-sizing-latency-versus-throughput/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-02",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-log-segments-indexes-and-retention-granularity",
+     "concept": "Log segments, indexes and retention granularity",
+     "question": "Log segments, indexes and retention granularity — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Partitions are chains of segment files; retention deletes whole closed segments, so deletion granularity is segment size and roll time.",
+     "sixty": "Each partition log is a sequence of segment files with sparse offset and time indexes for lookup. The active segment receives appends; when segment.bytes or segment.ms limits hit, it closes and a new segment starts. Retention deletes closed segments whose newest timestamp passes the retention horizon, never individual records from the active segment. Small segments give finer deletion granularity and faster cleanup at the cost of more files and index overhead; large segments delay deletion and inflate disk usage beyond nominal retention. Worked proof: Lab arithmetic: topic ingests 100 GB daily, retention 7 days, segment size 1 GB. Steady state holds roughly 700 GB plus the active segments, and deletion frees about 100 GB daily in 1 GB steps. With 50 GB segments, up to nearly a day of extra data per partition can linger past retention because the segment containing the horizon cannot be partially deleted. Disk planning must add segment granularity to retention maths.",
+     "proof": {
+      "label": "Log segments, indexes and retention granularity",
+      "code": "# worked proof: log segments, indexes and retention granularity\n# Lab arithmetic: topic ingests 100 GB daily, retention 7 days, segment size 1 GB. Steady state holds roughly 700 GB plus the active segments, and deletion frees about 100 GB daily in 1 GB steps. With 50 GB segments, up to nearly a day of extra data per partition can linger past retention because the segment containing the horizon cannot be partially deleted. Disk planning must add segment granularity to retention maths.",
+      "note": "Lab arithmetic: topic ingests 100 GB daily, retention 7 days, segment size 1 GB. Steady state holds roughly 700 GB plus the active segments, and deletion frees about 100 GB daily in 1 GB steps. With 50 GB segments, up to nearly a day of extra data per partition can linger past retention because the segment containing the horizon cannot be partially deleted. Disk planning must add segment granularity to retention maths."
+     },
+     "wrongAnswer": "Retention deletes each record exactly when it crosses the retention age.",
+     "trap": "Disk usage exceeds retention maths by a wide margin. First suspects?",
+     "trapAnswer": "Segment size versus ingestion rate, replication factor multiplying every byte, and compaction lag on compacted topics. Retention maths that ignores segments and replication underestimates disk every time.",
+     "followUps": [
+      {
+       "q": "Why sparse indexes instead of an entry per record?",
+       "a": "A sparse index maps selected offsets to file positions, then scans forward a short distance. It bounds index size while keeping lookup fast, trading a small scan for much less metadata."
+      },
+      {
+       "q": "When would you shrink segment.ms?",
+       "a": "On low-volume topics where segments take days to fill by size, so time-based rolling lets retention delete old data promptly instead of waiting for a segment to close."
+      }
+     ],
+     "drillPattern": "log-segments-indexes-and-retention-granularity",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Log Compaction",
+       "href": "/glossary/log-compaction/"
+      }
+     ],
+     "drill": {
+      "label": "log segments, indexes and retention granularity",
+      "href": "/practice/kafka-fundamentals/q/log-segments-indexes-and-retention-granularity/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-04",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-replica-placement-rack-awareness-and-leader-balance",
+     "concept": "Replica placement, rack awareness and leader balance",
+     "question": "Replica placement, rack awareness and leader balance — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Rack-aware placement spreads replicas across failure domains; preferred-leader election restores balanced leadership after failures.",
+     "sixty": "When brokers declare rack ids, replica assignment spreads a partition's replicas across racks so one rack failure cannot take every copy. Leadership is separate from replication: the leader serves reads and writes, followers replicate. After broker failures and restarts, leadership can concentrate on surviving brokers, unbalancing load even though replicas are healthy. Preferred-leader election moves leadership back to the first replica in the assignment, restoring the intended balance; automatic rebalancing can do this periodically. Worked proof: Lab decision: 6 brokers in 3 racks, replication factor 3. Rack-aware assignment places one replica per rack, so losing a rack loses at most one copy of any partition. Without rack awareness, assignment can place all 3 replicas in one rack by chance. After a broker restart, leader counts show one broker leading 60 percent of partitions; preferred-leader election redistributes toward even shares. Two different mechanisms, placement and leadership, checked separately.",
+     "proof": {
+      "label": "Replica placement, rack awareness and leader balance",
+      "code": "# worked proof: replica placement, rack awareness and leader balance\n# Lab decision: 6 brokers in 3 racks, replication factor 3. Rack-aware assignment places one replica per rack, so losing a rack loses at most one copy of any partition. Without rack awareness, assignment can place all 3 replicas in one rack by chance. After a broker restart, leader counts show one broker leading 60 percent of partitions; preferred-leader election redistributes toward even shares. Two different mechanisms, placement and leadership, checked separately.",
+      "note": "Lab decision: 6 brokers in 3 racks, replication factor 3. Rack-aware assignment places one replica per rack, so losing a rack loses at most one copy of any partition. Without rack awareness, assignment can place all 3 replicas in one rack by chance. After a broker restart, leader counts show one broker leading 60 percent of partitions; preferred-leader election redistributes toward even shares. Two different mechanisms, placement and leadership, checked separately."
+     },
+     "wrongAnswer": "Replication factor alone guarantees replicas sit in different failure domains.",
+     "trap": "All replicas healthy but one broker is saturated. What do you check?",
+     "trapAnswer": "Leader distribution. Followers replicate quietly while leaders serve client traffic, so leadership concentration saturates one broker despite healthy replication. Rebalance leadership before adding hardware.",
+     "followUps": [
+      {
+       "q": "Does rack awareness help if rack ids are wrong?",
+       "a": "No, it spreads replicas according to declared racks, so mislabelled brokers give false confidence. Rack metadata must match physical or availability-zone reality."
+      },
+      {
+       "q": "Why not always auto-rebalance leadership aggressively?",
+       "a": "Leader movement causes brief unavailability per partition and metadata churn. Periodic, measured rebalancing beats constant shuffling, especially during incidents."
+      }
+     ],
+     "drillPattern": "replica-placement-rack-awareness-and-leader-balance",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "replica placement, rack awareness and leader balance",
+      "href": "/practice/kafka-fundamentals/q/replica-placement-rack-awareness-and-leader-balance/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-05",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-increasing-partition-count-and-key-remapping",
+     "concept": "Increasing partition count and key remapping",
+     "question": "Increasing partition count and key remapping — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Partitions can be added but not removed, and adding them remaps keys, breaking per-key ordering across the change.",
+     "sixty": "Partition count is part of the key-to-partition mapping: the default partitioner hashes the key modulo the partition count. Increasing partitions changes the modulus, so existing keys can move to new partitions while their historical records stay in old ones. Per-key ordering across the boundary breaks, and consumers see one entity's events split across partitions. Partition count also cannot be decreased, making the initial choice and any increase a one-way design decision with ordering consequences. Worked proof: Lab: topic grows 12 to 24 partitions for throughput. A key hashing to partition 5 under modulus 12 may map to partition 17 under modulus 24; its earlier events remain in partition 5. A consumer processing both partitions can apply newer events before older ones for that key. Mitigations priced in the lab: new topic with migration, key-preserving custom partitioner, or accepting the break with downstream sequence checks.",
+     "proof": {
+      "label": "Increasing partition count and key remapping",
+      "code": "# worked proof: increasing partition count and key remapping\n# Lab: topic grows 12 to 24 partitions for throughput. A key hashing to partition 5 under modulus 12 may map to partition 17 under modulus 24; its earlier events remain in partition 5. A consumer processing both partitions can apply newer events before older ones for that key. Mitigations priced in the lab: new topic with migration, key-preserving custom partitioner, or accepting the break with downstream sequence checks.",
+      "note": "Lab: topic grows 12 to 24 partitions for throughput. A key hashing to partition 5 under modulus 12 may map to partition 17 under modulus 24; its earlier events remain in partition 5. A consumer processing both partitions can apply newer events before older ones for that key. Mitigations priced in the lab: new topic with migration, key-preserving custom partitioner, or accepting the break with downstream sequence checks."
+     },
+     "wrongAnswer": "Adding partitions is a transparent scale-out with no application impact.",
+     "trap": "Throughput demands more partitions but ordering per account is contractual. Options?",
+     "trapAnswer": "Create a new topic with the target partition count and migrate producers and consumers with a cutover plan, or use a partitioner that preserves existing key placement. Silently increasing partitions breaks the contract at the boundary.",
+     "followUps": [
+      {
+       "q": "Why can partition count not decrease?",
+       "a": "Removing partitions would strand their records and break offset continuity for consumers. Kafka only supports increasing count, so over-provisioning early has lasting costs in files and metadata."
+      },
+      {
+       "q": "How do you choose initial partition count?",
+       "a": "From throughput per partition, consumer parallelism needs and growth headroom, balanced against per-partition file and replication overhead. It is a capacity decision with ordering side effects."
+      }
+     ],
+     "drillPattern": "increasing-partition-count-and-key-remapping",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Partitions",
+       "href": "/practice/kafka-fundamentals/topics/partitions/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "increasing partition count and key remapping",
+      "href": "/practice/kafka-fundamentals/q/increasing-partition-count-and-key-remapping/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-08",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-replay-by-timestamp-with-offsetsfortimes",
+     "concept": "Replay by timestamp with offsetsForTimes",
+     "question": "Replay by timestamp with offsetsForTimes — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "offsetsForTimes maps a timestamp to the first offset at or after it per partition, enabling time-based replay without scanning.",
+     "sixty": "Each partition's time index lets a consumer resolve a target timestamp to an offset per partition, then seek there. The result is per-partition, because partitions ingest at different rates and a single global offset for a moment in time does not exist. Timestamp meaning follows the topic's timestamp type, so replay by event time and replay by arrival time are different operations. Partitions with no record at or after the target return no offset and need explicit handling. Worked proof: Lab: incident window starts 14:00; topic has 24 partitions. offsetsForTimes returns 24 offsets, one per partition, each the first record at or after 14:00 by stored timestamp. Seeking a fresh consumer group there replays the window without touching production group offsets. One idle partition returns null and is seeked to its end explicitly. The proof is replayed record timestamps bracketing 14:00 per partition.",
+     "proof": {
+      "label": "Replay by timestamp with offsetsForTimes",
+      "code": "# worked proof: replay by timestamp with offsetsfortimes\n# Lab: incident window starts 14:00; topic has 24 partitions. offsetsForTimes returns 24 offsets, one per partition, each the first record at or after 14:00 by stored timestamp. Seeking a fresh consumer group there replays the window without touching production group offsets. One idle partition returns null and is seeked to its end explicitly. The proof is replayed record timestamps bracketing 14:00 per partition.",
+      "note": "Lab: incident window starts 14:00; topic has 24 partitions. offsetsForTimes returns 24 offsets, one per partition, each the first record at or after 14:00 by stored timestamp. Seeking a fresh consumer group there replays the window without touching production group offsets. One idle partition returns null and is seeked to its end explicitly. The proof is replayed record timestamps bracketing 14:00 per partition."
+     },
+     "wrongAnswer": "One offset identifies a moment in time across the whole topic.",
+     "trap": "Replay must not disturb the production consumer group. How?",
+     "trapAnswer": "Use a separate consumer group or manual assignment with seek, so production committed offsets are untouched. Replay is a read pattern, not a reason to reset the group serving live traffic.",
+     "followUps": [
+      {
+       "q": "How accurate is time-based offset lookup?",
+       "a": "It returns the first offset whose timestamp is at or after the target, using the sparse time index. Accuracy depends on timestamp type and producer clock quality under CreateTime."
+      },
+      {
+       "q": "When is timestamp replay the wrong tool?",
+       "a": "When exact record boundaries matter, such as resuming after a specific processed event. Stored offsets or business-key checkpoints give precision that timestamps cannot."
+      }
+     ],
+     "drillPattern": "replay-by-timestamp-with-offsetsfortimes",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/glossary/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "replay by timestamp with offsetsfortimes",
+      "href": "/practice/kafka-fundamentals/q/replay-by-timestamp-with-offsetsfortimes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-09",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-custom-partitioner-for-tenant-isolation",
+     "concept": "Custom partitioner for tenant isolation",
+     "question": "Custom partitioner for tenant isolation — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "A custom partitioner can pin noisy tenants to dedicated partitions, trading uniform spread for isolation and predictable blast radius.",
+     "sixty": "The default partitioner spreads keys by hash, which mixes a hot tenant's traffic across all partitions and consumers. A custom partitioner can route designated tenants to reserved partitions and spread everyone else over the remainder, isolating lag and processing cost. The costs are real: reserved partitions can sit idle, the mapping becomes application logic every producer must share, and changing it later remaps keys with ordering consequences. Isolation is a deliberate trade, not a free upgrade. Worked proof: Lab numbers: one tenant produces 60 percent of records. Hash spread puts that tenant in every partition, so its burst lags all consumers. Pinning it to 4 of 24 partitions confines its lag to consumers owning those partitions, while other tenants keep 20 partitions of headroom. The same lab shows the waste: off-peak, the 4 reserved partitions idle while others run hot. Decision input is tenant traffic share and lag isolation value.",
+     "proof": {
+      "label": "Custom partitioner for tenant isolation",
+      "code": "# worked proof: custom partitioner for tenant isolation\n# Lab numbers: one tenant produces 60 percent of records. Hash spread puts that tenant in every partition, so its burst lags all consumers. Pinning it to 4 of 24 partitions confines its lag to consumers owning those partitions, while other tenants keep 20 partitions of headroom. The same lab shows the waste: off-peak, the 4 reserved partitions idle while others run hot. Decision input is tenant traffic share and lag isolation value.",
+      "note": "Lab numbers: one tenant produces 60 percent of records. Hash spread puts that tenant in every partition, so its burst lags all consumers. Pinning it to 4 of 24 partitions confines its lag to consumers owning those partitions, while other tenants keep 20 partitions of headroom. The same lab shows the waste: off-peak, the 4 reserved partitions idle while others run hot. Decision input is tenant traffic share and lag isolation value."
+     },
+     "wrongAnswer": "Hash partitioning already isolates tenants because each key hashes consistently.",
+     "trap": "A second tenant grows hot after pinning the first. What breaks?",
+     "trapAnswer": "The static reservation no longer matches traffic, and remapping keys breaks ordering for moved tenants. Partitioner mappings need review as traffic shifts, or a topic-per-tier design replaces in-topic isolation.",
+     "followUps": [
+      {
+       "q": "Custom partitioner versus separate topics per tenant tier?",
+       "a": "Separate topics give stronger isolation, independent retention and quotas, at the cost of more topics to operate. In-topic pinning is lighter but shares broker and consumer-group fate."
+      },
+      {
+       "q": "What must every producer share for custom partitioning to work?",
+       "a": "The identical partitioner logic and mapping version. A producer falling back to default hashing silently breaks isolation and ordering for its records."
+      }
+     ],
+     "drillPattern": "custom-partitioner-for-tenant-isolation",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Partitions",
+       "href": "/practice/kafka-fundamentals/topics/partitions/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "custom partitioner for tenant isolation",
+      "href": "/practice/kafka-fundamentals/q/custom-partitioner-for-tenant-isolation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-10",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-schema-registry-subject-naming-strategies",
+     "concept": "Schema Registry subject naming strategies",
+     "question": "Schema Registry subject naming strategies — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Subject naming decides which schemas share a compatibility history: topic-based, record-based, or topic-plus-record.",
+     "sixty": "Schema Registry checks compatibility within a subject's version history. TopicNameStrategy gives one subject per topic for keys and values, simple but forcing one schema shape per topic. RecordNameStrategy names subjects by record type, letting one topic carry several event types with independent evolution. TopicRecordNameStrategy combines both, scoping record types per topic. The wrong strategy either blocks legitimate multi-type topics or fragments compatibility checks so a breaking change slips through a fresh subject. Worked proof: Lab: orders topic carries OrderCreated and OrderCancelled events. Under topic naming, both compete in one subject and compatibility checks compare unlike schemas, blocking valid changes. Under record naming, each type evolves in its own subject and consumers resolve by schema id in the payload. The same lab shows the hazard: renaming a record type creates a new subject with no history, so compatibility protection resets unless the rename is governed.",
+     "proof": {
+      "label": "Schema Registry subject naming strategies",
+      "code": "# worked proof: schema registry subject naming strategies\n# Lab: orders topic carries OrderCreated and OrderCancelled events. Under topic naming, both compete in one subject and compatibility checks compare unlike schemas, blocking valid changes. Under record naming, each type evolves in its own subject and consumers resolve by schema id in the payload. The same lab shows the hazard: renaming a record type creates a new subject with no history, so compatibility protection resets unless the rename is governed.",
+      "note": "Lab: orders topic carries OrderCreated and OrderCancelled events. Under topic naming, both compete in one subject and compatibility checks compare unlike schemas, blocking valid changes. Under record naming, each type evolves in its own subject and consumers resolve by schema id in the payload. The same lab shows the hazard: renaming a record type creates a new subject with no history, so compatibility protection resets unless the rename is governed."
+     },
+     "wrongAnswer": "Subject naming is cosmetic because schema ids in payloads do all the work.",
+     "trap": "A producer renames its record type during refactor. What silently changes?",
+     "trapAnswer": "Under record naming, the renamed type registers under a new subject with empty history, so compatibility checks pass trivially and a breaking change can ship unnoticed. Renames are schema governance events, not refactors.",
+     "followUps": [
+      {
+       "q": "When is topic naming the right choice?",
+       "a": "One event type per topic with a single owning team: simplest governance, and compatibility history matches the topic contract exactly."
+      },
+      {
+       "q": "How do consumers handle multi-type topics?",
+       "a": "Each record carries its schema id, so deserialisers resolve the right schema per record. Consumer code then branches by type explicitly rather than assuming one shape."
+      }
+     ],
+     "drillPattern": "schema-registry-subject-naming-strategies",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Schema Evolution",
+       "href": "/glossary/schema-evolution/"
+      },
+      {
+       "label": "Apache Avro",
+       "href": "/concepts/apache-avro/"
+      }
+     ],
+     "drill": {
+      "label": "schema registry subject naming strategies",
+      "href": "/practice/kafka-fundamentals/q/schema-registry-subject-naming-strategies/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-11",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-tiered-storage-local-versus-remote-retention",
+     "concept": "Tiered storage: local versus remote retention",
+     "question": "Tiered storage: local versus remote retention — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Tiered storage offloads closed segments to object storage, decoupling long retention from broker local disk.",
+     "sixty": "With tiered storage, brokers keep recent segments on local disk and upload closed segments to remote object storage, where consumers reading old offsets fetch transparently. Local retention can stay short for performance and disk cost, while total retention stretches far longer in the remote tier. The trade-offs are remote fetch latency for old data, dependence on the remote storage implementation, and operational maturity: it is a broker and storage design decision, not a topic flag to flip casually. Worked proof: Lab decision numbers: topic ingests 2 TB daily, business wants 90-day retention. All-local retention needs roughly 180 TB per replica set before replication factor multiplies it. Tiered design keeps 3 days local, about 6 TB, and 87 days remote in object storage. Replay of last week's data reads remotely with higher latency, which the design accepts for rare backfills. Disk maths, not feature enthusiasm, justifies the tier.",
+     "proof": {
+      "label": "Tiered storage: local versus remote retention",
+      "code": "# worked proof: tiered storage: local versus remote retention\n# Lab decision numbers: topic ingests 2 TB daily, business wants 90-day retention. All-local retention needs roughly 180 TB per replica set before replication factor multiplies it. Tiered design keeps 3 days local, about 6 TB, and 87 days remote in object storage. Replay of last week's data reads remotely with higher latency, which the design accepts for rare backfills. Disk maths, not feature enthusiasm, justifies the tier.",
+      "note": "Lab decision numbers: topic ingests 2 TB daily, business wants 90-day retention. All-local retention needs roughly 180 TB per replica set before replication factor multiplies it. Tiered design keeps 3 days local, about 6 TB, and 87 days remote in object storage. Replay of last week's data reads remotely with higher latency, which the design accepts for rare backfills. Disk maths, not feature enthusiasm, justifies the tier."
+     },
+     "wrongAnswer": "Tiered storage makes retention free, so keep everything forever by default.",
+     "trap": "Consumers replaying old data get slow reads after tiering. Expected or incident?",
+     "trapAnswer": "Expected within stated limits: remote fetches have higher latency than local disk. The design should publish which data ages are local versus remote so replay expectations match, and alert only beyond agreed latency.",
+     "followUps": [
+      {
+       "q": "What stays on local disk in a tiered design?",
+       "a": "Active and recent segments within local retention, plus indexes and metadata. Local sizing follows hot-data window and throughput, not total retention."
+      },
+      {
+       "q": "How does tiering interact with compaction?",
+       "a": "Compacted topics still clean keys in segments; tiering changes where closed segments live. Retention and compaction semantics remain, with remote storage holding the surviving data."
+      }
+     ],
+     "drillPattern": "tiered-storage-local-versus-remote-retention",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Object Storage",
+       "href": "/glossary/object-storage/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      }
+     ],
+     "drill": {
+      "label": "tiered storage: local versus remote retention",
+      "href": "/practice/kafka-fundamentals/q/tiered-storage-local-versus-remote-retention/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-14",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-capacity-maths-throughput-replication-and-network",
+     "concept": "Capacity maths: throughput, replication and network",
+     "question": "Capacity maths: throughput, replication and network — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Broker capacity multiplies ingestion by replication for disk and network; size from bytes per second, not message counts.",
+     "sixty": "Decision/lab framing: every record is written once by the leader and replicated to followers, so cluster write traffic is ingestion times replication factor, and consumer reads add egress on leaders. Disk capacity is ingestion times retention times replication factor, plus segment granularity headroom. Message count alone misleads because record size dominates: a million small records and a million large records are different clusters. Hot partitions concentrate load regardless of cluster totals. Worked proof: Lab maths: ingestion 200 MB per second, replication factor 3, retention 7 days. Disk demand is 200 MB/s times 604,800 seconds times 3, roughly 363 TB across the cluster before headroom. Network write traffic is about 600 MB per second cluster-wide. Halving retention or moving cold data to tiered storage changes disk more than adding brokers changes per-broker share. The estimate is stated with assumptions so it can be challenged.",
+     "proof": {
+      "label": "Capacity maths: throughput, replication and network",
+      "code": "# worked proof: capacity maths: throughput, replication and network\n# Lab maths: ingestion 200 MB per second, replication factor 3, retention 7 days. Disk demand is 200 MB/s times 604,800 seconds times 3, roughly 363 TB across the cluster before headroom. Network write traffic is about 600 MB per second cluster-wide. Halving retention or moving cold data to tiered storage changes disk more than adding brokers changes per-broker share. The estimate is stated with assumptions so it can be challenged.",
+      "note": "Lab maths: ingestion 200 MB per second, replication factor 3, retention 7 days. Disk demand is 200 MB/s times 604,800 seconds times 3, roughly 363 TB across the cluster before headroom. Network write traffic is about 600 MB per second cluster-wide. Halving retention or moving cold data to tiered storage changes disk more than adding brokers changes per-broker share. The estimate is stated with assumptions so it can be challenged."
+     },
+     "wrongAnswer": "Size brokers from messages per second using a standard per-broker message limit.",
+     "trap": "Cluster totals look fine but one broker saturates. What distribution do you check?",
+     "trapAnswer": "Leader distribution and hot partitions. Averages hide concentration: one hot partition's leader can saturate network or disk while cluster utilisation looks comfortable.",
+     "followUps": [
+      {
+       "q": "How do consumers change the network maths?",
+       "a": "Each consumer group reading the full stream adds egress roughly equal to ingestion, served by leaders. Fan-out multiplies read traffic and must be counted per group."
+      },
+      {
+       "q": "What headroom belongs in capacity estimates?",
+       "a": "Broker failure absorption, rebalancing traffic, retention granularity and growth. A cluster sized to exactly steady-state maths fails its first incident."
+      }
+     ],
+     "drillPattern": "capacity-maths-throughput-replication-and-network",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "capacity maths: throughput, replication and network",
+      "href": "/practice/kafka-fundamentals/q/capacity-maths-throughput-replication-and-network/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-15",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-consumer-backpressure-with-pause-and-resume",
+     "concept": "Consumer backpressure with pause and resume",
+     "question": "Consumer backpressure with pause and resume — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Pausing partitions stops fetching while keeping group membership, letting a slow sink catch up without rebalance or offset games.",
+     "sixty": "Decision/lab framing: when downstream processing falls behind, a consumer can pause specific partitions so poll returns no records for them while heartbeats and group membership continue. Resuming restarts fetching from the same position. This is finer-grained than stopping the consumer, which triggers rebalance, and safer than fetching unbounded batches into memory. Combined with bounded max.poll.records, pause and resume implement backpressure at the application layer where sink capacity is actually known. Worked proof: Lab: sink writes slow to half ingestion rate during a downstream deploy. Without backpressure, fetched batches queue in memory and processing time between polls risks exceeding limits. Pausing partitions when the internal queue passes a threshold, then resuming below a lower threshold, keeps memory bounded and the group stable. Lag grows during the deploy and drains after, which is the honest signal, instead of a rebalance storm hiding it.",
+     "proof": {
+      "label": "Consumer backpressure with pause and resume",
+      "code": "# worked proof: consumer backpressure with pause and resume\n# Lab: sink writes slow to half ingestion rate during a downstream deploy. Without backpressure, fetched batches queue in memory and processing time between polls risks exceeding limits. Pausing partitions when the internal queue passes a threshold, then resuming below a lower threshold, keeps memory bounded and the group stable. Lag grows during the deploy and drains after, which is the honest signal, instead of a rebalance storm hiding it.",
+      "note": "Lab: sink writes slow to half ingestion rate during a downstream deploy. Without backpressure, fetched batches queue in memory and processing time between polls risks exceeding limits. Pausing partitions when the internal queue passes a threshold, then resuming below a lower threshold, keeps memory bounded and the group stable. Lag grows during the deploy and drains after, which is the honest signal, instead of a rebalance storm hiding it."
+     },
+     "wrongAnswer": "The right response to a slow sink is fetching larger batches to stay ahead.",
+     "trap": "Paused partitions still show growing lag. Is backpressure failing?",
+     "trapAnswer": "No, lag growth is the truthful signal that ingestion exceeds sink capacity. Backpressure protects the consumer and group stability; capacity or sink speed must fix the lag itself.",
+     "followUps": [
+      {
+       "q": "Pause versus seek: different tools?",
+       "a": "Pause controls fetching flow without moving position. Seek repositions consumption to a chosen offset. Confusing them turns flow control into accidental replay or skipping."
+      },
+      {
+       "q": "How does pausing interact with poll interval limits?",
+       "a": "The consumer keeps polling and heartbeating while paused, so group membership stays healthy. That is the advantage over blocking processing threads for long stretches."
+      }
+     ],
+     "drillPattern": "consumer-backpressure-with-pause-and-resume",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Sinks",
+       "href": "/practice/kafka-fundamentals/topics/sinks/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/glossary/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "consumer backpressure with pause and resume",
+      "href": "/practice/kafka-fundamentals/q/consumer-backpressure-with-pause-and-resume/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-16",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-poison-pill-records-in-a-plain-consumer",
+     "concept": "Poison-pill records in a plain consumer",
+     "question": "Poison-pill records in a plain consumer — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A record that always fails deserialisation or processing must be quarantined with its coordinates, or it blocks its partition forever.",
+     "sixty": "Decision/lab framing: in a plain consumer, one malformed record can crash processing on every retry, and because offsets advance in order, the whole partition stalls behind it. The design catches deserialisation and processing failures per record, writes the raw payload with topic, partition and offset to a dead-letter topic, and only then advances. Error classification matters: transient sink failures retry, permanent payload failures quarantine. Skipping silently destroys evidence and breaks reconciliation. Worked proof: Lab: one corrupt payload among 1M records. Naive consumer crashes, restarts, hits the same offset, crash-loops while lag grows. With per-record error handling, the payload lands in the dead-letter topic with coordinates, the remaining 999,999 records process, and counts reconcile as processed plus quarantined equals consumed. Replay after a producer fix reprocesses the quarantined record deliberately, not by resetting the group.",
+     "proof": {
+      "label": "Poison-pill records in a plain consumer",
+      "code": "# worked proof: poison-pill records in a plain consumer\n# Lab: one corrupt payload among 1M records. Naive consumer crashes, restarts, hits the same offset, crash-loops while lag grows. With per-record error handling, the payload lands in the dead-letter topic with coordinates, the remaining 999,999 records process, and counts reconcile as processed plus quarantined equals consumed. Replay after a producer fix reprocesses the quarantined record deliberately, not by resetting the group.",
+      "note": "Lab: one corrupt payload among 1M records. Naive consumer crashes, restarts, hits the same offset, crash-loops while lag grows. With per-record error handling, the payload lands in the dead-letter topic with coordinates, the remaining 999,999 records process, and counts reconcile as processed plus quarantined equals consumed. Replay after a producer fix reprocesses the quarantined record deliberately, not by resetting the group."
+     },
+     "wrongAnswer": "Restarting the consumer eventually skips a bad record on its own.",
+     "trap": "How do you avoid quarantining records during a transient sink outage?",
+     "trapAnswer": "Classify errors: sink timeouts and connection failures retry with backoff and do not advance offsets; payload and schema failures quarantine. Quarantining during an outage would dump healthy records into the dead-letter path.",
+     "followUps": [
+      {
+       "q": "What belongs in the dead-letter record?",
+       "a": "Raw payload, source topic, partition and offset, error type and message, and timestamps. Replay and producer debugging both need coordinates and the original bytes."
+      },
+      {
+       "q": "When is stopping the consumer the right response?",
+       "a": "When errors indicate systemic corruption or a broken contract where continuing would write wrong data at scale. Halting is an alarm decision, stated in advance, not a crash loop."
+      }
+     ],
+     "drillPattern": "poison-pill-records-in-a-plain-consumer",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Sinks",
+       "href": "/practice/kafka-fundamentals/topics/sinks/"
+      },
+      {
+       "label": "Schema Drift",
+       "href": "/glossary/schema-drift/"
+      }
+     ],
+     "drill": {
+      "label": "poison-pill records in a plain consumer",
+      "href": "/practice/kafka-fundamentals/q/poison-pill-records-in-a-plain-consumer/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-17",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-rolling-upgrades-and-kraft-metadata-version",
+     "concept": "Rolling upgrades and KRaft metadata version",
+     "question": "Rolling upgrades and KRaft metadata version — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Rolling upgrades move brokers one at a time, then finalise the metadata version once every broker runs the new release.",
+     "sixty": "Decision/lab framing: current Kafka runs KRaft, with controller quorum holding cluster metadata; ZooKeeper-era procedures do not apply except as migration history. A rolling upgrade restarts brokers sequentially on the new version while the cluster keeps serving, watching under-replicated partitions recover between steps. Feature and metadata versions gate new capabilities: they are finalised only after all brokers are upgraded, because finalising early can strand older brokers. Downgrade paths narrow after finalisation, so it is a deliberate step. Worked proof: Lab drill: 6-broker KRaft cluster, upgrade one broker, verify it rejoins, replicas catch up and leadership rebalances before touching the next. Only after all 6 run the new version is the metadata version finalised to unlock new features. Skipping the health check between brokers converts a rolling upgrade into a multi-broker outage when a second broker restarts while replicas are still under-replicated.",
+     "proof": {
+      "label": "Rolling upgrades and KRaft metadata version",
+      "code": "# worked proof: rolling upgrades and kraft metadata version\n# Lab drill: 6-broker KRaft cluster, upgrade one broker, verify it rejoins, replicas catch up and leadership rebalances before touching the next. Only after all 6 run the new version is the metadata version finalised to unlock new features. Skipping the health check between brokers converts a rolling upgrade into a multi-broker outage when a second broker restarts while replicas are still under-replicated.",
+      "note": "Lab drill: 6-broker KRaft cluster, upgrade one broker, verify it rejoins, replicas catch up and leadership rebalances before touching the next. Only after all 6 run the new version is the metadata version finalised to unlock new features. Skipping the health check between brokers converts a rolling upgrade into a multi-broker outage when a second broker restarts while replicas are still under-replicated."
+     },
+     "wrongAnswer": "Upgrade all brokers at once to minimise the mixed-version window.",
+     "trap": "Why not finalise the metadata version as soon as the first broker upgrades?",
+     "trapAnswer": "Older brokers may not understand the new metadata format or features, so early finalisation can break the mixed cluster. Finalisation is the point of no easy return and waits for full upgrade plus health checks.",
+     "followUps": [
+      {
+       "q": "What health signals gate each upgrade step?",
+       "a": "Under-replicated and offline partitions back to zero, leader balance restored, controller quorum healthy, and client error rates normal before the next broker restarts."
+      },
+      {
+       "q": "Where does ZooKeeper appear in current operations?",
+       "a": "Only in migration history from older clusters. Current releases run KRaft metadata quorum, and runbooks should describe controller quorum health instead of ZooKeeper ensembles."
+      }
+     ],
+     "drillPattern": "rolling-upgrades-and-kraft-metadata-version",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "rolling upgrades and kraft metadata version",
+      "href": "/practice/kafka-fundamentals/q/rolling-upgrades-and-kraft-metadata-version/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-18",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-under-replicated-partitions-as-an-incident-signal",
+     "concept": "Under-replicated partitions as an incident signal",
+     "question": "Under-replicated partitions as an incident signal — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Under-replicated partitions mean followers are falling behind or gone; offline partitions mean no leader and client impact now.",
+     "sixty": "Decision/lab framing: a partition is under-replicated when its in-sync replica set is smaller than the full replica set, signalling follower lag, broker loss or disk and network saturation. Offline partitions have no available leader and fail client requests. The triage order separates the two: offline partitions are immediate impact, under-replicated counts are the early warning that redundancy is eroding. Causes are read from distribution: one broker's partitions point at that broker, cluster-wide spread points at shared saturation. Worked proof: Lab drill: kill one broker in a 6-broker cluster. Under-replicated partitions spike for every partition that broker replicated, leaders move to surviving in-sync replicas, clients keep working, and counts fall as the broker returns and catches up. Contrast throttling one broker's disk: its followers lag, in-sync sets shrink gradually, and the trend, not a single reading, triggers action before redundancy is gone.",
+     "proof": {
+      "label": "Under-replicated partitions as an incident signal",
+      "code": "# worked proof: under-replicated partitions as an incident signal\n# Lab drill: kill one broker in a 6-broker cluster. Under-replicated partitions spike for every partition that broker replicated, leaders move to surviving in-sync replicas, clients keep working, and counts fall as the broker returns and catches up. Contrast throttling one broker's disk: its followers lag, in-sync sets shrink gradually, and the trend, not a single reading, triggers action before redundancy is gone.",
+      "note": "Lab drill: kill one broker in a 6-broker cluster. Under-replicated partitions spike for every partition that broker replicated, leaders move to surviving in-sync replicas, clients keep working, and counts fall as the broker returns and catches up. Contrast throttling one broker's disk: its followers lag, in-sync sets shrink gradually, and the trend, not a single reading, triggers action before redundancy is gone."
+     },
+     "wrongAnswer": "Under-replicated partitions are harmless noise as long as clients still connect.",
+     "trap": "Under-replicated count is small but growing for an hour. Act or wait?",
+     "trapAnswer": "Act on the trend. Slow growth means followers cannot keep up, and redundancy erodes until one more failure creates offline partitions. Investigate disk, network and leader load while clients are still unaffected.",
+     "followUps": [
+      {
+       "q": "Which metrics pair with under-replicated partitions?",
+       "a": "Offline partition count, in-sync replica shrink rate, broker disk and network saturation, and request latency. Together they separate impact from warning."
+      },
+      {
+       "q": "Why can clients keep working while partitions are under-replicated?",
+       "a": "Leaders still serve reads and writes with a reduced in-sync set. Availability holds while durability margin shrinks, which is exactly why the signal matters before failure."
+      }
+     ],
+     "drillPattern": "under-replicated-partitions-as-an-incident-signal",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "under-replicated partitions as an incident signal",
+      "href": "/practice/kafka-fundamentals/q/under-replicated-partitions-as-an-incident-signal/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-19",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
     }
    ]
   },
@@ -3100,6 +4868,318 @@
      "slotId": "KF-W3-15",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "spark-kafka-record-timestamps-create-time-versus-log-append-time",
+     "concept": "Record timestamps: create time versus log append time",
+     "question": "Record timestamps: create time versus log append time — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "CreateTime trusts the producer clock; LogAppendTime stamps broker arrival, and retention and time-based lookup follow the chosen type.",
+     "sixty": "Each record carries a timestamp whose meaning is set per topic by message.timestamp.type. CreateTime preserves when the producer created the record, enabling event-time logic but trusting producer clocks. LogAppendTime overwrites with broker arrival time, making retention and offsets-for-time lookups reflect ingestion rather than event occurrence. Retention deletion compares segment timestamps, so a backfilled batch of old CreateTime records can become immediately eligible for deletion, while LogAppendTime keeps them for the full retention window. Worked proof: Lab: replay last month's events into a topic with seven-day retention. Under CreateTime, segments carry month-old timestamps and retention can delete them almost immediately, so consumers starting late find gaps. Under LogAppendTime, the same replay is stamped now and survives seven days, but event-time analysis must read the event time from the payload instead. The decision is which clock retention and replay semantics should obey, stated per topic.",
+     "proof": {
+      "label": "Record timestamps: create time versus log append time",
+      "code": "# worked proof: record timestamps: create time versus log append time\n# Lab: replay last month's events into a topic with seven-day retention. Under CreateTime, segments carry month-old timestamps and retention can delete them almost immediately, so consumers starting late find gaps. Under LogAppendTime, the same replay is stamped now and survives seven days, but event-time analysis must read the event time from the payload instead. The decision is which clock retention and replay semantics should obey, stated per topic.",
+      "note": "Lab: replay last month's events into a topic with seven-day retention. Under CreateTime, segments carry month-old timestamps and retention can delete them almost immediately, so consumers starting late find gaps. Under LogAppendTime, the same replay is stamped now and survives seven days, but event-time analysis must read the event time from the payload instead. The decision is which clock retention and replay semantics should obey, stated per topic."
+     },
+     "wrongAnswer": "Record timestamps always mean when the event happened in the real world.",
+     "trap": "Producer clocks drift by minutes across regions. Which timestamp type and why?",
+     "trapAnswer": "LogAppendTime for operational semantics like retention and replay, with true event time carried in the payload for analysis. Trusting drifting producer clocks for deletion decisions deletes data unpredictably.",
+     "followUps": [
+      {
+       "q": "How does timestamp type affect offsets-for-time replay?",
+       "a": "The lookup finds offsets by the stored timestamp, so its meaning follows the type: event occurrence under CreateTime, broker arrival under LogAppendTime. Replay plans must state which clock they mean."
+      },
+      {
+       "q": "Can timestamp type change on an existing topic?",
+       "a": "It is a topic configuration that can be updated, but existing segments keep their stored timestamps, so behaviour during transition mixes both meanings. Plan the change with retention consequences in view."
+      }
+     ],
+     "drillPattern": "record-timestamps-create-time-versus-log-append-time",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Data Retention",
+       "href": "/glossary/data-retention/"
+      }
+     ],
+     "drill": {
+      "label": "record timestamps: create time versus log append time",
+      "href": "/practice/kafka-fundamentals/q/record-timestamps-create-time-versus-log-append-time/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-03",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-static-group-membership-and-restart-behaviour",
+     "concept": "Static group membership and restart behaviour",
+     "question": "Static group membership and restart behaviour — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Static members keep identity across restarts, so brief restarts rejoin without triggering a full group rebalance.",
+     "sixty": "Dynamic group members get a new identity on every restart, so the group rebalances partitions when a member leaves and again when it returns. Setting group.instance.id makes membership static: the coordinator recognises the returning instance, keeps its assignment during the session timeout window, and avoids rebalance churn for planned restarts and rolling deploys. The trade is that a genuinely dead static member holds its partitions until the session timeout expires, delaying reassignment. Worked proof: Lab: 12-partition topic, 4 consumers, rolling deploy restarts each consumer for 20 seconds. Dynamic membership triggers 8 rebalances, each pausing consumption group-wide. Static membership with a session timeout above restart time triggers none, and each consumer resumes its previous partitions. Kill one consumer permanently and its partitions stay assigned until timeout, which is the price measured in the same lab.",
+     "proof": {
+      "label": "Static group membership and restart behaviour",
+      "code": "# worked proof: static group membership and restart behaviour\n# Lab: 12-partition topic, 4 consumers, rolling deploy restarts each consumer for 20 seconds. Dynamic membership triggers 8 rebalances, each pausing consumption group-wide. Static membership with a session timeout above restart time triggers none, and each consumer resumes its previous partitions. Kill one consumer permanently and its partitions stay assigned until timeout, which is the price measured in the same lab.",
+      "note": "Lab: 12-partition topic, 4 consumers, rolling deploy restarts each consumer for 20 seconds. Dynamic membership triggers 8 rebalances, each pausing consumption group-wide. Static membership with a session timeout above restart time triggers none, and each consumer resumes its previous partitions. Kill one consumer permanently and its partitions stay assigned until timeout, which is the price measured in the same lab."
+     },
+     "wrongAnswer": "Static membership removes the need for session timeouts entirely.",
+     "trap": "Static member dies permanently and lag grows on its partitions. Why, and what bounds it?",
+     "trapAnswer": "The coordinator waits out the session timeout before reassigning a static member's partitions, because it cannot distinguish a restart from a death. Timeout length bounds the stall and must balance deploy speed against failure recovery.",
+     "followUps": [
+      {
+       "q": "When is dynamic membership still the right choice?",
+       "a": "Ephemeral consumers, autoscaling groups with frequent membership change, and anywhere fast reassignment after death matters more than rebalance avoidance during restarts."
+      },
+      {
+       "q": "How does static membership interact with cooperative rebalancing?",
+       "a": "They solve different churn: static identity avoids rebalances for known restarts, cooperative protocols reduce disruption when rebalances do happen. They compose rather than substitute."
+      }
+     ],
+     "drillPattern": "static-group-membership-and-restart-behaviour",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Partitions",
+       "href": "/practice/kafka-fundamentals/topics/partitions/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/glossary/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "static group membership and restart behaviour",
+      "href": "/practice/kafka-fundamentals/q/static-group-membership-and-restart-behaviour/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-06",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-transactional-producer-fencing-and-zombie-writers",
+     "concept": "Transactional producer fencing and zombie writers",
+     "question": "Transactional producer fencing and zombie writers — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "A transactional id fences zombie producers: a new instance with the same id bumps the epoch and the old instance's writes are rejected.",
+     "sixty": "Transactions give atomic writes across partitions, coordinated through a transaction coordinator. Each transactional.id maps to a producer id and epoch. When a replacement instance initialises with the same transactional id, the epoch increments and any still-running old instance, a zombie that was partitioned or paused, has its subsequent transactional writes fenced with a producer-fenced error. This prevents two incarnations of one logical writer from interleaving transactions after a failover. Worked proof: Lab: writer instance A stalls in a long garbage-collection pause during failover; instance B starts with the same transactional id and commits transactions. A wakes and attempts to commit its older transaction: the coordinator rejects it as fenced because B bumped the epoch. Without fencing, both incarnations could commit interleaved output. The proof is the fenced error on A and a single coherent committed stream from B.",
+     "proof": {
+      "label": "Transactional producer fencing and zombie writers",
+      "code": "# worked proof: transactional producer fencing and zombie writers\n# Lab: writer instance A stalls in a long garbage-collection pause during failover; instance B starts with the same transactional id and commits transactions. A wakes and attempts to commit its older transaction: the coordinator rejects it as fenced because B bumped the epoch. Without fencing, both incarnations could commit interleaved output. The proof is the fenced error on A and a single coherent committed stream from B.",
+      "note": "Lab: writer instance A stalls in a long garbage-collection pause during failover; instance B starts with the same transactional id and commits transactions. A wakes and attempts to commit its older transaction: the coordinator rejects it as fenced because B bumped the epoch. Without fencing, both incarnations could commit interleaved output. The proof is the fenced error on A and a single coherent committed stream from B."
+     },
+     "wrongAnswer": "Transactions alone stop duplicate writers, so transactional ids can be random per instance.",
+     "trap": "Two independent services share one transactional id by copy-paste error. Symptom?",
+     "trapAnswer": "They fence each other repeatedly, each initialisation invalidating the other's in-flight transactions. Transactional ids must be unique per logical writer and stable across its restarts, which makes them configuration to review, not boilerplate to copy.",
+     "followUps": [
+      {
+       "q": "How is fencing different from idempotent producer deduplication?",
+       "a": "Idempotence deduplicates retries from one producer instance using sequence numbers. Fencing stops a superseded instance from writing at all after failover. They protect against different failure shapes."
+      },
+      {
+       "q": "What must the application do on a fenced error?",
+       "a": "Stop writing and shut down that instance, since a newer incarnation owns the identity. Retrying with the same id would fence the legitimate writer in turn."
+      }
+     ],
+     "drillPattern": "transactional-producer-fencing-and-zombie-writers",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Delivery",
+       "href": "/practice/kafka-fundamentals/topics/delivery/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "transactional producer fencing and zombie writers",
+      "href": "/practice/kafka-fundamentals/q/transactional-producer-fencing-and-zombie-writers/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-07",
+     "questionType": "theoretical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-kafka-connect-tasks-converters-and-transforms",
+     "concept": "Kafka Connect tasks, converters and transforms",
+     "question": "Kafka Connect tasks, converters and transforms — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Connect parallelism comes from tasks; converters serialise, transforms reshape records in flight, and neither replaces stream processing.",
+     "sixty": "A connector's work splits into tasks: source tasks parallelise by source partitions, sink tasks by topic partitions, capped by tasks.max and the actual parallelism available. Converters translate between Connect's internal data model and wire formats such as Avro or JSON, separately for keys and values. Single Message Transforms apply lightweight per-record reshaping, filtering or field masking inside the worker. Stateful joins, aggregations and windowing belong in a stream processor, not in transforms chained until they resemble one. Worked proof: Lab: JDBC source connector with tasks.max 10 over a table partitioned into 4 ranges runs 4 effective tasks; raising tasks.max changes nothing until source partitioning widens. Sink side, 24 topic partitions with tasks.max 6 gives each task 4 partitions. A transform masks a PII field and renames another in flight, while a requested rolling aggregation is moved to a Streams job. Three knobs, three different limits, measured separately.",
+     "proof": {
+      "label": "Kafka Connect tasks, converters and transforms",
+      "code": "# worked proof: kafka connect tasks, converters and transforms\n# Lab: JDBC source connector with tasks.max 10 over a table partitioned into 4 ranges runs 4 effective tasks; raising tasks.max changes nothing until source partitioning widens. Sink side, 24 topic partitions with tasks.max 6 gives each task 4 partitions. A transform masks a PII field and renames another in flight, while a requested rolling aggregation is moved to a Streams job. Three knobs, three different limits, measured separately.",
+      "note": "Lab: JDBC source connector with tasks.max 10 over a table partitioned into 4 ranges runs 4 effective tasks; raising tasks.max changes nothing until source partitioning widens. Sink side, 24 topic partitions with tasks.max 6 gives each task 4 partitions. A transform masks a PII field and renames another in flight, while a requested rolling aggregation is moved to a Streams job. Three knobs, three different limits, measured separately."
+     },
+     "wrongAnswer": "Raising tasks.max always increases connector throughput proportionally.",
+     "trap": "Connect transform chain now does joins against a lookup table. Concern?",
+     "trapAnswer": "Transforms are stateless per-record operations; lookup joins need state, caching and failure semantics they do not provide. That logic belongs in a stream processor or the sink system, with Connect kept to movement and light reshaping.",
+     "followUps": [
+      {
+       "q": "Converter mismatch symptom?",
+       "a": "Deserialisation errors or garbled fields at the sink, often after a format change on one side. Key and value converters are configured separately and must match producer serialisation."
+      },
+      {
+       "q": "Standalone versus distributed Connect mode?",
+       "a": "Standalone suits single-worker development and edge cases; distributed mode gives fault tolerance, rebalancing of tasks and REST-managed connectors for production fleets."
+      }
+     ],
+     "drillPattern": "kafka-connect-tasks-converters-and-transforms",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Kafka Connect",
+       "href": "/glossary/kafka-connect/"
+      },
+      {
+       "label": "Sinks",
+       "href": "/practice/kafka-fundamentals/topics/sinks/"
+      }
+     ],
+     "drill": {
+      "label": "kafka connect tasks, converters and transforms",
+      "href": "/practice/kafka-fundamentals/q/kafka-connect-tasks-converters-and-transforms/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-12",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-cross-cluster-replication-and-offset-translation",
+     "concept": "Cross-cluster replication and offset translation",
+     "question": "Cross-cluster replication and offset translation — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "MirrorMaker 2 replicates topics between clusters and translates offsets, so consumer failover resumes near the right position.",
+     "sixty": "Decision/lab framing: cross-cluster replication copies records to a target cluster, typically with remote topic naming, and periodically syncs consumer group offsets translated between clusters, because offsets differ per cluster. Failover then resumes consumers on the target near where they stopped, with some replay or gap depending on sync lag. Replication is asynchronous, so disaster recovery objectives are stated as data-loss and recovery-time windows, not zero. Active-active bidirectional replication adds conflict and loop-prevention complexity. Worked proof: Lab decision numbers: replication lag 5 seconds at 50k records per second means up to 250k records may be missing or replayed at failover, depending on offset sync timing. The design states that window explicitly, makes consumers idempotent for replay, and tests failover by killing the source path in the lab. A design claiming zero loss from asynchronous replication fails its own arithmetic.",
+     "proof": {
+      "label": "Cross-cluster replication and offset translation",
+      "code": "# worked proof: cross-cluster replication and offset translation\n# Lab decision numbers: replication lag 5 seconds at 50k records per second means up to 250k records may be missing or replayed at failover, depending on offset sync timing. The design states that window explicitly, makes consumers idempotent for replay, and tests failover by killing the source path in the lab. A design claiming zero loss from asynchronous replication fails its own arithmetic.",
+      "note": "Lab decision numbers: replication lag 5 seconds at 50k records per second means up to 250k records may be missing or replayed at failover, depending on offset sync timing. The design states that window explicitly, makes consumers idempotent for replay, and tests failover by killing the source path in the lab. A design claiming zero loss from asynchronous replication fails its own arithmetic."
+     },
+     "wrongAnswer": "Replicated clusters share offsets, so failover is seamless and lossless.",
+     "trap": "Business asks for active-active writes in both regions on one topic. First questions?",
+     "trapAnswer": "Conflict resolution for the same key written in both regions, ordering expectations, and loop prevention. Active-active is a data-model decision before it is a replication setting, and many workloads are better served active-passive.",
+     "followUps": [
+      {
+       "q": "Why translate offsets instead of copying them?",
+       "a": "Offsets are per-cluster positions; the same record sits at different offsets in source and target. Translation maps consumer progress to the equivalent target position."
+      },
+      {
+       "q": "What must consumers tolerate after failover?",
+       "a": "Some replay of recently processed records, so sink writes need idempotence. Offset sync lag defines the replay window, which should be measured, not assumed away."
+      }
+     ],
+     "drillPattern": "cross-cluster-replication-and-offset-translation",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/concepts/apache-kafka/"
+      }
+     ],
+     "drill": {
+      "label": "cross-cluster replication and offset translation",
+      "href": "/practice/kafka-fundamentals/q/cross-cluster-replication-and-offset-translation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-13",
+     "questionType": "practical",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-authentication-versus-authorisation-for-clients",
+     "concept": "Authentication versus authorisation for clients",
+     "question": "Authentication versus authorisation for clients — how do you decide it, and what would you prove in a lab first?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "TLS and SASL prove who a client is; ACLs decide what that identity may do, and both layers must be configured deliberately.",
+     "sixty": "Decision/lab framing: encryption and authentication are separate from authorisation. TLS encrypts traffic and can authenticate via client certificates; SASL mechanisms such as SCRAM or OAUTHBEARER authenticate credentials or tokens. The resulting principal is then checked against ACLs for topic, group and transactional-id permissions. A client can authenticate perfectly and still be denied every operation, or hold broad ACLs behind weak authentication. Principal mapping from certificates must be explicit so identities in ACLs match what brokers derive. Worked proof: Lab: producer connects over TLS with a valid certificate but receives authorisation errors on produce. Authentication succeeded; the principal derived from the certificate has no ACL for the topic. Granting produce permission to that exact principal fixes it, while rotating certificates without updating principal mapping breaks it again. Two layers, two failure signatures, diagnosed separately instead of regenerating credentials at random.",
+     "proof": {
+      "label": "Authentication versus authorisation for clients",
+      "code": "# worked proof: authentication versus authorisation for clients\n# Lab: producer connects over TLS with a valid certificate but receives authorisation errors on produce. Authentication succeeded; the principal derived from the certificate has no ACL for the topic. Granting produce permission to that exact principal fixes it, while rotating certificates without updating principal mapping breaks it again. Two layers, two failure signatures, diagnosed separately instead of regenerating credentials at random.",
+      "note": "Lab: producer connects over TLS with a valid certificate but receives authorisation errors on produce. Authentication succeeded; the principal derived from the certificate has no ACL for the topic. Granting produce permission to that exact principal fixes it, while rotating certificates without updating principal mapping breaks it again. Two layers, two failure signatures, diagnosed separately instead of regenerating credentials at random."
+     },
+     "wrongAnswer": "Enabling TLS automatically authorises clients holding any valid certificate.",
+     "trap": "A service authenticates but cannot consume. First checks?",
+     "trapAnswer": "The principal the broker derives from its certificate or token, and whether ACLs grant that principal read on the topic and its consumer group. Both permissions are needed; topic-only grants are a classic half-fix.",
+     "followUps": [
+      {
+       "q": "Why do consumer ACLs involve the group as well as the topic?",
+       "a": "Consuming reads records and commits offsets under a group identity, so authorisation covers both resources. Granting only topic read leaves commits and group coordination denied."
+      },
+      {
+       "q": "SCRAM versus OAUTHBEARER: decision factors?",
+       "a": "SCRAM keeps credentials in Kafka and suits self-contained deployments; OAUTHBEARER integrates with an identity provider for centralised lifecycle and short-lived tokens, at integration cost."
+      }
+     ],
+     "drillPattern": "authentication-versus-authorisation-for-clients",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Operations",
+       "href": "/practice/kafka-fundamentals/topics/operations/"
+      },
+      {
+       "label": "Role Based Access Control",
+       "href": "/glossary/role-based-access-control/"
+      }
+     ],
+     "drill": {
+      "label": "authentication versus authorisation for clients",
+      "href": "/practice/kafka-fundamentals/q/authentication-versus-authorisation-for-clients/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-W2-20",
+     "questionType": "experienced",
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
     }
    ]
   },

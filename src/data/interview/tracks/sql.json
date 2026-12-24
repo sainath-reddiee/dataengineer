@@ -859,6 +859,476 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Not necessarily — NTILE cuts by row position, splitting equals across Q1/Q2; add a tie-breaker for determinism and disclose the split.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "sql-median-and-percentile-exact-discrete-approximate",
+     "concept": "Median and percentile: exact, discrete, approximate",
+     "question": "Median delivery time per city: PERCENTILE_CONT, PERCENTILE_DISC, MEDIAN, APPROXIMATE — which returns a value that actually occurred?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "PERCENTILE_DISC and MEDIAN return an observed value; PERCENTILE_CONT interpolates; approximate trades exactness for speed.",
+     "sixty": "With an even row count, the interpolated median can be a value no delivery ever took — fine for statistics, odd for operational promises. Discrete percentile returns the first observed value at or past the fraction. Approximate percentile uses a sketch with bounded error and much lower cost on huge groups, but the error must be acceptable to whoever signs the report. State which flavour a dashboard uses; silently switching changes numbers without any data change. Worked proof: Input minutes: 10, 20, 30, 100.\n```sql\nselect median(m), percentile_cont(0.5) within group (order by m),\n percentile_disc(0.5) within group (order by m) from deliveries;\n```\nOutput: MEDIAN 25 (interpolated in Snowflake); CONT 25; DISC 20 (an observed value).",
+     "proof": {
+      "label": "Median and percentile: exact, discrete, approximate",
+      "code": "select median(m), percentile_cont(0.5) within group (order by m),\n percentile_disc(0.5) within group (order by m) from deliveries;",
+      "note": "Input minutes: 10, 20, 30, 100.\n```sql\nselect median(m), percentile_cont(0.5) within group (order by m),\n percentile_disc(0.5) within group (order by m) from deliveries;\n```\nOutput: MEDIAN 25 (interpolated in Snowflake); CONT 25; DISC 20 (an observed value)."
+     },
+     "wrongAnswer": "Median is just AVG with outliers removed.",
+     "trap": "p95 latency for an SLA with penalties — approximate acceptable?",
+     "trapAnswer": "Only if the contract defines the estimator; penalty maths needs the exact, reproducible definition both sides agreed, recomputed identically in disputes.",
+     "followUps": [
+      {
+       "q": "Median of medians across cities for a national figure?",
+       "a": "Invalid like average-of-averages; compute from row-level data or a mergeable sketch, never from published medians."
+      },
+      {
+       "q": "p99 with only 50 rows?",
+       "a": "Percentiles near the tail are unstable at small n; report row count beside any tail percentile."
+      }
+     ],
+     "drillPattern": "median-and-percentile-exact-discrete-approximate",
+     "links": [
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Snowflake Performance Deep Dive Interview",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      }
+     ],
+     "drill": {
+      "label": "median and percentile: exact, discrete, approximate",
+      "href": "/practice/sql-de/q/median-and-percentile-exact-discrete-approximate/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-08",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-cumulative-distinct-count-problem",
+     "concept": "Cumulative distinct count problem",
+     "question": "Running count of distinct customers seen so far each day: why is COUNT(DISTINCT) OVER (ORDER BY day) not the answer in Snowflake?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Windowed distinct counts are not supported as a simple frame aggregate; track first-seen dates and cumulatively count those.",
+     "sixty": "Distinctness is not decomposable over a sliding frame the way SUM is: a customer entering and leaving a frame changes the count in ways frame aggregates cannot maintain, so Snowflake does not offer COUNT(DISTINCT) as a window function. The standard rewrite computes each customer's first-seen day once, counts new customers per day, then takes a cumulative SUM of new arrivals — exact, cheap, and easy to audit. Worked proof: Input events(customer,day): (1,Mon),(2,Mon),(1,Tue),(3,Wed).\n```sql\nwith first_seen as (select customer,min(day) d from events group by 1),\n daily as (select d,count(*) new_c from first_seen group by 1)\nselect d,sum(new_c) over (order by d) cum_distinct from daily;\n```\nOutput: Mon 2, Wed 3 (Tue adds nobody new) — join to a day spine to show Tue 2.",
+     "proof": {
+      "label": "Cumulative distinct count problem",
+      "code": "with first_seen as (select customer,min(day) d from events group by 1),\n daily as (select d,count(*) new_c from first_seen group by 1)\nselect d,sum(new_c) over (order by d) cum_distinct from daily;",
+      "note": "Input events(customer,day): (1,Mon),(2,Mon),(1,Tue),(3,Wed).\n```sql\nwith first_seen as (select customer,min(day) d from events group by 1),\n daily as (select d,count(*) new_c from first_seen group by 1)\nselect d,sum(new_c) over (order by d) cum_distinct from daily;\n```\nOutput: Mon 2, Wed 3 (Tue adds nobody new) — join to a day spine to show Tue 2."
+     },
+     "wrongAnswer": "APPROXIMATE_COUNT_DISTINCT in a window frame solves it exactly.",
+     "trap": "Distinct customers in trailing 28 days each day?",
+     "trapAnswer": "Harder: first-seen trick fails because customers expire from the window; use per-day distinct sets merged over the window, or accept a sketch with stated error.",
+     "followUps": [
+      {
+       "q": "Why do some engines allow windowed distinct?",
+       "a": "They materialise per-frame sets at high cost; portability and performance both argue for the first-seen rewrite."
+      },
+      {
+       "q": "Distinct per month, not cumulative?",
+       "a": "Plain COUNT DISTINCT grouped by month; the first-seen construction is only for cumulative reach."
+      }
+     ],
+     "drillPattern": "cumulative-distinct-count-problem",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Sql Window Frames Rows Range Groups Exclude",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      }
+     ],
+     "drill": {
+      "label": "cumulative distinct count problem",
+      "href": "/practice/sql-de/q/cumulative-distinct-count-problem/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-09",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-validity-window-overlap-detection-self-join",
+     "concept": "Validity-window overlap detection self-join",
+     "question": "SCD2 history has overlapping validity windows for some customers. Write the detection query and explain its join condition.",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Two windows overlap when each starts before the other ends; self-join on key with that condition and an ordering guard.",
+     "sixty": "Overlap test: a.valid_from < b.valid_to AND b.valid_from < a.valid_to, with open-ended rows coalesced to a far-future date. Adding a.id < b.id reports each pair once instead of twice. The check belongs in the pipeline as a gate, because as-of joins against overlapping history silently double-count facts — the overlap is a data defect, not a query inconvenience. Worked proof: Input hist(customer,from,to): (1,Jan,Mar),(1,Feb,Apr),(1,Apr,NULL),(2,Jan,NULL).\n```sql\nselect a.customer from hist a join hist b on a.customer=b.customer and a.id<b.id\n and a.valid_from < coalesce(b.valid_to,'9999-12-31')\n and b.valid_from < coalesce(a.valid_to,'9999-12-31');\n```\nOutput: customer 1 flagged once (Jan-Mar overlaps Feb-Apr); customer 2 clean.",
+     "proof": {
+      "label": "Validity-window overlap detection self-join",
+      "code": "select a.customer from hist a join hist b on a.customer=b.customer and a.id<b.id\n and a.valid_from < coalesce(b.valid_to,'9999-12-31')\n and b.valid_from < coalesce(a.valid_to,'9999-12-31');",
+      "note": "Input hist(customer,from,to): (1,Jan,Mar),(1,Feb,Apr),(1,Apr,NULL),(2,Jan,NULL).\n```sql\nselect a.customer from hist a join hist b on a.customer=b.customer and a.id<b.id\n and a.valid_from < coalesce(b.valid_to,'9999-12-31')\n and b.valid_from < coalesce(a.valid_to,'9999-12-31');\n```\nOutput: customer 1 flagged once (Jan-Mar overlaps Feb-Apr); customer 2 clean."
+     },
+     "wrongAnswer": "Checking valid_from < valid_to per row catches overlaps.",
+     "trap": "Adjacent windows where one ends exactly when next starts?",
+     "trapAnswer": "With half-open [from,to) convention they do not overlap; pick half-open everywhere and the boundary case disappears.",
+     "followUps": [
+      {
+       "q": "Gaps in history also matter?",
+       "a": "Run the companion check: each window's end should equal the next start, or gaps must be explicitly allowed per dimension."
+      },
+      {
+       "q": "Overlap check cost on huge history?",
+       "a": "Partition by key and compare adjacent windows with LAG instead of full self-join pairing."
+      }
+     ],
+     "drillPattern": "validity-window-overlap-detection-self-join",
+     "links": [
+      {
+       "label": "Slowly Changing Dimensions",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "How To Scd Type 2 In Snowflake",
+       "href": "/how-to/how-to-scd-type-2-in-snowflake/"
+      }
+     ],
+     "drill": {
+      "label": "validity-window overlap detection self-join",
+      "href": "/practice/sql-de/q/validity-window-overlap-detection-self-join/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-17",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-current-flag-maintenance-pitfalls",
+     "concept": "Current-flag maintenance pitfalls",
+     "question": "An SCD2 table carries is_current flag. How does it drift from valid_to, and which one should queries trust?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "valid_to is the source of truth; is_current is a convenience that drifts unless maintained in the same transaction.",
+     "sixty": "Flags drift when updates close a row without clearing the flag, when two loads race, or when backdated corrections insert history without touching the flag. Queries trusting the flag then return two current rows or none. Deriving current as valid_to IS NULL removes the second source of truth; if the flag stays for performance, a uniqueness check — at most one current per key — must gate every load. Worked proof: Input hist(customer,from,to,is_current): (7,Jan,Apr,true),(7,Apr,NULL,true).\n```sql\nselect customer,count(*) from hist where is_current group by 1 having count(*)>1;\n```\nOutput: customer 7 with count 2 — the April load forgot to clear the old flag; valid_to says only second row is current.",
+     "proof": {
+      "label": "Current-flag maintenance pitfalls",
+      "code": "select customer,count(*) from hist where is_current group by 1 having count(*)>1;",
+      "note": "Input hist(customer,from,to,is_current): (7,Jan,Apr,true),(7,Apr,NULL,true).\n```sql\nselect customer,count(*) from hist where is_current group by 1 having count(*)>1;\n```\nOutput: customer 7 with count 2 — the April load forgot to clear the old flag; valid_to says only second row is current."
+     },
+     "wrongAnswer": "is_current is faster, so it is authoritative.",
+     "trap": "Backdated correction inserts a February row — flag impact?",
+     "trapAnswer": "Current row unchanged, but window chain must be re-stitched; flag-only maintenance misses the historical repair entirely.",
+     "followUps": [
+      {
+       "q": "Partial unique index equivalent in Snowflake?",
+       "a": "Snowflake does not enforce unique constraints; the gate query in the pipeline is the enforcement, run before publish."
+      },
+      {
+       "q": "Replace flag with a current-only view?",
+       "a": "Yes where performance allows; one source of truth beats a maintained convenience flag."
+      }
+     ],
+     "drillPattern": "current-flag-maintenance-pitfalls",
+     "links": [
+      {
+       "label": "Slowly Changing Dimensions",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Dedupe Key Analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "current-flag maintenance pitfalls",
+      "href": "/practice/sql-de/q/current-flag-maintenance-pitfalls/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-19",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-cross-join-spine-calendar-times-store",
+     "concept": "Cross join spine: calendar times store",
+     "question": "Every store needs a row for every day, including zero-sale days. Why is CROSS JOIN the right tool here, not a bug?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Cross join of calendar and store dimensions builds the complete spine; facts left-join onto it so zeros appear explicitly.",
+     "sixty": "Missing fact rows are ambiguous: closed store, broken load, or genuine zero. A spine of all store-days makes absence explicit and gives rolling windows and streak logic a continuous axis. The danger is size — stores times days grows fast — so spine grain and date range are deliberate choices, and the cross join is written explicitly with intent, never as an accidental missing ON clause. Worked proof: Input stores: A,B. Days: Jan 1, Jan 2. Sales: (A,Jan1,50) only.\n```sql\nselect s.store,d.day,coalesce(f.amt,0) amt from stores s cross join days d\nleft join sales f on f.store=s.store and f.day=d.day order by 1,2;\n```\nOutput: (A,Jan1,50),(A,Jan2,0),(B,Jan1,0),(B,Jan2,0) — 4 rows, zeros explicit.",
+     "proof": {
+      "label": "Cross join spine: calendar times store",
+      "code": "select s.store,d.day,coalesce(f.amt,0) amt from stores s cross join days d\nleft join sales f on f.store=s.store and f.day=d.day order by 1,2;",
+      "note": "Input stores: A,B. Days: Jan 1, Jan 2. Sales: (A,Jan1,50) only.\n```sql\nselect s.store,d.day,coalesce(f.amt,0) amt from stores s cross join days d\nleft join sales f on f.store=s.store and f.day=d.day order by 1,2;\n```\nOutput: (A,Jan1,50),(A,Jan2,0),(B,Jan1,0),(B,Jan2,0) — 4 rows, zeros explicit."
+     },
+     "wrongAnswer": "Cross joins are always mistakes to remove in review.",
+     "trap": "Spine for 10,000 stores over 5 years?",
+     "trapAnswer": "About 18 million rows before facts; feasible but deliberate — restrict range, or generate spine per query for the reporting window only.",
+     "followUps": [
+      {
+       "q": "Store opened mid-period — spine rows before opening?",
+       "a": "Bound spine by store open and close dates; zero rows before opening poison averages and streaks."
+      },
+      {
+       "q": "Spine joined to hourly facts?",
+       "a": "Match spine grain to reporting grain; daily spine under hourly facts reintroduces missing-hour ambiguity."
+      }
+     ],
+     "drillPattern": "cross-join-spine-calendar-times-store",
+     "links": [
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      }
+     ],
+     "drill": {
+      "label": "cross join spine: calendar times store",
+      "href": "/practice/sql-de/q/cross-join-spine-calendar-times-store/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-23",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-filter-before-window-cost-and-correctness",
+     "concept": "Filter before window: cost and correctness",
+     "question": "Ranking only paid orders per customer: filter before the window or after? Both cost and meaning change.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Filtering before the window ranks within paid orders only and sorts fewer rows; filtering after ranks everything, then hides rows.",
+     "sixty": "WHERE runs before window functions, so a status filter there defines the population being ranked and shrinks the sort. Filtering in an outer query after ranking preserves ranks computed over all orders, so the top paid order might show rank 3 because two unpaid orders outranked it. Neither is universally right; the report definition decides, and the cheaper plan usually follows the semantically correct one. Worked proof: Input orders(customer,amt,status): (1,500,pending),(1,300,paid),(1,200,paid).\n```sql\nselect amt,row_number() over (order by amt desc) rn from orders where status='paid';\n```\nOutput: 300 rank 1, 200 rank 2. Ranking before filtering would label 300 as rank 2.",
+     "proof": {
+      "label": "Filter before window: cost and correctness",
+      "code": "select amt,row_number() over (order by amt desc) rn from orders where status='paid';",
+      "note": "Input orders(customer,amt,status): (1,500,pending),(1,300,paid),(1,200,paid).\n```sql\nselect amt,row_number() over (order by amt desc) rn from orders where status='paid';\n```\nOutput: 300 rank 1, 200 rank 2. Ranking before filtering would label 300 as rank 2."
+     },
+     "wrongAnswer": "Filter placement is purely a performance choice.",
+     "trap": "Partition pruning with date filter plus window?",
+     "trapAnswer": "Date filter in WHERE prunes partitions and shrinks window input together; pushing it after the window forfeits both benefits.",
+     "followUps": [
+      {
+       "q": "QUALIFY with status condition?",
+       "a": "QUALIFY filters window results, not window input; status still belongs in WHERE to define the ranked population."
+      },
+      {
+       "q": "Filter on a windowed aggregate result?",
+       "a": "That belongs in QUALIFY or an outer query; WHERE cannot see window output."
+      }
+     ],
+     "drillPattern": "filter-before-window-cost-and-correctness",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Snowflake Performance Deep Dive Interview",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      }
+     ],
+     "drill": {
+      "label": "filter before window: cost and correctness",
+      "href": "/practice/sql-de/q/filter-before-window-cost-and-correctness/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-26",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-order-by-nulls-first-last-defaults-by-dialect",
+     "concept": "ORDER BY NULLS FIRST/LAST defaults by dialect",
+     "question": "Sort customers by last_order_date descending; where do never-ordered customers land in Snowflake and Postgres, and how do you pin it?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "NULLs sort as largest in Snowflake and Postgres, so DESC puts them first; pin placement with explicit NULLS LAST.",
+     "sixty": "Both engines treat NULL as larger than any value by default: ascending puts NULLs last, descending puts them first — so a most-recent-first report leads with customers who never ordered. Explicit NULLS FIRST or NULLS LAST makes intent portable and reviewable. Other engines differ: SQL Server treats NULL as smallest, so ported queries flip edge rows without error. Worked proof: Input customers(name,last_order): (A,2026-01-05),(B,NULL),(C,2026-01-03).\n```sql\nselect name from customers order by last_order desc nulls last;\n```\nOutput: A, C, B. Without NULLS LAST in Snowflake: B, A, C.",
+     "proof": {
+      "label": "ORDER BY NULLS FIRST/LAST defaults by dialect",
+      "code": "select name from customers order by last_order desc nulls last;",
+      "note": "Input customers(name,last_order): (A,2026-01-05),(B,NULL),(C,2026-01-03).\n```sql\nselect name from customers order by last_order desc nulls last;\n```\nOutput: A, C, B. Without NULLS LAST in Snowflake: B, A, C."
+     },
+     "wrongAnswer": "NULLs always sort last regardless of direction.",
+     "trap": "Top 10 most recent customers with LIMIT and default ordering?",
+     "trapAnswer": "Never-ordered customers consume top slots under DESC default; NULLS LAST plus a not-null filter states the real intent.",
+     "followUps": [
+      {
+       "q": "Window ORDER BY inside ROW_NUMBER same default?",
+       "a": "Yes, frame and ranking order follow the same NULL placement; latest-per-group logic must pin it explicitly."
+      },
+      {
+       "q": "NULL placement in GROUP BY output ordering?",
+       "a": "Same explicit clause; grouped NULL keys otherwise land by engine default."
+      }
+     ],
+     "drillPattern": "order-by-nulls-first-last-defaults-by-dialect",
+     "links": [
+      {
+       "label": "Sql Null Three Valued Logic Unknown Comparisons",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "order by nulls first/last defaults by dialect",
+      "href": "/practice/sql-de/q/order-by-nulls-first-last-defaults-by-dialect/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-28",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-window-frame-exclude-and-groups",
+     "concept": "Window frame EXCLUDE and GROUPS",
+     "question": "Average of neighbouring rows excluding peers with the same timestamp: what do GROUPS frame and EXCLUDE actually control?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Frame unit decides what counts as a step — rows, value range, or peer groups — and EXCLUDE removes peers or the current row.",
+     "sixty": "ROWS frames count physical rows; RANGE frames span value distance and include all peers of boundary values; GROUPS frames count peer groups as single steps. EXCLUDE CURRENT ROW or EXCLUDE GROUP then removes the row or its peers from the frame, enabling leave-one-out averages without self-joins. These are standard SQL features Snowflake supports; many analysts never meet them because default frames hide the machinery until ties appear. Worked proof: Input readings(ts,val): (t1,10),(t1,20),(t2,30).\n```sql\nselect ts,val,avg(val) over (order by ts groups between 1 preceding and 1 following\n exclude group) neighbour_avg from readings;\n```\nOutput: t1 rows average over t2 group only: 30. t2 row averages over t1 group: 15.",
+     "proof": {
+      "label": "Window frame EXCLUDE and GROUPS",
+      "code": "select ts,val,avg(val) over (order by ts groups between 1 preceding and 1 following\n exclude group) neighbour_avg from readings;",
+      "note": "Input readings(ts,val): (t1,10),(t1,20),(t2,30).\n```sql\nselect ts,val,avg(val) over (order by ts groups between 1 preceding and 1 following\n exclude group) neighbour_avg from readings;\n```\nOutput: t1 rows average over t2 group only: 30. t2 row averages over t1 group: 15."
+     },
+     "wrongAnswer": "Frame clauses only matter for running totals.",
+     "trap": "Leave-one-out average per row for anomaly scoring?",
+     "trapAnswer": "Frame over whole partition EXCLUDE CURRENT ROW gives mean of all other rows in one pass, no self-join needed.",
+     "followUps": [
+      {
+       "q": "Default frame with ORDER BY repeats which behaviour?",
+       "a": "RANGE UNBOUNDED PRECEDING to CURRENT ROW including peers, so tied rows share cumulative values — the classic surprise."
+      },
+      {
+       "q": "EXCLUDE TIES meaning?",
+       "a": "Keeps the current row but removes its peers; distinct from EXCLUDE GROUP, which removes both."
+      }
+     ],
+     "drillPattern": "window-frame-exclude-and-groups",
+     "links": [
+      {
+       "label": "Sql Window Frames Rows Range Groups Exclude",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "window frame exclude and groups",
+      "href": "/practice/sql-de/q/window-frame-exclude-and-groups/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-33",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-ignore-nulls-in-lag-lead-and-first-value",
+     "concept": "IGNORE NULLS in LAG/LEAD and FIRST_VALUE",
+     "question": "Sparse sensor readings with NULL gaps: carry the last real reading forward per device without a self-join.",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "LAG with IGNORE NULLS returns the previous non-NULL value; plain LAG returns the immediate predecessor, NULL included.",
+     "sixty": "Default LAG looks exactly one row back, so a single NULL gap breaks carry-forward chains. IGNORE NULLS skips NULL values in the ordered sequence, returning the most recent real reading — Snowflake supports it on LAG, LEAD and FIRST_VALUE-style functions. It does not fill the current row's NULL by itself; COALESCE(current, lag_ignore_nulls) completes the pattern, and leading NULLs before any real reading stay NULL honestly. Worked proof: Input readings(device,ts,val): (D,1,10),(D,2,NULL),(D,3,NULL),(D,4,40).\n```sql\nselect ts,coalesce(val,lag(val) ignore nulls over (partition by device order by ts)) filled\nfrom readings;\n```\nOutput: (1,10),(2,10),(3,10),(4,40) — gaps carry 10 forward.",
+     "proof": {
+      "label": "IGNORE NULLS in LAG/LEAD and FIRST_VALUE",
+      "code": "select ts,coalesce(val,lag(val) ignore nulls over (partition by device order by ts)) filled\nfrom readings;",
+      "note": "Input readings(device,ts,val): (D,1,10),(D,2,NULL),(D,3,NULL),(D,4,40).\n```sql\nselect ts,coalesce(val,lag(val) ignore nulls over (partition by device order by ts)) filled\nfrom readings;\n```\nOutput: (1,10),(2,10),(3,10),(4,40) — gaps carry 10 forward."
+     },
+     "wrongAnswer": "Plain LAG plus COALESCE fills any gap length.",
+     "trap": "Gap length itself is a quality signal — preserve it?",
+     "trapAnswer": "Compute rows since last non-NULL alongside the filled value; silently filled long gaps masquerade as healthy sensors.",
+     "followUps": [
+      {
+       "q": "Postgres equivalent?",
+       "a": "Postgres lacks IGNORE NULLS on LAG; use a grouping trick over non-NULL markers or a lateral lookup, and test equivalence on leading NULLs."
+      },
+      {
+       "q": "Carry forward with expiry after N gaps?",
+       "a": "Track gap length and stop filling past the agreed staleness limit, returning NULL instead."
+      }
+     ],
+     "drillPattern": "ignore-nulls-in-lag-lead-and-first-value",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "How To Handle Null Values In Snowflake",
+       "href": "/how-to/how-to-handle-null-values-in-snowflake/"
+      }
+     ],
+     "drill": {
+      "label": "ignore nulls in lag/lead and first_value",
+      "href": "/practice/sql-de/q/ignore-nulls-in-lag-lead-and-first-value/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-34",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-distinct-on-in-postgres-versus-qualify-pattern",
+     "concept": "DISTINCT ON in Postgres versus QUALIFY pattern",
+     "question": "Latest row per customer in Postgres with DISTINCT ON, then porting to Snowflake. What must the ORDER BY guarantee in both?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "DISTINCT ON keeps the first row per key under ORDER BY; the ordering must fully determine the winner, ties included.",
+     "sixty": "Postgres DISTINCT ON (customer) with ORDER BY customer, ts DESC keeps one row per customer — the first under that ordering. If timestamps tie, the winner is arbitrary unless a tie-breaker follows. Snowflake lacks DISTINCT ON; the equivalent is QUALIFY ROW_NUMBER() = 1 with the same ordering. Porting means translating the idiom and preserving the tie-breaker, not assuming engines pick the same tied row. Worked proof: Input orders(customer,ts,id): (1,t5,90),(1,t5,91),(2,t3,80).\n```sql\nselect distinct on (customer) * from orders order by customer,ts desc,id desc;\n```\nOutput: customer 1 row id 91 (tie broken by id), customer 2 row id 80. Without id tie-breaker, 90 or 91 arbitrarily.",
+     "proof": {
+      "label": "DISTINCT ON in Postgres versus QUALIFY pattern",
+      "code": "select distinct on (customer) * from orders order by customer,ts desc,id desc;",
+      "note": "Input orders(customer,ts,id): (1,t5,90),(1,t5,91),(2,t3,80).\n```sql\nselect distinct on (customer) * from orders order by customer,ts desc,id desc;\n```\nOutput: customer 1 row id 91 (tie broken by id), customer 2 row id 80. Without id tie-breaker, 90 or 91 arbitrarily."
+     },
+     "wrongAnswer": "DISTINCT ON is standard SQL that Snowflake also runs.",
+     "trap": "Latest per customer but keep all tied latest rows?",
+     "trapAnswer": "Use RANK = 1 semantics in either engine; DISTINCT ON and ROW_NUMBER both force exactly one winner per key.",
+     "followUps": [
+      {
+       "q": "Index support for DISTINCT ON in Postgres?",
+       "a": "An index on (customer, ts DESC, id DESC) can serve it efficiently; the Snowflake QUALIFY version relies on clustering and sort instead."
+      },
+      {
+       "q": "DISTINCT ON with expressions in key?",
+       "a": "Allowed when ordering matches the expression; keep the ordering prefix aligned with the distinct keys."
+      }
+     ],
+     "drillPattern": "distinct-on-in-postgres-versus-qualify-pattern",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Dedupe Key Analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "distinct on in postgres versus qualify pattern",
+      "href": "/practice/sql-de/q/distinct-on-in-postgres-versus-qualify-pattern/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-39",
+     "questionType": "practical"
     }
    ]
   },
@@ -2034,6 +2504,288 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Skipped permanently — watermark must derive from data actually processed, not wall-clock time.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "sql-quarantine-table-pattern-with-replay",
+     "concept": "Quarantine table pattern with replay",
+     "question": "Bad rows fail your load: reject the whole file, skip silently, or quarantine? Design the quarantine so replay is safe.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Quarantine captures rejected rows with reason and batch id; replay reprocesses only fixed rows, idempotently.",
+     "sixty": "Rejecting everything blocks good data behind one bad row; skipping silently loses data without trace. Quarantine stores the raw row, the failing rule, source file and load batch, so owners can fix upstream or patch reference data and replay exactly those rows. Replay must be idempotent — merge on business key — because a row may have been partially loaded or replayed twice during an incident. Worked proof: Input rows: (1,ok),(2,bad_date),(3,ok).\n```sql\n-- load valid rows to fact; insert row 2 into quarantine(batch_id,row_json,reason)\n-- after fix: merge into fact using (select * from quarantine where batch_id=42) ...\n```\nOutput: fact gains rows 1 and 3 immediately; row 2 waits in quarantine with reason bad_date, replayed once fixed.",
+     "proof": {
+      "label": "Quarantine table pattern with replay",
+      "code": "-- load valid rows to fact; insert row 2 into quarantine(batch_id,row_json,reason)\n-- after fix: merge into fact using (select * from quarantine where batch_id=42) ...",
+      "note": "Input rows: (1,ok),(2,bad_date),(3,ok).\n```sql\n-- load valid rows to fact; insert row 2 into quarantine(batch_id,row_json,reason)\n-- after fix: merge into fact using (select * from quarantine where batch_id=42) ...\n```\nOutput: fact gains rows 1 and 3 immediately; row 2 waits in quarantine with reason bad_date, replayed once fixed."
+     },
+     "wrongAnswer": "Quarantine is just a log table nobody reads.",
+     "trap": "Same bad row quarantined by three consecutive loads?",
+     "trapAnswer": "Dedupe quarantine on source key plus reason, incrementing seen count; three copies mean upstream never fixed it — escalate with evidence.",
+     "followUps": [
+      {
+       "q": "When is reject-whole-file correct?",
+       "a": "Regulated or financial files where partial loading breaks reconciliation; the choice is a completeness contract, stated per source."
+      },
+      {
+       "q": "Quarantine retention period?",
+       "a": "Keep until replayed plus an audit window; unbounded quarantine becomes a second ungoverned warehouse."
+      }
+     ],
+     "drillPattern": "quarantine-table-pattern-with-replay",
+     "links": [
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Dedupe Key Analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "quarantine table pattern with replay",
+      "href": "/practice/sql-de/q/quarantine-table-pattern-with-replay/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-12",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-transaction-boundaries-in-multi-step-loads",
+     "concept": "Transaction boundaries in multi-step loads",
+     "question": "A load does DELETE, INSERT, then updates a control table. Where do transaction boundaries belong, and what does Snowflake do with DDL?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Wrap the data steps in one transaction so readers see all or nothing; remember DDL commits implicitly in Snowflake.",
+     "sixty": "Without an explicit transaction each statement commits separately, so a failure after DELETE leaves an empty or partial table visible to dashboards. BEGIN ... COMMIT makes the swap atomic. Snowflake DDL statements such as CREATE or ALTER TABLE implicitly commit any open transaction, so mixing DDL into the load script silently breaks atomicity — separate schema changes from data loads. Long transactions also hold locks and delay concurrent writers; keep them tight. Worked proof: Input fact rows for Jan: 100. Reload script fails after DELETE, before INSERT.\n```sql\nbegin; delete from fact where month='2026-01';\ninsert into fact select * from stage_jan; -- fails here\ncommit;\n```\nOutput with transaction: rollback restores 100 rows. Without: table shows 0 January rows until rerun.",
+     "proof": {
+      "label": "Transaction boundaries in multi-step loads",
+      "code": "begin; delete from fact where month='2026-01';\ninsert into fact select * from stage_jan; -- fails here\ncommit;",
+      "note": "Input fact rows for Jan: 100. Reload script fails after DELETE, before INSERT.\n```sql\nbegin; delete from fact where month='2026-01';\ninsert into fact select * from stage_jan; -- fails here\ncommit;\n```\nOutput with transaction: rollback restores 100 rows. Without: table shows 0 January rows until rerun."
+     },
+     "wrongAnswer": "Autocommit per statement is fine because reruns fix it.",
+     "trap": "Control table updated in same transaction — why?",
+     "trapAnswer": "Watermark and data must move together; committing one without the other causes skipped or duplicated loads on recovery.",
+     "followUps": [
+      {
+       "q": "Temp table creation inside the load transaction?",
+       "a": "DDL implicit commit ends the transaction early; create temp objects before BEGIN or accept the boundary explicitly."
+      },
+      {
+       "q": "Snowflake multi-statement transaction with tasks?",
+       "a": "Keep the atomic unit in one stored procedure transaction; separate tasks commit separately."
+      }
+     ],
+     "drillPattern": "transaction-boundaries-in-multi-step-loads",
+     "links": [
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "transaction boundaries in multi-step loads",
+      "href": "/practice/sql-de/q/transaction-boundaries-in-multi-step-loads/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-14",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-audit-columns-and-load-lineage-design",
+     "concept": "Audit columns and load lineage design",
+     "question": "Design audit columns for a fact table so any row can be traced to its source file and load batch six months later.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Stamp every row with batch id, source identity and load timestamp; lineage questions are answered from data, not memory.",
+     "sixty": "Useful minimum: load_batch_id, source_file or source system, ingested_at, and the business event time kept separate from load time. Batch id joins to a load-control table recording row counts, checksums and the code version that ran. Without per-row stamps, a bad file discovered in June cannot be surgically removed; with them, delete-by-batch plus replay is a routine operation. Audit columns cost little storage and pay for themselves at the first incident. Worked proof: Input staged rows from file orders_2026_01_03.csv, batch 42.\n```sql\ninsert into fact select *, 42 batch_id, 'orders_2026_01_03.csv' src,\n current_timestamp() ingested_at from stage;\n```\nOutput: every inserted row carries batch 42 and its file name; a later purge is delete where batch_id=42.",
+     "proof": {
+      "label": "Audit columns and load lineage design",
+      "code": "insert into fact select *, 42 batch_id, 'orders_2026_01_03.csv' src,\n current_timestamp() ingested_at from stage;",
+      "note": "Input staged rows from file orders_2026_01_03.csv, batch 42.\n```sql\ninsert into fact select *, 42 batch_id, 'orders_2026_01_03.csv' src,\n current_timestamp() ingested_at from stage;\n```\nOutput: every inserted row carries batch 42 and its file name; a later purge is delete where batch_id=42."
+     },
+     "wrongAnswer": "Table-level comments documenting loads are enough.",
+     "trap": "Row updated by a later correction load — original lineage lost?",
+     "trapAnswer": "Keep created_batch and updated_batch separately, or model corrections as new versions; overwriting lineage destroys the audit trail it exists for.",
+     "followUps": [
+      {
+       "q": "Hash of source row worth storing?",
+       "a": "Yes for change detection and reconciliation; store the hash algorithm version alongside so recomputation stays comparable."
+      },
+      {
+       "q": "Lineage for derived gold tables?",
+       "a": "Record upstream batch range and code version per gold load, not only bronze source files."
+      }
+     ],
+     "drillPattern": "audit-columns-and-load-lineage-design",
+     "links": [
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "audit columns and load lineage design",
+      "href": "/practice/sql-de/q/audit-columns-and-load-lineage-design/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-15",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-period-close-freeze-and-restatement-versions",
+     "concept": "Period-close freeze and restatement versions",
+     "question": "January is closed and reported to the board; in March a January error surfaces. Restate in place, or version the period?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Closed periods are immutable; corrections land as a restatement version so reported and corrected figures both remain explainable.",
+     "sixty": "Overwriting closed January makes board numbers unreproducible and every downstream extract silently wrong. Versioning keeps as-reported and as-restated views: queries default to latest version, auditors can pin the reported version, and the delta is itself reportable. The cost is discipline — every consumer must respect version selection, and late-arriving data for closed periods routes to the restatement path instead of sneaking into the frozen partition. Worked proof: Input Jan revenue as reported: 100. Correction: +5.\n```sql\n-- fact_period(month,version,amount): (Jan,1,100) reported; insert (Jan,2,105)\nselect amount from fact_period where month='Jan' and version=2;\n```\nOutput: restated 105; version 1 still returns 100 for audit reproduction.",
+     "proof": {
+      "label": "Period-close freeze and restatement versions",
+      "code": "-- fact_period(month,version,amount): (Jan,1,100) reported; insert (Jan,2,105)\nselect amount from fact_period where month='Jan' and version=2;",
+      "note": "Input Jan revenue as reported: 100. Correction: +5.\n```sql\n-- fact_period(month,version,amount): (Jan,1,100) reported; insert (Jan,2,105)\nselect amount from fact_period where month='Jan' and version=2;\n```\nOutput: restated 105; version 1 still returns 100 for audit reproduction."
+     },
+     "wrongAnswer": "Fix it in place; nobody compares with the board deck.",
+     "trap": "Small correction below materiality threshold?",
+     "trapAnswer": "Policy may allow in-place fix with logged approval; threshold and approver are finance decisions recorded before the incident, not during.",
+     "followUps": [
+      {
+       "q": "Consumers forget version filter and double-count?",
+       "a": "Expose a view that selects latest version by default; base table access restricted so the safe path is the easy path."
+      },
+      {
+       "q": "Restatement approval workflow?",
+       "a": "Finance approves version publication; engineering never restates a closed period unilaterally."
+      }
+     ],
+     "drillPattern": "period-close-freeze-and-restatement-versions",
+     "links": [
+      {
+       "label": "Slowly Changing Dimensions",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "period-close freeze and restatement versions",
+      "href": "/practice/sql-de/q/period-close-freeze-and-restatement-versions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-16",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-sequence-gaps-and-identity-values",
+     "concept": "Sequence gaps and identity values",
+     "question": "Invoice ids from a SEQUENCE skip numbers after rollbacks and parallel loads. Is that data loss, and when do gaps actually matter?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Sequences guarantee uniqueness and rough order, not contiguity; gaps from rollback and caching are normal, not loss.",
+     "sixty": "Sequence values are allocated outside transaction control so concurrent sessions never block; rolled-back inserts burn their values, and cached blocks vanish on restart. Treating id gaps as missing invoices creates false investigations. Where law or finance requires gapless numbering, assign numbers at commit time in a serialised step — accepting the concurrency cost — rather than forcing sequences to be something they are not. Worked proof: Input inserts: txn A takes id 101 then rolls back; txn B commits id 102; txn C commits 103.\n```sql\nselect id from invoices order by id;\n```\nOutput: 102, 103 — id 101 absent forever, no invoice lost; it never committed.",
+     "proof": {
+      "label": "Sequence gaps and identity values",
+      "code": "select id from invoices order by id;",
+      "note": "Input inserts: txn A takes id 101 then rolls back; txn B commits id 102; txn C commits 103.\n```sql\nselect id from invoices order by id;\n```\nOutput: 102, 103 — id 101 absent forever, no invoice lost; it never committed."
+     },
+     "wrongAnswer": "Missing sequence values prove deleted rows.",
+     "trap": "Auditor demands gapless invoice numbers?",
+     "trapAnswer": "Separate surrogate id from legal invoice number assigned at finalisation under lock; conflating them breaks either concurrency or compliance.",
+     "followUps": [
+      {
+       "q": "Order by sequence id equals commit order?",
+       "a": "Allocation order approximates insert order, not commit visibility; use commit timestamp for ordering guarantees."
+      },
+      {
+       "q": "Sequence caching across sessions?",
+       "a": "Cached blocks widen gaps after restarts; disable cache only where gap size itself is audited."
+      }
+     ],
+     "drillPattern": "sequence-gaps-and-identity-values",
+     "links": [
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "sequence gaps and identity values",
+      "href": "/practice/sql-de/q/sequence-gaps-and-identity-values/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-37",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-copy-into-validation-mode-and-error-handling",
+     "concept": "COPY INTO validation mode and error handling",
+     "question": "Loading a partner CSV with occasional malformed rows: ON_ERROR choices and VALIDATION_MODE — design a load that neither blocks nor silently drops.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Validate first without loading, then load with per-file error policy and captured rejects routed to quarantine.",
+     "sixty": "VALIDATION_MODE parses files and reports errors without inserting, letting a pipeline gate on error rate before committing. ON_ERROR options range from aborting the statement, to skipping files, to continuing past bad rows; continuing without capturing rejects is silent loss, so pair it with error capture into quarantine and counts reconciled against file row totals. Partner feeds drift; the load design assumes it. Worked proof: Input file rows: 1000, of which 3 malformed.\n```sql\ncopy into stage from @partner validation_mode='return_errors';\n-- inspect errors, then copy with on_error='continue' capturing rejects\n```\nOutput: validation reports 3 errors pre-load; load inserts 997 rows, 3 rejects quarantined with reasons.",
+     "proof": {
+      "label": "COPY INTO validation mode and error handling",
+      "code": "copy into stage from @partner validation_mode='return_errors';\n-- inspect errors, then copy with on_error='continue' capturing rejects",
+      "note": "Input file rows: 1000, of which 3 malformed.\n```sql\ncopy into stage from @partner validation_mode='return_errors';\n-- inspect errors, then copy with on_error='continue' capturing rejects\n```\nOutput: validation reports 3 errors pre-load; load inserts 997 rows, 3 rejects quarantined with reasons."
+     },
+     "wrongAnswer": "ON_ERROR continue alone is a complete error strategy.",
+     "trap": "Error rate jumps to 40 percent one morning?",
+     "trapAnswer": "Gate aborts before load: threshold breach means format change, not bad luck; quarantine-everything would publish a hollow table.",
+     "followUps": [
+      {
+       "q": "Reloading same file after fixing rejects?",
+       "a": "Load history prevents duplicate file loads by default; force options exist but replay through quarantine merge keeps idempotency explicit."
+      },
+      {
+       "q": "Schema drift in partner files?",
+       "a": "Validation catches parse errors, not renamed columns; contract tests on headers gate the load too."
+      }
+     ],
+     "drillPattern": "copy-into-validation-mode-and-error-handling",
+     "links": [
+      {
+       "label": "How To Load Files Idempotently With Copy Into In Snowflake",
+       "href": "/how-to/how-to-load-files-idempotently-with-copy-into-in-snowflake/"
+      },
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "copy into validation mode and error handling",
+      "href": "/practice/sql-de/q/copy-into-validation-mode-and-error-handling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-38",
+     "questionType": "experienced"
     }
    ]
   },
@@ -2792,6 +3544,382 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Counts and joins silently include blanks; boundary normalisation removes the remembering burden from every query.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "sql-india-fiscal-year-apr-mar-derivation",
+     "concept": "India fiscal year Apr-Mar derivation",
+     "question": "Finance reports on an April-March fiscal year. Derive fiscal year and quarter from a date without a calendar table, then say when you would build the table anyway.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Shift the date back three months, then read calendar year and quarter from the shifted date.",
+     "sixty": "Subtracting three months maps April to January of the same fiscal year and January-March to October-December of the prior shifted year, so YEAR and QUARTER of the shifted date give fiscal labels directly. The trick is exact for year and quarter but not for fiscal week, working days, holidays, or period-close adjustments; those need a governed calendar dimension that finance owns. Label convention also matters: FY2026-27 versus FY27 must be agreed once, in writing. Worked proof: Input dates: 2026-04-01, 2027-02-15, 2026-03-31.\n```sql\nselect d, year(dateadd(month,-3,d)) fy_start,\n quarter(dateadd(month,-3,d)) fq from dates;\n```\nOutput: 2026-04-01 -> fy_start 2026, fq 1. 2027-02-15 -> 2026, fq 4. 2026-03-31 -> 2025, fq 4.",
+     "proof": {
+      "label": "India fiscal year Apr-Mar derivation",
+      "code": "select d, year(dateadd(month,-3,d)) fy_start,\n quarter(dateadd(month,-3,d)) fq from dates;",
+      "note": "Input dates: 2026-04-01, 2027-02-15, 2026-03-31.\n```sql\nselect d, year(dateadd(month,-3,d)) fy_start,\n quarter(dateadd(month,-3,d)) fq from dates;\n```\nOutput: 2026-04-01 -> fy_start 2026, fq 1. 2027-02-15 -> 2026, fq 4. 2026-03-31 -> 2025, fq 4."
+     },
+     "wrongAnswer": "Fiscal quarter is calendar quarter minus one, wrapping at zero.",
+     "trap": "GST filing month versus fiscal month for a March invoice paid in April?",
+     "trapAnswer": "Tax period follows invoice date rules, not cash date; keep both dates and derive each period from its governing date, never one blended column.",
+     "followUps": [
+      {
+       "q": "Company changes fiscal year start after acquisition?",
+       "a": "Calendar table wins: historical rows keep old mapping, new rows use new; a formula rewrites history silently."
+      },
+      {
+       "q": "Fiscal week number?",
+       "a": "Use a calendar dimension; week conventions around year boundaries are policy, not arithmetic."
+      }
+     ],
+     "drillPattern": "india-fiscal-year-apr-mar-derivation",
+     "links": [
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      },
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "india fiscal year apr-mar derivation",
+      "href": "/practice/sql-de/q/india-fiscal-year-apr-mar-derivation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-04",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-month-end-dateadd-edges",
+     "concept": "Month-end DATEADD edges",
+     "question": "Add one month to 31 Jan and to 29 Feb in a leap year. What does Snowflake return, and why do billing jobs care?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Month addition clamps to the last valid day: 31 Jan plus one month is 28 or 29 Feb, never 3 Mar.",
+     "sixty": "Calendar month arithmetic preserves day-of-month where possible and clamps where the target month is shorter. The trap is chaining: 31 Jan plus one month clamps to 28 Feb, and adding another month to that result gives 28 Mar, drifting away from month-end anchors. Billing and subscription jobs should anchor on the original start date and add total months in one step, or store an explicit anchor day and clamp deliberately each cycle. Worked proof: Input start dates: 2026-01-31, 2024-02-29.\n```sql\nselect dateadd(month,1,'2026-01-31'), dateadd(month,12,'2024-02-29'),\n dateadd(month,1,dateadd(month,1,'2026-01-31'));\n```\nOutput: 2026-02-28; 2025-02-28; chained result 2026-03-28 (drifted from 31).",
+     "proof": {
+      "label": "Month-end DATEADD edges",
+      "code": "select dateadd(month,1,'2026-01-31'), dateadd(month,12,'2024-02-29'),\n dateadd(month,1,dateadd(month,1,'2026-01-31'));",
+      "note": "Input start dates: 2026-01-31, 2024-02-29.\n```sql\nselect dateadd(month,1,'2026-01-31'), dateadd(month,12,'2024-02-29'),\n dateadd(month,1,dateadd(month,1,'2026-01-31'));\n```\nOutput: 2026-02-28; 2025-02-28; chained result 2026-03-28 (drifted from 31)."
+     },
+     "wrongAnswer": "Adding a month always adds 30 days.",
+     "trap": "Subscription anchored on the 31st, February invoice date?",
+     "trapAnswer": "28 or 29 Feb by clamping, then back to 31 Mar if anchored on start date plus total months; chained addition would bill 28 Mar forever.",
+     "followUps": [
+      {
+       "q": "Postgres behaviour?",
+       "a": "Postgres interval month addition also clamps to month end; the chaining drift exists there too, so anchor logic ports unchanged."
+      },
+      {
+       "q": "Add months to 30 Jan in a leap year?",
+       "a": "Clamps to 29 Feb; anchored addition of two months from 30 Jan returns 30 Mar without drift."
+      }
+     ],
+     "drillPattern": "month-end-dateadd-edges",
+     "links": [
+      {
+       "label": "How To Handle Null Values In Snowflake",
+       "href": "/how-to/how-to-handle-null-values-in-snowflake/"
+      },
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "month-end dateadd edges",
+      "href": "/practice/sql-de/q/month-end-dateadd-edges/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-05",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-regexp-extraction-versus-structured-parsing",
+     "concept": "REGEXP extraction versus structured parsing",
+     "question": "Order ids hide inside free-text notes like 'paid via UPI ref ORD-8841 ok'. Extract with regex, or fix the source — and what breaks first?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Regex extracts a known pattern from text you do not control; it is a bridge, not a substitute for structured capture.",
+     "sixty": "REGEXP_SUBSTR with a tight pattern and capture group pulls the identifier when the format is stable, and returns NULL when absent — which must be counted, not ignored. It breaks when formats drift, when two ids appear in one note, or when lookalike numbers match. The durable fix is structured fields at capture; regex over notes is remediation with a match-rate metric and a quarantine path for non-matches. Worked proof: Input notes: 'paid via UPI ref ORD-8841 ok', 'cash received', 'see ORD-9917 and ORD-9918'.\n```sql\nselect regexp_substr(note,'ORD-[0-9]+') from notes;\n```\nOutput: ORD-8841; NULL; ORD-9917 (first match only — second id silently lost).",
+     "proof": {
+      "label": "REGEXP extraction versus structured parsing",
+      "code": "select regexp_substr(note,'ORD-[0-9]+') from notes;",
+      "note": "Input notes: 'paid via UPI ref ORD-8841 ok', 'cash received', 'see ORD-9917 and ORD-9918'.\n```sql\nselect regexp_substr(note,'ORD-[0-9]+') from notes;\n```\nOutput: ORD-8841; NULL; ORD-9917 (first match only — second id silently lost)."
+     },
+     "wrongAnswer": "LIKE '%ORD-%' extracts the id.",
+     "trap": "Match rate drops from 98 to 80 percent overnight — meaning?",
+     "trapAnswer": "Upstream format changed; alert on match rate as a data contract, sample the non-matches, and do not let NULL ids flow into joins.",
+     "followUps": [
+      {
+       "q": "Extract all ids per note?",
+       "a": "Flatten regexp matches or split on the pattern; first-match extraction undercounts multi-id notes by design."
+      },
+      {
+       "q": "Pattern matches inside a longer identifier?",
+       "a": "Anchor with word boundaries and validate extracted ids against the orders table before joining."
+      }
+     ],
+     "drillPattern": "regexp-extraction-versus-structured-parsing",
+     "links": [
+      {
+       "label": "How To Flatten Json In Snowflake",
+       "href": "/how-to/how-to-flatten-json-in-snowflake/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "regexp extraction versus structured parsing",
+      "href": "/practice/sql-de/q/regexp-extraction-versus-structured-parsing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-07",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-out-of-order-events-sequence-versus-timestamp",
+     "concept": "Out-of-order events: sequence versus timestamp",
+     "question": "Order status events arrive out of order with device timestamps that skew. Which field decides the latest status?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A source sequence number decides order; wall-clock timestamps from skewed devices only approximate it.",
+     "sixty": "Device clocks drift, retries replay old events, and equal timestamps tie. A monotonic per-entity sequence from the source gives a total order that dedupe and latest-wins logic can trust; ingestion timestamp breaks remaining ties deterministically. Where no sequence exists, state the approximation honestly and keep every event so state can be rebuilt when late events land, instead of overwriting status destructively. Worked proof: Input events(order,status,seq,device_ts): (9,shipped,3,10:05),(9,packed,2,10:09),(9,placed,1,10:01).\n```sql\nselect status from events where order_id=9 qualify row_number()\n over (partition by order_id order by seq desc)=1;\n```\nOutput: shipped (seq 3), although packed carries the later device timestamp 10:09.",
+     "proof": {
+      "label": "Out-of-order events: sequence versus timestamp",
+      "code": "select status from events where order_id=9 qualify row_number()\n over (partition by order_id order by seq desc)=1;",
+      "note": "Input events(order,status,seq,device_ts): (9,shipped,3,10:05),(9,packed,2,10:09),(9,placed,1,10:01).\n```sql\nselect status from events where order_id=9 qualify row_number()\n over (partition by order_id order by seq desc)=1;\n```\nOutput: shipped (seq 3), although packed carries the later device timestamp 10:09."
+     },
+     "wrongAnswer": "MAX(event_ts) always identifies the latest event.",
+     "trap": "Late event with seq 2.5-equivalent arrives after status published?",
+     "trapAnswer": "Rebuild current state from the event log; published status is a projection, and projections must be replayable when history changes.",
+     "followUps": [
+      {
+       "q": "Sequence resets after source migration?",
+       "a": "Scope sequence by source epoch or generation id; comparing sequences across epochs reorders history wrongly."
+      },
+      {
+       "q": "Sequence gaps from dropped events?",
+       "a": "Gap detection per entity alerts on missing transitions instead of silently accepting state jumps."
+      }
+     ],
+     "drillPattern": "out-of-order-events-sequence-versus-timestamp",
+     "links": [
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Dedupe Key Analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "out-of-order events: sequence versus timestamp",
+      "href": "/practice/sql-de/q/out-of-order-events-sequence-versus-timestamp/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-20",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-backfill-a-single-partition-safely",
+     "concept": "Backfill a single partition safely",
+     "question": "Reprocess one day of a fact table without touching other days or duplicating rows if the job reruns.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Delete the target partition and insert the rebuilt rows in one transaction; reruns converge to the same state.",
+     "sixty": "Partition-scoped delete-plus-insert is idempotent: first run replaces stale rows, second run replaces its own output with identical rows. The delete predicate must match the partition definition exactly — business date, not load date — and the insert source must be the same logic as the daily load, parameterised by date, not a hand-edited copy. Row-count and control-total checks per partition close the loop before commit. Worked proof: Input fact: Jan 3 has 90 stale rows, Jan 4 has 100 good rows. Rebuilt Jan 3 source: 95 rows.\n```sql\nbegin; delete from fact where biz_date='2026-01-03';\ninsert into fact select * from rebuild where biz_date='2026-01-03'; commit;\n```\nOutput: Jan 3 = 95 rows, Jan 4 still 100; rerunning yields Jan 3 = 95 again, not 190.",
+     "proof": {
+      "label": "Backfill a single partition safely",
+      "code": "begin; delete from fact where biz_date='2026-01-03';\ninsert into fact select * from rebuild where biz_date='2026-01-03'; commit;",
+      "note": "Input fact: Jan 3 has 90 stale rows, Jan 4 has 100 good rows. Rebuilt Jan 3 source: 95 rows.\n```sql\nbegin; delete from fact where biz_date='2026-01-03';\ninsert into fact select * from rebuild where biz_date='2026-01-03'; commit;\n```\nOutput: Jan 3 = 95 rows, Jan 4 still 100; rerunning yields Jan 3 = 95 again, not 190."
+     },
+     "wrongAnswer": "Insert the rebuilt rows and dedupe later if needed.",
+     "trap": "Source data for Jan 3 changed again next week?",
+     "trapAnswer": "Rerun the same parameterised backfill; idempotency makes repeated correction boring, which is the point.",
+     "followUps": [
+      {
+       "q": "Backfill range spans a closed period?",
+       "a": "Route through restatement versioning instead of partition replacement; closed-period rules outrank backfill convenience."
+      },
+      {
+       "q": "Backfill while daily load runs?",
+       "a": "Serialise on the partition: lock or schedule so delete-insert units never interleave."
+      }
+     ],
+     "drillPattern": "backfill-a-single-partition-safely",
+     "links": [
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "backfill a single partition safely",
+      "href": "/practice/sql-de/q/backfill-a-single-partition-safely/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-21",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-cohort-retention-triangle-construction",
+     "concept": "Cohort retention triangle construction",
+     "question": "Build monthly cohort retention: users grouped by signup month, active share in each following month. Where do denominators go wrong?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Denominator is cohort size fixed at signup; numerator is distinct cohort members active in month N, joined on month offset.",
+     "sixty": "Retention triangles break when the denominator becomes active users that month (survivorship), when month offset is computed by row position over missing months, or when distinct counts double-count users active on multiple days. Construction: cohort month per user, activity months per user, offset via datediff month, distinct users per cohort-offset, divide by cohort size from the signup table — never from the activity table. Worked proof: Input cohort Jan users: 1,2,3,4. Active Feb: users 1,2. Active Mar: user 1.\n```sql\n-- offsets: Feb=1 -> 2/4=50%; Mar=2 -> 1/4=25%\nselect offset_month, count(distinct user_id)*1.0/4 retention from activity group by 1;\n```\nOutput: month 1 retention 50 percent, month 2 retention 25 percent, denominator fixed at 4.",
+     "proof": {
+      "label": "Cohort retention triangle construction",
+      "code": "-- offsets: Feb=1 -> 2/4=50%; Mar=2 -> 1/4=25%\nselect offset_month, count(distinct user_id)*1.0/4 retention from activity group by 1;",
+      "note": "Input cohort Jan users: 1,2,3,4. Active Feb: users 1,2. Active Mar: user 1.\n```sql\n-- offsets: Feb=1 -> 2/4=50%; Mar=2 -> 1/4=25%\nselect offset_month, count(distinct user_id)*1.0/4 retention from activity group by 1;\n```\nOutput: month 1 retention 50 percent, month 2 retention 25 percent, denominator fixed at 4."
+     },
+     "wrongAnswer": "Retention equals active users divided by last month's active users.",
+     "trap": "User active twice in February on different days?",
+     "trapAnswer": "Distinct user counting collapses repeat activity; counting events inflates retention above 100 percent for small cohorts.",
+     "followUps": [
+      {
+       "q": "Cohort signed up late in January — month 1 unfair?",
+       "a": "Use rolling 30-day windows from signup date for fairness, or state calendar-month convention; mixing both in one triangle misleads."
+      },
+      {
+       "q": "Revenue retention instead of user retention?",
+       "a": "Same triangle with cohort revenue numerator; expansion can exceed 100 percent legitimately."
+      }
+     ],
+     "drillPattern": "cohort-retention-triangle-construction",
+     "links": [
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "cohort retention triangle construction",
+      "href": "/practice/sql-de/q/cohort-retention-triangle-construction/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-25",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-timestamp-ntz-versus-ltz-versus-tz",
+     "concept": "TIMESTAMP_NTZ versus LTZ versus TZ",
+     "question": "Events stored as TIMESTAMP_NTZ, sessions in Asia/Kolkata, a colleague in UTC sees different hours. Which type should event time be?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Store instants as TIMESTAMP_TZ or LTZ with zone discipline; NTZ is wall-clock only and shifts meaning per session.",
+     "sixty": "NTZ stores a naive wall time: the same value reads identically everywhere and means different instants depending on who wrote it. LTZ stores an instant and renders in session zone; TZ stores instant plus offset. Mixing them in comparisons triggers implicit conversions that depend on session settings, so two analysts can get different answers from one query. Event pipelines should capture instant plus original offset, and derive local reporting dates explicitly. Worked proof: Input event instant 2026-01-01 00:30 IST = 2025-12-31 19:00 UTC, stored NTZ as written locally.\n```sql\nselect event_ts::date from events; -- NTZ value 2026-01-01 00:30\n```\nOutput: date 2026-01-01 for every session, although UTC date of the instant is 2025-12-31; daily buckets disagree by zone.",
+     "proof": {
+      "label": "TIMESTAMP_NTZ versus LTZ versus TZ",
+      "code": "select event_ts::date from events; -- NTZ value 2026-01-01 00:30",
+      "note": "Input event instant 2026-01-01 00:30 IST = 2025-12-31 19:00 UTC, stored NTZ as written locally.\n```sql\nselect event_ts::date from events; -- NTZ value 2026-01-01 00:30\n```\nOutput: date 2026-01-01 for every session, although UTC date of the instant is 2025-12-31; daily buckets disagree by zone."
+     },
+     "wrongAnswer": "NTZ is safest because it never converts.",
+     "trap": "Source sends epoch milliseconds?",
+     "trapAnswer": "Convert epoch to TZ at ingestion with the source zone recorded; epoch is an instant, and pretending it is wall time loses the zone forever.",
+     "followUps": [
+      {
+       "q": "Date-only business dates like invoice date?",
+       "a": "Keep DATE type; forcing timestamps onto calendar concepts invents midnight zones that shift across regions."
+      },
+      {
+       "q": "Session timezone parameter governance?",
+       "a": "Pin it in connection configuration per workload; ambient session settings make results analyst-dependent."
+      }
+     ],
+     "drillPattern": "timestamp-ntz-versus-ltz-versus-tz",
+     "links": [
+      {
+       "label": "How To Handle Null Values In Snowflake",
+       "href": "/how-to/how-to-handle-null-values-in-snowflake/"
+      },
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "timestamp_ntz versus ltz versus tz",
+      "href": "/practice/sql-de/q/timestamp-ntz-versus-ltz-versus-tz/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-30",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-json-missing-key-versus-json-null-versus-sql",
+     "concept": "JSON missing key versus JSON null versus SQL NULL",
+     "question": "Semi-structured payloads: a key absent, a key present with JSON null, and SQL NULL column — how do you tell them apart in Snowflake?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Path access returns SQL NULL for missing keys and a JSON null variant for explicit nulls; TYPEOF distinguishes them.",
+     "sixty": "payload:status returns SQL NULL when the key is absent, and a VARIANT holding JSON null when present-but-null; both display confusingly and both fail equality tests. TYPEOF distinguishes 'NULL_VALUE' from SQL NULL checks with IS NULL, letting pipelines separate not-sent from sent-as-null — different upstream bugs with different owners. Casting to string early destroys the distinction, so inspect before casting. Worked proof: Input payloads: {\"a\":1}, {\"status\":null}, {\"status\":\"ok\"}.\n```sql\nselect payload:status, typeof(payload:status), payload:status is null from events;\n```\nOutput: row1 SQL NULL, type NULL, is-null true (missing). Row2 JSON null, type NULL_VALUE, is-null false. Row3 'ok', VARCHAR, false.",
+     "proof": {
+      "label": "JSON missing key versus JSON null versus SQL NULL",
+      "code": "select payload:status, typeof(payload:status), payload:status is null from events;",
+      "note": "Input payloads: {\"a\":1}, {\"status\":null}, {\"status\":\"ok\"}.\n```sql\nselect payload:status, typeof(payload:status), payload:status is null from events;\n```\nOutput: row1 SQL NULL, type NULL, is-null true (missing). Row2 JSON null, type NULL_VALUE, is-null false. Row3 'ok', VARCHAR, false."
+     },
+     "wrongAnswer": "Missing and JSON null are interchangeable in pipelines.",
+     "trap": "Counting payloads where status was sent at all?",
+     "trapAnswer": "Test key existence or TYPEOF is not the missing case; IS NULL alone miscounts explicit nulls as sent values or the reverse.",
+     "followUps": [
+      {
+       "q": "Postgres jsonb equivalent?",
+       "a": "Postgres distinguishes missing key (SQL NULL from ->) from JSON null value similarly; the concept ports, the operators differ."
+      },
+      {
+       "q": "Flattening payloads with mixed shapes?",
+       "a": "Inspect TYPEOF per key before casting; one malformed shape should quarantine, not null the batch."
+      }
+     ],
+     "drillPattern": "json-missing-key-versus-json-null-versus-sql",
+     "links": [
+      {
+       "label": "How To Flatten Json In Snowflake",
+       "href": "/how-to/how-to-flatten-json-in-snowflake/"
+      },
+      {
+       "label": "Sql Null Three Valued Logic Unknown Comparisons",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      }
+     ],
+     "drill": {
+      "label": "json missing key versus json null versus sql null",
+      "href": "/practice/sql-de/q/json-missing-key-versus-json-null-versus-sql/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-31",
+     "questionType": "practical"
     }
    ]
   },
@@ -2979,6 +4107,476 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Both count 2, sum 5 — identical aggregates, disjoint sets. Only set comparison proves equality.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "sql-intersect-cohort-overlap-and-duplicate-collapse",
+     "concept": "INTERSECT cohort overlap and duplicate collapse",
+     "question": "Customers who bought in both Diwali and Christmas sales: INTERSECT, join, or IN — and what happens to a customer with three Diwali orders?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "INTERSECT returns each common customer once; set operators collapse duplicates on both sides before comparing.",
+     "sixty": "INTERSECT is set semantics: each side is deduplicated, then common values survive once. A plain join keeps multiplicity (three Diwali orders times two Christmas orders is six rows), and IN keeps left-side multiplicity. Choose by the grain you must output: one row per customer favours INTERSECT or EXISTS; order-level detail needs the join with pre-aggregation. Worked proof: Input diwali(customer_id): 1,1,1,2. christmas(customer_id): 1,1,3.\n```sql\nselect customer_id from diwali intersect select customer_id from christmas;\n```\nOutput: 1 — one row. Plain join output: six rows of 1. IN output: three rows of 1.",
+     "proof": {
+      "label": "INTERSECT cohort overlap and duplicate collapse",
+      "code": "select customer_id from diwali intersect select customer_id from christmas;",
+      "note": "Input diwali(customer_id): 1,1,1,2. christmas(customer_id): 1,1,3.\n```sql\nselect customer_id from diwali intersect select customer_id from christmas;\n```\nOutput: 1 — one row. Plain join output: six rows of 1. IN output: three rows of 1."
+     },
+     "wrongAnswer": "INTERSECT ALL is the portable default everywhere.",
+     "trap": "INTERSECT with two columns, one containing NULL on both sides — match?",
+     "trapAnswer": "Yes for set operators: NULLs are treated as equal for INTERSECT/UNION distinctness, unlike join equality where NULL never matches. That difference silently changes cohort membership if keys can be NULL.",
+     "followUps": [
+      {
+       "q": "Overlap of three cohorts?",
+       "a": "Chain INTERSECT twice, or count distinct cohort flags per customer with conditional aggregation when you also need partial-overlap counts."
+      },
+      {
+       "q": "Cohort overlap rate, not just members?",
+       "a": "Divide intersect count by the smaller cohort or by union size, and state which denominator the business agreed."
+      }
+     ],
+     "drillPattern": "intersect-cohort-overlap-and-duplicate-collapse",
+     "links": [
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "intersect cohort overlap and duplicate collapse",
+      "href": "/practice/sql-de/q/intersect-cohort-overlap-and-duplicate-collapse/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-01",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-lateral-top-n-per-group-keeping-measures",
+     "concept": "LATERAL top-N per group keeping measures",
+     "question": "Top 3 orders per customer with amounts and dates: how does LATERAL differ from ROW_NUMBER, and when does each win?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "LATERAL runs a correlated subquery per customer; ROW_NUMBER ranks in one pass and usually wins for plain top-N.",
+     "sixty": "A lateral join lets the right side reference left columns, so each customer can fetch its own ordered LIMIT 3 with all measure columns intact and no outer filter. ROW_NUMBER over PARTITION BY does the same ranking in a single scan and sort, which optimisers handle well at scale. LATERAL earns its place when the per-group work is not just ranking — a function call, a different table per key, or an index-driven lookup in Postgres. Worked proof: Input orders(customer_id,amt): (1,300),(1,200),(1,100),(1,50),(2,90).\n```sql\nselect c.id,o.amt from customers c, lateral\n (select amt from orders where customer_id=c.id order by amt desc limit 2) o;\n```\nOutput: (1,300),(1,200),(2,90) — 3 rows; customer 1's 100 and 50 are cut per group, not globally.",
+     "proof": {
+      "label": "LATERAL top-N per group keeping measures",
+      "code": "select c.id,o.amt from customers c, lateral\n (select amt from orders where customer_id=c.id order by amt desc limit 2) o;",
+      "note": "Input orders(customer_id,amt): (1,300),(1,200),(1,100),(1,50),(2,90).\n```sql\nselect c.id,o.amt from customers c, lateral\n (select amt from orders where customer_id=c.id order by amt desc limit 2) o;\n```\nOutput: (1,300),(1,200),(2,90) — 3 rows; customer 1's 100 and 50 are cut per group, not globally."
+     },
+     "wrongAnswer": "LATERAL is just syntax sugar with identical plans everywhere.",
+     "trap": "Customer with zero orders — present in output?",
+     "trapAnswer": "No: lateral with an inner-style comma join drops empty groups; use LEFT JOIN LATERAL ... ON TRUE to keep the customer with NULL measures, the same outer-join discipline as ordinary joins.",
+     "followUps": [
+      {
+       "q": "Dialect note?",
+       "a": "Snowflake supports LATERAL joins; Postgres supports LATERAL in FROM. BigQuery uses correlated subqueries differently — verify before porting."
+      },
+      {
+       "q": "Ties at the LIMIT boundary?",
+       "a": "Add a deterministic tie-breaker to the inner ORDER BY, or use a rank filter when ties must all survive."
+      }
+     ],
+     "drillPattern": "lateral-top-n-per-group-keeping-measures",
+     "links": [
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "lateral top-n per group keeping measures",
+      "href": "/practice/sql-de/q/lateral-top-n-per-group-keeping-measures/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-02",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-unpivot-wide-kpi-table-to-long-form",
+     "concept": "UNPIVOT wide KPI table to long form",
+     "question": "A finance table has one column per month (jan_rev, feb_rev, mar_rev). Convert it to month rows for a BI tool — and what happens to NULL months?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "UNPIVOT rotates columns into name-value rows; by default NULL values are dropped unless you ask to keep them.",
+     "sixty": "UNPIVOT turns column names into a label column and cell values into a measure column, producing tidy long data that filters, joins to a calendar, and charts without twelve series definitions. Snowflake excludes NULL cells by default; INCLUDE NULLS keeps them when a missing month must be distinguishable from an absent row. All unpivoted columns must share a compatible type, so mixed currency and count columns need separate unpivots or casts. Worked proof: Input kpi(store,jan,feb): (A,10,NULL),(B,5,7).\n```sql\nselect store,month,rev from kpi unpivot (rev for month in (jan,feb));\n```\nOutput: (A,JAN,10),(B,JAN,5),(B,FEB,7) — 3 rows; A's NULL February is excluded by default.",
+     "proof": {
+      "label": "UNPIVOT wide KPI table to long form",
+      "code": "select store,month,rev from kpi unpivot (rev for month in (jan,feb));",
+      "note": "Input kpi(store,jan,feb): (A,10,NULL),(B,5,7).\n```sql\nselect store,month,rev from kpi unpivot (rev for month in (jan,feb));\n```\nOutput: (A,JAN,10),(B,JAN,5),(B,FEB,7) — 3 rows; A's NULL February is excluded by default."
+     },
+     "wrongAnswer": "UNPIVOT is the reverse of GROUP BY.",
+     "trap": "February was truly zero for A, not missing — fix?",
+     "trapAnswer": "Store 0, not NULL, at source; or INCLUDE NULLS and coalesce downstream with an explicit rule. Conflating zero and missing corrupts averages either way.",
+     "followUps": [
+      {
+       "q": "Wide table has 200 metric columns?",
+       "a": "Generate the column list from INFORMATION_SCHEMA in your build tool; hand-typing 200 names guarantees drift when columns are added."
+      },
+      {
+       "q": "Month labels need real dates?",
+       "a": "Join the label to a calendar mapping after unpivoting; string month names sort wrongly and carry no year."
+      }
+     ],
+     "drillPattern": "unpivot-wide-kpi-table-to-long-form",
+     "links": [
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "unpivot wide kpi table to long form",
+      "href": "/practice/sql-de/q/unpivot-wide-kpi-table-to-long-form/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-03",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-freshness-check-with-expected-partition-spine",
+     "concept": "Freshness check with expected-partition spine",
+     "question": "A daily load sometimes silently skips a day. Build a freshness check that catches missing days, not just late ones.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Compare loaded partitions against a calendar spine of expected days; absence is invisible without an expectation list.",
+     "sixty": "MAX(load_date) only proves the newest partition exists; a hole three days ago passes unnoticed. Left-joining a generated date spine to distinct loaded dates surfaces every missing day as a NULL, and the same spine drives completeness SLAs per source. The check must know the schedule — weekends, holidays, source calendars — which is why the spine is governed data, not a hardcoded range. Worked proof: Input loaded dates: Jan 1, Jan 2, Jan 4. Spine Jan 1-4.\n```sql\nselect s.d from spine s left join (select distinct load_date d from fact) f\n on f.d=s.d where f.d is null;\n```\nOutput: Jan 3 — the missing partition, invisible to a MAX(load_date) check.",
+     "proof": {
+      "label": "Freshness check with expected-partition spine",
+      "code": "select s.d from spine s left join (select distinct load_date d from fact) f\n on f.d=s.d where f.d is null;",
+      "note": "Input loaded dates: Jan 1, Jan 2, Jan 4. Spine Jan 1-4.\n```sql\nselect s.d from spine s left join (select distinct load_date d from fact) f\n on f.d=s.d where f.d is null;\n```\nOutput: Jan 3 — the missing partition, invisible to a MAX(load_date) check."
+     },
+     "wrongAnswer": "Alerting when MAX(load_date) is older than today covers gaps.",
+     "trap": "Source legitimately sends nothing on Sundays?",
+     "trapAnswer": "Encode expected days per source in the spine or a schedule table; otherwise every Sunday pages someone and the alert gets muted.",
+     "followUps": [
+      {
+       "q": "Partition present but half the rows?",
+       "a": "Freshness is necessary, not sufficient: pair with row-count bands per partition against trailing medians."
+      },
+      {
+       "q": "Intraday hourly partitions?",
+       "a": "Spine at hour grain with the same left-join pattern and a lateness allowance per source."
+      }
+     ],
+     "drillPattern": "freshness-check-with-expected-partition-spine",
+     "links": [
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "freshness check with expected-partition spine",
+      "href": "/practice/sql-de/q/freshness-check-with-expected-partition-spine/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-10",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-guarded-delete-update-with-row-count-assertion",
+     "concept": "Guarded DELETE/UPDATE with row-count assertion",
+     "question": "A cleanup script deletes test accounts from production. What guards make it safe to run at 2 a.m. by someone else?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Preview the exact key set, delete by that set inside a transaction, and assert the affected row count before commit.",
+     "sixty": "Ad-hoc predicates drift between preview and execution as data changes. Materialising candidate keys into a temp table freezes the blast radius; the DELETE joins to that set; the affected-row count is compared with the preview count and the transaction rolls back on mismatch. Add a backup or soft-delete flag when recovery would otherwise mean time travel archaeology, and log who ran it with which key set. Worked proof: Input accounts: ids 1 (test), 2 (real), 3 (test).\n```sql\ncreate temp table doomed as select id from accounts where is_test;\ndelete from accounts a using doomed d where a.id=d.id;\n-- assert affected rows = (select count(*) from doomed) else rollback\n```\nOutput: 2 rows deleted (1 and 3); account 2 untouched; count assertion passes.",
+     "proof": {
+      "label": "Guarded DELETE/UPDATE with row-count assertion",
+      "code": "create temp table doomed as select id from accounts where is_test;\ndelete from accounts a using doomed d where a.id=d.id;\n-- assert affected rows = (select count(*) from doomed) else rollback",
+      "note": "Input accounts: ids 1 (test), 2 (real), 3 (test).\n```sql\ncreate temp table doomed as select id from accounts where is_test;\ndelete from accounts a using doomed d where a.id=d.id;\n-- assert affected rows = (select count(*) from doomed) else rollback\n```\nOutput: 2 rows deleted (1 and 3); account 2 untouched; count assertion passes."
+     },
+     "wrongAnswer": "Adding LIMIT to DELETE makes it safe.",
+     "trap": "Predicate uses a join that fans out — preview count inflated?",
+     "trapAnswer": "Preview distinct keys, not joined rows; the assertion compares deleted rows with distinct candidate keys, catching fanout before commit.",
+     "followUps": [
+      {
+       "q": "Snowflake recovery if it still goes wrong?",
+       "a": "Time Travel can restore within retention, but it is a recovery tool, not a guard; the assertion prevents the incident instead of reversing it."
+      },
+      {
+       "q": "Soft-delete flag instead?",
+       "a": "Prefer it when recovery or audit matters; hard delete only with frozen keys, assertion and backup."
+      }
+     ],
+     "drillPattern": "guarded-delete-update-with-row-count-assertion",
+     "links": [
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "guarded delete/update with row-count assertion",
+      "href": "/practice/sql-de/q/guarded-delete-update-with-row-count-assertion/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-11",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-as-of-reporting-dimension-state-at-event-time",
+     "concept": "As-of reporting: dimension state at event time",
+     "question": "Orders must report the customer's segment as it was on order date, not today's segment. Write the as-of join.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Join facts to the history row whose validity window contains the event timestamp; exactly one row must match.",
+     "sixty": "The condition is customer match plus valid_from <= order_ts AND (valid_to IS NULL OR order_ts < valid_to). Correctness rests on history being non-overlapping and gapless for the event range; otherwise orders duplicate or vanish, which is why overlap and gap checks gate the dimension. Snowflake also offers ASOF JOIN syntax for nearest-prior matching, but the explicit window join states the contract plainly and ports anywhere. Worked proof: Input orders(id,customer,ts): (1,7,Feb 10),(2,7,May 10). Segment hist: (7,SMB,Jan,Apr),(7,ENT,Apr,NULL).\n```sql\nselect o.id,h.segment from orders o join hist h on h.customer=o.customer\n and o.ts>=h.valid_from and (h.valid_to is null or o.ts<h.valid_to);\n```\nOutput: (1,SMB),(2,ENT) — February order keeps SMB despite today's ENT status.",
+     "proof": {
+      "label": "As-of reporting: dimension state at event time",
+      "code": "select o.id,h.segment from orders o join hist h on h.customer=o.customer\n and o.ts>=h.valid_from and (h.valid_to is null or o.ts<h.valid_to);",
+      "note": "Input orders(id,customer,ts): (1,7,Feb 10),(2,7,May 10). Segment hist: (7,SMB,Jan,Apr),(7,ENT,Apr,NULL).\n```sql\nselect o.id,h.segment from orders o join hist h on h.customer=o.customer\n and o.ts>=h.valid_from and (h.valid_to is null or o.ts<h.valid_to);\n```\nOutput: (1,SMB),(2,ENT) — February order keeps SMB despite today's ENT status."
+     },
+     "wrongAnswer": "Join to current segment; history is for auditors only.",
+     "trap": "Order predates first history row?",
+     "trapAnswer": "Left join to an unknown-member row or earliest known state by explicit rule; inner join would silently drop the order.",
+     "followUps": [
+      {
+       "q": "Segment changes mid-day and orders carry timestamps?",
+       "a": "Validity windows need timestamp precision matching fact precision; date-only windows misclassify same-day orders."
+      },
+      {
+       "q": "As-of with slowly changing measures too?",
+       "a": "Same window join; measures that change over time belong in history with validity, not overwritten."
+      }
+     ],
+     "drillPattern": "as-of-reporting-dimension-state-at-event-time",
+     "links": [
+      {
+       "label": "Slowly Changing Dimensions",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      }
+     ],
+     "drill": {
+      "label": "as-of reporting: dimension state at event time",
+      "href": "/practice/sql-de/q/as-of-reporting-dimension-state-at-event-time/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-18",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-snowflake-result-cache-awareness-and-staleness",
+     "concept": "Snowflake result cache awareness and staleness",
+     "question": "A dashboard query returns instantly all morning, then slows after a load. Explain result cache behaviour and its invalidation rules.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Identical queries reuse cached results for up to 24 hours until underlying table data changes, which invalidates the cache.",
+     "sixty": "Snowflake result cache keys on exact query text and the tables it touches; any DML on those tables invalidates affected results, so post-load queries recompute against fresh data. Cache hits cost no warehouse compute, which makes repeated dashboard queries cheap but benchmarks misleading — a timed rerun measures cache, not query cost. Session settings and result-affecting parameters also form part of cache eligibility, so near-identical queries may miss. Worked proof: Input: same SELECT run at 09:00 (2.1s), 09:05 (0.1s), after INSERT at 09:10, rerun 09:11 (1.9s).\n```sql\nselect count(*) from fact where biz_date=current_date;\n```\nOutput: counts identical at 09:00 and 09:05 from cache; 09:11 count includes inserted rows after invalidation.",
+     "proof": {
+      "label": "Snowflake result cache awareness and staleness",
+      "code": "select count(*) from fact where biz_date=current_date;",
+      "note": "Input: same SELECT run at 09:00 (2.1s), 09:05 (0.1s), after INSERT at 09:10, rerun 09:11 (1.9s).\n```sql\nselect count(*) from fact where biz_date=current_date;\n```\nOutput: counts identical at 09:00 and 09:05 from cache; 09:11 count includes inserted rows after invalidation."
+     },
+     "wrongAnswer": "Cached results can serve stale data after loads.",
+     "trap": "Benchmarking a query optimisation honestly?",
+     "trapAnswer": "Disable result cache for the session or vary the query meaningfully, and compare warehouse time, not wall time of cached reruns.",
+     "followUps": [
+      {
+       "q": "Two users, same query, different roles with masking?",
+       "a": "Results respect security context; masked and unmasked users do not share inappropriate cached results."
+      },
+      {
+       "q": "Cache across warehouses?",
+       "a": "Result cache is account-level for identical queries, independent of which warehouse ran first."
+      }
+     ],
+     "drillPattern": "snowflake-result-cache-awareness-and-staleness",
+     "links": [
+      {
+       "label": "Snowflake Performance Deep Dive Interview",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      },
+      {
+       "label": "Query Pruning Estimator",
+       "href": "/tools/query-pruning-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "snowflake result cache awareness and staleness",
+      "href": "/practice/sql-de/q/snowflake-result-cache-awareness-and-staleness/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-27",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-match-recognize-session-pattern-matching",
+     "concept": "MATCH_RECOGNIZE session pattern matching",
+     "question": "Find login-fail-fail-success sequences per user in an event stream. Why is MATCH_RECOGNIZE cleaner than layered LAG checks?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "MATCH_RECOGNIZE matches row patterns declaratively with defined variables, replacing fragile chains of LAG comparisons.",
+     "sixty": "Pattern matching assigns each row a variable — FAIL, SUCCESS — and quantifies repetitions, so sequences like two failures then success are stated once and matched in order per partition. LAG chains encode the same logic across nested CASE layers that break when pattern length changes. Snowflake supports MATCH_RECOGNIZE; availability elsewhere varies, so portability is the honest cost, weighed against correctness on overlapping matches. Worked proof: Input events(user,ts,kind): (1,t1,fail),(1,t2,fail),(1,t3,success),(1,t4,success).\n```sql\nselect * from events match_recognize (partition by user order by ts\n measures match_number() m pattern (f{2} s)\n define f as kind='fail', s as kind='success');\n```\nOutput: one match spanning t1-t3; t4 alone does not match.",
+     "proof": {
+      "label": "MATCH_RECOGNIZE session pattern matching",
+      "code": "select * from events match_recognize (partition by user order by ts\n measures match_number() m pattern (f{2} s)\n define f as kind='fail', s as kind='success');",
+      "note": "Input events(user,ts,kind): (1,t1,fail),(1,t2,fail),(1,t3,success),(1,t4,success).\n```sql\nselect * from events match_recognize (partition by user order by ts\n measures match_number() m pattern (f{2} s)\n define f as kind='fail', s as kind='success');\n```\nOutput: one match spanning t1-t3; t4 alone does not match."
+     },
+     "wrongAnswer": "Window functions make pattern matching unnecessary.",
+     "trap": "Overlapping matches, fail-fail-fail-success?",
+     "trapAnswer": "Default skipping behaviour moves past matched rows; AFTER MATCH SKIP options control overlap explicitly instead of by accident.",
+     "followUps": [
+      {
+       "q": "Engine without MATCH_RECOGNIZE?",
+       "a": "Fall back to gaps-and-islands grouping over event kinds, accepting more code and careful tests on overlaps."
+      },
+      {
+       "q": "Pattern with optional middle events?",
+       "a": "Quantifiers express optionality declaratively; test overlapping and greedy matching explicitly."
+      }
+     ],
+     "drillPattern": "match-recognize-session-pattern-matching",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "match_recognize session pattern matching",
+      "href": "/practice/sql-de/q/match-recognize-session-pattern-matching/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-35",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-connect-by-hierarchy-traversal-in-snowflake",
+     "concept": "CONNECT BY hierarchy traversal in Snowflake",
+     "question": "Walk an org chart from CEO down with depth and path. CONNECT BY or recursive CTE — what differs in Snowflake?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Both traverse hierarchies; CONNECT BY is compact Snowflake syntax, recursive CTE is portable and exposes cycle handling explicitly.",
+     "sixty": "CONNECT BY with START WITH and PRIOR expresses parent-child walks tersely, with LEVEL and SYS_CONNECT_BY_PATH for depth and breadcrumb. Recursive CTEs spell out anchor and recursive members, port to Postgres, and let you carry cycle guards and visited paths manually. Snowflake supports both; choose CONNECT BY for Snowflake-only brevity, recursive CTE when the same logic must run elsewhere or cycles are a real data risk. Worked proof: Input emp(id,mgr): (1,NULL),(2,1),(3,2).\n```sql\nselect id,level from emp start with mgr is null connect by prior id=mgr;\n```\nOutput: (1,level 1),(2,level 2),(3,level 3) — depth increases down the chain.",
+     "proof": {
+      "label": "CONNECT BY hierarchy traversal in Snowflake",
+      "code": "select id,level from emp start with mgr is null connect by prior id=mgr;",
+      "note": "Input emp(id,mgr): (1,NULL),(2,1),(3,2).\n```sql\nselect id,level from emp start with mgr is null connect by prior id=mgr;\n```\nOutput: (1,level 1),(2,level 2),(3,level 3) — depth increases down the chain."
+     },
+     "wrongAnswer": "CONNECT BY is standard SQL available everywhere.",
+     "trap": "Cycle in data, manager loop between two employees?",
+     "trapAnswer": "Recursive CTE with path array detects and stops; CONNECT BY raises or loops depending on NOCYCLE options — test with corrupt data, not just clean charts.",
+     "followUps": [
+      {
+       "q": "Subtree headcount per manager?",
+       "a": "Aggregate over the traversal with root id carried through, either syntax; the traversal defines membership, aggregation is separate."
+      },
+      {
+       "q": "Path string for breadcrumbs?",
+       "a": "SYS_CONNECT_BY_PATH builds it during traversal; recursive CTE carries it as a column instead."
+      }
+     ],
+     "drillPattern": "connect-by-hierarchy-traversal-in-snowflake",
+     "links": [
+      {
+       "label": "Sql Cte Vs Subquery Vs Temp Table Snowflake",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      }
+     ],
+     "drill": {
+      "label": "connect by hierarchy traversal in snowflake",
+      "href": "/practice/sql-de/q/connect-by-hierarchy-traversal-in-snowflake/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-36",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-asof-join-nearest-prior-price-lookup",
+     "concept": "ASOF JOIN nearest-prior price lookup",
+     "question": "Trades need the most recent quote at or before trade time per symbol. ASOF JOIN versus correlated subquery — semantics and traps?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "ASOF JOIN matches each trade to the latest quote not after it, per symbol; future quotes must never leak into the match.",
+     "sixty": "Nearest-prior matching is the classic temporal join: equality on symbol, inequality on time, pick greatest quote time not exceeding trade time. Snowflake ASOF JOIN states this directly with MATCH_CONDITION; the portable form is a lateral subquery ordering quotes descending with limit one. Traps: trades before the first quote match nothing and need left-join handling, and equal timestamps need a sequence tie-breaker. Worked proof: Input quotes(symbol,ts,price): (X,09:00,10),(X,09:05,11). Trades: (X,09:03),(X,08:59).\n```sql\nselect t.ts,q.price from trades t asof join quotes q\n match_condition (t.ts>=q.ts) on t.symbol=q.symbol;\n```\nOutput: 09:03 trade gets price 10 (09:05 quote is future, excluded); 08:59 trade matches nothing.",
+     "proof": {
+      "label": "ASOF JOIN nearest-prior price lookup",
+      "code": "select t.ts,q.price from trades t asof join quotes q\n match_condition (t.ts>=q.ts) on t.symbol=q.symbol;",
+      "note": "Input quotes(symbol,ts,price): (X,09:00,10),(X,09:05,11). Trades: (X,09:03),(X,08:59).\n```sql\nselect t.ts,q.price from trades t asof join quotes q\n match_condition (t.ts>=q.ts) on t.symbol=q.symbol;\n```\nOutput: 09:03 trade gets price 10 (09:05 quote is future, excluded); 08:59 trade matches nothing."
+     },
+     "wrongAnswer": "Nearest quote by absolute time difference is the same thing.",
+     "trap": "Quote and trade share exact timestamp, two quotes that second?",
+     "trapAnswer": "Tie-break by quote sequence in the match ordering; timestamp equality alone leaves the chosen price arbitrary.",
+     "followUps": [
+      {
+       "q": "Backtest leakage through as-of joins?",
+       "a": "Any match reaching after event time leaks future information; the inequality direction is the entire defence and deserves a test."
+      },
+      {
+       "q": "As-of join performance on large quote tables?",
+       "a": "Cluster or index by symbol and time; the match is a range lookup per trade, not a full scan."
+      }
+     ],
+     "drillPattern": "asof-join-nearest-prior-price-lookup",
+     "links": [
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "asof join nearest-prior price lookup",
+      "href": "/practice/sql-de/q/asof-join-nearest-prior-price-lookup/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-40",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3076,6 +4674,288 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Still match; offsetting errors are invisible to totals. Controls must bind values to keys.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "sql-currency-rounding-scale-and-paise-precision",
+     "concept": "Currency rounding, scale and paise precision",
+     "question": "Invoice lines in rupees with paise: where do rounding differences creep in, and how do NUMBER scale, ROUND and TRUNC differ?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Store money as NUMBER with fixed scale, round once at the defined step, and never let binary floats near totals.",
+     "sixty": "NUMBER(12,2) stores exact decimal paise; FLOAT stores binary approximations that sum to 99.999999-style totals. ROUND applies a half-away-from-zero rule at the stated scale in Snowflake, while TRUNC simply drops digits — different tax outcomes. The deeper rule is placement: round per line or per invoice according to the tax rule, exactly once, and reconcile the rounded total rather than re-deriving it from unrounded parts. Worked proof: Input lines: 10.005, 10.005 (stored NUMBER(10,3)).\n```sql\nselect round(10.005,2), trunc(10.005,2), round(10.005+10.005,2),\n round(10.005,2)+round(10.005,2);\n```\nOutput: 10.01; 10.00; sum-then-round 20.01; round-then-sum 20.02 — a one-paise policy difference.",
+     "proof": {
+      "label": "Currency rounding, scale and paise precision",
+      "code": "select round(10.005,2), trunc(10.005,2), round(10.005+10.005,2),\n round(10.005,2)+round(10.005,2);",
+      "note": "Input lines: 10.005, 10.005 (stored NUMBER(10,3)).\n```sql\nselect round(10.005,2), trunc(10.005,2), round(10.005+10.005,2),\n round(10.005,2)+round(10.005,2);\n```\nOutput: 10.01; 10.00; sum-then-round 20.01; round-then-sum 20.02 — a one-paise policy difference."
+     },
+     "wrongAnswer": "FLOAT is fine if you ROUND at display time.",
+     "trap": "Discount of 33.333 percent across three lines must total exactly?",
+     "trapAnswer": "Allocate the residual paise to a designated line by rule (largest line, or first line) and document it; silent drift fails reconciliation.",
+     "followUps": [
+      {
+       "q": "Postgres numeric rounding?",
+       "a": "Postgres numeric ROUND also rounds half away from zero; double precision there has the same binary approximation problem as float anywhere."
+      },
+      {
+       "q": "Exchange-rate conversion rounding?",
+       "a": "Convert at full precision and round once at the reporting currency step stated in policy."
+      }
+     ],
+     "drillPattern": "currency-rounding-scale-and-paise-precision",
+     "links": [
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      },
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "currency rounding, scale and paise precision",
+      "href": "/practice/sql-de/q/currency-rounding-scale-and-paise-precision/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-06",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-pii-masking-view-masking-policy-or-tokenisation",
+     "concept": "PII masking: view, masking policy, or tokenisation",
+     "question": "Analysts need customer data without seeing phone numbers. Compare a masking view, a Snowflake masking policy, and tokenisation.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Policies enforce masking at the table for every query path; views only protect people who use the view.",
+     "sixty": "A masking view works until someone queries the base table, exports it, or joins around the view. Snowflake dynamic data masking policies attach to the column and evaluate the querying role, so every path sees masked values unless privileged. Tokenisation replaces values with reversible tokens held in a vault — strongest separation, most machinery, and joins on tokens still work. Choice follows threat model: accidental exposure, insider curiosity, or regulatory scope reduction. Worked proof: Input customers(name,phone): (Asha,9812345678). Analyst role queries base table with policy on phone.\n```sql\nselect name,phone from customers; -- as analyst\n```\nOutput: (Asha, ******5678) masked by policy; as data-owner role the same query returns the full number.",
+     "proof": {
+      "label": "PII masking: view, masking policy, or tokenisation",
+      "code": "select name,phone from customers; -- as analyst",
+      "note": "Input customers(name,phone): (Asha,9812345678). Analyst role queries base table with policy on phone.\n```sql\nselect name,phone from customers; -- as analyst\n```\nOutput: (Asha, ******5678) masked by policy; as data-owner role the same query returns the full number."
+     },
+     "wrongAnswer": "Masking in the BI tool is equivalent protection.",
+     "trap": "Masked phone still joins to a dialler export on last four digits?",
+     "trapAnswer": "Partial masking leaks a join key; mask fully or hash consistently where linkage is intended and governed, never by accident.",
+     "followUps": [
+      {
+       "q": "Row-level restriction by region as well?",
+       "a": "Combine masking policies for columns with row access policies for rows; they solve different axes and compose."
+      },
+      {
+       "q": "Masking in dev and test environments?",
+       "a": "Apply the same policies or synthetic data; lower environments are where leaks usually happen."
+      }
+     ],
+     "drillPattern": "pii-masking-view-masking-policy-or-tokenisation",
+     "links": [
+      {
+       "label": "How To Mask Sensitive Data In Snowflake",
+       "href": "/how-to/how-to-mask-sensitive-data-in-snowflake/"
+      },
+      {
+       "label": "Why Senior Engineers Write Sql Differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "pii masking: view, masking policy, or tokenisation",
+      "href": "/practice/sql-de/q/pii-masking-view-masking-policy-or-tokenisation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-13",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-join-explosion-row-count-prediction",
+     "concept": "Join explosion row-count prediction",
+     "question": "Before running a join of orders to payments, predict output rows from key multiplicities. When does the count explode?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Output rows equal the sum over keys of left count times right count; duplicates on both sides multiply.",
+     "sixty": "For each key, every left row pairs with every right row, so multiplicity multiplies rather than adds. One order with three payment attempts joined to two shipment rows yields six rows for that order. Predicting from key-frequency histograms catches explosions before they burn warehouse credits, and the fix is always grain discipline: aggregate or dedupe each side to the join grain first, then join. Worked proof: Input orders per customer: cust 1 x2. Payments per customer: cust 1 x3.\n```sql\nselect count(*) from orders o join payments p on p.customer=o.customer;\n```\nOutput: 6 rows for customer 1 (2 x 3), although only 2 orders and 3 payments exist.",
+     "proof": {
+      "label": "Join explosion row-count prediction",
+      "code": "select count(*) from orders o join payments p on p.customer=o.customer;",
+      "note": "Input orders per customer: cust 1 x2. Payments per customer: cust 1 x3.\n```sql\nselect count(*) from orders o join payments p on p.customer=o.customer;\n```\nOutput: 6 rows for customer 1 (2 x 3), although only 2 orders and 3 payments exist."
+     },
+     "wrongAnswer": "Join output is at most the larger table's row count.",
+     "trap": "Left join instead — explosion avoided?",
+     "trapAnswer": "No: left join preserves unmatched left rows but matched keys still multiply; outer joins change which rows survive, not multiplicity.",
+     "followUps": [
+      {
+       "q": "Quick pre-flight check in production?",
+       "a": "Compare sum of per-key products from frequency tables with expected grain count; investigate keys with extreme multiplicity first."
+      },
+      {
+       "q": "Explosion discovered mid-query?",
+       "a": "Cancel, profile key frequencies, and fix grain; letting it finish burns credits for wrong rows."
+      }
+     ],
+     "drillPattern": "join-explosion-row-count-prediction",
+     "links": [
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Sql Join Types Anti Semi Joins Explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      }
+     ],
+     "drill": {
+      "label": "join explosion row-count prediction",
+      "href": "/practice/sql-de/q/join-explosion-row-count-prediction/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-22",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-many-to-many-bridge-table-and-allocation-factor",
+     "concept": "Many-to-many bridge table and allocation factor",
+     "question": "Orders contain products and products appear in many orders; revenue must allocate across a promotion bridge. What grain and factor prevent double counting?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The bridge row is the grain — one row per order-product-promotion — and allocation factors must sum to one per order line.",
+     "sixty": "Many-to-many relationships resolve through a bridge whose grain is stated explicitly; joining facts through it without allocation multiplies revenue by the number of promotions per line. An allocation factor per bridge row, summing to exactly one across each order line, splits revenue defensibly. The factor's derivation is a business rule — equal split, weighted by discount — documented where finance can challenge it. Worked proof: Input order line L1 revenue 100, promotions P1 and P2 with factors 0.6 and 0.4.\n```sql\nselect promo, sum(100*factor) allocated from bridge where line='L1' group by 1;\n```\nOutput: P1 60, P2 40; total allocated 100, not 200.",
+     "proof": {
+      "label": "Many-to-many bridge table and allocation factor",
+      "code": "select promo, sum(100*factor) allocated from bridge where line='L1' group by 1;",
+      "note": "Input order line L1 revenue 100, promotions P1 and P2 with factors 0.6 and 0.4.\n```sql\nselect promo, sum(100*factor) allocated from bridge where line='L1' group by 1;\n```\nOutput: P1 60, P2 40; total allocated 100, not 200."
+     },
+     "wrongAnswer": "Joining through the bridge and summing revenue is fine.",
+     "trap": "Factors sum to 1.2 after a data fix?",
+     "trapAnswer": "Gate fails the load: factor sums per line are a reconciliation check, not a hope; publish only when every line sums to one within tolerance.",
+     "followUps": [
+      {
+       "q": "Promotion added retroactively to old orders?",
+       "a": "Restate allocations as a new version; silently rewriting allocated history breaks campaign reporting already shared."
+      },
+      {
+       "q": "Bridge with effective dates?",
+       "a": "Allocation factors get validity windows; retroactive factor changes restate rather than overwrite."
+      }
+     ],
+     "drillPattern": "many-to-many-bridge-table-and-allocation-factor",
+     "links": [
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Slowly Changing Dimensions",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      }
+     ],
+     "drill": {
+      "label": "many-to-many bridge table and allocation factor",
+      "href": "/practice/sql-de/q/many-to-many-bridge-table-and-allocation-factor/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-24",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-collation-and-case-insensitive-matching",
+     "concept": "Collation and case-insensitive matching",
+     "question": "Customer emails arrive as Asha@Example.com and asha@example.com; joins miss and duplicates survive. Collation, LOWER, or constraint?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Normalise identity keys at ingestion with a stated rule; collation changes comparison semantics, not stored duplicates.",
+     "sixty": "Snowflake default collation is case-sensitive for equality, so the two spellings are different keys. LOWER(email) in every join works until someone forgets, and defeats pruning. Declaring a case-insensitive collation on the column makes comparisons fold case consistently, but existing duplicate rows still need merging, and display casing should be preserved separately. The durable fix is a canonical key column produced at ingestion with uniqueness enforced by pipeline gates. Worked proof: Input users(email): 'Asha@Example.com','asha@example.com'. Orders email: 'ASHA@example.com'.\n```sql\nselect count(*) from users u join orders o on lower(o.email)=lower(u.email);\n```\nOutput: 2 matched rows — both user spellings match the order; dedupe must precede the join.",
+     "proof": {
+      "label": "Collation and case-insensitive matching",
+      "code": "select count(*) from users u join orders o on lower(o.email)=lower(u.email);",
+      "note": "Input users(email): 'Asha@Example.com','asha@example.com'. Orders email: 'ASHA@example.com'.\n```sql\nselect count(*) from users u join orders o on lower(o.email)=lower(u.email);\n```\nOutput: 2 matched rows — both user spellings match the order; dedupe must precede the join."
+     },
+     "wrongAnswer": "Email case never matters because mail servers ignore it.",
+     "trap": "Accent differences, Jose with and without accent?",
+     "trapAnswer": "Collations can fold accents too, but that merges distinct names in some languages; identity rules need product and legal input, not just engineering.",
+     "followUps": [
+      {
+       "q": "Trailing spaces in codes from fixed-width files?",
+       "a": "Trim at ingestion into the canonical key; comparison padding rules vary by type and dialect and should never carry identity."
+      },
+      {
+       "q": "Case-insensitive unique email constraint?",
+       "a": "Enforce on the canonical lowercased key via pipeline gate; Snowflake constraints do not enforce uniqueness."
+      }
+     ],
+     "drillPattern": "collation-and-case-insensitive-matching",
+     "links": [
+      {
+       "label": "How To Handle Null Values In Snowflake",
+       "href": "/how-to/how-to-handle-null-values-in-snowflake/"
+      },
+      {
+       "label": "Dedupe Key Analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "collation and case-insensitive matching",
+      "href": "/practice/sql-de/q/collation-and-case-insensitive-matching/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-29",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-array-contains-versus-flattening-tags",
+     "concept": "ARRAY_CONTAINS versus flattening tags",
+     "question": "Products carry a tag array; find products tagged 'sale' without duplicating products that repeat the tag.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "ARRAY_CONTAINS tests membership per row; flattening creates one row per tag and duplicates products on repeat tags.",
+     "sixty": "Membership tests preserve product grain: one row in, one row out. FLATTEN changes grain to product-tag, which is right for tag-level aggregation and wrong for product listing unless deduplicated afterwards. Repeated tags inside one array are common in messy feeds, so flatten-then-filter duplicates exactly the messiest products. Choose by output grain, and state it in the query name or comment. Worked proof: Input products(id,tags): (1,['sale','sale','new']),(2,['new']),(3,['sale']).\n```sql\nselect id from products where array_contains('sale'::variant,tags);\n```\nOutput: 1, 3 — one row each. Flatten-then-filter output: 1,1,3.",
+     "proof": {
+      "label": "ARRAY_CONTAINS versus flattening tags",
+      "code": "select id from products where array_contains('sale'::variant,tags);",
+      "note": "Input products(id,tags): (1,['sale','sale','new']),(2,['new']),(3,['sale']).\n```sql\nselect id from products where array_contains('sale'::variant,tags);\n```\nOutput: 1, 3 — one row each. Flatten-then-filter output: 1,1,3."
+     },
+     "wrongAnswer": "Flattening is required before any array filtering.",
+     "trap": "Revenue per tag, product revenue counted per tag?",
+     "trapAnswer": "Flatten is correct there, with the explicit rule that multi-tag products contribute revenue to each tag; totals across tags exceed product revenue by design.",
+     "followUps": [
+      {
+       "q": "Tag array empty versus NULL?",
+       "a": "Empty array contains nothing and fails membership cleanly; NULL array makes the test NULL and the row drops from WHERE — decide if that is intended."
+      },
+      {
+       "q": "Products containing all of several tags?",
+       "a": "Intersect membership tests per tag, or flatten and count distinct matched tags per product."
+      }
+     ],
+     "drillPattern": "array-contains-versus-flattening-tags",
+     "links": [
+      {
+       "label": "How To Flatten Json In Snowflake",
+       "href": "/how-to/how-to-flatten-json-in-snowflake/"
+      },
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "array_contains versus flattening tags",
+      "href": "/practice/sql-de/q/array-contains-versus-flattening-tags/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-W2-32",
+     "questionType": "practical"
     }
    ]
   }
