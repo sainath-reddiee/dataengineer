@@ -50,6 +50,11 @@ const PracticeQuestionPage = () => {
               <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
                 {question.difficulty}
               </span>
+              {question.source?.startsWith('ai-') && !question.reviewedAt && (
+                <span className="px-2 py-0.5 rounded bg-amber-900/40 border border-amber-700/60 text-amber-200 normal-case tracking-normal" title="AI-assisted question, validator-checked against official docs; human review pending. Report errors via Contact.">
+                  AI-assisted · pending human review
+                </span>
+              )}
             </div>
             <BookmarkButton quizSlug={slug} questionId={question.id} />
           </div>

@@ -42,7 +42,7 @@ const EditorialStandardsPage = () => {
           <h2 className="text-xl font-bold text-white mt-8">What we will not publish</h2>
           <ul>
             <li>Rewrites of vendor documentation with a new title</li>
-            <li>Unreviewed AI drafts, spun articles, or scraped aggregations</li>
+            <li>Unreviewed AI drafts as articles, spun articles, or scraped aggregations — the one labelled exception is practice questions marked "AI-assisted · pending human review", validator-checked against official docs</li>
             <li>Pages whose only purpose is to rank for a keyword</li>
             <li>Thin listing pages with one or two cards and no original copy</li>
             <li>Duplicate URLs that 301 to a canonical article</li>

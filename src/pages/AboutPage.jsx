@@ -367,7 +367,7 @@ const AboutPage = () => {
                 <strong className="text-ink">Practitioner-written.</strong> Guides come from production
                 pipelines, incidents and cost surprises — the{' '}
                 <Link to="/editorial-standards" className={linkClass}>editorial standards</Link> say what
-                will not be published, including unreviewed AI drafts.
+                will not be published; the one labelled exception is practice questions marked "AI-assisted · pending human review".
               </li>
               <li>
                 <strong className="text-ink">Corrections in the open.</strong> Email{' '}

@@ -39,7 +39,9 @@ const DisclaimerPage = () => {
           <p>
             Some articles, code samples, and reference content on this Site are drafted with the help of AI tools
             (including large language models) and are then reviewed, edited, fact-checked, and signed off by a human
-            author — Sainath Reddy — before publication. We do not publish AI-generated content unsupervised. Where AI
+            author — Sainath Reddy — before publication. One labelled exception: newer practice questions marked
+            "AI-assisted · pending human review" are validator-checked against official documentation but have
+            not yet had that human pass — treat them accordingly and report errors. Where AI
             assistance was used, the final article still reflects the author's professional judgement, real-world
             experience, and editorial voice.
           </p>
