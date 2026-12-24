@@ -47,7 +47,8 @@ assert(headers.includes('/app-shell/'), '_headers must noindex the /app-shell/ c
 //   Detail shells must use :slug; index pages are real SSG files.
 assert(!/^\/contributors\/\* /m.test(redirects), '_redirects /contributors/* splat shadows the prerendered /contributors/ page; use /contributors/:slug');
 assert(!/^\/announcements(\/\*)? /m.test(redirects), '_redirects must not shell /announcements (prerendered SSG page); detail routes use /announcements/:slug');
-assert(redirects.includes('/contributors/:slug /app-shell/ 200'), '_redirects must shell contributor detail routes');
+assert(redirects.includes('/contributors/:slug /contributors/ 301'), '_redirects must 301 contributor profiles to the directory (SPA-only profiles shell as homepage-canonical soft-200 duplicates)');
+assert(!redirects.includes('/contributors/:slug /app-shell/ 200'), '_redirects must not shell contributor profiles');
 assert(redirects.includes('/announcements/:slug /app-shell/ 200'), '_redirects must shell announcement detail routes');
 // - Archives with no listable articles 404 and must 301 to real content,
 //   within the first 100 rules Pages actually honours.

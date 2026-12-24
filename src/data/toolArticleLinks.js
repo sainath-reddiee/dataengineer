@@ -994,7 +994,7 @@ export const TOOL_ARTICLE_LINKS = {
         "title": "Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline"
       },
       {
-        "slug": "airflow-dbt-snowflake-orchestration-guide",
+        "slug": "snowflake-dbt-projects-airflow-orchestration",
         "title": "Orchestrating dbt with Airflow on Snowflake: Job vs Model-Level in 2026"
       },
       {
@@ -1024,7 +1024,7 @@ export const TOOL_ARTICLE_LINKS = {
   "airflow-data-interval-calculator": {
     "articles": [
       {
-        "slug": "airflow-dbt-snowflake-orchestration-guide",
+        "slug": "snowflake-dbt-projects-airflow-orchestration",
         "title": "Orchestrating dbt with Airflow on Snowflake: Job vs Model-Level in 2026"
       },
       {

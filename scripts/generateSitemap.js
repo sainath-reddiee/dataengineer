@@ -18,6 +18,7 @@ import {
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { SITEMAP_SECTION_FLOORS } from './lib/sitemapFloors.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -716,13 +717,15 @@ async function generateSitemap() {
     // A blocked/incomplete WP fetch that also defeats the seed fallback
     // must fail the deploy loudly (previous live sitemap stays up)
     // instead of silently publishing e.g. articles=185/tags=1 as on
-    // 24 Dec 2026. Floors sit well below current inventory
-    // (articles 314, tags-categories 92).
-    const SECTION_FLOORS = { 'sitemap-articles.xml': 250, 'sitemap-tags-categories.xml': 50 };
-    for (const [file, floor] of Object.entries(SECTION_FLOORS)) {
-      const count = bySection.get(file).length;
+    // 24 Dec 2026. All 8 sections have floors (lib/sitemapFloors.js,
+    // shared with the post-prune check): previously only articles and
+    // tags-categories did, and an empty section was silently omitted
+    // from the index below. Checked before any child/index write, so a
+    // tripped floor leaves the previous sitemap untouched.
+    for (const [file, floor] of Object.entries(SITEMAP_SECTION_FLOORS)) {
+      const count = bySection.get(file)?.length ?? 0;
       if (count < floor) {
-        throw new Error(`Refusing to write shrunken sitemap: ${file} has ${count} URLs (floor ${floor}) — WordPress fetch likely blocked and seed fallback unavailable`);
+        throw new Error(`Refusing to write shrunken sitemap: ${file} has ${count} URLs (floor ${floor}) — WordPress fetch likely blocked and seed fallback unavailable, or a section data source moved`);
       }
     }
 

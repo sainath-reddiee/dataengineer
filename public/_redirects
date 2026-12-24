@@ -11,6 +11,9 @@
 # with the homepage-canonical app shell (audit 23 Dec 2026). The index pages
 # are real SSG files; only detail routes need the shell.
 # /reading-list needs no rule: pages:prepare writes a real shell file there.
+# Contributor profiles are SPA-only with no prerendered HTML: direct hits
+# 301 to the directory (in-app <Link> navigation still opens the profile);
+# shelling them served homepage-canonical soft-200 duplicates (audit 24 Dec).
 # Sitemap 404s (audit 23 Dec 2026): archives with no listable articles are
 # not generated and no longer listed in the sitemap; 301 them to the page
 # that actually carries that content.
@@ -27,7 +30,7 @@
 /sponsors/dashboard /app-shell/ 200
 /announcements/:slug /app-shell/ 200
 /advertise/checkout /app-shell/ 200
-/contributors/:slug /app-shell/ 200
+/contributors/:slug /contributors/ 301
 
 # MERGE cannibal merge (fix-first pass): canonical upsert-with-merge
 /how-to/how-to-upsert-merge-in-snowflake /how-to/how-to-upsert-with-merge-in-snowflake/ 301

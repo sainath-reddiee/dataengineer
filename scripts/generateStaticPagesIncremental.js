@@ -5238,9 +5238,21 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // 🖼️ Process images to make them absolute
   // Published copies of some drafts link to the public GitHub repo; keep readers on the site.
   let absoluteContent = rewriteRepoDraftLinks(makeImagesAbsolute(fullContent), slug);
+  // Repoint internal links at canonical URLs instead of relying on the
+  // 301 (audit 24 Dec 2026: 7 legacy slugs still linked from 29 pages).
+  // WordPress bodies mostly carry the absolute no-slash form, which the
+  // old slash-only rewrite missed. Quote-terminated variants only, so a
+  // legacy slug that prefixes a longer slug is never partially rewritten.
   for (const [oldPath, newPath] of Object.entries(OLD_SLUG_REDIRECTS)) {
-    absoluteContent = absoluteContent.split(`https://dataengineerhub.blog${oldPath}/`).join(`https://dataengineerhub.blog${newPath}`)
-      .split(`href="${oldPath}/"`).join(`href="${newPath}"`);
+    for (const quote of ['"', "'"]) {
+      for (const prefix of ['https://dataengineerhub.blog', 'http://dataengineerhub.blog', '']) {
+        for (const suffix of ['/', '']) {
+          absoluteContent = absoluteContent
+            .split(`href=${quote}${prefix}${oldPath}${suffix}${quote}`)
+            .join(`href=${quote}${newPath}${quote}`);
+        }
+      }
+    }
   }
 
   // 📑 Normalize heading hierarchy (h3→h2 etc. when h2 is missing)

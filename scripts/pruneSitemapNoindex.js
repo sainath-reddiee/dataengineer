@@ -11,6 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
 import { isAdSenseNoindexPath } from '../src/data/adsenseQualityGate.js';
+import { SITEMAP_SECTION_FLOORS } from './lib/sitemapFloors.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,6 +87,24 @@ export function pruneSitemapFile(sitemapPath, distDir, io = fs) {
     return { removed: [], kept: 0, skipped: true, sitemapPath };
   }
   const result = filterSitemapXml(xml, distDir, io);
+  // Post-prune shrink check (audit 24 Dec 2026): generation floors do
+  // not help if pruning itself removes a section — a mass-noindex
+  // regression in SSG would otherwise ship a shrunken sitemap. Only
+  // enforced when the pre-prune file was at/above its section floor
+  // (a real sitemap, not a test fixture). Throwing before the write
+  // fails the deploy loudly and leaves the previous file in place.
+  const floor = SITEMAP_SECTION_FLOORS[path.basename(sitemapPath)];
+  const before = result.kept + result.removed.length;
+  if (floor && before >= floor && result.kept < floor) {
+    throw new Error(
+      `Refusing to prune ${path.basename(sitemapPath)} below its floor: ${before} -> ${result.kept} URLs (floor ${floor}) — mass-noindex regression?`
+    );
+  }
+  if (floor && before >= floor && result.removed.length > Math.max(10, before * 0.1)) {
+    throw new Error(
+      `Refusing to prune ${result.removed.length}/${before} URLs from ${path.basename(sitemapPath)} (>10% in one pass) — mass-noindex regression?`
+    );
+  }
   if (result.removed.length > 0) {
     io.writeFileSync(sitemapPath, result.xml, 'utf8');
   }
