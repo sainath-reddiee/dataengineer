@@ -793,7 +793,8 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
     }).join('');
     // One Keep-going block per stack (Batch B: was repeated per question).
     const sheetSlugs = [...new Set(items.map((q) => q.sheetSlug).filter(Boolean))];
-    const keepGoing = sheetSlugs.map((slug) => relatedListHtml(relatedBySheet[slug])).find(Boolean) || '';
+    const keepGoing = sheetSlugs.map((slug) => relatedListHtml(relatedBySheet[slug])).find(Boolean)
+      || relatedListHtml({ track: { slug: stack.id, title: `${stack.label} interview track` } });
     return `
               <section class="ac-group">
                 <div class="ac-group-head"><h2>${escapeHtml(stack.label)}</h2><p>${items.length} questions · say-first answer under each question</p></div>

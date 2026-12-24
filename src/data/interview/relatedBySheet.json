@@ -385,5 +385,45 @@
       "slug": "aws",
       "title": "AWS interview track"
     }
+  },
+  "dbt-interview-questions": {
+    "stack": "dbt",
+    "practice": {
+      "slug": "dbt-analytics-engineer"
+    },
+    "track": {
+      "slug": "dbt",
+      "title": "dbt interview track"
+    }
+  },
+  "airflow-interview-questions": {
+    "stack": "airflow",
+    "practice": {
+      "slug": "airflow-fundamentals"
+    },
+    "track": {
+      "slug": "airflow",
+      "title": "Airflow interview track"
+    }
+  },
+  "airflow-essentials": {
+    "stack": "airflow",
+    "practice": {
+      "slug": "airflow-fundamentals"
+    },
+    "track": {
+      "slug": "airflow",
+      "title": "Airflow interview track"
+    }
+  },
+  "python-for-data-engineers": {
+    "stack": "python",
+    "practice": {
+      "slug": "python-de"
+    },
+    "track": {
+      "slug": "python",
+      "title": "Python interview track"
+    }
   }
 }

@@ -1486,6 +1486,210 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Later becomes never, and consumers build on contaminated partitions meanwhile. Stopping early bounds the suspect range and the communication problem.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-mapped-task-identity-and-clearing",
+     "concept": "mapped task identity and clearing",
+     "question": "A mapped load has 60 instances and instance for one region loaded bad data. How do you repair only that slice?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Clear the single mapped instance and its downstream slice; identity comes from map index plus stable input keys.",
+     "sixty": "Mapped instances are individually addressable by map index, so a bad region can be cleared and rerun without reloading fifty-nine healthy regions. This only works if inputs are stable: if the upstream list order changes between runs, map indices point at different regions and surgical repair becomes guesswork. Design mapped inputs sorted and keyed, log the business key per instance, and ensure the load itself is idempotent per slice so rerun overwrites rather than duplicates. Downstream joins must tolerate one instance rerunning after initial success. Worked proof: Instances sorted by region code; eu-west is map_index 17 every run. Clear instance 17 plus downstream publish, rerun loads eu-west partition only, other regions untouched.",
+     "proof": {
+      "label": "mapped task identity and clearing",
+      "code": "# worked proof: mapped task identity and clearing\n# Instances sorted by region code; eu-west is map_index 17 every run. Clear instance 17 plus downstream publish, rerun loads eu-west partition only, other regions untouched.",
+      "note": "Instances sorted by region code; eu-west is map_index 17 every run. Clear instance 17 plus downstream publish, rerun loads eu-west partition only, other regions untouched."
+     },
+     "wrongAnswer": "Clearing a mapped task always clears every instance in the group.",
+     "trap": "Upstream list order depends on bucket listing order?",
+     "trapAnswer": "Then indices shuffle and repair targets move. Sort inputs deterministically before mapping, always.",
+     "followUps": [
+      {
+       "q": "How do you prove which instance loaded which key?",
+       "a": "Log the business key at instance start and include it in warehouse query tags for cross-system tracing."
+      },
+      {
+       "q": "One instance keeps failing while others succeed — publish?",
+       "a": "That is a trigger-rule and business decision: partial publish with explicit completeness flags, or hold; never silently publish as complete."
+      }
+     ],
+     "drillPattern": "mapped-task-identity-and-clearing",
+     "links": [
+      {
+       "label": "Airflow Dynamic Task Mapping Patterns Limits",
+       "href": "/articles/airflow-dynamic-task-mapping-patterns-limits/"
+      },
+      {
+       "label": "How To Use Dynamic Task Mapping In Airflow",
+       "href": "/how-to/how-to-use-dynamic-task-mapping-in-airflow/"
+      },
+      {
+       "label": "Airflow Interview Scenarios Backfills Sensors Failures",
+       "href": "/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+      }
+     ],
+     "drill": {
+      "label": "mapped task identity and clearing",
+      "href": "/practice/airflow-fundamentals/q/mapped-task-identity-and-clearing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-17",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-zombie-tasks-and-heartbeat-failure",
+     "concept": "zombie tasks and heartbeat failure",
+     "question": "Tasks sit in running state for hours with no logs updating. Diagnose zombie tasks and design against them.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Running without heartbeat means the worker died silently; scheduler detection and timeouts must reclaim the task instance.",
+     "sixty": "A zombie task instance claims to run while its worker process is dead or partitioned, so no completion ever arrives. Airflow relies on heartbeats and scheduler checks to detect and fail such instances, after which retries can proceed. Causes include worker OOM kills, node loss, and network partitions. Design defences: execution_timeout as an outer bound, worker health monitoring, and idempotent tasks so reclaimed retries are safe. Distinguish zombies from genuinely long tasks by log freshness and heartbeat age, not by impatience. Worked proof: Task running 6 hours, last log line 5.5 hours ago, worker node terminated at that timestamp: zombie. Scheduler marks it failed, retry on a healthy worker completes in 12 minutes.",
+     "proof": {
+      "label": "zombie tasks and heartbeat failure",
+      "code": "# worked proof: zombie tasks and heartbeat failure\n# Task running 6 hours, last log line 5.5 hours ago, worker node terminated at that timestamp: zombie. Scheduler marks it failed, retry on a healthy worker completes in 12 minutes.",
+      "note": "Task running 6 hours, last log line 5.5 hours ago, worker node terminated at that timestamp: zombie. Scheduler marks it failed, retry on a healthy worker completes in 12 minutes."
+     },
+     "wrongAnswer": "Killing the DAG run is the only remedy for a zombie task.",
+     "trap": "Raise execution_timeout so long tasks stop being reclaimed?",
+     "trapAnswer": "Timeouts bound zombies; raising them extends silent stalls. Size timeout from real duration distribution plus headroom.",
+     "followUps": [
+      {
+       "q": "How do you alert on zombie-shaped stalls?",
+       "a": "Monitor running-task age against per-task duration baselines and heartbeat freshness; alert on deviation, not fixed age alone."
+      },
+      {
+       "q": "Retry after zombie reclaim duplicates data?",
+       "a": "Only if the task was non-idempotent; slice-overwrite design makes reclaim-and-retry safe by construction."
+      }
+     ],
+     "drillPattern": "zombie-tasks-and-heartbeat-failure",
+     "links": [
+      {
+       "label": "Airflow Task Exited Return Code Negsignal Sigkill",
+       "href": "/errors/airflow-task-exited-return-code-negsignal-sigkill/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Interview Scenarios Backfills Sensors Failures",
+       "href": "/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+      }
+     ],
+     "drill": {
+      "label": "zombie tasks and heartbeat failure",
+      "href": "/practice/airflow-fundamentals/q/zombie-tasks-and-heartbeat-failure/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-27",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-backfill-reprocess-behaviour-in-airflow-3",
+     "concept": "backfill reprocess behaviour in Airflow 3",
+     "question": "Backfilling over existing runs: how does reprocess behaviour decide which runs rerun, and how do you avoid double-loading?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Reprocess behaviour selects failed, completed, or no existing runs; idempotent slice loads make any choice safe.",
+     "sixty": "Version note: Airflow 3 backfill gained explicit reprocess behaviour controlling whether existing completed or failed runs in the range are rerun, skipped, or block the backfill. Choosing completed reprocesses history deliberately, for corrected logic; choosing failed repairs only broken slices; choosing none protects existing results. Safety still rests on idempotent loads per interval, because any reprocess choice plus retries can execute a slice twice. Dry-run the range, count affected runs, and throttle concurrency before launching. Worked proof: Backfill March with reprocess=failed: only three failed runs rerun, twenty-eight completed slices untouched. Same range with reprocess=completed after a logic fix: all thirty-one slices overwrite idempotently.",
+     "proof": {
+      "label": "backfill reprocess behaviour in Airflow 3",
+      "code": "# worked proof: backfill reprocess behaviour in airflow 3\n# Backfill March with reprocess=failed: only three failed runs rerun, twenty-eight completed slices untouched. Same range with reprocess=completed after a logic fix: all thirty-one slices overwrite idempotently.",
+      "note": "Backfill March with reprocess=failed: only three failed runs rerun, twenty-eight completed slices untouched. Same range with reprocess=completed after a logic fix: all thirty-one slices overwrite idempotently."
+     },
+     "wrongAnswer": "Backfill always skips dates that already have successful runs.",
+     "trap": "Reprocess completed everywhere after any code change?",
+     "trapAnswer": "That reloads history at full warehouse cost for changes affecting one slice. Scope reprocessing to the blast radius.",
+     "followUps": [
+      {
+       "q": "Backfill range overlaps a running scheduled run?",
+       "a": "Coordinate timing or let run identity arbitrate; never let backfill and schedule write the same slice concurrently."
+      },
+      {
+       "q": "How do you prove backfill completeness?",
+       "a": "Reconcile expected intervals against successful runs and warehouse partitions; absence of errors is not completeness."
+      }
+     ],
+     "drillPattern": "backfill-reprocess-behaviour-in-airflow-3",
+     "links": [
+      {
+       "label": "How To Backfill Pipeline In Airflow",
+       "href": "/how-to/how-to-backfill-pipeline-in-airflow/"
+      },
+      {
+       "label": "How To Control Catchup And Backfill Behaviour In Airflow",
+       "href": "/how-to/how-to-control-catchup-and-backfill-behaviour-in-airflow/"
+      },
+      {
+       "label": "Airflow Backfill Planner",
+       "href": "/tools/airflow-backfill-planner/"
+      }
+     ],
+     "drill": {
+      "label": "backfill reprocess behaviour in airflow 3",
+      "href": "/practice/airflow-fundamentals/q/backfill-reprocess-behaviour-in-airflow-3/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-32",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-cost-allocation-for-orchestration",
+     "concept": "cost allocation for orchestration",
+     "question": "Finance asks which teams drive warehouse spend through Airflow. Design attribution that survives scrutiny.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Tag every warehouse query with DAG, task, and team; attribute from warehouse history, not from estimates.",
+     "sixty": "Attribution starts at execution: query tags or session parameters carrying DAG id, task id, run identity, and owning team, applied through hooks or operator defaults so authors cannot forget. Warehouse query history then joins spend to teams, DAGs, and schedules, exposing backfill storms and retry waste. Airflow-side metrics complement with task duration and retry counts. Governance closes the loop: budgets per team, alerts on spend velocity, and chargeback conversations grounded in the same numbers engineering sees. Worked proof: Every Snowflake query carries tag {team, dag, task, run}; monthly report shows one team's backfill retry loop costing more than its scheduled loads, ending the argument with evidence.",
+     "proof": {
+      "label": "cost allocation for orchestration",
+      "code": "# worked proof: cost allocation for orchestration\n# Every Snowflake query carries tag {team, dag, task, run}; monthly report shows one team's backfill retry loop costing more than its scheduled loads, ending the argument with evidence.",
+      "note": "Every Snowflake query carries tag {team, dag, task, run}; monthly report shows one team's backfill retry loop costing more than its scheduled loads, ending the argument with evidence."
+     },
+     "wrongAnswer": "Splitting warehouse cost by DAG count is fair attribution.",
+     "trap": "Tags added manually per task by authors?",
+     "trapAnswer": "Manual tagging decays. Inject tags centrally through hooks, operators, or default session parameters.",
+     "followUps": [
+      {
+       "q": "Shared platform DAGs — attribute to whom?",
+       "a": "Platform cost centre with consumer breakdown where measurable; never smear shared cost invisibly across teams."
+      },
+      {
+       "q": "Cost data changes behaviour how?",
+       "a": "Budgets, spend-velocity alerts, and showback reviews make waste a team-visible number before finance escalates."
+      }
+     ],
+     "drillPattern": "cost-allocation-for-orchestration",
+     "links": [
+      {
+       "label": "Airflow Dbt Snowflake Orchestration Guide",
+       "href": "/articles/snowflake-dbt-projects-airflow-orchestration/"
+      },
+      {
+       "label": "How To Build Audit Trail In Airflow",
+       "href": "/how-to/how-to-build-audit-trail-in-airflow/"
+      },
+      {
+       "label": "Airflow Pools Concurrency Slots Design",
+       "href": "/articles/airflow-pools-concurrency-slots-design/"
+      }
+     ],
+     "drill": {
+      "label": "cost allocation for orchestration",
+      "href": "/practice/airflow-fundamentals/q/cost-allocation-for-orchestration/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-35",
+     "questionType": "experienced"
     }
    ]
   },
@@ -1830,6 +2034,720 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Clearing destroys state and stampedes sources with rechecks, while the dead triggerer stalls the replacements too. Fix the shared component first.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-task-and-dag-run-states-lifecycle",
+     "concept": "task and DAG run states lifecycle",
+     "question": "Walk me through task states from scheduled to success, and which states mean the scheduler, executor, or task itself is stuck.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Scheduled and queued blame the control plane; running, up_for_retry, and deferred each point at a different owner.",
+     "sixty": "A task instance moves none to scheduled when dependencies clear, queued when sent to the executor, running on a worker, then success, failed, skipped, or up_for_retry between attempts. Deferred means a trigger has parked it in the triggerer. Long scheduled time implicates pools, concurrency caps, or scheduler throughput; long queued implicates executor or worker capacity; long running implicates the task or its dependency. Reading the state first stops teams restarting workers for a pool problem. Worked proof: Task in scheduled for 40 minutes with pool slots 0 free: executor never received it. Same task queued 40 minutes with idle-looking UI: broker or worker fleet is the constraint. Running 40 minutes past its usual six: dependency hang, execution_timeout territory.",
+     "proof": {
+      "label": "task and DAG run states lifecycle",
+      "code": "# worked proof: task and dag run states lifecycle\n# Task in scheduled for 40 minutes with pool slots 0 free: executor never received it. Same task queued 40 minutes with idle-looking UI: broker or worker fleet is the constraint. Running 40 minutes past its usual six: dependency hang, execution_timeout territory.",
+      "note": "Task in scheduled for 40 minutes with pool slots 0 free: executor never received it. Same task queued 40 minutes with idle-looking UI: broker or worker fleet is the constraint. Running 40 minutes past its usual six: dependency hang, execution_timeout territory."
+     },
+     "wrongAnswer": "Queued means the task code is slow, so optimise the SQL first.",
+     "trap": "A task shows up_for_retry — is it running?",
+     "trapAnswer": "No. It failed an attempt and waits for its retry delay; the next attempt gets a fresh try_number and the previous logs stay attached to the earlier try.",
+     "followUps": [
+      {
+       "q": "What does deferred prove about worker occupancy?",
+       "a": "The worker slot was released; the triggerer holds the wait, so thousands of deferred sensors need triggerer capacity, not workers."
+      },
+      {
+       "q": "DAG run is running but every task is skipped — healthy?",
+       "a": "Possibly, if branching legitimately skipped everything, but check the join trigger rule: a run can finish success with no real work done."
+      }
+     ],
+     "drillPattern": "task-and-dag-run-states-lifecycle",
+     "links": [
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Task Stuck Queued Pool Full",
+       "href": "/errors/airflow-task-stuck-queued-pool-full/"
+      },
+      {
+       "label": "How To Use Pools In Airflow",
+       "href": "/how-to/how-to-use-pools-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "task and dag run states lifecycle",
+      "href": "/practice/airflow-fundamentals/q/task-and-dag-run-states-lifecycle/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-manual-only-dags-and-run-conf",
+     "concept": "manual-only DAGs and run conf",
+     "question": "When do you set schedule=None, and how does a manually triggered run receive parameters safely?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Schedule None means humans or systems trigger it; parameters travel as validated run conf, never edited constants.",
+     "sixty": "A manual-only DAG suits backfills-on-demand, migrations, and utility jobs where a clock would create meaningless runs. Triggering passes conf, readable in templates and context, and Airflow 3 Params can type and validate those inputs in the trigger form. The danger is treating conf as trusted: validate dates, table names, and modes inside the DAG, and give defaults that fail loudly rather than silently loading the wrong slice. Manual runs still get logical dates, retries, and lineage like scheduled runs. Worked proof: schedule=None, trigger with conf {\"business_date\": \"2026-03-04\", \"mode\": \"reload\"}; task renders the date from params, rejects mode outside {load, reload}, and writes only that partition.",
+     "proof": {
+      "label": "manual-only DAGs and run conf",
+      "code": "# worked proof: manual-only dags and run conf\n# schedule=None, trigger with conf {\"business_date\": \"2026-03-04\", \"mode\": \"reload\"}; task renders the date from params, rejects mode outside {load, reload}, and writes only that partition.",
+      "note": "schedule=None, trigger with conf {\"business_date\": \"2026-03-04\", \"mode\": \"reload\"}; task renders the date from params, rejects mode outside {load, reload}, and writes only that partition."
+     },
+     "wrongAnswer": "Manual DAGs skip retries and logging because no schedule created them.",
+     "trap": "Edit a constant in the DAG file for each manual run?",
+     "trapAnswer": "That creates unreviewed code changes per run and no audit trail of which value ran. Conf plus params records the inputs on the run itself.",
+     "followUps": [
+      {
+       "q": "Can another DAG trigger a manual-only DAG?",
+       "a": "Yes, TriggerDagRunOperator or the REST API can, which is how parent pipelines launch utility loads with explicit conf."
+      },
+      {
+       "q": "What logical date does a manual run get?",
+       "a": "The trigger time by default in Airflow 3, unless a logical date is supplied; tasks must read conf for the business slice, not assume the logical date is it."
+      }
+     ],
+     "drillPattern": "manual-only-dags-and-run-conf",
+     "links": [
+      {
+       "label": "How To Use Params In Airflow Dags",
+       "href": "/how-to/how-to-use-params-in-airflow-dags/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Best Practices",
+       "href": "/cheatsheets/airflow-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "manual-only dags and run conf",
+      "href": "/practice/airflow-fundamentals/q/manual-only-dags-and-run-conf/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-02",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-trigger-versus-interval-timetables",
+     "concept": "trigger versus interval timetables",
+     "question": "CronDataIntervalTimetable versus CronTriggerTimetable — what breaks if you pick the wrong one for an hourly load?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Interval timetables own a data slice; trigger timetables only fire at a time, with no interval to load.",
+     "sixty": "A data-interval timetable creates runs each owning [start, end), so templates can bound queries exactly and backfills replay slices. A trigger timetable fires runs at wall-clock moments without a meaningful interval, suiting polling, cleanup, or snapshot refreshes. Choosing trigger for an hourly fact load leaves tasks deriving bounds from the clock, which breaks backfill and late-run correctness. Choosing interval for a pure trigger invents slices nobody owns. Airflow 3 keeps both; the schedule argument selects which semantics the DAG promises. Worked proof: CronDataIntervalTimetable(\"0 * * * *\", tz=\"UTC\"): run for 03:00 owns [02:00,03:00), backfill replays each hour exactly. CronTriggerTimetable same cron: run fires 03:00, interval bounds are not the contract.",
+     "proof": {
+      "label": "trigger versus interval timetables",
+      "code": "# worked proof: trigger versus interval timetables\n# CronDataIntervalTimetable(\"0 * * * *\", tz=\"UTC\"): run for 03:00 owns [02:00,03:00), backfill replays each hour exactly. CronTriggerTimetable same cron: run fires 03:00, interval bounds are not the contract.",
+      "note": "CronDataIntervalTimetable(\"0 * * * *\", tz=\"UTC\"): run for 03:00 owns [02:00,03:00), backfill replays each hour exactly. CronTriggerTimetable same cron: run fires 03:00, interval bounds are not the contract."
+     },
+     "wrongAnswer": "Both timetables differ only in naming; templates behave identically.",
+     "trap": "Use trigger timetable and compute bounds from now() in SQL?",
+     "trapAnswer": "Then a delayed or backfilled run loads the wrong hour while claiming success. Bounds must come from the run, not the worker clock.",
+     "followUps": [
+      {
+       "q": "Which suits a five-minute API poll that loads whatever is new?",
+       "a": "Trigger timetable, with the API watermark stored durably; there is no fixed slice to own."
+      },
+      {
+       "q": "Can custom timetables encode business calendars?",
+       "a": "Yes, subclassing the timetable interface can skip holidays or align to fiscal periods, at the cost of owning that logic and its tests."
+      }
+     ],
+     "drillPattern": "trigger-versus-interval-timetables",
+     "links": [
+      {
+       "label": "How To Use Custom Timetables In Airflow",
+       "href": "/how-to/how-to-use-custom-timetables-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Data Interval Calculator",
+       "href": "/tools/airflow-data-interval-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "trigger versus interval timetables",
+      "href": "/practice/airflow-fundamentals/q/trigger-versus-interval-timetables/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-04",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-failure-notification-trigger-rules",
+     "concept": "failure-notification trigger rules",
+     "question": "How do you build one alert task that fires when any upstream fails, without alerting on success or skips?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "One_failed fires the alert task on any upstream failure; all_failed waits for total collapse and misses partial loss.",
+     "sixty": "Trigger rules evaluate upstream states. one_failed runs the downstream task once at least one upstream has failed, ideal for a notification or cleanup task wired after parallel branches. all_failed requires every upstream to fail, which suits fallback paths, not alerting. The alert task itself should succeed after sending, so the DAG run still records the original failures honestly. Combine with final-failure timing: trigger rules react to task failure after retries are exhausted for that instance, not to each attempt. Worked proof: extract_a, extract_b, extract_c >> alert(trigger_rule=\"one_failed\"). b fails after retries: alert runs once naming b. All succeed: alert is skipped, run is clean.",
+     "proof": {
+      "label": "failure-notification trigger rules",
+      "code": "# worked proof: failure-notification trigger rules\n# extract_a, extract_b, extract_c >> alert(trigger_rule=\"one_failed\"). b fails after retries: alert runs once naming b. All succeed: alert is skipped, run is clean.",
+      "note": "extract_a, extract_b, extract_c >> alert(trigger_rule=\"one_failed\"). b fails after retries: alert runs once naming b. All succeed: alert is skipped, run is clean."
+     },
+     "wrongAnswer": "all_done is the alert rule because it always runs after branches finish.",
+     "trap": "Alert task succeeds, so DAG run turns green and hides failure?",
+     "trapAnswer": "No — run state reflects failed tasks; a successful notification task does not erase upstream failure from the run outcome.",
+     "followUps": [
+      {
+       "q": "Difference between one_failed and none_failed_min_one_success?",
+       "a": "They are near-opposites: one_failed demands a failure to run; the other demands no failures plus a success, for publish joins."
+      },
+      {
+       "q": "Alert on upstream failure of a mapped task?",
+       "a": "Mapped instances aggregate: one failed instance can satisfy one_failed for the downstream alert, which should report which map index failed."
+      }
+     ],
+     "drillPattern": "failure-notification-trigger-rules",
+     "links": [
+      {
+       "label": "How To Use Trigger Rules In Airflow",
+       "href": "/how-to/how-to-use-trigger-rules-in-airflow/"
+      },
+      {
+       "label": "How To Branch Between Tasks In Airflow",
+       "href": "/how-to/how-to-branch-between-tasks-in-airflow/"
+      },
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      }
+     ],
+     "drill": {
+      "label": "failure-notification trigger rules",
+      "href": "/practice/airflow-fundamentals/q/failure-notification-trigger-rules/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-05",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-cross-dag-dependency-choices",
+     "concept": "cross-DAG dependency choices",
+     "question": "ExternalTaskSensor, TriggerDagRunOperator, or asset scheduling — how do you choose for a cross-DAG dependency?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Assets decouple producers from consumers; sensors poll a known task; triggering couples parent and child lifecycles.",
+     "sixty": "Asset scheduling inverts control: producers emit events, consumers declare interest, neither names the other, which scales across teams. ExternalTaskSensor waits for a specific task in a specific DAG run, precise but brittle to renames and logical-date alignment. TriggerDagRunOperator makes the parent own the child run, good for orchestration trees where failure propagation and conf passing matter. Version note: Airflow 3 asset scheduling is the strategic path; sensor-based coupling from 2.x estates is migration debt to inventory, not copy forward. Worked proof: Producer outlets=[Asset(\"mart_daily\")]; three consumers schedule on it independently. Sensor version: each consumer polls producer task_id with matching logical date and breaks when producer renames the task.",
+     "proof": {
+      "label": "cross-DAG dependency choices",
+      "code": "# worked proof: cross-dag dependency choices\n# Producer outlets=[Asset(\"mart_daily\")]; three consumers schedule on it independently. Sensor version: each consumer polls producer task_id with matching logical date and breaks when producer renames the task.",
+      "note": "Producer outlets=[Asset(\"mart_daily\")]; three consumers schedule on it independently. Sensor version: each consumer polls producer task_id with matching logical date and breaks when producer renames the task."
+     },
+     "wrongAnswer": "ExternalTaskSensor is always safest because it checks a real task state.",
+     "trap": "Trigger child and wait_for_completion everywhere?",
+     "trapAnswer": "That rebuilds one mega-DAG across files: parent slots held, failure semantics tangled, independent backfill of the child becomes awkward.",
+     "followUps": [
+      {
+       "q": "Consumer needs producer's exact logical date alignment?",
+       "a": "That precision is the sensor's remaining niche, or pass the date through asset event metadata and validate in the consumer."
+      },
+      {
+       "q": "Producer owned by another team with no asset outlets?",
+       "a": "Sensor or API polling is the pragmatic bridge, with a written agreement to add outlets; do not scrape their metadata database."
+      }
+     ],
+     "drillPattern": "cross-dag-dependency-choices",
+     "links": [
+      {
+       "label": "Airflow Asset Data Aware Scheduling Data Quality Gates",
+       "href": "/articles/airflow-asset-data-aware-scheduling-data-quality-gates/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      },
+      {
+       "label": "Asset Based Orchestration",
+       "href": "/glossary/asset-based-orchestration/"
+      }
+     ],
+     "drill": {
+      "label": "cross-dag dependency choices",
+      "href": "/practice/airflow-fundamentals/q/cross-dag-dependency-choices/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-06",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-event-driven-asset-watchers-and-queues",
+     "concept": "event-driven asset watchers and queues",
+     "question": "How does event-driven scheduling with message queues differ from asset scheduling and from sensors?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Queue triggers wake DAGs on external events; assets announce produced data; sensors wait inside a run already created.",
+     "sixty": "Asset scheduling reacts to data produced by Airflow tasks. Event-driven scheduling extends the idea to external systems: a trigger watches a message queue and creates DAG runs when messages arrive, with the triggerer holding the wait efficiently. Sensors differ fundamentally: the run already exists and a task occupies the wait. Choosing queue triggers suits file-arrival or webhook-style workloads with irregular timing; assets suit producer-consumer data contracts; sensors suit in-run readiness checks. All three need idempotency, because events can duplicate and arrive out of order. Worked proof: SQS message {\"file\": \"orders_2026-03-04.csv\"} triggers ingest DAG with that payload in conf; duplicate message creates a second run that must no-op on the same file key.",
+     "proof": {
+      "label": "event-driven asset watchers and queues",
+      "code": "# worked proof: event-driven asset watchers and queues\n# SQS message {\"file\": \"orders_2026-03-04.csv\"} triggers ingest DAG with that payload in conf; duplicate message creates a second run that must no-op on the same file key.",
+      "note": "SQS message {\"file\": \"orders_2026-03-04.csv\"} triggers ingest DAG with that payload in conf; duplicate message creates a second run that must no-op on the same file key."
+     },
+     "wrongAnswer": "Event-driven runs guarantee exactly-once processing of each message.",
+     "trap": "Replace every sensor with queue triggers?",
+     "trapAnswer": "Only where an external event truly exists. Inventing queues to signal internal readiness adds infrastructure assets already cover.",
+     "followUps": [
+      {
+       "q": "Triggerer down — what happens to events?",
+       "a": "Messages wait in the queue if retention allows; on recovery, expect a burst and design run creation and pools for it."
+      },
+      {
+       "q": "How do you bound run storms from chatty queues?",
+       "a": "Coalesce or batch messages, cap max_active_runs, and make each run cheap to no-op when its payload was already processed."
+      }
+     ],
+     "drillPattern": "event-driven-asset-watchers-and-queues",
+     "links": [
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      },
+      {
+       "label": "How To Use Deferrable Sensors In Airflow",
+       "href": "/how-to/how-to-use-deferrable-sensors-in-airflow/"
+      },
+      {
+       "label": "Asset Based Orchestration",
+       "href": "/glossary/asset-based-orchestration/"
+      }
+     ],
+     "drill": {
+      "label": "event-driven asset watchers and queues",
+      "href": "/practice/airflow-fundamentals/q/event-driven-asset-watchers-and-queues/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-12",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-sql-operator-parameter-binding",
+     "concept": "SQL operator parameter binding",
+     "question": "How do you pass the interval bounds into a warehouse SQL task without string interpolation, and why does it matter?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Bind parameters through the operator; interpolation invites injection, quoting bugs, and uncacheable query plans.",
+     "sixty": "SQL operators accept parameters that the hook binds through the database driver, separating values from SQL text. Interpolating dates or conf values into the SQL string breaks on quotes, opens injection when values come from triggers, and defeats query-plan and result caching because every run is a new string. Templating still has a place for identifiers like table names, which cannot be bound, but those must come from allowlists in code, never from run conf. Version note: use the common SQL provider operator in Airflow 3 estates, not removed legacy operators. Worked proof: SQLExecuteQueryOperator(sql=\"DELETE FROM fct WHERE ds=%(ds)s\", parameters={\"ds\": \"{{ ds }}\"}); the driver binds the date, warehouse sees one stable statement shape.",
+     "proof": {
+      "label": "SQL operator parameter binding",
+      "code": "# worked proof: sql operator parameter binding\n# SQLExecuteQueryOperator(sql=\"DELETE FROM fct WHERE ds=%(ds)s\", parameters={\"ds\": \"{{ ds }}\"}); the driver binds the date, warehouse sees one stable statement shape.",
+      "note": "SQLExecuteQueryOperator(sql=\"DELETE FROM fct WHERE ds=%(ds)s\", parameters={\"ds\": \"{{ ds }}\"}); the driver binds the date, warehouse sees one stable statement shape."
+     },
+     "wrongAnswer": "Templating every value into SQL is equivalent because Jinja escapes quotes.",
+     "trap": "Table name from conf, templated straight in?",
+     "trapAnswer": "Identifiers cannot be bound, so allowlist them in code and reject anything else; conf is untrusted input.",
+     "followUps": [
+      {
+       "q": "Multi-statement SQL in one task?",
+       "a": "Check operator split-statements behaviour and transaction semantics; partial completion inside one task complicates retry idempotency."
+      },
+      {
+       "q": "How do you see the final SQL in logs safely?",
+       "a": "Log the statement shape and bound values separately, masking anything sensitive; never log credentials from the connection."
+      }
+     ],
+     "drillPattern": "sql-operator-parameter-binding",
+     "links": [
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      },
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      },
+      {
+       "label": "Airflow Dbt Snowflake Orchestration Guide",
+       "href": "/articles/snowflake-dbt-projects-airflow-orchestration/"
+      }
+     ],
+     "drill": {
+      "label": "sql operator parameter binding",
+      "href": "/practice/airflow-fundamentals/q/sql-operator-parameter-binding/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-14",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-file-and-object-storage-sensors-in-practice",
+     "concept": "file and object-storage sensors in practice",
+     "question": "Configure a sensor for a partner file landing in object storage: mode, timeout, and what the downstream task should trust.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Deferrable sensor, bounded timeout, and downstream reads the exact key the sensor confirmed — not a fresh listing.",
+     "sixty": "A file or object-storage sensor should defer so waiting costs triggerer capacity, not a worker slot, with a timeout aligned to the partner SLA plus escalation. When it succeeds, downstream should consume the specific key or partition confirmed, because listing the bucket again races with late or partial uploads. Partial-file risk needs a completion marker or size-stability check from the producer contract. Sensor success means presence, not validity; schema and row-count gates still run before publish. Worked proof: S3KeySensor(bucket_key=\"partner/{{ ds }}/_SUCCESS\", deferrable=True, timeout=4*3600, poke_interval=300); load task reads partner/{{ ds }}/data.parquet only after the marker exists.",
+     "proof": {
+      "label": "file and object-storage sensors in practice",
+      "code": "# worked proof: file and object-storage sensors in practice\n# S3KeySensor(bucket_key=\"partner/{{ ds }}/_SUCCESS\", deferrable=True, timeout=4*3600, poke_interval=300); load task reads partner/{{ ds }}/data.parquet only after the marker exists.",
+      "note": "S3KeySensor(bucket_key=\"partner/{{ ds }}/_SUCCESS\", deferrable=True, timeout=4*3600, poke_interval=300); load task reads partner/{{ ds }}/data.parquet only after the marker exists."
+     },
+     "wrongAnswer": "Poke mode is fine for a six-hour wait because the worker is mostly idle.",
+     "trap": "Sensor on the data file itself, no marker?",
+     "trapAnswer": "A half-uploaded file satisfies presence. Contract on a completion marker or atomic rename from the producer.",
+     "followUps": [
+      {
+       "q": "Partner file late beyond timeout — retry or fail?",
+       "a": "Fail the run visibly and alert with partner context; silent retry loops hide an SLA breach consumers feel."
+      },
+      {
+       "q": "Many partner files, one sensor each?",
+       "a": "Map sensors over expected keys or move to event-driven triggers when arrivals are irregular and numerous."
+      }
+     ],
+     "drillPattern": "file-and-object-storage-sensors-in-practice",
+     "links": [
+      {
+       "label": "How To Use Deferrable Sensors In Airflow",
+       "href": "/how-to/how-to-use-deferrable-sensors-in-airflow/"
+      },
+      {
+       "label": "Airflow Deferred Task No Triggerer Running",
+       "href": "/errors/airflow-deferred-task-no-triggerer-running/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      }
+     ],
+     "drill": {
+      "label": "file and object-storage sensors in practice",
+      "href": "/practice/airflow-fundamentals/q/file-and-object-storage-sensors-in-practice/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-15",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-triggerdagrunoperator-semantics",
+     "concept": "TriggerDagRunOperator semantics",
+     "question": "Design a parent DAG triggering a child load: conf, waiting, failure propagation, and reset behaviour.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Pass explicit conf, decide whether the parent waits, and make retriggering idempotent instead of duplicating child runs.",
+     "sixty": "TriggerDagRunOperator creates a child run with conf and optionally waits for completion, polling or deferring. Waiting couples lifecycles: parent failure semantics must reflect child failure, and parent slots are held. Not waiting decouples but loses end-to-end status. Reset behaviour on parent retry decides whether a second child run spawns or the existing one is reused; without care, retries duplicate loads. Child DAGs triggered this way should also run standalone for backfill and debugging, with conf defaults that fail loudly. Worked proof: TriggerDagRunOperator(trigger_dag_id=\"load_region\", conf={\"region\":\"eu\",\"ds\":\"{{ ds }}\"}, wait_for_completion=True, deferrable=True); parent retry reuses the child run identity rather than spawning a twin.",
+     "proof": {
+      "label": "TriggerDagRunOperator semantics",
+      "code": "# worked proof: triggerdagrunoperator semantics\n# TriggerDagRunOperator(trigger_dag_id=\"load_region\", conf={\"region\":\"eu\",\"ds\":\"{{ ds }}\"}, wait_for_completion=True, deferrable=True); parent retry reuses the child run identity rather than spawning a twin.",
+      "note": "TriggerDagRunOperator(trigger_dag_id=\"load_region\", conf={\"region\":\"eu\",\"ds\":\"{{ ds }}\"}, wait_for_completion=True, deferrable=True); parent retry reuses the child run identity rather than spawning a twin."
+     },
+     "wrongAnswer": "Parent retry automatically reuses the child run, so duplicates are impossible.",
+     "trap": "Wait in poke mode for a two-hour child?",
+     "trapAnswer": "Defer the wait so the parent releases its worker; a held slot for two hours is capacity theft.",
+     "followUps": [
+      {
+       "q": "Child needs the parent's logical date?",
+       "a": "Pass it in conf explicitly; implicit date alignment across DAGs is fragile and invisible in review."
+      },
+      {
+       "q": "When is triggering the wrong tool?",
+       "a": "When consumers merely react to produced data — assets decouple better than parent-child coupling."
+      }
+     ],
+     "drillPattern": "triggerdagrunoperator-semantics",
+     "links": [
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "How To Trigger Dags Via The Rest Api In Airflow",
+       "href": "/how-to/how-to-trigger-dags-via-the-rest-api-in-airflow/"
+      },
+      {
+       "label": "Idempotent Dbt Airflow Reruns Merge Keys Partition Overwrite Backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "triggerdagrunoperator semantics",
+      "href": "/practice/airflow-fundamentals/q/triggerdagrunoperator-semantics/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-18",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-rest-api-triggering-and-auth",
+     "concept": "REST API triggering and auth",
+     "question": "An external system must trigger a DAG and poll its result. Design the API interaction and its security.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Authenticated API call with idempotent run identity, least-privilege role, and polling with backoff — never shared admin tokens.",
+     "sixty": "The Airflow REST API can create DAG runs with conf and logical date, and read run and task state for polling. Version note: Airflow 3 serves the API from the API server with current auth managers; 2.x experimental API habits and basic-auth assumptions need rechecking. Give the external system a dedicated identity with permission only to trigger and read that DAG, store its credential in the caller's secret store, and make run identity deterministic so caller retries do not duplicate loads. Poll with backoff and a deadline, not a tight loop. Worked proof: POST /api/v2/dags/reload_region/dagRuns with conf {region, ds} and a deterministic dag_run_id; caller retries reuse the id and receive the existing run instead of a duplicate.",
+     "proof": {
+      "label": "REST API triggering and auth",
+      "code": "# worked proof: rest api triggering and auth\n# POST /api/v2/dags/reload_region/dagRuns with conf {region, ds} and a deterministic dag_run_id; caller retries reuse the id and receive the existing run instead of a duplicate.",
+      "note": "POST /api/v2/dags/reload_region/dagRuns with conf {region, ds} and a deterministic dag_run_id; caller retries reuse the id and receive the existing run instead of a duplicate."
+     },
+     "wrongAnswer": "Sharing one admin API token across systems is fine if the network is private.",
+     "trap": "Poll run state every second until done?",
+     "trapAnswer": "Backoff polling or use callbacks/webhooks from the DAG; tight loops tax the API server everyone shares.",
+     "followUps": [
+      {
+       "q": "Caller needs task-level failure detail?",
+       "a": "Read task instance states and log links through the API with the same scoped identity; do not grant broader access for convenience."
+      },
+      {
+       "q": "How do you test the integration safely?",
+       "a": "Trigger a staging DAG with harmless conf and assert run creation, idempotent retry, and failure reporting end to end."
+      }
+     ],
+     "drillPattern": "rest-api-triggering-and-auth",
+     "links": [
+      {
+       "label": "How To Trigger Dags Via The Rest Api In Airflow",
+       "href": "/how-to/how-to-trigger-dags-via-the-rest-api-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Tasks Cli Reference",
+       "href": "/reference/airflow-tasks-cli-reference/"
+      }
+     ],
+     "drill": {
+      "label": "rest api triggering and auth",
+      "href": "/practice/airflow-fundamentals/q/rest-api-triggering-and-auth/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-19",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-deferrable-custom-triggers",
+     "concept": "deferrable custom triggers",
+     "question": "When do you write a custom trigger instead of using a deferrable sensor, and what must the trigger never do?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Custom triggers wait asynchronously on your condition; they must stay lightweight, serialisable, and free of blocking calls.",
+     "sixty": "A trigger is an async class the triggerer runs: it polls or listens for a condition and yields a TriggerEvent when satisfied, resuming the deferred task. Write one when no provider sensor covers the condition — a custom API state, a queue depth, a file pattern with business logic. Triggers must not block the event loop, hold heavy state, or do the task's real work; they only decide readiness. Their arguments must serialise so the triggerer can persist and restart them safely. Worked proof: class PartnerReadyTrigger(BaseTrigger): async def run(self): while not await api.file_ready(self.ds): await asyncio.sleep(60); yield TriggerEvent({\"key\": key}). Task defers, worker slot frees.",
+     "proof": {
+      "label": "deferrable custom triggers",
+      "code": "# worked proof: deferrable custom triggers\n# class PartnerReadyTrigger(BaseTrigger): async def run(self): while not await api.file_ready(self.ds): await asyncio.sleep(60); yield TriggerEvent({\"key\": key}). Task defers, worker slot frees.",
+      "note": "class PartnerReadyTrigger(BaseTrigger): async def run(self): while not await api.file_ready(self.ds): await asyncio.sleep(60); yield TriggerEvent({\"key\": key}). Task defers, worker slot frees."
+     },
+     "wrongAnswer": "Triggers run on workers, so heavy computation inside them is acceptable.",
+     "trap": "Put the load logic in the trigger to save a task?",
+     "trapAnswer": "Triggers are shared async infrastructure; heavy work there stalls every deferred task in the deployment.",
+     "followUps": [
+      {
+       "q": "Trigger crashes — what happens to the task?",
+       "a": "The deferred task fails or is rescheduled depending on handling; test trigger failure paths, not only success."
+      },
+      {
+       "q": "How do you test a trigger?",
+       "a": "Unit-test the async condition with mocked clients and assert the emitted event payload; integration-test deferral in staging."
+      }
+     ],
+     "drillPattern": "deferrable-custom-triggers",
+     "links": [
+      {
+       "label": "How To Write Deferrable Operators In Airflow",
+       "href": "/how-to/how-to-write-deferrable-operators-in-airflow/"
+      },
+      {
+       "label": "How To Use Deferrable Sensors In Airflow",
+       "href": "/how-to/how-to-use-deferrable-sensors-in-airflow/"
+      },
+      {
+       "label": "Airflow Deferred Task No Triggerer Running",
+       "href": "/errors/airflow-deferred-task-no-triggerer-running/"
+      }
+     ],
+     "drill": {
+      "label": "deferrable custom triggers",
+      "href": "/practice/airflow-fundamentals/q/deferrable-custom-triggers/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-23",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-connection-testing-and-rotation-drills",
+     "concept": "connection testing and rotation drills",
+     "question": "Design a credential rotation drill for warehouse connections that proves rotation works before the real expiry does.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Rotate in staging on a schedule, test the connection through Airflow, and keep rollback credentials until runs prove green.",
+     "sixty": "Connections resolved from a secrets backend can rotate without DAG changes, but only if the path is exercised: update the secret, run connection tests, trigger a canary DAG, and watch real loads before revoking the old credential. Drills expose hidden coupling — tasks with hardcoded passwords, hooks caching clients, or environments pointing at different backends. Version note: Airflow 3 connection testing and API surfaces differ from 2.x habits; script against the installed version. Rotation that has never been rehearsed is a hope, not a control. Worked proof: Quarterly drill: rotate staging Snowflake password in the backend, airflow connections test passes, canary load succeeds, then production rotation follows the same runbook with old credential revoked last.",
+     "proof": {
+      "label": "connection testing and rotation drills",
+      "code": "# worked proof: connection testing and rotation drills\n# Quarterly drill: rotate staging Snowflake password in the backend, airflow connections test passes, canary load succeeds, then production rotation follows the same runbook with old credential revoked last.",
+      "note": "Quarterly drill: rotate staging Snowflake password in the backend, airflow connections test passes, canary load succeeds, then production rotation follows the same runbook with old credential revoked last."
+     },
+     "wrongAnswer": "If the secrets backend is configured, rotation is automatically safe.",
+     "trap": "Rotate production first, staging rarely matters?",
+     "trapAnswer": "Production is where an untested rotation becomes an outage. Staging proves the mechanism; production repeats it.",
+     "followUps": [
+      {
+       "q": "Task still fails after rotation with old password?",
+       "a": "Hunt hardcoded credentials and long-lived cached clients; the drill's job is finding exactly that coupling."
+      },
+      {
+       "q": "Who owns rotation cadence?",
+       "a": "Platform owns mechanism and drill; data owners own confirming their loads stayed green after each rotation."
+      }
+     ],
+     "drillPattern": "connection-testing-and-rotation-drills",
+     "links": [
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      },
+      {
+       "label": "Airflow Connections Cli Reference",
+       "href": "/reference/airflow-connections-cli-reference/"
+      },
+      {
+       "label": "Airflow Connection Uri Builder",
+       "href": "/tools/airflow-connection-uri-builder/"
+      }
+     ],
+     "drill": {
+      "label": "connection testing and rotation drills",
+      "href": "/practice/airflow-fundamentals/q/connection-testing-and-rotation-drills/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-24",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-scheduler-high-availability",
+     "concept": "scheduler high availability",
+     "question": "Design scheduler HA for a critical estate: what fails over, what must never run twice, and what still hurts?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Multiple schedulers share work through database coordination; correctness rests on locking, not on a single hero process.",
+     "sixty": "Airflow supports running multiple scheduler replicas that coordinate through the metadata database, so one scheduler dying does not stop run creation or task dispatch. The database becomes the critical dependency: its availability and latency bound the whole control plane. Version note: Airflow 3 separates DAG processing and API serving, so HA design covers scheduler, DAG processor, triggerer, and API server as distinct components. Failover testing matters: kill a scheduler in staging and measure scheduling lag, rather than assuming replicas equal resilience. Worked proof: Two scheduler replicas, one terminated mid-loop: the survivor continues creating runs with seconds of added lag; no duplicate runs because database locking arbitrates claims.",
+     "proof": {
+      "label": "scheduler high availability",
+      "code": "# worked proof: scheduler high availability\n# Two scheduler replicas, one terminated mid-loop: the survivor continues creating runs with seconds of added lag; no duplicate runs because database locking arbitrates claims.",
+      "note": "Two scheduler replicas, one terminated mid-loop: the survivor continues creating runs with seconds of added lag; no duplicate runs because database locking arbitrates claims."
+     },
+     "wrongAnswer": "Running two schedulers doubles throughput linearly with no coordination cost.",
+     "trap": "HA scheduler, single metadata database on one small instance?",
+     "trapAnswer": "Then the database is the outage. Control-plane HA includes managed, backed-up, monitored database capacity.",
+     "followUps": [
+      {
+       "q": "Triggerer HA considerations?",
+       "a": "Triggerers also scale horizontally; deferred tasks redistribute, but a triggerer outage still stalls event-driven waits."
+      },
+      {
+       "q": "How do you prove HA before an incident?",
+       "a": "Game-day kills in staging per component, measuring lag and duplicate-run absence, with runbooks updated from evidence."
+      }
+     ],
+     "drillPattern": "scheduler-high-availability",
+     "links": [
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      },
+      {
+       "label": "Airflow Best Practices",
+       "href": "/cheatsheets/airflow-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "scheduler high availability",
+      "href": "/practice/airflow-fundamentals/q/scheduler-high-availability/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-28",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-multi-producer-asset-conditions",
+     "concept": "multi-producer asset conditions",
+     "question": "A consumer needs both orders and payments assets fresh, but either reference asset suffices. Express and defend the condition.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Asset conditions compose with AND and OR; the consumer declares the contract instead of polling producer tasks.",
+     "sixty": "Airflow 3 asset scheduling supports boolean conditions over assets, so a consumer can require orders AND payments, plus either of two reference feeds, before a run is created. This replaces sensor webs with a declared data contract evaluated by the scheduler. Design care: OR branches can mask a permanently dead producer, so monitor asset event freshness per producer separately. Conditions answer readiness of data, not quality; gates still validate content after the run starts. Worked proof: schedule=(Asset(\"orders\") & Asset(\"payments\")) | Asset(\"reference_override\") style condition; run created only when the required combination has fresh events since last run.",
+     "proof": {
+      "label": "multi-producer asset conditions",
+      "code": "# worked proof: multi-producer asset conditions\n# schedule=(Asset(\"orders\") & Asset(\"payments\")) | Asset(\"reference_override\") style condition; run created only when the required combination has fresh events since last run.",
+      "note": "schedule=(Asset(\"orders\") & Asset(\"payments\")) | Asset(\"reference_override\") style condition; run created only when the required combination has fresh events since last run."
+     },
+     "wrongAnswer": "Asset conditions require polling sensors to evaluate AND combinations.",
+     "trap": "OR condition hides a dead producer for weeks?",
+     "trapAnswer": "Yes — monitor each asset's event age independently and alert on producer silence, not only consumer runs.",
+     "followUps": [
+      {
+       "q": "Consumer must not rerun for the same asset versions?",
+       "a": "Asset scheduling tracks events consumed per run; validate partition identity in-task for belt-and-braces idempotency."
+      },
+      {
+       "q": "Condition too complex to debug?",
+       "a": "Simplify the contract or split consumers; an unreadable boolean is an incident waiting for its author to leave."
+      }
+     ],
+     "drillPattern": "multi-producer-asset-conditions",
+     "links": [
+      {
+       "label": "Airflow Asset Data Aware Scheduling Data Quality Gates",
+       "href": "/articles/airflow-asset-data-aware-scheduling-data-quality-gates/"
+      },
+      {
+       "label": "Asset Based Orchestration",
+       "href": "/glossary/asset-based-orchestration/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      }
+     ],
+     "drill": {
+      "label": "multi-producer asset conditions",
+      "href": "/practice/airflow-fundamentals/q/multi-producer-asset-conditions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-33",
+     "questionType": "experienced"
     }
    ]
   },
@@ -2223,6 +3141,516 @@
      "proofKind": "Illustrative",
      "trapAnswer": "They beat plaintext in Git but leak through process inspection and config dumps, and rotation means redeploying workers. Acceptable for small setups, not the target state.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-isolated-python-task-environments",
+     "concept": "isolated Python task environments",
+     "question": "When do @task.virtualenv or @task.external_python beat baking dependencies into the worker image?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Isolated environments pin per-task dependencies; the worker image stays lean, but startup and caching become your problem.",
+     "sixty": "TaskFlow isolated-environment decorators run a callable in a virtualenv or a prebuilt external Python, so a task needing a conflicting library version does not force the whole deployment to carry it. Costs are environment creation time, package download or cache management, and restrictions on what the callable can import from the DAG file. Baking into the image is simpler and faster when dependencies are shared and stable. Version note: Airflow 3 workers no longer need direct metadata-database access, which makes isolated task environments cleaner than in 2.x. Worked proof: @task.virtualenv(requirements=[\"pandas==2.2.*\"], system_site_packages=False) parses a legacy file; the rest of the DAG runs on the deployment's pandas 3 without conflict.",
+     "proof": {
+      "label": "isolated Python task environments",
+      "code": "# worked proof: isolated python task environments\n# @task.virtualenv(requirements=[\"pandas==2.2.*\"], system_site_packages=False) parses a legacy file; the rest of the DAG runs on the deployment's pandas 3 without conflict.",
+      "note": "@task.virtualenv(requirements=[\"pandas==2.2.*\"], system_site_packages=False) parses a legacy file; the rest of the DAG runs on the deployment's pandas 3 without conflict."
+     },
+     "wrongAnswer": "Virtualenv tasks remove the need to pin anything because pip resolves latest.",
+     "trap": "Use virtualenv for every task to be safe?",
+     "trapAnswer": "Then every task pays environment setup and cache invalidation; isolation is a targeted tool for conflicts, not a default.",
+     "followUps": [
+      {
+       "q": "Callable needs a helper from the DAG module?",
+       "a": "Isolated callables must be self-contained or import from installed packages; closure over DAG-file objects breaks across the boundary."
+      },
+      {
+       "q": "No internet on workers — still viable?",
+       "a": "Only with a local package index or prebuilt environments; otherwise bake dependencies into images where build-time access exists."
+      }
+     ],
+     "drillPattern": "isolated-python-task-environments",
+     "links": [
+      {
+       "label": "How To Use Taskflow Api In Airflow",
+       "href": "/how-to/how-to-use-taskflow-api-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Best Practices",
+       "href": "/cheatsheets/airflow-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "isolated python task environments",
+      "href": "/practice/airflow-fundamentals/q/isolated-python-task-environments/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-07",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-variables-versus-environment-configuration",
+     "concept": "Variables versus environment configuration",
+     "question": "Airflow Variables, environment variables, and connections — what belongs in each, and what is the parse-time trap?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Variables are runtime config, environment is deployment config, connections are credentials; none belong in parse-time code.",
+     "sixty": "Variables store small runtime values tasks read during execution; environment variables configure the deployment itself and can back Variables and connections by naming convention; connections hold credentialed endpoints. Reading a Variable at DAG-file top level hits the metadata database on every parse loop, slowing scheduling for every DAG. Read inside tasks, or template it so resolution happens at execution. Secrets belong in connections via a secrets backend, not Variables, which are visible in the UI to anyone with access. Worked proof: Bad: THRESHOLD = Variable.get(\"dq_threshold\") at module level, queried each parse. Good: threshold = Variable.get(...) inside the task, or env-backed AIRFLOW_VAR_DQ_THRESHOLD resolved at runtime.",
+     "proof": {
+      "label": "Variables versus environment configuration",
+      "code": "# worked proof: variables versus environment configuration\n# Bad: THRESHOLD = Variable.get(\"dq_threshold\") at module level, queried each parse. Good: threshold = Variable.get(...) inside the task, or env-backed AIRFLOW_VAR_DQ_THRESHOLD resolved at runtime.",
+      "note": "Bad: THRESHOLD = Variable.get(\"dq_threshold\") at module level, queried each parse. Good: threshold = Variable.get(...) inside the task, or env-backed AIRFLOW_VAR_DQ_THRESHOLD resolved at runtime."
+     },
+     "wrongAnswer": "Variables are the right home for passwords because the UI masks them.",
+     "trap": "Cache the Variable at import to fix parse cost?",
+     "trapAnswer": "Then changes need scheduler restarts and stale values run silently. Move the read into the task where freshness is correct.",
+     "followUps": [
+      {
+       "q": "Config differs per environment — Variable or env?",
+       "a": "Deployment-shaped values belong in environment or infrastructure config; Variables suit values operators tune without redeploying."
+      },
+      {
+       "q": "How do you test code reading Variables?",
+       "a": "Inject values through environment-backed variables in tests instead of mocking the metadata database."
+      }
+     ],
+     "drillPattern": "variables-versus-environment-configuration",
+     "links": [
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Connections Cli Reference",
+       "href": "/reference/airflow-connections-cli-reference/"
+      }
+     ],
+     "drill": {
+      "label": "variables versus environment configuration",
+      "href": "/practice/airflow-fundamentals/q/variables-versus-environment-configuration/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-08",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-expand-kwargs-and-partial-in-dynamic-mapping",
+     "concept": "expand_kwargs and partial in dynamic mapping",
+     "question": "Beyond expand over a list: when do partial and expand_kwargs earn their place in mapped tasks?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Partial fixes shared arguments once; expand_kwargs maps differing argument sets per instance without wrapper code.",
+     "sixty": "Dynamic mapping creates task instances at runtime from upstream output. partial binds arguments common to every instance — connection, mode, warehouse — while expand varies one argument and expand_kwargs varies several per instance from dictionaries. This keeps one task definition honest across dozens of tables or regions, each instance independently retryable and visible. Guardrails: cap mapped instances, because a runaway upstream list becomes thousands of tasks; and make instance identity stable so clearing and rerunning target the right slice. Worked proof: load.partial(conn_id=\"snowflake_prod\", mode=\"merge\").expand_kwargs([{\"table\":\"orders\",\"key\":\"id\"},{\"table\":\"returns\",\"key\":\"return_id\"}]) creates two instances sharing connection and mode.",
+     "proof": {
+      "label": "expand_kwargs and partial in dynamic mapping",
+      "code": "# worked proof: expand_kwargs and partial in dynamic mapping\n# load.partial(conn_id=\"snowflake_prod\", mode=\"merge\").expand_kwargs([{\"table\":\"orders\",\"key\":\"id\"},{\"table\":\"returns\",\"key\":\"return_id\"}]) creates two instances sharing connection and mode.",
+      "note": "load.partial(conn_id=\"snowflake_prod\", mode=\"merge\").expand_kwargs([{\"table\":\"orders\",\"key\":\"id\"},{\"table\":\"returns\",\"key\":\"return_id\"}]) creates two instances sharing connection and mode."
+     },
+     "wrongAnswer": "Mapped tasks share one retry, so one bad table reruns every table.",
+     "trap": "Expand over ten thousand files by default?",
+     "trapAnswer": "Cap mapping and batch small files; task-instance overhead per file will swamp scheduler and metadata store.",
+     "followUps": [
+      {
+       "q": "How do you debug one mapped instance?",
+       "a": "Each instance has its own logs and map index; the UI groups them, and clearing can target a single instance."
+      },
+      {
+       "q": "Mapped task output feeding one join?",
+       "a": "Downstream receives collected outputs; design the join trigger rule for partial mapped failure explicitly."
+      }
+     ],
+     "drillPattern": "expand-kwargs-and-partial-in-dynamic-mapping",
+     "links": [
+      {
+       "label": "Airflow Dynamic Task Mapping Patterns Limits",
+       "href": "/articles/airflow-dynamic-task-mapping-patterns-limits/"
+      },
+      {
+       "label": "How To Use Dynamic Task Mapping In Airflow",
+       "href": "/how-to/how-to-use-dynamic-task-mapping-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "expand_kwargs and partial in dynamic mapping",
+      "href": "/practice/airflow-fundamentals/q/expand-kwargs-and-partial-in-dynamic-mapping/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-16",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-remote-task-logging-and-secret-masking",
+     "concept": "remote task logging and secret masking",
+     "question": "Design task logging for a multi-worker deployment: where logs live, retention, and keeping secrets out.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Remote log storage outlives workers; masking and discipline keep credentials out of logs that everyone can read.",
+     "sixty": "Worker-local logs die with the worker and scatter debugging across the fleet, so production deployments ship task logs to remote object storage with retention aligned to audit needs. Airflow masks known secret values from connections and Variables in logs, but masking is a safety net, not permission to print config: custom code can transform a secret before printing and defeat matching. Log business keys, row counts, and query identifiers for tracing; never log connection strings, tokens, or full payloads containing personal data. Worked proof: Remote logging to object storage with 90-day retention; a task logs region, ds, rows_loaded, and warehouse query id — enough to trace without exposing the Snowflake password it used.",
+     "proof": {
+      "label": "remote task logging and secret masking",
+      "code": "# worked proof: remote task logging and secret masking\n# Remote logging to object storage with 90-day retention; a task logs region, ds, rows_loaded, and warehouse query id — enough to trace without exposing the Snowflake password it used.",
+      "note": "Remote logging to object storage with 90-day retention; a task logs region, ds, rows_loaded, and warehouse query id — enough to trace without exposing the Snowflake password it used."
+     },
+     "wrongAnswer": "Secret masking means printing connection config is safe because Airflow redacts it.",
+     "trap": "Keep logs forever, storage is cheap?",
+     "trapAnswer": "Retention is also exposure: old logs accumulate sensitive context. Set policy-driven retention and lifecycle deletion.",
+     "followUps": [
+      {
+       "q": "Logs missing for a failed Kubernetes task?",
+       "a": "Check pod deletion timing versus log collection and remote logging configuration; the pod may vanish before logs ship."
+      },
+      {
+       "q": "Structured logging from tasks?",
+       "a": "Emit consistent key-value lines for business keys so log search can reconstruct a slice's journey across tasks."
+      }
+     ],
+     "drillPattern": "remote-task-logging-and-secret-masking",
+     "links": [
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "How To Build Audit Trail In Airflow",
+       "href": "/how-to/how-to-build-audit-trail-in-airflow/"
+      },
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "remote task logging and secret masking",
+      "href": "/practice/airflow-fundamentals/q/remote-task-logging-and-secret-masking/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-20",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-jinja-macros-and-templated-fields",
+     "concept": "Jinja macros and templated fields",
+     "question": "Which task arguments actually get Jinja-templated, how do macros help, and what is the classic silent failure?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Only declared template fields render; a date string in a non-templated argument reaches the warehouse literally, braces and all.",
+     "sixty": "Operators declare template_fields; only those arguments pass through Jinja with context such as ds, data_interval_start, and macros for date arithmetic. Passing a templated string into an argument that is not a template field sends the literal braces downstream, often failing obscurely or, worse, matching nothing and loading zero rows successfully. Custom operators must declare their template fields explicitly. Prefer interval bounds over ds arithmetic for non-daily schedules, and render-check templates in tests for a known logical date. Worked proof: sql=\"... WHERE ds='{{ ds }}'\" renders because sql is templated; op_kwargs={\"ds\": \"{{ ds }}\"} in a custom operator without template_fields arrives as the literal string {{ ds }}.",
+     "proof": {
+      "label": "Jinja macros and templated fields",
+      "code": "# worked proof: jinja macros and templated fields\n# sql=\"... WHERE ds='{{ ds }}'\" renders because sql is templated; op_kwargs={\"ds\": \"{{ ds }}\"} in a custom operator without template_fields arrives as the literal string {{ ds }}.",
+      "note": "sql=\"... WHERE ds='{{ ds }}'\" renders because sql is templated; op_kwargs={\"ds\": \"{{ ds }}\"} in a custom operator without template_fields arrives as the literal string {{ ds }}."
+     },
+     "wrongAnswer": "Jinja renders in every string argument of every operator automatically.",
+     "trap": "Use macros.ds_add(ds, -1) everywhere for yesterday?",
+     "trapAnswer": "For non-daily intervals that arithmetic drifts from the owned slice; interval bounds are the contract, macros are convenience.",
+     "followUps": [
+      {
+       "q": "How do you add a custom macro?",
+       "a": "Register user-defined macros on the DAG and keep them pure functions of context; side effects in rendering break retries and tests."
+      },
+      {
+       "q": "Template renders empty string silently — guard?",
+       "a": "Assert rendered bounds non-empty in the task or test rendering for representative dates, including month boundaries."
+      }
+     ],
+     "drillPattern": "jinja-macros-and-templated-fields",
+     "links": [
+      {
+       "label": "How To Use Taskflow Api In Airflow",
+       "href": "/how-to/how-to-use-taskflow-api-in-airflow/"
+      },
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      },
+      {
+       "label": "Airflow Data Interval Calculator",
+       "href": "/tools/airflow-data-interval-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "jinja macros and templated fields",
+      "href": "/practice/airflow-fundamentals/q/jinja-macros-and-templated-fields/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-21",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-custom-operator-authoring",
+     "concept": "custom operator authoring",
+     "question": "Write the skeleton of a custom operator worth merging: what must it declare, return, and never do?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Declare template fields, keep execute idempotent and hook-based, return small metadata, and never read config at parse time.",
+     "sixty": "A mergeable custom operator subclasses BaseOperator, declares template_fields for Jinja-rendered arguments, builds its client through a hook and connection ID inside execute, and returns small metadata for XCom. It must be idempotent under retry, respect execution_timeout, and log business keys without secrets. It never queries databases or APIs at import or construction time, because construction happens during parsing. Version note: Airflow 3 operator authoring should target current provider and core APIs, not removed 2.x internals. Worked proof: class LoadOperator(BaseOperator): template_fields=(\"ds\",); def execute(self, context): hook=WarehouseHook(conn_id=self.conn_id); rows=hook.load(self.ds); return {\"rows\": rows}. Retry reloads the same slice safely.",
+     "proof": {
+      "label": "custom operator authoring",
+      "code": "# worked proof: custom operator authoring\n# class LoadOperator(BaseOperator): template_fields=(\"ds\",); def execute(self, context): hook=WarehouseHook(conn_id=self.conn_id); rows=hook.load(self.ds); return {\"rows\": rows}. Retry reloads the same slice safely.",
+      "note": "class LoadOperator(BaseOperator): template_fields=(\"ds\",); def execute(self, context): hook=WarehouseHook(conn_id=self.conn_id); rows=hook.load(self.ds); return {\"rows\": rows}. Retry reloads the same slice safely."
+     },
+     "wrongAnswer": "Custom operators should open their connection in __init__ to fail fast at parse time.",
+     "trap": "Return the loaded DataFrame for downstream convenience?",
+     "trapAnswer": "Returns travel through XCom; return counts and references, keep data in storage or the warehouse.",
+     "followUps": [
+      {
+       "q": "When is a custom operator better than PythonOperator?",
+       "a": "When the pattern repeats across DAGs with shared templating, hooks, and tests; one-off logic stays a task function."
+      },
+      {
+       "q": "How do you unit test execute without a warehouse?",
+       "a": "Mock the hook boundary and assert calls and idempotency logic; integration-test against staging separately."
+      }
+     ],
+     "drillPattern": "custom-operator-authoring",
+     "links": [
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      },
+      {
+       "label": "How To Use Taskflow Api In Airflow",
+       "href": "/how-to/how-to-use-taskflow-api-in-airflow/"
+      },
+      {
+       "label": "How To Test Dags In Airflow",
+       "href": "/how-to/how-to-test-dags-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "custom operator authoring",
+      "href": "/practice/airflow-fundamentals/q/custom-operator-authoring/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-22",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-environment-promotion-for-dags",
+     "concept": "environment promotion for DAGs",
+     "question": "Promote a DAG from dev to staging to production: what changes per environment, and what must never change?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Code stays identical; connections, Variables, schedules, and scale change per environment through configuration, not edits.",
+     "sixty": "Promotion discipline means the same DAG artifact runs everywhere, with environment differences injected through connections, Variables, and deployment config: warehouse target, bucket names, schedule enablement, pool sizes. Editing DAG files per environment guarantees drift and untested production code. Version note: Airflow 3 DAG bundles support versioned deployment of DAG code, strengthening promotion by pinning exactly which bundle each environment runs. Secrets never travel with code; each environment resolves its own credentials from its backend. Worked proof: Same Git commit deployed to staging and prod; conn_id snowflake_target resolves to staging warehouse in one, production in the other; schedule paused in staging by config, not by code edit.",
+     "proof": {
+      "label": "environment promotion for DAGs",
+      "code": "# worked proof: environment promotion for dags\n# Same Git commit deployed to staging and prod; conn_id snowflake_target resolves to staging warehouse in one, production in the other; schedule paused in staging by config, not by code edit.",
+      "note": "Same Git commit deployed to staging and prod; conn_id snowflake_target resolves to staging warehouse in one, production in the other; schedule paused in staging by config, not by code edit."
+     },
+     "wrongAnswer": "Commenting out the schedule in dev copies is standard promotion practice.",
+     "trap": "Copy production connections into staging for realism?",
+     "trapAnswer": "That points staging writes at production data. Realism comes from data shape, not shared credentials.",
+     "followUps": [
+      {
+       "q": "How do you prove staging ran the production artifact?",
+       "a": "Record bundle version or commit per deployment and surface it in run metadata for audit."
+      },
+      {
+       "q": "Config drift between environments — detect how?",
+       "a": "Diff effective connections, Variables, and pools as code-reviewed infrastructure, not UI clicks nobody recorded."
+      }
+     ],
+     "drillPattern": "environment-promotion-for-dags",
+     "links": [
+      {
+       "label": "How To Version Dags Safely In Airflow",
+       "href": "/how-to/how-to-version-dags-safely-in-airflow/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "environment promotion for dags",
+      "href": "/practice/airflow-fundamentals/q/environment-promotion-for-dags/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-26",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-metadata-retention-and-pruning",
+     "concept": "metadata retention and pruning",
+     "question": "The metadata database grows every month and UI queries slow down. Design retention without destroying audit history.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Prune operational metadata on policy, archive what audit needs, and never let growth silently tax the scheduler.",
+     "sixty": "DAG runs, task instances, XCom, and logs accumulate indefinitely unless retention jobs prune them. Design separates operational history needed for debugging and reruns from audit evidence that must persist, archiving the latter to cheaper storage before deletion. Pruning runs on schedule with batching so deletion itself does not lock the database during peak scheduling. Version note: Airflow 3 CLI and configuration for cleanup evolved; verify commands against the installed version and test on a restored copy before production pruning. Worked proof: Policy: task instances and XCom pruned after 90 days in nightly batches, run summaries archived to object storage for two years, pruning job itself a monitored DAG with row-count reporting.",
+     "proof": {
+      "label": "metadata retention and pruning",
+      "code": "# worked proof: metadata retention and pruning\n# Policy: task instances and XCom pruned after 90 days in nightly batches, run summaries archived to object storage for two years, pruning job itself a monitored DAG with row-count reporting.",
+      "note": "Policy: task instances and XCom pruned after 90 days in nightly batches, run summaries archived to object storage for two years, pruning job itself a monitored DAG with row-count reporting."
+     },
+     "wrongAnswer": "Deleting old rows directly with ad-hoc SQL during business hours is fine.",
+     "trap": "Keep everything forever, disk is cheap?",
+     "trapAnswer": "Query latency and backup time are the real costs; unbounded metadata taxes every scheduler loop and UI page.",
+     "followUps": [
+      {
+       "q": "Pruning breaks a needed backfill?",
+       "a": "Backfill needs DAG code and source data, not ancient task instances; archive run summaries for provenance before pruning."
+      },
+      {
+       "q": "How do you size retention?",
+       "a": "From debugging reality and audit requirements per data class, reviewed with compliance, not from default inertia."
+      }
+     ],
+     "drillPattern": "metadata-retention-and-pruning",
+     "links": [
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "How To Build Audit Trail In Airflow",
+       "href": "/how-to/how-to-build-audit-trail-in-airflow/"
+      },
+      {
+       "label": "Airflow Tasks Cli Reference",
+       "href": "/reference/airflow-tasks-cli-reference/"
+      }
+     ],
+     "drill": {
+      "label": "metadata retention and pruning",
+      "href": "/practice/airflow-fundamentals/q/metadata-retention-and-pruning/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-29",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-audit-logging-and-access-review",
+     "concept": "audit logging and access review",
+     "question": "Who cleared that run, edited that connection, or paused the DAG? Design auditability for a regulated estate.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Audit logs capture actor, action, and object; review them on cadence and alert on sensitive actions in real time.",
+     "sixty": "Airflow records user actions — DAG pauses, clears, connection edits, Variable changes — in audit logs attributable to authenticated identities. Regulated estates ship these logs to a SIEM, alert on sensitive actions such as connection modification or mass clears, and review access quarterly against team membership. Shared admin accounts destroy attribution, so individual identities with scoped roles are prerequisite. Version note: Airflow 3 auth managers change identity plumbing; audit design must verify actor identity survives the chosen provider. Worked proof: Connection edit at 02:13 by a named identity triggers a SIEM alert; quarterly review revokes two departed engineers whose roles still allowed connection access.",
+     "proof": {
+      "label": "audit logging and access review",
+      "code": "# worked proof: audit logging and access review\n# Connection edit at 02:13 by a named identity triggers a SIEM alert; quarterly review revokes two departed engineers whose roles still allowed connection access.",
+      "note": "Connection edit at 02:13 by a named identity triggers a SIEM alert; quarterly review revokes two departed engineers whose roles still allowed connection access."
+     },
+     "wrongAnswer": "Audit logs matter only after an incident, so retention can be minimal.",
+     "trap": "Shared break-glass admin for daily work?",
+     "trapAnswer": "Break-glass is for emergencies with post-use review; daily shared admin makes every action unattributable.",
+     "followUps": [
+      {
+       "q": "Audit task-level data access too?",
+       "a": "Warehouse query history with query tags complements Airflow audit; together they answer who ran what against which data."
+      },
+      {
+       "q": "How long retain audit logs?",
+       "a": "Per regulatory requirement, in tamper-evident storage outside the Airflow database itself."
+      }
+     ],
+     "drillPattern": "audit-logging-and-access-review",
+     "links": [
+      {
+       "label": "Snowflake Rbac Least Privilege Small Data Team Audit",
+       "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+      },
+      {
+       "label": "How To Build Audit Trail In Airflow",
+       "href": "/how-to/how-to-build-audit-trail-in-airflow/"
+      },
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "audit logging and access review",
+      "href": "/practice/airflow-fundamentals/q/audit-logging-and-access-review/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-36",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-multi-team-dag-folder-isolation",
+     "concept": "multi-team DAG folder isolation",
+     "question": "Ten teams share one Airflow deployment. Design folder, ownership, and resource isolation without ten deployments.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Folders and CODEOWNERS per team, pools and queues per workload, scoped roles — isolation by policy, not by deployment sprawl.",
+     "sixty": "Shared deployments fail socially before technically: one team's parse-heavy DAGs slow everyone, one team's backfill starves shared pools, and nobody owns failures. Isolation layers: per-team folders with code ownership and CI, pools and queues budgeted per team, scoped RBAC so teams manage only their DAGs and connections, and cost attribution to make consumption visible. Version note: Airflow 3 DAG bundles can version team code independently. Split deployments only when regulatory or blast-radius needs defeat policy isolation. Worked proof: Team folders with CODEOWNERS review, per-team pool budgets, queue routing for heavy workloads, and monthly cost showback; one team's backfill queues behind its own budget, not everyone's.",
+     "proof": {
+      "label": "multi-team DAG folder isolation",
+      "code": "# worked proof: multi-team dag folder isolation\n# Team folders with CODEOWNERS review, per-team pool budgets, queue routing for heavy workloads, and monthly cost showback; one team's backfill queues behind its own budget, not everyone's.",
+      "note": "Team folders with CODEOWNERS review, per-team pool budgets, queue routing for heavy workloads, and monthly cost showback; one team's backfill queues behind its own budget, not everyone's."
+     },
+     "wrongAnswer": "One shared folder with naming conventions is enough isolation at ten teams.",
+     "trap": "Give every team admin to reduce friction?",
+     "trapAnswer": "Admin for all means attribution and blast radius for none. Scoped roles are the friction that prevents incidents.",
+     "followUps": [
+      {
+       "q": "Parse-time isolation between teams?",
+       "a": "DAG processor capacity and parse-time budgets per folder; one team's heavy file must not delay everyone's scheduling."
+      },
+      {
+       "q": "When do you split deployments after all?",
+       "a": "Hard regulatory boundaries, incompatible upgrade cadences, or proven noisy-neighbour harm policy cannot contain."
+      }
+     ],
+     "drillPattern": "multi-team-dag-folder-isolation",
+     "links": [
+      {
+       "label": "Airflow Pools Concurrency Slots Design",
+       "href": "/articles/airflow-pools-concurrency-slots-design/"
+      },
+      {
+       "label": "How To Use Pools In Airflow",
+       "href": "/how-to/how-to-use-pools-in-airflow/"
+      },
+      {
+       "label": "Airflow Best Practices",
+       "href": "/cheatsheets/airflow-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "multi-team dag folder isolation",
+      "href": "/practice/airflow-fundamentals/q/multi-team-dag-folder-isolation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-39",
+     "questionType": "experienced"
     }
    ]
   },
@@ -2671,6 +4099,210 @@
      "proofKind": "Illustrative",
      "trapAnswer": "First failures usually retry to success; paging then trains ignoring. Alert when automation has exhausted itself or the deadline is threatened.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-kubernetespodoperator-versus-kubernetes-executor",
+     "concept": "KubernetesPodOperator versus Kubernetes executor",
+     "question": "Kubernetes executor for everything, or KubernetesPodOperator for specific tasks — how do you decide?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Executor choice is deployment-wide placement; the pod operator is per-task packaging with its own image and lifecycle.",
+     "sixty": "With the Kubernetes executor every task becomes a pod running the Airflow image, gaining isolation and per-task resources at pod-startup cost. KubernetesPodOperator runs one task as a pod with a custom image, command, and volumes, even when the deployment executor is Celery or Local — ideal for a heavy Spark submit, a GPU job, or a tool that must not enter the Airflow image. Mixing is normal: executor for placement policy, pod operator for exceptional workloads. Log retrieval and pod cleanup settings decide operability either way. Worked proof: Celery deployment; one nightly task uses KubernetesPodOperator(image=\"dbt-runner:1.9\", cmds=[\"dbt\",\"build\"]) so dbt upgrades never force an Airflow image rebuild.",
+     "proof": {
+      "label": "KubernetesPodOperator versus Kubernetes executor",
+      "code": "# worked proof: kubernetespodoperator versus kubernetes executor\n# Celery deployment; one nightly task uses KubernetesPodOperator(image=\"dbt-runner:1.9\", cmds=[\"dbt\",\"build\"]) so dbt upgrades never force an Airflow image rebuild.",
+      "note": "Celery deployment; one nightly task uses KubernetesPodOperator(image=\"dbt-runner:1.9\", cmds=[\"dbt\",\"build\"]) so dbt upgrades never force an Airflow image rebuild."
+     },
+     "wrongAnswer": "Pod operator tasks bypass Airflow retries, pools, and trigger rules.",
+     "trap": "Custom image per task for every task?",
+     "trapAnswer": "Image sprawl becomes the platform: dozens of builds to patch. Reserve custom images for real dependency or resource divergence.",
+     "followUps": [
+      {
+       "q": "Pod succeeds but logs vanish — check what?",
+       "a": "Log fetching configuration and whether pods are deleted before logs are collected; remote logging or get_logs settings decide."
+      },
+      {
+       "q": "Who owns pod resource requests?",
+       "a": "The DAG author declares requests and limits; platform sets namespace quotas so one team cannot starve the cluster."
+      }
+     ],
+     "drillPattern": "kubernetespodoperator-versus-kubernetes-executor",
+     "links": [
+      {
+       "label": "How To Choose Celery Or Kubernetes Executor In Airflow",
+       "href": "/how-to/how-to-choose-celery-or-kubernetes-executor-in-airflow/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      }
+     ],
+     "drill": {
+      "label": "kubernetespodoperator versus kubernetes executor",
+      "href": "/practice/airflow-fundamentals/q/kubernetespodoperator-versus-kubernetes-executor/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-09",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-airflow-3-task-execution-api-architecture",
+     "concept": "Airflow 3 task execution API architecture",
+     "question": "What changed architecturally in Airflow 3 between workers, scheduler, and the metadata database, and why does it matter?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Workers no longer touch the metadata database directly; a task execution API mediates, shrinking the trust boundary.",
+     "sixty": "In Airflow 2, workers held database credentials and wrote task state directly, so any compromised task code could reach control-plane data. Airflow 3 routes worker communication through an API server and task execution API: tasks report state and fetch context over authenticated HTTP, and DAG parsing is separated into a DAG processor. This enables stronger isolation, remote execution, and safer multi-tenancy. Migration impact: code that opened the metadata database from tasks, or relied on direct ORM access, breaks by design and must move to APIs or proper data stores. Worked proof: 2.x task: from airflow.models import Variable with direct DB session works on worker. 3.x: same code has no DB credentials; Variable access resolves through the execution API context instead.",
+     "proof": {
+      "label": "Airflow 3 task execution API architecture",
+      "code": "# worked proof: airflow 3 task execution api architecture\n# 2.x task: from airflow.models import Variable with direct DB session works on worker. 3.x: same code has no DB credentials; Variable access resolves through the execution API context instead.",
+      "note": "2.x task: from airflow.models import Variable with direct DB session works on worker. 3.x: same code has no DB credentials; Variable access resolves through the execution API context instead."
+     },
+     "wrongAnswer": "Airflow 3 workers still need database credentials, just rotated more often.",
+     "trap": "Query the metadata DB from tasks for reporting, it is convenient?",
+     "trapAnswer": "Convenience couples business logic to internal schema that changes across versions. Use the REST API or export metrics to your own store.",
+     "followUps": [
+      {
+       "q": "What does the DAG processor separation buy?",
+       "a": "Parsing untrusted DAG files no longer shares a process with scheduling decisions, improving security and parse scalability."
+      },
+      {
+       "q": "Does this remove the need for secrets backends?",
+       "a": "No. Connections still resolve through backends; the change is who talks to the metadata store, not where credentials live."
+      }
+     ],
+     "drillPattern": "airflow-3-task-execution-api-architecture",
+     "links": [
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      },
+      {
+       "label": "How To Manage Connections And Secrets Backends In Airflow",
+       "href": "/how-to/how-to-manage-connections-and-secrets-backends-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "airflow 3 task execution api architecture",
+      "href": "/practice/airflow-fundamentals/q/airflow-3-task-execution-api-architecture/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-11",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-layered-timeouts-warehouse-versus-task",
+     "concept": "layered timeouts warehouse versus task",
+     "question": "A warehouse query runs three hours inside a task with a thirty-minute timeout. Untangle the timeout layers.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Task timeout kills the Airflow attempt; warehouse statement timeout kills the query — set both, warehouse first.",
+     "sixty": "execution_timeout bounds the Airflow task attempt, but killing the client does not always cancel the warehouse query, which can keep burning credits orphaned. Warehouse-side statement timeouts bound the query itself and should fire before the task timeout, so failure is clean and attributable. Client socket timeouts, pool queue waits, and retry budgets are further layers. Design each layer deliberately: statement timeout from query profile, task timeout above it, alerting on final failure, and query tags so orphaned spend is traceable to DAG and task. Worked proof: Statement timeout 25 min, execution_timeout 30 min, retries 2 with backoff: a runaway query dies in the warehouse at 25, task fails cleanly, no orphaned credits, alert names the query id.",
+     "proof": {
+      "label": "layered timeouts warehouse versus task",
+      "code": "# worked proof: layered timeouts warehouse versus task\n# Statement timeout 25 min, execution_timeout 30 min, retries 2 with backoff: a runaway query dies in the warehouse at 25, task fails cleanly, no orphaned credits, alert names the query id.",
+      "note": "Statement timeout 25 min, execution_timeout 30 min, retries 2 with backoff: a runaway query dies in the warehouse at 25, task fails cleanly, no orphaned credits, alert names the query id."
+     },
+     "wrongAnswer": "execution_timeout guarantees the warehouse query stops when the task dies.",
+     "trap": "Set task timeout very high so queries always finish?",
+     "trapAnswer": "Then runaway queries burn credits for hours. Bounds exist to convert infinite cost into visible failure.",
+     "followUps": [
+      {
+       "q": "How do you find orphaned queries after task kills?",
+       "a": "Query tags carrying DAG and task identity let warehouse history attribute spend even when Airflow lost the client."
+      },
+      {
+       "q": "Retry a timed-out query unchanged?",
+       "a": "Only if timeout was transient contention; a deterministic runaway plan retries into the same wall at full price."
+      }
+     ],
+     "drillPattern": "layered-timeouts-warehouse-versus-task",
+     "links": [
+      {
+       "label": "Airflow Dbt Snowflake Orchestration Guide",
+       "href": "/articles/snowflake-dbt-projects-airflow-orchestration/"
+      },
+      {
+       "label": "How To Configure Retries And Backoff In Airflow",
+       "href": "/how-to/how-to-configure-retries-and-backoff-in-airflow/"
+      },
+      {
+       "label": "Airflow Retry Timeout Calculator",
+       "href": "/tools/airflow-retry-timeout-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "layered timeouts warehouse versus task",
+      "href": "/practice/airflow-fundamentals/q/layered-timeouts-warehouse-versus-task/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-31",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-removed-apis-in-airflow-3-upgrade-checklist",
+     "concept": "removed APIs in Airflow 3 upgrade checklist",
+     "question": "Give the concrete removed-or-changed checklist you would grep for before upgrading an estate from Airflow 2 to 3.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Grep for SubDAGs, schedule_interval, execution_date, SLA callbacks, and direct database access before touching the upgrade.",
+     "sixty": "Airflow 3 removed or changed concrete surfaces: SubDagOperator gone in favour of TaskGroups and dynamic mapping, schedule_interval replaced by schedule, execution_date context renamed around logical date and data intervals, SLA-miss callbacks replaced by deadline alerting, Datasets renamed Assets, and workers losing direct metadata-database access. Each needs a grep-driven inventory across DAGs, plugins, and custom operators, with replacements tested in staging. Version note: this checklist is the difference between an upgrade plan and an upgrade surprise. Worked proof: Inventory script greps imports and context keys across the repo, producing per-DAG findings: three SubDAGs to convert, twelve execution_date uses to migrate, two SLA callbacks to rebuild as deadlines.",
+     "proof": {
+      "label": "removed APIs in Airflow 3 upgrade checklist",
+      "code": "# worked proof: removed apis in airflow 3 upgrade checklist\n# Inventory script greps imports and context keys across the repo, producing per-DAG findings: three SubDAGs to convert, twelve execution_date uses to migrate, two SLA callbacks to rebuild as deadlines.",
+      "note": "Inventory script greps imports and context keys across the repo, producing per-DAG findings: three SubDAGs to convert, twelve execution_date uses to migrate, two SLA callbacks to rebuild as deadlines."
+     },
+     "wrongAnswer": "Airflow 3 is backwards compatible, so DAGs need no code changes.",
+     "trap": "Upgrade first, fix parse errors as they appear?",
+     "trapAnswer": "Parse errors in production mean non-scheduling DAGs. Inventory and staging conversion precede the version bump.",
+     "followUps": [
+      {
+       "q": "Custom plugins and operators in scope?",
+       "a": "Absolutely — they use deeper internals and break first; inventory them before DAG files."
+      },
+      {
+       "q": "How do you sequence conversion versus upgrade?",
+       "a": "Convert to 2.x-compatible replacements first where possible, then upgrade, so each step is independently verifiable."
+      }
+     ],
+     "drillPattern": "removed-apis-in-airflow-3-upgrade-checklist",
+     "links": [
+      {
+       "label": "How To Version Dags Safely In Airflow",
+       "href": "/how-to/how-to-version-dags-safely-in-airflow/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      },
+      {
+       "label": "How To Test Dags In Airflow",
+       "href": "/how-to/how-to-test-dags-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "removed apis in airflow 3 upgrade checklist",
+      "href": "/practice/airflow-fundamentals/q/removed-apis-in-airflow-3-upgrade-checklist/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-38",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3162,6 +4794,363 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Underutilised workers are the symptom of a starved scheduler. More workers wait more expensively; fix decision throughput first.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-assets-rename-and-aliases-in-airflow-3",
+     "concept": "Assets rename and aliases in Airflow 3",
+     "question": "Airflow 3 renamed Datasets to Assets. What actually changed, and what is an asset alias for?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Datasets became Assets with richer events; aliases let one task emit whichever asset the runtime data represents.",
+     "sixty": "Version note: Airflow 2 called these Datasets; Airflow 3 renamed them Assets and expanded event metadata and scheduling expressions. An asset is a named data object tasks declare as outlets; producing tasks emit events, consumer DAGs schedule on them. An alias is a placeholder resolved at runtime, useful when one mapped task writes many tables and the concrete asset name depends on the data processed. The rename is not cosmetic for upgrades: imports, UI language, and some APIs changed, so 2.x dataset code needs migration checks. Worked proof: outlets=[Asset(\"s3://lake/orders\")]; consumer schedule=[Asset(\"s3://lake/orders\")]. With AssetAlias(\"daily_tables\"), a mapped task emits Asset(\"table_a\") or Asset(\"table_b\") per instance via outlet_events.",
+     "proof": {
+      "label": "Assets rename and aliases in Airflow 3",
+      "code": "# worked proof: assets rename and aliases in airflow 3\n# outlets=[Asset(\"s3://lake/orders\")]; consumer schedule=[Asset(\"s3://lake/orders\")]. With AssetAlias(\"daily_tables\"), a mapped task emits Asset(\"table_a\") or Asset(\"table_b\") per instance via outlet_events.",
+      "note": "outlets=[Asset(\"s3://lake/orders\")]; consumer schedule=[Asset(\"s3://lake/orders\")]. With AssetAlias(\"daily_tables\"), a mapped task emits Asset(\"table_a\") or Asset(\"table_b\") per instance via outlet_events."
+     },
+     "wrongAnswer": "Assets are just Datasets renamed, so 2.x code runs unchanged on Airflow 3.",
+     "trap": "Schedule consumers on the alias name directly?",
+     "trapAnswer": "Consumers schedule on concrete assets; the alias is the producer-side indirection that resolves to real assets at emit time.",
+     "followUps": [
+      {
+       "q": "Can asset events carry metadata?",
+       "a": "Yes, events can attach extra key-values such as row counts or partition, which consumers can inspect instead of re-querying blindly."
+      },
+      {
+       "q": "Does emitting an asset event guarantee data quality?",
+       "a": "No. It signals production finished; quality gates still belong in the producer before the outlet task succeeds."
+      }
+     ],
+     "drillPattern": "assets-rename-and-aliases-in-airflow-3",
+     "links": [
+      {
+       "label": "Airflow Asset Data Aware Scheduling Data Quality Gates",
+       "href": "/articles/airflow-asset-data-aware-scheduling-data-quality-gates/"
+      },
+      {
+       "label": "Asset Based Orchestration",
+       "href": "/glossary/asset-based-orchestration/"
+      },
+      {
+       "label": "How To Use Datasets And Data Aware Scheduling In Airflow",
+       "href": "/how-to/how-to-use-datasets-and-data-aware-scheduling-in-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "assets rename and aliases in airflow 3",
+      "href": "/practice/airflow-fundamentals/q/assets-rename-and-aliases-in-airflow-3/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-03",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-airflow-3-deadline-alerting-versus-sla",
+     "concept": "Airflow 3 deadline alerting versus SLA",
+     "question": "What replaced SLA-miss callbacks in Airflow 3, and how do you alert before a freshness deadline is breached?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Airflow 3 deadline alerting replaces SLA misses; alert on predicted breach against a reference time, not after failure.",
+     "sixty": "Version note: Airflow 2 SLA-miss callbacks were limited and were removed in Airflow 3 in favour of deadline alerting, where a DAG declares a deadline relative to a reference such as logical date or run creation, with callbacks when the deadline passes or is at risk. This separates lateness from failure: a green DAG can still breach a freshness promise. Design deadlines from consumer need, alert with time remaining and blocking task, and test by forcing a slow run in staging rather than discovering callback bugs during a breach. Worked proof: Daily mart due 07:00 for a logical date; deadline reference logical_date + 7h with an alert callback. Run still executing at deadline: alert fires naming the blocking task, before consumers open stale dashboards.",
+     "proof": {
+      "label": "Airflow 3 deadline alerting versus SLA",
+      "code": "# worked proof: airflow 3 deadline alerting versus sla\n# Daily mart due 07:00 for a logical date; deadline reference logical_date + 7h with an alert callback. Run still executing at deadline: alert fires naming the blocking task, before consumers open stale dashboards.",
+      "note": "Daily mart due 07:00 for a logical date; deadline reference logical_date + 7h with an alert callback. Run still executing at deadline: alert fires naming the blocking task, before consumers open stale dashboards."
+     },
+     "wrongAnswer": "SLA-miss callbacks from 2.x keep working unchanged after upgrading to 3.",
+     "trap": "Alert only when the DAG fails, deadlines are reporting noise?",
+     "trapAnswer": "Consumers experience lateness, not task states. A successful run finishing after the board meeting still failed the business promise.",
+     "followUps": [
+      {
+       "q": "Deadline reference: logical date or wall clock?",
+       "a": "Logical date anchors the promise to the data slice, so backfills and late starts measure against the same business deadline."
+      },
+      {
+       "q": "How do you avoid deadline alert fatigue?",
+       "a": "Set deadlines from real consumer times with headroom, deduplicate per run, and review breach history monthly to retune."
+      }
+     ],
+     "drillPattern": "airflow-3-deadline-alerting-versus-sla",
+     "links": [
+      {
+       "label": "How To Set Slas And Alerts In Airflow",
+       "href": "/how-to/how-to-set-slas-and-alerts-in-airflow/"
+      },
+      {
+       "label": "Data Freshness Sla Alert Design",
+       "href": "/articles/data-freshness-sla-alert-design/"
+      },
+      {
+       "label": "Airflow 3 Event Driven Scheduling Vs Sensors",
+       "href": "/articles/airflow-3-event-driven-scheduling-vs-sensors/"
+      }
+     ],
+     "drill": {
+      "label": "airflow 3 deadline alerting versus sla",
+      "href": "/practice/airflow-fundamentals/q/airflow-3-deadline-alerting-versus-sla/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-10",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "airflow-dbt-state-selection-from-airflow",
+     "concept": "dbt state selection from Airflow",
+     "question": "How do you run only changed dbt models from Airflow using state selection, and what must Airflow persist between runs?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Persist the production manifest as state; select state:modified+ so Airflow builds changes and their downstream, not everything.",
+     "sixty": "dbt state selection compares the current project manifest against a saved production manifest and selects modified models plus downstream dependents. Airflow's job is orchestration discipline: store the manifest artifact durably after each successful production build, pass its path to the next run, and fall back to a full build when state is missing or stale. Partial builds save warehouse credits but demand trust in the manifest lineage; a corrupted or wrong-environment state silently skips models that needed rebuilding. Worked proof: dbt build --select state:modified+ --state /artifacts/prod-manifest; after success, Airflow uploads the new manifest as the next state. Missing state triggers full build with an alert, never a silent skip.",
+     "proof": {
+      "label": "dbt state selection from Airflow",
+      "code": "# worked proof: dbt state selection from airflow\n# dbt build --select state:modified+ --state /artifacts/prod-manifest; after success, Airflow uploads the new manifest as the next state. Missing state triggers full build with an alert, never a silent skip.",
+      "note": "dbt build --select state:modified+ --state /artifacts/prod-manifest; after success, Airflow uploads the new manifest as the next state. Missing state triggers full build with an alert, never a silent skip."
+     },
+     "wrongAnswer": "State selection works from Git diff alone, so no artifact needs persisting.",
+     "trap": "Reuse staging manifest as production state to save time?",
+     "trapAnswer": "Environment mismatch makes modified detection meaningless. State must come from the same target it gates.",
+     "followUps": [
+      {
+       "q": "Model deleted from project — state selection catch it?",
+       "a": "Deletions need explicit handling and downstream checks; do not assume selection covers removed nodes cleanly."
+      },
+      {
+       "q": "When do you force full builds anyway?",
+       "a": "On schedule, after dbt upgrades, and after state anomalies — periodic full builds bound the drift partial builds can accumulate."
+      }
+     ],
+     "drillPattern": "dbt-state-selection-from-airflow",
+     "links": [
+      {
+       "label": "Cosmos Dbt Airflow Production Pattern",
+       "href": "/articles/cosmos-dbt-airflow-production-pattern/"
+      },
+      {
+       "label": "Airflow Dbt Snowflake Orchestration Guide",
+       "href": "/articles/snowflake-dbt-projects-airflow-orchestration/"
+      },
+      {
+       "label": "How To Defer To Production In Dbt Development",
+       "href": "/how-to/how-to-defer-to-production-in-dbt-development/"
+      }
+     ],
+     "drill": {
+      "label": "dbt state selection from airflow",
+      "href": "/practice/airflow-fundamentals/q/dbt-state-selection-from-airflow/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-25",
+     "questionType": "practical"
+    },
+    {
+     "id": "airflow-provider-package-upgrades-and-constraints",
+     "concept": "provider package upgrades and constraints",
+     "question": "A provider upgrade breaks operators across DAGs. How do you pin, test, and roll provider packages safely?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Pin providers with constraints, upgrade deliberately in staging with DAG parsing tests, and never float latest into production.",
+     "sixty": "Providers ship independently of Airflow core, so an unpinned upgrade can rename operators, change defaults, or drop deprecated parameters across every DAG importing them. Safe practice: pin exact provider versions, install with Airflow constraints files, parse all DAGs in CI against the new versions, and read provider changelogs for breaking changes before staging. Version note: Airflow 3 removed many legacy operators in favour of common providers; upgrades crossing that boundary need import inventories, not optimism. Worked proof: CI installs pinned providers, imports every DAG file, and fails on removed operator paths before merge; staging then runs canary DAGs per provider before production promotion.",
+     "proof": {
+      "label": "provider package upgrades and constraints",
+      "code": "# worked proof: provider package upgrades and constraints\n# CI installs pinned providers, imports every DAG file, and fails on removed operator paths before merge; staging then runs canary DAGs per provider before production promotion.",
+      "note": "CI installs pinned providers, imports every DAG file, and fails on removed operator paths before merge; staging then runs canary DAGs per provider before production promotion."
+     },
+     "wrongAnswer": "Provider packages are backwards compatible by policy, so pinning is optional.",
+     "trap": "Upgrade all providers together monthly to stay current?",
+     "trapAnswer": "Batch upgrades make breakage attribution impossible. Upgrade in small groups with changelog review and rollback pins.",
+     "followUps": [
+      {
+       "q": "How do you find DAGs using a deprecated operator?",
+       "a": "Grep imports in CI and fail on denylisted paths; deprecation warnings in parse logs are the early signal."
+      },
+      {
+       "q": "Rollback plan for a bad provider?",
+       "a": "Previous pinned image redeploy; DAG code unchanged because versions, not code, moved."
+      }
+     ],
+     "drillPattern": "provider-package-upgrades-and-constraints",
+     "links": [
+      {
+       "label": "How To Test Dags In Airflow",
+       "href": "/how-to/how-to-test-dags-in-airflow/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "Airflow Operators",
+       "href": "/cheatsheets/airflow-operators/"
+      }
+     ],
+     "drill": {
+      "label": "provider package upgrades and constraints",
+      "href": "/practice/airflow-fundamentals/q/provider-package-upgrades-and-constraints/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-30",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-canary-dag-deployment",
+     "concept": "canary DAG deployment",
+     "question": "Roll out a risky DAG change to production safely: canary design, success criteria, and rollback trigger.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Canary the change on a shadow schedule or slice, compare outputs, and promote only on evidence with rollback ready.",
+     "sixty": "A canary DAG runs new logic against a bounded slice — one region, one day, or shadow tables — while production logic continues serving consumers. Compare row counts, checksums, and freshness between canary and production outputs against predeclared criteria. Version note: Airflow 3 DAG bundles and versioning make pinning canary versus production code explicit. Rollback means reverting the bundle or pausing the canary, rehearsed before promotion, not improvised during consumer impact. Worked proof: New merge logic canaries on one region into shadow tables for three days; counts and checksums match production within tolerance, then bundle promotes to all regions with previous version pinned for rollback.",
+     "proof": {
+      "label": "canary DAG deployment",
+      "code": "# worked proof: canary dag deployment\n# New merge logic canaries on one region into shadow tables for three days; counts and checksums match production within tolerance, then bundle promotes to all regions with previous version pinned for rollback.",
+      "note": "New merge logic canaries on one region into shadow tables for three days; counts and checksums match production within tolerance, then bundle promotes to all regions with previous version pinned for rollback."
+     },
+     "wrongAnswer": "Deploying Friday evening is a canary because weekend load is lower.",
+     "trap": "Canary writes to production tables with a flag column?",
+     "trapAnswer": "Consumers will read canary rows unless every query filters perfectly. Shadow tables isolate blast radius honestly.",
+     "followUps": [
+      {
+       "q": "Canary criteria beyond row counts?",
+       "a": "Checksum key aggregates, null rates, freshness timing, and warehouse cost per run; declare thresholds before seeing results."
+      },
+      {
+       "q": "Change affects scheduling itself — canary how?",
+       "a": "Shadow DAG with the new schedule and no-op or shadow tasks, comparing run creation against expectations before cutover."
+      }
+     ],
+     "drillPattern": "canary-dag-deployment",
+     "links": [
+      {
+       "label": "How To Version Dags Safely In Airflow",
+       "href": "/how-to/how-to-version-dags-safely-in-airflow/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "Idempotent Dbt Airflow Reruns Merge Keys Partition Overwrite Backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "canary dag deployment",
+      "href": "/practice/airflow-fundamentals/q/canary-dag-deployment/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-34",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-dag-import-errors-and-silent-non-scheduling",
+     "concept": "DAG import errors and silent non-scheduling",
+     "question": "A DAG vanishes from the UI after a merge and its schedule silently stops. Diagnose and prevent import-error outages.",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Import errors remove DAGs from scheduling; CI parsing and import-error alerting turn silence into a merge-time failure.",
+     "sixty": "If a DAG file raises during parsing — missing import, renamed operator, top-level code failure — the DAG disappears from scheduling while other DAGs continue, and consumers notice only when data goes stale. Prevention layers: CI imports every DAG file against production-equivalent dependencies, parse-error metrics alert immediately, and freshness monitoring catches the downstream symptom. Version note: Airflow 3 DAG processor separation surfaces import errors distinctly; monitor that component, not only the scheduler. Worked proof: Provider rename breaks one import; CI parse test fails the merge before deployment. Without CI, the DAG vanishes Friday and Monday dashboards expose it.",
+     "proof": {
+      "label": "DAG import errors and silent non-scheduling",
+      "code": "# worked proof: dag import errors and silent non-scheduling\n# Provider rename breaks one import; CI parse test fails the merge before deployment. Without CI, the DAG vanishes Friday and Monday dashboards expose it.",
+      "note": "Provider rename breaks one import; CI parse test fails the merge before deployment. Without CI, the DAG vanishes Friday and Monday dashboards expose it."
+     },
+     "wrongAnswer": "A missing DAG in the UI means it was deleted, so recreate it manually.",
+     "trap": "Wrap DAG file in try/except so it always imports?",
+     "trapAnswer": "Swallowing parse errors creates half-defined DAGs that schedule wrong work silently. Fail loudly in CI instead.",
+     "followUps": [
+      {
+       "q": "Import error in one file affects others?",
+       "a": "Files parse independently, but shared library breakage can cascade across every DAG importing it — another argument for CI parsing."
+      },
+      {
+       "q": "Alert threshold for import errors?",
+       "a": "Any production import error pages the owning team; a non-scheduling DAG is an outage in progress."
+      }
+     ],
+     "drillPattern": "dag-import-errors-and-silent-non-scheduling",
+     "links": [
+      {
+       "label": "Airflow Dagbag Import Timeout Error",
+       "href": "/errors/airflow-dagbag-import-timeout-error/"
+      },
+      {
+       "label": "How To Test Dags In Airflow",
+       "href": "/how-to/how-to-test-dags-in-airflow/"
+      },
+      {
+       "label": "Airflow Interview Scenarios Backfills Sensors Failures",
+       "href": "/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+      }
+     ],
+     "drill": {
+      "label": "dag import errors and silent non-scheduling",
+      "href": "/practice/airflow-fundamentals/q/dag-import-errors-and-silent-non-scheduling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-37",
+     "questionType": "experienced"
+    },
+    {
+     "id": "airflow-freshness-slo-error-budgets",
+     "concept": "freshness SLO error budgets",
+     "question": "Turn freshness alerting into an SLO with an error budget: what do you measure, alert on, and do when budget burns?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Measure on-time delivery rate against consumer deadlines; burn-rate alerts page before the budget is gone, not after.",
+     "sixty": "A freshness SLO states the proportion of runs delivering by the consumer deadline over a window, such as 99 percent of daily marts by 07:00 monthly. Error budget is the allowed miss rate; burn-rate alerting pages when consumption pace threatens exhaustion, while slow burn creates tickets. This replaces binary late alerts with prioritised response and gives teams a shared currency for reliability work versus features. Version note: Airflow 3 deadline alerting supplies breach signals; SLO accounting lives in your observability layer. Worked proof: 30-day window, 99 percent SLO allows roughly one late day monthly; two late days in the first week burns budget at a pace that pages before consumers lose trust.",
+     "proof": {
+      "label": "freshness SLO error budgets",
+      "code": "# worked proof: freshness slo error budgets\n# 30-day window, 99 percent SLO allows roughly one late day monthly; two late days in the first week burns budget at a pace that pages before consumers lose trust.",
+      "note": "30-day window, 99 percent SLO allows roughly one late day monthly; two late days in the first week burns budget at a pace that pages before consumers lose trust."
+     },
+     "wrongAnswer": "Alerting on every late run equally is the same as an SLO.",
+     "trap": "Set SLO at 100 percent to show ambition?",
+     "trapAnswer": "Perfect targets page on noise and teach ignoring. Budgets exist to prioritise; set them from consumer tolerance.",
+     "followUps": [
+      {
+       "q": "Who sets the deadline in the SLO?",
+       "a": "Consumers, from when decisions happen; engineering negotiates feasibility, not the business need."
+      },
+      {
+       "q": "Budget exhausted — what changes?",
+       "a": "Feature work pauses for reliability fixes by prior agreement; without that consequence the SLO is decoration."
+      }
+     ],
+     "drillPattern": "freshness-slo-error-budgets",
+     "links": [
+      {
+       "label": "Data Freshness Sla Alert Design",
+       "href": "/articles/data-freshness-sla-alert-design/"
+      },
+      {
+       "label": "How To Set Slas And Alerts In Airflow",
+       "href": "/how-to/how-to-set-slas-and-alerts-in-airflow/"
+      },
+      {
+       "label": "Airflow Asset Data Aware Scheduling Data Quality Gates",
+       "href": "/articles/airflow-asset-data-aware-scheduling-data-quality-gates/"
+      }
+     ],
+     "drill": {
+      "label": "freshness slo error budgets",
+      "href": "/practice/airflow-fundamentals/q/freshness-slo-error-budgets/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-40",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3463,6 +5452,57 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Unacted alerts reduce safety by burying real incidents. Precision is the safety metric; volume is vanity.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "airflow-dag-ownership-tags-and-discoverability",
+     "concept": "DAG ownership, tags, and discoverability",
+     "question": "Why do owner, tags, and doc_md matter operationally, and what breaks when every DAG is owned by 'airflow'?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Ownership metadata routes incidents to humans; without it, every failure becomes an archaeology project at 2 a.m.",
+     "sixty": "Owner identifies the accountable team, tags group DAGs by domain and criticality for filtering and bulk operations, and doc_md puts runbook context in the UI where on-call already looks. Default owner values destroy routing: alerts cannot page the right team, cost and failure reports cannot attribute, and deprecation candidates cannot be identified. Enforce metadata in CI with DAG integrity tests, the same way code style is enforced, because voluntary conventions decay exactly as the estate grows. Worked proof: CI test asserts every DAG has owner in team list, at least one domain tag, and doc_md containing a runbook link; a new DAG missing them fails the merge, not the 2 a.m. page.",
+     "proof": {
+      "label": "DAG ownership, tags, and discoverability",
+      "code": "# worked proof: dag ownership, tags, and discoverability\n# CI test asserts every DAG has owner in team list, at least one domain tag, and doc_md containing a runbook link; a new DAG missing them fails the merge, not the 2 a.m. page.",
+      "note": "CI test asserts every DAG has owner in team list, at least one domain tag, and doc_md containing a runbook link; a new DAG missing them fails the merge, not the 2 a.m. page."
+     },
+     "wrongAnswer": "Owner is cosmetic UI text with no operational consumers.",
+     "trap": "Put runbooks only in a wiki, doc_md duplicates?",
+     "trapAnswer": "Link from doc_md to the wiki; the point is one click from the failing DAG, not duplicating content.",
+     "followUps": [
+      {
+       "q": "Tags versus folder structure for organisation?",
+       "a": "Folders organise code ownership in Git; tags organise runtime views across folders. Use both, for different questions."
+      },
+      {
+       "q": "How do you find orphan DAGs?",
+       "a": "Report DAGs by owner, last successful run, and downstream consumers; no owner plus no consumers is a deprecation candidate."
+      }
+     ],
+     "drillPattern": "dag-ownership-tags-and-discoverability",
+     "links": [
+      {
+       "label": "How To Test Dags In Airflow",
+       "href": "/how-to/how-to-test-dags-in-airflow/"
+      },
+      {
+       "label": "Airflow Best Practices",
+       "href": "/cheatsheets/airflow-best-practices/"
+      },
+      {
+       "label": "Apache Airflow",
+       "href": "/concepts/apache-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "dag ownership, tags, and discoverability",
+      "href": "/practice/airflow-fundamentals/q/dag-ownership-tags-and-discoverability/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AF-W2-13",
+     "questionType": "theoretical"
     }
    ]
   }

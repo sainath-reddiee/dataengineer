@@ -3,7 +3,7 @@
  *
  * Builds ONE compact, prebuilt index covering every human-visible section:
  * articles (+ Weekly issues), practice (hub, tracks, mock exams, topics and
- * all 782 questions = 874), glossary, compare, how-to, errors, reference,
+ * all 1049 questions = 1141), glossary, compare, how-to, errors, reference,
  * cheatsheets and routed tools. No backend, no WordPress API call at search
  * time: the modal lazy-loads this file as its own chunk on first open.
  *
@@ -371,10 +371,10 @@ async function collectDocs() {
     );
   }
 
-  // --- Practice: hub + 13 tracks + 13 mock exams + 65 topics + 782
-  // questions = 874, the site's largest section (was absent from search).
+  // --- Practice: hub + 13 tracks + 13 mock exams + 65 topics + 1049
+  // questions = 1141, the site's largest section (was absent from search).
   // Question entries stay compact (short excerpt, fewer body tokens) so
-  // 782 of them do not blow the lazy-loaded index budget.
+  // 1049 of them do not blow the lazy-loaded index budget.
   for (const entry of loadPracticeCatalog()) {
     const q = entry.question;
     push(
@@ -432,8 +432,8 @@ async function main() {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
-  if (counts.practice !== 874 || practiceQuestions !== 782) {
-    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 874/782)`);
+  if (counts.practice !== 1141 || practiceQuestions !== 1049) {
+    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 1141/1049)`);
   }
 
   distillBodies(docs);

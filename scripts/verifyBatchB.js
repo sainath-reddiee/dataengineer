@@ -71,10 +71,10 @@ check((bank.content.match(/<details[ >]/g) || []).length >= 500, 'bank say-first
 check(buildMockExamPages().every((p) => p.noindex), 'mock shells noindex');
 const topicQLinks = buildPracticeTopicPages()
   .reduce((a, t) => a + (t.content.match(/\/q\//g) || []).length, 0);
-check(topicQLinks === 782, `topic SSG links every question page (${topicQLinks}/782)`);
+check(topicQLinks === 1049, `topic SSG links every question page (${topicQLinks}/1049)`);
 
 if (failures) {
   console.error(`\n❌ Batch B: ${failures} check(s) failed`);
   process.exit(1);
 }
-console.log(`✅ Batch B: 100/100 link rows (49 + 39 SEO refresh + 12 trending T2), sitemap ${sitemapTotal} URLs in 8 children, llms total matches, drill ${drillWords} words, topic→q ${topicQLinks}/782`);
+console.log(`✅ Batch B: 100/100 link rows (49 + 39 SEO refresh + 12 trending T2), sitemap ${sitemapTotal} URLs in 8 children, llms total matches, drill ${drillWords} words, topic→q ${topicQLinks}/1049`);
