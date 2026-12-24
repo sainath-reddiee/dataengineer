@@ -34,7 +34,9 @@ assert(search.includes('searchTools'), 'Search must rank local tools before WP a
 assert(header.includes('aria-label="Free tools"') || header.includes("'Free tools'"), 'Mobile header should expose a tools shortcut');
 assert(!home.includes('FeaturedToolsRail'), 'Home stays quiet; tools live in the header, footer, and /tools');
 assert(footer.includes('Free tools'), 'Footer should list calculators, not only categories');
-assert(footer.includes('/tools/sql-playground'), 'Footer should deep-link the playground');
+// Owner 24 Dec 2026: Popular reading column removed from footer (it carried
+// the SQL Playground deep link); guard against it creeping back.
+assert(!footer.includes('title="Popular reading"'), 'Footer must not restore the Popular reading column (owner, 24 Dec 2026)');
 assert(widget.includes('/tools/snowflake-cost-calculator'), 'Article widgets should open a real calculator');
 assert(!widget.includes("to: '/compare'"), 'Article widgets should not dump people on Compare');
 assert(articleMap.includes('calculators:'), 'Related tools map should include calculators');

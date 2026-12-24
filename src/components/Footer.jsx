@@ -3,7 +3,8 @@
 // newsletter band (19 Dec 2026): each page carries exactly one dark Weekly
 // block (components/hybrid/DarkNewsletterBlock.jsx) in its own slot.
 // Mobile v2 (19 Dec 2026): brand row with rust coffee top-right,
-// Sections+Company 2-col grid, Popular top-3 + All articles, centred legal.
+// Sections+Company 2-col grid, centred legal. Popular reading column
+// removed at owner request (24 Dec 2026) — SSG shell footer never had it.
 // No counts in footer copy (owner rule). Articles first in Sections.
 import { Link } from 'react-router-dom';
 import { Linkedin, Mail, ArrowUpRight } from 'lucide-react';
@@ -23,18 +24,6 @@ const SECTIONS = [
   { name: 'Data Stack Weekly', href: '/weekly' },
   { name: 'Interview prep', href: '/interview-prep' },
   { name: 'Practice tests', href: '/practice' },
-];
-
-// Popular must not repeat the homepage lead + latest ledger (Option A,
-// 19 Dec 2026): evergreen titles outside the front-page four.
-const POPULAR = [
-  { name: 'Reading a Snowflake Query Profile', href: '/articles/snowflake-query-profile-spilling-exploding-joins' },
-  { name: 'dbt Incremental Models and Late-Arriving Data', href: '/articles/dbt-incremental-models-late-arriving-data-snowflake' },
-  { name: 'SodaCL Data Quality Checks on Snowflake and dbt', href: '/articles/sodacl-data-quality-checks-snowflake-dbt' },
-  { name: 'The True Cost of a Snowflake Model', href: '/articles/snowflake-true-cost-per-dbt-model' },
-  { name: 'The Medallion Architecture, Reconsidered', href: '/articles/medallion-architecture-reconsidered' },
-  { name: 'SQL Playground', href: '/tools/sql-playground' },
-  { name: 'All articles', href: '/articles' },
 ];
 
 const COMPANY = [
@@ -96,7 +85,7 @@ const Footer = () => (
   <footer className="mt-16">
     <div className="border-t border-paper-500 bg-paper-300 text-ink">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-16">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.5fr_1fr_1.2fr_1fr] lg:gap-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-10">
           {/* Brand — mobile: logo left, rust coffee top-right; desktop as before */}
           <div className="order-1 col-span-2 lg:order-none lg:col-span-1">
             <div className="flex items-start justify-between gap-3">
@@ -164,29 +153,6 @@ const Footer = () => (
                 </Link>
               </li>
             ))}
-          </Column>
-
-          {/* Popular: top 3 + All articles on mobile, full list on desktop */}
-          <Column title="Popular reading" className="order-4 col-span-2 border-t border-paper-500 pt-4 lg:order-none lg:col-span-1 lg:border-t-0 lg:pt-0">
-            {POPULAR.map((l, i) => {
-              const isAll = l.href === '/articles';
-              const mobileHidden = !isAll && i >= 3;
-              return (
-                <li key={l.href} className={mobileHidden ? 'hidden lg:list-item' : undefined}>
-                  <Link
-                    to={l.href}
-                    className={
-                      isAll
-                        ? 'flex min-h-9 items-center justify-between gap-3 text-[14.5px] font-bold text-rust-600 transition-colors hover:underline underline-offset-4 lg:inline-flex lg:text-[15px] lg:font-normal lg:text-ink-body lg:hover:text-rust-600'
-                        : 'flex min-h-9 items-center justify-between gap-3 border-b border-paper-400/60 py-1 text-[14.5px] text-ink-body transition-colors hover:text-rust-600 lg:inline-flex lg:border-b-0 lg:py-0 lg:text-[15px] lg:hover:underline underline-offset-4'
-                    }
-                  >
-                    <span>{l.name}</span>
-                    <span aria-hidden="true" className="text-ink-faint lg:hidden">›</span>
-                  </Link>
-                </li>
-              );
-            })}
           </Column>
 
           <Column title="Company" className="order-3 border-t border-paper-500 pt-4 lg:order-none lg:border-t-0 lg:pt-0">
