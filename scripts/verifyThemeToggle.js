@@ -110,7 +110,7 @@ assert((ssg.match(/\$\{MOBILE_NAV_HTML\}/g) || []).length === 3,
 assert((ssg.match(/\$\{THEME_VARS_CSS\}\$\{SHELL_UX_CSS\}/g) || []).length === 2
   && ssg.includes('return THEME_VARS_CSS + SHELL_UX_CSS'),
   'All three SSG shell templates must emit theme vars + shell UX CSS exactly once');
-assert(ssg.includes('PSEO_TEMPLATE_VERSION = 23'),
+assert(Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 23,
   'SSG template version must bump so shells regenerate with the new CSS/nav');
 
 if (failures) {
