@@ -37,6 +37,16 @@ assert(footer.includes('Free tools'), 'Footer should list calculators, not only 
 // Owner 24 Dec 2026: Popular reading column removed from footer (it carried
 // the SQL Playground deep link); guard against it creeping back.
 assert(!footer.includes('title="Popular reading"'), 'Footer must not restore the Popular reading column (owner, 24 Dec 2026)');
+// UX fix C (24 Dec 2026): footer + breadcrumb tap targets >=44px, breadcrumb
+// separator and dark footer kicker contrast >=4.5:1; SSG shell mirrors it.
+const breadcrumbs = readFileSync(join(root, 'src/components/SEO/Breadcrumbs.jsx'), 'utf8');
+const ssgGenerator = readFileSync(join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
+assert(!/min-h-(8|9|10)\b/.test(footer), 'Footer links must keep >=44px tap targets (no min-h-8/9/10)');
+assert(footer.includes('dark:text-rust-300'), 'Footer kicker must lighten in dark mode (rust-500 on dark paper is <4.5:1)');
+assert(breadcrumbs.includes('inline-flex min-h-11'), 'Breadcrumb links must keep >=44px tap targets');
+assert(breadcrumbs.includes('text-ink-faint') && !breadcrumbs.includes('text-paper-600'), 'Breadcrumb separator must not regress to text-paper-600 (1.58:1)');
+assert((ssgGenerator.match(/\.breadcrumb-link \{[^}]*min-height: 44px/g) || []).length >= 10, 'SSG shell breadcrumb links must mirror the 44px tap target');
+assert(ssgGenerator.includes('.hybrid-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px;'), 'SSG hybrid breadcrumb link must mirror the 44px tap target');
 assert(widget.includes('/tools/snowflake-cost-calculator'), 'Article widgets should open a real calculator');
 assert(!widget.includes("to: '/compare'"), 'Article widgets should not dump people on Compare');
 assert(articleMap.includes('calculators:'), 'Related tools map should include calculators');

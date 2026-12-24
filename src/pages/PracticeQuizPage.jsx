@@ -17,6 +17,7 @@ import { getQuiz } from '@/data/practice';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 
 const TRACK_LINKS = {
   'snowpro-core': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
@@ -120,6 +121,52 @@ const PracticeQuizPage = () => {
   const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
   const crumbs = quizBreadcrumbs(meta);
   const schema = getQuizSchema(meta, quiz.questions);
+
+  // Next-step ladder (no counts): interview track for this quiz — the
+  // track link when one exists, else the first topic's mapped interview
+  // unit (topic -> interview mapping), else the interview hub — then
+  // concepts, cheatsheets, and the next practice track.
+  const firstInterviewUnit = quiz.topics.flatMap((t) => t.interviewUnits || [])[0];
+  const ladderRungs = [
+    TRACK_LINKS[slug]?.interview
+      ? {
+          href: TRACK_LINKS[slug].interview,
+          title: 'Interview prep for this track',
+          why: 'Say it out loud, the way an interviewer asks it.',
+          kind: 'Practise · Interview prep',
+        }
+      : firstInterviewUnit
+        ? {
+            href: `/interview-prep/${firstInterviewUnit.track}/#${firstInterviewUnit.unit}`,
+            title: firstInterviewUnit.title,
+            why: 'The interview unit mapped to this topic, with traps.',
+            kind: 'Practise · Interview prep',
+          }
+        : {
+            href: '/interview-prep',
+            title: 'Interview prep tracks',
+            why: 'Say it out loud, the way an interviewer asks it.',
+            kind: 'Practise · Interview prep',
+          },
+    {
+      href: '/concepts',
+      title: 'Concepts — the production atlas',
+      why: 'Each concept as the decision it forces in production.',
+      kind: 'Learn · Concepts',
+    },
+    {
+      href: '/cheatsheets',
+      title: 'Cheatsheets — keep one open',
+      why: 'The syntax and limits, on one page while you work.',
+      kind: 'Check · Cheatsheets',
+    },
+    {
+      href: '/practice',
+      title: 'More practice tracks',
+      why: 'Pick the next track and drill it closed-book.',
+      kind: 'Drill · Practice',
+    },
+  ];
 
   return (
     <>
@@ -513,6 +560,31 @@ const PracticeQuizPage = () => {
               </div>
             </div>
           )}
+
+          {/* Next step, in order — after the quiz/results section. */}
+          <nav className="u2t2-ladder" aria-label="Next step, in order">
+            <p className="u2t2-kicker">Keep learning</p>
+            <h2>Next step, in order</h2>
+            <ol>
+              {ladderRungs.map((rung) => (
+                <li key={rung.href}>
+                  <Link to={rung.href}>
+                    <span>
+                      <span className="u2t2-rung-title">{rung.title}</span>
+                      <span className="u2t2-rung-why">{rung.why}</span>
+                    </span>
+                    <span className="u2t2-chip">{rung.kind}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          {/* The one newsletter block, after the quiz/results and ladder.
+              Layout/Footer render none, so this is the page's only one. */}
+          <div className="mt-14">
+            <DarkNewsletterBlock source="practice_detail" />
+          </div>
         </div>
       </div>
     </>

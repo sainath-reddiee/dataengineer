@@ -405,7 +405,6 @@ const SearchModal = ({ isOpen, onClose }) => {
                     }`}
                   >
                     {label}
-                    <span className={selected ? 'opacity-80' : 'text-ink-faint'}> {count}</span>
                   </button>
                 );
               })}
@@ -459,7 +458,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                     onClick={() => setSection('all')}
                     className="mt-4 rounded-full border border-rust-500 px-4 py-2 text-sm font-medium text-rust-600 hover:bg-paper-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
                   >
-                    Search all sections ({result.total})
+                    Search all sections
                   </button>
                 )}
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -553,7 +552,7 @@ const SearchModal = ({ isOpen, onClose }) => {
           <div className="hidden shrink-0 items-center justify-between border-t border-paper-500 px-4 py-2 text-xs text-ink-faint sm:flex">
             <span>
               {searching && result
-                ? `${result.total} result${result.total === 1 ? '' : 's'}`
+                ? 'Results across the hub'
                 : 'Articles, tools, glossary, how-to and more'}
             </span>
             <span className="flex items-center gap-3">

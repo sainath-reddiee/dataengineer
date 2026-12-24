@@ -67,6 +67,52 @@ assert((ssg.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length === 3,
 assert(!ssg.includes("localStorage.getItem('deh-theme')==='dark'"),
   'Old stored-only SSG bootstrap must be gone (system default now)');
 
+// UX7 subset A (24 Dec 2026): dark legacy/accent/status vars, consent dark
+// contrast + footer reserve, mobile-only Weekly/Sections shell nav.
+const tailwind = read('tailwind.config.js');
+const indexCss = read('src/index.css');
+assert(tailwind.includes("varRamp('legacy')") && tailwind.includes("varRamp('accent')")
+  && tailwind.includes('varRamp(`status-${name}`)'),
+  'Legacy, accent and status ramps must be CSS-variable-driven');
+assert(tailwind.includes('rgb(var(--deh-${prefix}-${shade}) / <alpha-value>)'),
+  'Var ramps must keep <alpha-value> so /opacity classes still generate');
+// Light values unchanged (inverted editorial), dark values restored:
+// legacy-900 cream in light, dark panel in dark; accent-600 pale tint in
+// light, rust fill in dark. Triplets: #F6F2EB / #1E1B16 / #F0C6B2 / #9C3A1A.
+for (const [name, src] of [['index.css', indexCss], ['index.html', indexHtml], ['SSG generator', ssg]]) {
+  for (const v of ['--deh-legacy-900: 246 242 235', '--deh-legacy-900: 30 27 22',
+    '--deh-legacy-300: 216 209 196', '--deh-accent-600: 240 198 178',
+    '--deh-accent-600: 156 58 26', '--deh-accent-400: 232 147 111',
+    '--deh-status-amber-300:']) {
+    assert(src.includes(v), `${name} must mirror theme var ${v}`);
+  }
+  assert(src.includes('html.deh-need-consent body { padding-bottom: 60px; }'),
+    `${name} must reserve banner height so footer legal clears it`);
+}
+for (const [name, src] of [['index.html', indexHtml], ['SSG generator', ssg]]) {
+  assert(src.includes('html.dark #deh-cookie-banner p { color: #F1EBE2; }'),
+    `${name} consent text needs a dark override`);
+  assert(src.includes('html.dark #deh-cookie-banner a { color: #E8936F; }'),
+    `${name} consent link needs a dark override`);
+  assert(src.includes('[data-consent="decline"] { color: #F1EBE2; border-color: #5A5348; }'),
+    `${name} consent Decline needs dark colour + border`);
+  assert(src.includes('[data-consent="accept"] { background: #F6F1E8; border-color: #F6F1E8; color: #161411; }'),
+    `${name} consent Accept must invert in dark`);
+  assert(src.includes('@media (min-width: 1024px) { .deh-mobile-nav { display: none; } }'),
+    `${name} mobile shell nav must hide at desktop widths`);
+  assert(src.includes('deh-mobile-weekly') && src.includes('/#sections'),
+    `${name} static nav needs mobile Weekly + Sections links`);
+}
+assert(indexHtml.includes('#deh-cookie-banner button { min-height: 44px;'),
+  'Consent buttons must be 44px tap targets');
+assert((ssg.match(/\$\{MOBILE_NAV_HTML\}/g) || []).length === 3,
+  'All three SSG static navs must carry the mobile Weekly/Sections links');
+assert((ssg.match(/\$\{THEME_VARS_CSS\}\$\{SHELL_UX_CSS\}/g) || []).length === 2
+  && ssg.includes('return THEME_VARS_CSS + SHELL_UX_CSS'),
+  'All three SSG shell templates must emit theme vars + shell UX CSS exactly once');
+assert(ssg.includes('PSEO_TEMPLATE_VERSION = 23'),
+  'SSG template version must bump so shells regenerate with the new CSS/nav');
+
 if (failures) {
   console.error(`❌ Theme toggle guardrail: ${failures} failure(s)`);
   process.exit(1);

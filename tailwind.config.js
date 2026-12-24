@@ -1,5 +1,3 @@
-const defaults = require('tailwindcss/colors');
-
 /**
  * "Editorial light" design system.
  *
@@ -13,7 +11,8 @@ const defaults = require('tailwindcss/colors');
  * the 1000-k end of the light palette) so dark-theme classes render as their
  * light-theme counterparts: slate-900 backgrounds become paper, slate-300
  * text becomes dark ink, blue-400 text becomes rust, and text-white becomes
- * ink. Hand-designed surfaces use the semantic paper / ink / rust names.
+ * ink. In dark mode the same vars flip back to the original dark values
+ * (see varRamp below). Hand-designed surfaces use paper / ink / rust.
  */
 const paper = {
 	DEFAULT: 'var(--deh-paper)',
@@ -48,45 +47,31 @@ const rust = {
 	950: '#2E1108',
 };
 
-// Legacy dark-theme neutrals, inverted: 950/900 were page backgrounds,
-// 800/700 panels and borders, 400-300 muted and body text, 100-50 headings.
-const legacyNeutral = {
-	50: '#1B1A17',
-	100: '#24221E',
-	200: '#2F2C27',
-	300: '#3F3B35',
-	400: '#5E584F',
-	500: '#665F52',
-	600: '#B8B0A2',
-	700: '#DCD5C8',
-	800: '#EFEAE1',
-	900: '#F6F2EB',
-	950: '#FAF8F4',
-};
+// Legacy dark-theme neutrals + blue/indigo accents + status families are
+// CSS-variable-driven (src/index.css :root / html.dark, mirrored in the
+// index.html shell and the SSG generator's THEME_VARS_CSS). Light values are
+// the inverted editorial ramp above (slate-900 = paper, blue-400 = rust);
+// dark values restore the original dark semantics (slate-900 = panel,
+// slate-300 = body text, blue-600 = rust fill under near-white text) so
+// legacy pages — practice gradients with text-white headings above all —
+// stay readable in dark mode instead of near-white on cream. RGB triplets
+// + <alpha-value> keep opacity modifiers (bg-slate-800/50) working; a
+// plain var() colour silently drops every /opacity class in Tailwind 3.
+const varRamp = (prefix) => Object.fromEntries(
+	[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [
+		shade,
+		`rgb(var(--deh-${prefix}-${shade}) / <alpha-value>)`,
+	]),
+);
 
-// Legacy blue/indigo/purple/pink accents: 300/400 were text on dark (now dark
-// rust on paper); 500/600 were button fills under text-white, which is now
-// ink, so they become soft rust tints that keep ink text readable.
-const legacyAccent = {
-	50: rust[900],
-	100: rust[800],
-	200: rust[700],
-	300: rust[600],
-	400: rust[500],
-	500: rust[300],
-	600: rust[200],
-	700: '#F3D5C6',
-	800: rust[100],
-	900: rust[50],
-	950: '#FDF7F3',
-};
+const legacyNeutral = varRamp('legacy');
+const legacyAccent = varRamp('accent');
 
-const invert = (ramp) => ({
-	50: ramp[950], 100: ramp[900], 200: ramp[800], 300: ramp[700], 400: ramp[600],
-	500: ramp[500],
-	600: ramp[400], 700: ramp[300], 800: ramp[200], 900: ramp[100], 950: ramp[50],
-});
-
+// Status families: light keeps the inverted ramp (amber-400 text = dark
+// amber on paper, amber-900 = pale tint panel); dark restores the stock
+// ramp (amber-300 = light text on the now-dark panels, amber-900 = deep
+// tint). Static inverted hex measured 2.7-3.6:1 for text-*-300 on a dark
+// panel, hence var-driven like the ramps above.
 const statusFamilies = ['red', 'rose', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan'];
 
 /** @type {import('tailwindcss').Config} */
@@ -130,7 +115,7 @@ module.exports = {
 				violet: legacyAccent,
 				fuchsia: legacyAccent,
 				pink: legacyAccent,
-				...Object.fromEntries(statusFamilies.map((name) => [name, invert(defaults[name])])),
+				...Object.fromEntries(statusFamilies.map((name) => [name, varRamp(`status-${name}`)])),
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

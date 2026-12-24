@@ -139,7 +139,7 @@ const DarkNewsletterBlock = ({
       aria-label="Newsletter signup"
       className={`rounded-[20px] bg-[#1B1A17] text-[#FAF8F4] ${compact ? 'p-5' : 'p-7 sm:p-10'} ${className}`}
     >
-      {kicker && <p className="kicker">{kicker}</p>}
+      {kicker && <p className="kicker" style={{ color: '#E8A87C' }}>{kicker}</p>}
       <h2
         className={`mt-2 font-serif font-semibold leading-tight ${
           compact ? 'text-[22px]' : 'text-3xl sm:text-[34px]'

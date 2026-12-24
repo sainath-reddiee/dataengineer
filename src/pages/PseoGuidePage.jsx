@@ -13,7 +13,6 @@ import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalF
 import { firstSentence, assignCodeToSteps, howtoContract } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
-import { U2Ladder } from '@/components/U2Ladder.jsx';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
@@ -655,12 +654,6 @@ export const PseoGuidePage = ({ kind }) => {
                 ))}
               </section>
             )}
-            {(kind === 'errors' || kind === 'reference') && (
-              <U2Ladder rungs={[
-                ...((articleGroup?.links || []).slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: l.href.replace(/\/$/, ''), why: 'The full mechanism behind this page.' }))),
-                ...otherGroups.flatMap((g) => g.links.slice(0, 1).map((l) => ({ kind: g.heading.replace(/^Related /, ''), title: l.title, href: l.href.replace(/\/$/, '') }))).slice(0, 2),
-              ]} />
-            )}
 </>) : kind === 'reference' ? (<>
             {kind === 'errors' ? (
               <div className="u2-fixfirst">
@@ -737,12 +730,6 @@ export const PseoGuidePage = ({ kind }) => {
                   </div>
                 ))}
               </section>
-            )}
-            {(kind === 'errors' || kind === 'reference') && (
-              <U2Ladder rungs={[
-                ...((articleGroup?.links || []).slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: l.href.replace(/\/$/, ''), why: 'The full mechanism behind this page.' }))),
-                ...otherGroups.flatMap((g) => g.links.slice(0, 1).map((l) => ({ kind: g.heading.replace(/^Related /, ''), title: l.title, href: l.href.replace(/\/$/, '') }))).slice(0, 2),
-              ]} />
             )}
 </>) : (<>
             {kind === 'how-to' ? (
@@ -914,8 +901,11 @@ export const PseoGuidePage = ({ kind }) => {
               </section>
             )}
 
-            {kind === 'how-to' && <U2NextStepLadder kind="how-to" links={mergedRelated} />}
 </>)}
+            {/* One next-step ladder for every kind (how-to, reference,
+                errors) — replaces the old errors/reference-only
+                go-deeper ladder so detail pages never stack two. */}
+            <U2NextStepLadder kind={kind} links={mergedRelated} />
           </article>
 
           {/* Right rail (desktop) / after-content stack (mobile) */}

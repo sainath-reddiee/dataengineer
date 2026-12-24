@@ -32,7 +32,6 @@ const COMPANY = [
   { name: 'How to cite', href: '/how-to-cite' },
   { name: 'Contact', href: '/contact' },
   { name: 'Advertise', href: '/advertise' },
-  { name: 'Support', href: '/support' },
   { name: 'Sponsored announcements', href: '/announcements' },
   { name: 'Certification prep', href: '/certification' },
   { name: 'Reading List', href: '/reading-list' },
@@ -70,16 +69,16 @@ const SOCIALS = [
   { name: 'Email', icon: Mail, href: 'mailto:sainath@dataengineerhub.blog' },
 ];
 
-const kicker = 'font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500';
+const kicker = 'font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500 dark:text-rust-300';
 const colLink =
-  'group flex min-h-9 items-baseline justify-between gap-3 text-[14.5px] text-ink-body transition-colors hover:text-rust-600 lg:text-[15px]';
-const plainLink = 'inline-flex min-h-9 items-center text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 lg:text-[15px]';
+  'group flex min-h-11 items-center justify-between gap-3 text-[14.5px] text-ink-body transition-colors hover:text-rust-600 lg:text-[15px]';
+const plainLink = 'inline-flex min-h-11 items-center text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 lg:text-[15px]';
 
 function Column({ title, className = '', children }) {
   return (
     <nav aria-label={title} className={className}>
-      <p className={`${kicker} mb-2 lg:mb-4`}>{title}</p>
-      <ul className="space-y-0.5">{children}</ul>
+      <p className={`${kicker} mb-1 lg:mb-3`}>{title}</p>
+      <ul className="space-y-0">{children}</ul>
     </nav>
   );
 }
@@ -87,12 +86,12 @@ function Column({ title, className = '', children }) {
 const Footer = () => (
   <footer className="mt-16">
     <div className="border-t border-paper-500 bg-paper-300 text-ink">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-16">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-10">
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:py-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-10">
           {/* Brand — mobile: logo left, rust coffee top-right; desktop as before */}
           <div className="order-1 col-span-2 lg:order-none lg:col-span-1">
             <div className="flex items-start justify-between gap-3">
-              <Link to="/" className="inline-flex items-center gap-2.5" aria-label="DataEngineer Hub home">
+              <Link to="/" className="inline-flex min-h-11 items-center gap-2.5" aria-label="DataEngineer Hub home">
                 <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true" className="hidden lg:block">
                   <rect x="3.5" y="22" width="25" height="6" rx="3" fill="#1B1A17" />
                   <rect x="6" y="14.5" width="20" height="6" rx="3" fill="#B4441F" />
@@ -148,7 +147,7 @@ const Footer = () => (
             </div>
           </div>
 
-          <Column title="Sections" className="order-2 border-t border-paper-500 pt-4 lg:order-none lg:border-t-0 lg:pt-0">
+          <Column title="Sections" className="order-2 border-t border-paper-500 pt-3 lg:order-none lg:border-t-0 lg:pt-0">
             {SECTIONS.map((l) => (
               <li key={l.href}>
                 <Link to={l.href} className={colLink}>
@@ -158,7 +157,7 @@ const Footer = () => (
             ))}
           </Column>
 
-          <Column title="Company" className="order-3 border-t border-paper-500 pt-4 lg:order-none lg:border-t-0 lg:pt-0">
+          <Column title="Company" className="order-3 border-t border-paper-500 pt-3 lg:order-none lg:border-t-0 lg:pt-0">
             {COMPANY.map((l) => (
               <li key={l.href}><Link to={l.href} className={plainLink}>{l.name}</Link></li>
             ))}
@@ -166,33 +165,33 @@ const Footer = () => (
         </div>
 
 
-        <nav aria-label="Interview tracks" className="mt-6 border-t border-paper-500 pt-5 lg:mt-12 lg:pt-8">
-          <p className={`${kicker} mb-2.5 lg:mb-3`}>Interview tracks</p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] lg:text-[15px]">
+        <nav aria-label="Interview tracks" className="mt-4 border-t border-paper-500 pt-4 lg:mt-10 lg:pt-8">
+          <p className={`${kicker} mb-1.5 lg:mb-3`}>Interview tracks</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-0 text-[14.5px] lg:text-[15px]">
             {[['Snowflake', '/interview-prep/snowflake'], ['dbt', '/interview-prep/dbt'], ['SQL', '/interview-prep/sql'], ['Airflow', '/interview-prep/airflow'], ['Python', '/interview-prep/python'], ['Modelling & DQ', '/interview-prep/modelling-dq'], ['AWS', '/interview-prep/aws'], ['Spark & Kafka', '/interview-prep/spark-kafka'], ['System design', '/interview-prep/system-design'], ['Behavioural', '/interview-prep/behavioural'], ['India hiring', '/interview-prep/india'], ['Question bank', '/interview-prep/questions'], ['Drill', '/interview-prep/drill']].map(([name, href]) => (
-              <Link key={href} to={href} className="inline-flex min-h-9 items-center text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
+              <Link key={href} to={href} className="inline-flex min-h-11 items-center text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
             ))}
           </p>
         </nav>
 
         {/* Ask-AI + agents strip — adapted from Stackpile footer */}
-        <div className="mt-6 grid gap-5 border-t border-paper-500 pt-5 lg:mt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">
+        <div className="mt-4 grid gap-4 border-t border-paper-500 pt-4 lg:mt-10 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">
           <div>
-            <p className={`${kicker} mb-2.5 lg:mb-3`}>Ask AI about DataEngineer Hub</p>
+            <p className={`${kicker} mb-1.5 lg:mb-3`}>Ask AI about DataEngineer Hub</p>
             <div className="flex flex-wrap gap-2">
               {ASK_AI.map((l) => (
                 <a key={l.name} href={l.href} target="_blank" rel="noopener noreferrer"
-                   className="inline-flex min-h-10 items-center gap-1 rounded-full border border-paper-500 bg-paper px-4 text-sm font-semibold text-ink-body transition-colors hover:border-rust-300 hover:text-rust-600">
+                   className="inline-flex min-h-11 items-center gap-1 rounded-full border border-paper-500 bg-paper px-4 text-sm font-semibold text-ink-body transition-colors hover:border-rust-300 hover:text-rust-600">
                   {l.name}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
           <div>
-            <p className={`${kicker} mb-2.5 lg:mb-3`}>For agents &amp; feeds</p>
-            <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] lg:gap-x-5 lg:text-[13px]">
+            <p className={`${kicker} mb-1.5 lg:mb-3`}>For agents &amp; feeds</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-0 font-mono text-[12.5px] lg:gap-x-5 lg:text-[13px]">
               {AGENTS.map((l) => (
-                <a key={l.href} href={l.href} className="inline-flex min-h-9 items-center text-ink-muted underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</a>
+                <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-ink-muted underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</a>
               ))}
             </p>
           </div>
@@ -201,14 +200,14 @@ const Footer = () => (
 
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
       <div className="border-t border-paper-500">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-5 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-6 lg:text-left">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-4 lg:text-left">
           <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
-          <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-1 lg:order-2 lg:justify-start">
+          <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-0 lg:order-2 lg:justify-start">
             {LEGAL.map((l) => (
-              <Link key={l.href} to={l.href} className="inline-flex min-h-8 items-center underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>
+              <Link key={l.href} to={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>
             ))}
-            <button onClick={() => openPrivacySettings()} className="inline-flex min-h-8 items-center underline-offset-4 hover:text-rust-600 hover:underline">Privacy settings</button>
-            <button onClick={() => { revokeConsent(); window.location.reload(); }} className="inline-flex min-h-8 items-center underline-offset-4 hover:text-rust-600 hover:underline">
+            <button onClick={() => openPrivacySettings()} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">Privacy settings</button>
+            <button onClick={() => { revokeConsent(); window.location.reload(); }} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">
               Do not sell or share my personal information
             </button>
           </nav>

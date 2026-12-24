@@ -21,6 +21,7 @@ import {
   paramList, withParam, toggleParam, passesFacet,
 } from '@/lib/pseo/facetTags';
 import { formatStoryDate } from '@/components/editorial/storyMeta';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 const PAGE_SIZE = 24;
@@ -279,6 +280,12 @@ const AllArticlesPage = () => {
                 </nav>
               )}
             </div>
+          </div>
+
+          {/* The one newsletter block, after the list and pagination.
+              Layout/Footer render none, so this is the page's only one. */}
+          <div className="mx-auto mt-14 max-w-6xl">
+            <DarkNewsletterBlock source="articles_hub" />
           </div>
         </div>
       </div>

@@ -149,8 +149,11 @@ const LADDER_WHY = {
  * a dead end. Interview prep is a fixed rung (no per-page link data).
  */
 export function ladderRungs(kind, links) {
+  // Reference/errors share the compare order: read the deep dive, work
+  // the how-to, practise saying it, try the tool. How-to pages instead
+  // point at comparisons (they already are the worked task).
   const clusters =
-    kind === 'compare'
+    kind === 'compare' || kind === 'reference' || kind === 'errors'
       ? ['articles', 'how-to', 'interview', 'tools']
       : ['articles', 'comparisons', 'interview', 'tools'];
   return clusters.map((cluster) => {

@@ -102,7 +102,56 @@
   --deh-ink-body: #33302B;
   --deh-ink-muted: #5E584F;
   --deh-ink-faint: #77705F;
+  /* Legacy slate/blue + status ramps (tailwind.config.js), RGB triplets so
+     opacity modifiers (bg-slate-800/50) keep working via <alpha-value>.
+     Light = the inverted editorial values shipped before; html.dark below
+     restores the original dark-theme semantics (900 = panel, 300 = body
+     text) so practice headings are not near-white on cream. Mirrored in
+     index.html shell CSS and THEME_VARS_CSS in the SSG generator. */
+  --deh-legacy-50: 27 26 23; /* #1B1A17 */
+  --deh-legacy-100: 36 34 30; /* #24221E */
+  --deh-legacy-200: 47 44 39; /* #2F2C27 */
+  --deh-legacy-300: 63 59 53; /* #3F3B35 */
+  --deh-legacy-400: 94 88 79; /* #5E584F */
+  --deh-legacy-500: 102 95 82; /* #665F52 */
+  --deh-legacy-600: 184 176 162; /* #B8B0A2 */
+  --deh-legacy-700: 220 213 200; /* #DCD5C8 */
+  --deh-legacy-800: 239 234 225; /* #EFEAE1 */
+  --deh-legacy-900: 246 242 235; /* #F6F2EB */
+  --deh-legacy-950: 250 248 244; /* #FAF8F4 */
+  --deh-accent-50: 74 28 13; /* #4A1C0D */
+  --deh-accent-100: 99 37 17; /* #632511 */
+  --deh-accent-200: 127 47 21; /* #7F2F15 */
+  --deh-accent-300: 156 58 26; /* #9C3A1A */
+  --deh-accent-400: 180 68 31; /* #B4441F */
+  --deh-accent-500: 226 164 135; /* #E2A487 */
+  --deh-accent-600: 240 198 178; /* #F0C6B2 */
+  --deh-accent-700: 243 213 198; /* #F3D5C6 */
+  --deh-accent-800: 248 228 217; /* #F8E4D9 */
+  --deh-accent-900: 252 244 239; /* #FCF4EF */
+  --deh-accent-950: 253 247 243; /* #FDF7F3 */
+  --deh-status-red-50: 69 10 10; --deh-status-red-100: 127 29 29; --deh-status-red-200: 153 27 27; --deh-status-red-300: 185 28 28; --deh-status-red-400: 220 38 38; --deh-status-red-500: 239 68 68; --deh-status-red-600: 248 113 113; --deh-status-red-700: 252 165 165; --deh-status-red-800: 254 202 202; --deh-status-red-900: 254 226 226; --deh-status-red-950: 254 242 242;
+  --deh-status-rose-50: 76 5 25; --deh-status-rose-100: 136 19 55; --deh-status-rose-200: 159 18 57; --deh-status-rose-300: 190 18 60; --deh-status-rose-400: 225 29 72; --deh-status-rose-500: 244 63 94; --deh-status-rose-600: 251 113 133; --deh-status-rose-700: 253 164 175; --deh-status-rose-800: 254 205 211; --deh-status-rose-900: 255 228 230; --deh-status-rose-950: 255 241 242;
+  --deh-status-orange-50: 67 20 7; --deh-status-orange-100: 124 45 18; --deh-status-orange-200: 154 52 18; --deh-status-orange-300: 194 65 12; --deh-status-orange-400: 234 88 12; --deh-status-orange-500: 249 115 22; --deh-status-orange-600: 251 146 60; --deh-status-orange-700: 253 186 116; --deh-status-orange-800: 254 215 170; --deh-status-orange-900: 255 237 213; --deh-status-orange-950: 255 247 237;
+  --deh-status-amber-50: 69 26 3; --deh-status-amber-100: 120 53 15; --deh-status-amber-200: 146 64 14; --deh-status-amber-300: 180 83 9; --deh-status-amber-400: 217 119 6; --deh-status-amber-500: 245 158 11; --deh-status-amber-600: 251 191 36; --deh-status-amber-700: 252 211 77; --deh-status-amber-800: 253 230 138; --deh-status-amber-900: 254 243 199; --deh-status-amber-950: 255 251 235;
+  --deh-status-yellow-50: 66 32 6; --deh-status-yellow-100: 113 63 18; --deh-status-yellow-200: 133 77 14; --deh-status-yellow-300: 161 98 7; --deh-status-yellow-400: 202 138 4; --deh-status-yellow-500: 234 179 8; --deh-status-yellow-600: 250 204 21; --deh-status-yellow-700: 253 224 71; --deh-status-yellow-800: 254 240 138; --deh-status-yellow-900: 254 249 195; --deh-status-yellow-950: 254 252 232;
+  --deh-status-lime-50: 26 46 5; --deh-status-lime-100: 54 83 20; --deh-status-lime-200: 63 98 18; --deh-status-lime-300: 77 124 15; --deh-status-lime-400: 101 163 13; --deh-status-lime-500: 132 204 22; --deh-status-lime-600: 163 230 53; --deh-status-lime-700: 190 242 100; --deh-status-lime-800: 217 249 157; --deh-status-lime-900: 236 252 203; --deh-status-lime-950: 247 254 231;
+  --deh-status-green-50: 5 46 22; --deh-status-green-100: 20 83 45; --deh-status-green-200: 22 101 52; --deh-status-green-300: 21 128 61; --deh-status-green-400: 22 163 74; --deh-status-green-500: 34 197 94; --deh-status-green-600: 74 222 128; --deh-status-green-700: 134 239 172; --deh-status-green-800: 187 247 208; --deh-status-green-900: 220 252 231; --deh-status-green-950: 240 253 244;
+  --deh-status-emerald-50: 2 44 34; --deh-status-emerald-100: 6 78 59; --deh-status-emerald-200: 6 95 70; --deh-status-emerald-300: 4 120 87; --deh-status-emerald-400: 5 150 105; --deh-status-emerald-500: 16 185 129; --deh-status-emerald-600: 52 211 153; --deh-status-emerald-700: 110 231 183; --deh-status-emerald-800: 167 243 208; --deh-status-emerald-900: 209 250 229; --deh-status-emerald-950: 236 253 245;
+  --deh-status-teal-50: 4 47 46; --deh-status-teal-100: 19 78 74; --deh-status-teal-200: 17 94 89; --deh-status-teal-300: 15 118 110; --deh-status-teal-400: 13 148 136; --deh-status-teal-500: 20 184 166; --deh-status-teal-600: 45 212 191; --deh-status-teal-700: 94 234 212; --deh-status-teal-800: 153 246 228; --deh-status-teal-900: 204 251 241; --deh-status-teal-950: 240 253 250;
+  --deh-status-cyan-50: 8 51 68; --deh-status-cyan-100: 22 78 99; --deh-status-cyan-200: 21 94 117; --deh-status-cyan-300: 14 116 144; --deh-status-cyan-400: 8 145 178; --deh-status-cyan-500: 6 182 212; --deh-status-cyan-600: 34 211 238; --deh-status-cyan-700: 103 232 249; --deh-status-cyan-800: 165 243 252; --deh-status-cyan-900: 207 250 254; --deh-status-cyan-950: 236 254 255;
   color-scheme: light;
+}
+
+
+/* Consent banner is fixed to the bottom edge; reserve its height on body
+   while a decision is pending so the footer legal line can scroll clear.
+   Class is set pre-paint (index.html / SSG shells) and removed on decision.
+   Banner: 44px buttons + 16px card padding = 60px; wrapped mobile card
+   (text row + actions row) needs the taller reserve. */
+html.deh-need-consent body { padding-bottom: 60px; }
+@media (max-width: 640px) {
+  html.deh-need-consent body { padding-bottom: 132px; }
 }
 
 html.dark {
@@ -138,6 +187,38 @@ html.dark {
   --deh-ink-body: #F1EBE2;
   --deh-ink-muted: #D8D1C4;
   --deh-ink-faint: #C4BDB0;
+  --deh-legacy-50: 246 241 232; /* #F6F1E8 */
+  --deh-legacy-100: 241 235 226; /* #F1EBE2 */
+  --deh-legacy-200: 228 222 211; /* #E4DED3 */
+  --deh-legacy-300: 216 209 196; /* #D8D1C4 */
+  --deh-legacy-400: 184 176 162; /* #B8B0A2 */
+  --deh-legacy-500: 154 146 132; /* #9A9284 */
+  --deh-legacy-600: 90 83 72; /* #5A5348 */
+  --deh-legacy-700: 58 53 46; /* #3A352E */
+  --deh-legacy-800: 34 31 26; /* #221F1A */
+  --deh-legacy-900: 30 27 22; /* #1E1B16 */
+  --deh-legacy-950: 22 20 17; /* #161411 */
+  --deh-accent-50: 248 228 217; /* #F8E4D9 */
+  --deh-accent-100: 240 198 178; /* #F0C6B2 */
+  --deh-accent-200: 226 164 135; /* #E2A487 */
+  --deh-accent-300: 240 168 130; /* #F0A882 */
+  --deh-accent-400: 232 147 111; /* #E8936F */
+  --deh-accent-500: 180 68 31; /* #B4441F */
+  --deh-accent-600: 156 58 26; /* #9C3A1A */
+  --deh-accent-700: 127 47 21; /* #7F2F15 */
+  --deh-accent-800: 99 37 17; /* #632511 */
+  --deh-accent-900: 58 30 18; /* #3A1E12 */
+  --deh-accent-950: 46 17 8; /* #2E1108 */
+  --deh-status-red-50: 254 242 242; --deh-status-red-100: 254 226 226; --deh-status-red-200: 254 202 202; --deh-status-red-300: 252 165 165; --deh-status-red-400: 248 113 113; --deh-status-red-500: 239 68 68; --deh-status-red-600: 220 38 38; --deh-status-red-700: 185 28 28; --deh-status-red-800: 153 27 27; --deh-status-red-900: 127 29 29; --deh-status-red-950: 69 10 10;
+  --deh-status-rose-50: 255 241 242; --deh-status-rose-100: 255 228 230; --deh-status-rose-200: 254 205 211; --deh-status-rose-300: 253 164 175; --deh-status-rose-400: 251 113 133; --deh-status-rose-500: 244 63 94; --deh-status-rose-600: 225 29 72; --deh-status-rose-700: 190 18 60; --deh-status-rose-800: 159 18 57; --deh-status-rose-900: 136 19 55; --deh-status-rose-950: 76 5 25;
+  --deh-status-orange-50: 255 247 237; --deh-status-orange-100: 255 237 213; --deh-status-orange-200: 254 215 170; --deh-status-orange-300: 253 186 116; --deh-status-orange-400: 251 146 60; --deh-status-orange-500: 249 115 22; --deh-status-orange-600: 234 88 12; --deh-status-orange-700: 194 65 12; --deh-status-orange-800: 154 52 18; --deh-status-orange-900: 124 45 18; --deh-status-orange-950: 67 20 7;
+  --deh-status-amber-50: 255 251 235; --deh-status-amber-100: 254 243 199; --deh-status-amber-200: 253 230 138; --deh-status-amber-300: 252 211 77; --deh-status-amber-400: 251 191 36; --deh-status-amber-500: 245 158 11; --deh-status-amber-600: 217 119 6; --deh-status-amber-700: 180 83 9; --deh-status-amber-800: 146 64 14; --deh-status-amber-900: 120 53 15; --deh-status-amber-950: 69 26 3;
+  --deh-status-yellow-50: 254 252 232; --deh-status-yellow-100: 254 249 195; --deh-status-yellow-200: 254 240 138; --deh-status-yellow-300: 253 224 71; --deh-status-yellow-400: 250 204 21; --deh-status-yellow-500: 234 179 8; --deh-status-yellow-600: 202 138 4; --deh-status-yellow-700: 161 98 7; --deh-status-yellow-800: 133 77 14; --deh-status-yellow-900: 113 63 18; --deh-status-yellow-950: 66 32 6;
+  --deh-status-lime-50: 247 254 231; --deh-status-lime-100: 236 252 203; --deh-status-lime-200: 217 249 157; --deh-status-lime-300: 190 242 100; --deh-status-lime-400: 163 230 53; --deh-status-lime-500: 132 204 22; --deh-status-lime-600: 101 163 13; --deh-status-lime-700: 77 124 15; --deh-status-lime-800: 63 98 18; --deh-status-lime-900: 54 83 20; --deh-status-lime-950: 26 46 5;
+  --deh-status-green-50: 240 253 244; --deh-status-green-100: 220 252 231; --deh-status-green-200: 187 247 208; --deh-status-green-300: 134 239 172; --deh-status-green-400: 74 222 128; --deh-status-green-500: 34 197 94; --deh-status-green-600: 22 163 74; --deh-status-green-700: 21 128 61; --deh-status-green-800: 22 101 52; --deh-status-green-900: 20 83 45; --deh-status-green-950: 5 46 22;
+  --deh-status-emerald-50: 236 253 245; --deh-status-emerald-100: 209 250 229; --deh-status-emerald-200: 167 243 208; --deh-status-emerald-300: 110 231 183; --deh-status-emerald-400: 52 211 153; --deh-status-emerald-500: 16 185 129; --deh-status-emerald-600: 5 150 105; --deh-status-emerald-700: 4 120 87; --deh-status-emerald-800: 6 95 70; --deh-status-emerald-900: 6 78 59; --deh-status-emerald-950: 2 44 34;
+  --deh-status-teal-50: 240 253 250; --deh-status-teal-100: 204 251 241; --deh-status-teal-200: 153 246 228; --deh-status-teal-300: 94 234 212; --deh-status-teal-400: 45 212 191; --deh-status-teal-500: 20 184 166; --deh-status-teal-600: 13 148 136; --deh-status-teal-700: 15 118 110; --deh-status-teal-800: 17 94 89; --deh-status-teal-900: 19 78 74; --deh-status-teal-950: 4 47 46;
+  --deh-status-cyan-50: 236 254 255; --deh-status-cyan-100: 207 250 254; --deh-status-cyan-200: 165 243 252; --deh-status-cyan-300: 103 232 249; --deh-status-cyan-400: 34 211 238; --deh-status-cyan-500: 6 182 212; --deh-status-cyan-600: 8 145 178; --deh-status-cyan-700: 14 116 144; --deh-status-cyan-800: 21 94 117; --deh-status-cyan-900: 22 78 99; --deh-status-cyan-950: 8 51 68;
   color-scheme: dark;
 }
 
@@ -3479,26 +3560,5 @@ html.dark .u2-tool-rung-k { color: #E2A487; }
   .u2-tool-steps a, .u2-tool-example a { transition: none; }
 }
 
-/* Animated coffee (24 Dec 2026): steam rises 3x then rests, replay on
-   hover/focus. Transform/opacity only inside a fixed icon box. */
-.deh-coffee-icon .deh-coffee-steam { opacity: 0; transform-origin: center; animation: deh-coffee-steam 1.6s ease-out 3; }
-.deh-coffee-icon .deh-coffee-steam-b { animation-delay: 0.35s; }
-.deh-coffee-link:hover .deh-coffee-steam,
-.deh-coffee-link:focus-visible .deh-coffee-steam { animation: deh-coffee-steam 1.6s ease-out 2; }
-.deh-coffee-link:hover .deh-coffee-cup,
-.deh-coffee-link:focus-visible .deh-coffee-cup { animation: deh-coffee-wiggle 0.5s ease-in-out 1; transform-origin: 50% 80%; }
-@keyframes deh-coffee-steam {
-  0% { opacity: 0; transform: translateY(1.5px); }
-  35% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(-2.5px); }
-}
-@keyframes deh-coffee-wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  30% { transform: rotate(-4deg); }
-  65% { transform: rotate(3deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .deh-coffee-icon .deh-coffee-steam,
-  .deh-coffee-link:hover .deh-coffee-steam,
-  .deh-coffee-link:hover .deh-coffee-cup { animation: none !important; opacity: 0; }
-}
+/* UX7: eyebrow contrast on dark surfaces (was #B4441F, 3.14:1) */
+html.dark .kicker { color: #E8936F; }

@@ -155,8 +155,105 @@ function toIsoSchemaDate(value) {
 // Mirrors index.html and src/hooks/useTheme.js — keep all three in sync.
 const THEME_BOOTSTRAP_HTML = `    <script>(function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();</script>`;
 const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
-const COFFEE_LINK_HTML = `<a class="deh-coffee-link deh-coffee-shell" href="/support/" aria-label="Buy me a coffee — support DataEngineer Hub" title="Support DataEngineer Hub"><svg class="deh-coffee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="deh-coffee-steam deh-coffee-steam-a" d="M8 2.5c0 1-1 1.4-1 2.5"/><path class="deh-coffee-steam deh-coffee-steam-b" d="M12 2.5c0 1-1 1.4-1 2.5"/><g class="deh-coffee-cup"><path d="M4 9h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 21h14"/></g></svg></a>`;
-const COFFEE_CSS = `.deh-coffee-shell{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;margin-left:4px;border-radius:8px;color:#B4441F;text-decoration:none}.deh-coffee-shell:hover{color:#9C3A1A}.deh-coffee-shell:focus-visible{outline:2px solid #B4441F;outline-offset:2px}.deh-coffee-shell svg{width:20px;height:20px}.deh-coffee-steam{opacity:0;animation:deh-coffee-steam 1.6s ease-out 3}.deh-coffee-steam-b{animation-delay:.35s}.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:focus-visible .deh-coffee-steam{animation:deh-coffee-steam 1.6s ease-out 2}.deh-coffee-link:hover .deh-coffee-cup{animation:deh-coffee-wiggle .5s ease-in-out 1;transform-origin:50% 80%}@keyframes deh-coffee-steam{0%{opacity:0;transform:translateY(1.5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-2.5px)}}@keyframes deh-coffee-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}@media (prefers-reduced-motion:reduce){.deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-cup{animation:none!important;opacity:0}}`;
+
+// Theme vars + shell UX CSS mirrored from src/index.css / index.html:
+// legacy/accent/status ramps flip in html.dark (practice headings readable),
+// consent banner dark contrast + body reserve, mobile-only Weekly/Sections
+// nav links. Keep in sync with index.html and src/index.css.
+const THEME_VARS_CSS = `:root {
+  --deh-legacy-50: 27 26 23; /* #1B1A17 */
+  --deh-legacy-100: 36 34 30; /* #24221E */
+  --deh-legacy-200: 47 44 39; /* #2F2C27 */
+  --deh-legacy-300: 63 59 53; /* #3F3B35 */
+  --deh-legacy-400: 94 88 79; /* #5E584F */
+  --deh-legacy-500: 102 95 82; /* #665F52 */
+  --deh-legacy-600: 184 176 162; /* #B8B0A2 */
+  --deh-legacy-700: 220 213 200; /* #DCD5C8 */
+  --deh-legacy-800: 239 234 225; /* #EFEAE1 */
+  --deh-legacy-900: 246 242 235; /* #F6F2EB */
+  --deh-legacy-950: 250 248 244; /* #FAF8F4 */
+  --deh-accent-50: 74 28 13; /* #4A1C0D */
+  --deh-accent-100: 99 37 17; /* #632511 */
+  --deh-accent-200: 127 47 21; /* #7F2F15 */
+  --deh-accent-300: 156 58 26; /* #9C3A1A */
+  --deh-accent-400: 180 68 31; /* #B4441F */
+  --deh-accent-500: 226 164 135; /* #E2A487 */
+  --deh-accent-600: 240 198 178; /* #F0C6B2 */
+  --deh-accent-700: 243 213 198; /* #F3D5C6 */
+  --deh-accent-800: 248 228 217; /* #F8E4D9 */
+  --deh-accent-900: 252 244 239; /* #FCF4EF */
+  --deh-accent-950: 253 247 243; /* #FDF7F3 */
+  --deh-status-red-50: 69 10 10; --deh-status-red-100: 127 29 29; --deh-status-red-200: 153 27 27; --deh-status-red-300: 185 28 28; --deh-status-red-400: 220 38 38; --deh-status-red-500: 239 68 68; --deh-status-red-600: 248 113 113; --deh-status-red-700: 252 165 165; --deh-status-red-800: 254 202 202; --deh-status-red-900: 254 226 226; --deh-status-red-950: 254 242 242;
+  --deh-status-rose-50: 76 5 25; --deh-status-rose-100: 136 19 55; --deh-status-rose-200: 159 18 57; --deh-status-rose-300: 190 18 60; --deh-status-rose-400: 225 29 72; --deh-status-rose-500: 244 63 94; --deh-status-rose-600: 251 113 133; --deh-status-rose-700: 253 164 175; --deh-status-rose-800: 254 205 211; --deh-status-rose-900: 255 228 230; --deh-status-rose-950: 255 241 242;
+  --deh-status-orange-50: 67 20 7; --deh-status-orange-100: 124 45 18; --deh-status-orange-200: 154 52 18; --deh-status-orange-300: 194 65 12; --deh-status-orange-400: 234 88 12; --deh-status-orange-500: 249 115 22; --deh-status-orange-600: 251 146 60; --deh-status-orange-700: 253 186 116; --deh-status-orange-800: 254 215 170; --deh-status-orange-900: 255 237 213; --deh-status-orange-950: 255 247 237;
+  --deh-status-amber-50: 69 26 3; --deh-status-amber-100: 120 53 15; --deh-status-amber-200: 146 64 14; --deh-status-amber-300: 180 83 9; --deh-status-amber-400: 217 119 6; --deh-status-amber-500: 245 158 11; --deh-status-amber-600: 251 191 36; --deh-status-amber-700: 252 211 77; --deh-status-amber-800: 253 230 138; --deh-status-amber-900: 254 243 199; --deh-status-amber-950: 255 251 235;
+  --deh-status-yellow-50: 66 32 6; --deh-status-yellow-100: 113 63 18; --deh-status-yellow-200: 133 77 14; --deh-status-yellow-300: 161 98 7; --deh-status-yellow-400: 202 138 4; --deh-status-yellow-500: 234 179 8; --deh-status-yellow-600: 250 204 21; --deh-status-yellow-700: 253 224 71; --deh-status-yellow-800: 254 240 138; --deh-status-yellow-900: 254 249 195; --deh-status-yellow-950: 254 252 232;
+  --deh-status-lime-50: 26 46 5; --deh-status-lime-100: 54 83 20; --deh-status-lime-200: 63 98 18; --deh-status-lime-300: 77 124 15; --deh-status-lime-400: 101 163 13; --deh-status-lime-500: 132 204 22; --deh-status-lime-600: 163 230 53; --deh-status-lime-700: 190 242 100; --deh-status-lime-800: 217 249 157; --deh-status-lime-900: 236 252 203; --deh-status-lime-950: 247 254 231;
+  --deh-status-green-50: 5 46 22; --deh-status-green-100: 20 83 45; --deh-status-green-200: 22 101 52; --deh-status-green-300: 21 128 61; --deh-status-green-400: 22 163 74; --deh-status-green-500: 34 197 94; --deh-status-green-600: 74 222 128; --deh-status-green-700: 134 239 172; --deh-status-green-800: 187 247 208; --deh-status-green-900: 220 252 231; --deh-status-green-950: 240 253 244;
+  --deh-status-emerald-50: 2 44 34; --deh-status-emerald-100: 6 78 59; --deh-status-emerald-200: 6 95 70; --deh-status-emerald-300: 4 120 87; --deh-status-emerald-400: 5 150 105; --deh-status-emerald-500: 16 185 129; --deh-status-emerald-600: 52 211 153; --deh-status-emerald-700: 110 231 183; --deh-status-emerald-800: 167 243 208; --deh-status-emerald-900: 209 250 229; --deh-status-emerald-950: 236 253 245;
+  --deh-status-teal-50: 4 47 46; --deh-status-teal-100: 19 78 74; --deh-status-teal-200: 17 94 89; --deh-status-teal-300: 15 118 110; --deh-status-teal-400: 13 148 136; --deh-status-teal-500: 20 184 166; --deh-status-teal-600: 45 212 191; --deh-status-teal-700: 94 234 212; --deh-status-teal-800: 153 246 228; --deh-status-teal-900: 204 251 241; --deh-status-teal-950: 240 253 250;
+  --deh-status-cyan-50: 8 51 68; --deh-status-cyan-100: 22 78 99; --deh-status-cyan-200: 21 94 117; --deh-status-cyan-300: 14 116 144; --deh-status-cyan-400: 8 145 178; --deh-status-cyan-500: 6 182 212; --deh-status-cyan-600: 34 211 238; --deh-status-cyan-700: 103 232 249; --deh-status-cyan-800: 165 243 252; --deh-status-cyan-900: 207 250 254; --deh-status-cyan-950: 236 254 255;
+}
+html.dark {
+  --deh-legacy-50: 246 241 232; /* #F6F1E8 */
+  --deh-legacy-100: 241 235 226; /* #F1EBE2 */
+  --deh-legacy-200: 228 222 211; /* #E4DED3 */
+  --deh-legacy-300: 216 209 196; /* #D8D1C4 */
+  --deh-legacy-400: 184 176 162; /* #B8B0A2 */
+  --deh-legacy-500: 154 146 132; /* #9A9284 */
+  --deh-legacy-600: 90 83 72; /* #5A5348 */
+  --deh-legacy-700: 58 53 46; /* #3A352E */
+  --deh-legacy-800: 34 31 26; /* #221F1A */
+  --deh-legacy-900: 30 27 22; /* #1E1B16 */
+  --deh-legacy-950: 22 20 17; /* #161411 */
+  --deh-accent-50: 248 228 217; /* #F8E4D9 */
+  --deh-accent-100: 240 198 178; /* #F0C6B2 */
+  --deh-accent-200: 226 164 135; /* #E2A487 */
+  --deh-accent-300: 240 168 130; /* #F0A882 */
+  --deh-accent-400: 232 147 111; /* #E8936F */
+  --deh-accent-500: 180 68 31; /* #B4441F */
+  --deh-accent-600: 156 58 26; /* #9C3A1A */
+  --deh-accent-700: 127 47 21; /* #7F2F15 */
+  --deh-accent-800: 99 37 17; /* #632511 */
+  --deh-accent-900: 58 30 18; /* #3A1E12 */
+  --deh-accent-950: 46 17 8; /* #2E1108 */
+  --deh-status-red-50: 254 242 242; --deh-status-red-100: 254 226 226; --deh-status-red-200: 254 202 202; --deh-status-red-300: 252 165 165; --deh-status-red-400: 248 113 113; --deh-status-red-500: 239 68 68; --deh-status-red-600: 220 38 38; --deh-status-red-700: 185 28 28; --deh-status-red-800: 153 27 27; --deh-status-red-900: 127 29 29; --deh-status-red-950: 69 10 10;
+  --deh-status-rose-50: 255 241 242; --deh-status-rose-100: 255 228 230; --deh-status-rose-200: 254 205 211; --deh-status-rose-300: 253 164 175; --deh-status-rose-400: 251 113 133; --deh-status-rose-500: 244 63 94; --deh-status-rose-600: 225 29 72; --deh-status-rose-700: 190 18 60; --deh-status-rose-800: 159 18 57; --deh-status-rose-900: 136 19 55; --deh-status-rose-950: 76 5 25;
+  --deh-status-orange-50: 255 247 237; --deh-status-orange-100: 255 237 213; --deh-status-orange-200: 254 215 170; --deh-status-orange-300: 253 186 116; --deh-status-orange-400: 251 146 60; --deh-status-orange-500: 249 115 22; --deh-status-orange-600: 234 88 12; --deh-status-orange-700: 194 65 12; --deh-status-orange-800: 154 52 18; --deh-status-orange-900: 124 45 18; --deh-status-orange-950: 67 20 7;
+  --deh-status-amber-50: 255 251 235; --deh-status-amber-100: 254 243 199; --deh-status-amber-200: 253 230 138; --deh-status-amber-300: 252 211 77; --deh-status-amber-400: 251 191 36; --deh-status-amber-500: 245 158 11; --deh-status-amber-600: 217 119 6; --deh-status-amber-700: 180 83 9; --deh-status-amber-800: 146 64 14; --deh-status-amber-900: 120 53 15; --deh-status-amber-950: 69 26 3;
+  --deh-status-yellow-50: 254 252 232; --deh-status-yellow-100: 254 249 195; --deh-status-yellow-200: 254 240 138; --deh-status-yellow-300: 253 224 71; --deh-status-yellow-400: 250 204 21; --deh-status-yellow-500: 234 179 8; --deh-status-yellow-600: 202 138 4; --deh-status-yellow-700: 161 98 7; --deh-status-yellow-800: 133 77 14; --deh-status-yellow-900: 113 63 18; --deh-status-yellow-950: 66 32 6;
+  --deh-status-lime-50: 247 254 231; --deh-status-lime-100: 236 252 203; --deh-status-lime-200: 217 249 157; --deh-status-lime-300: 190 242 100; --deh-status-lime-400: 163 230 53; --deh-status-lime-500: 132 204 22; --deh-status-lime-600: 101 163 13; --deh-status-lime-700: 77 124 15; --deh-status-lime-800: 63 98 18; --deh-status-lime-900: 54 83 20; --deh-status-lime-950: 26 46 5;
+  --deh-status-green-50: 240 253 244; --deh-status-green-100: 220 252 231; --deh-status-green-200: 187 247 208; --deh-status-green-300: 134 239 172; --deh-status-green-400: 74 222 128; --deh-status-green-500: 34 197 94; --deh-status-green-600: 22 163 74; --deh-status-green-700: 21 128 61; --deh-status-green-800: 22 101 52; --deh-status-green-900: 20 83 45; --deh-status-green-950: 5 46 22;
+  --deh-status-emerald-50: 236 253 245; --deh-status-emerald-100: 209 250 229; --deh-status-emerald-200: 167 243 208; --deh-status-emerald-300: 110 231 183; --deh-status-emerald-400: 52 211 153; --deh-status-emerald-500: 16 185 129; --deh-status-emerald-600: 5 150 105; --deh-status-emerald-700: 4 120 87; --deh-status-emerald-800: 6 95 70; --deh-status-emerald-900: 6 78 59; --deh-status-emerald-950: 2 44 34;
+  --deh-status-teal-50: 240 253 250; --deh-status-teal-100: 204 251 241; --deh-status-teal-200: 153 246 228; --deh-status-teal-300: 94 234 212; --deh-status-teal-400: 45 212 191; --deh-status-teal-500: 20 184 166; --deh-status-teal-600: 13 148 136; --deh-status-teal-700: 15 118 110; --deh-status-teal-800: 17 94 89; --deh-status-teal-900: 19 78 74; --deh-status-teal-950: 4 47 46;
+  --deh-status-cyan-50: 236 254 255; --deh-status-cyan-100: 207 250 254; --deh-status-cyan-200: 165 243 252; --deh-status-cyan-300: 103 232 249; --deh-status-cyan-400: 34 211 238; --deh-status-cyan-500: 6 182 212; --deh-status-cyan-600: 8 145 178; --deh-status-cyan-700: 14 116 144; --deh-status-cyan-800: 21 94 117; --deh-status-cyan-900: 22 78 99; --deh-status-cyan-950: 8 51 68;
+}
+`;
+const SHELL_UX_CSS = `
+      /* UX7 shell parity: mobile-only Weekly + Sections (React mobile bar
+         order: brand, Weekly, toggle; no dead search/menu buttons pre-
+         hydration — Sections is a working anchor). Hidden >=1024px where
+         the desktop link list shows. */
+      .deh-mobile-nav { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+      .deh-mobile-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+      .deh-mobile-nav .deh-mobile-weekly { background: #B4441F; color: #FAF8F4; border-radius: 6px; }
+      .deh-mobile-nav .deh-mobile-weekly:hover { background: #9C3A1A; }
+      .deh-mobile-nav .deh-mobile-sections { color: #33302B; }
+      html.dark .deh-mobile-nav .deh-mobile-sections { color: #F1EBE2; }
+      @media (min-width: 1024px) { .deh-mobile-nav { display: none; } }
+      /* Consent banner dark contrast + footer clearance (mirrors
+         index.html; SSG shells get the React fallback banner, which shares
+         the deh-need-consent body reserve). */
+      html.deh-need-consent body { padding-bottom: 60px; }
+      @media (max-width: 640px) { html.deh-need-consent body { padding-bottom: 132px; } }
+      html.dark #deh-cookie-banner .deh-cookie-card { background: #1C1A16; border-top-color: #3A352E; color: #F1EBE2; }
+      html.dark #deh-cookie-banner p { color: #F1EBE2; }
+      html.dark #deh-cookie-banner a { color: #E8936F; }
+      html.dark #deh-cookie-banner [data-consent="decline"] { color: #F1EBE2; border-color: #5A5348; }
+      html.dark #deh-cookie-banner [data-consent="accept"] { background: #F6F1E8; border-color: #F6F1E8; color: #161411; }
+      @media (max-width: 1023px) { .site-nav-links { display: none; } }
+`;
+const MOBILE_NAV_HTML = `<span class="deh-mobile-nav"><a class="deh-mobile-weekly" href="https://dataengineerhub.blog/weekly/" aria-label="Data Stack Weekly digest" title="Data Stack Weekly">Weekly</a><a class="deh-mobile-sections" href="https://dataengineerhub.blog/#sections">Sections</a></span>`;
 
 // Emitted in the <head> of every static page. EU/UK/EEA region defaults to
 // denied (GDPR); rest-of-world (incl. US where AdSense crawler operates)
@@ -190,7 +287,7 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
         'wait_for_update': 500,
         'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','GB','IS','LI','NO','CH']
       });
-    </script>` + '\n' + THEME_BOOTSTRAP_HTML;
+    </script>` + '\n' + THEME_BOOTSTRAP_HTML + '\n    <script>(function(){try{if(!localStorage.getItem(\'cookie_consent\'))document.documentElement.classList.add(\'deh-need-consent\');}catch(e){document.documentElement.classList.add(\'deh-need-consent\');}})();</script>';
 
 // SEO overrides for CTR-optimized titles and descriptions
 import seoOverrides, { getSEOOverride, getDisplayTitle } from '../src/data/seoOverrides.js';
@@ -655,7 +752,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         
         // If the slug does not exist on disk, it's a broken link.
         // Strip the anchor tags and leave the inner text so we don't serve 404s.
-        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/how-to-cite', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/support', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
+        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/how-to-cite', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
         const cleanPath = relativePath.trim().replace(/\/$/, '');
         const isEssential = essentialPaths.includes(cleanPath);
         
@@ -1554,25 +1651,7 @@ const ESSENTIAL_PAGES = [
       </ul>
       <h2>Sponsored content</h2>
       <p>Brands can reach our readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial. Editorial contributions are by invitation only — sponsorship never buys a byline or a link promise. The package rates above are published and fixed; custom sponsored-article formats are quoted per brief — contact us with your product, audience and the topic you have in mind. We refuse casino, gambling, CBD and unrelated niches.</p>
-      <p>Not a company? Reader support is separate from sponsorship — <a href="/support/">buy the author a coffee</a> instead. It buys no placement or link.</p>
       <p>Payment is in USD, by card through the secure checkout (Dodo Payments) or a PayPal invoice. Anything I decline, or you cancel before go-live, is refunded in full. Send an inquiry with the form on this page or email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a>. Editorial contributions are by invitation only: see <a href="/contribute">Write for us</a>.</p>
-    `
-  },
-  {
-    path: '/support',
-    title: 'Support DataEngineer Hub — Buy Me a Coffee',
-    description: 'Reader support for DataEngineer Hub: buy the author a coffee via UPI in India or PayPal internationally. Separate from sponsorship and advertising.',
-    content: `
-      <h1>Buy me a coffee</h1>
-      <p>Everything here stays free to read, practise and run. If a guide, tool or drill saved you time, you can chip in toward keeping it that way — UPI in India, PayPal everywhere else. No account, no paywall unlocked, nothing owed either way.</p>
-      <p>This is reader support, not advertising. Companies that want a labelled placement belong on <a href="/advertise/">Advertise</a>, where every paid placement is labelled and links are sponsored nofollow. A coffee buys no placement, link or say in what gets written.</p>
-      <h2>Ways to support</h2>
-      <ul>
-        <li><strong>UPI (India):</strong> copy the UPI ID shown on this page in the interactive view and paste it into your UPI app.</li>
-        <li><strong>PayPal (international):</strong> use the PayPal.me link shown on this page in the interactive view.</li>
-      </ul>
-      <h2>What support does</h2>
-      <p>It offsets hosting and the time it takes to keep the library accurate. It does not change rankings, recommendations or corrections — those follow our <a href="/editorial-standards/">editorial standards</a> whoever is paying.</p>
     `
   },
   {
@@ -4393,7 +4472,7 @@ function makeImagesAbsolute(content) {
 // ============================================================================
 
 function getSiteNavCSS() {
-  return `
+  return THEME_VARS_CSS + SHELL_UX_CSS + `
       /* Site Nav */
       .site-nav {
         position: sticky;
@@ -4449,7 +4528,6 @@ function getSiteNavCSS() {
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
-      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -4508,8 +4586,8 @@ function getSiteNavHTML() {
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
-          ${COFFEE_LINK_HTML}
         </div>
       </nav>`;
 }
@@ -4692,8 +4770,8 @@ function getHybridSSGCSS(variant) {
       .hybrid-shell { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 3rem; max-width: 1120px; margin: 0 auto; padding: 0 20px; align-items: start; }
       .hybrid-shell .seo-content { max-width: 820px !important; width: 100%; margin: 0 !important; padding: 1.6rem 0 1rem !important; }
       .hybrid-shell .seo-content h1 { font-size: clamp(2rem, 4vw, 2.7rem) !important; margin-bottom: 0.4rem !important; }
-      .hybrid-breadcrumb { font-size: 0.9rem; color: #5E584F; margin: 0 0 1rem !important; }
-      .hybrid-breadcrumb a { color: #B4441F; text-decoration: none; }
+      .hybrid-breadcrumb { position: relative; z-index: 1; font-size: 0.9rem; color: #5E584F; margin: -12px 0 calc(1rem - 12px) !important; }
+      .hybrid-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; color: #B4441F; text-decoration: none; }
       .hybrid-breadcrumb a:hover { text-decoration: underline; }
       .hybrid-byline { color: #5E584F; font-size: 0.9rem; margin: 0.4rem 0 1.4rem !important; }
       .hybrid-rail { padding-top: 1.9rem; font-size: 0.9rem; }
@@ -4898,7 +4976,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 21; // 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity (stacked after T3's 19); 19: U2 T3 concepts/glossary/reference/errors/cheatsheets; 18: U2 T2 compare/how-to; 17: U2 T0 shell/tokens; 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 23; // 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -6008,7 +6086,9 @@ ${CONSENT_MODE_V2_HTML}
         flex-wrap: wrap;
         list-style: none;
         padding: 0;
-        margin: 0;
+        margin: -12px 0;
+        position: relative;
+        z-index: 1;
         font-size: 0.875rem;
         color: #5E584F;
       }
@@ -6023,6 +6103,7 @@ ${CONSENT_MODE_V2_HTML}
         text-decoration: none;
         display: flex;
         align-items: center;
+        min-height: 44px;
         gap: 4px;
         transition: color 0.2s;
       }
@@ -6089,6 +6170,7 @@ ${CONSENT_MODE_V2_HTML}
         }
       }
 
+      ${THEME_VARS_CSS}${SHELL_UX_CSS}
       /* Site Nav — static bar (Header B): in normal flow, scrolls away */
       .site-nav {
         background: rgba(246, 242, 235, 0.95);
@@ -6141,7 +6223,6 @@ ${CONSENT_MODE_V2_HTML}
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
-      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -6202,8 +6283,8 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
-          ${COFFEE_LINK_HTML}
         </div>
       </nav>
 
@@ -6574,7 +6655,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
             <li>Tools — browser tools that run on your device; what you paste stays on your device.</li>
             <li>Data Stack Weekly — free to read and free by email; unsubscribe in one click.</li>
           </ul>
-          <p>Money here is kept separate from the writing, in two distinct ways: labelled sponsorship for companies, and optional reader support. <a href="https://dataengineerhub.blog/advertise/">How advertising works here</a> — every paid placement is labelled, links are sponsored nofollow. Or <a href="https://dataengineerhub.blog/support/">buy the author a coffee</a>.</p>
+          <p>The only money on the site is labelled sponsorship, kept separate from the writing. <a href="https://dataengineerhub.blog/advertise/">How advertising works here</a> — every paid placement is labelled, links are sponsored nofollow.</p>
           <p>Keep the reference open: ${hubCrossLinks().home.map((l) => `<a href="https://dataengineerhub.blog${l.href}">${escapeHtml(l.anchor)}</a>`).join(' and the ')}.</p>
         </div>`;
 }
@@ -6715,9 +6796,9 @@ ${CONSENT_MODE_V2_HTML}
       .seo-content a:hover { text-decoration: underline; }
       /* SEO content + breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */
       .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }
-      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }
+      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }
       .breadcrumb-item { display: flex; align-items: center; }
-      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }
       .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }
       .breadcrumb-separator { margin: 0 8px; color: #77705F; }
       .breadcrumb-current { color: #3F3B35; font-weight: 500; }
@@ -6918,9 +6999,9 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -7238,9 +7319,9 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 1000px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -7506,9 +7587,9 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -7764,9 +7845,9 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 1000px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -8102,9 +8183,9 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -8316,7 +8397,9 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     : verdictHTML + sameTaskHTML + symptomHTML + paras(guide.intro) + inBodyHTML +
       sectionList('Causes', guide.causes) + sectionList('Steps', guide.steps) + sectionList('Fixes', guide.fixes) +
       codeHTML + bulletList('What breaks', guide.pitfalls) + bulletList('Prevention', guide.prevention) + faqHTML;
-  if (kind === 'errors' || kind === 'reference') body += ladderHTML(topUpRungs([], 3));
+  // UX7-B ladder parity: errors/reference get the same U2 next-step
+  // ladder React renders (was a generic go-deeper fallback ladder).
+  if (kind === 'errors' || kind === 'reference') body += u2LadderHTML(kind, kind, guide.slug);
   }
   // Related links: relevance-resolved graph (same as React), real titles.
   var guideRelatedHTML = relatedLinksHTML(kind, guide.slug);
@@ -8554,9 +8637,9 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 1000px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -8851,9 +8934,9 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -8995,9 +9078,9 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += '      /* SEO content stays visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      /* Breadcrumbs stay visible for crawlers/AdSense. DO NOT hide. */\n';
   html += '      .breadcrumb-nav { max-width: 900px; margin: 20px auto 0; padding: 0 20px; }\n';
-  html += '      .breadcrumb-list { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 0.875rem; color: #5E584F; }\n';
+  html += '      .breadcrumb-list { position: relative; z-index: 1; display: flex; align-items: center; list-style: none; padding: 0; margin: -12px 0; font-size: 0.875rem; color: #5E584F; }\n';
   html += '      .breadcrumb-item { display: flex; align-items: center; }\n';
-  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }\n';
+  html += '      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }\n';
   html += '      .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }\n';
   html += '      .breadcrumb-separator { margin: 0 8px; color: #77705F; }\n';
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
@@ -9255,13 +9338,15 @@ ${CONSENT_MODE_V2_HTML}
         align-items: center;
         list-style: none;
         padding: 0;
-        margin: 0;
+        margin: -12px 0;
+        position: relative;
+        z-index: 1;
         font-size: 0.875rem;
         color: #5E584F;
       }
 
       .breadcrumb-item { display: flex; align-items: center; }
-      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+      .breadcrumb-link { color: #B4441F; text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 4px; }
       .breadcrumb-link:hover { color: #9C3A1A; text-decoration: underline; }
       .breadcrumb-icon { width: 16px; height: 16px; }
       .breadcrumb-separator { margin: 0 8px; color: #77705F; }
@@ -9272,6 +9357,7 @@ ${CONSENT_MODE_V2_HTML}
         .seo-content h1 { font-size: 1.8rem; }
       }
 
+      ${THEME_VARS_CSS}${SHELL_UX_CSS}
       /* Site Nav */
       .site-nav {
         position: sticky;
@@ -9327,7 +9413,6 @@ ${CONSENT_MODE_V2_HTML}
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
-      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -9388,8 +9473,8 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
+          ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
-          ${COFFEE_LINK_HTML}
         </div>
       </nav>
 

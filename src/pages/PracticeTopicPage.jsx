@@ -8,6 +8,7 @@ import { getQuiz, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
 import { topicBreadcrumbs, getFaqSchema } from '@/lib/practiceSeo';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 
 const PracticeTopicPage = () => {
   const { slug, topicSlug } = useParams();
@@ -134,6 +135,12 @@ const PracticeTopicPage = () => {
               No questions yet for this topic. Check back soon.
             </div>
           )}
+
+          {/* The one newsletter block, after the topic questions.
+              Layout/Footer render none, so this is the page's only one. */}
+          <div className="mt-14">
+            <DarkNewsletterBlock source="practice_topic" />
+          </div>
         </div>
       </div>
     </>

@@ -79,7 +79,10 @@ if (state === 'prerendered') {
 // Sections is a React mega-panel <button>; static/SSG nav links it to
 // /#sections. Either way the label sits between Weekly and Advertise.
 const nav = (html.match(/<nav[\s\S]*?<\/nav>/i) || [''])[0];
-const navText = stripTags(nav);
+// UX7: mobile-only Weekly/Sections sit before the desktop list (React
+// mobile bar order); scope the Header B order check to the desktop list.
+if (state === 'fallback') ok('mobile shell nav Weekly+Sections present', /deh-mobile-weekly/.test(nav) && /deh-mobile-sections/.test(nav));
+const navText = stripTags(nav.replace(/<span class="deh-mobile-nav">[\s\S]*?<\/span>/, ''));
 const navOrder = ['Articles', 'Tools', 'Weekly', 'Sections', 'Advertise', 'About'];
 const navPos = navOrder.map((w) => navText.indexOf(w));
 ok('nav Header B order Articles<Tools<Weekly<Sections<Advertise<About',
