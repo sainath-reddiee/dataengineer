@@ -313,13 +313,6 @@ const HomePage = () => {
                         ].filter(Boolean).join(' · ')}
                       </p>
                     )}
-                    <Link
-                      to={`/articles/${lead.slug}`}
-                      reloadDocument={ADSENSE_REVIEW_MODE}
-                      className="ml-auto inline-flex min-h-11 items-center text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
-                    >
-                      Read article →
-                    </Link>
                   </div>
                 </>
               ) : (
