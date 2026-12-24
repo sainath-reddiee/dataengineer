@@ -129,6 +129,7 @@ const SINGLES = [
   ['/how-to-cite', 'How to Cite DataEngineer Hub', 'Attribution, APA/Markdown/BibTeX formats, honesty labels and machine-readable catalogs for citing DataEngineer Hub.'],
   ['/contribute', 'Contribute / Write for Us', 'Guest-post and contributor guidelines for DataEngineer Hub.'],
   ['/advertise', 'Advertise & Sponsor', 'Sponsorship packages: sponsored cards, tools listings, guides and announcements.'],
+  ['/support', 'Support DataEngineer Hub', 'Reader support: buy the author a coffee via UPI in India or PayPal internationally. Separate from sponsorship.'],
   ['/contributors', 'Contributors', 'The people who write for DataEngineer Hub.'],
   ['/certification', 'Data Engineering Certification Prep', 'Certification guides and practice for SnowPro, AWS, Databricks and more.'],
   ['/news', 'Data Engineering News', 'Dated write-ups of stack changes that affect production work.'],

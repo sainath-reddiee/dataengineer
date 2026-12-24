@@ -1,6 +1,7 @@
 // Central config for the "Buy me a coffee" support feature.
-// Keep payment identifiers in one place so the modal, header, footer,
-// advertise page, and article popup never drift out of sync.
+// Keep payment identifiers in one place so the /support page, modal,
+// header, footer and support prompt never drift out of sync. Advertise
+// is sponsorship only and does not consume this config.
 
 export const SUPPORT_CONFIG = {
   payeeName: 'Pogaku Satya Sainath Reddy',

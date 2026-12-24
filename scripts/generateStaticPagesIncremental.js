@@ -155,6 +155,8 @@ function toIsoSchemaDate(value) {
 // Mirrors index.html and src/hooks/useTheme.js — keep all three in sync.
 const THEME_BOOTSTRAP_HTML = `    <script>(function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();</script>`;
 const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
+const COFFEE_LINK_HTML = `<a class="deh-coffee-link deh-coffee-shell" href="/support/" aria-label="Buy me a coffee — support DataEngineer Hub" title="Support DataEngineer Hub"><svg class="deh-coffee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="deh-coffee-steam deh-coffee-steam-a" d="M8 2.5c0 1-1 1.4-1 2.5"/><path class="deh-coffee-steam deh-coffee-steam-b" d="M12 2.5c0 1-1 1.4-1 2.5"/><g class="deh-coffee-cup"><path d="M4 9h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 21h14"/></g></svg></a>`;
+const COFFEE_CSS = `.deh-coffee-shell{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;margin-left:4px;border-radius:8px;color:#B4441F;text-decoration:none}.deh-coffee-shell:hover{color:#9C3A1A}.deh-coffee-shell:focus-visible{outline:2px solid #B4441F;outline-offset:2px}.deh-coffee-shell svg{width:20px;height:20px}.deh-coffee-steam{opacity:0;animation:deh-coffee-steam 1.6s ease-out 3}.deh-coffee-steam-b{animation-delay:.35s}.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:focus-visible .deh-coffee-steam{animation:deh-coffee-steam 1.6s ease-out 2}.deh-coffee-link:hover .deh-coffee-cup{animation:deh-coffee-wiggle .5s ease-in-out 1;transform-origin:50% 80%}@keyframes deh-coffee-steam{0%{opacity:0;transform:translateY(1.5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-2.5px)}}@keyframes deh-coffee-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}@media (prefers-reduced-motion:reduce){.deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-cup{animation:none!important;opacity:0}}`;
 
 // Emitted in the <head> of every static page. EU/UK/EEA region defaults to
 // denied (GDPR); rest-of-world (incl. US where AdSense crawler operates)
@@ -653,7 +655,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         
         // If the slug does not exist on disk, it's a broken link.
         // Strip the anchor tags and leave the inner text so we don't serve 404s.
-        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/how-to-cite', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
+        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/how-to-cite', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/support', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
         const cleanPath = relativePath.trim().replace(/\/$/, '');
         const isEssential = essentialPaths.includes(cleanPath);
         
@@ -1552,7 +1554,25 @@ const ESSENTIAL_PAGES = [
       </ul>
       <h2>Sponsored content</h2>
       <p>Brands can reach our readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial. Editorial contributions are by invitation only — sponsorship never buys a byline or a link promise. The package rates above are published and fixed; custom sponsored-article formats are quoted per brief — contact us with your product, audience and the topic you have in mind. We refuse casino, gambling, CBD and unrelated niches.</p>
+      <p>Not a company? Reader support is separate from sponsorship — <a href="/support/">buy the author a coffee</a> instead. It buys no placement or link.</p>
       <p>Payment is in USD, by card through the secure checkout (Dodo Payments) or a PayPal invoice. Anything I decline, or you cancel before go-live, is refunded in full. Send an inquiry with the form on this page or email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a>. Editorial contributions are by invitation only: see <a href="/contribute">Write for us</a>.</p>
+    `
+  },
+  {
+    path: '/support',
+    title: 'Support DataEngineer Hub — Buy Me a Coffee',
+    description: 'Reader support for DataEngineer Hub: buy the author a coffee via UPI in India or PayPal internationally. Separate from sponsorship and advertising.',
+    content: `
+      <h1>Buy me a coffee</h1>
+      <p>Everything here stays free to read, practise and run. If a guide, tool or drill saved you time, you can chip in toward keeping it that way — UPI in India, PayPal everywhere else. No account, no paywall unlocked, nothing owed either way.</p>
+      <p>This is reader support, not advertising. Companies that want a labelled placement belong on <a href="/advertise/">Advertise</a>, where every paid placement is labelled and links are sponsored nofollow. A coffee buys no placement, link or say in what gets written.</p>
+      <h2>Ways to support</h2>
+      <ul>
+        <li><strong>UPI (India):</strong> copy the UPI ID shown on this page in the interactive view and paste it into your UPI app.</li>
+        <li><strong>PayPal (international):</strong> use the PayPal.me link shown on this page in the interactive view.</li>
+      </ul>
+      <h2>What support does</h2>
+      <p>It offsets hosting and the time it takes to keep the library accurate. It does not change rankings, recommendations or corrections — those follow our <a href="/editorial-standards/">editorial standards</a> whoever is paying.</p>
     `
   },
   {
@@ -4429,6 +4449,7 @@ function getSiteNavCSS() {
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
+      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -4488,6 +4509,7 @@ function getSiteNavHTML() {
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
           ${THEME_TOGGLE_HTML}
+          ${COFFEE_LINK_HTML}
         </div>
       </nav>`;
 }
@@ -6119,6 +6141,7 @@ ${CONSENT_MODE_V2_HTML}
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
+      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -6180,6 +6203,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
           ${THEME_TOGGLE_HTML}
+          ${COFFEE_LINK_HTML}
         </div>
       </nav>
 
@@ -6550,7 +6574,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
             <li>Tools — browser tools that run on your device; what you paste stays on your device.</li>
             <li>Data Stack Weekly — free to read and free by email; unsubscribe in one click.</li>
           </ul>
-          <p>The only money on the site is labelled sponsorship, kept separate from the writing. <a href="https://dataengineerhub.blog/advertise/">How advertising works here</a> — every paid placement is labelled, links are sponsored nofollow.</p>
+          <p>Money here is kept separate from the writing, in two distinct ways: labelled sponsorship for companies, and optional reader support. <a href="https://dataengineerhub.blog/advertise/">How advertising works here</a> — every paid placement is labelled, links are sponsored nofollow. Or <a href="https://dataengineerhub.blog/support/">buy the author a coffee</a>.</p>
           <p>Keep the reference open: ${hubCrossLinks().home.map((l) => `<a href="https://dataengineerhub.blog${l.href}">${escapeHtml(l.anchor)}</a>`).join(' and the ')}.</p>
         </div>`;
 }
@@ -9303,6 +9327,7 @@ ${CONSENT_MODE_V2_HTML}
       html.dark .deh-theme-toggle:hover { color: #E8936F; border-color: #E8936F; }
       html.dark .deh-theme-toggle .deh-icon-sun { display: block; }
       html.dark .deh-theme-toggle .deh-icon-moon { display: none; }
+      ${COFFEE_CSS}
 
       /* Site Footer */
       .site-footer {
@@ -9364,6 +9389,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
           ${THEME_TOGGLE_HTML}
+          ${COFFEE_LINK_HTML}
         </div>
       </nav>
 

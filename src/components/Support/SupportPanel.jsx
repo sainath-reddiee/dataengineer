@@ -4,8 +4,8 @@ import { SUPPORT_CONFIG } from '@/data/supportConfig';
 import { copyToClipboard } from '@/utils/seo/exportUtils';
 import { trackEvent } from '@/utils/analytics';
 
-// Shared UPI / PayPal payment cards used by both the SupportModal (compact,
-// tabbed) and the Advertise page (always-visible, side-by-side grid).
+// Shared UPI / PayPal payment cards: SupportModal (compact, tabbed) and
+// the /support page (always-visible, side-by-side grid). Not Advertise.
 const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
   const [tab, setTab] = useState('upi');
   const [copiedField, setCopiedField] = useState('');

@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Coffee, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
+import CoffeeIcon from '@/components/Support/CoffeeIcon';
 const SearchModal = lazy(() => import('@/components/SearchModal'));
-const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -15,7 +15,8 @@ import SupportButton from '@/components/Support/SupportButton';
 // Mobile bar =
 // logo + solid rust Weekly + search + theme toggle + menu (toggle beside
 // search, visible without opening the menu — owner request 24 Dec 2026);
-// coffee lives inside the open menu. Articles is first and prominent in both the
+// animated coffee link sits beside the toggle (Weekly pill yields
+// below 480px so the 390px bar fits; Weekly stays in the menu card). Articles is first and prominent in both the
 // mobile tile menu and the desktop Sections mega-panel.
 //
 // Section tiles/mega-panel intentionally list every section during AdSense
@@ -95,14 +96,13 @@ const Header = () => {
   const [isMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSectionsOpen, setSectionsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isSupportOpen, setIsSupportOpen] = useState(false);
   // Smart sticky state: hidden while scrolling down, revealed on scroll
   // up; elevated = shadow once past the top of the page.
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerElevated, setHeaderElevated] = useState(false);
   const headerLockedRef = useRef(false);
   headerLockedRef.current =
-    isMenuOpen || isSectionsOpen || isSearchOpen || isSupportOpen;
+    isMenuOpen || isSectionsOpen || isSearchOpen;
 
   const sectionsRef = useRef(null);
   const sectionsTimeout = useRef(null);
@@ -165,7 +165,7 @@ const Header = () => {
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
     if (headerLockedRef.current) setHeaderHidden(false);
-  }, [isMenuOpen, isSectionsOpen, isSearchOpen, isSupportOpen]);
+  }, [isMenuOpen, isSectionsOpen, isSearchOpen]);
 
   // Hide on scroll down, reveal on scroll up. Always visible near the
   // top (<80px); accumulated-delta thresholds avoid jitter from small
@@ -262,7 +262,7 @@ const Header = () => {
             + pr-1 4 ≈ 342px — fits with slack, no collision. */}
         <Link
           to="/weekly"
-          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-rust-500 px-2.5 text-[13.5px] sm:px-3 font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 lg:hidden"
+          className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-rust-500 px-2.5 text-[13.5px] sm:px-3 font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 min-[480px]:inline-flex lg:hidden"
           aria-label="Data Stack Weekly digest"
           aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
           title="Data Stack Weekly"
@@ -279,6 +279,15 @@ const Header = () => {
           <Search className="h-5 w-5" />
         </button>
         <ThemeToggle className="lg:hidden" />
+        <Link
+          to="/support"
+          className={`${iconButtonClass} deh-coffee-link text-rust-500 hover:text-rust-600 dark:text-rust-300 lg:hidden`}
+          title="Support DataEngineer Hub"
+          aria-label="Buy me a coffee — support DataEngineer Hub"
+          aria-current={isPathActive(currentPath, '/support') ? 'page' : undefined}
+        >
+          <CoffeeIcon className="h-5 w-5" />
+        </Link>
         <button
           ref={menuButtonRef}
           type="button"
@@ -374,15 +383,15 @@ const Header = () => {
             </kbd>
           </button>
           <ThemeToggle className="border border-paper-500 bg-paper-50 hover:border-rust-300 hover:bg-paper-50" />
-          <button
-            type="button"
-            onClick={() => setIsSupportOpen(true)}
-            className={`${iconButtonClass} text-rust-500 hover:text-rust-600 dark:text-rust-300`}
+          <Link
+            to="/support"
+            className={`${iconButtonClass} deh-coffee-link text-rust-500 hover:text-rust-600 dark:text-rust-300`}
             title="Support DataEngineer Hub"
-            aria-label="Buy me a coffee"
+            aria-label="Buy me a coffee — support DataEngineer Hub"
+            aria-current={isPathActive(currentPath, '/support') ? 'page' : undefined}
           >
-            <Coffee className="h-[18px] w-[18px]" />
-          </button>
+            <CoffeeIcon className="h-5 w-5" />
+          </Link>
         </div>
       </nav>
 
@@ -551,6 +560,8 @@ const Header = () => {
                 <span aria-hidden="true" className="text-ink-faint">·</span>
                 <Link to="/advertise" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Advertise</Link>
                 <span aria-hidden="true" className="text-ink-faint">·</span>
+                <Link to="/support" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Support</Link>
+                <span aria-hidden="true" className="text-ink-faint">·</span>
                 <Link to="/contact" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Contact</Link>
               </div>
             </div>
@@ -569,10 +580,9 @@ const Header = () => {
         </div>
       )}
 
-      {(isSearchOpen || isSupportOpen) && (
+      {isSearchOpen && (
         <Suspense fallback={null}>
-          {isSearchOpen && <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />}
-          {isSupportOpen && <SupportModal isOpen={isSupportOpen} onClose={() => setIsSupportOpen(false)} />}
+          <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
         </Suspense>
       )}
     </header>

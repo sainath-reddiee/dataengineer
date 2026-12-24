@@ -245,7 +245,7 @@ const HomePage = () => {
               <SectionHead title="Lead article" actionText="All articles" actionLink="/articles" />
               {lead ? (
                 <>
-                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}{lead.slug === HOME_LEAD_PIN.slug && HOME_LEAD_PIN.leadLabel ? ` · ${HOME_LEAD_PIN.leadLabel}` : ''}</p>
+                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}</p>
                   <h3 className="mb-4 font-serif text-[32px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[44px]">
                     <Link
                       to={`/articles/${lead.slug}`}
@@ -543,7 +543,7 @@ const HomePage = () => {
           </section>
 
           {/* What's free: the honest boundary. No paywall, no Pro tier,
-              no account — the only money is labelled sponsorship. */}
+              no account — sponsorship and reader support are separate, labelled. */}
           <section data-home-option-a="react" id="whats-free" aria-label="What's free here" className="pt-14">
             <SectionHead title="What's free here" />
             <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
@@ -587,15 +587,24 @@ const HomePage = () => {
               ))}
             </div>
             <p className="mt-6 text-base leading-relaxed text-ink-body">
-              The only money on the site is labelled sponsorship, kept separate
-              from the writing.{' '}
+              Money here is kept separate from the writing, in two distinct
+              ways: labelled sponsorship for companies, and optional reader
+              support.{' '}
               <Link
                 to="/advertise"
                 className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700"
               >
                 How advertising works here
               </Link>{' '}
-              — every paid placement is labelled, links are sponsored nofollow.
+              — every paid placement is labelled, links are sponsored
+              nofollow. Or{' '}
+              <Link
+                to="/support"
+                className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700"
+              >
+                buy the author a coffee
+              </Link>
+              .
             </p>
           </section>
 

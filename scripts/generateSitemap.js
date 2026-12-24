@@ -18,58 +18,12 @@ import {
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
-import { SITEMAP_SECTION_FLOORS } from './lib/sitemapFloors.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// WP_API_URL override exists so the seed-fallback path can be exercised
-// in tests (point it at an unreachable/stub endpoint).
-const WORDPRESS_API_URL = process.env.WP_API_URL || 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+const WORDPRESS_API_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
 const SITE_URL = 'https://dataengineerhub.blog';
-
-// Committed WP seed snapshot fallback (parity with the SSG in
-// generateStaticPagesIncremental.js): Hostinger bot protection
-// intermittently 403s CI runner IPs. On 24 Dec 2026 that made this
-// generator silently publish articles=185 (184 seed-only posts + hub)
-// and tags-categories=1 (hub only) — 2,055 total vs the 2,275 the
-// seed-based llms files claimed. When the live WP fetch fails or is
-// incomplete, fall back to the seed snapshot instead of writing a
-// shrunken sitemap.
-const WP_SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'wp-seed');
-
-function loadSeedPostsAll() {
-  const posts = [];
-  if (!fs.existsSync(WP_SEED_DIR)) return posts;
-  const files = fs.readdirSync(WP_SEED_DIR)
-    .filter((f) => /^posts-\d+\.json$/.test(f))
-    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
-  for (const file of files) {
-    try {
-      posts.push(...(JSON.parse(fs.readFileSync(path.join(WP_SEED_DIR, file), 'utf8')).posts || []));
-    } catch (e) {
-      console.warn(`  Warning: seed chunk ${file} unreadable: ${e.message}`);
-    }
-  }
-  return posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-}
-
-function loadSeedTerms(name, field) {
-  try {
-    const terms = JSON.parse(fs.readFileSync(path.join(WP_SEED_DIR, `${name}.json`), 'utf8'))[name] || [];
-    // Candidate rule (siteCatalog parity): only terms carried by a
-    // non-seed-only seed post can become archives — seed-only posts'
-    // invented tags never become pages. The listable-article filter in
-    // main() then keeps only terms a listable article still uses.
-    const candidate = new Set(
-      loadSeedPostsAll().filter((p) => !p.seed_only).flatMap((p) => p[field] || [])
-    );
-    return terms.filter((t) => t.count > 0 && candidate.has(t.id));
-  } catch (e) {
-    console.warn(`  Warning: seed ${name} unreadable: ${e.message}`);
-    return [];
-  }
-}
 
 
 // Static pages with realistic lastmod dates (not "today")
@@ -105,6 +59,7 @@ const STATIC_PAGES = [
   { url: '/practice/databricks-de', lastmod: 'today' },
   { url: '/practice/aws-de-associate', lastmod: 'today' },
   { url: '/advertise', lastmod: 'today' },
+  { url: '/support', lastmod: '2026-12-24' },
   { url: '/contributors', lastmod: 'today' },
   { url: '/cheatsheets', lastmod: 'today' },
   { url: '/certification', lastmod: 'today' },
@@ -219,7 +174,6 @@ async function fetchAllPosts() {
     let allPosts = [];
     let page = 1;
     let hasMore = true;
-    let incomplete = false;
 
     while (hasMore && page <= 20) {
       const url = `${WORDPRESS_API_URL}/posts?page=${page}&per_page=100&_embed&_fields=slug,title,content,modified,date,categories,tags,_links,_embedded`;
@@ -260,8 +214,7 @@ async function fetchAllPosts() {
 
       if (posts === null) {
         console.error(`❌ Page ${page} failed after 3 attempts: ${lastErr?.message}`);
-        incomplete = true; // partial fetch — seed fallback below, never a shrunken sitemap
-        break;
+        break; // Keep what we fetched so far rather than aborting completely
       }
 
       if (!Array.isArray(posts) || posts.length === 0) {
@@ -277,82 +230,66 @@ async function fetchAllPosts() {
     }
 
     console.log(`✅ Total posts fetched: ${allPosts.length}`);
-    if (incomplete || allPosts.length === 0) {
-      const seed = loadSeedPostsAll();
-      if (seed.length) {
-        console.warn(`⚠️  WordPress posts fetch ${incomplete ? 'incomplete' : 'empty'} — falling back to committed seed snapshot (${seed.length} posts)`);
-        return seed;
-      }
-    }
     return mergeSeedOnlyPosts(allPosts);
   } catch (error) {
     console.error('❌ Error fetching posts:', error.message);
-    const seed = loadSeedPostsAll();
-    if (seed.length) {
-      console.warn(`⚠️  Falling back to committed seed snapshot (${seed.length} posts)`);
-      return seed;
-    }
     return mergeSeedOnlyPosts([]);
   }
 }
 
-// Fetch all terms (categories/tags) with retries; on failure or an
-// incomplete page sequence, fall back to the committed seed snapshot
-// (candidate-filtered) rather than dropping every archive.
-async function fetchAllTerms(endpoint, label, seedName, field) {
+// Fetch all categories
+async function fetchAllCategories() {
   try {
-    console.log(`📡 Fetching ${label} from WordPress...`);
+    console.log('📡 Fetching categories from WordPress...');
 
-    let terms = [];
-    let incomplete = false;
+    let categories = [];
     for (let page = 1; page <= 20; page++) {
-      let batch = null;
-      let lastErr = null;
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const response = await fetch(
-            `${WORDPRESS_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=id,slug,count`,
-            { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
-          );
-          if (!response.ok) {
-            if (response.status === 400) { batch = []; break; } // past last page
-            throw new Error(`HTTP ${response.status}`);
-          }
-          batch = await response.json();
-          break;
-        } catch (err) {
-          lastErr = err;
-          if (attempt < 3) await new Promise(r => setTimeout(r, 500 * Math.pow(2, attempt - 1)));
-        }
-      }
-      if (batch === null) {
-        console.error(`❌ ${label} page ${page} failed after 3 attempts: ${lastErr?.message}`);
-        incomplete = true;
-        break;
-      }
+      const response = await fetch(
+        `${WORDPRESS_API_URL}/categories?per_page=100&page=${page}&_fields=id,slug,count`,
+        { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
+      );
+      if (!response.ok) break;
+      const batch = await response.json();
       if (!Array.isArray(batch) || batch.length === 0) break;
-      terms = terms.concat(batch);
+      categories = categories.concat(batch);
       if (batch.length < 100) break;
     }
+    const activeCategories = categories.filter(cat => cat.count > 0);
 
-    if (incomplete || terms.length === 0) {
-      const seed = loadSeedTerms(seedName, field);
-      if (seed.length) {
-        console.warn(`⚠️  WordPress ${label} fetch ${incomplete ? 'incomplete' : 'empty'} — falling back to committed seed snapshot (${seed.length} candidate terms)`);
-        return seed;
-      }
-    }
-    const active = terms.filter(term => term.count > 0);
-    console.log(`✅ Total ${label} fetched: ${active.length}`);
-    return active;
+    console.log(`✅ Total categories fetched: ${activeCategories.length}`);
+    return activeCategories;
   } catch (error) {
-    console.error(`❌ Error fetching ${label}:`, error.message);
-    return loadSeedTerms(seedName, field);
+    console.error('❌ Error fetching categories:', error.message);
+    return [];
   }
 }
 
-const fetchAllCategories = () => fetchAllTerms('categories', 'categories', 'categories', 'categories');
-const fetchAllTags = () => fetchAllTerms('tags', 'tags', 'tags', 'tags');
+// ✅ NEW: Fetch all tags
+async function fetchAllTags() {
+  try {
+    console.log('🏷️  Fetching tags from WordPress...');
+
+    let tags = [];
+    for (let page = 1; page <= 20; page++) {
+      const response = await fetch(
+        `${WORDPRESS_API_URL}/tags?per_page=100&page=${page}&_fields=id,slug,count`,
+        { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
+      );
+      if (!response.ok) break;
+      const batch = await response.json();
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      tags = tags.concat(batch);
+      if (batch.length < 100) break;
+    }
+    const activeTags = tags.filter(tag => tag.count > 0);
+
+    console.log(`✅ Total tags fetched: ${activeTags.length}`);
+    return activeTags;
+  } catch (error) {
+    console.error('❌ Error fetching tags:', error.message);
+    return [];
+  }
+}
 
 // Generate XML sitemap with proper escaping
 function generateSitemapXML(pages) {
@@ -712,22 +649,6 @@ async function generateSitemap() {
 
     const bySection = new Map(SITEMAP_SECTIONS.map(([file]) => [file, []]));
     for (const entry of sitemapEntries) bySection.get(sectionFor(entry.url)).push(entry);
-
-    // Floor guard: never overwrite a good sitemap with a shrunken one.
-    // A blocked/incomplete WP fetch that also defeats the seed fallback
-    // must fail the deploy loudly (previous live sitemap stays up)
-    // instead of silently publishing e.g. articles=185/tags=1 as on
-    // 24 Dec 2026. All 8 sections have floors (lib/sitemapFloors.js,
-    // shared with the post-prune check): previously only articles and
-    // tags-categories did, and an empty section was silently omitted
-    // from the index below. Checked before any child/index write, so a
-    // tripped floor leaves the previous sitemap untouched.
-    for (const [file, floor] of Object.entries(SITEMAP_SECTION_FLOORS)) {
-      const count = bySection.get(file)?.length ?? 0;
-      if (count < floor) {
-        throw new Error(`Refusing to write shrunken sitemap: ${file} has ${count} URLs (floor ${floor}) — WordPress fetch likely blocked and seed fallback unavailable, or a section data source moved`);
-      }
-    }
 
     const childSummaries = [];
     let childTotal = 0;

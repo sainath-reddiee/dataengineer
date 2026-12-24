@@ -44,6 +44,8 @@ const ApiDebugger = lazy(() => import('./components/ApiDebugger'));
 const TagsArchivePage = lazy(() => import('./pages/TagsArchivePage'));
 const Certification = lazy(() => import('./pages/Certification'));
 const AdvertisePage = lazy(() => import('./pages/AdvertisePage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
+const SupportPopup = lazy(() => import('./components/Support/SupportPopup'));
 const AdvertiseCheckoutPage = lazy(() => import('./pages/AdvertiseCheckoutPage'));
 const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage'));
 const SponsorDashboardPage = lazy(() => import('./pages/SponsorDashboardPage'));
@@ -641,6 +643,7 @@ function App() {
           <Route path="weekly" element={<SafeRoute fallbackText="Loading Data Stack Weekly..."><WeeklyPage /></SafeRoute>} />
           <Route path="newsletter" element={<SafeRoute fallbackText="Loading Newsletter..."><NewsletterPage /></SafeRoute>} />
           <Route path="advertise" element={<SafeRoute fallbackText="Loading Advertise..."><AdvertisePage /></SafeRoute>} />
+          <Route path="support" element={<SafeRoute fallbackText="Loading Support..."><SupportPage /></SafeRoute>} />
           <Route path="advertise/checkout" element={<SafeRoute fallbackText="Loading checkout..."><AdvertiseCheckoutPage /></SafeRoute>} />
           {/* Paid press releases: noindexed section, rendered with the article view. */}
           <Route path="announcements" element={<SafeRoute fallbackText="Loading Announcements..."><AnnouncementsPage /></SafeRoute>} />
@@ -702,6 +705,7 @@ function App() {
           <Route path="proposals" element={<SafeRoute><GuestProposalsPage /></SafeRoute>} />
         </Route>
       </Routes>
+      <Suspense fallback={null}><SupportPopup /></Suspense>
       <CookieConsent />
     </ErrorBoundary>
   );
