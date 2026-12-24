@@ -1,10 +1,12 @@
 // src/pages/HomePage.jsx - U2 AC3-lite front page (24 Dec 2026).
-// Ink cover -> start-here path -> lead article + numbered latest
+// Ink cover -> three doors (Start/Roadmaps/Practice daily, Articles
+// first) -> start-here path -> lead article + numbered latest
 // ledger (each article exactly once, Weekly issues excluded) ->
 // learn-next ladder (Articles -> Concept -> Interview/Practice ->
 // Tool) -> Weekly strip -> reference library -> tools -> pillars
-// -> ONE dark newsletter block. No inventory counts anywhere on
-// the homepage (owner no-counts rule); the manifest still seeds
+// -> what's-free block (no paywall/Pro/pricing; labelled sponsorship
+// only) -> ONE dark newsletter block. No inventory counts anywhere
+// on the homepage (owner no-counts rule); the manifest still seeds
 // front-page posts/Weekly/tools, and no pSEO corpus is imported.
 import React, { Suspense } from 'react';
 import { Link } from 'react-router-dom';
@@ -155,6 +157,65 @@ const HomePage = () => {
         <Hero />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {/* Three doors: entry by intent, Articles first. No counts,
+              no pricing — everything behind each door is free. */}
+          <section data-home-option-a="react" id="doors" aria-label="Three ways in" className="pt-10">
+            <p className="u2-kicker">Three ways in</p>
+            <h2 className="mb-6 mt-2 font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">
+              Pick a door
+            </h2>
+            <div className="grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  href: '/articles',
+                  kicker: 'Door one · Start',
+                  title: 'Start with the articles',
+                  why: 'Production notes on Snowflake, dbt, Airflow and the modern stack — the failures and trade-offs, not the vendor tour.',
+                  cta: 'Read the articles →',
+                  altHref: '/concepts',
+                  alt: 'Or browse concepts',
+                },
+                {
+                  href: '/roadmaps',
+                  kicker: 'Door two · Roadmaps',
+                  title: 'Follow a roadmap by role',
+                  why: 'A sequenced route through the library, stage by stage, with ticks that stay in your browser. No account, no streak guilt.',
+                  cta: 'See the roadmaps →',
+                  altHref: '/interview-prep',
+                  alt: 'Or open interview prep',
+                },
+                {
+                  href: '/practice',
+                  kicker: 'Door three · Practice daily',
+                  title: 'Practice a little, daily',
+                  why: 'Timed mocks and explained questions, closed-book. Wrong answers route back to the exact article section that fixes them.',
+                  cta: 'Start practising →',
+                  altHref: '/tools',
+                  alt: 'Or use a free tool',
+                },
+              ].map((door) => (
+                <article
+                  key={door.href}
+                  className="flex flex-col border border-paper-600 border-t-[3px] border-t-ink bg-paper-50 p-6 transition-colors hover:border-t-rust-500"
+                >
+                  <p className="kicker">{door.kicker}</p>
+                  <h3 className="mb-2 mt-2.5 font-serif text-[23px] font-semibold leading-snug tracking-tight text-ink">
+                    <Link to={door.href} className="hover:text-rust-600">{door.title}</Link>
+                  </h3>
+                  <p className="text-[14.5px] leading-relaxed text-ink-muted">{door.why}</p>
+                  <p className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-5">
+                    <Link to={door.href} className="inline-flex min-h-11 items-center text-[15px] font-bold text-rust-600 hover:underline">
+                      {door.cta}
+                    </Link>
+                    <Link to={door.altHref} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink-body hover:text-rust-600 hover:underline">
+                      {door.alt}
+                    </Link>
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+
           <section aria-label="Start here" className="mt-10 border border-paper-600 bg-paper-50 px-6 py-8 sm:px-10">
             <p className="kicker">Learning path</p>
             <h2 className="mb-3 mt-2 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[36px]">
@@ -479,13 +540,60 @@ const HomePage = () => {
                 </Link>
               ))}
             </div>
+          </section>
+
+          {/* What's free: the honest boundary. No paywall, no Pro tier,
+              no account — the only money is labelled sponsorship. */}
+          <section data-home-option-a="react" id="whats-free" aria-label="What's free here" className="pt-14">
+            <SectionHead title="What's free here" />
+            <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
+              Everything you came to read, practise or run is free, with no
+              account and no paywall waiting three paragraphs in. That is the
+              whole deal, stated plainly so you never have to guess where the
+              catch is.
+            </p>
+            <div className="grid gap-x-16 md:grid-cols-2">
+              {[
+                {
+                  name: 'Reading',
+                  blurb: 'Articles, concepts, comparisons, how-tos, errors, glossary and cheat sheets — open in full, nothing held back for members.',
+                },
+                {
+                  name: 'Interview prep & practice',
+                  blurb: 'Tracks, drills and timed mocks with explained answers. Your progress stays in your browser; no signup to start.',
+                },
+                {
+                  name: 'Tools',
+                  blurb: 'Browser tools that run on your device. What you paste into them stays on your device.',
+                },
+                {
+                  name: 'Data Stack Weekly',
+                  blurb: 'The Friday digest is free to read and free by email. Unsubscribe in one click, whenever you like.',
+                },
+              ].map((item, index) => (
+                <div
+                  key={item.name}
+                  className={`border-b border-paper-500 py-5 ${
+                    index < 2 ? 'md:border-t md:border-t-paper-500' : ''
+                  } ${index === 0 ? 'border-t border-t-paper-500' : ''}`}
+                >
+                  <h3 className="font-serif text-[23px] font-semibold tracking-tight text-ink">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+                    {item.blurb}
+                  </p>
+                </div>
+              ))}
+            </div>
             <p className="mt-6 text-base leading-relaxed text-ink-body">
-              Building something data engineers should see?{' '}
+              The only money on the site is labelled sponsorship, kept separate
+              from the writing.{' '}
               <Link
                 to="/advertise"
                 className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700"
               >
-                Advertise on DataEngineer Hub
+                How advertising works here
               </Link>{' '}
               — every paid placement is labelled, links are sponsored nofollow.
             </p>

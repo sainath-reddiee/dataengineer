@@ -6505,6 +6505,13 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
 
   return `
         <div class="deh-section deh-front" data-home-option-a="ssg">
+          <h2>Pick a door</h2>
+          <p>Three ways in, Articles first. Everything behind each door is free.</p>
+          <ul>
+            <li><a href="https://dataengineerhub.blog/articles/">Start with the articles</a> — production notes on Snowflake, dbt, Airflow and the modern stack. <a href="https://dataengineerhub.blog/concepts/">Or browse concepts</a>.</li>
+            <li><a href="https://dataengineerhub.blog/roadmaps/">Follow a roadmap by role</a> — a sequenced route through the library, stage by stage, no account. <a href="https://dataengineerhub.blog/interview-prep/">Or open interview prep</a>.</li>
+            <li><a href="https://dataengineerhub.blog/practice/">Practice a little, daily</a> — timed mocks and explained questions, closed-book. <a href="https://dataengineerhub.blog/tools/">Or use a free tool</a>.</li>
+          </ul>
           <h2>Lead article</h2>
           <p class="deh-kicker">${escapeHtml(catName(lead))}</p>
           <p class="deh-lead-title"><a href="https://dataengineerhub.blog/articles/${lead.slug}/">${escapeHtml(lead.title)}</a></p>
@@ -6523,6 +6530,15 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
             <li><a href="https://dataengineerhub.blog/tools/snowflake-cost-calculator/">Snowflake cost calculator — credits to dollars by edition</a></li>
             <li><a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 data engineering concepts in production order</a></li>
           </ul>
+          <h2>What's free here</h2>
+          <p>Everything you came to read, practise or run is free, with no account and no paywall waiting three paragraphs in.</p>
+          <ul>
+            <li>Reading — articles, concepts, comparisons, how-tos, errors, glossary and cheat sheets, open in full.</li>
+            <li>Interview prep &amp; practice — tracks, drills and timed mocks with explained answers; progress stays in your browser.</li>
+            <li>Tools — browser tools that run on your device; what you paste stays on your device.</li>
+            <li>Data Stack Weekly — free to read and free by email; unsubscribe in one click.</li>
+          </ul>
+          <p>The only money on the site is labelled sponsorship, kept separate from the writing. <a href="https://dataengineerhub.blog/advertise/">How advertising works here</a> — every paid placement is labelled, links are sponsored nofollow.</p>
           <p>Keep the reference open: ${hubCrossLinks().home.map((l) => `<a href="https://dataengineerhub.blog${l.href}">${escapeHtml(l.anchor)}</a>`).join(' and the ')}.</p>
         </div>`;
 }

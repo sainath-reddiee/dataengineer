@@ -105,6 +105,36 @@ const idx = order.map((s) => text.indexOf(s));
 ok('Option A sections present in order',
   idx.every((v, i) => v > -1 && (i === 0 || v > idx[i - 1])), idx.join(','));
 ok('old prerender-only blocks gone', !/Topics & reference hubs|About the author/.test(text));
+
+// --- Three doors + what's-free (24 Dec 2026, beat-DataLane) ---------------
+// Doors enter by intent, Articles first, before the lead article.
+// What's-free states the boundary with no pricing and no Pro tier.
+ok('heading "Pick a door" once', headingCount('Pick a door') === 1,
+  `${headingCount('Pick a door')}x`);
+ok('heading "What\'s free here" once', headingCount("What's free here") === 1,
+  `${headingCount("What's free here")}x`);
+const doorIdx = ['Pick a door', 'Start with the articles',
+  'Follow a roadmap by role', 'Practice a little, daily', 'Lead article']
+  .map((s) => text.indexOf(s));
+ok('three doors in order before lead article',
+  doorIdx.every((v, i) => v > -1 && (i === 0 || v > doorIdx[i - 1])),
+  doorIdx.join(','));
+for (const href of ['/articles', '/roadmaps', '/practice']) {
+  ok(`door link ${href} present`,
+    new RegExp(`href="[^"]*${href}/?"`).test(html));
+}
+const freeIdx = text.indexOf("What's free here");
+const letterIdx = text.indexOf('One email on Friday');
+ok("what's-free before newsletter block",
+  freeIdx > -1 && letterIdx > freeIdx, `${freeIdx},${letterIdx}`);
+const freeText = sectionText("What's free here");
+ok("what's-free section found", freeText.length > 0);
+ok("what's-free: no pricing, no Pro tier",
+  !/\$\s?\d|£\s?\d|₹\s?\d|\bPro tier\b|\bper month\b|\/mo\b/i.test(freeText),
+  freeText.slice(0, 80));
+ok("what's-free: no-paywall + labelled sponsorship stated",
+  /no paywall/i.test(freeText) && /labelled sponsorship/i.test(freeText) &&
+  /sponsored nofollow/i.test(freeText));
 ok('no category-grouped seo-articles block', !/class="[^"]*\bseo-articles\b/.test(html));
 
 // --- Article slots: exactly lead + 3, titles once, no Weekly ---------------
