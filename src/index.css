@@ -3416,6 +3416,12 @@ html.dark .u2t2-checkpoint b { color: #E8936F; }
 }
 html.dark .u2t2-pitfalls li::before { color: #E8936F; }
 
+/* While a practice quiz is being set up/answered, PracticeQuizPage flags
+   <html> so the Layout-level BatchB "Keep going" rail (pathname-only, no
+   quiz state) also stays out from below the question. Landing/results
+   and SSG markup are unaffected. */
+html.quiz-in-progress [data-batch-b-links] { display: none; }
+
 /* Next-step ladder: Articles -> Concept/Compare/How-to -> Interview -> Tool. */
 .u2t2-ladder { border-top: 3px solid var(--deh-ink); padding-top: 16px; margin-top: 3rem; }
 .u2t2-ladder > h2 { font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--deh-ink); margin: 8px 0 6px; }
