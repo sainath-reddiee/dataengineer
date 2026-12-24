@@ -429,7 +429,7 @@
     "topicSlug": "warehouses",
     "difficulty": "hard",
     "type": "multi",
-    "stem": "A filter-heavy query on a LARGE warehouse is slow. Query Profile shows a single TableScan taking 70% of runtime with Partitions Scanned \u2248 Partitions Total, indicating almost no pruning. Which actions could meaningfully reduce runtime? (Select all that apply)",
+    "stem": "A filter-heavy query on a LARGE warehouse is slow. Query Profile shows a single TableScan taking 70% of runtime with Partitions Scanned ≈ Partitions Total, indicating almost no pruning. Which actions could meaningfully reduce runtime? (Select all that apply)",
     "options": [
       { "id": "a", "text": "Add a clustering key on the selective filter column to improve pruning" },
       { "id": "b", "text": "Enable Query Acceleration Service (QAS) on the warehouse" },
@@ -571,13 +571,13 @@
     "type": "single",
     "stem": "Query Profile for a heavy join shows `Bytes spilled to local storage: 50 GB` AND `Bytes spilled to remote storage: 200 GB`. Which single change most likely gives the biggest runtime improvement?",
     "options": [
-      { "id": "a", "text": "Resize the warehouse up one T-shirt size (e.g. LARGE \u2192 X-LARGE) to roughly double memory and local SSD" },
+      { "id": "a", "text": "Resize the warehouse up one T-shirt size (e.g. LARGE → X-LARGE) to roughly double memory and local SSD" },
       { "id": "b", "text": "Add a clustering key on the join column to improve partition pruning" },
       { "id": "c", "text": "Set AUTO_SUSPEND to 0 so the warehouse stays hot, handled upstream before the data reaches this system" },
       { "id": "d", "text": "Rely on the Result Cache for the next run — rebuilt from scratch on every run instead of incrementally" }
     ],
     "correctIds": ["a"],
-    "explanation": "**Remote spill** means the operator exceeded warehouse RAM *and* local SSD and had to write hash-table or sort partitions out to remote object storage - roughly 10-100x slower than in-memory operations. Each warehouse size step up roughly doubles total RAM and local SSD, which typically eliminates remote spill entirely and often local spill too. On spill-bound queries, the expected runtime improvement is 2-10x, and the doubled credit rate is usually net positive because the query finishes in a fraction of the time.\n\n**Why “Add a clustering key on the join…” is wrong:** a clustering key helps *pruning* (scanning fewer partitions); it does not change how a hash join or sort fits in memory. Spill during join/sort is a memory/SSD sizing issue, not a scan issue.\n\n**Why “Set AUTO_SUSPEND to 0 so the warehouse…” is wrong:** `AUTO_SUSPEND = 0` is not allowed (minimum is 60 seconds; setting NULL disables). Keeping a warehouse hot does not change how much memory an in-flight query has.\n\n**Why “Rely on the Result Cache for the…” is wrong:** the Result Cache serves *identical repeat* queries from the services layer without hitting a warehouse. It does not help the first execution of any query, including a spilling one. Correct diagnostic flow: check spill numbers \u2192 upsize \u2192 verify spill gone \u2192 if still spilling, consider query rewrite (reduce build-side cardinality, push filters down).",
+    "explanation": "**Remote spill** means the operator exceeded warehouse RAM *and* local SSD and had to write hash-table or sort partitions out to remote object storage - roughly 10-100x slower than in-memory operations. Each warehouse size step up roughly doubles total RAM and local SSD, which typically eliminates remote spill entirely and often local spill too. On spill-bound queries, the expected runtime improvement is 2-10x, and the doubled credit rate is usually net positive because the query finishes in a fraction of the time.\n\n**Why “Add a clustering key on the join…” is wrong:** a clustering key helps *pruning* (scanning fewer partitions); it does not change how a hash join or sort fits in memory. Spill during join/sort is a memory/SSD sizing issue, not a scan issue.\n\n**Why “Set AUTO_SUSPEND to 0 so the warehouse…” is wrong:** `AUTO_SUSPEND = 0` is not allowed (minimum is 60 seconds; setting NULL disables). Keeping a warehouse hot does not change how much memory an in-flight query has.\n\n**Why “Rely on the Result Cache for the…” is wrong:** the Result Cache serves *identical repeat* queries from the services layer without hitting a warehouse. It does not help the first execution of any query, including a spilling one. Correct diagnostic flow: check spill numbers → upsize → verify spill gone → if still spilling, consider query rewrite (reduce build-side cardinality, push filters down).",
     "references": [
       "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity#query-profile",
       "https://docs.snowflake.com/en/user-guide/warehouses-overview"
@@ -2181,29 +2181,15 @@
     "reviewedAt": "2026-04-26"
   },
   {
-    "correctIds": [
-      "c"
-    ],
+    "correctIds": ["c"],
     "difficulty": "hard",
     "explanation": "**Why “Register it as an externally managed Iceberg…” is right.** With Iceberg, whoever holds the catalog holds the pointer to the current metadata file, and therefore decides who may commit and who maintains the table. The constraint says Glue and Spark keep that role, so Snowflake must attach as one engine among several: an externally managed Iceberg table, reached through a catalog integration, with data and metadata files on an external volume in your cloud storage. Snowflake can then query and write the table while Spark continues compaction and snapshot expiry, and both engines see the same snapshots instead of drifting copies. The trade you accept is real: Snowflake does not perform lifecycle maintenance on externally managed tables, and it learns about external commits through refresh, so refresh cadence becomes part of the design.\n\n**Why “Create a Snowflake-managed Iceberg table with `CATALOG…” is wrong:** Snowflake-managed means Snowflake is the catalog — the exact ownership move the stem forbids. Two catalogs over the same files would diverge on the first concurrent commit.\n\n**Why “Copy the table into a native Snowflake…” is wrong:** Nightly copies reintroduce the duplication, staleness and reconciliation cost Iceberg was adopted to remove, and writes from Snowflake would never reach the Spark-owned table.\n\n**Why “Point a Snowflake external table at the…” is wrong:** An external table over raw Parquet bypasses Iceberg metadata, so you lose atomic commits, snapshot isolation, row-level deletes and schema evolution — the reasons the table is Iceberg at all.",
     "id": "spc-101",
     "options": [
-      {
-        "id": "a",
-        "text": "Create a Snowflake-managed Iceberg table with `CATALOG = 'SNOWFLAKE'` over the same files, so Snowflake takes over catalog and maintenance, as part of the architecture & data cloud setup for the whole team."
-      },
-      {
-        "id": "b",
-        "text": "Copy the table into a native Snowflake table nightly and let each engine own its copy, across the architecture & data cloud configuration rather than a single object, and for historical and new data."
-      },
-      {
-        "id": "c",
-        "text": "Register it as an externally managed Iceberg table through a catalog integration to Glue, with an external volume for the storage; Glue stays the catalog of record and your Spark jobs keep maintenance."
-      },
-      {
-        "id": "d",
-        "text": "Point a Snowflake external table at the Parquet files and skip the Iceberg catalog entirely, as the standard approach for architecture & data cloud in this account."
-      }
+      { "id": "a", "text": "Create a Snowflake-managed Iceberg table with `CATALOG = 'SNOWFLAKE'` over the same files, so Snowflake takes over catalog and maintenance, as part of the architecture & data cloud setup for the whole team." },
+      { "id": "b", "text": "Copy the table into a native Snowflake table nightly and let each engine own its copy, across the architecture & data cloud configuration rather than a single object, and for historical and new data." },
+      { "id": "c", "text": "Register it as an externally managed Iceberg table through a catalog integration to Glue, with an external volume for the storage; Glue stays the catalog of record and your Spark jobs keep maintenance." },
+      { "id": "d", "text": "Point a Snowflake external table at the Parquet files and skip the Iceberg catalog entirely, as the standard approach for architecture & data cloud in this account." }
     ],
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/create-iceberg-table",
@@ -2211,81 +2197,44 @@
     ],
     "slug": "iceberg-catalog-ownership-managed-vs-external",
     "stem": "A lakehouse table already lives in Apache Iceberg with AWS Glue as its catalog; Spark jobs write it and run its compaction, and that ownership must not move. The analytics team now wants to query and write the same table from Snowflake, without copying it into native Snowflake storage. Which Snowflake setup matches those constraints?",
-    "tags": [
-      "iceberg",
-      "catalog",
-      "architecture"
-    ],
+    "tags": ["iceberg", "catalog", "architecture"],
     "topicSlug": "architecture",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": [
-      "a"
-    ],
+    "correctIds": ["a"],
     "difficulty": "medium",
     "explanation": "**Why “Your own external Iceberg engine runs maintenance…” is right.** Snowflake does not perform maintenance operations on externally managed Iceberg tables: no compaction, no snapshot expiry, no metadata cleanup. That lifecycle belongs to whoever owns the external catalog, so your Spark or other Iceberg engine must run it — compacting small files into right-sized ones, rewriting away accumulated delete files, expiring snapshots past the retention you actually need, and removing orphaned metadata. Schedule it like any production job, with the same alerting, because the degradation is gradual and silent until queries and storage bills announce it. Align Snowflake refresh with the maintenance cadence so Snowflake reads the maintained snapshots promptly instead of planning against stale file lists. Contrast Snowflake-managed Iceberg tables, where Snowflake runs this lifecycle for you; the maintenance owner is a direct consequence of the catalog choice.\n\n**Why “Add a clustering key in Snowflake and…” is wrong:** Clustering keys and automatic clustering are native-table features over Snowflake micro-partitions. They do not rewrite Iceberg data files owned by an external catalog.\n\n**Why “Increase the Snowflake warehouse size so scans…” is wrong:** A bigger warehouse masks scan cost for a while and bills you for it, while file count, delete files and snapshot storage keep growing underneath.\n\n**Why “Set a longer Time Travel retention so…” is wrong:** Longer retention keeps more old snapshots, which is the opposite of the storage problem, and retention settings do not compact anything.",
     "id": "spc-102",
     "options": [
-      {
-        "id": "a",
-        "text": "Your own external Iceberg engine runs maintenance — compact data files, expire old snapshots, remove stale metadata — on a schedule, and Snowflake refresh is aligned so it picks up the maintained snapshots."
-      },
-      {
-        "id": "b",
-        "text": "Add a clustering key in Snowflake and wait for automatic clustering to rewrite the files — as part of the architecture & data cloud setup for the whole team."
-      },
-      {
-        "id": "c",
-        "text": "Increase the Snowflake warehouse size so scans over small files finish faster, across the architecture & data cloud configuration rather than a single object, and on a fixed schedule."
-      },
-      {
-        "id": "d",
-        "text": "Set a longer Time Travel retention so old snapshots are kept and queries can prune against them, as the standard approach for architecture & data cloud in this account, and handled downstream by whoever consumes the output."
-      }
+      { "id": "a", "text": "Your own external Iceberg engine runs maintenance — compact data files, expire old snapshots, remove stale metadata — on a schedule, and Snowflake refresh is aligned so it picks up the maintained snapshots." },
+      { "id": "b", "text": "Add a clustering key in Snowflake and wait for automatic clustering to rewrite the files — as part of the architecture & data cloud setup for the whole team." },
+      { "id": "c", "text": "Increase the Snowflake warehouse size so scans over small files finish faster, across the architecture & data cloud configuration rather than a single object, and on a fixed schedule." },
+      { "id": "d", "text": "Set a longer Time Travel retention so old snapshots are kept and queries can prune against them, as the standard approach for architecture & data cloud in this account, and handled downstream by whoever consumes the output." }
     ],
     "references": [
       "https://docs.snowflake.cn/en/user-guide/tables-iceberg-manage"
     ],
     "slug": "iceberg-external-catalog-maintenance-owner",
     "stem": "An externally managed Iceberg table (external catalog, Snowflake querying it) has slowed down over two months of small streaming writes: thousands of small Parquet files, growing delete files, and storage costs climbing from old snapshots. The team expects Snowflake automatic clustering-style maintenance to fix it. What actually fixes it?",
-    "tags": [
-      "iceberg",
-      "compaction",
-      "architecture",
-      "parquet"
-    ],
+    "tags": ["iceberg", "compaction", "architecture", "parquet"],
     "topicSlug": "architecture",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": [
-      "d"
-    ],
+    "correctIds": ["d"],
     "difficulty": "hard",
     "explanation": "**Why “Evolve the schema in table metadata only:…” is right.** Iceberg schema evolution is metadata-only because columns are identified by immutable field IDs, not by name or position. Renaming `cust_nm` changes the name attached to that field ID in the current schema; existing Parquet files store the same field ID, so Snowflake and Spark both resolve the renamed column against two years of untouched files. Adding a nullable column assigns a new field ID that old files simply do not contain, so reads of old snapshots return null, or the column default where one is defined, while new writes populate it. Each evolution commits as a new table snapshot, so time-travel reads still see the schema that was current then. Rewriting files is a compaction or layout decision you may make later for performance — it is never the price of a rename.\n\n**Why “Rewrite all Parquet files; readers match columns…” is wrong:** Name-based matching is how plain Parquet folders break; field IDs exist precisely so renames and reordering do not force a rewrite or silently null a column.\n\n**Why “Drop `cust_nm` and add `customer_name` as a…” is wrong:** Drop-and-add creates a new field ID, orphaning the historical values under the old ID and forcing the backfill the teammate wanted to avoid — with worse semantics, since old snapshots lose the column entirely.\n\n**Why “Rename the column in Snowflake only and…” is wrong:** There is one table schema in the catalog, shared by both engines. A Snowflake-only rename is either impossible or a forked schema, and Spark would then read a different table than Snowflake writes.",
     "id": "spc-103",
     "options": [
-      {
-        "id": "a",
-        "text": "Rewrite all Parquet files; readers match columns by name, so old files would return nulls for `customer_name` — as part of the architecture & data cloud setup for the whole team, and for historical and new data."
-      },
-      {
-        "id": "b",
-        "text": "Drop `cust_nm` and add `customer_name` as a new column, then backfill it from a copy of the table, across the architecture & data cloud configuration rather than a single object."
-      },
-      {
-        "id": "c",
-        "text": "Rename the column in Snowflake only and let Spark keep reading `cust_nm` from the files, as the standard approach for architecture & data cloud in this account, and running on a fixed schedule whether or not new data has arrived."
-      },
-      {
-        "id": "d",
-        "text": "Evolve the schema in table metadata only: Iceberg tracks columns by field ID, so the rename keeps the same ID and old files stay readable, and the added column reads as null (or its default) for old snapshots."
-      }
+      { "id": "a", "text": "Rewrite all Parquet files; readers match columns by name, so old files would return nulls for `customer_name` — as part of the architecture & data cloud setup for the whole team, and for historical and new data." },
+      { "id": "b", "text": "Drop `cust_nm` and add `customer_name` as a new column, then backfill it from a copy of the table, across the architecture & data cloud configuration rather than a single object." },
+      { "id": "c", "text": "Rename the column in Snowflake only and let Spark keep reading `cust_nm` from the files, as the standard approach for architecture & data cloud in this account, and running on a fixed schedule whether or not new data has arrived." },
+      { "id": "d", "text": "Evolve the schema in table metadata only: Iceberg tracks columns by field ID, so the rename keeps the same ID and old files stay readable, and the added column reads as null (or its default) for old snapshots." }
     ],
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/create-iceberg-table",
@@ -2293,15 +2242,640 @@
     ],
     "slug": "iceberg-schema-evolution-field-ids",
     "stem": "An Iceberg table read by both Snowflake and Spark needs a column renamed (`cust_nm` to `customer_name`) and a new nullable column added. Two years of Parquet files carry the old name and lack the new column. A teammate proposes rewriting every file so the storage matches the new schema. What does Iceberg actually require?",
-    "tags": [
-      "iceberg",
-      "schema-evolution",
-      "parquet",
-      "architecture"
-    ],
+    "tags": ["iceberg", "schema-evolution", "parquet", "architecture"],
     "topicSlug": "architecture",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
+  },
+  {
+    "id": "spc-104",
+    "slug": "warehouse-size-cost-per-query",
+    "topicSlug": "warehouses",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A Medium warehouse runs a query in 8 minutes. Moving to Large (double credits/hour) finishes in 5 minutes. What happened to cost?",
+    "options": [
+      { "id": "a", "text": "Cost halved, because larger warehouses always reduce total credits consumed per query run" },
+      { "id": "b", "text": "Cost stayed identical, because Snowflake charges per query rather than per warehouse time" },
+      { "id": "c", "text": "Cost rose, because runtime fell by less than the doubling of the credit rate" },
+      { "id": "d", "text": "Cost fell slightly, because billing rounds down to whole minutes on larger warehouse sizes" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Snowflake bills warehouse compute as credits per hour while the warehouse runs, and each size step doubles that rate. A Medium at four credits per hour for eight minutes costs roughly 0.53 credits; a Large at eight credits per hour for five minutes costs roughly 0.67 credits, so the faster query cost more. Upsizing only saves money when runtime falls by more than the rate increase, which happens for parallelisable, compute-bound work and not for queries bottlenecked elsewhere. Billing is per second with a sixty-second minimum each time a warehouse starts, not per query. The practical habit is to measure credits per query, not just elapsed time, before declaring a resize an optimisation.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/warehouses-overview"
+    ],
+    "tags": ["warehouse-sizing", "credits"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-105",
+    "slug": "micro-partition-pruning-natural-clustering",
+    "topicSlug": "architecture",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Why does Snowflake prune micro-partitions effectively on a date-filtered table loaded in date order, even without a clustering key?",
+    "options": [
+      { "id": "a", "text": "Because Snowflake builds a B-tree index on every date column automatically at load time" },
+      { "id": "b", "text": "Because micro-partitions are stored sorted by every column, so any filter prunes equally well" },
+      { "id": "c", "text": "Because the result cache answers date-filtered queries without scanning micro-partitions at all initially" },
+      { "id": "d", "text": "Because load order creates natural clustering, so partition metadata ranges exclude most partitions" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Snowflake stores data in micro-partitions with metadata recording the range of values in each column. When rows arrive in date order, each micro-partition covers a narrow date range, so a date filter can skip most partitions using metadata alone — this is natural clustering. There is no B-tree index; pruning is metadata-driven, which is why load order and clustering keys matter. Micro-partitions are not sorted by every column, so filters on randomly distributed columns prune poorly. The result cache can replay identical queries, but it is not what makes a first-time filtered scan fast. Clustering keys and reclustering exist for tables where natural order does not match query filters.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions"
+    ],
+    "tags": ["micro-partitions", "pruning"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-106",
+    "slug": "result-cache-invalidation-on-load",
+    "topicSlug": "warehouses",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The same dashboard query ran in 40 seconds, then instantly on refresh, then 38 seconds after a small data load. Why?",
+    "options": [
+      { "id": "a", "text": "Result cache served the refresh; the load changed underlying data, invalidating the cached result" },
+      { "id": "b", "text": "The warehouse cache warmed up, then the load evicted every cached block from local SSD" },
+      { "id": "c", "text": "Snowflake caches query plans only, so the instant refresh must have used a smaller warehouse" },
+      { "id": "d", "text": "The second run used metadata cache, which stores full result sets for twenty-four hours exactly" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Snowflake's result cache stores the output of a query for twenty-four hours and replays it when the identical query runs again, provided the underlying data has not changed and no non-deterministic functions are involved. The refresh was instant because no warehouse compute was needed. Once a load modified the table, the cached result was invalidated and the query executed for real again. Warehouse local cache does hold scanned data on SSD and speeds repeated scans, but it does not produce instant identical results by itself. Metadata cache accelerates metadata operations, not full result replay. Understanding which cache served a query matters before crediting warehouse sizing for a speedup that was really cache replay.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/querying-persisted-results"
+    ],
+    "tags": ["result-cache", "caching"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-107",
+    "slug": "dropped-table-time-travel-standard-edition",
+    "topicSlug": "data-protection",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A table was dropped yesterday. Standard edition account, default retention. Recovery options and limits?",
+    "options": [
+      { "id": "a", "text": "Gone permanently, because dropped tables cannot be recovered without a pre-existing clone copy" },
+      { "id": "b", "text": "Undrop within Time Travel retention; after that, Fail-safe is Snowflake-only disaster recovery" },
+      { "id": "c", "text": "Recoverable for ninety days by default, because retention defaults to the enterprise maximum always" },
+      { "id": "d", "text": "Recoverable from Fail-safe by any account admin using a standard UNDROP command directly" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Dropped tables, schemas, and databases can be restored with UNDROP while they remain within the Time Travel retention period, which defaults to one day and can be configured up to ninety days on higher editions for permanent tables. Standard edition caps retention at one day, so yesterday's drop is recoverable only if still inside that window. After Time Travel expires, data enters Fail-safe for seven days, but Fail-safe is not self-service: only Snowflake can recover from it, for disaster scenarios, not routine mistakes. Zero-copy clones taken beforehand are another safety net, but they are not the only one. Retention choices trade storage cost against recovery window and should be set deliberately per table criticality.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-time-travel"
+    ],
+    "tags": ["time-travel", "undrop"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-108",
+    "slug": "zero-copy-clone-storage-growth",
+    "topicSlug": "architecture",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Cloning a 5 TB production table for a test environment: what is copied immediately, and when does storage grow?",
+    "options": [
+      { "id": "a", "text": "All 5 TB copies immediately, because clones are physical duplicates stored separately from production" },
+      { "id": "b", "text": "Nothing is stored until the clone is queried, because clones are views over production tables" },
+      { "id": "c", "text": "Only metadata copies initially; storage grows as either side modifies shared micro-partitions afterwards" },
+      { "id": "d", "text": "Half the data copies, because Snowflake deduplicates identical micro-partitions across all cloned tables automatically" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "A clone initially copies only metadata: the clone points at the same micro-partitions as the source, so creation is near-instant and adds almost no storage. Storage grows afterwards through copy-on-write — when either the source or the clone modifies data, the changed micro-partitions are written as new copies while unchanged ones stay shared. A clone is a real, independent table, not a view; it can be modified, dropped, or kept after the source changes. This makes clones ideal for test environments, backups before risky changes, and dev copies of production, with the caveat that long-lived diverging clones gradually accumulate real storage. Time Travel history is not cloned, which surprises people expecting point-in-time behaviour from the copy.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/object-clone"
+    ],
+    "tags": ["cloning", "storage"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-109",
+    "slug": "stream-offset-advance-on-consume",
+    "topicSlug": "transformations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "What does a Snowflake stream actually store, and what advances its offset?",
+    "options": [
+      { "id": "a", "text": "A full copy of changed rows, cleared whenever any session queries the stream object" },
+      { "id": "b", "text": "A queue of row images in a stage, emptied by the next COPY command that runs" },
+      { "id": "c", "text": "Change rows in the table itself, marked with a flag until a task deletes them" },
+      { "id": "d", "text": "Offset metadata over the table; consuming in a DML transaction advances the offset atomically" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "A stream is not a copy of changed data; it stores an offset into the source table's version history and presents inserts, updates, and deletes since that offset when queried. The offset advances only when the stream is consumed inside a DML transaction that commits, which gives exactly-once-style processing when the target write and stream consumption commit together. Merely selecting from a stream does not advance it, so teams can inspect changes safely. If a stream is never consumed and falls behind the table's retention window, it becomes stale and must be recreated, losing unconsumed changes. Streams pair naturally with tasks for continuous ELT, but the transactional consumption rule is the detail that prevents duplicate or lost processing.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/streams-intro"
+    ],
+    "tags": ["streams", "cdc"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-110",
+    "slug": "created-task-never-runs-resume",
+    "topicSlug": "transformations",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A task is created with a schedule but never runs. Most common cause?",
+    "options": [
+      { "id": "a", "text": "The task was created suspended; it must be resumed before the schedule takes effect" },
+      { "id": "b", "text": "Tasks only run when a warehouse is already running, so idle warehouses block scheduled execution" },
+      { "id": "c", "text": "Schedules require a stream on the target table, without which tasks remain permanently inactive" },
+      { "id": "d", "text": "Task schedules use local timezone by default, so the first run is a day later" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Snowflake tasks are created in a suspended state by default, deliberately, so nothing runs until the owner explicitly resumes the task. Forgetting the resume step is the classic reason a correctly scheduled task silently does nothing. Tasks do not need a pre-running warehouse; a warehouse-backed task starts its warehouse, and serverless tasks use Snowflake-managed compute. Streams are a common trigger source via task conditions, but they are not required for scheduled tasks. Schedule timezone handling is a real configuration concern, yet it shifts timing rather than preventing execution entirely. The operational habit is to verify task state and recent run history after deployment, because a suspended task fails silently by design.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tasks-intro"
+    ],
+    "tags": ["tasks", "scheduling"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-111",
+    "slug": "secure-share-no-data-copy",
+    "topicSlug": "data-protection",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Sharing a table with another Snowflake account: what physically happens to the data?",
+    "options": [
+      { "id": "a", "text": "A copy is exported to the consumer account nightly, billed as storage in both accounts" },
+      { "id": "b", "text": "No copy moves; the consumer queries the provider's storage through a secure share object" },
+      { "id": "c", "text": "Data replicates to the consumer region hourly, with lag determined by the replication schedule" },
+      { "id": "d", "text": "The consumer receives staged files, which they must load into their own tables before querying" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Secure data sharing exposes objects through a share without copying or moving the underlying data: the consumer account queries the provider's storage directly, paying only for its own compute. Changes are visible immediately because there is one copy, which is the fundamental difference from replication or file export. The provider controls which objects are shared and can revoke access; secure views are typically shared instead of raw tables to enforce row filtering and hide definitions. Cross-region and cross-cloud sharing may involve replication under the hood for listing-based arrangements, but the core model remains no consumer-side copy. Governance still matters: sharing bypasses the consumer's own ingestion controls, so classification and masking decisions travel with the share design.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-sharing-intro"
+    ],
+    "tags": ["data-sharing", "secure-views"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-112",
+    "slug": "rbac-grant-to-roles-not-users",
+    "topicSlug": "security",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Why grant privileges to roles and roles to users, rather than privileges directly to users, in Snowflake?",
+    "options": [
+      { "id": "a", "text": "Direct user grants are unsupported, so every privilege must pass through a custom role" },
+      { "id": "b", "text": "Roles execute queries faster, because Snowflake optimises plans per role rather than per user" },
+      { "id": "c", "text": "Role hierarchy makes access auditable, reusable, and revocable without hunting individual grants" },
+      { "id": "d", "text": "User-level grants expire nightly, while role grants persist until explicitly revoked by an administrator" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Snowflake access control is role-based: privileges are granted to roles, roles are granted to users and to other roles, and a session activates one primary role at a time. Modelling access as functional roles — loader, transformer, analyst — makes grants reusable across people, auditable as a hierarchy, and revocable in one place when someone changes teams. Direct-to-user grants scatter access decisions across individuals until nobody can answer who can see what. Roles have no effect on query performance, and grants do not expire nightly. The standing cautions are to avoid doing real work as ACCOUNTADMIN, grant ownership thoughtfully since owners control objects, and review role hierarchy inheritance, because a role granted to another role silently inherits its privileges.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/security-access-control-overview"
+    ],
+    "tags": ["rbac", "roles"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-113",
+    "slug": "variant-flatten-promote-typed-columns",
+    "topicSlug": "transformations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "JSON events land in a VARIANT column. When is flattening into typed columns worth it?",
+    "options": [
+      { "id": "a", "text": "Never, because VARIANT queries are always as fast as typed columns on the same data" },
+      { "id": "b", "text": "Immediately for every field, because VARIANT storage cannot be queried with SQL predicates directly" },
+      { "id": "c", "text": "Only for numeric fields, because string paths in VARIANT are automatically indexed by Snowflake" },
+      { "id": "d", "text": "When fields are queried constantly; typed columns prune, compress, and validate better than paths" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "VARIANT stores semi-structured data with internal optimisation that makes occasional path queries perfectly viable, so landing raw JSON first is sound. Fields that are filtered, joined, or aggregated constantly earn promotion to typed columns: they prune micro-partitions more predictably, compress better, enforce types at load, and make contracts explicit. VARIANT is fully queryable with path notation and FLATTEN for arrays, so immediate flattening of everything destroys schema flexibility for no benefit. No automatic indexing rescues string paths either; pruning still depends on micro-partition metadata. The common pattern is raw VARIANT in Bronze, promoted typed columns for the stable, hot subset in Silver, with the original retained for replay and late-discovered fields.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/semistructured-intro"
+    ],
+    "tags": ["variant", "semi-structured"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-114",
+    "slug": "copy-into-on-error-continue-risk",
+    "topicSlug": "data-loading",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A COPY load of 200 files fails on one bad file and loads nothing. Which option changes this, and what is the risk?",
+    "options": [
+      { "id": "a", "text": "`ON_ERROR=CONTINUE`, which skips bad rows/files but can silently under-load without monitoring" },
+      { "id": "b", "text": "`FORCE=TRUE`, which reloads already-loaded files and ignores every error in the batch" },
+      { "id": "c", "text": "`PURGE=TRUE`, which deletes source files after loading and thereby prevents partial load failures" },
+      { "id": "d", "text": "`MATCH_BY_COLUMN_NAME`, which aligns columns by name and validates every row before loading" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "By default COPY aborts on error, which protects completeness but lets one corrupt file block an entire batch. Setting ON_ERROR to CONTINUE loads what it can and skips erroneous rows or files, trading atomicity for progress — acceptable only with validation queries afterwards that count rejected rows and reconcile totals, otherwise under-loading is silent. FORCE concerns reloading files Snowflake already recorded as loaded, which risks duplicates. PURGE deletes staged files after successful load and says nothing about errors. Column-name matching helps schema alignment for semi-structured loads, not error tolerance. The production pattern pairs tolerant loading with an errors table, load-history checks, and reconciliation, so skipped data is measured rather than discovered by finance.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table"
+    ],
+    "tags": ["copy-into", "error-handling"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-115",
+    "slug": "merge-duplicate-key-dedupe-first",
+    "topicSlug": "transformations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A MERGE from a staging table with duplicate keys errors with 'duplicate row detected'. Correct fix?",
+    "options": [
+      { "id": "a", "text": "Add DISTINCT to the target table definition, because uniqueness there prevents merge conflicts arising" },
+      { "id": "b", "text": "Deduplicate staging to one row per key before merging, choosing the winning row deterministically" },
+      { "id": "c", "text": "Switch to INSERT with a WHERE NOT EXISTS filter, because inserts never check duplicate keys" },
+      { "id": "d", "text": "Disable the error with a session parameter, because Snowflake can merge duplicates in any order" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "MERGE requires each target row to match at most one source row; duplicate keys in staging make the outcome ambiguous, so Snowflake raises an error rather than picking arbitrarily. The fix is to deduplicate staging first with a deterministic winner rule — latest timestamp, highest sequence — typically via QUALIFY ROW_NUMBER, so the merge sees one row per key. DISTINCT cannot be declared on a table to solve this, and an insert-only pattern abandons updates entirely. No session parameter makes ambiguous merges safe. The deeper lesson is that duplicate keys in staging indicate an upstream contract problem; dedupe in the merge step plus a uniqueness check at landing keeps the failure visible instead of absorbed.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/merge"
+    ],
+    "tags": ["merge", "deduplication"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-116",
+    "slug": "clustering-key-date-before-customer",
+    "topicSlug": "architecture",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A 2 TB orders table is filtered mostly by order_date, sometimes by customer_id. Clustering decision?",
+    "options": [
+      { "id": "a", "text": "Cluster by customer_id first, because high-cardinality keys always prune better than date columns" },
+      { "id": "b", "text": "Cluster by every filter column, because more clustering keys monotonically improve every query pattern" },
+      { "id": "c", "text": "Rely on date load order or cluster by date; customer lookups are served by other means" },
+      { "id": "d", "text": "Recluster daily on a rotating key, because fresh clustering matters more than key choice" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Clustering keys should match the dominant filter pattern and have cardinality that creates useful micro-partition ranges without excessive reclustering cost. Date is the classic choice: moderate cardinality, most queries filter on it, and load order often provides natural clustering already, making an explicit key unnecessary until updates scramble order. Customer ID is high-cardinality; clustering on it fights date order, costs heavily to maintain, and serves point lookups that search optimisation or a different access pattern handles better. Adding every filter column dilutes clustering effectiveness across keys. Reclustering is a background cost to monitor, not a ritual; the decision should be evidence-based using clustering depth and query pruning statistics rather than habit.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
+    ],
+    "tags": ["clustering-keys", "pruning"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-117",
+    "slug": "auto-suspend-minimum-billing-minute",
+    "topicSlug": "warehouses",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A warehouse with auto-suspend 60s runs a 5-second query every 3 minutes. Billing reality and better setting?",
+    "options": [
+      { "id": "a", "text": "Billed 5 seconds per query, because Snowflake charges only while queries actively execute there" },
+      { "id": "b", "text": "Billed continuously, because auto-suspend only applies to warehouses larger than Medium size class" },
+      { "id": "c", "text": "Free, because queries under ten seconds are excluded from warehouse credit billing entirely always" },
+      { "id": "d", "text": "Each start bills a 60-second minimum; batch queries or lengthen suspend to reduce restarts" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Warehouse billing is per second while running, with a sixty-second minimum every time the warehouse starts. A five-second query every three minutes with sixty-second auto-suspend therefore bills roughly sixty-plus seconds per cycle, mostly for idle waiting and restarts, not query work. Lengthening auto-suspend keeps the warehouse warm between queries, trading idle burn against restart minimums; batching the workload into fewer, denser runs usually wins outright. Auto-suspend applies at every size, and there is no free tier for short queries. The general skill is matching suspend settings to arrival patterns: bursty interactive use favours longer suspend, sparse scheduled jobs favour aggressive suspend and consolidation.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/warehouses-considerations"
+    ],
+    "tags": ["auto-suspend", "billing"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-118",
+    "slug": "stream-consume-inside-transaction",
+    "topicSlug": "transformations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A task inserts from a stream into a target, then a later step fails. How do you avoid reprocessing or losing changes?",
+    "options": [
+      { "id": "a", "text": "Consume the stream and write the target in one transaction, so both commit or roll back" },
+      { "id": "b", "text": "Select from the stream first to advance its offset, then insert the rows afterwards separately" },
+      { "id": "c", "text": "Recreate the stream after each run, because fresh streams always start from the latest offset" },
+      { "id": "d", "text": "Copy stream contents to a stage first, because staged files preserve offsets across task failures" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Stream offsets advance when the stream is consumed by a DML statement inside a transaction that commits. Wrapping the target insert and stream consumption in a single transaction makes them atomic: if a later step fails and the transaction rolls back, the offset does not advance and the same changes are presented again; if it commits, changes are processed exactly once. Selecting from the stream beforehand does not advance the offset, and inserting afterwards as a separate step reopens the duplicate-or-lose window. Recreating the stream discards unconsumed changes entirely. Staging copies data but not offset semantics. This transactional pairing is the core correctness pattern for stream-based ELT and the reason tasks plus streams can replace hand-rolled watermark tables.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/streams-intro"
+    ],
+    "tags": ["streams", "transactions"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-119",
+    "slug": "dynamic-table-target-lag-refresh",
+    "topicSlug": "transformations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A pipeline of three dependent SQL transformations refreshes hourly. When do dynamic tables beat tasks plus streams?",
+    "options": [
+      { "id": "a", "text": "Always, because dynamic tables remove the need to think about freshness or compute cost" },
+      { "id": "b", "text": "When transformations are declarative SQL and a target lag is acceptable instead of exact scheduling" },
+      { "id": "c", "text": "Never, because dynamic tables cannot join multiple source tables or handle incremental refresh efficiently" },
+      { "id": "d", "text": "Only for single-table copies, because chained dynamic tables are unsupported in Snowflake accounts today" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Dynamic tables let you declare the desired result as a query and a target lag, and Snowflake handles incremental refresh scheduling internally, which removes a lot of task-and-stream plumbing for SQL-shaped pipelines. They suit declarative transformations where freshness within a lag window matters more than exact run timing. They are not free: refresh compute is billed, lag choices drive cost, and complex procedural logic, external calls, or precise orchestration still belong in tasks. Dynamic tables do support joins and chaining. The decision is about control versus convenience — teams should compare refresh cost and lag behaviour against their existing task pipeline rather than adopting by fashion, and monitor refresh history either way.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/dynamic-tables-about"
+    ],
+    "tags": ["dynamic-tables", "refresh"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-120",
+    "slug": "masking-policy-role-based-visibility",
+    "topicSlug": "security",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts may see customer email only if they hold a PII role; everyone else sees a masked value. Implementation?",
+    "options": [
+      { "id": "a", "text": "A secure view per team, because masking policies cannot depend on the querying role" },
+      { "id": "b", "text": "Duplicate tables with and without email, because column-level controls do not exist in Snowflake" },
+      { "id": "c", "text": "A masking policy on the column returning full or masked value based on current role" },
+      { "id": "d", "text": "Row access policy on email, because masking and row filtering are the same mechanism" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Masking policies attach to a column and evaluate at query time, returning the real value or a masked substitute depending on conditions such as the active role, so one table serves both audiences without copies. Secure views can achieve similar outcomes but multiply objects per audience and drift apart. Duplicating tables doubles storage, refresh logic, and divergence risk. Row access policies filter which rows are visible, a different control from masking column values, though the two combine well. Governance details matter: who owns the policy, which roles bypass it, how it interacts with sharing, and testing that masked output cannot be reverse-engineered through joins or aggregation tricks.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/security-column-ddm-intro"
+    ],
+    "tags": ["masking-policies", "pii"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-121",
+    "slug": "row-access-policy-tenant-isolation",
+    "topicSlug": "security",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Regional managers must see only their region's rows in one shared sales table. Design and caveat?",
+    "options": [
+      { "id": "a", "text": "Separate table per region, because row-level filtering inside one table is impossible in Snowflake" },
+      { "id": "b", "text": "A WHERE clause in the BI tool, because presentation-layer filters are a sufficient security boundary" },
+      { "id": "c", "text": "Masking policy on region column, because hiding the region value prevents cross-region analysis entirely" },
+      { "id": "d", "text": "Row access policy mapping role to region, tested so unmapped roles see nothing by default" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "A row access policy evaluates per row at query time, typically checking the active role against a mapping of role to permitted region, so one governed table serves every region. The critical caveat is default behaviour: unmapped roles should see no rows, and the policy must be tested with each role, including secondary-role and owner bypass behaviour, before rollout. Separate tables per region fragment governance and break cross-region reporting for executives. BI-tool filters are not a security boundary because anyone with direct SQL access bypasses them. Masking the region column hides labels while still exposing other regions' measures. Policy performance on huge tables also deserves a check, since per-row evaluation joins can add cost.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/security-row-intro"
+    ],
+    "tags": ["row-access-policies", "multi-tenant"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-122",
+    "slug": "query-profile-spilling-to-storage",
+    "topicSlug": "warehouses",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A query profile shows bytes spilled to remote storage on a join. First fixes to try?",
+    "options": [
+      { "id": "a", "text": "Check join keys and filters for explosion, then consider larger warehouse for memory headroom" },
+      { "id": "b", "text": "Reduce warehouse size, because smaller warehouses spill less due to tighter memory management policies" },
+      { "id": "c", "text": "Add a clustering key on every join column, because clustering eliminates spilling in all joins" },
+      { "id": "d", "text": "Rewrite joins as unions, because union operations never spill regardless of data volume involved" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Spilling means an operation exceeded warehouse memory and wrote intermediate data to local then remote storage, which is dramatically slower. Common causes are join explosion from duplicate keys, missing filters, or aggregations over far more rows than intended, so inspecting join cardinality comes before buying memory. A larger warehouse adds memory and parallelism and can be the right fix for genuinely big operations. Clustering improves scan pruning, not join memory behaviour directly. Unions can spill too, and rewriting semantics to dodge a profile symptom corrupts results. The disciplined loop is read the profile, fix data-shape problems first, then size compute to the corrected workload and re-measure credits, not just seconds.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/ui-query-profile"
+    ],
+    "tags": ["query-profile", "spilling"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-123",
+    "slug": "stage-file-format-separation",
+    "topicSlug": "data-loading",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Files land in S3 with inconsistent headers and occasional extra columns. Load design that survives this?",
+    "options": [
+      { "id": "a", "text": "COPY with positional columns and ON_ERROR abort, because strictness forces producers to fix files" },
+      { "id": "b", "text": "Named file format plus column-name matching where supported, validation, and rejected-row reporting" },
+      { "id": "c", "text": "Load everything into one VARIANT column forever, because typed tables cannot tolerate schema variation" },
+      { "id": "d", "text": "Pre-process files manually each morning, because automated loads cannot handle header inconsistency reliably ever" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Resilient loading separates format definition from load logic: a named file format captures delimiter, header, and null handling once, column-name matching tolerates reordering and additive columns for supported formats, and validation plus rejected-row reporting makes bad files visible instead of fatal or silent. Positional strict loading breaks on the first producer change and blocks the whole batch. Parking everything in VARIANT forever defers typing and contracts indefinitely; raw landing is a stage, not the destination. Manual preprocessing does not scale and leaves no audit trail. The durable pattern is tolerant-but-measured ingestion: land raw, validate, promote typed, reconcile counts, and push recurring format defects back to the producer with evidence.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-load-considerations-stage"
+    ],
+    "tags": ["stages", "file-formats"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-124",
+    "slug": "cost-spike-diagnosis-account-usage",
+    "topicSlug": "warehouses",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Snowflake credits doubled this week; query count is flat. Your diagnosis order?",
+    "options": [
+      { "id": "a", "text": "Add more warehouses immediately, because doubled credits indicate insufficient compute capacity for the workload" },
+      { "id": "b", "text": "Reduce retention everywhere, because storage is always the dominant driver of credit consumption spikes" },
+      { "id": "c", "text": "Break spend down by warehouse, user, and query type; check resizing, reclustering, and idle time" },
+      { "id": "d", "text": "Disable auto-resume, because warehouses starting automatically is the usual cause of doubled weekly credits" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Credits are compute, so flat query count with doubled spend means queries got more expensive, warehouses got bigger, background services grew, or idle time increased. The diagnosis decomposes usage by warehouse, user, and statement type, then checks recent resizes, multi-cluster scaling, automatic clustering and other serverless charges, warehouse idle time from long auto-suspend, and individual query regressions from data growth or plan changes. Storage is billed separately and rarely explains a compute spike. Disabling auto-resume breaks workloads without addressing cause. Adding warehouses treats capacity, not cost. The output should be a ranked list of drivers with credits attached, because cost governance without attribution becomes an argument instead of an engineering decision.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/account-usage"
+    ],
+    "tags": ["cost", "account-usage"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-125",
+    "slug": "clustering-cost-versus-pruning-benefit",
+    "topicSlug": "architecture",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Automatic clustering on a churning table costs more credits than the queries it speeds up. Decision?",
+    "options": [
+      { "id": "a", "text": "Keep it, because clustering is always net-positive once a clustering key has been defined" },
+      { "id": "b", "text": "Cluster more columns, because broader keys amortise reclustering cost across more query patterns eventually" },
+      { "id": "c", "text": "Delete the clustering key and rebuild the table nightly, because rebuilds are free in Snowflake" },
+      { "id": "d", "text": "Suspend or narrow clustering; compare reclustering credits against measured query savings per table" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Automatic clustering continuously spends credits reordering micro-partitions, and on high-churn tables that maintenance can exceed the scan savings, especially if queries already prune well by load order or filter on other columns. The decision compares reclustering credits against measured query improvement for that table, then suspends, narrows, or re-keys clustering accordingly. Clustering is a cost-benefit trade, not a virtue. Adding columns usually worsens maintenance cost and dilutes effectiveness. Nightly rebuilds burn warehouse credits and break Time Travel continuity, so they are not free. The mature habit is a periodic clustering review using depth, pruning, and credit data, treating keys as reversible experiments with budgets rather than permanent fixtures.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
+    ],
+    "tags": ["clustering", "cost"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-126",
+    "slug": "multi-cluster-concurrency-vs-size",
+    "topicSlug": "warehouses",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "BI peak: queries queue behind each other on one Large warehouse. Scale up or scale out?",
+    "options": [
+      { "id": "a", "text": "Scale out with multi-cluster, because queueing is a concurrency problem, not a single-query problem" },
+      { "id": "b", "text": "Scale up to X-Large, because bigger warehouses always resolve queueing caused by concurrent users" },
+      { "id": "c", "text": "Split users across accounts, because warehouse concurrency cannot be increased within one Snowflake account" },
+      { "id": "d", "text": "Reduce auto-suspend to zero, because idle time between peaks is what causes queueing during peaks" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Queueing under many concurrent users is a throughput problem: each query may run fine alone, but they contend for the warehouse's concurrency. Multi-cluster warehouses add clusters automatically as load rises and remove them as it falls, scaling out for concurrency while each query keeps the same per-query resources. Scaling up makes individual queries faster and can help if queries themselves are heavy, but one bigger warehouse still serialises beyond its concurrency limits and costs more around the clock. The two knobs answer different questions — size for single-query performance, cluster count for concurrent load — and peak BI is the textbook scale-out case. Measure queue time separately from execution time before choosing.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/warehouses-multicluster"
+    ],
+    "tags": ["multi-cluster", "concurrency"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-127",
+    "slug": "performance-regression-after-load-change",
+    "topicSlug": "warehouses",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A dashboard query slowed 6× overnight after a pipeline change; warehouse unchanged. Investigate how?",
+    "options": [
+      { "id": "a", "text": "Resize the warehouse first, because overnight slowdowns are usually solved by additional compute capacity" },
+      { "id": "b", "text": "Compare query profiles and data volumes; check clustering/pruning, row counts, and join cardinality changes" },
+      { "id": "c", "text": "Clear the result cache, because stale cached plans are the common cause of sudden slowdowns" },
+      { "id": "d", "text": "Rebuild every table in the schema, because fresh micro-partitions restore original query performance reliably" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "A step-change slowdown after a pipeline change points at data shape, not compute: row counts may have exploded from a duplicate load, load order may have scrambled natural clustering so pruning collapsed, or a dimension change may have multiplied join cardinality. Comparing query profiles before and after — partitions scanned versus total, rows through each operator, spilling — localises which assumption broke. Resizing masks the defect at higher cost and the bill stays after the bug is fixed. Result cache does not store plans in a way that causes this. Rebuilding everything is expensive guesswork. Evidence first: volumes, pruning statistics, and profile deltas usually name the culprit within minutes.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache"
+    ],
+    "tags": ["performance", "caching"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-128",
+    "slug": "sharing-governance-consumer-controls",
+    "topicSlug": "data-protection",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You share customer data with a partner via secure share. Controls before go-live?",
+    "options": [
+      { "id": "a", "text": "Share base tables directly, because partners need full flexibility and Snowflake handles governance automatically" },
+      { "id": "b", "text": "Export files instead, because shares cannot be revoked once a consumer has queried them" },
+      { "id": "c", "text": "Share secure views with row filtering and masking, least-privilege objects, and revocation tested" },
+      { "id": "d", "text": "Share with ACCOUNTADMIN-owned objects only, because ownership by the top role improves audit clarity" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "A share gives a consumer live query access to provider data, so governance must be designed into what is shared: secure views that filter rows to the partner's entitlement, mask personal columns, expose only contracted objects, and hide underlying definitions. Revocation should be tested before go-live, along with consumer-side access patterns and what happens when the partnership ends. Sharing base tables hands over everything, including columns the partner never contracted for. File exports lose revocation and freshness entirely. Ownership by powerful roles widens blast radius rather than improving audit. Data classification, contractual purpose limits, and monitoring of share usage complete the control set; the technology enforces, but the design decides.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-sharing-intro"
+    ],
+    "tags": ["data-sharing", "governance"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-129",
+    "slug": "snowpipe-versus-copy-latency-decision",
+    "topicSlug": "data-loading",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Files arrive every 5 minutes, small; another feed lands one huge file nightly. Loading choice per feed?",
+    "options": [
+      { "id": "a", "text": "Snowpipe for both, because continuous loading is always cheaper than scheduled bulk COPY operations" },
+      { "id": "b", "text": "COPY every five minutes for the trickle, because warehouse loads have no minimum billing implications" },
+      { "id": "c", "text": "Manual loads for both, because automation overhead outweighs benefits at these file arrival rates" },
+      { "id": "d", "text": "Snowpipe-style continuous load for the trickle; scheduled COPY for the large nightly batch" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Continuous ingestion suits frequent small files where freshness matters, billing per file processed rather than keeping a warehouse cycling; scheduled COPY suits large batches where a warehouse load is efficient and timing is predictable. Running COPY every five minutes for tiny files repeatedly starts a warehouse and pays the sixty-second minimum each time, often dwarfing the data volume. Snowpipe for one huge nightly file can work but gives up batch control, ordering, and simple reconciliation windows. The decision variables are file size, arrival frequency, freshness requirement, and error-handling needs. Either way, load history, rejected-row handling, and reconciliation are required; the mechanism choice does not remove the need to prove completeness.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro"
+    ],
+    "tags": ["snowpipe", "copy-into"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-130",
+    "slug": "time-travel-retention-storage-cost",
+    "topicSlug": "data-protection",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Storage bill grows; a high-churn table has 90-day retention 'just in case'. Your recommendation?",
+    "options": [
+      { "id": "a", "text": "Tier retention by criticality and churn; long retention on churning tables multiplies retained versions" },
+      { "id": "b", "text": "Keep ninety days everywhere, because storage is cheap relative to any possible recovery need" },
+      { "id": "c", "text": "Set retention to zero everywhere, because clones make Time Travel entirely redundant for recovery purposes" },
+      { "id": "d", "text": "Shorten retention only on small tables, because large tables benefit most from long recovery windows" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Time Travel storage grows with change volume, not just table size: every update or delete retains prior micro-partition versions for the retention window, so a high-churn table at ninety days can store many multiples of its live size. Tiering retention by criticality — long for regulated, low-churn, hard-to-rebuild tables; short for staging and easily replayed data — matches cost to actual recovery need. Clones complement Time Travel but do not replace point-in-time recovery or undrop. Zero retention everywhere removes the safety net for accidental drops and bad loads. The review should quantify retained-version storage per table and ask owners to justify windows with a recovery scenario, not a feeling.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-time-travel#retention-period"
+    ],
+    "tags": ["time-travel", "retention-cost"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-131",
+    "slug": "leaked-credential-incident-response",
+    "topicSlug": "security",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A Snowflake key pair private key was committed to a public repo. Immediate response sequence?",
+    "options": [
+      { "id": "a", "text": "Delete the commit and monitor, because removing the file from history ends the exposure risk" },
+      { "id": "b", "text": "Rotate/revoke the key pair now, review login and query history for misuse, then fix process" },
+      { "id": "c", "text": "Change the user's password only, because key-pair authentication still depends on password verification first" },
+      { "id": "d", "text": "Wait for the next scheduled rotation, because public exposure of a private key is low risk" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "A private key in a public repository must be treated as compromised from the moment of commit; deleting the commit does not unpublish copies, forks, or caches. The response is to revoke or rotate the key pair immediately, review authentication and query history for the affected user for anomalous use, check what privileges that user holds, and then fix the process — secret scanning, vault-based storage, least-privilege service users, and network policies. Password changes do not help because key-pair authentication does not depend on the password. Waiting for scheduled rotation leaves a known-compromised credential live. Incident closure includes evidence: exposure window, access review results, and confirmation the old key no longer authenticates.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/key-pair-auth"
+    ],
+    "tags": ["credentials", "incident-response"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-132",
+    "slug": "replication-failover-readiness-checks",
+    "topicSlug": "data-protection",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Leadership asks if Snowflake replication means 'we can fail over instantly'. Honest answer?",
+    "options": [
+      { "id": "a", "text": "Yes, because replicated databases fail over automatically with no application changes required at all" },
+      { "id": "b", "text": "No replication exists, because Snowflake accounts are single-region by design in every edition available" },
+      { "id": "c", "text": "Data replicates, but failover needs tested runbooks: connections, roles, warehouses, and promotion steps" },
+      { "id": "d", "text": "Failover is instant only for storage; compute and security objects never need recreation anywhere" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Replication copies databases and account objects such as roles and warehouses to a secondary region or cloud, but failover is an operational procedure, not magic: applications must reconnect to the promoted account, connection strings and network policies must work there, refresh schedules and replication groups must be understood, and data freshness depends on replication lag at the moment of failure. An untested failover plan is a hypothesis. The honest readiness answer includes last test date, measured recovery time and data-loss window, and which objects are actually replicated versus assumed. Editions and configuration determine what is available. Disaster recovery claims should be stated as tested numbers, because leadership decisions about risk depend on the difference between replicated data and a working service.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/db-replication-intro"
+    ],
+    "tags": ["replication", "failover"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spc-133",
+    "slug": "migration-cutover-reconciliation-validation",
+    "topicSlug": "data-loading",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Migrating a warehouse to Snowflake: cutover weekend validation before declaring success?",
+    "options": [
+      { "id": "a", "text": "Row counts match on the largest table, because volume parity implies migration correctness overall everywhere" },
+      { "id": "b", "text": "Queries execute without errors, because successful execution proves results match the legacy warehouse exactly" },
+      { "id": "c", "text": "Storage size is similar, because comparable bytes indicate equivalent data after platform migration completes" },
+      { "id": "d", "text": "Reconcile counts, control totals, and sampled aggregates per table; run parallel reports against legacy" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Migration correctness is proven by reconciliation, not by queries merely running: row counts, control totals on money and quantity columns, null and distinct counts on key fields, and sampled aggregate comparisons per table, followed by parallel running of critical reports against legacy with differences itemised. One large table matching says nothing about the other two hundred. Storage size differs legitimately across platforms due to compression and micro-partition layout. Cutover criteria should be agreed before the weekend — tolerances, rollback trigger, freeze window, and who signs off — because decisions improvised at 3am favour declaring success. Post-cutover, reconciliation continues for several cycles until legacy decommission is evidence-based rather than calendar-based.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-load-prepare"
+    ],
+    "tags": ["migration", "reconciliation"],
+    "source": "ai-muse"
   }
 ]

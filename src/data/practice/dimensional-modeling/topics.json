@@ -2,8 +2,8 @@
   {
     "slug": "facts",
     "name": "Facts and grain",
-    "description": "Declaring the grain and what a join is allowed to multiply.",
-    "weight": 30,
+    "description": "Declaring the grain, fact types, conformed dimensions and modelling-style choices.",
+    "weight": 25,
     "relatedArticles": [
       {
         "slug": "grain-and-join-fanout-sql-duplicate-rows-metrics",
@@ -41,7 +41,7 @@
     "slug": "scd",
     "name": "Slowly changing dimensions",
     "description": "SCD1, SCD2, and late-arriving dimensions.",
-    "weight": 25,
+    "weight": 15,
     "relatedArticles": [
       {
         "slug": "dimensional-modeling-conformed-dimensions",
@@ -83,7 +83,7 @@
     "slug": "keys",
     "name": "Keys and bridges",
     "description": "Surrogate keys, role-playing dimensions, and many-to-many bridges.",
-    "weight": 25,
+    "weight": 20,
     "relatedArticles": [
       {
         "slug": "dimensional-modeling-conformed-dimensions",
@@ -120,8 +120,8 @@
   {
     "slug": "measures",
     "name": "Semi-additive measures",
-    "description": "Balances, snapshots, and facts with no measure.",
-    "weight": 20,
+    "description": "Semi-additive measures, snapshots and metric definitions that must agree everywhere.",
+    "weight": 10,
     "relatedArticles": [
       {
         "slug": "dimensional-modeling-kimball-fact-dimension-bus-matrix",
@@ -152,6 +152,82 @@
         "unit": "modelling-dq-fact-table-types",
         "unitAnchor": "modelling-dq-fact-table-types",
         "title": "Transaction, periodic snapshot, accumulating snapshot and factless facts"
+      }
+    ]
+  },
+  {
+    "slug": "data-quality",
+    "name": "Data quality gates",
+    "description": "DQ dimensions, grain-correct tests, orphan thresholds, quarantine and publish gates.",
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "sodacl-contract-gates-blocking-bad-gold-tables",
+        "title": "SodaCL Contract Gates Blocking Bad Gold Tables"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "dimensional-modeling",
+        "title": "Dimensional Modeling"
+      }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-dq-dimensions-valid-not-accurate",
+        "unitAnchor": "modelling-dq-dq-dimensions-valid-not-accurate",
+        "title": "A DQ report says data is 99% valid. Why might the business still be misled?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-uniqueness-test-at-grain",
+        "unitAnchor": "modelling-dq-uniqueness-test-at-grain",
+        "title": "A uniqueness test on order_id keeps failing on the order-line fact. Is the data bad?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-quarantine-replay-idempotent",
+        "unitAnchor": "modelling-dq-quarantine-replay-idempotent",
+        "title": "Bad rows were quarantined; source fixed them. Replay them safely into Gold."
+      }
+    ]
+  },
+  {
+    "slug": "contracts-and-governance",
+    "name": "Contracts and governance",
+    "description": "Breaking versus additive change, tokenisation, erasure, renames and safe deprecation.",
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "data-contracts-dbt-model-contracts-ci-breaking-changes",
+        "title": "Data Contracts and dbt Model Contracts in CI"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "dimensional-modeling",
+        "title": "Dimensional Modeling"
+      }
+    },
+    "interviewUnits": [
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-breaking-vs-additive-contract-change",
+        "unitAnchor": "modelling-dq-breaking-vs-additive-contract-change",
+        "title": "Producer wants to rename a column and add another. Which change breaks consumers, and what is the contract process?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-tokenisation-vs-masking-joins",
+        "unitAnchor": "modelling-dq-tokenisation-vs-masking-joins",
+        "title": "Analysts need to join customer data across systems without seeing emails. Masking or tokenisation?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-deprecating-gold-table-safely",
+        "unitAnchor": "modelling-dq-deprecating-gold-table-safely",
+        "title": "A Gold table is superseded but unknown consumers may exist. Retire it without breaking reporting."
       }
     ]
   }

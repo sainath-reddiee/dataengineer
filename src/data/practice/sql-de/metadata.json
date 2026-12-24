@@ -8,14 +8,18 @@
   "passingScoreKind": "none",
   "description": "Scenario practice for warehouse SQL: grain, fan-out, anti-joins, windows, and filters that still scan.",
   "longDescription": "A fundamentals bank for SQL that shows up in pipelines and interviews. Questions are about grain, NOT IN and nulls, window functions, and predicates a warehouse can prune. The pass mark is a study bar for this app. Dialects called out in a stem are part of the question.",
-  "durationMinutes": 45,
+  "durationMinutes": 90,
   "passingScore": 70,
-  "totalOfficialQuestions": 10,
+  "totalOfficialQuestions": 50,
   "officialDomains": [
     "Grain and joins",
     "Windows",
     "Anti-joins and nulls",
-    "Plans and pruning"
+    "Plans and pruning",
+    "Aggregation correctness",
+    "Change and history",
+    "CTEs and set operations",
+    "Reconciliation and DQ gates"
   ],
   "difficulty": "Associate",
   "officialUrl": "https://www.postgresql.org/docs/current/sql.html",

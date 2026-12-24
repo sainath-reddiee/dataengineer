@@ -2208,5 +2208,530 @@
     "tags": ["zero-etl"],
     "source": "human",
     "reviewedAt": "2026-04-26"
+  },
+  {
+    "id": "aws-de-101",
+    "slug": "storage-classes-and-lifecycle",
+    "topicSlug": "store-management",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Lab logs queried twice yearly for audits, retention seven years. Best tiering shape?",
+    "options": [
+      { "id": "a", "text": "Transition to archive tier after a short hot window, accepting restore delay" },
+      { "id": "b", "text": "Keep in Standard forever, because archive retrieval fees always exceed storage savings" },
+      { "id": "c", "text": "Delete after ninety days, because audit retention rarely matters for log data" },
+      { "id": "d", "text": "Store in infrequent-access forever, because it has no minimum duration charges" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Twice-yearly audit access with long retention is the archive profile: storage price dominates total cost, retrieval happens rarely, and restore delay is acceptable because audits are planned. Keeping everything in Standard pays hot storage prices for cold data for seven years. Deleting violates the stated retention requirement. Infrequent-access still carries minimum-duration and retrieval charges and costs materially more per terabyte-month than archive tiers, so it suits monthly access rather than twice-yearly. The lab design keeps a short hot window for recent investigation, lifecycle-transitions by age, and documents restore procedure and time so the first audit does not discover archive semantics under deadline pressure. Prices are illustrative and rechecked at publish time.\n\nPaired interview unit: Storage classes and lifecycle (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["storage", "classes", "lifecycle"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-102",
+    "slug": "versioning-delete-markers-mfa-delete-shape",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab bucket has versioning; a delete removes an artefact from listing. What actually happened?",
+    "options": [
+      { "id": "a", "text": "Object destroyed permanently, because delete always removes every stored version immediately forever" },
+      { "id": "b", "text": "Delete marker added, because prior versions remain retrievable by version identifier" },
+      { "id": "c", "text": "Object moved to archive, because deletes trigger lifecycle transition to Glacier automatically" },
+      { "id": "d", "text": "Bucket locked, because versioning prevents further writes until an administrator intervenes manually" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** In a versioned bucket a plain delete inserts a delete marker as the current version, hiding the object from listings while prior versions remain stored and retrievable by version id. Removing the marker restores visibility, which is the recovery path for accidental deletes. Permanent destruction requires explicitly deleting each version with version ids. Lifecycle transitions are age-based rules, not delete side effects, and versioning imposes no write lock. The operational costs are storage for retained versions and the discipline to expire noncurrent versions by lifecycle policy. In lab practice the rollback is rehearsed — delete, restore, verify hash — because an untested recovery path is a hope, not a control.\n\nPaired interview unit: Versioning, delete markers, MFA Delete shape (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["versioning", "delete", "markers", "delete"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-103",
+    "slug": "prefix-throughput-and-hot-partitions",
+    "topicSlug": "store-management",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Lab uploaders receive SlowDown writing many small images to one prefix. Most effective fix?",
+    "options": [
+      { "id": "a", "text": "Increase thread count, because more parallel requests force S3 to scale faster" },
+      { "id": "b", "text": "Switch storage class, because Standard tier throttles writes more than archive tiers" },
+      { "id": "c", "text": "Spread prefixes and batch objects, because request rate is bounded per prefix" },
+      { "id": "d", "text": "Disable retries, because SlowDown responses indicate permanent rejection of the upload requests" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** S3 request-rate scaling is per prefix, so concentrating thousands of small writes on one prefix hits throttling regardless of total bandwidth available. Spreading writes across prefixes multiplies the aggregate request ceiling, and batching into larger objects reduces request count for the same bytes. Adding threads increases offered load against the same ceiling and worsens throttling. Storage class governs price and retrieval, not request-rate scaling. SlowDown is a transient backpressure signal meant to be retried with jittered backoff, not a permanent rejection. In lab diagnosis the tell is error type plus layout: SlowDown errors with a single hot prefix point at request distribution, not at the service being down.\n\nPaired interview unit: Prefix throughput and hot partitions (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["prefix", "throughput", "partitions"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-104",
+    "slug": "lake-formation-vs-raw-iam-grants",
+    "topicSlug": "security-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab analysts must query employee table without salary column. Cleanest control?",
+    "options": [
+      { "id": "a", "text": "Separate bucket copy without salary, because IAM grants operate at prefix level" },
+      { "id": "b", "text": "Row-level encryption, because encrypting salary makes it invisible to query engines" },
+      { "id": "c", "text": "View naming convention, because analysts will avoid columns labelled restricted in documentation" },
+      { "id": "d", "text": "Column-level Lake Formation grant, because catalog permissions can exclude specific columns" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** Column-level grants in Lake Formation exclude salary from what integrated engines return, over the same underlying data, with centralised grant and audit. A separate bucket copy works mechanically but duplicates data, drifts from source, and multiplies governance surface — the prefix-level limitation that motivates the catalog layer. Encryption protects data at rest and in transit; an authorised query engine decrypts transparently, so it does not hide a column from authorised queriers. Naming conventions are documentation, not enforcement. The lab verification step matters: query as the analyst role through each engine in use and confirm the column is absent, because governance that one path bypasses is not governance.\n\nPaired interview unit: Lake Formation vs raw IAM grants (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["lake", "formation", "grants"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-105",
+    "slug": "cross-account-role-with-external-id",
+    "topicSlug": "security-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Why does the lab trust policy require an external ID for partner role assumption?",
+    "options": [
+      { "id": "a", "text": "It prevents confused-deputy abuse, because the partner must prove the intended customer" },
+      { "id": "b", "text": "It encrypts the session, because role credentials are otherwise transmitted in plaintext" },
+      { "id": "c", "text": "It extends session duration, because external identifiers override default credential expiry limits" },
+      { "id": "d", "text": "It replaces permission policies, because a valid external ID grants full access" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The external ID defends against the confused-deputy problem: a third party serving many customers could be tricked into using its privileged access against the wrong customer's account, so the customer supplies a unique identifier the third party must present when assuming the role, binding the assumption to the intended relationship. Session encryption comes from TLS and signed credentials, not the identifier. Session duration is set by role configuration. Permission policies still scope what the assumed role may do; the external ID only gates who may assume it under what context. In lab builds the test matrix asserts assumption fails without the identifier and succeeds with it, scoped to the partner prefix only.\n\nPaired interview unit: Cross-account role with external ID (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+    ],
+    "tags": ["cross", "account", "role", "with"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-106",
+    "slug": "crawler-schema-evolution-surprises",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab crawler flips a sensor column from double to string after one bad file. Root mechanism?",
+    "options": [
+      { "id": "a", "text": "Catalog corruption, because Glue tables randomly change types under concurrent query load" },
+      { "id": "b", "text": "Schema inference from sampled files, because one string value changes inferred type" },
+      { "id": "c", "text": "Athena caching, because query engines retain stale schema after catalog updates complete" },
+      { "id": "d", "text": "Partition projection, because projected partitions override column types defined in the catalog" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** Crawlers infer column types from sampled data, so a single file containing a non-numeric placeholder can flip the inferred type for the whole table, breaking downstream numeric queries. This is inference behaving as designed, not catalog corruption. Query-engine caching may delay visibility of changes but does not cause type flips. Partition projection concerns partition discovery, not column typing. Controls follow from the mechanism: contracted feeds get explicitly defined tables with drift quarantined at ingestion, crawlers are confined to discovery with deliberate schema-change policy, and prefixes separate schema versions so sampling never mixes shapes. In lab work the crawler is treated as a scout, never as the schema authority for governed tables.\n\nPaired interview unit: Crawler schema evolution surprises (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["crawler", "schema", "evolution", "surprises"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-107",
+    "slug": "glue-partitioning-on-write",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab Glue writes events partitioned by user_id (5M users); queries filter by date. Problem?",
+    "options": [
+      { "id": "a", "text": "Queries speed up, because user partitions prune date scans through prefix ordering in all cases." },
+      { "id": "b", "text": "Athena rejects the table, because partition columns must always be date types" },
+      { "id": "c", "text": "Partition explosion with tiny files, because cardinality is enormous and filter mismatched" },
+      { "id": "d", "text": "Glue job fails, because Spark cannot write more than one partition column" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** Partitioning pays only when partition keys match query filters at manageable cardinality. Five million user partitions fragment data into tiny files, explode catalog and listing overhead, and do nothing for date-filtered queries, which must enumerate the whole tree. Prefix ordering does not magically prune a non-leading filter. Athena accepts non-date partition columns, and Spark writes multiple partition columns routinely — the failure is design, not tooling limits. The lab layout partitions by date, the dominant filter, keeps files in the hundreds of megabytes, and handles user-level filtering inside files through sorting and column statistics. That distinction is the senior signal the question is designed to surface in discussion.\n\nPaired interview unit: Glue partitioning on write (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["glue", "partitioning", "write"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-108",
+    "slug": "glue-dpu-sizing-and-cost",
+    "topicSlug": "operations-support",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Lab Glue job doubles workers; runtime barely moves, cost doubles. Likely bottleneck?",
+    "options": [
+      { "id": "a", "text": "Worker type, because smaller workers always outperform larger ones on aggregation workloads" },
+      { "id": "b", "text": "Catalog latency, because table metadata lookups dominate Spark stage execution time overall" },
+      { "id": "c", "text": "S3 storage class, because archive tiers slow Glue reads during job execution" },
+      { "id": "d", "text": "Skew or serial stage, because added parallelism cannot split the dominant work" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** When doubling workers barely changes runtime, the dominant stage is not parallelisable as written — typically key skew concentrating most rows on few executors, a serial driver operation, or small-file overhead. Extra workers idle through that stage while billing continues, so cost rises proportionally. Worker sizing matters, but smaller workers do not inherently outperform. Catalog lookups are negligible beside stage execution. Archive storage classes would block reads entirely rather than slow them subtly, and data would be restored before processing. Lab diagnosis reads stage-level Spark metrics, checks key distribution, and fixes skew or layout before buying parallelism. Guardrails and alarms complete the pattern, because silent recurrence is the real enemy.\n\nPaired interview unit: Glue DPU sizing and cost (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["glue", "sizing", "cost"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-109",
+    "slug": "partition-projection-vs-catalog-partitions",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab Athena queries are slow before scanning begins, with 200k catalog partitions. Projection helps by what mechanism?",
+    "options": [
+      { "id": "a", "text": "Generating partition locations from templates, because catalog enumeration is bypassed per query" },
+      { "id": "b", "text": "Compressing data files, because projected tables store columns in smaller physical formats" },
+      { "id": "c", "text": "Caching results, because projection stores prior query outputs for identical future requests" },
+      { "id": "d", "text": "Pruning columns, because projection removes unreferenced columns from the table schema automatically" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Partition projection declares how partition values map to storage locations, so the engine computes candidate locations from query predicates instead of enumerating hundreds of thousands of catalog partition entries before scanning. File format, result caching and column pruning are separate mechanisms with separate controls. The distinction matters diagnostically: slow planning with modest scanned bytes points at partition discovery, while fast planning with huge scanned bytes points at layout and pruning. Lab verification compares planning time and scanned bytes before and after enabling projection, confirming the overhead removed is the overhead that existed. Lab verification asserts the outcome on measured data before the pattern is trusted.\n\nPaired interview unit: Partition projection vs catalog partitions (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["partition", "projection", "catalog", "partitions"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-110",
+    "slug": "ctas-conversion-to-partitioned-parquet",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab CTAS converts orders to Parquet but consumers still scan everything. Missing ingredient?",
+    "options": [
+      { "id": "a", "text": "Compression codec, because Parquet without a named codec stores rows uncompressed always" },
+      { "id": "b", "text": "Partitioning aligned to filters, because format alone does not prune date scans" },
+      { "id": "c", "text": "Larger workgroup, because scan volume falls as concurrency limits rise over time" },
+      { "id": "d", "text": "Result reuse, because repeated queries should never rescan converted Parquet tables again" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** Parquet columnar layout reduces bytes per column read, but without partitioning aligned to the date filter every query still opens files across all dates. Partition pruning is what eliminates whole prefixes before scanning. Parquet applies default compression without an explicitly named codec. Workgroup concurrency affects parallelism, not bytes scanned. Result reuse helps identical repeated queries within its window but does not fix varied analytical scans. The complete lab conversion combines explicit columns, columnar format, filter-aligned partitioning and per-partition validation, then proves the improvement with scanned-bytes statistics rather than assuming format conversion alone solved cost. The lab proof records counts before and after, so the claim is checkable rather than asserted.\n\nPaired interview unit: CTAS conversion to partitioned Parquet (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["ctas", "conversion", "partitioned", "parquet"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-111",
+    "slug": "runaway-query-guardrails",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab workgroup cap set below legitimate monthly reporting scans. Predictable outcome?",
+    "options": [
+      { "id": "a", "text": "Analysts optimise queries, because hard caps always produce better SQL without friction" },
+      { "id": "b", "text": "Costs fall permanently, because capped workgroups reduce total organisational query demand overall" },
+      { "id": "c", "text": "Work routes around guardrails, because blocked legitimate work finds ungoverned paths" },
+      { "id": "d", "text": "Reports improve, because smaller scans force analysts to use fresher data partitions" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** Guardrails set below legitimate need do not eliminate the work; they relocate it to personal accounts, exports, or ungoverned tools where cost and data risk become invisible. Effective caps sit above the legitimate high percentile with alerting below the cap, so accidents fail fast while real analysis proceeds. Separate workgroups for exceptional backfills keep exceptions explicit and audited. In lab design the numbers come from query history — distribution of scanned bytes by workgroup — rather than round-number guesses. The goal is mechanical prevention of accidents, not friction against the analysis the lake exists to serve. Interview framing stays honest here: describe the lab build, then state what production would add.\n\nPaired interview unit: Runaway query guardrails (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["runaway", "query", "guardrails"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-112",
+    "slug": "lambda-limits-for-data-work",
+    "topicSlug": "store-management",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Lab design uses Lambda to join two 50GB datasets nightly. Primary mismatch?",
+    "options": [
+      { "id": "a", "text": "Lambda lacks S3 access, because functions cannot read objects from storage buckets" },
+      { "id": "b", "text": "Lambda is single-threaded, because functions never scale beyond one concurrent invocation overall" },
+      { "id": "c", "text": "Cost per invocation, because nightly batch work always costs more on Lambda" },
+      { "id": "d", "text": "Duration and memory ceilings, because heavy shuffles exceed serverless execution limits" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** A fifty-gigabyte join needs distributed shuffle, spill handling and runtime beyond Lambda's fifteen-minute ceiling and memory-scaled compute; the function times out with partial output and retry ambiguity. Lambda reads S3 routinely, scales to high concurrency, and can be cost-effective for short event work — none of those is the mismatch. The correct placement is Lambda as trigger and validator around a real engine: arrival event, manifest check, start Glue or EMR, monitor completion. In lab architecture reviews the question is always workload shape — duration, data volume, state — matched against service limits before code is written. That distinction is the senior signal the question is designed to surface in discussion.\n\nPaired interview unit: Lambda limits for data work (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["lambda", "limits", "data", "work"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-113",
+    "slug": "step-functions-retry-catch-design",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab workflow retries a data-quality failure five times; input data unchanged. Result?",
+    "options": [
+      { "id": "a", "text": "Delay without progress, because deterministic failures replay identically until retries exhaust" },
+      { "id": "b", "text": "Quality improves, because repeated validation gradually repairs malformed source records over attempts" },
+      { "id": "c", "text": "Publish proceeds, because retry exhaustion automatically routes around the quality gate" },
+      { "id": "d", "text": "Costs fall, because failed executions are not billed for state transitions incurred" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A data-quality failure on unchanged input is deterministic: revalidation reaches the same verdict every attempt, so retries only postpone the quarantine and alert path while consuming transitions. Retries exist for transient conditions — throttling, temporary service errors — where waiting changes the outcome. Exhaustion does not bypass gates unless a catch route is deliberately designed to do so, which would defeat the gate. Failed executions still incur transition costs. The lab pattern classifies errors first: transient service errors retry with backoff, quality failures catch to quarantine with evidence, infrastructure failures alarm, and every step remains idempotent so legitimate replay is safe. Guardrails and alarms complete the pattern, because silent recurrence is the real enemy.\n\nPaired interview unit: Step Functions retry/catch design (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+    ],
+    "tags": ["step", "functions", "retry", "catch"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-114",
+    "slug": "glue-vs-lambda-vs-emr-decision",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab sessionisation needs custom libraries, Spot capacity and long shuffle stages. Best fit?",
+    "options": [
+      { "id": "a", "text": "Lambda, because custom libraries remove the duration ceiling for shuffle-heavy workloads entirely" },
+      { "id": "b", "text": "EMR, because cluster control and Spot capacity match the workload requirements" },
+      { "id": "c", "text": "Athena CTAS, because SQL conversion handles arbitrary custom library logic without code" },
+      { "id": "d", "text": "Step Functions alone, because orchestration state machines execute distributed shuffle stages natively" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** Custom libraries, Spot instance strategy and long shuffle stages require cluster-level control, which is EMR's design centre. Lambda ceilings remain regardless of libraries packaged. Athena CTAS executes SQL, not arbitrary library code. Step Functions orchestrates steps but performs no distributed data processing itself. Glue would be the managed alternative if library and instance control were unnecessary, trading tuning freedom for zero cluster operations. The lab decision records which requirements force the choice, because requirements change: if custom libraries disappear, migrating back to managed Glue removes operations burden. Service selection is a measured fit to workload shape, not a loyalty. Lab verification asserts the outcome on measured data before the pattern is trusted.\n\nPaired interview unit: Glue vs Lambda vs EMR decision (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["glue", "lambda", "decision"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-115",
+    "slug": "kinesis-shards-ordering-throughput",
+    "topicSlug": "operations-support",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab stream throttles on one shard while total throughput is below provisioned capacity. Cause?",
+    "options": [
+      { "id": "a", "text": "Retention expired, because old records block new writes to the same shard" },
+      { "id": "b", "text": "Consumer lag, because slow readers reduce write throughput available to producers directly" },
+      { "id": "c", "text": "Hot partition key, because one vehicle dominates traffic hashed to that shard" },
+      { "id": "d", "text": "Encryption overhead, because KMS calls throttle writes before shard limits apply overall" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** Partition keys hash to shards, so a single dominant key concentrates its traffic on one shard and hits that shard's write ceiling while aggregate capacity sits unused. Retention expiry removes old records; it does not block writes. Consumer lag affects read throughput and iterator age, not producer write limits per shard. Encryption is handled within service limits and is not the classic hot-shard signature. Fixes address key design: composite keys spreading hot entities while preserving required ordering scope, special handling for known hot devices, or on-demand capacity where appropriate. Lab load tests deliberately include a hot key, because uniform test traffic hides the failure mode production traffic guarantees.\n\nPaired interview unit: Kinesis shards, ordering, throughput (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["kinesis", "shards", "ordering", "throughput"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-116",
+    "slug": "firehose-buffering-and-format-conversion",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab Firehose delivers 10-second buffers as JSON; Athena queries crawl. Two compounding causes?",
+    "options": [
+      { "id": "a", "text": "Encryption and versioning, because both add per-query overhead proportional to file count" },
+      { "id": "b", "text": "Partition count, because date partitioning inherently slows Athena query planning every time" },
+      { "id": "c", "text": "Catalog size, because table metadata grows with every delivered streaming file batch" },
+      { "id": "d", "text": "Tiny files and row format, because listing overhead and full scans multiply" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** Ten-second buffers create thousands of tiny files daily, so queries pay listing and file-open overhead per file, while JSON row format forces parsing every field of every record. The two effects multiply: many files, each fully scanned. Encryption and versioning do not impose per-query costs of this shape. Date partitioning aids pruning rather than slowing planning at sane counts. Catalog metadata is not the bottleneck described. The lab fix buffers to tens or hundreds of megabytes within the freshness SLA, converts to Parquet against a declared schema, partitions by date, and routes conversion failures to an error prefix with alarms. The lab proof records counts before and after, so the claim is checkable rather than asserted.\n\nPaired interview unit: Firehose buffering and format conversion (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["firehose", "buffering", "format", "conversion"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-117",
+    "slug": "msk-vs-kinesis-decision",
+    "topicSlug": "operations-support",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Lab requirements: existing Kafka producers, 30-day replay, Connect sinks. Strongest fit?",
+    "options": [
+      { "id": "a", "text": "MSK, because Kafka APIs, retention and Connect ecosystem match stated requirements" },
+      { "id": "b", "text": "Kinesis, because AWS-native services always outperform Kafka-compatible options on integration depth" },
+      { "id": "c", "text": "Firehose alone, because delivery streams provide replay and consumer-group semantics natively" },
+      { "id": "d", "text": "SQS, because queues preserve ordering and replay for all consumers by default" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Existing Kafka producers, Connect sinks and thirty-day replay map directly onto MSK's Kafka compatibility and retention model, avoiding client rewrites and ecosystem abandonment. AWS-native integration does not outweigh breaking every producer contract. Firehose is a delivery pipeline to destinations, not a replayable log with consumer groups. SQS queues delete messages on consumption and do not provide log replay to independent consumers. The decision reverses for greenfield AWS-only workloads with spiky traffic and no Kafka estate, where Kinesis simplicity wins. Lab scorecards score stated requirements explicitly so familiarity bias is visible in the decision record. Interview framing stays honest here: describe the lab build, then state what production would add.\n\nPaired interview unit: MSK vs Kinesis decision (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["kinesis", "decision"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-118",
+    "slug": "emr-vs-glue-for-spark",
+    "topicSlug": "ingestion-transformation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab Spark job runs 20 minutes daily, small team, no custom libraries. Best default?",
+    "options": [
+      { "id": "a", "text": "EMR persistent cluster, because idle clusters cost nothing between scheduled job runs" },
+      { "id": "b", "text": "Glue, because serverless operation suits intermittent jobs without customisation requirements present" },
+      { "id": "c", "text": "Lambda, because Spark jobs convert automatically to functions at small data volumes" },
+      { "id": "d", "text": "Redshift, because warehouse compute replaces Spark for arbitrary feature engineering code paths in all cases." }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** Twenty minutes of daily compute with no customisation needs is the serverless profile: Glue runs the job, bills for execution, and leaves no cluster to patch, size or idle. A persistent EMR cluster bills continuously for twenty minutes of use, and even transient clusters add launch and management overhead the small team gains nothing from. Lambda cannot execute Spark workloads. Redshift executes SQL, not arbitrary Spark feature code. The calculus flips with steady heavy utilisation or deep customisation, where EMR economics and control dominate — which is why lab decisions record utilisation hours alongside technical fit. That distinction is the senior signal the question is designed to surface in discussion.\n\nPaired interview unit: EMR vs Glue for Spark (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["glue", "spark"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-119",
+    "slug": "transient-emr-with-spot-safely",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab EMR job on all-Spot loses a core node mid-run and restarts entirely. Design flaw?",
+    "options": [
+      { "id": "a", "text": "Spot capacity is unreliable, because reclamation never happens on properly configured clusters" },
+      { "id": "b", "text": "Spark lineage is broken, because recomputation cannot recover partitions after node loss" },
+      { "id": "c", "text": "Stateful roles on Spot, because core loss destroys stored state and progress" },
+      { "id": "d", "text": "S3 output is slow, because checkpointing to object storage causes cluster failures" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** Spot reclamation is expected behaviour; placing stateful core roles there converts a routine capacity event into total job loss. Task nodes are the safe Spot target because Spark recomputes their lost partitions from lineage while core state survives. Lineage recovery works for compute partitions — it cannot resurrect HDFS blocks or driver state held only on reclaimed nodes. Checkpointing outputs to S3 protects progress rather than causing failure. The lab pattern keeps master and core on-demand or uses S3-backed storage throughout, scales task capacity on diversified Spot pools, and writes idempotent outputs so any restart resumes instead of repeating. Guardrails and alarms complete the pattern, because silent recurrence is the real enemy.\n\nPaired interview unit: Transient EMR with Spot, safely (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["transient", "with", "spot", "safely"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-120",
+    "slug": "redshift-distribution-and-sort-keys",
+    "topicSlug": "store-management",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab Redshift date-filtered queries scan all blocks despite partitioning by month in S3. Missing design element?",
+    "options": [
+      { "id": "a", "text": "Distribution key on date, because row placement prunes blocks during filtered scans" },
+      { "id": "b", "text": "More slices, because scan pruning improves automatically as cluster node count grows" },
+      { "id": "c", "text": "Spectrum external table, because internal tables cannot prune scans by date predicates" },
+      { "id": "d", "text": "Sort key on date, because zone maps skip blocks outside predicate ranges" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** Within Redshift, sort keys order rows inside slices so zone-map metadata can skip blocks whose date ranges cannot match the filter. Distribution keys govern which slice holds a row for join locality; they do not prune block scans. Adding nodes parallelises the full scan without reducing it. S3 partitioning helps external Spectrum queries, not internal table scans. The lab diagnosis checks sort key against dominant filters, distribution key against dominant joins, and slice skew against balance — three separate physical-design questions that are routinely conflated. Query plans showing blocks scanned versus pruned provide the evidence. Lab verification asserts the outcome on measured data before the pattern is trusted.\n\nPaired interview unit: Redshift distribution and sort keys (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+    ],
+    "tags": ["redshift", "distribution", "sort", "keys"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-121",
+    "slug": "copy-from-s3-with-manifest-and-validation",
+    "topicSlug": "security-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab COPY from one huge file is slow while cluster slices idle. Cause and fix?",
+    "options": [
+      { "id": "a", "text": "Single-file parallelism limit, because COPY parallelises across files, so split input" },
+      { "id": "b", "text": "IAM role latency, because credential checks serialise file reads across cluster slices" },
+      { "id": "c", "text": "Parquet format, because COPY cannot parallelise columnar files regardless of file count" },
+      { "id": "d", "text": "Manifest absence, because COPY without manifest reads files sequentially by design always" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** COPY distributes work across slices by file, so one huge file concentrates reading and parsing on a fraction of the cluster while other slices idle. Splitting input into many balanced files — roughly matching slice count — lets the load parallelise. IAM authorisation is a one-time check, not per-slice serialisation. Parquet loads parallelise fine across files. A manifest defines the exact file set for reproducibility; its absence does not force sequential reading. Lab loading design therefore controls file size and count at write time, loads via manifest to staging, validates counts and totals, and merges only after reconciliation passes. The lab proof records counts before and after, so the claim is checkable rather than asserted.\n\nPaired interview unit: COPY from S3 with manifest and validation (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["copy", "from", "with", "manifest"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-122",
+    "slug": "athena-vs-redshift-cost-crossover",
+    "topicSlug": "store-management",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Lab workload: 10 heavy queries monthly, strict cost ceiling, no concurrency need. Best fit?",
+    "options": [
+      { "id": "a", "text": "Provisioned warehouse, because always-on capacity guarantees predictable monthly billing amounts regardless usage" },
+      { "id": "b", "text": "Athena pay-per-scan, because sporadic queries avoid paying for idle provisioned capacity" },
+      { "id": "c", "text": "EMR persistent cluster, because dedicated compute removes per-query cost variability entirely overall" },
+      { "id": "d", "text": "Lambda analytics, because functions scan lake data without any execution time limits" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "**Why this is right.** Ten queries a month cannot amortise always-on provisioned capacity; pay-per-scan pricing charges only for bytes actually read, and disciplined partitioning keeps those scans bounded. Predictable billing is not the same as low billing — the provisioned option predictably charges for idle weeks. A persistent cluster repeats the idle-capacity problem. Lambda duration and memory ceilings make it unsuitable for heavy analytical scans. The decision reverses as query volume and concurrency grow sustained, which is why lab models compute the crossover from queries per day and scan size rather than declaring a universal winner. Interview framing stays honest here: describe the lab build, then state what production would add.\n\nPaired interview unit: Athena vs Redshift cost crossover (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ],
+    "tags": ["athena", "redshift", "cost", "crossover"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-123",
+    "slug": "dms-cdc-full-load-plus-ongoing-replication",
+    "topicSlug": "ingestion-transformation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab DMS target misses deletes; updates apply fine. Most likely cause?",
+    "options": [
+      { "id": "a", "text": "Full load incomplete, because missing deletes indicate snapshot segments never finished copying" },
+      { "id": "b", "text": "Network latency, because delete events expire during transit between source and target" },
+      { "id": "c", "text": "Keyless table or delete handling, because deletes need key identity to apply" },
+      { "id": "d", "text": "Target storage class, because archive tiers reject delete operations from replication tasks" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "**Why this is right.** Applying updates and deletes requires identifying the target row, which depends on primary keys or supplemental logging capturing row identity. Keyless tables or insufficient logging leave delete events unapplicable even while inserts and updates flow. An incomplete full load would show missing rows broadly, not delete-specific divergence. Replication events do not expire in transit under normal lag, and storage class does not reject replication writes. Lab migration checklists therefore audit primary keys and logging configuration before starting, test insert-update-delete propagation explicitly, and validate counts and checksums before cutover rather than trusting task status. That distinction is the senior signal the question is designed to surface in discussion.\n\nPaired interview unit: DMS CDC: full load plus ongoing replication (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["full", "load", "plus", "ongoing"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-124",
+    "slug": "vpc-endpoints-and-kms-for-private-lake-access",
+    "topicSlug": "security-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Lab private-subnet pipeline reaches S3 via NAT gateway; bill is large, security review unhappy. Fix?",
+    "options": [
+      { "id": "a", "text": "Larger NAT gateway, because throughput limits force traffic onto public internet paths" },
+      { "id": "b", "text": "Public subnet placement, because direct internet routing removes NAT data processing charges" },
+      { "id": "c", "text": "Disable encryption, because KMS calls through NAT dominate the monthly network bill" },
+      { "id": "d", "text": "S3 gateway VPC endpoint, because traffic stays on AWS network without NAT charges" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "**Why this is right.** A gateway VPC endpoint routes S3 traffic over the AWS network from private subnets, removing NAT data-processing charges for that traffic and satisfying the private-path requirement, with endpoint policies scoping accessible buckets. A larger NAT still routes via public endpoints and bills per gigabyte. Moving to a public subnet removes NAT cost by abandoning the private design the review requires. KMS calls are small control-plane requests; bulk data transfer through NAT dominates the bill. Lab verification traces the route table, asserts endpoint policy denials for non-lake buckets, and confirms the NAT line item collapses after cutover. Guardrails and alarms complete the pattern, because silent recurrence is the real enemy.\n\nPaired interview unit: VPC endpoints and KMS for private lake access (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ],
+    "tags": ["endpoints", "private", "lake", "access"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "aws-de-125",
+    "slug": "cost-allocation-and-iac-drift",
+    "topicSlug": "operations-support",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Lab bill rises; resources untagged, console changes undocumented. First systemic fix?",
+    "options": [
+      { "id": "a", "text": "Enforced tagging plus IaC-only deploys, because ownership and drift become visible mechanically" },
+      { "id": "b", "text": "Monthly finance review, because retrospective meetings reliably prevent future uncontrolled cloud spending" },
+      { "id": "c", "text": "Reserved capacity purchases, because commitments reduce bills regardless of resource ownership clarity" },
+      { "id": "d", "text": "Single shared account, because consolidating teams simplifies attribution of every cost line" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Untagged resources and console changes make spend unattributable and infrastructure unreproducible, so the systemic fix enforces ownership at creation — tagging policies validated by IaC and guardrails — and routes all changes through versioned code where drift is a detectable diff. Retrospective reviews without enforcement observe the same failure monthly. Reserved capacity discounts whatever exists, including waste, and deepens commitment to unowned resources. Consolidating accounts without tagging worsens attribution. Budgets alerting per tag and untagged-spend alarms complete the loop, but ownership assignment is the human half: every tag maps to a team that answers for its line item. Lab verification asserts the outcome on measured data before the pattern is trusted.\n\nPaired interview unit: Cost allocation and IaC drift (lab-labelled — not a production claim).",
+    "references": [
+      "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html"
+    ],
+    "tags": ["cost", "allocation", "drift"],
+    "source": "ai-muse"
   }
 ]

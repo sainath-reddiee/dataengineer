@@ -14,7 +14,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** The join repeats the header once per line. Two lines make `orders.amount` appear twice, so the sum doubles on exactly the orders that have more than one line. Header revenue stays on the header grain. Line quantity stays on the line grain. Mixing them in one joined row and then aggregating is the bug.\n\n**Why “Keep the join and wrap the sum…” is wrong:** `SUM(DISTINCT amount)` collapses orders that happen to share the same total, and it still does not express line quantity. Distinct is not a grain.\n\n**Why “Sum `orders.amount * line_count` so multi-line orders…” is wrong:** Multiplying by the line count counts the order even more times. The stem's revenue is already the order total.\n\n**Why “Join lines to orders with a `CROSS…” is wrong:** A cross join pairs every line with every order. The sum gets worse, not better, and the country predicate does not restore the order grain.",
-    "references": ["https://www.postgresql.org/docs/current/tutorial-join.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/tutorial-join.html"
+    ],
     "tags": ["grain", "joins", "fan-out"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -34,7 +36,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** `NOT IN` is a comparison against every value in the list. If any value is null, the comparison is unknown for a candidate that is not in the list, and `WHERE` rejects unknown. The whole anti-join returns nothing. `NOT EXISTS` correlates and does not treat a null payment key as \"maybe this order.\" A left join that keeps only unmatched orders is the same anti-join.\n\n**Why “Leave `NOT IN` and add `DISTINCT` in…” is wrong:** `DISTINCT` keeps one null. It does not delete nulls. The predicate stays unknown.\n\n**Why “`NOT IN` with an extra `OR payments.order_id…” is wrong:** The null is inside the subquery, not a column of the outer row. Adding a null check on a table you did not join does not change the `NOT IN` semantics.\n\n**Why “An inner join to payments, filtered to…” is wrong:** An inner join returns orders that do have a payment. That is the opposite of the unpaid set, even if you also filter a status.",
-    "references": ["https://www.postgresql.org/docs/current/functions-subquery.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-subquery.html"
+    ],
     "tags": ["not-in", "nulls", "anti-join"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -54,7 +58,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** Integer division truncates. `1/10` is `0` in engines that do integer arithmetic on two integers, which is why every country shows a zero rate. Casting either operand to a decimal promotes the division. Rounding comes after that, not instead of it.\n\n**Why “Swap the operands: `orders / cancelled`. A…” is wrong:** Dividing orders by cancellations inverts the rate and still truncates if both stay integers. A number greater than 1 is not a cancel rate.\n\n**Why “Use `COUNT(*)` in both parts. Counts are…” is wrong:** `COUNT` returns an integer type in the warehouses this bug shows up in. Two counts divided by each other truncate the same way.\n\n**Why “Filter to cancelled orders only and divide…” is wrong:** Restricting to cancelled orders makes the rate 1 for everyone who had a cancellation and drops countries that had none. It does not fix the division.",
-    "references": ["https://www.postgresql.org/docs/current/functions-math.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-math.html"
+    ],
     "tags": ["types", "division"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -74,7 +80,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** `ROW_NUMBER` assigns a unique integer inside the partition, so exactly one row survives. Putting `order_id` after the timestamp makes the choice deterministic when two orders share a time. The next run picks the same row. On BigQuery or Snowflake you can filter that window with `QUALIFY`; elsewhere you filter the numbered subquery.\n\n**Why “`RANK()` with the same ordering, and keep…” is wrong:** `RANK` gives every tie the same rank. Two orders at the same timestamp both get rank 1, which is the duplicate the stem already has. `DENSE_RANK` does the same for ties.\n\n**Why “`COUNT(*) OVER (PARTITION BY customer_id)` and keep…” is wrong:** The count of a customer's orders is not \"which one is latest.\" Keeping customers who have a single order drops everyone else.\n\n**Why “`DISTINCT ON` the timestamp alone, with no…” is wrong:** Ordering only by the timestamp leaves the tie to the engine. Two runs can keep different order ids, which is the non-deterministic pipeline in the stem.",
-    "references": ["https://www.postgresql.org/docs/current/functions-window.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
     "tags": ["windows", "row-number", "dedup"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -94,7 +102,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** The window in the inner query numbers every status. If the newest row is a cancellation, it gets row number 1, and the outer filter then deletes that customer entirely. Filtering to completed rows first means the newest remaining row is the newest completed order, which is the row the business asked for.\n\n**Why “After the window, which is what you…” is wrong:** Outer filters do not reach inside a window that already ran. The numbering has already crowned the cancellation.\n\n**Why “Inside the `ORDER BY` of the window…” is wrong:** Ordering by a boolean puts completed rows on one side of the sort. It does not remove cancellations from the partition, and row number 1 can still be a cancellation depending on sort direction.\n\n**Why “In a `HAVING` clause on a query…” is wrong:** `HAVING` without a group is not a substitute for a pre-window filter, and it is rejected or meaningless in this shape. It does not run before the window function in the inner query.",
-    "references": ["https://www.postgresql.org/docs/current/tutorial-window.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/tutorial-window.html"
+    ],
     "tags": ["windows", "filter-order"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -114,7 +124,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** A rolling distinct count is \"how many different users appear on any day in this window,\" which is not a running sum of daily distincts (a user on two days would be counted twice) and is not a windowed `COUNT(DISTINCT)`, which many engines refuse because the frame would have to keep an arbitrary set. Compute distinct user-days, then count users whose activity date sits inside each window's range.\n\n**Why “Replace `DISTINCT` with `COUNT(*)` over the same…” is wrong:** `COUNT(*)` counts rows. A day with a million events and 10 users becomes a million, and ordering by day does not dedupe `user_id`.\n\n**Why “Use `SUM(user_id)` over the frame. Summing identifiers…” is wrong:** Summing a user id adds surrogate numbers. It is not a count of distinct people, and two users can sum to a third user's id.\n\n**Why “Partition by `user_id` and count days. That…” is wrong:** Partitioning by user numbers each user's own days. You get a per-user feature, not a per-day count of who showed up in the last week.",
-    "references": ["https://www.postgresql.org/docs/current/functions-window.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
     "tags": ["windows", "count-distinct"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -134,7 +146,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** Pruning needs a range on the raw column. Wrapping `order_date` in `DATE_TRUNC` hides it from the partition or cluster pruner, so every month is opened and the function runs on all of them. A half-open range from 1 November to 1 December is exactly November, and the engine can skip the other partitions.\n\n**Why “Keep `DATE_TRUNC` on the column and add…” is wrong:** A hint does not make a function output equal to the stored partition key. The planner still cannot prove which partitions survive.\n\n**Why “Cast `order_date` to a string and compare…” is wrong:** Casting the column to text applies a function to every value. A string comparison does not prune a date partition, and the format might not even match `'2026-11'`.\n\n**Why “Filter `EXTRACT(month FROM order_date) = 11`, which…” is wrong:** `EXTRACT` on the column is also a function, and month = 11 matches November of every year. You would scan more, not less.",
-    "references": ["https://www.postgresql.org/docs/current/ddl-partitioning.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+    ],
     "tags": ["pruning", "sargable", "dates"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -154,7 +168,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** A fan-out means the dimension key is not unique for the join you wrote. `DISTINCT *` only collapses rows that are identical in every column. A different load timestamp, a different line id, or any extra attribute keeps both copies, and a sum of the fact amount still doubles. Constrain the dimension to one row per key, or aggregate it to the grain you meant, before it touches the fact.\n\n**Why “Add a second `DISTINCT` around the first.…” is wrong:** Distinct of a distinct is the same set. It does not start ignoring columns.\n\n**Why “Drop the timestamp from the fact so…” is wrong:** Dropping the timestamp to make distinct work hides the evidence and still leaves every other non-identical column. You also lose a column the pipeline may need.\n\n**Why “Switch the join to a cross join…” is wrong:** A cross join multiplies further. Distinct on the dimension key does not restore fact amounts that were repeated.",
-    "references": ["https://www.postgresql.org/docs/current/queries-select-lists.html"],
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-select-lists.html"
+    ],
     "tags": ["distinct", "grain"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -174,7 +190,9 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** `EXISTS` asks whether a matching order is present and does not multiply the outer row by the number of matches. The customer is returned once. The engine can stop at the first matching November order. That is the semi-join the question is describing.\n\n**Why “An inner join to orders and `GROUP…” is wrong:** Grouping by every customer column can collapse the rows, but it is a shuffle of 200 million joined rows, and two customers who differ only in a column you forgot to group will split or fail the query.\n\n**Why “A cross join filtered with `WHERE orders.customer_id…” is wrong:** Inequality is not \"has an order.\" A cross join of this size is not a plan you want, and the predicate keeps non-matches.\n\n**Why “Union the two tables and select distinct…” is wrong:** Unioning customers and orders stacks different grains. Distinct names are not \"customers who ordered in November.\"",
-    "references": ["https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS"],
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS"
+    ],
     "tags": ["exists", "semi-join"],
     "source": "human",
     "reviewedAt": "2026-12-02"
@@ -194,9 +212,851 @@
     ],
     "correctIds": ["a"],
     "explanation": "**Why this is right.** A `WHERE` predicate on `orders.amount` runs after the join. Unmatched customers have a null amount, `NULL > 0` is unknown, and the row is dropped. The left join has become an inner join. Putting `amount > 0` in the `ON` clause means a zero-amount order simply does not match, and the customer row is preserved with null order columns.\n\n**Why “In the `WHERE` clause. A left join…” is wrong:** The WHERE clause is exactly what removed the unmatched customers. A left join does not ignore later filters on the right-hand side.\n\n**Why “In a `HAVING` clause after the left…” is wrong:** `HAVING` filters groups. Without an aggregation you do not have a group to save the null amount, and the predicate has the same null problem.\n\n**Why “On the customer table: `WHERE customers.amount >…” is wrong:** `amount` is on the order, not the customer. Filtering a customer column you do not have does not express \"drop zero-amount orders.\"",
-    "references": ["https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-FROM"],
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-FROM"
+    ],
     "tags": ["left-join", "nulls"],
     "source": "human",
     "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-011",
+    "slug": "left-join-on-vs-where",
+    "topicSlug": "grain",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Stores LEFT JOIN returns on `store_id`, intending to list every store with its approved returns. Which placement keeps stores that have no approved returns?",
+    "options": [
+      { "id": "a", "text": "Filter approved returns inside the ON clause while joining stores to returns" },
+      { "id": "b", "text": "Filter approved returns inside WHERE after joining stores to all their returns" },
+      { "id": "c", "text": "Filter approved returns inside HAVING after grouping the joined rows by store" },
+      { "id": "d", "text": "Filter approved returns inside ORDER BY so unmatched stores sort after matched stores" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "The join condition decides which return rows are allowed to match a store, while the WHERE clause decides which already-joined rows survive. When approved-status filtering sits in WHERE, a store with only pending returns, or with no returns at all, produces a null-extended row whose status is NULL; comparing that NULL to the approved value yields unknown, so the row is discarded and the outer join quietly behaves like an inner join. Placing the status condition in ON restricts matching to approved returns yet still emits every store once, with NULL return columns where nothing approved matched. The HAVING variant fails because grouping happens after WHERE has already removed the unmatched stores, and grouping cannot resurrect rows that never reached it. The ORDER BY variant only changes presentation order and filters nothing, so pending returns would still appear as if approved.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    ],
+    "tags": ["grain", "s1", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-012",
+    "slug": "full-outer-reconciliation-classes",
+    "topicSlug": "grain",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Warehouse bins in the old system: B1, B2, B3. Bins in the new system: B2, B3, B4. A FULL OUTER JOIN on bin code with a NULL-based classification returns what?",
+    "options": [
+      { "id": "a", "text": "Two rows: only B2 and B3, because unmatched bins are discarded automatically" },
+      { "id": "b", "text": "Four rows: B1 old-only, B2 and B3 matched, and B4 new-only" },
+      { "id": "c", "text": "Five rows: every bin once, plus one extra row for the NULL keys" },
+      { "id": "d", "text": "Three rows: B1 old-only, B2 matched, and B3 matched, hiding B4" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "A full outer join preserves rows from both sides, so every distinct bin code appears exactly once when keys are unique on each side. B2 and B3 exist in both systems and classify as matched, B1 exists only in the old system, and B4 exists only in the new system, giving four classified rows in total. The three-row answer describes a left join from the old system, which structurally cannot surface B4, the very discrepancy a migration reconciliation exists to catch. The two-row answer describes an inner join, which shows only agreements and would falsely certify the migration as clean. The five-row answer invents a row for NULL keys; unmatched rows carry NULL in the other side's columns, but no additional synthetic row is created, and NULL keys never match each other.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    ],
+    "tags": ["grain", "s1", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-013",
+    "slug": "chasm-trap-two-many-sides",
+    "topicSlug": "grain",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A clinic joins patients to appointments (many per patient) and to lab reports (many per patient) in one query, then sums billed amount and counts reports. Both numbers inflate. What is the structural fix?",
+    "options": [
+      { "id": "a", "text": "Join appointments to lab reports first, then attach patients to the combined result" },
+      { "id": "b", "text": "Filter to the latest appointment per patient so each patient contributes one row" },
+      { "id": "c", "text": "Aggregate appointments and lab reports separately to patient grain, then join results" },
+      { "id": "d", "text": "Add DISTINCT to the billed sum and count distinct report identifiers in place" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Appointments and lab reports are independent one-to-many children of a patient, so joining both in a single query pairs every appointment with every report for that patient. Billed amounts repeat once per report and reports repeat once per appointment, inflating both measures by each other's multiplicity — the chasm trap. Aggregating each child table to one row per patient first, then joining those two single-row results, keeps each measure at its own grain and produces correct totals. Distinct-based patches fail because two appointments can legitimately share the same billed amount, and distinct summing would drop one. Joining the children to each other first creates the same cross product earlier, not a fix. Keeping only the latest appointment destroys legitimate billing history to make the arithmetic look calm.",
+    "references": [
+      "https://www.postgresql.org/docs/current/tutorial-join.html"
+    ],
+    "tags": ["grain", "s1", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-014",
+    "slug": "semi-join-exists-vs-in",
+    "topicSlug": "grain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Suppliers who delivered during Diwali week must be listed once each. Deliveries contain several rows per supplier. Which approach lists each qualifying supplier exactly once without extra deduplication?",
+    "options": [
+      { "id": "a", "text": "Join suppliers to deliveries and select supplier name and delivery date together for review" },
+      { "id": "b", "text": "Join suppliers to deliveries and group by supplier name and delivery date" },
+      { "id": "c", "text": "Join suppliers to deliveries and order by supplier name, removing visual duplicates" },
+      { "id": "d", "text": "Test each supplier with EXISTS against deliveries inside the Diwali week window" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Existence testing returns a supplier row once if at least one matching delivery exists, regardless of how many deliveries that supplier made during the week, because the predicate is true or false per supplier rather than producing one output row per delivery. A plain join changes the grain to one row per delivery, so a supplier with five deliveries appears five times. Grouping by supplier and date still yields one row per supplier per delivery date, so multi-day suppliers repeat. Ordering changes only display sequence and removes nothing; apparent duplicates in a sorted list are still duplicate rows for any downstream count or join. The general rule is to match the construct to the question: existence questions get semi-joins, measure questions get pre-aggregation to the grain being reported.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-subquery.html"
+    ],
+    "tags": ["grain", "s1", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-015",
+    "slug": "self-join-null-manager",
+    "topicSlug": "grain",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Categories have parent_id; the root category Electronics has parent_id NULL, Audio and Phones point to Electronics. Listing category with parent name via LEFT JOIN self-join returns what for Electronics?",
+    "options": [
+      { "id": "a", "text": "Electronics appears once with a NULL parent name beside it" },
+      { "id": "b", "text": "Electronics is excluded because NULL never equals any category identifier" },
+      { "id": "c", "text": "Electronics appears twice, once as category and once as its own parent" },
+      { "id": "d", "text": "Electronics appears with Audio as parent, the first matching child row" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "In a self-join the same table plays two roles, child and parent, distinguished by aliases. Electronics has a NULL parent_id, and NULL compared with any identifier yields unknown rather than true, so no parent row matches; the left join nevertheless preserves the Electronics row and fills the parent-name column with NULL, which reporting can label as root. Exclusion is what an inner join would do, silently dropping the top of the hierarchy. Appearing as its own parent would require parent_id to equal its own identifier, which is a data defect, not join behaviour. Audio cannot become the parent because the join matches on the child's parent_id value, not on children pointing back at Electronics; reversing that direction lists children, a different question with different grain.",
+    "references": [
+      "https://www.postgresql.org/docs/current/tutorial-join.html"
+    ],
+    "tags": ["grain", "s1", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-016",
+    "slug": "rank-dense-rank-row-number",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Branch sales: Kochi 50, Surat 50, Indore 40, Nagpur 30 (₹ lakh). Ranking branches by sales descending with RANK gives which sequence?",
+    "options": [
+      { "id": "a", "text": "Kochi 2, Surat 2, Indore 3, Nagpur 4, counting tied branches twice" },
+      { "id": "b", "text": "Kochi 1, Surat 1, Indore 3, Nagpur 4, skipping one position after tie" },
+      { "id": "c", "text": "Kochi 1, Surat 1, Indore 2, Nagpur 3, with no skipped positions" },
+      { "id": "d", "text": "Kochi 1, Surat 2, Indore 3, Nagpur 4, breaking the tie alphabetically" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "RANK assigns each row one plus the number of rows strictly ahead of it. Kochi and Surat tie at the top with nobody ahead, so both receive rank 1. Indore has two branches strictly ahead, so its rank is 3, and Nagpur has three ahead, giving rank 4; the position after a two-way tie is skipped because two competitors occupy it. The sequence without a skip describes DENSE_RANK, which counts distinct values ahead instead of rows ahead. The fully sequential sequence describes ROW_NUMBER with an added tie-breaker, which forces an ordering the data does not support. Starting the tied branches at rank 2 confuses rank with a count of tied rows. Choosing among these functions is choosing how ties affect prizes, cut-offs and eligibility, so the definition belongs in the report specification.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-017",
+    "slug": "window-logical-query-order",
+    "topicSlug": "windows",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A query must keep each rider's longest trip. Which structure correctly filters on a ROW_NUMBER computed per rider?",
+    "options": [
+      { "id": "a", "text": "Place ROW_NUMBER directly inside WHERE and compare its value to one" },
+      { "id": "b", "text": "Place ROW_NUMBER inside HAVING after grouping trips by rider identifier" },
+      { "id": "c", "text": "Compute ROW_NUMBER in a CTE, then filter it in the outer query" },
+      { "id": "d", "text": "Place ROW_NUMBER inside the JOIN condition joining trips back to riders" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Window functions are evaluated after row filtering and grouping in logical query order, so a WHERE clause cannot reference a window result that does not exist yet, and the query fails rather than filtering. Computing the row number in a common table expression or subquery materialises it as an ordinary column that an outer WHERE can then test, which is the portable pattern; QUALIFY achieves the same filtering directly in dialects that support it. HAVING is evaluated with grouping, still before windows, so it cannot see the row number either. Join conditions run even earlier, during FROM processing, and likewise have no access to window output. Remembering the evaluation order prevents a whole family of errors, including referencing SELECT aliases in WHERE and expecting windows to influence which rows enter a GROUP BY.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-select.html"
+    ],
+    "tags": ["windows", "s2", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-018",
+    "slug": "top-n-per-group-ties",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Top 2 sellers per region by units, with a tie for second place in the West region. A bonus must pay everyone tied at second. Which filter is correct?",
+    "options": [
+      { "id": "a", "text": "ROW_NUMBER partitioned by region, keeping rows numbered one and two only" },
+      { "id": "b", "text": "DENSE_RANK partitioned by region, keeping the top two distinct unit values" },
+      { "id": "c", "text": "ROW_NUMBER partitioned by region, ordered by units then seller name alphabetically" },
+      { "id": "d", "text": "RANK partitioned by region, keeping rows ranked one and two including ties" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "A merit cut-off must treat equal performance equally, and RANK does exactly that: both sellers tied for second receive rank 2, so filtering rank at most two pays the winner plus both tied sellers. ROW_NUMBER forces a single ordering and keeps exactly two rows, so one tied seller is excluded by an arbitrary or alphabetical tie-break, which is indefensible for a bonus. Adding seller name to the ordering makes the exclusion deterministic but not fair; determinism and equity are different requirements. DENSE_RANK keeps the top two distinct unit values, which here coincides with the tied group only because the tie sits at the boundary; with a tie for first place it would also admit the next distinct value, paying beyond the intended cut-off. The function choice encodes the business contract.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-019",
+    "slug": "lag-missing-month-spine",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Clinic visits by month: April 200, June 260, with May absent because the clinic was closed for renovation and recorded no row. Month-on-month change for June computed by plain LAG is misleading because what?",
+    "options": [
+      { "id": "a", "text": "LAG compares June with April, treating a two-month gap as one month" },
+      { "id": "b", "text": "LAG averages April and June together before computing the monthly change" },
+      { "id": "c", "text": "LAG requires a partition clause before it can read any previous row" },
+      { "id": "d", "text": "LAG skips June entirely because May is missing from the visits table" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "LAG returns the value from the physically previous row in the ordered result, with no knowledge of calendar distance. Because May has no row, June's previous row is April, so the computed change spans two months while being labelled month-on-month, overstating growth and hiding the closure entirely. LAG does not average neighbouring values; that describes a moving-average frame. A partition clause is optional and only restarts the window per group; its absence does not disable LAG. June is not skipped either — it appears with April as its predecessor, which is precisely the silent error. The durable fix is a calendar spine left-joined to the data, with an explicit decision whether a missing month means zero activity or no observation, before any lag, growth or moving-average calculation.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-020",
+    "slug": "last-value-default-frame",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Daily warehouse stock for one SKU: Monday 40, Tuesday 55, Wednesday 48. A query uses LAST_VALUE(stock) OVER (ORDER BY day) with no frame clause, intending Friday-style closing stock on every row. What does Wednesday's row show, and Monday's?",
+    "options": [
+      { "id": "a", "text": "Wednesday 48 and Monday 48, because the frame covers the whole partition" },
+      { "id": "b", "text": "Wednesday 48 and Monday 40, because each frame ends at its row" },
+      { "id": "c", "text": "Wednesday 55 and Monday 55, because LAST_VALUE returns the maximum stock" },
+      { "id": "d", "text": "Wednesday NULL and Monday NULL, because LAST_VALUE needs an explicit frame" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "With an ORDER BY and no explicit frame, the frame runs from the start of the partition to the current row, including peers. LAST_VALUE therefore returns the value at the end of that partial frame, which is each row's own stock: Monday shows 40, Tuesday 55 and Wednesday 48. Only the final row coincidentally shows the closing value. The whole-partition answer would require extending the frame to UNBOUNDED FOLLOWING, which is the standard correction. LAST_VALUE is positional, not an aggregate maximum, so the peak value 55 is irrelevant except on Tuesday's own row. It also does not return NULL for a missing frame clause; the default frame is well defined, merely not what the author intended. FIRST_VALUE escapes this trap only because the default frame already starts at the partition beginning.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-021",
+    "slug": "ntile-uneven-buckets",
+    "topicSlug": "windows",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Eleven delivery riders are split into NTILE(3) performance bands by completed deliveries, highest first. What are the band sizes from first to third?",
+    "options": [
+      { "id": "a", "text": "Three, four and four riders, because later bands absorb the remainder rows instead" },
+      { "id": "b", "text": "Four, three and four riders, because the middle band is kept smallest" },
+      { "id": "c", "text": "Four, four and three riders, because earlier bands absorb the remainder rows" },
+      { "id": "d", "text": "Eleven riders in band one, because NTILE needs a partition to split" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "NTILE divides the ordered rows into the requested number of buckets as evenly as arithmetic allows, and when the row count does not divide exactly, the remainder is distributed one extra row to each of the earliest buckets. Eleven rows into three buckets gives a base of three per bucket with two left over, so the first two bands hold four riders and the last holds three. The reversed distribution misstates where the remainder goes. Keeping the middle smallest has no basis in the function definition. A partition clause is optional; without it the whole result is one partition and NTILE still splits it. A practical consequence is that riders with identical delivery counts can land in different bands purely by position, so band boundaries should be reported with their value ranges, not treated as performance thresholds.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-022",
+    "slug": "streaks-row-number-difference",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A machine reports healthy status on Mar 1, 2, 4, 5, 6 (one row per day). Grouping by report_date minus row_number over date order produces which islands?",
+    "options": [
+      { "id": "a", "text": "One island of five days, because row_number ignores the missing March third" },
+      { "id": "b", "text": "Five islands of one day each, because subtraction always changes the value" },
+      { "id": "c", "text": "Islands of three days and two days, because the gap joins March second" },
+      { "id": "d", "text": "Islands of two days and three days, split where March third is missing" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Inside a run of consecutive days, the date advances by one each row and row_number also advances by one, so their difference stays constant and those rows share a group key. March 1 and 2 form the first island with one invariant value. The missing March 3 breaks the pattern: March 4's date has jumped by two while row_number advanced by one, so the invariant changes and a new island begins, covering March 4, 5 and 6. The result is islands of two and three days. One island of five would require the invariant to survive the gap, which the arithmetic prevents. Five singletons would occur only if the difference changed every row, as it does for non-consecutive dates. Reversing the island sizes misreads which side of the gap holds three days.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-window.html"
+    ],
+    "tags": ["windows", "s2", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-023",
+    "slug": "count-star-column-distinct",
+    "topicSlug": "aggregation",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A feedback table holds rating values 5, 5, 4, NULL, NULL across five rows. What do COUNT(*), COUNT(rating) and COUNT(DISTINCT rating) return respectively?",
+    "options": [
+      { "id": "a", "text": "Five, three and two, because only non-NULL distinct ratings are counted" },
+      { "id": "b", "text": "Five, five and three, because NULL counts as one distinct rating value" },
+      { "id": "c", "text": "Five, three and three, because duplicates collapse before NULLs are removed" },
+      { "id": "d", "text": "Three, three and two, because COUNT(*) also ignores rows containing NULLs" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "COUNT(*) counts rows regardless of content, so five feedback rows return five even though two ratings are missing. COUNT(rating) counts non-NULL values, giving three, which doubles as a completeness check on the rating column. COUNT(DISTINCT rating) first discards NULLs and then deduplicates, leaving the values 5 and 4, so it returns two. Treating NULL as a distinct value is the most common error; SQL aggregates consistently ignore NULL inputs except for COUNT(*). Collapsing duplicates before removing NULLs would still leave a NULL group and overstate distinct ratings. COUNT(*) ignoring NULL rows confuses it with COUNT(column). Reporting all three numbers together distinguishes volume, completeness and variety, which is why this trio is a standard first probe of an unfamiliar table.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["aggregation", "s3", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-024",
+    "slug": "conditional-aggregation-pivot",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Support tickets by channel: Monday email, email, phone; Tuesday chat. Conditional aggregation with SUM(CASE WHEN channel='email' THEN 1 ELSE 0 END) and equivalents for phone and chat returns what for Tuesday?",
+    "options": [
+      { "id": "a", "text": "Email 2, phone 1, chat 1, because counts carry over from Monday" },
+      { "id": "b", "text": "Email 0, phone 0, chat 1, because ELSE 0 fills absent channels" },
+      { "id": "c", "text": "No Tuesday row, because Tuesday lacks email tickets to anchor the group" },
+      { "id": "d", "text": "Email NULL, phone NULL, chat 1, because absent channels sum to NULL values" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Grouping by day creates one output row per day present in the data, and each conditional sum inspects only that day's rows. On Tuesday the single chat ticket contributes one to the chat column, while the email and phone expressions evaluate their ELSE branch for that row and sum to zero. NULL results would occur only if the ELSE 0 were omitted, leaving SUM over all-NULL inputs; that variant is a frequent reporting bug because NULL then poisons any total or share computed from the columns. Counts never carry across groups, so Monday's email volume cannot leak into Tuesday. Tuesday's row exists because grouping keys come from the data itself; a day with no tickets at all would need a calendar spine to appear, which is a separate completeness decision.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["aggregation", "s3", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-025",
+    "slug": "average-of-averages",
+    "topicSlug": "aggregation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Class X: 5 students, average score 90. Class Y: 45 students, average score 60. The combined average score across both classes is what?",
+    "options": [
+      { "id": "a", "text": "66, because each class contributes marks proportional to its average score" },
+      { "id": "b", "text": "75, because averaging the two class averages gives the overall average score directly" },
+      { "id": "c", "text": "63, because total marks divided by total students weights classes by size" },
+      { "id": "d", "text": "70, because the larger class pulls the simple average down by five" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Averages compose through their underlying sums and counts, not by averaging the averages. Class X contributes 5 times 90, which is 450 marks; class Y contributes 45 times 60, which is 2,700 marks. Total marks 3,150 divided by 50 students gives 63, close to the larger class's average because nine-tenths of the students sit there. The simple average of 90 and 60 gives 75, implicitly pretending both classes have equal size and overweighting the five-student class nine-fold. The intermediate values 70 and 66 correspond to no defensible weighting scheme; they are plausible-looking compromises. The production rule is to persist numerator and denominator at every aggregation level and divide only at the final grain, so any rollup — region, month, channel — remains exact.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["aggregation", "s3", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-026",
+    "slug": "having-vs-where",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Warehouses dispatching more than 100 parcels yesterday must be listed. Parcels table has warehouse and dispatch_date. Which clause placement is correct?",
+    "options": [
+      { "id": "a", "text": "Both filters in WHERE, because HAVING only formats the final output rows" },
+      { "id": "b", "text": "Both filters in HAVING, because WHERE cannot reference the dispatch_date column" },
+      { "id": "c", "text": "Date filter in HAVING, parcel-count threshold in WHERE before grouping warehouses" },
+      { "id": "d", "text": "Date filter in WHERE, parcel-count threshold in HAVING after grouping warehouses" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "The date condition is a row-level predicate: it decides which parcel rows enter the aggregation, so it belongs in WHERE, where it can also drive partition pruning on dispatch_date. The threshold on parcel count is a property of each warehouse group and exists only after GROUP BY and COUNT have run, so it belongs in HAVING. Reversing them fails because WHERE cannot evaluate an aggregate that has not been computed. Claiming HAVING formats output confuses it with ORDER BY or presentation logic; HAVING is a filter on groups. Putting the date filter in HAVING is at best wasteful — every historical parcel gets grouped before discarding — and in strict dialects referencing a non-grouped date column there is illegal. Correct placement is both a correctness and a performance habit.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-select.html"
+    ],
+    "tags": ["aggregation", "s3", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-027",
+    "slug": "ratio-of-sums",
+    "topicSlug": "aggregation",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Monday: 5 refunds from 50 orders. Tuesday: 30 refunds from 100 orders. The two-day refund rate is what?",
+    "options": [
+      { "id": "a", "text": "23.3 percent, because 35 refunds divided by 150 total orders overall" },
+      { "id": "b", "text": "40 percent, because Monday's 10 percent plus Tuesday's 30 percent" },
+      { "id": "c", "text": "20 percent, because averaging 10 percent and 30 percent balances days" },
+      { "id": "d", "text": "35 percent, because total refunds 35 read directly as a percentage" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "A rate over a combined period is total events divided by total exposure: 5 plus 30 refunds over 50 plus 100 orders, which is 35 over 150, about 23.3 percent. Adding the daily percentages produces 40 percent, a number with no denominator and no interpretation, and it grows with the number of days summed. Averaging the percentages gives 20 percent, which weights Monday's 50 orders equally with Tuesday's 100 and therefore understates the true rate. Reading the refund count itself as a percentage confuses a count with a ratio. The safe engineering pattern is to store refunds and orders as separate additive measures at every grain and compute the division only in the final presentation layer, so any period or segment rollup stays correct.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["aggregation", "s3", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-028",
+    "slug": "rollup-grouping-function",
+    "topicSlug": "aggregation",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "ROLLUP(city, store_type) over retail sales returns a row: Pune, NULL, total 900, with GROUPING(store_type)=1. Another row: Pune, NULL, total 60, GROUPING(store_type)=0. What do these rows mean?",
+    "options": [
+      { "id": "a", "text": "First row is missing store type; second row is the Pune subtotal instead" },
+      { "id": "b", "text": "First row is Pune subtotal; second is Pune sales with missing store type" },
+      { "id": "c", "text": "Both rows are data errors, because NULL store_type should have been rejected" },
+      { "id": "d", "text": "Both rows are Pune subtotals, duplicated because two store types were rolled up together" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "ROLLUP pads the columns it has aggregated away with NULL, so a Pune subtotal across all store types shows NULL store_type, while genuine source rows whose store_type was never captured also show NULL. The GROUPING function separates the two: a value of 1 means the column was rolled up for that row, making the 900 row the Pune subtotal, and 0 means the NULL came from the data, making the 60 row real sales with unknown store type. They are not duplicates, and reversing them would report the subtotal as unknown-type sales. Treating both as errors discards legitimate revenue. Any consumer summing the output must also exclude subtotal rows or every total double-counts, which is why labelling via GROUPING belongs in the query, not in downstream guesswork.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    ],
+    "tags": ["aggregation", "s3", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-029",
+    "slug": "duplicate-webhook-dedup",
+    "topicSlug": "change-history",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A logistics firm receives GPS ping events; the device retries, so ping_id G77 arrives three times with identical coordinates but different received timestamps. Counting distinct pings per vehicle requires what?",
+    "options": [
+      { "id": "a", "text": "Select distinct rows across every column, letting timestamps separate the retries" },
+      { "id": "b", "text": "Deduplicate on coordinates and vehicle, because identical positions must be retries" },
+      { "id": "c", "text": "Deduplicate on ping_id keeping one copy, because retries share the event identity" },
+      { "id": "d", "text": "Count all rows and divide by the average retry factor observed last month" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Retried deliveries are the same event wearing a new arrival timestamp, so whole-row distinctness fails: the three copies differ in received time and all survive. The stable identity of the event is ping_id, and deduplicating on that key, keeping any single copy since payloads agree, restores one row per real ping. Deduplicating on coordinates is wrong because a stationary vehicle legitimately reports the same position repeatedly; position equality is not event identity. Dividing by an average retry factor fabricates fractional pings and breaks the moment retry behaviour changes. The general principle for at-least-once systems is idempotent consumption: define the natural event key, enforce uniqueness on it, monitor duplicate rates, and quarantine the alarming case where one key arrives with conflicting payloads instead of silently picking a winner.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/constructs/qualify"
+    ],
+    "tags": ["change-history", "s4", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-030",
+    "slug": "scd1-vs-scd2-decision",
+    "topicSlug": "change-history",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A retailer's finance team must reproduce last Diwali's sales by store region exactly as reported then, although three stores changed region in January. Which dimension design supports this?",
+    "options": [
+      { "id": "a", "text": "Store only the January region and restate last Diwali using the new mapping" },
+      { "id": "b", "text": "Duplicate the fact table each January so old reports keep their old regions" },
+      { "id": "c", "text": "Overwrite region in place, because current region is the single source of truth" },
+      { "id": "d", "text": "Version region with validity windows and join sales point-in-time to versions correctly" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Reproducing a past report as it was requires knowing each store's region at the time of sale, which validity-windowed versions preserve: Diwali sales join to the region version effective then, while current sales join to the January version. Overwriting region in place destroys the old mapping, so rerunning last Diwali's report silently restates it under new regions and finance cannot reconcile against the published figure. Restating deliberately with the new mapping answers a different, as-is question and must be labelled as such, not substituted for reproduction. Duplicating fact tables per reorganisation multiplies storage and still leaves joins ambiguous. The decision rule is whether any consumer needs as-was reporting or audit reproduction; where they do, versioning is mandatory, and where they do not, overwriting keeps joins simple.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    ],
+    "tags": ["change-history", "s4", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-031",
+    "slug": "cdc-deletes-tombstones",
+    "topicSlug": "change-history",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An e-commerce CDC stream sends: SKU A update price, SKU B delete, SKU C delete where C was never loaded. Correct apply behaviour is what?",
+    "options": [
+      { "id": "a", "text": "Upsert A, delete B, and skip C while logging the unmatched tombstone" },
+      { "id": "b", "text": "Upsert A, delete B, and insert C as a placeholder so deletes never fail" },
+      { "id": "c", "text": "Ignore both deletes, because warehouse history should never lose any rows" },
+      { "id": "d", "text": "Delete A and B, and insert C, because delete flags invert the operation" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Change data capture requires branching on operation type: updates upsert, deletes remove the matched target row, and a delete naming a key the target never held must not create a row. SKU C's tombstone signals out-of-order delivery, a missed insert, or a key that was already purged; logging it to quarantine preserves the evidence for investigation without inventing a live product that could appear in catalogues and pricing. Inserting a placeholder converts a deletion signal into a phantom entity, the exact failure tombstones exist to prevent. Ignoring deletes leaves discontinued SKU B sellable and reportable indefinitely. Inverting operations has no basis in CDC semantics. Sequence numbers per key complete the design, ensuring a stale update arriving after a newer delete cannot resurrect the row.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/merge"
+    ],
+    "tags": ["change-history", "s4", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-032",
+    "slug": "merge-duplicate-source-keys",
+    "topicSlug": "change-history",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A price-feed batch contains SKU K twice: ₹499 at sequence 3 and ₹479 at sequence 8. Merging into the catalogue without preparation risks what, and what preparation is correct?",
+    "options": [
+      { "id": "a", "text": "Price averaging; wrap the source in AVG so both prices contribute equally" },
+      { "id": "b", "text": "Ambiguous match on SKU K; collapse source to latest sequence per SKU first" },
+      { "id": "c", "text": "Nothing risks, because MERGE always applies source rows in file order safely" },
+      { "id": "d", "text": "Duplicate catalogue rows; add DISTINCT to the catalogue table after the merge" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "A merge matches each target row against source rows on the key, and two source rows for SKU K make the update ambiguous: strict warehouses raise a multiple-match error, while lenient ones apply whichever row they encounter last, so the catalogue price becomes nondeterministic between 499 and 479. Collapsing the source to one row per SKU with an explicit winner rule — highest sequence, giving 479 — makes the merge deterministic and documents the business rule. File order is not a contract any engine guarantees. DISTINCT after the fact cannot repair an incorrect price already written, and duplicate catalogue rows are not the failure mode. Averaging prices invents a third price nobody set. A pre-merge uniqueness assertion turns this class of feed defect into a loud load failure instead of silent price corruption.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/sql/merge"
+    ],
+    "tags": ["change-history", "s4", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-033",
+    "slug": "late-arriving-dimension-unknown-member",
+    "topicSlug": "change-history",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Deliveries reference driver D55, who is missing from the driver dimension loaded an hour later. The delivery fact load runs now. What preserves totals and enables repair?",
+    "options": [
+      { "id": "a", "text": "Assign D55 deliveries to the busiest existing driver until the dimension loads" },
+      { "id": "b", "text": "Drop D55 deliveries and reload them manually after the dimension arrives" },
+      { "id": "c", "text": "Load deliveries against an unknown-driver key, retaining D55 for later re-pointing" },
+      { "id": "d", "text": "Create a driver row named D55 with guessed region and vehicle attributes" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Facts and dimensions arrive on independent schedules, so the fact load must tolerate a missing dimension member without losing measures. Loading against a reserved unknown key keeps delivery counts and amounts complete, makes the gap visible as an explicit Unknown slice, and retaining the natural key D55 on each fact row allows a clean re-pointing update once the dimension lands. Dropping the deliveries understates operations and depends on someone remembering a manual reload. Inventing attributes fabricates region and vehicle reporting that later corrections must hunt down. Assigning deliveries to another driver corrupts that driver's performance metrics and pay calculations. Monitoring the unknown share with an alert threshold completes the pattern, distinguishing routine late dimensions from a broken feed.",
+    "references": [
+      "https://www.postgresql.org/docs/current/tutorial-join.html"
+    ],
+    "tags": ["change-history", "s4", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-034",
+    "slug": "watermark-boundary-overlap-merge",
+    "topicSlug": "change-history",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A NEFT settlement loader watermarks on maximum settlement timestamp, 14:00, already loaded. A late file adds another transaction stamped 14:00 and one stamped 14:02. Which load predicate plus write mode captures both without duplicates?",
+    "options": [
+      { "id": "a", "text": "Timestamp greater than 14:02 with merge, because the watermark advances before loading" },
+      { "id": "b", "text": "Timestamp greater than 14:00 with append, because boundary rows already loaded once" },
+      { "id": "c", "text": "Timestamp at least 14:00 with append, because duplicates reconcile themselves downstream" },
+      { "id": "d", "text": "Timestamp at least 14:00 with merge on transaction id, reprocessing boundary safely" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Timestamps are not unique, so the maximum loaded stamp can gain new rows after the load that established it. A strict greater-than predicate excludes the late 14:00 transaction forever, while a greater-than-or-equal predicate re-reads boundary rows including ones already loaded. Pairing the inclusive predicate with a merge keyed on transaction id makes reprocessing harmless: the existing 14:00 row updates in place, and both new transactions insert exactly once. Inclusive-plus-append duplicates the boundary row on every run, inflating settlement totals. Advancing the watermark past 14:02 before loading skips everything in the batch. The general rule is that incremental boundaries must be reprocessable: overlap deliberately, and make the write idempotent so overlap costs a little compute instead of correctness.",
+    "references": [
+      "https://www.postgresql.org/docs/current/sql-merge.html"
+    ],
+    "tags": ["change-history", "s4", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-035",
+    "slug": "select-star-columnar-cost",
+    "topicSlug": "plans",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A dashboard needs order_id and total from a 90-column orders table including a large JSON payload column. Why does naming the two columns outperform SELECT *?",
+    "options": [
+      { "id": "a", "text": "Columnar storage reads only referenced columns, skipping the payload and other columns" },
+      { "id": "b", "text": "Named columns use an index, while SELECT * always performs a full table scan" },
+      { "id": "c", "text": "SELECT * sorts the result by every column, adding a large hidden sorting cost" },
+      { "id": "d", "text": "Named columns compress better in transit, while storage reads remain exactly identical" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Columnar warehouses store each column separately and read only the columns a query references, so projecting order_id and total touches two column segments while SELECT * reads all ninety, including the wide JSON payload that dominates bytes scanned and therefore cost and latency. The index claim imports row-store thinking; columnar engines prune by column and partition statistics, not by a per-column index that SELECT * somehow bypasses. SELECT * imposes no sorting; ordering happens only with ORDER BY. Compression in transit is a minor effect compared with storage reads, and the bytes-scanned difference is visible directly in query profiles. Explicit projection also protects consumers when columns are added or reordered, since positional dependence on a star expansion breaks silently during schema evolution.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-select-lists.html"
+    ],
+    "tags": ["plans", "s5", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-036",
+    "slug": "correlated-subquery-rewrite",
+    "topicSlug": "plans",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "For each hospital, the most recent admission's ward is fetched with a correlated subquery over 40 million admissions, and the query crawls. The standard rewrite is what?",
+    "options": [
+      { "id": "a", "text": "Move the correlated subquery into ORDER BY so it evaluates after sorting" },
+      { "id": "b", "text": "Rank admissions per hospital with ROW_NUMBER and keep the first-ranked row" },
+      { "id": "c", "text": "Add a hint forcing the subquery to run once per hospital in parallel" },
+      { "id": "d", "text": "Wrap the correlated subquery in DISTINCT so duplicate wards collapse early" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Ranking admissions within each hospital by admission time descending and keeping rank one computes every hospital's latest admission in a single pass with one sort, replacing millions of per-hospital subquery executions. Parallel hints do not change the algorithmic shape; running an expensive pattern concurrently still pays its full cost and adds coordination overhead. DISTINCT collapses duplicate output values but does nothing to reduce the repeated scanning that makes the query slow, and it can mask grain errors. Moving correlation into ORDER BY still evaluates it per row and additionally breaks the result shape, since ordering cannot filter to one row per hospital. Where QUALIFY is unavailable, the same rewrite wraps the window in a subquery and filters outside; either form states the latest-per-group intent directly.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-subquery.html"
+    ],
+    "tags": ["plans", "s5", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-037",
+    "slug": "data-skew-salting",
+    "topicSlug": "plans",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A telecom join on cell_tower_id runs for hours; one Mumbai tower carries 35 percent of events while thousands carry tiny shares. First diagnostic and likely fix?",
+    "options": [
+      { "id": "a", "text": "Rebuild every index on the events table, then rerun the identical join" },
+      { "id": "b", "text": "Increase result cache size so repeated tower lookups return from memory" },
+      { "id": "c", "text": "Check key distribution, then pre-aggregate or salt the hot tower key" },
+      { "id": "d", "text": "Convert tower identifiers to integers so hashing distributes rows more evenly" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "When one join key holds a third of the rows, hash distribution sends that entire share to a single worker, which spills and straggles while the rest of the cluster idles; total runtime is set by the hottest partition, not average load. Confirming the key distribution first separates skew from generic slowness, and the fixes attack distribution: pre-aggregate events by tower before joining when measures allow, broadcast the small tower dimension, or salt the hot key into sub-keys with matching dimension replication. Index rebuilds import row-store remedies into a shuffle problem. Result caching helps repeated identical queries, not a single skewed execution. Identifier type does not change value frequencies; the hot tower remains hot however it is encoded.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    ],
+    "tags": ["plans", "s5", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-038",
+    "slug": "clustering-partition-key-choice",
+    "topicSlug": "plans",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A logistics fact table is queried almost always by dispatch_date range, occasionally by vehicle. Partitioning or clustering choice with the best pruning is what?",
+    "options": [
+      { "id": "a", "text": "Partition by a hash of order_id, because uniform distribution always prunes best" },
+      { "id": "b", "text": "Cluster by vehicle_id, because joins to the vehicle dimension happen most often" },
+      { "id": "c", "text": "Cluster by delivery_status, because three status values create three tidy groups" },
+      { "id": "d", "text": "Partition by dispatch_date, because date-range filters can skip most stored partitions" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Pruning happens when a filter can prove whole blocks irrelevant using stored value ranges, so the physical layout must align with the columns queries actually filter on. Dispatch-date ranges appear in nearly every query, and date partitioning lets a one-week report skip the other fifty-one weeks of data. Vehicle joins matter for data distribution, but join keys do not prune scans unless queries also filter by vehicle. A three-value status creates ranges so wide that most blocks contain every status, so nothing is skippable. Hashing order identifiers spreads rows uniformly, which balances load but destroys locality, forcing every date query to touch every partition. Layout decisions should be evidenced from query logs and measured bytes scanned, then revisited as access patterns change.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
+    ],
+    "tags": ["plans", "s5", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-039",
+    "slug": "count-distinct-approx-hll",
+    "topicSlug": "plans",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A streaming platform reports daily active viewers to advertisers for billing, and weekly trend charts internally. Approximate distinct counting with HyperLogLog belongs where?",
+    "options": [
+      { "id": "a", "text": "In internal trend charts, with billing kept on exact distinct viewer counts" },
+      { "id": "b", "text": "In both places, because sketches are exact once merged across enough days" },
+      { "id": "c", "text": "In neither place, because approximate counting cannot merge daily results together" },
+      { "id": "d", "text": "In advertiser billing, because small errors average out across many campaigns" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "HyperLogLog estimates distinct counts with a small, bounded error, typically around one to two percent, in exchange for tiny mergeable sketches instead of shuffling every viewer key. Internal trend charts care about direction and magnitude, so that error is acceptable and the mergeability is a genuine advantage for weekly rollups. Advertiser billing is contractual money: a one-percent undercount on a large campaign is a real revenue and trust problem, and invoices must reproduce exactly under audit. Sketches never become exact by merging more days; error persists by design. Claiming sketches cannot merge reverses their main strength — daily sketches combine into weekly estimates cheaply, unlike exact daily counts, which cannot be summed because viewers repeat across days. Labelling which metrics are approximate prevents quiet misuse.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["plans", "s5", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-040",
+    "slug": "coalesce-nullif-safe-division",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Yield per hectare: Farm A harvested 40 quintals from 8 hectares; Farm B harvested 0 from 0 recorded hectares. Expression harvest*1.0/NULLIF(hectares,0) returns what?",
+    "options": [
+      { "id": "a", "text": "An error for both farms, because NULLIF cannot appear inside arithmetic" },
+      { "id": "b", "text": "Farm A 5.0 and Farm B NULL, because division by NULL yields NULL" },
+      { "id": "c", "text": "Farm A 5.0 and Farm B 0.0, because zero harvest means zero yield" },
+      { "id": "d", "text": "Farm A 0.2 and Farm B NULL, because the ratio is inverted by NULLIF" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "NULLIF returns NULL when its two arguments are equal, so Farm B's zero hectares become NULL, and any arithmetic involving NULL produces NULL rather than raising a division-by-zero error. Farm A divides normally: 40 over 8 gives a yield of 5.0 quintals per hectare. Reporting Farm B as 0.0 would assert a measured crop failure when the truth is missing land data; NULL correctly signals undefined. The inverted value 0.2 would come from dividing hectares by harvest, which the expression does not do. NULLIF is an ordinary scalar function and composes freely inside arithmetic. This pattern — NULLIF on the denominator, decimal cast on the numerator — is the portable safe-division idiom, and deciding NULL versus zero for undefined ratios is a reporting-integrity choice, not formatting.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-conditional.html"
+    ],
+    "tags": ["nulls", "s6", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-041",
+    "slug": "null-safe-equality",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Comparing supplier records across days, tax_id changes from NULL to a real GSTIN for supplier S4, and stays NULL for S5. Which predicate flags S4 as changed but not S5?",
+    "options": [
+      { "id": "a", "text": "tax_id IS NULL OR previous_tax_id IS NULL, because NULL involvement means change" },
+      { "id": "b", "text": "COALESCE(tax_id,'x') = COALESCE(previous_tax_id,'y'), because sentinels force inequality" },
+      { "id": "c", "text": "NOT (tax_id IS NOT DISTINCT FROM previous_tax_id), treating NULLs as comparable" },
+      { "id": "d", "text": "tax_id <> previous_tax_id, because inequality detects every value change reliably" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "Ordinary inequality with a NULL operand evaluates to unknown, and WHERE discards unknown, so the NULL-to-GSTIN transition for S4 is invisible to a plain not-equals comparison. NULL-safe equality treats two NULLs as equal and a NULL versus a value as different, so negating it flags exactly the genuine changes: S4 changed, S5 did not. Flagging any row where either side is NULL would falsely report S5 as changed every single day, flooding change feeds with noise. Mismatched sentinels force inequality even when both sides are NULL, again flagging S5, and matched sentinels risk colliding with real data. Snapshot diffing, CDC change detection and reconciliation all depend on this operator; it is the correct tool wherever NULL is a legitimate state rather than missing data.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-comparison.html"
+    ],
+    "tags": ["nulls", "s6", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-042",
+    "slug": "ist-utc-day-boundary",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A Dubai retailer reports in GST (UTC+4). An order timestamped 2026-12-20 21:30 UTC falls on which GST reporting day, and what does UTC truncation wrongly assign?",
+    "options": [
+      { "id": "a", "text": "20 December GST, and UTC truncation also assigns 20 December, so no difference" },
+      { "id": "b", "text": "19 December GST, while UTC truncation wrongly assigns it to 20 December" },
+      { "id": "c", "text": "21 December GST, and UTC truncation also assigns 21 December after rounding" },
+      { "id": "d", "text": "21 December GST, while UTC truncation wrongly assigns it to 20 December" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Adding four hours to 21:30 UTC crosses midnight, giving 01:30 on 21 December in Dubai, so the order belongs to the 21 December GST reporting day. Truncating the UTC timestamp directly assigns 20 December, pulling late-evening Gulf orders into the previous reporting day and distorting daily revenue, staffing and campaign attribution. The no-difference answer ignores that any positive UTC offset moves late-evening orders across the boundary. Subtracting the offset instead of adding it produces 19 December, a sign error. Truncation never rounds; it discards the time component, so the UTC date stays 20 December. The robust pattern stores instants in UTC and converts to the named business timezone before truncating, with the timezone stated in the metric definition.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-datetime.html"
+    ],
+    "tags": ["nulls", "s6", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-043",
+    "slug": "json-flatten-grain",
+    "topicSlug": "nulls",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Survey responses store selected_options as an array. One response selected 4 options, another selected 1. After unnesting options to rows, COUNT(*) returns what, and what does it mean?",
+    "options": [
+      { "id": "a", "text": "Five, counting option selections rather than responses, because grain changed" },
+      { "id": "b", "text": "One, because array columns collapse into a single row after unnesting" },
+      { "id": "c", "text": "Two, because unnesting preserves one row per original survey response always" },
+      { "id": "d", "text": "Four, because unnesting keeps only the response with the most options" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "Unnesting an array is a join between each row and its array elements, so the output grain becomes one row per element: four rows for the first response and one for the second, five rows total. COUNT(*) therefore counts option selections, not responses, and any response-level measure summed after unnesting repeats once per selected option. Preserving one row per response describes the table before unnesting, not after. Keeping only the largest array or collapsing to one row describes no unnest semantics in any mainstream dialect. Correct reporting either counts distinct response identifiers after unnesting or aggregates selections back to response grain before joining response-level measures. Empty arrays deserve explicit handling too, since inner unnest drops those responses entirely.",
+    "references": [
+      "https://docs.snowflake.com/en/sql-reference/functions/flatten"
+    ],
+    "tags": ["nulls", "s6", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-044",
+    "slug": "empty-string-vs-null",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A CRM export stores missing phone numbers as empty strings; the warehouse also holds genuine NULLs. Counting reachable customers with COUNT(phone) before normalisation does what?",
+    "options": [
+      { "id": "a", "text": "Counts only NULLs, because COUNT(column) counts missing values rather than present ones" },
+      { "id": "b", "text": "Counts empty strings as reachable, overstating reachable customers in the report" },
+      { "id": "c", "text": "Excludes empty strings automatically, because aggregates ignore blank text values" },
+      { "id": "d", "text": "Raises an error, because empty strings and NULLs cannot coexist in one column" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "COUNT(column) counts non-NULL values, and an empty string is a present value, not a NULL, in Snowflake, Postgres and most warehouses. Every blank phone therefore counts as reachable, inflating contactability metrics and potentially feeding blank numbers into dialler or messaging pipelines. Aggregates ignore NULLs, not blank strings; there is no automatic blank exclusion. Mixed empty strings and NULLs coexist legally in one column, which is precisely why the inconsistency survives unnoticed. COUNT(column) counts present values; counting missing values requires an explicit conditional sum over IS NULL. Normalising at ingestion with NULLIF(TRIM(phone),'') gives missingness one representation, after which counts, uniqueness checks and joins all behave consistently. Oracle is the notable dialect exception, treating empty string as NULL, which makes explicit normalisation essential for portability.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-string.html"
+    ],
+    "tags": ["nulls", "s6", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-045",
+    "slug": "union-vs-union-all",
+    "topicSlug": "ctes-set-operations",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Morning shift log has entries A, B; evening shift log has B, C, where B is a genuine handover entry recorded by both shifts. UNION ALL of the logs returns what?",
+    "options": [
+      { "id": "a", "text": "Four entries with B merged into one row carrying both shift timestamps" },
+      { "id": "b", "text": "Three entries A, B, C, because set operations always remove duplicate rows" },
+      { "id": "c", "text": "Four entries A, B, B, C, because UNION ALL concatenates without deduplicating" },
+      { "id": "d", "text": "Two entries A and C, because B appears in both logs and cancels" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "UNION ALL is concatenation: every row from both inputs appears in the output, duplicates included, giving A, B, B, C. Plain UNION would deduplicate to A, B, C, paying a sort or hash to do so and deleting a handover record that both shifts legitimately wrote. Cancellation describes symmetric difference or EXCEPT-style logic, not union. No set operation merges rows or combines their columns; that requires a join or aggregation with explicit rules. The engineering default is UNION ALL for combining partitions, extracts and period slices, reserving UNION for cases where whole-row deduplication is the stated requirement — and even then, deduplicating on a business key with a winner rule is usually more correct than whole-row distinctness, which cannot distinguish retries from genuinely identical events.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-union.html"
+    ],
+    "tags": ["ctes-set-operations", "s7", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-046",
+    "slug": "cte-materialisation-reuse",
+    "topicSlug": "ctes-set-operations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An analyst defines a costly filtered-events CTE and references it in four branches of a report, assuming it computes once. The query profile shows four scans of the events table. What happened?",
+    "options": [
+      { "id": "a", "text": "The profile double-counts scans, and only one physical scan actually occurred" },
+      { "id": "b", "text": "The branches ran in parallel, so four scans cost the same as one" },
+      { "id": "c", "text": "The CTE was corrupted, because referencing a CTE four times exceeds the limit" },
+      { "id": "d", "text": "The warehouse inlined the CTE per reference; materialisation was never explicitly guaranteed" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "A common table expression is a named subquery, and most optimisers may inline it at each reference site, recomputing its logic per use, or spool it once — the choice is engine- and plan-dependent, not a language guarantee. Four scans in the profile mean this engine inlined the definition into each branch, quadrupling the expensive filter's cost. There is no reference-count limit that corrupts a CTE. Profiles report executed operators; dismissing them as double-counting discards the primary evidence. Parallel branches still consume four times the IO and compute credits, so wall-clock similarity would not make them free. The remedies are explicit: a materialisation hint where supported, a temporary table, or restructuring to compute aggregates in one pass, verified by re-reading the profile.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-with.html"
+    ],
+    "tags": ["ctes-set-operations", "s7", "theoretical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-047",
+    "slug": "recursive-cte-cycles",
+    "topicSlug": "ctes-set-operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An org-chart recursive CTE walks manager links. Bad data makes Priya manage her own manager, forming a two-person cycle. Without a path or depth guard, the query does what?",
+    "options": [
+      { "id": "a", "text": "Recurses indefinitely until the engine recursion limit stops it with an error" },
+      { "id": "b", "text": "Returns only the cycle members, excluding everyone outside the loop automatically" },
+      { "id": "c", "text": "Treats the cycle as a root, because cyclic managers have no valid parent" },
+      { "id": "d", "text": "Returns each person once, because recursion naturally detects repeated identifiers" }
+    ],
+    "correctIds": ["a"],
+    "explanation": "A recursive CTE repeatedly applies its recursive member to newly produced rows; with a cycle, each traversal of the loop produces rows that join again, so generation never exhausts itself. Engines impose recursion limits that eventually abort the query with an error, which is a backstop, not graceful handling. Nothing in standard recursion tracks visited identifiers automatically; that requires carrying a path column and excluding identifiers already present, or capping depth as a blunt safeguard. The cycle does not filter the result to its members, nor does it become a root — anchor selection is unchanged. Production hierarchies therefore need a cycle-detection check at load time, rejecting or quarantining cyclic links before reporting queries ever traverse them.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-with.html"
+    ],
+    "tags": ["ctes-set-operations", "s7", "practical"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-048",
+    "slug": "except-cutover-reconciliation",
+    "topicSlug": "ctes-set-operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After a warehouse migration, source and target both hold 1,000,000 product SKUs. Which check proves the SKU sets are identical?",
+    "options": [
+      { "id": "a", "text": "Compare SUM of SKU lengths, because equal totals imply identical membership" },
+      { "id": "b", "text": "Run EXCEPT in both directions and require both results to be empty" },
+      { "id": "c", "text": "Compare row counts and maximum SKU, because equal extremes imply equal sets overall" },
+      { "id": "d", "text": "Sample one hundred SKUs from each side and verify they exist opposite" }
+    ],
+    "correctIds": ["b"],
+    "explanation": "Set equality requires showing nothing is missing and nothing is extra, which is exactly the two directional differences: source except target lists SKUs lost in migration, and target except source lists SKUs invented or duplicated into existence. Both empty, together with matching counts, proves identical membership. Equal counts and equal maximum values are compatible with many different sets, as swapping one SKU for another preserves both. Sampling gives probabilistic comfort, not proof, and misses precisely the rare discrepancies migrations produce. Aggregate fingerprints like summed lengths collide easily across different memberships. Strong hash aggregates can serve as a fast probabilistic gate at very large scale, but the definitive, localising check remains the bidirectional set difference, ideally run per partition so failures point at the offending slice.",
+    "references": [
+      "https://www.postgresql.org/docs/current/queries-union.html"
+    ],
+    "tags": ["ctes-set-operations", "s7", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-049",
+    "slug": "duplicate-key-dq-gate",
+    "topicSlug": "reconciliation-dq",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A patient-visit fact declares grain one row per visit_id. The pre-publish check groups by visit_id having count greater than one and returns 37 keys. Correct pipeline behaviour is what?",
+    "options": [
+      { "id": "a", "text": "Warn in logs and publish, because duplicate checks are advisory by convention" },
+      { "id": "b", "text": "Publish anyway and deduplicate in dashboards, because visit counts are approximate" },
+      { "id": "c", "text": "Block publishing, quarantine the 37 keys, and report counts with amount impact" },
+      { "id": "d", "text": "Delete one copy of each duplicate automatically, keeping the physically first row" }
+    ],
+    "correctIds": ["c"],
+    "explanation": "A declared grain is a contract every downstream total relies on; 37 duplicated visit keys inflate visit counts, billing and length-of-stay statistics by an unknown amount until someone investigates. Blocking publication and quarantining the offending keys with impact numbers — duplicate keys, excess rows, affected measures — gives owners evidence to fix the source or loader before consumers see wrong numbers. Deduplicating in dashboards makes every consumer reimplement the fix inconsistently. Automatically deleting a copy assumes copies are identical; when they differ, physical order picks a winner arbitrarily and destroys the evidence. Log-only warnings are how known defects become permanent. Severity can be tuned by materiality and period, but a grain breach on a published fact defaults to fail, with any warn-only exception owned, justified and time-boxed.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["reconciliation-dq", "s8", "experienced"],
+    "source": "ai-muse"
+  },
+  {
+    "id": "sql-050",
+    "slug": "control-totals-hash-reconciliation",
+    "topicSlug": "reconciliation-dq",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A payroll migration matches headcount and total net pay exactly, but two employees' salaries were transposed. Which control detects this class of error?",
+    "options": [
+      { "id": "a", "text": "Recompute headcount and total pay, because matching totals certify individual salaries" },
+      { "id": "b", "text": "Check maximum and minimum salary, because transpositions always move the extremes" },
+      { "id": "c", "text": "Sort both salary lists and compare them, because sorted equality proves assignment" },
+      { "id": "d", "text": "Compare per-employee salary hashes or join on employee id comparing amounts" }
+    ],
+    "correctIds": ["d"],
+    "explanation": "Headcount and total pay are aggregate controls: they prove the multiset of salaries survived, not that each salary still belongs to the right employee. A transposition preserves count, total, extremes and even the sorted list, while paying two people wrongly. Binding values to keys is what detects assignment errors — joining source and target on employee identifier and comparing amounts NULL-safely, or comparing an aggregate of per-row hashes over identifier-plus-amount pairs, which changes when any pairing changes. Extremes move only if the swapped values happen to be the maximum or minimum. Sorted-list comparison is another multiset check with the same blindness. Layered controls work best: cheap aggregates every load, hash gates per partition, and row-level diffs to localise failures before money moves.",
+    "references": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ],
+    "tags": ["reconciliation-dq", "s8", "experienced"],
+    "source": "ai-muse"
   }
 ]

@@ -6,8 +6,8 @@
   "examCode": "PRACTICE",
   "kind": "skill-drill",
   "passingScoreKind": "none",
-  "description": "Scenario practice for facts, grains, SCD, surrogate keys, bridges, and semi-additive measures.",
-  "longDescription": "A fundamentals bank for star schemas and the same grain rules on a lakehouse. Questions follow Kimball-style modeling: declare the grain, pick SCD1 or SCD2, and do not sum a balance across time. The pass mark is a study bar for this app. There is no vendor exam behind this track.",
+  "description": "Scenario practice for facts, grains, SCD, surrogate keys, bridges, semi-additive measures, data quality gates and data contracts.",
+  "longDescription": "A fundamentals bank for star schemas and the same grain rules on a lakehouse. Questions follow Kimball-style modeling: declare the grain, pick SCD1 or SCD2, do not sum a balance across time, gate Gold on data quality checks, and treat schema change as a contract with consumers. There is no vendor exam behind this track.",
   "durationMinutes": 40,
   "passingScore": 70,
   "totalOfficialQuestions": 10,
@@ -15,7 +15,9 @@
     "Facts and grain",
     "Slowly changing dimensions",
     "Keys and bridges",
-    "Measures that do not sum"
+    "Measures that do not sum",
+    "Data quality gates",
+    "Contracts and governance"
   ],
   "difficulty": "Associate",
   "officialUrl": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",

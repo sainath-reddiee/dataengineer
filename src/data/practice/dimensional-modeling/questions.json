@@ -198,5 +198,1180 @@
     "tags": ["late-arriving", "surrogate-key"],
     "source": "human",
     "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-011",
+    "slug": "conformed-plan-dimension",
+    "topicSlug": "facts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Billing and product analytics each model `plan` differently, so churn-by-plan never reconciles. Best structural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publish one conformed plan dimension with shared keys, allowing team-specific extension attributes alongside"
+      },
+      {
+        "id": "b",
+        "text": "Let each team keep its plan table and reconcile totals in a monthly spreadsheet review"
+      },
+      {
+        "id": "c",
+        "text": "Merge billing and analytics into one giant fact table so plan is defined only once"
+      },
+      {
+        "id": "d",
+        "text": "Rename one team's plan column so users stop comparing the two reports side by side"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The reconciliation failure is semantic, not technical: two plan definitions produce two truths, and no spreadsheet review fixes that at query time. One conformed plan dimension with shared keys and agreed attributes lets billing and analytics drill across the same plan identity, while extension attributes preserve genuinely team-specific fields without forking meaning. Keeping separate tables and reconciling monthly institutionalises the disagreement and scales with every new consumer. Merging everything into one giant fact confuses conformance with physical consolidation, creating grain and update problems far worse than the original. Renaming a column hides the comparison users legitimately need. Conformance is a governance contract enforced by shared keys, an owner, and change review — the table is merely where that contract lives.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/",
+      "https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+    ],
+    "tags": [
+      "conformed-dimension",
+      "bus-matrix"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-012",
+    "slug": "degenerate-ticket-id",
+    "topicSlug": "facts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Ticket lines carry `ticket_id` with no ticket attributes modelled anywhere. Where should `ticket_id` live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In its own dimension table containing only the ticket identifier and a surrogate key"
+      },
+      {
+        "id": "b",
+        "text": "On the fact rows as a degenerate dimension, supporting grouping without a pointless join"
+      },
+      {
+        "id": "c",
+        "text": "Removed entirely, because identifiers without attributes should never be stored in a warehouse"
+      },
+      {
+        "id": "d",
+        "text": "Repeated inside every related dimension so each report can filter tickets independently there"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "An identifier with no descriptive attributes is the textbook degenerate dimension: it groups fact rows — all lines of one ticket — but a dimension table containing only that identifier adds a join and storage while contributing no information. Keeping it on the fact preserves drill-to-detail and header-style grouping at zero join cost. Removing it destroys the ability to reconstruct a ticket from its lines, which audit and support analysis routinely need. Repeating it inside unrelated dimensions creates inconsistent copies and fanout risk. The pattern changes only when genuine attributes appear, such as status history; then those attributes earn a real dimension or snapshot, while the bare identifier still sits correctly on the fact.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/degenerate-dimension/",
+      "https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+    ],
+    "tags": [
+      "degenerate-dimension",
+      "fact-grain"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-013",
+    "slug": "scd2-quarter-end-department",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "HR reports must show each employee's department as it was at each past quarter-end, across many moves. Correct design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Type 1 overwrite, because quarter-end reports can be regenerated from the current department value"
+      },
+      {
+        "id": "b",
+        "text": "Type 3 columns, because current and previous department cover every historical quarter-end requirement fully"
+      },
+      {
+        "id": "c",
+        "text": "Type 2 validity-windowed rows, because each quarter-end must resolve the version then in force"
+      },
+      {
+        "id": "d",
+        "text": "A monthly full-table copy, because snapshots avoid needing validity windows or effective dating logic"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Quarter-end reporting across many moves requires resolving which department version was in force on an arbitrary past date, which is exactly what Type 2 validity windows provide. Type 1 overwrite destroys the past, so regenerated quarter-end reports would silently show today's department. Type 3 remembers only one previous value, so the second move erases the state needed for earlier quarters. Monthly full copies can answer quarter-ends but multiply storage, complicate corrections, and still struggle with intra-month effective dates. Type 2 costs a range-aware join or load-time key resolution, and corrections require restating windows, but it is the only option among these that preserves complete, queryable history as a designed property rather than an accident of backups.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-3/",
+      "https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+    ],
+    "tags": [
+      "scd-type-3",
+      "scd-type-6",
+      "history"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-014",
+    "slug": "vault-for-volatile-sources",
+    "topicSlug": "facts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An insurer merges 11 claims systems, must prove what each source asserted historically, and sources change quarterly. Strongest modelling centre?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One wide dimensional mart rebuilt nightly, because dashboards are the only consumers that matter"
+      },
+      {
+        "id": "b",
+        "text": "A single normalised operational schema, because third normal form guarantees auditability and easy reporting"
+      },
+      {
+        "id": "c",
+        "text": "Spreadsheet extracts per source system, because reconciliation is easier when teams own separate files"
+      },
+      {
+        "id": "d",
+        "text": "Hubs, links, and satellites with insert-only historised attributes, publishing marts for reporting consumers"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The deciding forces are many volatile sources, historical proof of source assertions, and frequent change — the exact conditions Data Vault was designed for. Hubs stabilise business keys, links capture relationships, and insert-only satellites preserve what each source said and when, so audit questions are answered from structure rather than archaeology. A nightly rebuilt mart optimises reporting but overwrites the source-level history regulators are asking for. A normalised operational schema is built for transaction integrity, not historised integration or analytic querying. Separate extracts fragment truth further. Vault still needs dimensional marts on top for consumers, and that extra layer is a real cost; it is justified here because auditability and integration, not dashboard convenience, are the binding constraints.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+    ],
+    "tags": [
+      "data-vault",
+      "modelling-style"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-015",
+    "slug": "surrogate-for-recycled-sku",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Two acquired catalogues both contain SKU `A100` for different products, and SKUs get recycled. Dimension key design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Generate warehouse surrogate keys per product version, keeping source SKU as a traced attribute"
+      },
+      {
+        "id": "b",
+        "text": "Use SKU alone as the key, because source identifiers are unique by definition in catalogues"
+      },
+      {
+        "id": "c",
+        "text": "Concatenate SKU with product name, because names make recycled identifiers unique and human readable"
+      },
+      {
+        "id": "d",
+        "text": "Drop one catalogue's A100 rows, because duplicate identifiers cannot be modelled in one dimension"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The scenario breaks every assumption a natural key needs: the same SKU denotes different products across sources, and recycling means it denotes different products across time. A warehouse-generated surrogate key gives each product version a stable, meaningless identity that facts can reference safely forever, while the source SKU remains stored for traceability and matching. Using SKU alone merges distinct products into one reporting entity. Concatenating the name couples identity to a mutable, non-unique attribute and breaks when names are edited. Dropping rows discards real products to protect a key choice. Surrogates also compress joins and support SCD2 versions, which a single natural value cannot distinguish.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/",
+      "https://dataengineerhub.blog/articles/cardinality-data-modeling/"
+    ],
+    "tags": [
+      "surrogate-key",
+      "natural-key"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-016",
+    "slug": "accumulating-loan-pipeline",
+    "topicSlug": "facts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Risk wants days from application to approval to disbursal, plus applications stuck between stages. Best fact design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One transaction row per stage event, forcing every lag question into multi-way self joins"
+      },
+      {
+        "id": "b",
+        "text": "One accumulating row per application with a date key and lag measure per milestone"
+      },
+      {
+        "id": "c",
+        "text": "A wide customer dimension carrying application dates as slowly changing attributes over time instead"
+      },
+      {
+        "id": "d",
+        "text": "Daily aggregate counts only, because stage-level ageing can be inferred from total volumes alone"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Pipeline questions — stage-to-stage lag and stuck instances — are native to an accumulating snapshot: one row per application, a date key per milestone, and lag measures computed as milestones land. Transaction event rows preserve detail and immutability, and they remain valuable underneath, but every lag question becomes a self-join or pivot and stuck-item queries need anti-joins. Putting process dates on a customer dimension confuses entity attributes with process state and breaks when a customer has several applications. Daily aggregates destroy instance-level ageing entirely. The snapshot's honest costs are update-in-place rows and placeholder keys for milestones not yet reached; those are acceptable when the declared grain is the process instance and event history is retained at a lower layer.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/accumulating-snapshot-fact/",
+      "https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+    ],
+    "tags": [
+      "accumulating-snapshot",
+      "fact-types"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-017",
+    "slug": "ragged-category-bridge",
+    "topicSlug": "keys",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Category depth ranges from two to seven levels across departments. Rollups by category must never double-count. Design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fixed seven level columns with the leaf category repeated upward to fill missing levels"
+      },
+      {
+        "id": "b",
+        "text": "Store only the leaf category on facts and let each dashboard hard-code its rollup paths"
+      },
+      {
+        "id": "c",
+        "text": "Parent-child category storage with an ancestor-descendant bridge for correct rollups at any depth"
+      },
+      {
+        "id": "d",
+        "text": "Flatten every branch to two levels, because deeper categories are detail users rarely need"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Ragged hierarchies break fixed-level designs: repeating the leaf upward makes one sale appear at several levels, so level reports double-count, while null fills make shallow branches vanish from deeper-level reports. Parent-child storage records the true structure, and an ancestor-descendant bridge lets a rollup sum each leaf once under every genuine ancestor regardless of branch depth. Hard-coding rollup paths in dashboards scatters hierarchy logic across consumers, guaranteeing divergence at the next reorganisation. Flattening to two levels discards category detail the business explicitly maintains. The bridge costs a generated structure that must be versioned when hierarchies change, but it is the design where totals reconcile to leaf sums by construction rather than by convention.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multivalued-dimension-bridge-table/",
+      "https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/"
+    ],
+    "tags": [
+      "hierarchy",
+      "bridge-table"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-018",
+    "slug": "accuracy-vs-validity-phantom-visits",
+    "topicSlug": "data-quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Appointment statuses all match the allowed list, yet clinics report phantom completed visits. Which DQ dimension is failing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Completeness, because allowed status values prove that every appointment row arrived from source systems"
+      },
+      {
+        "id": "b",
+        "text": "Uniqueness, because phantom visits can only be caused by duplicated appointment rows in the table"
+      },
+      {
+        "id": "c",
+        "text": "Timeliness, because status values that match a domain list are necessarily fresh enough for reporting"
+      },
+      {
+        "id": "d",
+        "text": "Accuracy, because values conform to rules while disagreeing with what actually happened in clinics"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Matching an allowed-value list demonstrates validity, and nothing more. Phantom completed visits mean the stored status disagrees with reality, which is an accuracy failure detectable only against a trusted reference such as clinic attendance records or sampling audits. Completeness concerns missing rows, uniqueness concerns duplicated rows, and timeliness concerns freshness; none of those is proven or refuted by domain conformance, and phantom visits need not involve duplicates at all. The practical lesson is to report DQ by dimension with separate checks, because a single validity score can look excellent while the business acts on values that are well-formed and wrong. Naming the failing dimension also names the fix: reference data and process correction, not format rules.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+    ],
+    "tags": [
+      "dq-dimensions",
+      "accuracy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-019",
+    "slug": "additive-field-contract-change",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An events producer will add an optional `device_type` field next week. Under a sane contract, how is this handled?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shipped as a non-breaking additive change, announced in the contract changelog for consumers"
+      },
+      {
+        "id": "b",
+        "text": "Blocked indefinitely, because any schema change whatsoever is breaking for downstream event consumers everywhere"
+      },
+      {
+        "id": "c",
+        "text": "Shipped silently with a renamed event field, because optional additions justify bundling other changes"
+      },
+      {
+        "id": "d",
+        "text": "Shipped only after every consumer rewrites queries, because additive fields always break explicit selects"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Adding an optional, nullable field is the canonical non-breaking change: existing consumers selecting explicit columns keep working, and new consumers can adopt the field when ready. The contract process still requires announcing it in a changelog so the schema's evolution is discoverable and semantics are documented. Blocking all change makes contracts a freeze mechanism producers will route around. Bundling a rename into the release smuggles a breaking change under a safe one. Forcing consumer rewrites for an additive field inverts the burden and teaches producers to avoid contracts. The genuinely dangerous changes are renames, drops, type narrowing, and silent semantic redefinition — contract enforcement exists to catch those before release.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+    ],
+    "tags": [
+      "data-contract",
+      "schema-change"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-020",
+    "slug": "tokenise-loyalty-phone",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Two retail systems must match loyalty members for analysis, but analysts must never see phone numbers. Approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mask phone numbers in both systems identically, because masked values still join reliably across systems"
+      },
+      {
+        "id": "b",
+        "text": "Tokenise phone numbers through a governed vault so identical numbers produce identical joinable tokens"
+      },
+      {
+        "id": "c",
+        "text": "Store raw phone numbers with a policy document asking analysts not to select that column"
+      },
+      {
+        "id": "d",
+        "text": "Hash phone numbers without salt, because hashes of phone numbers cannot be reversed by enumeration"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Joinability without exposure is precisely what tokenisation provides: the same phone number maps to the same vault-issued token in both systems, so matching works while analysts only ever see tokens. Identical masking does not preserve joins, because many different numbers collapse to the same masked pattern and true matches become indistinguishable from collisions. Raw storage plus a polite policy is not a control. Unsalted hashing of phone numbers is reversible in practice because the input space is small enough to enumerate, so the hash functions as a lookup key to the original value. The vault concentrates sensitivity in one audited, access-controlled place, which is the honest trade: detokenisation must be rare, logged, and separately authorised.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/"
+    ],
+    "tags": [
+      "tokenisation",
+      "pii",
+      "masking"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-021",
+    "slug": "bridge-instructor-weights",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Courses are co-taught; enrolment revenue must report by instructor and still total to company revenue. Design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Join enrolments to all instructors and sum full course revenue under each instructor name"
+      },
+      {
+        "id": "b",
+        "text": "Assign each course to the senior instructor only, because shared revenue cannot be modelled"
+      },
+      {
+        "id": "c",
+        "text": "Bridge enrolments to instructors with allocation weights that sum to one per enrolment"
+      },
+      {
+        "id": "d",
+        "text": "Duplicate the fact table per instructor so each instructor report has independent revenue rows"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Shared attribution requires allocation, not repetition. A bridge carrying a weight per enrolment-instructor pair, constrained to sum to one per enrolment, lets instructor revenue add back to company revenue exactly. Joining and summing full revenue under every instructor inflates the total by the average number of co-teachers, which finance will catch immediately. Assigning everything to the senior instructor is a policy choice disguised as modelling, and it makes co-teaching invisible. Duplicating facts per instructor bakes the inflation into storage. The bridge also needs governance: who sets weights, from when they apply, and a uniqueness-plus-sum test in the pipeline, because an unconstrained weight column is just a new way to be wrong.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multivalued-dimension-bridge-table/",
+      "https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/"
+    ],
+    "tags": [
+      "bridge-table",
+      "allocation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-022",
+    "slug": "overlapping-supplier-windows",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Supplier dimension rows overlap in validity, doubling spend reports for March. First correct action?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add DISTINCT to the spend report so duplicated supplier rows collapse in that dashboard"
+      },
+      {
+        "id": "b",
+        "text": "Delete the older supplier row entirely, because the newest contract version is the only truth"
+      },
+      {
+        "id": "c",
+        "text": "Filter reports to the maximum valid_from, because latest-row logic resolves every historical reporting need"
+      },
+      {
+        "id": "d",
+        "text": "Detect overlaps per supplier key, repair windows by stated precedence, and re-point affected facts"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Overlapping validity windows violate the core SCD2 invariant, so any point-in-time join in the overlap matches two rows and doubles measures. The correct sequence is detection per natural key, repair under an explicit precedence rule such as latest source timestamp wins, re-pointing facts whose surrogate key changed, and adding a blocking overlap test so the next load cannot reintroduce it. DISTINCT in one dashboard hides the symptom there while every other consumer keeps double-counting, and it corrupts legitimate repeated amounts. Deleting the older row destroys legitimate history outside the overlap. Latest-row filtering answers only as-is questions and falsifies as-was reporting. Invariants belong in the model with automated tests, not in each report's workarounds.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/",
+      "https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+    ],
+    "tags": [
+      "scd2",
+      "validity-windows"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-023",
+    "slug": "star-vs-flatten-device-dimension",
+    "topicSlug": "facts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Session facts (2B rows) join a small stable device dimension; a device label correction is pending. Flatten into the fact?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, keep the star; one dimension update beats rewriting hundreds of millions of fact rows"
+      },
+      {
+        "id": "b",
+        "text": "Yes, because eliminating joins always improves warehouse performance regardless of update patterns or scale"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but only after deleting device history, because history is what makes flattening expensive"
+      },
+      {
+        "id": "d",
+        "text": "No, because columnar warehouses cannot join fact and dimension tables efficiently at this scale"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The deciding arithmetic is update amplification versus join cost. Flattening repeats device attributes across two billion rows, so a single label correction becomes a rewrite of every affected fact row, while the star updates one dimension row and every query sees the correction immediately. Columnar warehouses are built for star joins, and a small dimension join is rarely the bottleneck; claiming joins are inherently slow ignores how these engines work. Deleting history to make flattening cheaper sacrifices a modelling requirement for a physical convenience. One-big-table designs do win for narrow, stable, read-dominated marts, but a pending correction on a huge fact is the signal that attribute volatility, not query shape, should drive this decision.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+    ],
+    "tags": [
+      "one-big-table",
+      "star-schema"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-024",
+    "slug": "hash-key-null-vs-empty",
+    "topicSlug": "keys",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Inventory merges duplicate rows when `warehouse_code` arrives as NULL from one feed and empty string from another. Root cause and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hash collisions in the merge key, fixed by switching to a longer cryptographic hash function"
+      },
+      {
+        "id": "b",
+        "text": "Unnormalised key inputs producing different hashes, fixed by canonicalising NULLs, case, and types first"
+      },
+      {
+        "id": "c",
+        "text": "Duplicate source rows, fixed by adding DISTINCT to every downstream inventory report and dashboard"
+      },
+      {
+        "id": "d",
+        "text": "Warehouse code is not part of the grain, fixed by removing it from the merge key"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The same logical entity is producing two different merge keys because NULL and empty string hash differently, so each load inserts a fresh duplicate instead of matching. Canonicalising inputs before hashing — coalescing NULLs to a sentinel, trimming, case-folding by rule, casting to one type, and joining components with a safe separator — makes the key a function of meaning rather than formatting accidents. A longer hash does nothing when inputs themselves differ. DISTINCT downstream hides duplication in reports while storage keeps growing and other consumers stay wrong. Removing warehouse code from the key would merge genuinely different warehouses' stock. The durable guard is a uniqueness test at the declared grain, which fails loudly the next time a feed changes its formatting.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/",
+      "https://dataengineerhub.blog/articles/cardinality-data-modeling/"
+    ],
+    "tags": [
+      "hash-key",
+      "merge-key"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-025",
+    "slug": "average-daily-balance-snapshot",
+    "topicSlug": "measures",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Daily balance snapshots exist for April; finance wants average daily balance. Correct aggregation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sum all daily balances and divide by number of accounts, because balances are additive measures"
+      },
+      {
+        "id": "b",
+        "text": "Take the maximum daily balance, because average balance should reflect peak exposure during April"
+      },
+      {
+        "id": "c",
+        "text": "Average the daily closing balances per account, with missing-day handling stated in the definition"
+      },
+      {
+        "id": "d",
+        "text": "Sum balances across days per account, because each day's balance is a separate amount held"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Balances are levels, not flows: the same money appears in consecutive daily snapshots, so summing across days multi-counts it and produces a figure with no financial meaning. Average daily balance is the mean of daily closing levels, computed per account, with an explicit rule for missing days — carry forward the last known balance or disclose coverage — because silently averaging only present days biases the result. Dividing a summed total by account count mixes dimensions and still contains the time-summing error. Maximum balance answers a peak-exposure question finance did not ask. Encoding the semi-additive rule in the metric definition prevents every dashboard author from reinventing, and misinventing, the aggregation.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/",
+      "https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+    ],
+    "tags": [
+      "periodic-snapshot",
+      "semi-additive"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-026",
+    "slug": "chasm-trap-applications-awards",
+    "topicSlug": "facts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Applications and scholarship awards both join to student; combined report inflates both counts. Correct repair?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Join applications directly to awards on student, because shared keys make fact-to-fact joins safe"
+      },
+      {
+        "id": "b",
+        "text": "Count distinct application amounts, because distinct aggregation neutralises row multiplication in combined reports reliably"
+      },
+      {
+        "id": "c",
+        "text": "Drop students with multiple awards, because many-to-many relationships cannot be reported together at all"
+      },
+      {
+        "id": "d",
+        "text": "Aggregate each fact to student-term grain separately, then join the aggregates one-to-one"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Two facts sharing a dimension form a chasm trap when joined at row grain: each application row repeats once per award and each award once per application, inflating both measures by the other side's multiplicity. Aggregating each fact independently to the common grain first, then joining the aggregates, preserves both totals exactly. A shared key does not make fact-to-fact joins safe; cardinality does. Distinct-count tricks fail on legitimately equal values and conceal the structural error. Dropping multi-award students deletes exactly the population scholarship reporting cares about. Semantic layers automate drill-across correctly only if configured to aggregate before combining, which deserves a known-answer test rather than trust.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    ],
+    "tags": [
+      "chasm-trap",
+      "fanout"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-027",
+    "slug": "uniqueness-at-leg-grain",
+    "topicSlug": "data-quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Uniqueness test on `shipment_id` fails constantly on a shipment-leg fact with several legs per shipment. Verdict?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Test is specified at the wrong grain; uniqueness belongs on shipment plus leg sequence"
+      },
+      {
+        "id": "b",
+        "text": "Data is corrupt, because identifiers must be unique in every fact table regardless of grain"
+      },
+      {
+        "id": "c",
+        "text": "Legs should be pivoted into columns, because repeated identifiers indicate a modelling mistake always"
+      },
+      {
+        "id": "d",
+        "text": "Test should warn instead of fail, because uniqueness checks are advisory in warehouse pipelines generally"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A leg-grain fact legitimately repeats shipment_id once per leg, so a uniqueness test on shipment alone fails by design and teaches the team to ignore red checks — the most corrosive outcome in data quality. The correct test asserts uniqueness of the full grain key, shipment plus leg sequence, which fails only on genuine duplicates. Declaring the data corrupt confuses grain with corruption. Pivoting legs into columns caps leg count arbitrarily and breaks when a shipment exceeds the column budget. Downgrading to a warning keeps a meaningless check forever. Every uniqueness test should quote the grain sentence it enforces; if that sentence cannot be written, the model, not the test, needs work first.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/"
+    ],
+    "tags": [
+      "uniqueness",
+      "grain",
+      "dq-tests"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-028",
+    "slug": "orphan-spike-block-publish",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Sales facts reference store IDs missing from the store dimension; rate jumped from 0.04% to 2.1% overnight. Response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publish anyway with unknown store, because referential orphans are always a warning-level issue only"
+      },
+      {
+        "id": "b",
+        "text": "Block publish and page the dimension owner, because the spike signals a broken store feed"
+      },
+      {
+        "id": "c",
+        "text": "Delete orphan sales rows, because reports must only contain fully attributed revenue by store"
+      },
+      {
+        "id": "d",
+        "text": "Backfill store dimension with invented attributes, because completeness matters more than attribute accuracy here"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Severity should follow magnitude and trend: a stable trickle of orphans from feed timing is handled with an unknown member and a warning, but a fifty-fold overnight jump indicates the dimension feed broke, and publishing would misattribute a material share of revenue to Unknown. Blocking and paging the owner protects consumers while the cause is fixed. Deleting orphan facts understates revenue invisibly and breaks reconciliation to source totals. Inventing store attributes fabricates reporting dimensions. The policy — rate threshold, value-at-risk threshold, trend rule, named owner — should be agreed before the incident, so the 2am decision is execution of a contract rather than an argument about how bad 2.1% feels.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+    ],
+    "tags": [
+      "referential-integrity",
+      "orphans"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-029",
+    "slug": "quarantine-replay-merge-payments",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Quarantined payments were corrected upstream and must enter the ledger fact, some already loaded via a retry file. Safe method?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Append all corrected payments, because quarantine replay is exempt from normal deduplication requirements downstream"
+      },
+      {
+        "id": "b",
+        "text": "Truncate and reload the whole month, because partial replay cannot be made idempotent safely"
+      },
+      {
+        "id": "c",
+        "text": "Revalidate and merge by transaction grain key so existing rows update instead of duplicating"
+      },
+      {
+        "id": "d",
+        "text": "Load corrected payments into a separate fact, because mixing replayed and original rows confuses lineage"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Replay must be idempotent and grain-aware: revalidate corrected rows, then merge on the transaction key so rows that already arrived through another path update in place instead of duplicating. Appending creates double-counted payments, and downstream deduplication is unreliable precisely where amounts legitimately repeat. Truncating a month to fix thousands of rows has huge blast radius and breaks published figures unnecessarily. A separate replay fact fragments every query and reconciliation forever. The complete pattern also reconciles the quarantine ledger — replayed plus still-rejected plus expired equals the original count — and records replay provenance on each row, so auditors can distinguish original loads from corrections without guessing.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "quarantine",
+      "replay",
+      "idempotency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-030",
+    "slug": "schema-drift-sensor-feed",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A sensor feed adds `firmware_version`, widens `temperature` precision, and drops `battery_pct` that dashboards use. Correct handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accept all three silently, because schema-on-read means consumers adapt to drift on their own"
+      },
+      {
+        "id": "b",
+        "text": "Reject the entire feed permanently, because any schema change indicates an unreliable producer system"
+      },
+      {
+        "id": "c",
+        "text": "Null-fill battery percentage indefinitely, because dashboards prefer stale structure over explicit failure signals"
+      },
+      {
+        "id": "d",
+        "text": "Accept and log the addition, verify the widening, and fail promotion on the dropped used field"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Drift classes deserve different responses. An additive field is safe to land and log, promoted when modelled. A precision widening needs verification that values and downstream types tolerate the new range. Dropping a field that consumers use is a contract break: promotion should fail loudly, last-good data should keep serving, and the producer should be paged, because silently null-filling manufactures plausible-looking wrong dashboards. Rejecting the whole feed forever punishes safe evolution and guarantees producers stop announcing changes. Schema-on-read does not solve drift; it multiplies discovery across consumers. The policy belongs at ingestion with contract tests, so each change is classified once, visibly, with an owner.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/"
+    ],
+    "tags": [
+      "schema-drift",
+      "contracts"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-031",
+    "slug": "forked-department-dimension",
+    "topicSlug": "facts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Cardiology maintains its own patient dimension; hospital-wide readmission rates never match department reports. Best unwinding path?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Map the fork to conformed keys, dual-publish with reconciliation, extend conformed model, retire fork"
+      },
+      {
+        "id": "b",
+        "text": "Order cardiology to delete its dimension immediately and rebuild reports against the hospital dimension"
+      },
+      {
+        "id": "c",
+        "text": "Accept both definitions permanently, because departmental autonomy outweighs hospital-wide comparability of readmission rates"
+      },
+      {
+        "id": "d",
+        "text": "Average the two readmission rates, because blending definitions approximates the true hospital-wide figure"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A year-old fork supports real reports and probably encodes legitimate local needs, so immediate deletion breaks care reporting and drives the fork underground. The credible path inventories consumers, maps fork keys and definitions to the conformed dimension, quantifies divergence, extends the conformed model where local attributes are genuinely needed, and dual-publishes with reconciliation until equivalence is proven — then retires the fork on a dated plan. Permanent dual definitions make hospital-wide quality reporting impossible to defend. Averaging two rates is arithmetic without meaning. Governance lesson included: conformance survives only when the governed extension path is faster than forking, otherwise every deadline manufactures the next fork.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/",
+      "https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/"
+    ],
+    "tags": [
+      "conformed-dimension",
+      "governance"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-032",
+    "slug": "erasure-former-employee-history",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A former employee requests erasure; HR history dimensions feed statutory headcount reports. Sound approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete every historical row mentioning the employee, because erasure overrides all reporting and retention duties"
+      },
+      {
+        "id": "b",
+        "text": "Anonymise personal attributes across versions, preserve lawful aggregates, document exceptions with legal guidance"
+      },
+      {
+        "id": "c",
+        "text": "Refuse entirely, because slowly changing history dimensions are exempt from privacy rights by design"
+      },
+      {
+        "id": "d",
+        "text": "Rename the employee to a pseudonym in current rows only, because history is rarely queried"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Erasure rights and statutory retention coexist, and the model must honour both: personal attributes are erased or irreversibly anonymised across every historical version and derived copy, while non-personal aggregates that retention law requires can remain, with exceptions documented under legal guidance. Deleting everything destroys lawful records and breaks report integrity. Refusing entirely ignores a real right and invites regulatory action. Pseudonymising only current rows leaves the person identifiable in history, backups, and marts — exactly where SCD2 multiplies copies. Designed mechanisms such as per-subject crypto-shredding and token-vault deletion make erasure executable and auditable; improvising deletes during a live request guarantees missed copies.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/",
+      "https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/"
+    ],
+    "tags": [
+      "erasure",
+      "scd2",
+      "privacy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-033",
+    "slug": "month-end-publish-gate-insurance",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A reconciliation check fails during premium close; error is bounded to one small portfolio and quantified. Best action?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publish silently, because close deadlines always outweigh data quality concerns in regulated reporting environments"
+      },
+      {
+        "id": "b",
+        "text": "Block all reporting indefinitely, because any failed check must halt close regardless of materiality"
+      },
+      {
+        "id": "c",
+        "text": "Publish only under pre-agreed policy with labelled scope, quantified error, and named risk acceptance"
+      },
+      {
+        "id": "d",
+        "text": "Adjust the check threshold until it passes, because thresholds exist to keep close moving smoothly"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The decision should execute a policy agreed before close, not improvise under deadline pressure. When error scope is isolated and quantified, publishing with visible labelling, a correction plan, and a named executive accepting the risk can be the right trade against missing a regulatory deadline. Silent publishing hides known wrongness from consumers who will act on it. Blocking indefinitely regardless of materiality ignores that late filing also carries real penalties. Retuning thresholds mid-incident to force green destroys the check's meaning permanently. The distinguishing factors are boundedness and transparency: known, small, labelled error is manageable; unexplained error of unknown scope should block even at month-end.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+    ],
+    "tags": [
+      "dq-gates",
+      "publish-policy"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-034",
+    "slug": "late-meter-reads-restatement",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Meter reads arrive 60 days late for a billed month; impact is small and the window policy is 30 days. Handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Silently rewrite the billed month, because event-time accuracy should always override publication stability concerns"
+      },
+      {
+        "id": "b",
+        "text": "Discard the late reads, because closed periods must never receive corrections of any kind"
+      },
+      {
+        "id": "c",
+        "text": "Rebill every customer immediately, because small corrections require the same process as material restatements"
+      },
+      {
+        "id": "d",
+        "text": "Book a labelled correction in the open period, preserving the published snapshot and audit trail"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A declared restatement window balances accuracy against stability: inside the window, history is restated with an audit trail; beyond it, small corrections land as labelled entries in the open period so published snapshots remain answerable and comparable. Silently rewriting a billed month makes every historical figure provisional and breaks trust with auditors and customers. Discarding late reads knowingly understates consumption. Rebilling everyone for an immaterial correction costs more goodwill than the amount justifies. Materiality is the override: a large late correction restates with disclosure regardless of window. Keeping both event time and arrival time on every row is what makes any of these policies executable after the fact.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/late-arriving-dimension/",
+      "https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+    ],
+    "tags": [
+      "late-arriving",
+      "restatement"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-035",
+    "slug": "supplier-master-dedupe",
+    "topicSlug": "keys",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Supplier master has duplicate vendors with variant names and shared bank details in some cases. Merge strategy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tiered matching: exact identifiers first, scored fuzzy matches with review band, audited reversible merges"
+      },
+      {
+        "id": "b",
+        "text": "Merge on fuzzy name similarity alone, because name variants are the main duplicate signal available"
+      },
+      {
+        "id": "c",
+        "text": "Keep all duplicates, because merging supplier records is never worth the operational risk involved"
+      },
+      {
+        "id": "d",
+        "text": "Merge everything sharing a bank account, because bank details uniquely identify a supplier in practice"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Supplier merging touches payments, so false merges can redirect money and fuse distinct legal entities. Tiered matching starts with exact identifiers such as tax IDs, then scored fuzzy matching on name and address with a human-review band for ambiguous pairs, survivorship rules per attribute, and a mapping table that makes merges reversible and auditable. Name similarity alone merges distinct firms with similar names. Shared bank accounts can indicate fraud, factoring, or a parent treasury — a signal to investigate, not an automatic merge key. Keeping all duplicates preserves duplicate payments and fragmented spend analysis. The quality bar is measured false-merge rate from sampled review, because an unmeasured merge process is a liability dressed as cleanup.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/",
+      "https://dataengineerhub.blog/articles/cardinality-data-modeling/"
+    ],
+    "tags": [
+      "identity-resolution",
+      "survivorship"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-036",
+    "slug": "rename-event-taxonomy-field",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Event field `usr_id` must become `user_id` across 40 consumers. Safest migration?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename in place overnight and fix consumers as they fail, because failures reveal real dependencies"
+      },
+      {
+        "id": "b",
+        "text": "Dual-publish both fields, migrate consumers against a deadline, drop the old field at zero usage"
+      },
+      {
+        "id": "c",
+        "text": "Keep both fields forever without monitoring, because aliases are harmless once values stay synchronised"
+      },
+      {
+        "id": "d",
+        "text": "Ask consumers to rename in their queries first, because producer changes should follow consumer readiness"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Renames are migrations, and the safe pattern is expand-migrate-contract: publish the new field alongside the old with equality tests, inventory consumers from lineage and query logs, migrate against a communicated deadline, monitor old-field usage down to zero, then drop. Renaming in place and fixing failures turns consumers into the test suite and breaks reporting at the worst times. Keeping both fields forever without monitoring creates dual truth that eventually diverges. Asking consumers to change first is impossible — their queries would reference a field that does not exist yet. The expiry date and usage dashboard are what separate a managed migration from permanent clutter.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+    ],
+    "tags": [
+      "expand-contract",
+      "schema-change"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-037",
+    "slug": "active-users-definition-dispute",
+    "topicSlug": "measures",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Product reports 1.4M monthly active users; growth team reports 1.1M. Both query the same warehouse. Resolution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Trust the larger number, because product analytics usually defines activity more inclusively than growth"
+      },
+      {
+        "id": "b",
+        "text": "Split the difference for planning, because both teams are probably partially right about activity"
+      },
+      {
+        "id": "c",
+        "text": "Itemise definition deltas into a bridge, register one canonical definition, rename variants distinctly"
+      },
+      {
+        "id": "d",
+        "text": "Restrict warehouse access, because fewer teams querying means fewer conflicting numbers to reconcile later"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Same warehouse, different totals almost always means different definitions: what counts as activity, which platforms, bots and internal accounts, timezone boundaries, identity stitching. Itemising a bridge from one figure to the other converts an argument into named choices, after which one canonical definition is registered with an owner and variants get distinct honest names. Trusting the larger number is politics, not analysis. Splitting the difference manufactures a third wrong number. Restricting access treats the symptom while definitions keep diverging in private spreadsheets. The durable asset is the metric registry: definition, owner, and tests, so the next dispute starts from documented choices instead of competing screenshots.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/semantic-metrics-layer-design/"
+    ],
+    "tags": [
+      "metric-definition",
+      "semantic-layer"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-038",
+    "slug": "obt-marketing-attribution-cost",
+    "topicSlug": "facts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A flattened attribution table is proposed to replace star marts; dimension corrections happen weekly. Decision process?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Approve flattening everywhere, because dashboard authors consistently prefer tables without joins in queries"
+      },
+      {
+        "id": "b",
+        "text": "Reject flattening everywhere, because dimensional modelling is always superior for analytical workloads at scale"
+      },
+      {
+        "id": "c",
+        "text": "Flatten only the largest fact, because size alone determines whether one-big-table design pays off"
+      },
+      {
+        "id": "d",
+        "text": "Pilot on one mart measuring query, load, correction, and storage costs before deciding per workload"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Weekly dimension corrections are the warning sign: flattening repeats dimension attributes across fact rows, so each correction rewrites millions of rows, while the star updates a handful of dimension rows. But the honest answer is measured, not dogmatic in either direction — pilot one mart and compare query latency, load time, correction blast radius, storage, and history handling against the star, then decide per workload. Approving everywhere by author preference exports cost to pipelines and corrections. Rejecting everywhere ignores narrow stable marts where flattening genuinely wins. Size alone is not the criterion; attribute volatility and correction frequency matter more. A semantic layer that hides joins often removes the original motivation entirely.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+    ],
+    "tags": [
+      "one-big-table",
+      "cost-evidence"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-039",
+    "slug": "logistics-feed-quality-escalation",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A logistics partner's daily file truncates randomly; analysts patch gaps manually each week. Structural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Landing validation with rejection reports, quality scorecard, and contractual completeness SLA with escalation path"
+      },
+      {
+        "id": "b",
+        "text": "Hire more analysts for patching, because manual correction is the fastest response to file defects"
+      },
+      {
+        "id": "c",
+        "text": "Accept truncation as normal variance, because partner files are inherently unreliable in logistics operations"
+      },
+      {
+        "id": "d",
+        "text": "Build downstream imputation for missing rows, because estimated shipments are better than visible data gaps"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Manual patching hides the defect's cost from the only party who can fix it, so the truncation will continue forever. Landing validation that rejects truncated files with a structured error report, a shared quality scorecard quantifying failures and downstream hours, and a contractual completeness SLA with an escalation ladder convert silent absorption into visible, priced accountability. More analysts scale the subsidy. Accepting truncation as variance corrupts delivery reporting. Imputing missing shipments fabricates operational facts. Downstream robustness still has a place for known, bounded variance, but it should be a designed quarantine with counts and ageing, not heroic spreadsheet repair that leaves no evidence for the commercial conversation.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/"
+    ],
+    "tags": [
+      "vendor-feed",
+      "dq-sla"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-040",
+    "slug": "retire-legacy-claims-mart",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A legacy claims mart is replaced; lineage shows few consumers but extracts are suspected. Retirement plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Drop the mart immediately, because lineage tools already enumerate every real consumer of warehouse tables"
+      },
+      {
+        "id": "b",
+        "text": "Mine query logs for readers, migrate with deadline, brownout to surface stragglers, drop with restore snapshot"
+      },
+      {
+        "id": "c",
+        "text": "Keep the mart forever alongside its replacement, because dual maintenance is cheaper than migration effort"
+      },
+      {
+        "id": "d",
+        "text": "Rename the mart without notice, because breakage reports are the most reliable consumer discovery method"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Lineage rarely captures extracts, scheduled jobs, and ad-hoc finance queries, so query-log mining is the evidence base for who actually reads the mart. A dated migration with replacement mapping, usage monitored to zero, and a reversible brownout surfaces forgotten consumers while recovery is still trivial; dropping with a retained snapshot bounds the remaining risk. Immediate deletion discovers consumers through incidents, often at quarter-end. Keeping both marts forever doubles maintenance and lets definitions diverge. Renaming without notice is deletion with extra steps. Deprecation done well is boring: announced, measured, and reversible until the evidence says nobody is left. That distinction is what separates a designed control from an accidental one in production reporting.\n\n---\n\n## B. Snowflake practice — 30 new MCQs (bank themes, no new bank stems)\n\nPairing note: each MCQ is paired to an existing bank theme (warehouse/compute, storage/micro-partitions, loading, sharing/security, performance/cost) so a wrong answer routes to that bank unit; datasets/scenarios are new. Thirds: 10 theoretical / 10 practical / 10 experienced.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/data-lineage-openlineage-queryable-incident-tool/"
+    ],
+    "tags": [
+      "deprecation",
+      "lineage"
+    ],
+    "source": "ai-muse"
   }
 ]

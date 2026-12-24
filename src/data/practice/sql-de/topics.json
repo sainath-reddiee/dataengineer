@@ -3,7 +3,7 @@
     "slug": "grain",
     "name": "Grain and joins",
     "description": "Fan-out, keys, and what SUM is allowed to see.",
-    "weight": 30,
+    "weight": 16,
     "relatedArticles": [
       {
         "slug": "why-senior-engineers-write-sql-differently",
@@ -36,7 +36,7 @@
     "slug": "windows",
     "name": "Windows",
     "description": "ROW_NUMBER, QUALIFY, and counts that are not what they look like.",
-    "weight": 25,
+    "weight": 16,
     "relatedArticles": [
       {
         "slug": "sql-pattern-that-kills-data-engineer-interviews",
@@ -75,7 +75,7 @@
     "slug": "nulls",
     "name": "Anti-joins and nulls",
     "description": "NOT IN, NOT EXISTS, and integer division.",
-    "weight": 25,
+    "weight": 14,
     "relatedArticles": [
       {
         "slug": "sql-join-types-anti-semi-joins-explained",
@@ -113,7 +113,7 @@
     "slug": "plans",
     "name": "Plans and pruning",
     "description": "Sargable filters and what DISTINCT hides.",
-    "weight": 20,
+    "weight": 12,
     "relatedArticles": [
       {
         "slug": "why-senior-engineers-write-sql-differently",
@@ -135,5 +135,136 @@
         "title": "A dashboard query went from seconds to minutes. Walk me through your investigation, in order."
       }
     ]
+  },
+  {
+    "slug": "aggregation",
+    "name": "Aggregation correctness",
+    "description": "Counts, ratios, rollups and averages that compose — or silently do not.",
+    "relatedArticles": [
+      {
+        "slug": "aggregate-tables-rollups-performance",
+        "title": "Aggregate Tables and Rollups"
+      }
+    ],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-w1-count-star-column-distinct",
+        "unitAnchor": "sql-w1-count-star-column-distinct",
+        "title": "One table, three counts, three answers. State exactly what each counts when NULLs and duplicates exist."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-average-of-averages",
+        "unitAnchor": "sql-w1-average-of-averages",
+        "title": "A GCC bank averages branch-level average ticket sizes to get the national average and is off by 18%. Show the error with two branches and the correct construction."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-ratio-of-sums",
+        "unitAnchor": "sql-w1-ratio-of-sums",
+        "title": "Daily conversion rates summed across a month exceed 100%. What should monthly conversion be, and when is summing ratios ever right?"
+      }
+    ],
+    "weight": 12
+  },
+  {
+    "slug": "change-history",
+    "name": "Change and history",
+    "description": "Dedup, CDC, watermarks and slowly changing dimensions under re-runs and late data.",
+    "relatedArticles": [
+      {
+        "slug": "dbt-snapshots-scd-type-2-snowflake-pitfalls",
+        "title": "dbt Snapshots and SCD Type 2 Pitfalls"
+      }
+    ],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-w1-duplicate-webhook-dedup",
+        "unitAnchor": "sql-w1-duplicate-webhook-dedup",
+        "title": "A Hyderabad payments startup's UPI webhook handler occasionally receives the same payment event twice; revenue counts it twice. Dedup design: key, winner rule, and proof."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-scd1-vs-scd2-decision",
+        "unitAnchor": "sql-w1-scd1-vs-scd2-decision",
+        "title": "Customer city changes: overwrite (Type 1) or version (Type 2)? Give the decision rule and one report each choice breaks."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-cdc-deletes-tombstones",
+        "unitAnchor": "sql-w1-cdc-deletes-tombstones",
+        "title": "A GCC insurer's CDC feed sends deletes as flag rows. The warehouse merge ignores them and cancelled policies still bill. Design the apply logic, including a delete for a key never inserted."
+      }
+    ],
+    "weight": 12
+  },
+  {
+    "slug": "ctes-set-operations",
+    "name": "CTEs and set operations",
+    "description": "Materialisation, recursion, UNION semantics and set-difference proofs.",
+    "relatedArticles": [
+      {
+        "slug": "sql-cte-vs-subquery-vs-temp-table-snowflake",
+        "title": "CTE vs Subquery vs Temp Table"
+      }
+    ],
+    "related": {},
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-w1-union-vs-union-all",
+        "unitAnchor": "sql-w1-union-vs-union-all",
+        "title": "Combining January and February orders: UNION or UNION ALL? Prove the row-count difference and the cost difference."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-cte-materialisation-reuse",
+        "unitAnchor": "sql-w1-cte-materialisation-reuse",
+        "title": "A CTE referenced three times — computed once or three times? Why does the answer depend on the warehouse, and how do you force the behaviour you want?"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-recursive-cte-cycles",
+        "unitAnchor": "sql-w1-recursive-cte-cycles",
+        "title": "Expand a category tree with a recursive CTE. What guarantees termination, and what happens when bad data creates a cycle?"
+      }
+    ],
+    "weight": 10
+  },
+  {
+    "slug": "reconciliation-dq",
+    "name": "Reconciliation and DQ gates",
+    "description": "Grain gates, control totals and proofs that counts alone cannot give.",
+    "relatedArticles": [
+      {
+        "slug": "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow",
+        "title": "CDC, Backfill and Idempotency Runbook"
+      }
+    ],
+    "related": {
+      "tool": {
+        "slug": "dedupe-key-analyser",
+        "title": "Dedupe Key Analyser"
+      }
+    },
+    "interviewUnits": [
+      {
+        "track": "sql",
+        "unit": "sql-w1-duplicate-key-dq-gate",
+        "unitAnchor": "sql-w1-duplicate-key-dq-gate",
+        "title": "Month-end close: the invoice fact must be one row per invoice. Write the gate query, decide fail-vs-warn, and say what evidence finance gets."
+      },
+      {
+        "track": "sql",
+        "unit": "sql-w1-control-totals-hash-reconciliation",
+        "unitAnchor": "sql-w1-control-totals-hash-reconciliation",
+        "title": "Source and target row counts and amount sums match, yet two customers' balances are swapped. Which control totals catch value-level corruption, and how do you localise it?"
+      }
+    ],
+    "weight": 8
   }
 ]
