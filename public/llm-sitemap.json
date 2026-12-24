@@ -12,13 +12,13 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-24",
-  "totalPages": 3493,
+  "totalPages": 3777,
   "totalArticles": 314,
   "countsBySection": {
     "home": 1,
     "articles": 315,
     "weekly": 1,
-    "practice": 1800,
+    "practice": 2084,
     "how-to": 360,
     "errors": 141,
     "reference": 91,
@@ -8318,6 +8318,258 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/variable-library-for-environment-configuration/",
+      "section": "practice",
+      "title": "Variable Library for Environment Configuration — Fabric Data Engineer Practice",
+      "summary": "Dev, test and prod workspaces run identical notebooks, but lakehouse names and thresholds differ per stage and edits keep leaking into prod. What configuration design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/copy-job-versus-pipeline-copy-for-cdc-replication/",
+      "section": "practice",
+      "title": "Copy Job Versus Pipeline Copy for CDC Replication — Fabric Data Engineer Practice",
+      "summary": "A SQL source changes continuously and the lakehouse copy must stay within minutes, capturing inserts, updates and deletes without building watermark logic. What do you choose?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/spark-shuffle-spill-from-undersized-executors/",
+      "section": "practice",
+      "title": "Spark Shuffle Spill From Undersized Executors — Fabric Data Engineer Practice",
+      "summary": "A notebook join over skewed keys spills heavily to disk, executors run out of memory, and reruns with more partitions barely help. What is the first optimisation to test?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/onelake-security-roles-versus-workspace-roles/",
+      "section": "practice",
+      "title": "Onelake Security Roles Versus Workspace Roles — Fabric Data Engineer Practice",
+      "summary": "Contractors need read access to two gold tables in a lakehouse but must not see bronze files or other tables in the same item. What access design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/delta-schema-evolution-on-merge/",
+      "section": "practice",
+      "title": "Delta Schema Evolution on Merge — Fabric Data Engineer Practice",
+      "summary": "A supplier feed adds a new column mid-quarter. The silver Delta merge must accept it without failing, but must not silently accept renamed or dropped columns. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/capacity-throttling-from-interactive-overuse/",
+      "section": "practice",
+      "title": "Capacity Throttling From Interactive Overuse — Fabric Data Engineer Practice",
+      "summary": "At month end, report users hit delays and background pipelines queue, although average daily capacity use looks moderate. The capacity metrics app shows interactive operations spiking. What decision…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/item-sharing-versus-workspace-membership/",
+      "section": "practice",
+      "title": "Item Sharing Versus Workspace Membership — Fabric Data Engineer Practice",
+      "summary": "A partner team needs one semantic model for their reports. They should not browse the workspace, edit items, or see the underlying lakehouse. What do you grant?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/eventhouse-update-policy-versus-scheduled-transform/",
+      "section": "practice",
+      "title": "Eventhouse Update Policy Versus Scheduled Transform — Fabric Data Engineer Practice",
+      "summary": "Raw telemetry lands in an Eventhouse table and a cleaned, typed table must stay current within seconds for KQL dashboards, without a scheduler. What mechanism fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/direct-lake-fallback-detection/",
+      "section": "practice",
+      "title": "Direct Lake Fallback Detection — Fabric Data Engineer Practice",
+      "summary": "A Direct Lake semantic model suddenly queries slowly after a large load, and users suspect it fell back to DirectQuery. What evidence settles it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/schema-enabled-lakehouse-organisation/",
+      "section": "practice",
+      "title": "Schema Enabled Lakehouse Organisation — Fabric Data Engineer Practice",
+      "summary": "One lakehouse holds bronze, silver and gold tables for three domains and the flat table list is unmanageable, with name collisions starting. What organisation fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/metadata-driven-foreach-file-ingestion/",
+      "section": "practice",
+      "title": "Metadata Driven Foreach File Ingestion — Fabric Data Engineer Practice",
+      "summary": "Two hundred supplier files arrive daily with varying names in one folder. A pipeline must ingest each new file once and record what was processed. What pattern fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/warehouse-query-insights-for-slow-sql/",
+      "section": "practice",
+      "title": "Warehouse Query Insights for Slow SQL — Fabric Data Engineer Practice",
+      "summary": "Warehouse queries from one report intermittently run ten minutes instead of seconds. No code changed. What is the evidence-led first step?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/private-endpoints-for-workspace-network-access/",
+      "section": "practice",
+      "title": "Private Endpoints for Workspace Network Access — Fabric Data Engineer Practice",
+      "summary": "Regulators require Fabric traffic to stay off the public internet for a finance workspace, while other workspaces stay reachable normally. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/open-mirroring-for-a-custom-application/",
+      "section": "practice",
+      "title": "Open Mirroring for a Custom Application — Fabric Data Engineer Practice",
+      "summary": "A bespoke logistics application writes to its own store. Its changes must appear in OneLake near real time, and no built-in mirroring connector exists for it. What fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/eventhouse-hot-cache-versus-retention/",
+      "section": "practice",
+      "title": "Eventhouse Hot Cache Versus Retention — Fabric Data Engineer Practice",
+      "summary": "Operators query the last three days of telemetry constantly and older data rarely, but compliance needs a year retained. Queries over old data are slow and capacity is tight. What policy design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/fabric-sql-database-versus-warehouse-for-an-app/",
+      "section": "practice",
+      "title": "Fabric SQL Database Versus Warehouse for an App — Fabric Data Engineer Practice",
+      "summary": "A new internal app needs transactional reads and writes with occasional joins to lakehouse gold data for reporting. The team proposes building it on the warehouse. What fits better?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/warehouse-copy-into-for-file-loads/",
+      "section": "practice",
+      "title": "Warehouse Copy into for File Loads — Fabric Data Engineer Practice",
+      "summary": "A warehouse team loads large Parquet files from OneLake daily and the pipeline copy activity is the bottleneck, with transforms already written in T-SQL. What load design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/notebook-high-concurrency-session-sharing/",
+      "section": "practice",
+      "title": "Notebook High Concurrency Session Sharing — Fabric Data Engineer Practice",
+      "summary": "Fifty analysts run small notebooks against one lakehouse each morning and session startup dominates their wait. Isolation requirements are modest. What configuration fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/tenant-settings-delegation-to-capacity-admins/",
+      "section": "practice",
+      "title": "Tenant Settings Delegation to Capacity Admins — Fabric Data Engineer Practice",
+      "summary": "A central admin team cannot keep up with feature requests, but unrestricted tenant settings would let any workspace enable risky sharing. What governance design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/quarantine-pattern-for-bad-rows/",
+      "section": "practice",
+      "title": "Quarantine Pattern for Bad Rows — Fabric Data Engineer Practice",
+      "summary": "Supplier files occasionally contain rows with impossible dates and negative quantities. Loads must succeed for good rows, but bad rows must not reach gold or vanish silently. What pattern fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/pipeline-failure-triage-in-monitoring-hub/",
+      "section": "practice",
+      "title": "Pipeline Failure Triage in Monitoring Hub — Fabric Data Engineer Practice",
+      "summary": "A nightly pipeline failed at 03:00 and the on-call engineer must find which activity failed, why, and whether downstream items ran. Where does evidence-led triage start?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/custom-spark-environment-for-libraries/",
+      "section": "practice",
+      "title": "Custom Spark Environment for Libraries — Fabric Data Engineer Practice",
+      "summary": "Notebooks need a pinned Python library version, but installing it at session start adds minutes and versions drift between users. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/shortcut-caching-for-external-storage/",
+      "section": "practice",
+      "title": "Shortcut Caching for External Storage — Fabric Data Engineer Practice",
+      "summary": "Analysts repeatedly query Parquet in external ADLS through a shortcut and egress plus latency hurt. Data changes hourly. What design balances freshness and speed?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/dataflow-gen2-staging-compute-cost/",
+      "section": "practice",
+      "title": "Dataflow Gen2 Staging Compute Cost — Fabric Data Engineer Practice",
+      "summary": "A Dataflow Gen2 refresh takes an hour and consumes heavy capacity, although its output is a simple filtered table. Query folding is partial. What optimisation fits first?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/default-semantic-model-versus-custom-model/",
+      "section": "practice",
+      "title": "Default Semantic Model Versus Custom Model — Fabric Data Engineer Practice",
+      "summary": "Reports built on a lakehouse default semantic model keep breaking when tables change, and measures are duplicated across reports. What modelling decision fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/eventstream-derived-stream-filtering/",
+      "section": "practice",
+      "title": "Eventstream Derived Stream Filtering — Fabric Data Engineer Practice",
+      "summary": "One Eventstream carries all device events, but a downstream Eventhouse table needs only alarm events while an archive needs everything. What routing design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/capacity-chargeback-by-workspace/",
+      "section": "practice",
+      "title": "Capacity Chargeback by Workspace — Fabric Data Engineer Practice",
+      "summary": "Finance wants monthly Fabric cost split by department, but one capacity serves all workspaces and bills arrive as a single line. What reporting design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/historical-backfill-bulk-load-design/",
+      "section": "practice",
+      "title": "Historical Backfill Bulk Load Design — Fabric Data Engineer Practice",
+      "summary": "Five years of historical files must land in bronze once, partitioned by month, without disturbing the daily incremental pipeline. What backfill design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/native-execution-engine-for-spark-sql/",
+      "section": "practice",
+      "title": "Native Execution Engine for Spark SQL — Fabric Data Engineer Practice",
+      "summary": "Spark SQL transforms in notebooks are capacity-hungry and mostly standard SQL over Delta tables. A trial must prove savings before rollout. What evaluation fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/t-sql-elt-versus-spark-for-warehouse-transforms/",
+      "section": "practice",
+      "title": "T SQL ELT Versus Spark for Warehouse Transforms — Fabric Data Engineer Practice",
+      "summary": "Gold star-schema transforms are set-based joins and aggregations over warehouse tables, but a Spark notebook reads them out and writes back nightly. What simplification fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/workspace-monitoring-to-log-analytics/",
+      "section": "practice",
+      "title": "Workspace Monitoring to Log Analytics — Fabric Data Engineer Practice",
+      "summary": "Security wants Fabric activity and query logs retained centrally with the rest of Azure monitoring, beyond portal history. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/endorsement-and-discoverability-governance/",
+      "section": "practice",
+      "title": "Endorsement and Discoverability Governance — Fabric Data Engineer Practice",
+      "summary": "Analysts cannot tell which of forty similar datasets is trusted, and uncertified copies rank equally in search. What governance mechanism fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/file-watermark-with-content-hash-dedupe/",
+      "section": "practice",
+      "title": "File Watermark with Content Hash Dedupe — Fabric Data Engineer Practice",
+      "summary": "Suppliers resend corrected files with the same name. Ingestion keyed on filename alone either skips corrections or reloads everything. What identity design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/small-file-compaction-scheduling/",
+      "section": "practice",
+      "title": "Small File Compaction Scheduling — Fabric Data Engineer Practice",
+      "summary": "Streaming writes leave thousands of tiny Delta files in silver. Queries slow weekly, but aggressive optimisation during business hours throttles reports. What schedule fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/graphql-and-user-data-functions-boundary/",
+      "section": "practice",
+      "title": "Graphql and User Data Functions Boundary — Fabric Data Engineer Practice",
+      "summary": "A web app needs curated gold data through an API, and a small validation function must run server-side near the data. What Fabric design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/fabric-de/q/activator-data-quality-threshold-alerts/",
+      "section": "practice",
+      "title": "Activator Data Quality Threshold Alerts — Fabric Data Engineer Practice",
+      "summary": "Gold row counts occasionally drop forty percent when a supplier feed truncates, discovered by users hours later. What alerting design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/gcp-pde/",
       "section": "practice",
       "title": "Google Professional Data Engineer Practice Test",
@@ -8581,6 +8833,272 @@
       "section": "practice",
       "title": "Biglake External Tables and Governance Over Lake Data — GCP Data Engineer Practice",
       "summary": "Data sits in Cloud Storage Parquet files owned by another team. Analysts need governed BigQuery access with row-level controls, without copying files. What fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/dataset-location-and-data-residency-design/",
+      "section": "practice",
+      "title": "Dataset Location and Data Residency Design — GCP Data Engineer Practice",
+      "summary": "EU customer data must stay in the EU, but analysts in three regions query it and a US dataset already exists with mixed data. What location design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/datastream-cdc-backfill-and-freshness/",
+      "section": "practice",
+      "title": "Datastream CDC Backfill and Freshness — GCP Data Engineer Practice",
+      "summary": "An operational database must feed BigQuery within minutes, including historical rows, without nightly dumps locking tables. What ingestion design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bigquery-partition-granularity-choice/",
+      "section": "practice",
+      "title": "Bigquery Partition Granularity Choice — GCP Data Engineer Practice",
+      "summary": "A fact table receives hourly loads and queries usually filter the last six hours, but daily partitions force scanning full days. What partitioning design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/lookml-semantic-layer-versus-duplicated-views/",
+      "section": "practice",
+      "title": "Lookml Semantic Layer Versus Duplicated Views — GCP Data Engineer Practice",
+      "summary": "Twelve dashboards define revenue differently in copied SQL views, and finance cannot reconcile them. What analysis-layer design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/terraform-promotion-for-data-platform/",
+      "section": "practice",
+      "title": "Terraform Promotion for Data Platform — GCP Data Engineer Practice",
+      "summary": "Datasets, topics and Composer environments were clicked into existence per environment and dev no longer resembles prod. What operating model fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/spanner-versus-cloud-sql-for-global-writes/",
+      "section": "practice",
+      "title": "Spanner Versus Cloud SQL for Global Writes — GCP Data Engineer Practice",
+      "summary": "A payments ledger needs strongly consistent writes from three continents with automatic failover and no manual sharding. What storage design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/dataflow-triggers-and-allowed-lateness/",
+      "section": "practice",
+      "title": "Dataflow Triggers and Allowed Lateness — GCP Data Engineer Practice",
+      "summary": "Click events arrive up to two hours late. Hourly counts must publish on time but also correct themselves when late data lands. What streaming design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bigtable-row-key-hotspot-design/",
+      "section": "practice",
+      "title": "Bigtable Row Key Hotspot Design — GCP Data Engineer Practice",
+      "summary": "Sensor writes keyed by timestamp alone hotspot one Bigtable node while others idle, and reads need latest readings per device. What key design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bi-engine-acceleration-boundaries/",
+      "section": "practice",
+      "title": "BI Engine Acceleration Boundaries — GCP Data Engineer Practice",
+      "summary": "Looker dashboards over BigQuery are slow for repeated executive queries, but ad-hoc analyst SQL is fine. What acceleration design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/dataflow-backlog-alerting-on-system-lag/",
+      "section": "practice",
+      "title": "Dataflow Backlog Alerting on System Lag — GCP Data Engineer Practice",
+      "summary": "A streaming pipeline silently fell three hours behind during a source surge and dashboards looked merely quiet. What operational design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/private-service-connect-for-on-prem-access/",
+      "section": "practice",
+      "title": "Private Service Connect for on Prem Access — GCP Data Engineer Practice",
+      "summary": "On-prem systems must reach Google APIs and a partner service without public internet paths, with explicit endpoint control. What network design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/pub-sub-dead-letter-and-poison-messages/",
+      "section": "practice",
+      "title": "Pub Sub Dead Letter and Poison Messages — GCP Data Engineer Practice",
+      "summary": "One malformed message repeatedly fails a subscriber, blocking redelivery and filling logs, while good messages wait. What handling design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/cloud-storage-autoclass-versus-lifecycle-rules/",
+      "section": "practice",
+      "title": "Cloud Storage Autoclass Versus Lifecycle Rules — GCP Data Engineer Practice",
+      "summary": "A data lake bucket holds objects with unpredictable access: some read weekly for years, most never after a month. Manual tiering keeps missing. What storage design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bigquery-ml-forecasting-boundary/",
+      "section": "practice",
+      "title": "Bigquery ML Forecasting Boundary — GCP Data Engineer Practice",
+      "summary": "Analysts need weekly demand forecasts from warehouse history, with SQL skills only and no ML platform team. What approach fits first?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bigquery-custom-quotas-per-team/",
+      "section": "practice",
+      "title": "Bigquery Custom Quotas per Team — GCP Data Engineer Practice",
+      "summary": "One team ad-hoc queries repeatedly consume the project query quota and production pipelines fail with quota errors. What control fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/disaster-recovery-for-bigquery-datasets/",
+      "section": "practice",
+      "title": "Disaster Recovery for Bigquery Datasets — GCP Data Engineer Practice",
+      "summary": "A regional outage must not lose the warehouse, and recovery objectives are four hours data loss, eight hours restore. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bulk-migration-with-storage-transfer-service/",
+      "section": "practice",
+      "title": "Bulk Migration with Storage Transfer Service — GCP Data Engineer Practice",
+      "summary": "Eighty terabytes in another cloud bucket must move to Cloud Storage, then stay synchronised during a month-long cutover. What transfer design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/spanner-interleaved-tables-design/",
+      "section": "practice",
+      "title": "Spanner Interleaved Tables Design — GCP Data Engineer Practice",
+      "summary": "Orders and order lines are always queried together by order, and joins across separate tables dominate Spanner read cost. What schema design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/dataform-assertions-for-published-tables/",
+      "section": "practice",
+      "title": "Dataform Assertions for Published Tables — GCP Data Engineer Practice",
+      "summary": "A Dataform pipeline publishes gold tables that occasionally contain duplicate keys and null measures, found by dashboard users. What quality design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/composer-dag-testing-and-promotion/",
+      "section": "practice",
+      "title": "Composer DAG Testing and Promotion — GCP Data Engineer Practice",
+      "summary": "Composer DAGs are edited in the production environment and a syntax error stopped all scheduling last week. What delivery design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/cloud-run-ingestion-api-with-checkpointing/",
+      "section": "practice",
+      "title": "Cloud Run Ingestion API with Checkpointing — GCP Data Engineer Practice",
+      "summary": "A partner API allows one hundred requests per minute with paginated results. Ingestion must resume after failure without duplicates or gaps. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/alloydb-columnar-engine-for-htap-queries/",
+      "section": "practice",
+      "title": "Alloydb Columnar Engine for Htap Queries — GCP Data Engineer Practice",
+      "summary": "An AlloyDB transactional system also serves heavy analytical aggregations that slow order processing. A separate warehouse sync adds an hour delay. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/vector-search-for-document-retrieval/",
+      "section": "practice",
+      "title": "Vector Search for Document Retrieval — GCP Data Engineer Practice",
+      "summary": "Support agents need semantic search over product manuals stored with embeddings, filtered by product line, inside the warehouse estate. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/organisation-policy-guardrails-for-projects/",
+      "section": "practice",
+      "title": "Organisation Policy Guardrails for Projects — GCP Data Engineer Practice",
+      "summary": "New projects keep appearing with public buckets and service account keys, discovered months later by audit. What preventive design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/kafka-offsets-into-dataflow-exactly-once/",
+      "section": "practice",
+      "title": "Kafka Offsets into Dataflow Exactly Once — GCP Data Engineer Practice",
+      "summary": "Orders stream from Kafka into BigQuery and replays after deploys duplicate rows. The sink must reflect each order once. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/physical-versus-logical-storage-billing/",
+      "section": "practice",
+      "title": "Physical Versus Logical Storage Billing — GCP Data Engineer Practice",
+      "summary": "BigQuery storage cost surprised finance after enabling time travel and fail-safe retention on churn-heavy tables. What billing design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/connected-sheets-governance-boundary/",
+      "section": "practice",
+      "title": "Connected Sheets Governance Boundary — GCP Data Engineer Practice",
+      "summary": "Analysts extract warehouse data to spreadsheets weekly, copies proliferate, and row-level controls stop applying. What governed alternative fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/dataplex-glossary-and-stewardship/",
+      "section": "practice",
+      "title": "Dataplex Glossary and Stewardship — GCP Data Engineer Practice",
+      "summary": "Business terms differ across datasets and nobody owns definitions, so analysts argue whether customer means account or person. What governance design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/eventarc-routing-versus-direct-calls/",
+      "section": "practice",
+      "title": "Eventarc Routing Versus Direct Calls — GCP Data Engineer Practice",
+      "summary": "File arrivals, database changes and scheduler ticks must trigger several independent processors, and direct service calls are tangling producers with consumers. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/bigquery-data-transfer-for-saas-sources/",
+      "section": "practice",
+      "title": "Bigquery Data Transfer for Saas Sources — GCP Data Engineer Practice",
+      "summary": "Marketing data from a SaaS platform is downloaded as CSV by an analyst each Monday and loaded manually. What ingestion design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/assured-workloads-compliance-boundary/",
+      "section": "practice",
+      "title": "Assured Workloads Compliance Boundary — GCP Data Engineer Practice",
+      "summary": "A public-sector workload needs FedRAMP-aligned controls, data residency and personnel access restrictions enforced as a package. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/data-fusion-versus-dataflow-for-visual-etl/",
+      "section": "practice",
+      "title": "Data Fusion Versus Dataflow for Visual ETL — GCP Data Engineer Practice",
+      "summary": "A team of analysts needs visual pipelines from SAP and databases into BigQuery, with limited coding skills, while engineers run streaming elsewhere. What tooling split fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/firestore-indexes-and-query-shape/",
+      "section": "practice",
+      "title": "Firestore Indexes and Query Shape — GCP Data Engineer Practice",
+      "summary": "A mobile app queries orders by customer and status sorted by date, and Firestore rejects the query demanding an index. What design response fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/geospatial-analysis-in-bigquery-gis/",
+      "section": "practice",
+      "title": "Geospatial Analysis in Bigquery Gis — GCP Data Engineer Practice",
+      "summary": "Delivery analysis needs distance and polygon containment over millions of points joined to zones, currently exported to desktop GIS weekly. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/budget-alerts-and-billing-export-analysis/",
+      "section": "practice",
+      "title": "Budget Alerts and Billing Export Analysis — GCP Data Engineer Practice",
+      "summary": "Cloud spend doubled in a month and nobody can attribute it until the invoice arrives. What cost governance design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/memorystore-cache-versus-database-reads/",
+      "section": "practice",
+      "title": "Memorystore Cache Versus Database Reads — GCP Data Engineer Practice",
+      "summary": "Product catalogue reads hit the database millions of times daily for data changing hourly, and latency spikes at peak. What serving design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/managed-kafka-versus-pub-sub-choice/",
+      "section": "practice",
+      "title": "Managed Kafka Versus Pub Sub Choice — GCP Data Engineer Practice",
+      "summary": "Existing producers and consumers speak Kafka protocol with topic retention and consumer groups, and migration must not rewrite clients. What messaging design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/gcp-pde/q/vertex-ai-feature-store-skew-prevention/",
+      "section": "practice",
+      "title": "Vertex AI Feature Store Skew Prevention — GCP Data Engineer Practice",
+      "summary": "A churn model trained on warehouse features serves online with features computed differently in application code, and accuracy collapses. What design fits?",
       "author": "Sainath Reddy"
     },
     {
@@ -9389,6 +9907,356 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/next-generation-consumer-group-protocol-versus-classic/",
+      "section": "practice",
+      "title": "Next Generation Consumer Group Protocol Versus Classic — Kafka Fundamentals Practice",
+      "summary": "Rebalances are slow and client leader failures stall assignment. On Kafka 4.x, which protocol change addresses this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/max-in-flight-ordering-with-retries/",
+      "section": "practice",
+      "title": "Max in Flight Ordering with Retries — Kafka Fundamentals Practice",
+      "summary": "Keyed records arrive out of order after retries, following a producer throughput change. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/producer-retry-backoff-and-jitter/",
+      "section": "practice",
+      "title": "Producer Retry Backoff and Jitter — Kafka Fundamentals Practice",
+      "summary": "After a broker restart, thousands of producers retry simultaneously and keep it saturated. Client-side fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/murmur2-partitioner-compatibility-across-clients/",
+      "section": "practice",
+      "title": "Murmur2 Partitioner Compatibility Across Clients — Kafka Fundamentals Practice",
+      "summary": "The same customer key lands on different partitions depending on which service produced it. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/sendoffsetstotransaction-for-consume-transform-produce/",
+      "section": "practice",
+      "title": "Sendoffsetstotransaction for Consume Transform Produce — Kafka Fundamentals Practice",
+      "summary": "A consume-transform-produce job duplicates output whenever it crashes mid-batch. Mechanism that closes the gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/producer-metrics-that-predict-buffer-exhaustion/",
+      "section": "practice",
+      "title": "Producer Metrics That Predict Buffer Exhaustion — Kafka Fundamentals Practice",
+      "summary": "Producers block at peak with no prior alert, although broker latency rose gradually. Observability gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/send-callback-error-classes-retriable-versus-fatal/",
+      "section": "practice",
+      "title": "Send Callback Error Classes Retriable Versus Fatal — Kafka Fundamentals Practice",
+      "summary": "Records vanish silently during broker incidents although producers use asynchronous send. Most likely gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-seek-positioning-and-its-limits/",
+      "section": "practice",
+      "title": "Consumer Seek Positioning and Its Limits — Kafka Fundamentals Practice",
+      "summary": "An operator seeks a consumer back for replay, it restarts, and replay starts over from the old offset. Explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/rebalance-listener-offset-handling-on-revoke/",
+      "section": "practice",
+      "title": "Rebalance Listener Offset Handling on Revoke — Kafka Fundamentals Practice",
+      "summary": "Every deployment rebalance duplicates tens of thousands of records. Most likely missing behaviour?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/incremental-fetch-sessions/",
+      "section": "practice",
+      "title": "Incremental Fetch Sessions — Kafka Fundamentals Practice",
+      "summary": "Brokers burn CPU processing fetch requests from consumers with thousands of partitions each. Which mechanism reduces this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/read-committed-interaction-with-log-compaction/",
+      "section": "practice",
+      "title": "Read Committed Interaction with Log Compaction — Kafka Fundamentals Practice",
+      "summary": "State restored from a compacted transactional changelog contains an aborted update. What interaction needs investigation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-offset-expiry-and-group-cleanup/",
+      "section": "practice",
+      "title": "Consumer Offset Expiry and Group Cleanup — Kafka Fundamentals Practice",
+      "summary": "A consumer group paused for a month resumes at the topic end, skipping everything. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/assignor-subscription-user-data/",
+      "section": "practice",
+      "title": "Assignor Subscription User Data — Kafka Fundamentals Practice",
+      "summary": "Heterogeneous consumers need capacity-weighted partition assignment under the classic protocol. Mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-lag-metrics-and-records-lag-max/",
+      "section": "practice",
+      "title": "Consumer Lag Metrics and Records Lag Max — Kafka Fundamentals Practice",
+      "summary": "Average lag looks healthy but one partition is half a million records behind. Alerting correction?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/share-groups-and-queue-semantics-maturity/",
+      "section": "practice",
+      "title": "Share Groups and Queue Semantics Maturity — Kafka Fundamentals Practice",
+      "summary": "A work-queue pattern needs many workers cooperating on the same partitions with per-record acknowledgement. Candidate feature and caution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/diagnosing-isr-shrink-causes/",
+      "section": "practice",
+      "title": "Diagnosing Isr Shrink Causes — Kafka Fundamentals Practice",
+      "summary": "ISR shrinks only for partitions whose follower sits on one particular broker. Diagnostic direction?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/log-segment-rolling-segment-bytes-and-time/",
+      "section": "practice",
+      "title": "Log Segment Rolling Segment Bytes and Time — Kafka Fundamentals Practice",
+      "summary": "A low-volume topic retains months of data despite seven-day retention. Mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/jbod-log-directories-and-disk-failure-behaviour/",
+      "section": "practice",
+      "title": "Jbod Log Directories and Disk Failure Behaviour — Kafka Fundamentals Practice",
+      "summary": "One disk fails in a JBOD broker and a third of its replicas need rebuilding. What should capacity planning have assumed?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/kraft-controller-failover-drills/",
+      "section": "practice",
+      "title": "Kraft Controller Failover Drills — Kafka Fundamentals Practice",
+      "summary": "During a controller failure, producing continues but topic creation hangs briefly. Correct interpretation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/quota-throttling-and-client-handling-of-throttle-delay/",
+      "section": "practice",
+      "title": "Quota Throttling and Client Handling of Throttle Delay — Kafka Fundamentals Practice",
+      "summary": "A producer slows at peak with rising latency but no errors, after quotas were introduced. Explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/authorizer-audit-logging-for-access-decisions/",
+      "section": "practice",
+      "title": "Authorizer Audit Logging for Access Decisions — Kafka Fundamentals Practice",
+      "summary": "After a suspected unauthorised read, the team cannot say which principal accessed a topic. Missing capability?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/rolling-restart-order-for-brokers-and-controllers/",
+      "section": "practice",
+      "title": "Rolling Restart Order for Brokers and Controllers — Kafka Fundamentals Practice",
+      "summary": "A rolling upgrade made partitions unavailable when restarts overlapped replica recovery. Correct gating?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/metadata-version-and-downgrade-limits-in-kraft/",
+      "section": "practice",
+      "title": "Metadata Version and Downgrade Limits in Kraft — Kafka Fundamentals Practice",
+      "summary": "Why do KRaft upgrade guides separate binary rollout from metadata version finalisation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/replica-lag-time-max-ms-tuning-trade-offs/",
+      "section": "practice",
+      "title": "Replica Lag Time Max Ms Tuning Trade Offs — Kafka Fundamentals Practice",
+      "summary": "Raising replica lag tolerance silenced ISR alerts. What risk did it introduce?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/preferred-leader-election-and-leadership-imbalance/",
+      "section": "practice",
+      "title": "Preferred Leader Election and Leadership Imbalance — Kafka Fundamentals Practice",
+      "summary": "After a broker incident, one broker carries most partition leadership and runs hot. Remedy?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/partition-reassignment-verification-and-throttled-replicas/",
+      "section": "practice",
+      "title": "Partition Reassignment Verification and Throttled Replicas — Kafka Fundamentals Practice",
+      "summary": "Months after a partition reassignment, replica rebuilds crawl. Forgotten operational step?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/combined-versus-dedicated-kraft-controller-mode/",
+      "section": "practice",
+      "title": "Combined Versus Dedicated Kraft Controller Mode — Kafka Fundamentals Practice",
+      "summary": "A production cluster runs combined broker-controller nodes and metadata operations slow at peak. Architectural fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/listener-security-protocol-map-and-inter-broker-listener/",
+      "section": "practice",
+      "title": "Listener Security Protocol Map and Inter Broker Listener — Kafka Fundamentals Practice",
+      "summary": "Enabling SASL for clients broke replication between brokers. Most likely configuration gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/connect-single-message-transform-chain-ordering/",
+      "section": "practice",
+      "title": "Connect Single Message Transform Chain Ordering — Kafka Fundamentals Practice",
+      "summary": "Adding a masking transform broke topic routing in a Connect sink. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/regexrouter-transform-for-topic-renaming/",
+      "section": "practice",
+      "title": "Regexrouter Transform for Topic Renaming — Kafka Fundamentals Practice",
+      "summary": "Replicated topics need an environment prefix added by Connect. Appropriate transform and caution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/connector-and-task-restart-behaviour-on-failure/",
+      "section": "practice",
+      "title": "Connector and Task Restart Behaviour on Failure — Kafka Fundamentals Practice",
+      "summary": "A Connect pipeline stopped days ago while the connector status looked healthy. Monitoring gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/connect-exactly-once-support-for-source-connectors/",
+      "section": "practice",
+      "title": "Connect Exactly Once Support for Source Connectors — Kafka Fundamentals Practice",
+      "summary": "A source connector duplicates records after worker crashes despite exactly-once settings. First verification?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/debezium-signalling-and-incremental-snapshots/",
+      "section": "practice",
+      "title": "Debezium Signalling and Incremental Snapshots — Kafka Fundamentals Practice",
+      "summary": "A new table needs backfilling into CDC without stopping capture for existing tables. Debezium mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/connect-plugin-loading-isolation-and-versioning/",
+      "section": "practice",
+      "title": "Connect Plugin Loading Isolation and Versioning — Kafka Fundamentals Practice",
+      "summary": "Upgraded connector jars were copied to workers but behaviour did not change. Missing step?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/source-connector-offset-flush-interval-trade-offs/",
+      "section": "practice",
+      "title": "Source Connector Offset Flush Interval Trade Offs — Kafka Fundamentals Practice",
+      "summary": "A source connector duplicates over a million records after a worker crash. Which setting sized that window?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/streams-stream-stream-join-window-and-retention/",
+      "section": "practice",
+      "title": "Streams Stream Stream Join Window and Retention — Kafka Fundamentals Practice",
+      "summary": "Stream-stream join state is far larger than expected and matches span an hour. Sizing driver?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/foreign-key-joins-between-ktables/",
+      "section": "practice",
+      "title": "Foreign Key Joins Between Ktables — Kafka Fundamentals Practice",
+      "summary": "Orders must reflect customer updates continuously, joined by customer id inside the order value. Streams construct?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/punctuators-stream-time-versus-wall-clock/",
+      "section": "practice",
+      "title": "Punctuators Stream Time Versus Wall Clock — Kafka Fundamentals Practice",
+      "summary": "A Streams processor must flush metrics every minute even when input is idle. Punctuator choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/interactive-queries-over-streams-state-stores/",
+      "section": "practice",
+      "title": "Interactive Queries Over Streams State Stores — Kafka Fundamentals Practice",
+      "summary": "State store lookups return not-found for keys that exist, depending on which instance receives the query. Cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/topology-optimisation-and-repartition-elimination/",
+      "section": "practice",
+      "title": "Topology Optimisation and Repartition Elimination — Kafka Fundamentals Practice",
+      "summary": "A Streams topology has repartition topics that appear redundant. Which setting addresses this and how is it proven?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/state-store-types-rocksdb-versus-in-memory/",
+      "section": "practice",
+      "title": "State Store Types Rocksdb Versus in Memory — Kafka Fundamentals Practice",
+      "summary": "Streams state will reach tens of gigabytes and failover time matters. Store and availability design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/internal-repartition-topics-and-their-retention/",
+      "section": "practice",
+      "title": "Internal Repartition Topics and Their Retention — Kafka Fundamentals Practice",
+      "summary": "Operators find large unfamiliar topics prefixed with a Streams application id. Correct handling?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/ksqldb-push-versus-pull-queries/",
+      "section": "practice",
+      "title": "Ksqldb Push Versus Pull Queries — Kafka Fundamentals Practice",
+      "summary": "An API needs occasional point lookups of current customer state from ksqlDB. Query type?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/exactly-once-v2-processing-guarantee-cost/",
+      "section": "practice",
+      "title": "Exactly Once V2 Processing Guarantee Cost — Kafka Fundamentals Practice",
+      "summary": "A Streams job needs duplicate-free Kafka output and can pay some latency. Configuration direction?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/session-windows-and-inactivity-gap-semantics/",
+      "section": "practice",
+      "title": "Session Windows and Inactivity Gap Semantics — Kafka Fundamentals Practice",
+      "summary": "User activity must group into sessions separated by thirty idle minutes. Window type and caution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/globalktable-broadcast-state-and-its-limits/",
+      "section": "practice",
+      "title": "Globalktable Broadcast State and Its Limits — Kafka Fundamentals Practice",
+      "summary": "Enrichment reference data is small and slowly changing, and co-partitioning is impractical. Streams construct?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/deserialization-exception-handling-in-streams/",
+      "section": "practice",
+      "title": "Deserialization Exception Handling in Streams — Kafka Fundamentals Practice",
+      "summary": "One malformed record halted a Streams application. Production-grade handling design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/schema-references-for-shared-nested-types/",
+      "section": "practice",
+      "title": "Schema References for Shared Nested Types — Kafka Fundamentals Practice",
+      "summary": "Many event schemas copy the same nested money type and definitions drift. Registry mechanism and caution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/oauthbearer-authentication-for-kafka-clients/",
+      "section": "practice",
+      "title": "Oauthbearer Authentication for Kafka Clients — Kafka Fundamentals Practice",
+      "summary": "An organisation standardising on OAuth service identity wants Kafka client authentication to match. Mechanism and caution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/acl-deny-precedence-and-allow-if-no-acl/",
+      "section": "practice",
+      "title": "Acl Deny Precedence and Allow If No Acl — Kafka Fundamentals Practice",
+      "summary": "New topics are readable by all authenticated clients despite an ACL programme. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/pyspark-de/",
       "section": "practice",
       "title": "PySpark for Data Engineers Practice Test",
@@ -10191,6 +11059,356 @@
       "section": "practice",
       "title": "Serverless for Bursty Versus Steady Work — PySpark for Data Engineers Practice",
       "summary": "A lab team runs short interactive queries sporadically all day and one heavy steady nightly batch. Which compute split matches documented strengths?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/executor-cores-and-memory-per-concurrent-task/",
+      "section": "practice",
+      "title": "Executor Cores and Memory per Concurrent Task — PySpark for Data Engineers Practice",
+      "summary": "A cluster offers 64 cores and 256 GB. Which executor shape best balances task memory, GC pauses and failure blast radius for a shuffle-heavy job?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/kryo-versus-java-serialisation-for-shuffles-and-caching/",
+      "section": "practice",
+      "title": "Kryo Versus Java Serialisation for Shuffles and Caching — PySpark for Data Engineers Practice",
+      "summary": "Typed Dataset shuffles are large and slow, and profiling points at Java serialisation. What is the sound change to trial?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/scalar-python-udf-versus-built-in-functions/",
+      "section": "practice",
+      "title": "Scalar Python UDF Versus Built in Functions — PySpark for Data Engineers Practice",
+      "summary": "A cleansing rule written as a scalar Python UDF dominates stage time, yet it only maps a few status strings. Best first move?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/stream-stream-joins-need-watermarks-on-both-sides/",
+      "section": "practice",
+      "title": "Stream Stream Joins Need Watermarks on Both Sides — PySpark for Data Engineers Practice",
+      "summary": "A stream-stream join runs for days and state memory climbs without plateauing. The join has no time-range condition. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/dropduplicateswithinwatermark-for-streaming-dedup/",
+      "section": "practice",
+      "title": "Dropduplicateswithinwatermark for Streaming Dedup — PySpark for Data Engineers Practice",
+      "summary": "Streaming dedup state grows for weeks and executors spill. Events carry event time and duplicates arrive within minutes. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/kafka-source-offsets-and-failondataloss-in-spark/",
+      "section": "practice",
+      "title": "Kafka Source Offsets and Failondataloss in Spark — PySpark for Data Engineers Practice",
+      "summary": "A streaming query was down longer than Kafka retention and now fails on restart over missing offsets. What is the honest recovery decision?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/save-modes-overwrite-append-errorifexists-ignore/",
+      "section": "practice",
+      "title": "Save Modes Overwrite Append Errorifexists Ignore — PySpark for Data Engineers Practice",
+      "summary": "A daily partitioned load is rerun for one date and older dates vanish from the table. What most likely happened?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/mergeschema-and-overwriteschema-on-schema-change/",
+      "section": "practice",
+      "title": "Mergeschema and Overwriteschema on Schema Change — PySpark for Data Engineers Practice",
+      "summary": "A writer adds a new column and the table write fails on schema mismatch. The change is purely additive. Sound approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/csv-schema-inference-cost-and-explicit-schemas/",
+      "section": "practice",
+      "title": "CSV Schema Inference Cost and Explicit Schemas — PySpark for Data Engineers Practice",
+      "summary": "A CSV ingestion job runs an extra full scan before the real work and types flip between runs. Best fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/from-avro-and-from-protobuf-without-a-registry/",
+      "section": "practice",
+      "title": "From Avro and From Protobuf without a Registry — PySpark for Data Engineers Practice",
+      "summary": "Avro records from Kafka fail to decode in Spark although a registry-aware consumer reads them fine. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/join-hints-versus-configuration-and-optimiser-choice/",
+      "section": "practice",
+      "title": "Join Hints Versus Configuration and Optimiser Choice — PySpark for Data Engineers Practice",
+      "summary": "The optimiser keeps choosing sort-merge for a tiny dimension because size estimates are stale. Targeted fix for this query?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/correlated-scalar-subqueries-and-decorrelation/",
+      "section": "practice",
+      "title": "Correlated Scalar Subqueries and Decorrelation — PySpark for Data Engineers Practice",
+      "summary": "A correlated scalar subquery is rewritten as a plain inner join for speed and row counts change. What was lost?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/typed-aggregator-udafs-versus-built-in-aggregation/",
+      "section": "practice",
+      "title": "Typed Aggregator Udafs Versus Built in Aggregation — PySpark for Data Engineers Practice",
+      "summary": "A custom average UDAF returns different answers at different shuffle partition counts. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/first-and-last-without-ordering-are-nondeterministic/",
+      "section": "practice",
+      "title": "First and Last without Ordering Are Nondeterministic — PySpark for Data Engineers Practice",
+      "summary": "A report taking first status per user changes values between runs with identical input. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/collect-list-memory-and-ordering-risks/",
+      "section": "practice",
+      "title": "Collect List Memory and Ordering Risks — PySpark for Data Engineers Practice",
+      "summary": "An aggregation using collect_list dies on one hot customer while other groups are tiny. Sound redesign?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/exact-percentile-versus-approx-percentile/",
+      "section": "practice",
+      "title": "Exact Percentile Versus Approx Percentile — PySpark for Data Engineers Practice",
+      "summary": "A dashboard p95 over billions of rows times out using exact percentile. Appropriate change?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/temporary-versus-global-temporary-views/",
+      "section": "practice",
+      "title": "Temporary Versus Global Temporary Views — PySpark for Data Engineers Practice",
+      "summary": "Analysts sharing one Spark application keep clobbering each other's intermediate view. Cleanest fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/lateral-view-explode-versus-lateral-subqueries/",
+      "section": "practice",
+      "title": "Lateral View Explode Versus Lateral Subqueries — PySpark for Data Engineers Practice",
+      "summary": "A query must return each customer's single largest order with customer columns attached. Which construct fits naturally?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/sortwithinpartitions-versus-global-orderby/",
+      "section": "practice",
+      "title": "Sortwithinpartitions Versus Global Orderby — PySpark for Data Engineers Practice",
+      "summary": "Files must be internally sorted for pruning, but no consumer needs total order. Cheapest correct operation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/limit-take-and-collect-driver-memory-risk/",
+      "section": "practice",
+      "title": "Limit Take and Collect Driver Memory Risk — PySpark for Data Engineers Practice",
+      "summary": "A job OOMs on the driver while executors sit idle, right after a collect on a large DataFrame. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/randomsplit-leakage-and-seed-discipline/",
+      "section": "practice",
+      "title": "Randomsplit Leakage and Seed Discipline — PySpark for Data Engineers Practice",
+      "summary": "A churn model validates brilliantly but fails on new customers in production. Rows were split randomly. Likely flaw?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/grouping-sets-cube-and-rollup-subtotals/",
+      "section": "practice",
+      "title": "Grouping Sets Cube and Rollup Subtotals — PySpark for Data Engineers Practice",
+      "summary": "A report needs region totals, channel totals and a grand total from one scan. Which construct fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/stack-function-for-unpivoting-wide-tables/",
+      "section": "practice",
+      "title": "Stack Function for Unpivoting Wide Tables — PySpark for Data Engineers Practice",
+      "summary": "Monthly columns jan to dec must become month and amount rows for analysis. Cleanest Spark construct?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/greatest-and-least-null-handling/",
+      "section": "practice",
+      "title": "Greatest and Least NULL Handling — PySpark for Data Engineers Practice",
+      "summary": "greatest(score_a, score_b) returns a value when one score is null, but the source system returned null. Explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/monotonically-increasing-id-gaps-and-ordering/",
+      "section": "practice",
+      "title": "Monotonically Increasing ID Gaps and Ordering — PySpark for Data Engineers Practice",
+      "summary": "A pipeline uses monotonically_increasing_id as a customer-facing sequential invoice number. What is wrong?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/spark-partition-id-and-input-file-name-for/",
+      "section": "practice",
+      "title": "Spark Partition ID and Input File Name for — PySpark for Data Engineers Practice",
+      "summary": "One task in a stage runs far longer than the rest and skew is suspected but unproven. First measurement?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/deploy-mode-client-versus-cluster-driver-placement/",
+      "section": "practice",
+      "title": "Deploy Mode Client Versus Cluster Driver Placement — PySpark for Data Engineers Practice",
+      "summary": "A production job submitted from an edge node dies whenever that node reboots. Root cause and fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/repartitionbyrange-for-range-partitioned-output/",
+      "section": "practice",
+      "title": "Repartitionbyrange for Range Partitioned Output — PySpark for Data Engineers Practice",
+      "summary": "An export must be readable in timestamp order by merging part files, without one giant sorted file. Approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/cross-joins-and-the-cartesian-product-guard/",
+      "section": "practice",
+      "title": "Cross Joins and the Cartesian Product Guard — PySpark for Data Engineers Practice",
+      "summary": "A join missing its condition starts producing billions of rows. What protection should have caught it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/except-and-intersect-with-all-versus-distinct/",
+      "section": "practice",
+      "title": "Except and Intersect with All Versus Distinct — PySpark for Data Engineers Practice",
+      "summary": "Two extracts have different row counts yet except shows no differences either way. Explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/decimal-precision-scale-and-aggregation-overflow/",
+      "section": "practice",
+      "title": "Decimal Precision Scale and Aggregation Overflow — PySpark for Data Engineers Practice",
+      "summary": "A finance sum over decimal amounts returns nulls after volume grows, with no error raised. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/python-user-defined-table-functions/",
+      "section": "practice",
+      "title": "Python User Defined Table Functions — PySpark for Data Engineers Practice",
+      "summary": "A custom payload must expand into typed rows and no built-in combination expresses the parsing. Appropriate tool?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/mapinarrow-versus-mapinpandas-batching/",
+      "section": "practice",
+      "title": "Mapinarrow Versus Mapinpandas Batching — PySpark for Data Engineers Practice",
+      "summary": "Wide rows OOM Python workers in mapInPandas although row counts are modest. Best levers?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/foreachpartition-connection-pooling-for-external-writes/",
+      "section": "practice",
+      "title": "Foreachpartition Connection Pooling for External Writes — PySpark for Data Engineers Practice",
+      "summary": "A job writes to an external API opening a connection per record and the API throttles it to failure. Redesign?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/barrier-execution-mode-for-tightly-coupled-tasks/",
+      "section": "practice",
+      "title": "Barrier Execution Mode for Tightly Coupled Tasks — PySpark for Data Engineers Practice",
+      "summary": "Distributed training tasks must all run simultaneously and exchange gradients mid-stage. Which Spark mode fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/stage-level-resource-profiles/",
+      "section": "practice",
+      "title": "Stage Level Resource Profiles — PySpark for Data Engineers Practice",
+      "summary": "One application has a CPU shuffle stage and a GPU inference stage forced into one executor shape. Option?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/push-based-shuffle-mechanics/",
+      "section": "practice",
+      "title": "Push Based Shuffle Mechanics — PySpark for Data Engineers Practice",
+      "summary": "Shuffle fetch waits dominate with thousands of mappers and reducers each exchanging tiny blocks. Relevant mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/secret-redaction-in-spark-configuration-and-logs/",
+      "section": "practice",
+      "title": "Secret Redaction in Spark Configuration and Logs — PySpark for Data Engineers Practice",
+      "summary": "A database password passed in a JDBC URL is visible in Spark UI plans. Sound response?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/task-max-failures-and-node-exclusion/",
+      "section": "practice",
+      "title": "Task Max Failures and Node Exclusion — PySpark for Data Engineers Practice",
+      "summary": "Task retries fail on a different executor every time and the stage aborts. Most likely diagnosis?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/topandas-arrow-batching-and-driver-memory/",
+      "section": "practice",
+      "title": "Topandas Arrow Batching and Driver Memory — PySpark for Data Engineers Practice",
+      "summary": "toPandas OOMs the driver although Arrow optimisation is enabled. Why did Arrow not save it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/createdataframe-inference-versus-explicit-structtype/",
+      "section": "practice",
+      "title": "Createdataframe Inference Versus Explicit Structtype — PySpark for Data Engineers Practice",
+      "summary": "A test fixture DataFrame changes schema when row order changes. Robust fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/dataframewriterv2-dynamic-partition-overwrite/",
+      "section": "practice",
+      "title": "Dataframewriterv2 Dynamic Partition Overwrite — PySpark for Data Engineers Practice",
+      "summary": "A daily reload must replace only its own date partition through the table API. Which operation expresses that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/stream-static-joins-and-static-side-refresh/",
+      "section": "practice",
+      "title": "Stream Static Joins and Static Side Refresh — PySpark for Data Engineers Practice",
+      "summary": "A streaming enrichment keeps using yesterday's dimension values although the table updates hourly. Explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/unsupported-operations-in-streaming-dataframes/",
+      "section": "practice",
+      "title": "Unsupported Operations in Streaming Dataframes — PySpark for Data Engineers Practice",
+      "summary": "Adding orderBy to a raw streaming DataFrame fails analysis. Fundamental reason?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/writing-streams-to-kafka-with-keys-and-checkpointing/",
+      "section": "practice",
+      "title": "Writing Streams to Kafka with Keys and Checkpointing — PySpark for Data Engineers Practice",
+      "summary": "A Spark stream writing to Kafka duplicates records after each restart. Honest fix direction?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/mapgroupswithstate-arbitrary-stateful-processing/",
+      "section": "practice",
+      "title": "Mapgroupswithstate Arbitrary Stateful Processing — PySpark for Data Engineers Practice",
+      "summary": "Sessionisation needs per-user state expiring after thirty idle minutes. Which construct fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/stringindexer-unseen-labels-in-ml-pipelines/",
+      "section": "practice",
+      "title": "Stringindexer Unseen Labels in ML Pipelines — PySpark for Data Engineers Practice",
+      "summary": "A scoring pipeline crashes when a new category appears that training never saw. Design fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/ml-pipeline-fit-and-transform-leakage/",
+      "section": "practice",
+      "title": "ML Pipeline Fit and Transform Leakage — PySpark for Data Engineers Practice",
+      "summary": "A model validates well after scaling features on the full dataset before splitting. Methodological flaw?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/delta-change-data-feed-for-incremental-consumers/",
+      "section": "practice",
+      "title": "Delta Change Data Feed for Incremental Consumers — PySpark for Data Engineers Practice",
+      "summary": "Downstream jobs rescan a huge table daily to find changed rows. Which table feature addresses this directly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/auto-loader-schema-evolution-and-rescued-data/",
+      "section": "practice",
+      "title": "Auto Loader Schema Evolution and Rescued Data — PySpark for Data Engineers Practice",
+      "summary": "File ingestion must absorb new columns without failing, while quarantining values that break the schema. Platform feature?",
       "author": "Sainath Reddy"
     },
     {
@@ -14937,6 +16155,776 @@
       "section": "practice",
       "title": "Sessionisation of User Activity — System Design Decisions Practice",
       "summary": "Late mobile events arrive hours after sessionisation and would merge sessions already reported in funnels. What design handles this honestly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/ride-hailing-trip-and-surge-analytics/",
+      "section": "practice",
+      "title": "Ride Hailing Trip and Surge Analytics — System Design Decisions Practice",
+      "summary": "A ride platform must explain any surge fare months later, even after zone boundaries change. Which design does that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/healthcare-claims-analytics-with-de-identification/",
+      "section": "practice",
+      "title": "Healthcare Claims Analytics with De Identification — System Design Decisions Practice",
+      "summary": "Analysts need five-year member journeys from claims but must never see identifiable data. Which design satisfies both?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/recommendation-feedback-loop-data/",
+      "section": "practice",
+      "title": "Recommendation Feedback Loop Data — System Design Decisions Practice",
+      "summary": "A recommender's training data keeps leaking future information. Which logging design prevents that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/application-log-analytics-platform/",
+      "section": "practice",
+      "title": "Application Log Analytics Platform — System Design Decisions Practice",
+      "summary": "Engineers need second-level log search for days; compliance needs a year of retention. Which tiering design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/marketplace-seller-payouts-and-fees/",
+      "section": "practice",
+      "title": "Marketplace Seller Payouts and Fees — System Design Decisions Practice",
+      "summary": "Sellers dispute weekly payouts and every cent must be traceable. Which model makes payouts explainable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/subscription-lifecycle-and-churn-analytics/",
+      "section": "practice",
+      "title": "Subscription Lifecycle and Churn Analytics — System Design Decisions Practice",
+      "summary": "MRR movement must bridge opening to closing exactly, with churn by cohort. Which design guarantees the bridge foots?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/supply-chain-shipment-tracking/",
+      "section": "practice",
+      "title": "Supply Chain Shipment Tracking — System Design Decisions Practice",
+      "summary": "Carriers use incompatible status codes and timezones for shipment tracking. Which normalisation design is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/smart-meter-billing-data-platform/",
+      "section": "practice",
+      "title": "Smart Meter Billing Data Platform — System Design Decisions Practice",
+      "summary": "Meter reads arrive with gaps and spikes, but bills must use validated data with estimates flagged. Which layering works?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/customer-identity-resolution-for-a-360-view/",
+      "section": "practice",
+      "title": "Customer Identity Resolution for a 360 View — System Design Decisions Practice",
+      "summary": "Identity resolution must merge channels without ever merging strangers. Which matching strategy fits that risk?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/document-ingestion-to-warehouse/",
+      "section": "practice",
+      "title": "Document Ingestion to Warehouse — System Design Decisions Practice",
+      "summary": "Finance needs queryable invoice data traceable to source documents. Which extraction design is auditable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/rag-corpus-pipeline-freshness/",
+      "section": "practice",
+      "title": "RAG Corpus Pipeline Freshness — System Design Decisions Practice",
+      "summary": "A retrieval corpus changes hourly and citations must match what was retrieved. Which pipeline design ensures that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/delivery-eta-feature-pipeline/",
+      "section": "practice",
+      "title": "Delivery Eta Feature Pipeline — System Design Decisions Practice",
+      "summary": "ETA predictions need fresh features live and identical features in training. Which design prevents train-serve skew?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/trade-surveillance-data-platform/",
+      "section": "practice",
+      "title": "Trade Surveillance Data Platform — System Design Decisions Practice",
+      "summary": "Regulators may replay any day's surveillance alerts years later. Which design makes replay exact?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/people-analytics-with-privacy-boundaries/",
+      "section": "practice",
+      "title": "People Analytics with Privacy Boundaries — System Design Decisions Practice",
+      "summary": "Leadership wants attrition and pay-equity insight without identifying employees in small teams. Which design balances both?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/video-streaming-quality-of-experience-analytics/",
+      "section": "practice",
+      "title": "Video Streaming Quality of Experience Analytics — System Design Decisions Practice",
+      "summary": "Playback QoE must be comparable across player versions, ISPs and CDNs. Which design keeps metrics trustworthy?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/omnichannel-retail-sales-unification/",
+      "section": "practice",
+      "title": "Omnichannel Retail Sales Unification — System Design Decisions Practice",
+      "summary": "Store, online and marketplace sales must report as one business. Which unification approach keeps measures comparable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/open-data-ingestion-for-public-datasets/",
+      "section": "practice",
+      "title": "Open Data Ingestion for Public Datasets — System Design Decisions Practice",
+      "summary": "Public datasets change format without notice but analysts need stable tables. Which ingestion design absorbs the chaos?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/push-versus-pull-ingestion/",
+      "section": "practice",
+      "title": "Push Versus Pull Ingestion — System Design Decisions Practice",
+      "summary": "A source system can either push events or be polled every fifteen minutes. Which factors should decide the choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/elt-versus-etl-placement/",
+      "section": "practice",
+      "title": "ELT Versus ETL Placement — System Design Decisions Practice",
+      "summary": "A team debates transforming before load versus inside the warehouse. Which default with which exceptions is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/wide-event-table-versus-star-schema-for-product/",
+      "section": "practice",
+      "title": "Wide Event Table Versus Star Schema for Product — System Design Decisions Practice",
+      "summary": "Product analytics needs fast exploration; finance needs conformed, restatable measures. Which modelling split fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/exactly-once-cost-versus-dedupe/",
+      "section": "practice",
+      "title": "Exactly Once Cost Versus Dedupe — System Design Decisions Practice",
+      "summary": "Duplicates in analytics tables are tolerable if deduped, but duplicate payment triggers are not. Which guarantee strategy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/federated-query-versus-central-warehouse/",
+      "section": "practice",
+      "title": "Federated Query Versus Central Warehouse — System Design Decisions Practice",
+      "summary": "Analysts want to query across five source systems without copying data. When does federation stop being the right answer?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/materialised-view-versus-incremental-table/",
+      "section": "practice",
+      "title": "Materialised View Versus Incremental Table — System Design Decisions Practice",
+      "summary": "A derived table needs five-minute freshness with moderately complex logic. How should the maintenance mechanism be chosen?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/append-only-with-latest-view-versus-merge-upsert/",
+      "section": "practice",
+      "title": "Append Only with Latest View Versus Merge Upsert — System Design Decisions Practice",
+      "summary": "Change data feeds a table queried mostly for latest values, with occasional audit questions. Which storage design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/surrogate-versus-natural-keys/",
+      "section": "practice",
+      "title": "Surrogate Versus Natural Keys — System Design Decisions Practice",
+      "summary": "A customer dimension merges three source systems with overlapping id ranges. Which key strategy is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/partition-by-date-versus-tenant-or-hash/",
+      "section": "practice",
+      "title": "Partition by Date Versus Tenant or Hash — System Design Decisions Practice",
+      "summary": "Queries filter by date range and tenant, with a few tenants dominating volume. Which partitioning strategy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/precomputed-extracts-versus-synchronous-serving-api/",
+      "section": "practice",
+      "title": "Precomputed Extracts Versus Synchronous Serving API — System Design Decisions Practice",
+      "summary": "Partners need nightly bulk data; an internal app needs fresh per-customer lookups. Which serving split is right?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/strict-versus-lenient-data-contracts/",
+      "section": "practice",
+      "title": "Strict Versus Lenient Data Contracts — System Design Decisions Practice",
+      "summary": "Producer feeds contain rare defective records and occasional schema breaks. Which contract enforcement fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/orchestrator-versus-managed-workflow-versus-cron/",
+      "section": "practice",
+      "title": "Orchestrator Versus Managed Workflow Versus Cron — System Design Decisions Practice",
+      "summary": "A platform grows from 5 independent jobs to 300 dependent pipelines with frequent backfills. Which scheduling evolution fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/sql-versus-python-or-spark-for-transformations/",
+      "section": "practice",
+      "title": "SQL Versus Python or Spark for Transformations — System Design Decisions Practice",
+      "summary": "A pipeline mixes relational modelling, PDF parsing and graph algorithms. Which language placement is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/hot-versus-cold-storage-tiering/",
+      "section": "practice",
+      "title": "Hot Versus Cold Storage Tiering — System Design Decisions Practice",
+      "summary": "Query logs show most data is rarely touched but must be retained for years. Which tiering design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/real-time-olap-cube-versus-direct-warehouse-queries/",
+      "section": "practice",
+      "title": "Real Time Olap Cube Versus Direct Warehouse Queries — System Design Decisions Practice",
+      "summary": "Dashboards need sub-second response for thousands of concurrent users over minute-fresh events. Which serving choice fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/incremental-versus-full-refresh-per-model/",
+      "section": "practice",
+      "title": "Incremental Versus Full Refresh per Model — System Design Decisions Practice",
+      "summary": "A model portfolio ranges from tiny dimensions to an 8-billion-row fact. Which refresh strategy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-stream-partition-count/",
+      "section": "practice",
+      "title": "Estimating Stream Partition Count — System Design Decisions Practice",
+      "summary": "Peak load is 80,000 events a second at 1 KB, with 24 consumer workers planned. Which partition estimate is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-aggregate-and-cache-size/",
+      "section": "practice",
+      "title": "Estimating Aggregate and Cache Size — System Design Decisions Practice",
+      "summary": "Sales aggregates by day, region, category and channel over three years: which size estimate is realistic?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-cdc-merge-cost/",
+      "section": "practice",
+      "title": "Estimating CDC Merge Cost — System Design Decisions Practice",
+      "summary": "A 2-billion-row table churns 1 percent daily into the warehouse. Which estimate drives merge cost correctly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-embedding-corpus-cost/",
+      "section": "practice",
+      "title": "Estimating Embedding Corpus Cost — System Design Decisions Practice",
+      "summary": "Five million documents averaging four chunks, 1,024-dimension vectors: which storage estimate is right?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-data-quality-scan-cost/",
+      "section": "practice",
+      "title": "Estimating Data Quality Scan Cost — System Design Decisions Practice",
+      "summary": "Three hundred tables need daily quality checks without scanning everything fully. Which strategy balances cost and coverage?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/estimating-cross-region-replication-cost/",
+      "section": "practice",
+      "title": "Estimating Cross Region Replication Cost — System Design Decisions Practice",
+      "summary": "A 200 TB dataset must survive region loss with a 4-hour recovery objective. Which estimate is complete?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-scheduler-outage-and-catchup-storm/",
+      "section": "practice",
+      "title": "Failure Scheduler Outage and Catchup Storm — System Design Decisions Practice",
+      "summary": "An orchestrator outage queues thousands of missed pipeline runs. Which recovery design is safe?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-runaway-query-saturates-warehouse/",
+      "section": "practice",
+      "title": "Failure Runaway Query Saturates Warehouse — System Design Decisions Practice",
+      "summary": "One ad-hoc query starves every production dashboard. Which containment design prevents recurrence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-small-file-explosion-in-lakehouse/",
+      "section": "practice",
+      "title": "Failure Small File Explosion in Lakehouse — System Design Decisions Practice",
+      "summary": "Streaming ingestion creates millions of tiny files and queries crawl. Which design fixes layout without losing freshness?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-clock-skew-and-daylight-saving-duplicates/",
+      "section": "practice",
+      "title": "Failure Clock Skew and Daylight Saving Duplicates — System Design Decisions Practice",
+      "summary": "Global events carry skewed client clocks and daylight-saving repeats local hours. Which time design is correct?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-truncated-and-partial-file-ingestion/",
+      "section": "practice",
+      "title": "Failure Truncated and Partial File Ingestion — System Design Decisions Practice",
+      "summary": "Partner files occasionally truncate mid-upload and load as complete. Which ingestion design prevents silent partial loads?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/failure-credential-expiry-breaks-pipelines/",
+      "section": "practice",
+      "title": "Failure Credential Expiry Breaks Pipelines — System Design Decisions Practice",
+      "summary": "One expired key silently breaks forty pipelines over a weekend. Which credential design prevents that class of failure?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/watermark-and-allowed-lateness/",
+      "section": "practice",
+      "title": "Watermark and Allowed Lateness — System Design Decisions Practice",
+      "summary": "Mobile events arrive up to two hours late, but hourly aggregates are needed promptly. Which watermark design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/idempotency-key-design/",
+      "section": "practice",
+      "title": "Idempotency Key Design — System Design Decisions Practice",
+      "summary": "Retries and replays must never double-count events. Which idempotency key design achieves that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/grace-period-for-late-dimension-attributes/",
+      "section": "practice",
+      "title": "Grace Period for Late Dimension Attributes — System Design Decisions Practice",
+      "summary": "Facts arrive hours before dimension attributes, but reporting cannot wait. Which approach balances freshness and correctness?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/target-file-size-for-columnar-tables/",
+      "section": "practice",
+      "title": "Target File Size for Columnar Tables — System Design Decisions Practice",
+      "summary": "A columnar table serves bulk scans and selective queries. Which target file size reasoning is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/snapshot-isolation-for-concurrent-compaction/",
+      "section": "practice",
+      "title": "Snapshot Isolation for Concurrent Compaction — System Design Decisions Practice",
+      "summary": "Compaction must run while analysts query the same table. Which mechanism makes that safe?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/time-travel-retention-cost/",
+      "section": "practice",
+      "title": "Time Travel Retention Cost — System Design Decisions Practice",
+      "summary": "A 10 TB table changes 1 percent daily; leadership wants 90-day time travel. Which cost estimate is honest?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/schema-registry-compatibility-modes/",
+      "section": "practice",
+      "title": "Schema Registry Compatibility Modes — System Design Decisions Practice",
+      "summary": "Forty consumers upgrade independently while producers evolve event schemas. Which compatibility strategy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/canary-deployment-for-pipelines/",
+      "section": "practice",
+      "title": "Canary Deployment for Pipelines — System Design Decisions Practice",
+      "summary": "A transformation change could silently alter executive metrics. Which rollout design contains that risk?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/blue-green-table-swap-for-rebuilds/",
+      "section": "practice",
+      "title": "Blue Green Table Swap for Rebuilds — System Design Decisions Practice",
+      "summary": "A core table rebuild takes six hours and consumers query continuously. Which cutover design protects them?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/freshness-versus-completeness-sla/",
+      "section": "practice",
+      "title": "Freshness Versus Completeness SLA — System Design Decisions Practice",
+      "summary": "Sources deliver late but consumers need hourly data. Which SLA design is honest?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/grain-declaration-and-double-counting/",
+      "section": "practice",
+      "title": "Grain Declaration and Double Counting — System Design Decisions Practice",
+      "summary": "Revenue triples after joining order headers to order lines. What modelling discipline was missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/bridge-table-for-many-to-many/",
+      "section": "practice",
+      "title": "Bridge Table for Many to Many — System Design Decisions Practice",
+      "summary": "Accounts belong to multiple segments and segment revenue must total to company revenue. Which model achieves that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/junk-dimension-for-flags/",
+      "section": "practice",
+      "title": "Junk Dimension for Flags — System Design Decisions Practice",
+      "summary": "A fact table carries eight boolean flags analysts filter together. Which modelling choice is tidy and efficient?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/degenerate-dimension-for-transaction-ids/",
+      "section": "practice",
+      "title": "Degenerate Dimension for Transaction IDs — System Design Decisions Practice",
+      "summary": "Invoice numbers are needed for drill-through but carry no attributes. Where do they belong in the model?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/accumulating-snapshot-for-pipelines/",
+      "section": "practice",
+      "title": "Accumulating Snapshot for Pipelines — System Design Decisions Practice",
+      "summary": "Fulfilment analysis asks stage durations and stuck orders daily. Which fact type serves that directly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/factless-fact-for-coverage/",
+      "section": "practice",
+      "title": "Factless Fact for Coverage — System Design Decisions Practice",
+      "summary": "Marketing asks which promoted products sold nothing. Which model makes absence analysable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/semi-additive-measures-and-balances/",
+      "section": "practice",
+      "title": "Semi Additive Measures and Balances — System Design Decisions Practice",
+      "summary": "A dashboard sums daily account balances across a month and reports thirty times the real figure. What modelling safeguard was missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/currency-conversion-timing/",
+      "section": "practice",
+      "title": "Currency Conversion Timing — System Design Decisions Practice",
+      "summary": "Multinational sales report in one currency while rates move monthly. Which storage design keeps reporting auditable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/fiscal-calendar-dimension/",
+      "section": "practice",
+      "title": "Fiscal Calendar Dimension — System Design Decisions Practice",
+      "summary": "Retail reporting uses a 4-4-5 fiscal calendar with leap weeks. Where should that logic live?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/hash-diff-for-change-detection/",
+      "section": "practice",
+      "title": "Hash Diff for Change Detection — System Design Decisions Practice",
+      "summary": "Incremental loads must detect changed dimension rows efficiently. Which hash-diff design is reliable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/approximate-distinct-count-error/",
+      "section": "practice",
+      "title": "Approximate Distinct Count Error — System Design Decisions Practice",
+      "summary": "Unique-user trends over billions of events are too expensive to count exactly daily. Which approach is defensible?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/percentile-sketches-for-latency/",
+      "section": "practice",
+      "title": "Percentile Sketches for Latency — System Design Decisions Practice",
+      "summary": "Latency p99 must roll up across regions and hours without storing every observation. Which method is correct?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/high-cardinality-tag-explosion/",
+      "section": "practice",
+      "title": "High Cardinality Tag Explosion — System Design Decisions Practice",
+      "summary": "Metrics costs explode after user id becomes a tag. Which guardrail prevents recurrence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/join-skew-and-salting/",
+      "section": "practice",
+      "title": "Join Skew and Salting — System Design Decisions Practice",
+      "summary": "One join key holds 30 percent of rows and the job stalls on a single worker. Which remedy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/broadcast-join-threshold/",
+      "section": "practice",
+      "title": "Broadcast Join Threshold — System Design Decisions Practice",
+      "summary": "A 5 TB fact joins a 200 MB dimension across 100 workers. Which join strategy and reasoning fit?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/shuffle-partition-count-tuning/",
+      "section": "practice",
+      "title": "Shuffle Partition Count Tuning — System Design Decisions Practice",
+      "summary": "Two terabytes shuffle through a default of 200 partitions and spill heavily. Which estimate fixes it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/predicate-pushdown-and-projection-pruning/",
+      "section": "practice",
+      "title": "Predicate Pushdown and Projection Pruning — System Design Decisions Practice",
+      "summary": "A selective query scans a full 5 TB table despite filtering to 1 percent of rows. Which design factors explain and fix it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/dictionary-and-run-length-encoding/",
+      "section": "practice",
+      "title": "Dictionary and Run Length Encoding — System Design Decisions Practice",
+      "summary": "A status column repeats five values over billions of rows; dates are sorted. Which encoding expectations are right?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/bloom-filters-for-selective-joins/",
+      "section": "practice",
+      "title": "Bloom Filters for Selective Joins — System Design Decisions Practice",
+      "summary": "A selective join scans a 10 TB fact for 10,000 customers. Which optimisation and caveat fit?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/result-cache-invalidation/",
+      "section": "practice",
+      "title": "Result Cache Invalidation — System Design Decisions Practice",
+      "summary": "Dashboards repeat identical queries while data loads hourly with occasional corrections. Which caching design is safe?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/query-queue-priority-and-fairness/",
+      "section": "practice",
+      "title": "Query Queue Priority and Fairness — System Design Decisions Practice",
+      "summary": "Bulk backfills block executive dashboards in a shared queue. Which scheduling design fixes it fairly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/auto-suspend-and-resume-latency/",
+      "section": "practice",
+      "title": "Auto Suspend and Resume Latency — System Design Decisions Practice",
+      "summary": "Interactive dashboards query in bursts with idle gaps; batch runs hourly. Which auto-suspend approach fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/credit-guardrails-and-budget-alerts/",
+      "section": "practice",
+      "title": "Credit Guardrails and Budget Alerts — System Design Decisions Practice",
+      "summary": "A retry loop burns credits unattended over a weekend. Which guardrail design caps the damage?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/row-access-policy-performance/",
+      "section": "practice",
+      "title": "Row Access Policy Performance — System Design Decisions Practice",
+      "summary": "Row access policies make restricted users' queries scan fifty times more data. Which design alignment fixes it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/masking-versus-secure-views/",
+      "section": "practice",
+      "title": "Masking Versus Secure Views — System Design Decisions Practice",
+      "summary": "Analysts share one table with three sensitive columns and different row entitlements. Which protection combination fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/tokenisation-vault-design/",
+      "section": "practice",
+      "title": "Tokenisation Vault Design — System Design Decisions Practice",
+      "summary": "Analytics must join on customer identifiers without seeing them. Which vault design guarantees that safely?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/pii-minimisation-at-ingestion/",
+      "section": "practice",
+      "title": "Pii Minimisation at Ingestion — System Design Decisions Practice",
+      "summary": "A customer feed offers 80 fields, analytics uses 25. Which ingestion principle reduces risk most?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/k-anonymity-limits/",
+      "section": "practice",
+      "title": "K Anonymity Limits — System Design Decisions Practice",
+      "summary": "Aggregate health data will be published with small regional cells. Which protection and limitation apply?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/differential-privacy-epsilon-budget/",
+      "section": "practice",
+      "title": "Differential Privacy Epsilon Budget — System Design Decisions Practice",
+      "summary": "Analysts run unlimited differentially private queries daily over one dataset. Which control is missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/immutable-audit-log-design/",
+      "section": "practice",
+      "title": "Immutable Audit Log Design — System Design Decisions Practice",
+      "summary": "Regulators ask who accessed customer data last year. Which audit design makes the answer evidence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/column-level-lineage-value-and-cost/",
+      "section": "practice",
+      "title": "Column Level Lineage Value and Cost — System Design Decisions Practice",
+      "summary": "A personal field must be traced through forty models for erasure. Which lineage investment pays off?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/catalogue-metadata-freshness/",
+      "section": "practice",
+      "title": "Catalogue Metadata Freshness — System Design Decisions Practice",
+      "summary": "Analysts stopped trusting the catalogue because entries are stale. Which design restores trust?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/glossary-ownership-for-metric-definitions/",
+      "section": "practice",
+      "title": "Glossary Ownership for Metric Definitions — System Design Decisions Practice",
+      "summary": "Finance and product report different revenue from the same data. Which governance design resolves it durably?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/sla-tiers-for-datasets/",
+      "section": "practice",
+      "title": "SLA Tiers for Datasets — System Design Decisions Practice",
+      "summary": "Six hundred datasets share one SLA and on-call pages constantly. Which tiering design restores focus?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/rpo-and-rto-for-data-platforms/",
+      "section": "practice",
+      "title": "Rpo and Rto for Data Platforms — System Design Decisions Practice",
+      "summary": "A gold dataset requires one-hour maximum data loss and four-hour restoration. Which design commitments follow?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/backup-restore-testing/",
+      "section": "practice",
+      "title": "Backup Restore Testing — System Design Decisions Practice",
+      "summary": "Nightly backups succeed but restores are untested. Which practice converts backups into recovery capability?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/cross-account-data-sharing/",
+      "section": "practice",
+      "title": "Cross Account Data Sharing — System Design Decisions Practice",
+      "summary": "A partner needs current data under a one-year agreement. Which sharing design keeps control?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/data-clean-room-design/",
+      "section": "practice",
+      "title": "Data Clean Room Design — System Design Decisions Practice",
+      "summary": "Two retailers want overlap and campaign-lift analysis without exchanging customer lists. Which clean-room guarantees are essential?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/egress-cost-in-architecture/",
+      "section": "practice",
+      "title": "Egress Cost in Architecture — System Design Decisions Practice",
+      "summary": "An external tool pulls 20 TB monthly from cloud storage for processing. Which architecture response fits egress economics?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/metric-denominator-discipline/",
+      "section": "practice",
+      "title": "Metric Denominator Discipline — System Design Decisions Practice",
+      "summary": "Conversion rate drops after tracking improves, purchases unchanged. What definition discipline explains and prevents misreading?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/attribution-window-choice/",
+      "section": "practice",
+      "title": "Attribution Window Choice — System Design Decisions Practice",
+      "summary": "Marketing channels dispute credit for purchases weeks after first touch. Which attribution design is defensible?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/cohort-definition-stability/",
+      "section": "practice",
+      "title": "Cohort Definition Stability — System Design Decisions Practice",
+      "summary": "Retention appears to improve after churned users vanish from cohort denominators. Which discipline was violated?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/simpson-paradox-in-segment-reporting/",
+      "section": "practice",
+      "title": "Simpson Paradox in Segment Reporting — System Design Decisions Practice",
+      "summary": "Every segment's conversion improves yet overall conversion falls. What reporting design explains it correctly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/sampling-bias-in-product-telemetry/",
+      "section": "practice",
+      "title": "Sampling Bias in Product Telemetry — System Design Decisions Practice",
+      "summary": "Product decisions rely on opt-in telemetry with segment-varying coverage. Which design keeps conclusions honest?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/session-gap-definition/",
+      "section": "practice",
+      "title": "Session Gap Definition — System Design Decisions Practice",
+      "summary": "Session counts jump after a gap-definition change with identical behaviour. Which governance prevents misreading?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/out-of-order-event-handling/",
+      "section": "practice",
+      "title": "Out of Order Event Handling — System Design Decisions Practice",
+      "summary": "Device retries deliver events out of order and state keeps regressing. Which processing design fixes it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/tombstone-deletes-in-change-feeds/",
+      "section": "practice",
+      "title": "Tombstone Deletes in Change Feeds — System Design Decisions Practice",
+      "summary": "Deleted customers keep reappearing in downstream tables after replays. Which feed design prevents resurrection?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/contract-tests-in-ci-for-producers/",
+      "section": "practice",
+      "title": "Contract Tests in CI for Producers — System Design Decisions Practice",
+      "summary": "Producer renames a field and breaks twelve consumers. Which prevention design catches it pre-merge?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/error-budget-for-data-quality/",
+      "section": "practice",
+      "title": "Error Budget for Data Quality — System Design Decisions Practice",
+      "summary": "Quality demands are absolute yet defects keep shipping. Which governance mechanism prioritises fixes rationally?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/transactional-outbox-pattern/",
+      "section": "practice",
+      "title": "Transactional Outbox Pattern — System Design Decisions Practice",
+      "summary": "A service must update its database and emit events without losing any on crash. Which pattern guarantees that?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/cqrs-read-models-for-analytics/",
+      "section": "practice",
+      "title": "Cqrs Read Models for Analytics — System Design Decisions Practice",
+      "summary": "Reads overwhelm a transactional store and need denormalised shapes. Which architecture and cost fit?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/schema-on-write-versus-schema-on-read/",
+      "section": "practice",
+      "title": "Schema on Write Versus Schema on Read — System Design Decisions Practice",
+      "summary": "A volatile new source feeds exploration today and may feed reporting later. Which schema strategy fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/retry-backoff-with-jitter/",
+      "section": "practice",
+      "title": "Retry Backoff with Jitter — System Design Decisions Practice",
+      "summary": "A downstream outage triggers synchronised retry storms from every client. Which retry design prevents self-inflicted overload?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/circuit-breaker-for-pipeline-dependencies/",
+      "section": "practice",
+      "title": "Circuit Breaker for Pipeline Dependencies — System Design Decisions Practice",
+      "summary": "Pipelines hammer a failing API with retries and worsen its outage. Which protection pattern fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/system-design-decisions/q/zone-maps-and-min-max-pruning/",
+      "section": "practice",
+      "title": "Zone Maps and Min Max Pruning — System Design Decisions Practice",
+      "summary": "Zone maps exist yet date-filtered queries scan everything. What layout condition is missing?",
       "author": "Sainath Reddy"
     },
     {

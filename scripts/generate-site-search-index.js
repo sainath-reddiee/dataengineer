@@ -3,7 +3,7 @@
  *
  * Builds ONE compact, prebuilt index covering every human-visible section:
  * articles (+ Weekly issues), practice (hub, tracks, mock exams, topics and
- * all 1711 questions = 1815), glossary, compare, how-to, errors, reference,
+ * all 1995 questions = 2099), glossary, compare, how-to, errors, reference,
  * cheatsheets and routed tools. No backend, no WordPress API call at search
  * time: the modal lazy-loads this file as its own chunk on first open.
  *
@@ -67,6 +67,8 @@ const SECTION_BASE = {
 // next content tranche would have breached or silently staled ⌘K.
 // verifySiteSearch.js now runs in build:verify; keep real headroom
 // instead of raising the budget.
+// Wave 4+5 (24 Dec 2026): 284 more practice questions; practice tuples
+// trimmed 28/28/24/3 -> 24/24/20/2 instead of raising the budget.
 // Wave 3 (24 Dec 2026): 662 more practice questions took the index to
 // 354.5 KB gzip. Tuples trimmed again instead of raising the budget:
 // global caps below, practice-question tuples 48/48/40/4 -> 28/28/24/3.
@@ -374,21 +376,21 @@ async function collectDocs() {
     );
   }
 
-  // --- Practice: hub + 15 tracks + 15 mock exams + 73 topics + 1711
-  // questions = 1815, the site's largest section (was absent from search).
+  // --- Practice: hub + 15 tracks + 15 mock exams + 73 topics + 1995
+  // questions = 2099, the site's largest section (was absent from search).
   // Question entries stay compact (short excerpt, fewer body tokens) so
-  // 1711 of them do not blow the lazy-loaded index budget.
+  // 1995 of them do not blow the lazy-loaded index budget.
   for (const entry of loadPracticeCatalog()) {
     const q = entry.question;
     push(
       'practice',
       entry.path,
       entry.title,
-      cap(entry.summary, q ? 28 : CAPS.excerpt),
-      cap(joinText([entry.topicName, entry.meta?.shortTitle, entry.kind === 'mock-exam' ? 'timed mock exam' : 'practice test']), q ? 28 : CAPS.headings),
-      cap(joinText(['practice', entry.meta?.shortTitle, entry.meta?.provider, entry.topicName, ...(q?.tags || [])]), q ? 24 : CAPS.keywords),
+      cap(entry.summary, q ? 24 : CAPS.excerpt),
+      cap(joinText([entry.topicName, entry.meta?.shortTitle, entry.kind === 'mock-exam' ? 'timed mock exam' : 'practice test']), q ? 24 : CAPS.headings),
+      cap(joinText(['practice', entry.meta?.shortTitle, entry.meta?.provider, entry.topicName, ...(q?.tags || [])]), q ? 20 : CAPS.keywords),
       q ? joinText([q.stem, q.explanation]) : entry.summary,
-      q ? 3 : undefined
+      q ? 2 : undefined
     );
   }
 
@@ -435,8 +437,8 @@ async function main() {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
-  if (counts.practice !== 1815 || practiceQuestions !== 1711) {
-    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 1815/1711)`);
+  if (counts.practice !== 2099 || practiceQuestions !== 1995) {
+    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 2099/1995)`);
   }
 
   distillBodies(docs);
