@@ -175,7 +175,7 @@ const RoadmapPage = () => {
                   {NEXT_STEP[roadmap.slug] && (
                     <>
                       <li><Link to={`/interview-prep/questions?${NEXT_STEP[roadmap.slug].interview}`} className="text-rust-600 underline">Drill interview questions for this role</Link></li>
-                      <li><Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}`} className="text-rust-600 underline">Practice test</Link>{' · '}<Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}/mock-exam`} className="text-rust-600 underline">timed mock exam</Link></li>
+                      <li><Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}`} className="text-rust-600 underline">Practice test</Link>{' · '}<Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}/mock-exam/`} className="text-rust-600 underline">timed mock exam</Link></li>
                     </>
                   )}
                   {ALL_ROADMAPS.filter((r) => r.slug !== roadmap.slug).map((r) => (

@@ -38,7 +38,7 @@ const PracticeMockExamPage = () => {
   const meta = quiz.meta;
   const isSkill = meta.kind === 'skill-drill';
   const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
-  const crumbs = [...quizBreadcrumbs(meta), { name: 'Mock exam', url: getCanonicalUrl(`/practice/${slug}/mock-exam`) }];
+  const crumbs = [...quizBreadcrumbs(meta), { name: 'Mock exam', url: getCanonicalUrl(`/practice/${slug}/mock-exam/`) }];
   const current = m.exam?.questions[m.idx];
   const answeredCount = m.exam ? m.exam.questions.filter((q) => (m.answers[q.id] || []).length > 0).length : 0;
 
@@ -60,7 +60,7 @@ const PracticeMockExamPage = () => {
           : bankSmaller
             ? `Timed ${meta.shortTitle} whole-bank mock at exam pace — our bank is smaller than the ${meta.totalOfficialQuestions}-question exam. Domain-weighted, with a full answer review.`
             : `Timed ${meta.shortTitle} mock exam at exam pace, with domain-weighted questions, a pass mark and a full answer review.`}
-        url={`/practice/${slug}/mock-exam`}
+        url={`/practice/${slug}/mock-exam/`}
         breadcrumbs={crumbs}
       />
 

@@ -215,11 +215,11 @@ export default function CheatSheetCategoryPage() {
   );
 
   if (!category || !intro) {
-    return <Navigate to="/cheatsheets" replace />;
+    return <Navigate to="/cheatsheets/" replace />;
   }
 
-  const canonicalUrl = `${SITE_CONFIG.url}/cheatsheets/category/${categoryId}`;
-  const hubUrl = `${SITE_CONFIG.url}/cheatsheets`;
+  const canonicalUrl = `${SITE_CONFIG.url}/cheatsheets/category/${categoryId}/`;
+  const hubUrl = `${SITE_CONFIG.url}/cheatsheets/`;
 
   const itemListSchema = {
     '@context': 'https://schema.org',
@@ -228,7 +228,7 @@ export default function CheatSheetCategoryPage() {
     itemListElement: sheets.map((s, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      url: `${SITE_CONFIG.url}/cheatsheets/${s.slug}`,
+      url: `${SITE_CONFIG.url}/cheatsheets/${s.slug}/`,
       name: s.title,
     })),
   };
@@ -273,7 +273,7 @@ export default function CheatSheetCategoryPage() {
         title={fitLongTitle(`${intro.heading} — ${sheets.length} Free References`)}
         description={intro.seoDesc}
         keywords={`${category.name} cheat sheet, data engineering ${category.name}, ${category.name} reference, ${category.name} interview`}
-        url={`/cheatsheets/category/${categoryId}`}
+        url={`/cheatsheets/category/${categoryId}/`}
         type="website"
         noindex={isAdSenseNoindexPath(`/cheatsheets/category/${categoryId}`)}
       />
@@ -290,11 +290,11 @@ export default function CheatSheetCategoryPage() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 text-sm sm:px-6">
             <Link to="/" className="text-ink-muted transition-colors hover:text-rust-600">Home</Link>
             <ChevronRight className="h-4 w-4 text-ink-faint" />
-            <Link to="/cheatsheets" className="text-ink-muted transition-colors hover:text-rust-600">Cheat Sheets</Link>
+            <Link to="/cheatsheets/" className="text-ink-muted transition-colors hover:text-rust-600">Cheat Sheets</Link>
             <ChevronRight className="h-4 w-4 text-ink-faint" />
             <span className="font-medium text-rust-600">{category.name}</span>
             <Link
-              to="/cheatsheets"
+              to="/cheatsheets/"
               className="ml-auto inline-flex items-center gap-1 font-semibold text-rust-600 underline-offset-2 hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -323,13 +323,13 @@ export default function CheatSheetCategoryPage() {
             {/* Sibling category chips with counts */}
             <nav className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Cheat sheet categories">
               <Link
-                to="/articles"
+                to="/articles/"
                 className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper"
               >
                 Articles →
               </Link>
               <Link
-                to="/cheatsheets"
+                to="/cheatsheets/"
                 className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600"
               >
                 All cheat sheets
@@ -346,7 +346,7 @@ export default function CheatSheetCategoryPage() {
                 ) : (
                   <Link
                     key={c.id}
-                    to={`/cheatsheets/category/${c.id}`}
+                    to={`/cheatsheets/category/${c.id}/`}
                     className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600"
                   >
                     {c.name} · {getCheatSheetsByCategory(c.id).length}
@@ -373,7 +373,7 @@ export default function CheatSheetCategoryPage() {
           ) : (
             <>
               <Link
-                to={`/cheatsheets/${sheets[0].slug}`}
+                to={`/cheatsheets/${sheets[0].slug}/`}
                 className="group mt-6 block rounded-2xl border border-paper-500 bg-paper-50 p-7 transition-colors hover:border-rust-400 sm:p-9"
               >
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
@@ -397,7 +397,7 @@ export default function CheatSheetCategoryPage() {
                   {sheets.slice(1).map((sheet) => (
                     <Link
                       key={sheet.slug}
-                      to={`/cheatsheets/${sheet.slug}`}
+                      to={`/cheatsheets/${sheet.slug}/`}
                       className="group flex items-start justify-between gap-4 rounded-2xl border border-paper-500 bg-paper-50 p-6 transition-colors hover:border-rust-400"
                     >
                       <span>
@@ -433,7 +433,7 @@ export default function CheatSheetCategoryPage() {
             <p className="mt-2 leading-relaxed text-ink-body">
               Need the hands-on side? Our free calculators complement these cheat sheets —
               plug real numbers in and see the answers for your workload.{' '}
-              <Link to="/tools" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
+              <Link to="/tools/" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
                 Browse all tools
               </Link>
             </p>
@@ -447,7 +447,7 @@ export default function CheatSheetCategoryPage() {
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
-              to="/articles"
+              to="/articles/"
               className="group flex items-center justify-between gap-3 rounded-2xl border border-rust-500 bg-rust-500/[0.07] px-6 py-5 transition-colors hover:border-rust-600"
             >
               <span>
@@ -463,7 +463,7 @@ export default function CheatSheetCategoryPage() {
             {siblings.map((c) => (
               <Link
                 key={c.id}
-                to={`/cheatsheets/category/${c.id}`}
+                to={`/cheatsheets/category/${c.id}/`}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-paper-500 bg-paper-50 px-6 py-5 transition-colors hover:border-rust-400"
               >
                 <span>

@@ -258,7 +258,7 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
   const authorInitials = authorDisplayName.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
   const authorAvatarUrl = safePost.authorData?.avatarUrl || (isOwner && !isAnnouncement ? OWNER_AVATAR_URL : '');
   const authorSubtitle = isOwner ? OWNER_ROLE : (safePost.authorData?.role || 'Guest Author');
-  const authorLink = isOwner ? OWNER_PROFILE_PATH : null;
+  const authorLink = isOwner ? OWNER_PROFILE_PATH : isAnnouncement ? null : '/contributors/';
   const AuthorWrapper = ({ children, className }) =>
     authorLink ? <Link to={authorLink} className={className}>{children}</Link>
                : <span className={className}>{children}</span>;

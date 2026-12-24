@@ -447,7 +447,7 @@ const PracticeHubPage = () => {
               {quizzes.filter((q) => q.kind === 'certification').map((q) => (
                 <li key={q.slug}>
                   <Link
-                    to={`/practice/${q.slug}/mock-exam`}
+                    to={`/practice/${q.slug}/mock-exam/`}
                     className="inline-flex items-center px-4 py-2 rounded-lg border border-slate-700 hover:border-blue-400 bg-slate-800/60 text-sm text-slate-200"
                   >
                     {q.shortTitle} mock exam &rarr;

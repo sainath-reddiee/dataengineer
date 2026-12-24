@@ -163,7 +163,15 @@ https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store, max-age=0, must-revalidate
 
+/sponsors/dashboard
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, max-age=0, must-revalidate
+
 /sponsors/dashboard/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/advertise/checkout
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store, max-age=0, must-revalidate
 

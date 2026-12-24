@@ -55,7 +55,7 @@ const PrivacyPolicyPage = () => {
           
           <h2 id="cookies" className="text-xl font-bold text-white mt-8">4. DO WE USE COOKIES AND OTHER TRACKING TECHNOLOGIES?</h2>
           <p>
-            We may use cookies and similar tracking technologies (like web beacons and pixels) to access or store information. The table and opt-out links in this section are our cookie policy. There is no separate cookie-policy page; <a href="/privacy-policy#cookies" className="text-blue-400 hover:text-blue-300 underline">/cookie-policy</a> redirects here.
+            We may use cookies and similar tracking technologies (like web beacons and pixels) to access or store information. The table and opt-out links in this section are our cookie policy. There is no separate cookie-policy page; <a href="/privacy-policy/#cookies" className="text-blue-400 hover:text-blue-300 underline">/cookie-policy</a> redirects here.
           </p>
           <p>
             When you first visit, a single consent line sits at the bottom of the page. We implement Google Consent Mode v2: by default, users in the EU, UK, and EEA have advertising, analytics, and personalization storage set to "denied" until consent is granted. When Google's Privacy &amp; messaging prompt is published for this site, that certified message replaces the site line. The two prompts are never shown together. Advertising scripts may still load to comply with Google's verification and delivery requirements, but will not store or read personalized advertising cookies until you accept. If you decline, only essential cookies are used, and any ads served will be non-personalized. You can reopen the active prompt at any time via "Privacy settings" in the footer.

@@ -291,7 +291,7 @@ const PracticeQuizPage = () => {
               {mode === 'topic' && null}
 
               <Link
-                to={`/practice/${slug}/mock-exam`}
+                to={`/practice/${slug}/mock-exam/`}
                 className="block mb-8 bg-slate-900/80 border border-slate-700 hover:border-blue-400 rounded-xl p-5 transition-colors"
               >
                 <div className="text-white font-semibold">{isSkill ? 'Timed drill' : 'Timed mock exam'} &rarr;</div>

@@ -1024,7 +1024,7 @@ const ESSENTIAL_PAGES = [
         <li>We do not accept unsolicited attachments or AI-spun article drafts. Original writing with working examples only.</li>
         <li>We do not post anonymous corrections. If a guide is wrong, we patch it and note the change on the article when it is material.</li>
       </ul>
-      <p>If you want a weekly digest rather than a reply, use the <a href="/newsletter">newsletter</a> page. For the person behind the bylines, see <a href="/about">About</a>.</p>
+      <p>If you want a weekly digest rather than a reply, use the <a href="/newsletter">newsletter</a> page. For the person behind the bylines, see <a href="/about/">About</a>.</p>
     `
   },
   {
@@ -1239,7 +1239,7 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Editorial Standards</h1>
       <p><strong>Last updated:</strong> August 31, 2026</p>
-      <p>DataEngineer Hub is a practitioner site, not a content mill. Every indexed article is written or signed off by <a href="/about">Sainath Reddy</a>, a data engineer who has spent the last several years on Snowflake, dbt, Airflow, and warehouse cost problems in production. This page is the rulebook for what goes live.</p>
+      <p>DataEngineer Hub is a practitioner site, not a content mill. Every indexed article is written or signed off by <a href="/about/">Sainath Reddy</a>, a data engineer who has spent the last several years on Snowflake, dbt, Airflow, and warehouse cost problems in production. This page is the rulebook for what goes live.</p>
 
       <h2>What we publish</h2>
       <p>Tutorials, architecture notes, cost breakdowns, and interview-style walkthroughs that come from work we have actually done: warehouse sizing mistakes, Cortex token bills, dbt model reviews, Time Travel recoveries, and SQL patterns that show up in interviews because they show up on the job. If a page cannot name a concrete failure mode, a number, or a decision we would make again, it does not ship as an article.</p>
@@ -1767,7 +1767,7 @@ const ESSENTIAL_PAGES = [
     description: 'Meet Sainath Reddy, founder and owner of DataEngineer Hub, plus guest authors who publish production-tested tutorials under their own byline after editorial review.',
     content: `
       <h1>Contributors</h1>
-      <p>DataEngineer Hub is not a content mill. Tutorials, cheat sheets, glossary entries, and tools are written by people who have run the stacks they describe. The founder and owner is <a href="/about">Sainath Reddy</a>, a data engineer — listed on this page with a Founder &amp; Owner badge, not as a guest. Guest authors appear in this directory only after at least one piece has passed editorial review and gone live.</p>
+      <p>DataEngineer Hub is not a content mill. Tutorials, cheat sheets, glossary entries, and tools are written by people who have run the stacks they describe. The founder and owner is <a href="/about/">Sainath Reddy</a>, a data engineer — listed on this page with a Founder &amp; Owner badge, not as a guest. Guest authors appear in this directory only after at least one piece has passed editorial review and gone live.</p>
       <p>That review is the same bar as staff content: technical accuracy, working examples where code is shown, a real name and bio, and no unedited AI drafts. If a guest post is wrong after publication, we patch it in public the same way we patch staff posts. Bylines are not sold, and we will not add a co-author who did not write the article.</p>
 
       <h2>How someone gets listed here</h2>
@@ -5370,7 +5370,7 @@ function schemaScriptsHTML(schemas, robotsDirective) {
 }
 
 function authorBylineHTML(lastUpdated, extra) {
-  return '<p class="hybrid-byline">By <a href="/about" style="color:#B4441F;text-decoration:underline;text-underline-offset:2px;">' + escapeHtml(AUTHOR.name) + '</a>' +
+  return '<p class="hybrid-byline">By <a href="/about/" style="color:#B4441F;text-decoration:underline;text-underline-offset:2px;">' + escapeHtml(AUTHOR.name) + '</a>' +
     (lastUpdated ? ' &middot; Updated ' + escapeHtml(lastUpdated) : '') +
     (extra ? ' &middot; ' + escapeHtml(extra) : '') + '</p>\n';
 }
@@ -5686,7 +5686,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
                   ? `<img src="${escapeHtml(authorCard.avatarUrl)}" alt="${escapeHtml(authorCard.displayName)}" width="56" height="56" loading="lazy" class="author-card-photo" />`
                   : `<span class="author-card-initials" aria-hidden="true">${escapeHtml(authorCard.initials)}</span>`}
                 <div class="author-card-body">
-                  <h2 class="author-card-name">${authorCard.isOwner ? `<a href="/about">${escapeHtml(authorCard.displayName)}</a>` : escapeHtml(authorCard.displayName)}</h2>
+                  <h2 class="author-card-name">${authorCard.isOwner ? `<a href="/about/">${escapeHtml(authorCard.displayName)}</a>` : escapeHtml(authorCard.displayName)}</h2>
                   <p class="author-card-role">${escapeHtml(authorCard.roleLine)}</p>
                   ${authorCard.bio ? `<p class="author-card-bio">${escapeHtml(authorCard.bio)}</p>` : ''}
                   <ul class="author-card-links">
@@ -6451,7 +6451,7 @@ ${CONSENT_MODE_V2_HTML}
         <article>
           <h1 class="article-title">${headline}</h1>
           <div style="display:flex;align-items:center;gap:0.6rem;margin:0.75rem 0 1rem;flex-wrap:wrap;color:#5E584F;font-size:0.9rem;">
-            ${isAnnouncement ? '<span style="font-weight:500;">Sponsored announcement</span><span>·</span><span>Supplied by the sponsor</span>' : `<a href="${isSiteOwner ? '/about' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a>`}
+            ${isAnnouncement ? '<span style="font-weight:500;">Sponsored announcement</span><span>·</span><span>Supplied by the sponsor</span>' : `<a href="${isSiteOwner ? '/about/' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a>`}
             <span>·</span>
             <time datetime="${effectivePublished}">${formattedDate}</time>
 ${wasUpdated ? `            <span>·</span>

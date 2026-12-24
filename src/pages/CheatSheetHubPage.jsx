@@ -294,7 +294,7 @@ export default function CheatSheetHubPage() {
   const sheetCard = (sheet) => (
     <Link
       key={sheet.slug}
-      to={`/cheatsheets/${sheet.slug}`}
+      to={`/cheatsheets/${sheet.slug}/`}
       className="group flex items-start justify-between gap-4 rounded-2xl border border-paper-500 bg-paper-50 p-6 transition-colors hover:border-rust-400"
     >
       <span>
@@ -378,7 +378,7 @@ export default function CheatSheetHubPage() {
               <h2 className="font-serif text-[28px] font-semibold leading-tight">{category.name}</h2>
               {!ADSENSE_REVIEW_MODE && (
                 <Link
-                  to={`/cheatsheets/category/${category.id}`}
+                  to={`/cheatsheets/category/${category.id}/`}
                   className="ml-auto text-sm font-semibold text-rust-600 underline-offset-2 hover:underline"
                 >
                   Category page →
@@ -476,7 +476,7 @@ export default function CheatSheetHubPage() {
             {!showRail && (
               <div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2">
                 <Link
-                  to="/articles"
+                  to="/articles/"
                   className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper"
                 >
                   Articles →
@@ -509,7 +509,7 @@ export default function CheatSheetHubPage() {
           <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-label="Editor's picks">
             <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
               <Link
-                to={`/cheatsheets/${editorPicks[0].slug}`}
+                to={`/cheatsheets/${editorPicks[0].slug}/`}
                 className="group rounded-2xl border border-paper-500 bg-paper-50 p-7 transition-colors hover:border-rust-400 sm:p-9"
               >
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
@@ -531,7 +531,7 @@ export default function CheatSheetHubPage() {
                 {editorPicks.slice(1).map((sheet) => (
                   <Link
                     key={sheet.slug}
-                    to={`/cheatsheets/${sheet.slug}`}
+                    to={`/cheatsheets/${sheet.slug}/`}
                     className="group rounded-2xl border border-paper-500 bg-paper-50 px-6 py-5 transition-colors hover:border-rust-400"
                   >
                     <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
@@ -556,7 +556,7 @@ export default function CheatSheetHubPage() {
             <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
               <div>
                 <Link
-                  to="/articles"
+                  to="/articles/"
                   className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rust-500 bg-rust-500 px-4 py-2 text-[13.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
                 >
                   Articles
@@ -592,12 +592,12 @@ export default function CheatSheetHubPage() {
               These cheat sheets are the quick reference: Snowflake SQL, dbt, Airflow,
               window functions and interview patterns, each condensed to the commands and
               trade-offs you actually use. Our{' '}
-              <Link to="/articles" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
+              <Link to="/articles/" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
                 in-depth articles
               </Link>{' '}
               give you the full picture with real-world examples and production patterns,
               and the{' '}
-              <Link to="/glossary" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
+              <Link to="/glossary/" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
                 glossary
               </Link>{' '}
               defines the terms behind them.
@@ -618,7 +618,7 @@ export default function CheatSheetHubPage() {
                 {hubCrossLinks().cheatsheetsHub.map((tool) => (
                   <li key={tool.href}>
                     <Link
-                      to={tool.href.replace(/\/$/, '')}
+                      to={tool.href}
                       className="font-serif text-lg font-semibold text-ink hover:text-rust-600"
                     >
                       {tool.anchor}

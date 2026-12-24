@@ -20,7 +20,7 @@ const OWNER_SLUGS = new Set([
 export const OWNER_DISPLAY_NAME = 'Sainath Reddy';
 export const OWNER_BADGE_LABEL = 'Founder & Data Engineer';
 export const OWNER_ROLE = 'Data Engineer at Anblicks';
-export const OWNER_PROFILE_PATH = '/about';
+export const OWNER_PROFILE_PATH = '/about/';
 // Canonical owner photo — same Gravatar asset as /about/. Seed/WP author
 // embeds carry empty avatar_urls, so article bylines must fall back to this
 // for the owner only (never for guests). Full SHA-256 hash; the SSG bio
@@ -82,7 +82,6 @@ export function authorCardModel(author = {}) {
   const displayName = isOwner ? OWNER_DISPLAY_NAME : author.name;
   const nameParts = displayName.split(' ').filter(Boolean);
   const initials = (nameParts[0][0] + (nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : '')).toUpperCase();
-  const firstName = displayName.split(' ')[0];
 
   if (isOwner) {
     return {
@@ -109,7 +108,7 @@ export function authorCardModel(author = {}) {
     ? `https://twitter.com/${twitterRaw.replace('@', '')}`
     : safeCardUrl(twitterRaw);
   const links = [];
-  if (author.slug) links.push({ label: `All articles by ${firstName}`, href: `/contributors/${author.slug}` });
+  if (author.slug) links.push({ label: 'All contributors', href: '/contributors/' });
   const websiteUrl = safeCardUrl(author.website);
   if (websiteUrl) links.push({ label: 'Website', href: websiteUrl, external: true });
   const linkedinUrl = safeCardUrl(author.linkedin);

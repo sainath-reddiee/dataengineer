@@ -93,8 +93,8 @@ function ContributorCard({ user, index, featured = false }) {
   const website = safeExternalUrl(user.url);
   const jobTitle = contributorRole(user);
   const bio = decodeHtml(user.description || (owner ? 'Data Engineer building scalable data pipelines, cloud warehouses, and modern analytics solutions.' : ''));
-  const profileTo = owner ? OWNER_PROFILE_PATH : `/contributors/${user.slug}`;
-  const profileLabel = owner ? 'About the founder' : 'View Profile';
+  const profileTo = owner ? OWNER_PROFILE_PATH : '/contributors/';
+  const profileLabel = owner ? 'About the founder' : 'All contributors';
 
   return (
     <motion.div
@@ -248,7 +248,7 @@ const ContributorsPage = () => {
             </h1>
             <p className="text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto mb-6">
               DataEngineer Hub is not a content mill. Tutorials, cheat sheets, and tools are written by people who have run the stacks they describe. The founder and owner is{' '}
-              <Link to="/about" className="text-amber-300 hover:text-amber-200 underline">Sainath Reddy</Link>
+              <Link to={OWNER_PROFILE_PATH} className="text-amber-300 hover:text-amber-200 underline">Sainath Reddy</Link>
               {' '}— listed below with a gold Founder & Owner badge, not as a guest.
               Guest authors appear here only after at least one piece has passed editorial review and gone live.
             </p>
