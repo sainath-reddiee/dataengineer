@@ -948,7 +948,7 @@ const ESSENTIAL_PAGES = [
       <p>Editorial contributions are by invitation only: we do not accept unsolicited guest posts, and we never guarantee links, placement or publication. Generic SEO articles, AI-spun content and link-building pitches may be declined without reply. Pitching one specific topic via <a href="/contribute">Write for Us</a> does not create any right to publication.</p>
 
       <h2>Sponsorships and Payments</h2>
-      <p>Brands may reach readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial; commercial links are disclosed. Rates and formats for sponsored content are provided on request via the <a href="/advertise">Advertise</a> page or by email, and are not published as a rate card. We refuse casino, gambling, CBD and unrelated niches.</p>
+      <p>Brands may reach readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial; commercial links are disclosed. Package rates are published on the <a href="/advertise">Advertise</a> page; custom sponsored-article formats are quoted on request by email. We refuse casino, gambling, CBD and unrelated niches.</p>
       <p>Sponsorship packages on the <a href="/advertise">Advertise</a> page can be paid by card. Dodo Payments processes card payments as merchant of record: it charges your card, collects any applicable tax and issues the receipt, and its <a href="https://dodopayments.com/legal/buyer-terms" rel="noopener noreferrer">buyer terms</a> apply alongside these Terms. Prices are in USD before tax; VAT, GST or sales tax is added at checkout and you may be charged in your local currency.</p>
       <ul>
         <li>Every package is a one-time payment. Nothing renews automatically.</li>
@@ -1196,7 +1196,7 @@ const ESSENTIAL_PAGES = [
       <h2>What you get</h2>
       <ul>
         <li><strong>Every Friday:</strong> one issue a week, no daily noise and no rewritten press releases.</li>
-        <li><strong>8-9 items that matter:</strong> pipelines, lakehouses, streaming, data quality, platforms and AI - the write-ups and releases worth a data engineer time.</li>
+        <li><strong>The items that matter:</strong> pipelines, lakehouses, streaming, data quality, platforms and AI - the write-ups and releases worth a data engineer time.</li>
         <li><strong>Five-minute read:</strong> what changed, who should care, and what I would actually do about it.</li>
         <li><strong>Practitioner take:</strong> written from production experience, with honest cost and breakage notes.</li>
       </ul>
@@ -1551,7 +1551,7 @@ const ESSENTIAL_PAGES = [
         <li>One sponsor per page; sponsors never decide what articles say.</li>
       </ul>
       <h2>Sponsored content</h2>
-      <p>Brands can reach our readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial. Editorial contributions are by invitation only — sponsorship never buys a byline or a link promise. Rates and formats for sponsored content are not published here: contact us for rates with your product, audience and the topic you have in mind. We refuse casino, gambling, CBD and unrelated niches.</p>
+      <p>Brands can reach our readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial. Editorial contributions are by invitation only — sponsorship never buys a byline or a link promise. The package rates above are published and fixed; custom sponsored-article formats are quoted per brief — contact us with your product, audience and the topic you have in mind. We refuse casino, gambling, CBD and unrelated niches.</p>
       <p>Payment is in USD, by card through the secure checkout (Dodo Payments) or a PayPal invoice. Anything I decline, or you cancel before go-live, is refunded in full. Send an inquiry with the form on this page or email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a>. Editorial contributions are by invitation only: see <a href="/contribute">Write for us</a>.</p>
     `
   },
@@ -6513,7 +6513,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
             <li><a href="https://dataengineerhub.blog/practice/">Practice a little, daily</a> — timed mocks and explained questions, closed-book. <a href="https://dataengineerhub.blog/tools/">Or use a free tool</a>.</li>
           </ul>
           <h2>Lead article</h2>
-          <p class="deh-kicker">${escapeHtml(catName(lead))}</p>
+          <p class="deh-kicker">${escapeHtml(catName(lead))}${lead.slug === HOME_LEAD_PIN.slug && HOME_LEAD_PIN.leadLabel ? ' &middot; ' + escapeHtml(HOME_LEAD_PIN.leadLabel) : ''}</p>
           <p class="deh-lead-title"><a href="https://dataengineerhub.blog/articles/${lead.slug}/">${escapeHtml(lead.title)}</a></p>
           ${lead.excerpt ? `<p>${escapeHtml(lead.excerpt)}</p>` : ''}
           <h2>Latest articles</h2>

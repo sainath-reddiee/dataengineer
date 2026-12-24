@@ -316,10 +316,11 @@ const AdvertisePage = () => {
                 contrast, are by invitation only — sponsorship never buys a byline, a link
                 promise, or a say in what our tutorials say.
               </p>
-              <p>Formats: sponsored article, sponsored insertion in an existing guide, announcement, and Tools Hub listing — all labelled Sponsored, edited to our standards.</p>
+              <p>Formats: the packages above, plus sponsored articles and announcements quoted per brief — all labelled Sponsored, edited to our standards. No link insertions into existing editorial.</p>
               <p>
-                Rates for sponsored content are not published here —{' '}
-                <a href="#inquiry" className={linkClass}>contact us for rates</a> with your
+                The package rates above are published and fixed. Custom sponsored-article
+                formats are quoted per brief —{' '}
+                <a href="#inquiry" className={linkClass}>contact us</a> with your
                 product, audience and the topic you have in mind, or email{' '}
                 <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={linkClass}>{SPONSOR_CONTACT_EMAIL}</a>.
                 We refuse casino, gambling, CBD and unrelated niches.

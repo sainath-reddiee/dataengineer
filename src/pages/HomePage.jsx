@@ -245,7 +245,7 @@ const HomePage = () => {
               <SectionHead title="Lead article" actionText="All articles" actionLink="/articles" />
               {lead ? (
                 <>
-                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}</p>
+                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}{lead.slug === HOME_LEAD_PIN.slug && HOME_LEAD_PIN.leadLabel ? ` · ${HOME_LEAD_PIN.leadLabel}` : ''}</p>
                   <h3 className="mb-4 font-serif text-[32px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[44px]">
                     <Link
                       to={`/articles/${lead.slug}`}

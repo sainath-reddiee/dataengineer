@@ -20,7 +20,7 @@ const PERKS = [
   },
   {
     icon: ListChecks,
-    title: '8–9 items that matter',
+    title: 'The items that matter',
     text: 'Pipelines, lakehouses, streaming, data quality, platforms and AI — the write-ups and releases worth a data engineer\'s time.',
   },
   {

@@ -49,6 +49,9 @@ function truncateAnswer(text, max = 520) {
 function isQuestionHeading(text) {
   const q = String(text || '').trim();
   if (q.length < 12 || q.length > 180) return false;
+  // Declarative first-person headings ("What I would do this week" in
+  // Data Stack Weekly) are section titles, not FAQ questions.
+  if (/^what (i|we) (would|do|did|will|learned|built|shipped)\b/i.test(q) && !q.endsWith('?')) return false;
   if (q.endsWith('?')) return true;
   if (/^(how)\s+(do|does|can|could|should|to)\b/i.test(q)) return true;
   // "Why burying LLM calls…" is a section title, not a question.

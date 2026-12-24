@@ -3560,7 +3560,7 @@
       },
       {
         "title": "Write matched and not-matched clauses deliberately",
-        "body": "The WHEN MATCHED clause updates only mutable columns, leaving keys and creation timestamps untouched, and can include a condition such as source updated_at greater than target updated_at to ignore stale corrections arriving out of order. WHEN NOT MATCHED inserts new keys. A WHEN NOT MATCHED BY SOURCE delete clause suits full-snapshot sources where absence means removal, but applying it to incremental batches deletes everything not in the batch, a catastrophic and surprisingly common configuration error. Each clause should map to a stated business rule that a reviewer can verify."
+        "body": "The WHEN MATCHED clause updates only mutable columns, leaving keys and creation timestamps untouched, and can include a condition such as source updated_at greater than target updated_at to ignore stale corrections arriving out of order. WHEN NOT MATCHED inserts new keys. Snowflake MERGE has no WHEN NOT MATCHED BY SOURCE clause (that is BigQuery/Spark syntax): delete-by-absence for full-snapshot sources needs a separate DELETE ... WHERE NOT EXISTS after the MERGE, and applying that delete to incremental batches removes everything not in the batch, a catastrophic and surprisingly common configuration error. Each clause should map to a stated business rule that a reviewer can verify."
       },
       {
         "title": "Mind pruning and warehouse sizing",
@@ -3593,8 +3593,8 @@
       {
         "language": "sql",
         "title": "Full-snapshot variant with delete propagation",
-        "code": "MERGE INTO analytics.product_catalog t\nUSING staging.product_snapshot s\nON t.product_id = s.product_id\nWHEN MATCHED THEN UPDATE SET t.price = s.price, t.active = s.active\nWHEN NOT MATCHED THEN INSERT (product_id, price, active)\n  VALUES (s.product_id, s.price, s.active)\nWHEN NOT MATCHED BY SOURCE THEN DELETE;",
-        "explanation": "Delete propagation belongs only to authoritative full snapshots. Using this shape for incremental batches would delete every row absent from the batch."
+        "code": "MERGE INTO analytics.product_catalog t\nUSING staging.product_snapshot s\nON t.product_id = s.product_id\nWHEN MATCHED THEN UPDATE SET t.price = s.price, t.active = s.active\nWHEN NOT MATCHED THEN INSERT (product_id, price, active)\n  VALUES (s.product_id, s.price, s.active);\n\n-- Snowflake MERGE has no WHEN NOT MATCHED BY SOURCE clause:\n-- delete rows absent from a full snapshot separately, same transaction.\nDELETE FROM analytics.product_catalog t\nWHERE NOT EXISTS (\n  SELECT 1 FROM staging.product_snapshot s\n  WHERE s.product_id = t.product_id\n);",
+        "explanation": "Snowflake has no delete-by-absence MERGE clause, so the DELETE runs separately (same transaction as the MERGE). Delete propagation belongs only to authoritative full snapshots; using this shape for incremental batches would delete every row absent from the batch."
       }
     ],
     "pitfalls": [

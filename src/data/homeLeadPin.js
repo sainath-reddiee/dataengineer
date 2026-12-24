@@ -5,4 +5,5 @@ export const HOME_LEAD_PIN = {
   slug: 'sqlite-import-checkpoint-duplicate-rows-unique-key-transaction',
   pinnedUntil: '2026-12-27',
   reason: 'Guest article launch week',
+  leadLabel: 'Guest editorial — unpaid',
 };

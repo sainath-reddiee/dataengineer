@@ -126,8 +126,8 @@ const TermsOfServicePage = () => {
           <p>
             Brands may also reach readers through clearly labelled sponsored articles and announcements.
             Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as
-            editorial; commercial links are disclosed. Rates and formats for sponsored content are provided
-            on request via the Advertise page or by email, and are not published as a rate card. We refuse
+            editorial; commercial links are disclosed. Package rates are published on the Advertise
+            page; custom sponsored-article formats are quoted on request by email. We refuse
             casino, gambling, CBD and unrelated niches, and we may decline any sponsored piece that does not
             meet our editorial standards.
           </p>

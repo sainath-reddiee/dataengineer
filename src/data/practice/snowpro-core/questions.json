@@ -1502,15 +1502,15 @@
     "topicSlug": "transformations",
     "difficulty": "medium",
     "type": "single",
-    "stem": "In a MERGE, you want to UPDATE matching rows, INSERT new rows, and DELETE rows that no longer appear in the source. Which clauses do you need?",
+    "stem": "In Snowflake, you want to UPDATE matching rows, INSERT new rows, and DELETE rows that no longer appear in a full-snapshot source. Which pattern is correct?",
     "options": [
       { "id": "a", "text": "Only WHEN MATCHED THEN UPDATE — relying on the built-in defaults for retries and timeouts" },
-      { "id": "b", "text": "WHEN MATCHED THEN UPDATE, WHEN NOT MATCHED THEN INSERT, WHEN NOT MATCHED BY SOURCE THEN DELETE" },
-      { "id": "c", "text": "MERGE doesn't support DELETE; use a separate DELETE statement, handled downstream by whoever consumes the output" },
+      { "id": "b", "text": "MERGE with WHEN MATCHED / WHEN NOT MATCHED, plus a separate DELETE for rows absent from the source" },
+      { "id": "c", "text": "WHEN MATCHED THEN UPDATE, WHEN NOT MATCHED THEN INSERT, WHEN NOT MATCHED BY SOURCE THEN DELETE" },
       { "id": "d", "text": "WHEN MATCHED THEN INSERT ... RETURNING ACTION — scoped to the whole account instead of the affected objects" }
     ],
     "correctIds": ["b"],
-    "explanation": "A full synchronisation MERGE needs all three branches. `WHEN MATCHED THEN UPDATE` applies changes to rows present on both sides; `WHEN NOT MATCHED THEN INSERT` adds source rows the target lacks; and `WHEN NOT MATCHED BY SOURCE THEN DELETE` removes target rows that have vanished from the source — the branch people forget, leaving deleted customers immortal in the warehouse. Each branch can carry its own additional condition, so updates can be limited to rows whose values actually changed, avoiding pointless partition rewrites.\n\nUpdate-only MERGE is an upsert, not a sync. MERGE fully supports DELETE, in both the matched and not-matched-by-source forms, so a separate delete statement is unnecessary. The invented `RETURNING ACTION` syntax does not exist. Two production guards: deduplicate the source first, because duplicate matches raise errors or corrupt results, and be certain the source is a complete snapshot before enabling the delete branch — a partial feed plus `NOT MATCHED BY SOURCE` is a mass-deletion incident.",
+    "explanation": "Snowflake MERGE supports WHEN MATCHED (UPDATE or DELETE) and WHEN NOT MATCHED (INSERT), but it has no WHEN NOT MATCHED BY SOURCE clause — that is BigQuery/Spark syntax and Snowflake rejects it. A full synchronisation therefore pairs the MERGE with a separate `DELETE FROM target WHERE NOT EXISTS (SELECT 1 FROM source WHERE source.key = target.key)`, ideally in the same transaction so readers never see a half-synced table.\n\nUpdate-only MERGE is an upsert, not a sync: rows deleted upstream stay immortal in the warehouse. The invented `RETURNING ACTION` syntax does not exist. Two production guards: deduplicate the source first, because duplicate matches raise errors, and be certain the source is a complete snapshot before running the delete — a partial feed plus delete-by-absence is a mass-deletion incident.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/merge"
     ],
