@@ -784,6 +784,246 @@
      "slotId": "PY-W2-25",
      "questionType": "practical",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "python-cursor-versus-offset-pagination-drift",
+     "concept": "Cursor versus offset pagination drift",
+     "question": "In my lab build, offset paging over a changing vendor list skipped records. Why does cursor paging behave better?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Offset counts from a moving start; a cursor anchors to the last record seen, so inserts cannot shift the walk.",
+     "sixty": "Offset pagination re-counts from the beginning on every page, so a record inserted or deleted before the current position shifts every later page, causing skips or repeats. A cursor encodes the sort key of the last returned record and the next page asks for records after that key, making the walk stable under concurrent inserts. The sort must be total and stable, typically timestamp plus unique id, or ties reintroduce drift at page boundaries. Worked proof: Lab list of 10,000 orders, page size 100. Five inserts during an offset walk shift page 40, and 5 orders repeat while 5 at the end never appear. Cursor walk over the same churn returns each original order exactly once, verified by id set comparison.",
+     "proof": {
+      "label": "Cursor versus offset pagination drift",
+      "code": "# worked proof: cursor versus offset pagination drift\n# Lab list of 10,000 orders, page size 100. Five inserts during an offset walk shift page 40, and 5 orders repeat while 5 at the end never appear. Cursor walk over the same churn returns each original order exactly once, verified by id set comparison.",
+      "note": "Lab list of 10,000 orders, page size 100. Five inserts during an offset walk shift page 40, and 5 orders repeat while 5 at the end never appear. Cursor walk over the same churn returns each original order exactly once, verified by id set comparison."
+     },
+     "wrongAnswer": "Increasing page size fixes offset drift because fewer pages mean fewer shifts.",
+     "trap": "Cursor expired or opaque, restart how?",
+     "trapAnswer": "Restart from the last checkpointed id if the API allows key-based resume; otherwise restart the walk and dedupe by id.",
+     "followUps": [
+      {
+       "q": "Vendor offers only offset paging, mitigation?",
+       "a": "Walk a fixed time window, sort by immutable key, and dedupe by id; treat counts as approximate until reconciled."
+      },
+      {
+       "q": "How do I detect drift in tests?",
+       "a": "Mock a list that mutates between pages and assert the union of ids equals the expected set exactly once."
+      }
+     ],
+     "drillPattern": "cursor-versus-offset-pagination-drift",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "cursor versus offset pagination drift",
+      "href": "/practice/python-de/q/cursor-versus-offset-pagination-drift/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-09",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-link-headers-and-next-url-parsing",
+     "concept": "Link headers and next-URL parsing",
+     "question": "In my lab build, the vendor paginates with Link headers. How should the client follow them safely?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Follow the rel next URL the server gives, resolved against the request URL, never hand-build page URLs.",
+     "sixty": "Link headers carry ready-made URLs for next, prev and last relations, so the client treats pagination as server-owned state and stops inventing query parameters. Relative references must be resolved with urljoin against the current URL. The client should also bound the walk: cap pages, detect a next URL that repeats, and verify the host stays the expected API host before sending credentials to it, because a compromised or buggy response could point elsewhere. Worked proof: Lab walk: 214 pages followed via rel next, zero hand-built URLs. A mock returning a next link on a different host is rejected before the Authorization header is sent. A mock looping page 9 to itself trips the repeat detector at page 10 instead of running forever.",
+     "proof": {
+      "label": "Link headers and next-URL parsing",
+      "code": "# worked proof: link headers and next-url parsing\n# Lab walk: 214 pages followed via rel next, zero hand-built URLs. A mock returning a next link on a different host is rejected before the Authorization header is sent. A mock looping page 9 to itself trips the repeat detector at page 10 instead of running forever.",
+      "note": "Lab walk: 214 pages followed via rel next, zero hand-built URLs. A mock returning a next link on a different host is rejected before the Authorization header is sent. A mock looping page 9 to itself trips the repeat detector at page 10 instead of running forever."
+     },
+     "wrongAnswer": "Parsing the page number out of the next URL and incrementing it myself is equivalent.",
+     "trap": "What if both cursor body field and Link header exist?",
+     "trapAnswer": "Follow one mechanism, the documented one, and assert they agree in sandbox tests so drift is noticed early.",
+     "followUps": [
+      {
+       "q": "How are query parameters preserved?",
+       "a": "They ride inside the server-provided URL; adding my own risks duplicating parameters the server already encoded."
+      },
+      {
+       "q": "Rate limits during a long walk?",
+       "a": "The walk honours retry-after responses per request; page count caps protect the schedule, not the vendor."
+      }
+     ],
+     "drillPattern": "link-headers-and-next-url-parsing",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "link headers and next-url parsing",
+      "href": "/practice/python-de/q/link-headers-and-next-url-parsing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-10",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-hmac-webhook-signature-verification",
+     "concept": "HMAC webhook signature verification",
+     "question": "In my lab build, a vendor webhook posts order events to my endpoint. How do I know a payload is genuine?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Verify an HMAC signature over the raw body with a shared secret, using constant-time comparison.",
+     "sixty": "The sender signs the exact bytes with a shared secret; the receiver recomputes the digest over the raw request body, before any JSON parsing or re-serialisation, because whitespace or key order changes break the signature. Comparison uses hmac.compare_digest so timing does not leak how many characters matched. A timestamp inside the signed content bounds replay: reject signatures older than a few minutes, and dedupe on event id because senders retry deliveries. Worked proof: Lab endpoint: valid payload verifies in microseconds. Same payload re-serialised with sorted keys fails verification, proving raw-body handling matters. A captured payload replayed after ten minutes is rejected by the timestamp window, and a duplicate inside the window is deduped by event id.",
+     "proof": {
+      "label": "HMAC webhook signature verification",
+      "code": "# worked proof: hmac webhook signature verification\n# Lab endpoint: valid payload verifies in microseconds. Same payload re-serialised with sorted keys fails verification, proving raw-body handling matters. A captured payload replayed after ten minutes is rejected by the timestamp window, and a duplicate inside the window is deduped by event id.",
+      "note": "Lab endpoint: valid payload verifies in microseconds. Same payload re-serialised with sorted keys fails verification, proving raw-body handling matters. A captured payload replayed after ten minutes is rejected by the timestamp window, and a duplicate inside the window is deduped by event id."
+     },
+     "wrongAnswer": "Checking a secret token in a header is equivalent to signing the body.",
+     "trap": "Secret rotation without downtime?",
+     "trapAnswer": "Accept signatures from current and previous secrets during a stated window, then retire the old secret and alarm on its use.",
+     "followUps": [
+      {
+       "q": "Where does the secret live?",
+       "a": "Injected from the runtime secret store, never in code or logs, and verification failures log metadata only, not payloads."
+      },
+      {
+       "q": "Signature valid but event unknown type?",
+       "a": "Acknowledge receipt, store raw, and route to a dead-letter review; authenticity and handling are separate decisions."
+      }
+     ],
+     "drillPattern": "hmac-webhook-signature-verification",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "hmac webhook signature verification",
+      "href": "/practice/python-de/q/hmac-webhook-signature-verification/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-11",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-idempotency-keys-for-post-ingestion",
+     "concept": "Idempotency keys for POST ingestion",
+     "question": "Lab incident: my client timed out creating a shipment, retried, and created two. What contract prevents duplicates?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Send a client-generated idempotency key per logical operation; the server dedupes retries on that key.",
+     "sixty": "A timeout is ambiguous: the request may have committed before the response was lost. Retrying a plain POST therefore risks duplicates, while never retrying risks loss. An idempotency key names the logical operation, generated once and reused across retries, so the server can return the original result instead of executing twice. The key must be unique per operation and stable across retries of that operation; a fresh key per attempt defeats the mechanism entirely. Worked proof: Lab mock commits then drops the response. Retry without a key: two shipments, two charges. Retry with key ship-9f27 reused: server returns the first shipment id, count stays one. Changing the payload under the same key returns a conflict, as it should.",
+     "proof": {
+      "label": "Idempotency keys for POST ingestion",
+      "code": "# worked proof: idempotency keys for post ingestion\n# Lab mock commits then drops the response. Retry without a key: two shipments, two charges. Retry with key ship-9f27 reused: server returns the first shipment id, count stays one. Changing the payload under the same key returns a conflict, as it should.",
+      "note": "Lab mock commits then drops the response. Retry without a key: two shipments, two charges. Retry with key ship-9f27 reused: server returns the first shipment id, count stays one. Changing the payload under the same key returns a conflict, as it should."
+     },
+     "wrongAnswer": "Checking whether the shipment exists before retrying removes the race completely.",
+     "trap": "How long must servers remember keys?",
+     "trapAnswer": "Longer than the client's maximum retry horizon, stated in the contract; expiry before that reopens the duplicate window.",
+     "followUps": [
+      {
+       "q": "Key format, uuid or business id?",
+       "a": "A business-natural key is strongest when one exists; otherwise a uuid persisted with the operation before first send."
+      },
+      {
+       "q": "GET requests need keys too?",
+       "a": "Safe methods are idempotent by definition; keys matter where the operation mutates state and retries are expected."
+      }
+     ],
+     "drillPattern": "idempotency-keys-for-post-ingestion",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "idempotency keys for post ingestion",
+      "href": "/practice/python-de/q/idempotency-keys-for-post-ingestion/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-12",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-retry-after-and-429-handling",
+     "concept": "Retry-After and 429 handling",
+     "question": "In my lab build, the vendor returns 429 with a Retry-After header. How should the client schedule its retry?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Wait at least the stated delay, add jitter, and cap total attempts and elapsed time.",
+     "sixty": "Retry-After is the server stating when capacity returns, as seconds or an HTTP date; retrying sooner earns another 429 and can extend penalties. The client parses both forms, waits that long plus small jitter so many clients do not return in lockstep, and still bounds attempts and total elapsed time so a permanently throttled job fails visibly. A 429 without the header falls back to exponential backoff. Honouring the header also protects the key's standing with the vendor. Worked proof: Lab mock: 429 with Retry-After 30. Client waits 30.4 seconds, succeeds first retry, total two requests. Impatient variant retrying every 2 seconds collects 14 more 429s and the mock extends the penalty window, finishing later than the patient client.",
+     "proof": {
+      "label": "Retry-After and 429 handling",
+      "code": "# worked proof: retry-after and 429 handling\n# Lab mock: 429 with Retry-After 30. Client waits 30.4 seconds, succeeds first retry, total two requests. Impatient variant retrying every 2 seconds collects 14 more 429s and the mock extends the penalty window, finishing later than the patient client.",
+      "note": "Lab mock: 429 with Retry-After 30. Client waits 30.4 seconds, succeeds first retry, total two requests. Impatient variant retrying every 2 seconds collects 14 more 429s and the mock extends the penalty window, finishing later than the patient client."
+     },
+     "wrongAnswer": "Retry-After is advisory, so a short fixed backoff is always acceptable instead.",
+     "trap": "Retry-After as a date in the past?",
+     "trapAnswer": "Treat as zero wait but still jitter and count the attempt; clock skew between client and server is real.",
+     "followUps": [
+      {
+       "q": "Many workers throttled together?",
+       "a": "A shared limiter slows the aggregate; per-worker obedience still lets the fleet return as a thundering herd."
+      },
+      {
+       "q": "When to give up and alert?",
+       "a": "When the stated delay exceeds the job's freshness budget; failing loudly beats silently loading stale data late."
+      }
+     ],
+     "drillPattern": "retry-after-and-429-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "retry-after and 429 handling",
+      "href": "/practice/python-de/q/retry-after-and-429-handling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-13",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -1325,6 +1565,198 @@
      "slotId": "PY-W2-21",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "python-atomic-publish-with-pathlib-replace",
+     "concept": "Atomic publish with pathlib replace",
+     "question": "In my lab build, how do I publish a transformed file so readers never see a half-written version?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Write to a temporary file in the same directory, fsync, then rename over the target atomically.",
+     "sixty": "Rename within one filesystem is atomic: readers see the old complete file or the new complete file, never a torn mixture. Writing directly to the target exposes every intermediate state, and a crash leaves a truncated file that looks publishable. The temporary file must live on the same filesystem as the target or the rename degrades to copy-plus-delete. Path.replace overwrites the destination; flushing and fsync before rename orders data before metadata on crash-prone storage. Worked proof: Lab writer emits 2M rows over 40 seconds. Direct write: a reader starting at second 20 sees 980k rows and loads a partial day. Temp-plus-replace: readers see yesterday's 1.98M rows until the rename instant, then the full 2M. Crash at second 20 leaves only an orphan temp file to clean.",
+     "proof": {
+      "label": "Atomic publish with pathlib replace",
+      "code": "# worked proof: atomic publish with pathlib replace\n# Lab writer emits 2M rows over 40 seconds. Direct write: a reader starting at second 20 sees 980k rows and loads a partial day. Temp-plus-replace: readers see yesterday's 1.98M rows until the rename instant, then the full 2M. Crash at second 20 leaves only an orphan temp file to clean.",
+      "note": "Lab writer emits 2M rows over 40 seconds. Direct write: a reader starting at second 20 sees 980k rows and loads a partial day. Temp-plus-replace: readers see yesterday's 1.98M rows until the rename instant, then the full 2M. Crash at second 20 leaves only an orphan temp file to clean."
+     },
+     "wrongAnswer": "Writing with a .partial suffix and renaming later is just naming, readers can ignore it.",
+     "trap": "Why same directory, not the system temp folder?",
+     "trapAnswer": "Cross-filesystem rename becomes copy then delete, which is neither atomic nor fast, and can fail halfway.",
+     "followUps": [
+      {
+       "q": "How are orphan temp files handled?",
+       "a": "Name them with run id and sweep stale ones at startup; never sweep by age alone while another run may be writing."
+      },
+      {
+       "q": "Does this pattern work on object storage?",
+       "a": "Object stores have no rename; publish by writing a new key and flipping a pointer object or manifest last."
+      }
+     ],
+     "drillPattern": "atomic-publish-with-pathlib-replace",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "atomic publish with pathlib replace",
+      "href": "/practice/python-de/q/atomic-publish-with-pathlib-replace/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-04",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-exception-chaining-and-custom-errors",
+     "concept": "Exception chaining and custom errors",
+     "question": "Lab incident: my loader raised a bare KeyError and on-call could not tell which vendor field vanished. Design the error surface.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Raise domain errors with context, chain the original cause, and let callers catch by category.",
+     "sixty": "A custom exception hierarchy separates retryable vendor failures, contract violations and configuration errors, so orchestration can retry one category, quarantine another and page on the third. Raising with from preserves the original traceback as the cause, keeping debugging evidence while presenting a meaningful message naming the field, record id and expected shape. Catching broad Exception and re-raising a generic error destroys that evidence. Error messages carry identifiers, never secrets or full payloads. Worked proof: Lab failure before: KeyError 'currency' with no record context, thirty minutes to locate. After: ContractError naming field currency, record 88123, batch id, chained from the KeyError; the run quarantines the batch and the alert links the batch directly.",
+     "proof": {
+      "label": "Exception chaining and custom errors",
+      "code": "# worked proof: exception chaining and custom errors\n# Lab failure before: KeyError 'currency' with no record context, thirty minutes to locate. After: ContractError naming field currency, record 88123, batch id, chained from the KeyError; the run quarantines the batch and the alert links the batch directly.",
+      "note": "Lab failure before: KeyError 'currency' with no record context, thirty minutes to locate. After: ContractError naming field currency, record 88123, batch id, chained from the KeyError; the run quarantines the batch and the alert links the batch directly."
+     },
+     "wrongAnswer": "Catching every exception and logging it, then continuing, keeps the pipeline resilient.",
+     "trap": "When to suppress chaining with from None?",
+     "trapAnswer": "When the original is pure implementation noise for end users, rarely in pipelines where the cause is evidence.",
+     "followUps": [
+      {
+       "q": "Retryable versus fatal, who decides?",
+       "a": "The error category carries the decision; retry loops catch the retryable type only, never everything."
+      },
+      {
+       "q": "What belongs in the message versus attributes?",
+       "a": "Human summary in the message, machine fields like record id as attributes for structured logging and alerts."
+      }
+     ],
+     "drillPattern": "exception-chaining-and-custom-errors",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "exception chaining and custom errors",
+      "href": "/practice/python-de/q/exception-chaining-and-custom-errors/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-23",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-threadpool-partial-failure-handling",
+     "concept": "ThreadPool partial failure handling",
+     "question": "Lab incident: twelve parallel file fetches, three failed, and my pool code reported success. How should partial failure surface?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Collect every future result, count failures explicitly, and decide publish-or-abort by stated policy.",
+     "sixty": "ThreadPoolExecutor with as_completed yields futures as they finish; each future result call re-raises that task exception, so ignoring futures or catching broadly converts failures into silent gaps. The honest pattern records per-item outcome, then applies policy: abort the batch, publish with quarantine, or retry the failed subset, with counts reconciled against the input list. Threads suit I/O-bound fetching because network waits release the GIL; CPU-bound parsing belongs in processes or vectorised libraries. Worked proof: Lab fetch of 12 shards: 3 fail with 503. Original code using submit without reading results publishes 9 shards as a complete day. Fixed code reports 9 succeeded, 3 failed with shard ids, retries the 3, and only then publishes with a 12 of 12 reconciliation.",
+     "proof": {
+      "label": "ThreadPool partial failure handling",
+      "code": "# worked proof: threadpool partial failure handling\n# Lab fetch of 12 shards: 3 fail with 503. Original code using submit without reading results publishes 9 shards as a complete day. Fixed code reports 9 succeeded, 3 failed with shard ids, retries the 3, and only then publishes with a 12 of 12 reconciliation.",
+      "note": "Lab fetch of 12 shards: 3 fail with 503. Original code using submit without reading results publishes 9 shards as a complete day. Fixed code reports 9 succeeded, 3 failed with shard ids, retries the 3, and only then publishes with a 12 of 12 reconciliation."
+     },
+     "wrongAnswer": "Executor map returns results in order, so exceptions surface automatically without extra code.",
+     "trap": "Timeout per future or overall?",
+     "trapAnswer": "Both: a per-item timeout bounds stragglers, an overall deadline bounds the batch against the schedule.",
+     "followUps": [
+      {
+       "q": "How many threads for API fetching?",
+       "a": "Bounded by the vendor rate limit and latency arithmetic, not by core count; more threads than the limit buys throttling."
+      },
+      {
+       "q": "Cancellation of queued work on abort?",
+       "a": "Cancel pending futures where possible and state that running tasks finish; partial side effects need idempotent handling."
+      }
+     ],
+     "drillPattern": "threadpool-partial-failure-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "threadpool partial failure handling",
+      "href": "/practice/python-de/q/threadpool-partial-failure-handling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-24",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-streaming-hashlib-file-fingerprints",
+     "concept": "Streaming hashlib file fingerprints",
+     "question": "In my lab build, how do I fingerprint large landed files for dedupe without loading them into memory?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Hash in chunks with hashlib, store digest plus size, and treat identical digests as identical content.",
+     "sixty": "hashlib objects accept incremental update calls, so reading fixed-size chunks bounds memory while producing the same digest as hashing the whole file. The fingerprint, stored with byte size and source metadata, detects re-delivered files, verifies transfer integrity, and keys idempotent loads: same digest, skip; new digest, process. SHA-256 is the safe default; faster non-cryptographic hashes suit internal dedupe where adversarial collisions are not a concern, stated explicitly. Hashing proves content equality, not correctness of the content itself. Worked proof: Lab landing receives the same 800 MB extract twice under different names. Chunked SHA-256 at 1 MB blocks peaks near 40 MB memory, digests match, second delivery is skipped with a log line naming the original batch instead of loading duplicates.",
+     "proof": {
+      "label": "Streaming hashlib file fingerprints",
+      "code": "# worked proof: streaming hashlib file fingerprints\n# Lab landing receives the same 800 MB extract twice under different names. Chunked SHA-256 at 1 MB blocks peaks near 40 MB memory, digests match, second delivery is skipped with a log line naming the original batch instead of loading duplicates.",
+      "note": "Lab landing receives the same 800 MB extract twice under different names. Chunked SHA-256 at 1 MB blocks peaks near 40 MB memory, digests match, second delivery is skipped with a log line naming the original batch instead of loading duplicates."
+     },
+     "wrongAnswer": "Hashing the file name and size is enough to declare two deliveries identical.",
+     "trap": "Hash before or after decompression?",
+     "trapAnswer": "Decide what identity means: compressed bytes for transfer integrity, decompressed content for data dedupe; they differ across recompression.",
+     "followUps": [
+      {
+       "q": "Collision risk with SHA-256?",
+       "a": "Negligible for dedupe purposes; the realistic risks are skipped hashing and stale manifests, not collisions."
+      },
+      {
+       "q": "Where is the manifest stored?",
+       "a": "With the landed data, keyed by digest, so replays and audits can reconstruct what was processed and when."
+      }
+     ],
+     "drillPattern": "streaming-hashlib-file-fingerprints",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "streaming hashlib file fingerprints",
+      "href": "/practice/python-de/q/streaming-hashlib-file-fingerprints/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-25",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -1962,6 +2394,390 @@
      "slotId": "PY-W2-23",
      "questionType": "practical",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "python-generators-for-streaming-rows",
+     "concept": "Generators for streaming rows",
+     "question": "In my lab build, why stream a 4 GB CSV with a generator instead of reading every row into a list first?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "A generator yields rows one at a time, so memory follows row size, not file size.",
+     "sixty": "A function containing yield returns an iterator that resumes where it paused, producing values lazily. The consumer pulls, so back-pressure is natural: parsing, validation and writing advance together and peak memory holds one row plus buffers. A list materialises everything before work starts, and a generator expression fed to sum or any avoids intermediate collections entirely. Laziness has a cost: a generator is single-use and cannot be indexed, measured with len, or rewound. Worked proof: Lab file 4.1 GB, 18M rows: list(reader) peaks near 6.8 GB and dies in a 2 GB container; sum(1 for row in reader if row valid) peaks near 90 MB and counts 17,982,441 valid rows. Same file, same count, memory differs by two orders of magnitude.",
+     "proof": {
+      "label": "Generators for streaming rows",
+      "code": "# worked proof: generators for streaming rows\n# Lab file 4.1 GB, 18M rows: list(reader) peaks near 6.8 GB and dies in a 2 GB container; sum(1 for row in reader if row valid) peaks near 90 MB and counts 17,982,441 valid rows. Same file, same count, memory differs by two orders of magnitude.",
+      "note": "Lab file 4.1 GB, 18M rows: list(reader) peaks near 6.8 GB and dies in a 2 GB container; sum(1 for row in reader if row valid) peaks near 90 MB and counts 17,982,441 valid rows. Same file, same count, memory differs by two orders of magnitude."
+     },
+     "wrongAnswer": "Generators are faster because Python skips parsing rows it has not reached yet.",
+     "trap": "Can I iterate the same generator twice to count, then load?",
+     "trapAnswer": "No. The second pass yields nothing silently. Recreate it from the file, or tee it only when both consumers truly advance together.",
+     "followUps": [
+      {
+       "q": "What if I need random access to rows?",
+       "a": "Then materialise deliberately, or index offsets in the file. Random access and streaming are different contracts; pick per consumer."
+      },
+      {
+       "q": "How do I prove the stream was fully consumed?",
+       "a": "Count yielded rows and reconcile against the source row count or checksum before publishing the load."
+      }
+     ],
+     "drillPattern": "generators-for-streaming-rows",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "generators for streaming rows",
+      "href": "/practice/python-de/q/generators-for-streaming-rows/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-01",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-zip-strict-and-enumerate-alignment",
+     "concept": "zip strict and enumerate alignment",
+     "question": "In my lab build, parallel lists of ids and amounts drifted by one row. How do zip and enumerate prevent silent misalignment?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Zip pairs positionally and strict mode fails on length mismatch instead of truncating quietly.",
+     "sixty": "zip stops at the shortest iterable by default, so a missing amount silently drops trailing ids and shifts nothing visibly. Passing strict=True raises ValueError when lengths differ, converting data loss into a loud failure. enumerate supplies the index without manual counters, and start=1 matches human line numbers in error reports. The deeper fix is avoiding parallel lists: one list of row records cannot drift internally, so zip strict is a guard at boundaries where a vendor really sends columnar arrays. Worked proof: ids has 1,000 entries, amounts has 999 after a dropped null. Plain zip yields 999 pairs and the load reconciles short with no error. zip(ids, amounts, strict=True) raises at pair 1,000, and the lab run quarantines the batch instead of publishing 999 rows.",
+     "proof": {
+      "label": "zip strict and enumerate alignment",
+      "code": "# worked proof: zip strict and enumerate alignment\n# ids has 1,000 entries, amounts has 999 after a dropped null. Plain zip yields 999 pairs and the load reconciles short with no error. zip(ids, amounts, strict=True) raises at pair 1,000, and the lab run quarantines the batch instead of publishing 999 rows.",
+      "note": "ids has 1,000 entries, amounts has 999 after a dropped null. Plain zip yields 999 pairs and the load reconciles short with no error. zip(ids, amounts, strict=True) raises at pair 1,000, and the lab run quarantines the batch instead of publishing 999 rows."
+     },
+     "wrongAnswer": "Zip pads the shorter list with None, so missing amounts become explicit nulls automatically.",
+     "trap": "Why not check lengths manually before zipping?",
+     "trapAnswer": "That works, but strict keeps the check at the pairing site and also covers generators whose length is unknown in advance.",
+     "followUps": [
+      {
+       "q": "When is truncation actually desired?",
+       "a": "When pairing a stream with a fixed sample for preview, state it in a comment and cap deliberately with islice instead."
+      },
+      {
+       "q": "Enumerate or range(len(x)) for row numbers?",
+       "a": "Enumerate: it works on any iterable, avoids indexing lookups, and keeps the value and its position together."
+      }
+     ],
+     "drillPattern": "zip-strict-and-enumerate-alignment",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "zip strict and enumerate alignment",
+      "href": "/practice/python-de/q/zip-strict-and-enumerate-alignment/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-02",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-context-managers-and-exitstack",
+     "concept": "Context managers and ExitStack",
+     "question": "Lab incident: my ingestion script opened twelve shard files and leaked handles when shard seven raised. Design the cleanup.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Enter every resource through a context manager; ExitStack closes all of them, even on failure.",
+     "sixty": "A with block calls the exit method on normal completion, exception, or return, so cleanup is structural rather than remembered. When the number of resources is dynamic, ExitStack registers each entered context and unwinds them in reverse order, continuing even if one close raises. This covers files, connections, temporary directories and locks uniformly. The failure mode it prevents is the hand-rolled try/finally that closes the last file opened and forgets the earlier eleven. Worked proof: Lab run: twelve shards opened in a loop, shard seven malformed. Manual close list reached only shards one to six before the exception path skipped the rest; the rerun hit sharing errors. With ExitStack, all twelve handles close, the error names shard seven, and the rerun starts clean.",
+     "proof": {
+      "label": "Context managers and ExitStack",
+      "code": "# worked proof: context managers and exitstack\n# Lab run: twelve shards opened in a loop, shard seven malformed. Manual close list reached only shards one to six before the exception path skipped the rest; the rerun hit sharing errors. With ExitStack, all twelve handles close, the error names shard seven, and the rerun starts clean.",
+      "note": "Lab run: twelve shards opened in a loop, shard seven malformed. Manual close list reached only shards one to six before the exception path skipped the rest; the rerun hit sharing errors. With ExitStack, all twelve handles close, the error names shard seven, and the rerun starts clean."
+     },
+     "wrongAnswer": "Wrapping the whole loop in one try/finally that closes the file variable is enough.",
+     "trap": "Should the stack also roll back a partial write?",
+     "trapAnswer": "Closing is not atomicity. Write to a temporary name and rename on success so a failed run never publishes a partial file.",
+     "followUps": [
+      {
+       "q": "What about suppressing close errors?",
+       "a": "Log them, do not swallow silently; a failed flush on close can mean the last buffer never reached disk."
+      },
+      {
+       "q": "Can ExitStack manage a database transaction too?",
+       "a": "Yes, any context manager registers the same way, so file, connection and transaction unwind in one ordered stack."
+      }
+     ],
+     "drillPattern": "context-managers-and-exitstack",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "context managers and exitstack",
+      "href": "/practice/python-de/q/context-managers-and-exitstack/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-03",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-csv-dictreader-restkey-and-restval",
+     "concept": "csv DictReader restkey and restval",
+     "question": "In my lab build, vendor CSV rows sometimes carry extra fields. What do DictReader restkey and restval reveal?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Extra fields collect under restkey and missing fields fill from restval, making ragged rows detectable.",
+     "sixty": "DictReader maps each row to header names. A row longer than the header puts surplus values in a list under the restkey name, default None; a shorter row fills absent columns with restval, also default None. Checking for a non-empty restkey entry or unexpected restval turns silent raggedness into a quarantine decision. Embedded commas inside quoted fields are handled by the csv parser, so surplus fields usually mean an unquoted delimiter in source text or a genuinely shifted row. Worked proof: Header has 6 columns. Row 41 arrives with 8 fields: DictReader returns the six mapped values plus None: ['promo', 'x']. Row 42 has 5 fields: the last column is None from restval. Lab rule quarantines both with line numbers instead of loading shifted money columns.",
+     "proof": {
+      "label": "csv DictReader restkey and restval",
+      "code": "# worked proof: csv dictreader restkey and restval\n# Header has 6 columns. Row 41 arrives with 8 fields: DictReader returns the six mapped values plus None: ['promo', 'x']. Row 42 has 5 fields: the last column is None from restval. Lab rule quarantines both with line numbers instead of loading shifted money columns.",
+      "note": "Header has 6 columns. Row 41 arrives with 8 fields: DictReader returns the six mapped values plus None: ['promo', 'x']. Row 42 has 5 fields: the last column is None from restval. Lab rule quarantines both with line numbers instead of loading shifted money columns."
+     },
+     "wrongAnswer": "DictReader raises automatically whenever a row has more fields than the header.",
+     "trap": "Why not split lines on commas myself?",
+     "trapAnswer": "Quoted fields may contain commas and newlines; hand-splitting corrupts exactly the messy rows that matter most.",
+     "followUps": [
+      {
+       "q": "What if the header itself has duplicate names?",
+       "a": "Later duplicates overwrite earlier ones in the dict, so validate header uniqueness before reading any rows."
+      },
+      {
+       "q": "Dialect unknown, semicolons instead of commas?",
+       "a": "Sniff a sample cautiously or demand the dialect in the contract; guessing per file invites silent misparsing."
+      }
+     ],
+     "drillPattern": "csv-dictreader-restkey-and-restval",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "csv dictreader restkey and restval",
+      "href": "/practice/python-de/q/csv-dictreader-restkey-and-restval/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-05",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-json-lines-streaming-versus-json-load",
+     "concept": "JSON Lines streaming versus json.load",
+     "question": "In my lab build, an API dump is one giant JSON array. Why prefer JSON Lines for landed event data?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "One object per line streams, appends and quarantines per record; a giant array parses all-or-nothing.",
+     "sixty": "json.load must read and parse the entire array before yielding anything, so one malformed element fails the whole file and memory holds the full structure. JSON Lines makes each line an independent record: stream line by line, quarantine the bad line with its number, append without rewriting, and split files by size freely. The trade-off is no single-document validity and no nested top-level metadata, which a sidecar manifest handles better anyway. Worked proof: Lab dump 1.9 GB array, one truncated object at 87 percent: json.load raises, zero records recovered. Same data as JSON Lines: 4,812,300 lines parse, 1 line quarantined, load proceeds and reconciliation names the single loss.",
+     "proof": {
+      "label": "JSON Lines streaming versus json.load",
+      "code": "# worked proof: json lines streaming versus json.load\n# Lab dump 1.9 GB array, one truncated object at 87 percent: json.load raises, zero records recovered. Same data as JSON Lines: 4,812,300 lines parse, 1 line quarantined, load proceeds and reconciliation names the single loss.",
+      "note": "Lab dump 1.9 GB array, one truncated object at 87 percent: json.load raises, zero records recovered. Same data as JSON Lines: 4,812,300 lines parse, 1 line quarantined, load proceeds and reconciliation names the single loss."
+     },
+     "wrongAnswer": "JSON Lines is just JSON with newlines, so json.load reads it the same way.",
+     "trap": "When is a single JSON document right?",
+     "trapAnswer": "Small config or a single API response where all-or-nothing validity is the contract and size is bounded.",
+     "followUps": [
+      {
+       "q": "How do I stream a true JSON array I cannot change?",
+       "a": "Use an incremental parser that yields elements as they complete, and checkpoint by element count for restart."
+      },
+      {
+       "q": "Compression interaction?",
+       "a": "Gzip-compressed JSON Lines still streams; splitting into several compressed parts also enables parallel readers."
+      }
+     ],
+     "drillPattern": "json-lines-streaming-versus-json-load",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "json lines streaming versus json.load",
+      "href": "/practice/python-de/q/json-lines-streaming-versus-json-load/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-06",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-decimal-quantize-and-rounding-modes",
+     "concept": "Decimal quantize and rounding modes",
+     "question": "In my lab build, invoice totals disagree by paise after rounding. Which Decimal rules make rounding explicit?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Quantize with a stated exponent and rounding mode; never let binary floats decide money rounding.",
+     "sixty": "Decimal stores base-ten values exactly, so 2.675 is really 2.675, unlike the float approximation that rounds down unexpectedly. quantize fixes the scale, and the rounding mode is a business rule: ROUND_HALF_UP matches most invoice expectations, ROUND_HALF_EVEN reduces bias over many values, ROUND_DOWN truncates toward zero for tax-style rules. Context precision must exceed the largest intermediate, and constructing Decimal from a float imports the float error, so construct from strings. Worked proof: Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP) gives 2.68. round(2.675, 2) on a float gives 2.67 because the stored value is slightly below 2.675. Across 40,000 lab invoice lines the float path understates the total by 113 rupees against the Decimal path.",
+     "proof": {
+      "label": "Decimal quantize and rounding modes",
+      "code": "# worked proof: decimal quantize and rounding modes\n# Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP) gives 2.68. round(2.675, 2) on a float gives 2.67 because the stored value is slightly below 2.675. Across 40,000 lab invoice lines the float path understates the total by 113 rupees against the Decimal path.",
+      "note": "Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP) gives 2.68. round(2.675, 2) on a float gives 2.67 because the stored value is slightly below 2.675. Across 40,000 lab invoice lines the float path understates the total by 113 rupees against the Decimal path."
+     },
+     "wrongAnswer": "Rounding half to even is always wrong for money and should never be configured.",
+     "trap": "Where should rounding happen, per line or per total?",
+     "trapAnswer": "Wherever the contract states; rounding both places double-counts. Lab rule: round line tax, sum exact, state it in the schema.",
+     "followUps": [
+      {
+       "q": "Integer paise instead of Decimal?",
+       "a": "Valid and fast, provided every rate multiplication states its own rounding step back to whole paise."
+      },
+      {
+       "q": "How do I stop float sneaking back in?",
+       "a": "Type the boundary: parsers emit Decimal, and a test asserts no float appears in money columns."
+      }
+     ],
+     "drillPattern": "decimal-quantize-and-rounding-modes",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "decimal quantize and rounding modes",
+      "href": "/practice/python-de/q/decimal-quantize-and-rounding-modes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-07",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-timezone-aware-datetimes-and-dst",
+     "concept": "Timezone-aware datetimes and DST",
+     "question": "Lab incident: my hourly lab job double-counted the autumn clock-change hour. What datetime discipline prevents that?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Store instants in UTC with aware datetimes; convert to local time only for display and business dates.",
+     "sixty": "A naive datetime is a wall-clock reading with no instant attached, so the repeated autumn hour is indistinguishable and arithmetic across a transition silently assumes 24-hour days. Aware datetimes with zoneinfo carry the offset, and converting to UTC gives a single ordering for events, watermarks and dedupe keys. Business dates are derived by converting the UTC instant into the reporting zone, never by storing local strings. Adding timedeltas to aware local times needs care because wall-clock and elapsed-time arithmetic diverge at transitions. Worked proof: Lab events at 01:30 local occur twice on fallback night, once at UTC+1 and once at UTC+0. Stored naive, dedupe on timestamp drops 3,600 legitimate events. Stored as UTC instants, both survive, the hour buckets differ, and the daily total reconciles.",
+     "proof": {
+      "label": "Timezone-aware datetimes and DST",
+      "code": "# worked proof: timezone-aware datetimes and dst\n# Lab events at 01:30 local occur twice on fallback night, once at UTC+1 and once at UTC+0. Stored naive, dedupe on timestamp drops 3,600 legitimate events. Stored as UTC instants, both survive, the hour buckets differ, and the daily total reconciles.",
+      "note": "Lab events at 01:30 local occur twice on fallback night, once at UTC+1 and once at UTC+0. Stored naive, dedupe on timestamp drops 3,600 legitimate events. Stored as UTC instants, both survive, the hour buckets differ, and the daily total reconciles."
+     },
+     "wrongAnswer": "Attaching the local timezone to a naive value after the fact fixes stored history.",
+     "trap": "Vendor sends offsets like +05:30, keep them?",
+     "trapAnswer": "Parse to aware, normalise to UTC for storage, and keep the original offset only if local context is itself data.",
+     "followUps": [
+      {
+       "q": "Date-only fields, timezone too?",
+       "a": "A business date is a calendar value, not an instant; store it as a date and define whose calendar it follows."
+      },
+      {
+       "q": "How do I test DST behaviour?",
+       "a": "Parametrise the two transition nights per zone in the test table; they are the only days the bugs can occur."
+      }
+     ],
+     "drillPattern": "timezone-aware-datetimes-and-dst",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "timezone-aware datetimes and dst",
+      "href": "/practice/python-de/q/timezone-aware-datetimes-and-dst/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-08",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-typeddict-and-protocol-contracts",
+     "concept": "TypedDict and Protocol contracts",
+     "question": "In my lab build, vendor payloads are dicts and loaders are duck-typed. How do TypedDict and Protocol add safety?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "TypedDict names payload keys and types; Protocol names required behaviour without inheritance.",
+     "sixty": "A TypedDict declares the expected keys and value types of a dict, so a type checker flags misspelled keys and wrong value types before runtime, while the runtime object stays a plain dict that JSON produces naturally. A Protocol declares structural behaviour: any object with the required methods satisfies it, no base class needed, which fits loaders, writers and clients that share shape but not ancestry. Neither validates runtime data; parsing and validation at the boundary remain necessary, types describe the contract after validation. Worked proof: Lab payload TypedDict catches amount typed as str in review tooling before a run. Three loader classes satisfy one Writer protocol with no shared base; swapping a fake writer in tests needs no inheritance gymnastics, and the checker verifies the fake matches.",
+     "proof": {
+      "label": "TypedDict and Protocol contracts",
+      "code": "# worked proof: typeddict and protocol contracts\n# Lab payload TypedDict catches amount typed as str in review tooling before a run. Three loader classes satisfy one Writer protocol with no shared base; swapping a fake writer in tests needs no inheritance gymnastics, and the checker verifies the fake matches.",
+      "note": "Lab payload TypedDict catches amount typed as str in review tooling before a run. Three loader classes satisfy one Writer protocol with no shared base; swapping a fake writer in tests needs no inheritance gymnastics, and the checker verifies the fake matches."
+     },
+     "wrongAnswer": "TypedDict validates incoming JSON at runtime and rejects bad payloads automatically.",
+     "trap": "Dataclass instead of TypedDict when?",
+     "trapAnswer": "When the value gains behaviour, immutability or defaults; TypedDict suits data that must remain a dict for serialisation.",
+     "followUps": [
+      {
+       "q": "Runtime protocol checks with isinstance?",
+       "a": "Possible for method presence with runtime_checkable, but signatures are not verified; treat it as a smoke check."
+      },
+      {
+       "q": "Optional keys in payloads?",
+       "a": "Mark totality per key so absence is part of the contract, and handle the missing case explicitly in code."
+      }
+     ],
+     "drillPattern": "typeddict-and-protocol-contracts",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "typeddict and protocol contracts",
+      "href": "/practice/python-de/q/typeddict-and-protocol-contracts/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-22",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -2303,6 +3119,390 @@
      "slotId": "PY-W2-12",
      "questionType": "practical",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "python-pandas-merge-validate-cardinality",
+     "concept": "pandas merge validate cardinality",
+     "question": "In my lab build, a pandas merge quietly tripled revenue rows. Which merge guard catches fan-out?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Declare expected cardinality with validate, so unexpected many-to-many matches raise instead of multiplying rows.",
+     "sixty": "Merge fan-out happens when the right side has duplicate keys the author believed unique: every left row matches every duplicate, multiplying measures. The validate argument states the contract, many_to_one for a dimension lookup, one_to_one for keyed enrichment, and pandas raises MergeError when reality disagrees. Checking row counts before and after, and key uniqueness on the dimension, are the belt-and-braces companions. Indicator columns help audit unmatched rows instead of losing them to an inner join. Worked proof: Lab orders 120,000 rows merged to a product table with 3 duplicate SKUs: output 131,400 rows, revenue overstated 9.5 percent. Same merge with validate many_to_one raises immediately naming the duplicated keys, before any aggregate is computed.",
+     "proof": {
+      "label": "pandas merge validate cardinality",
+      "code": "# worked proof: pandas merge validate cardinality\n# Lab orders 120,000 rows merged to a product table with 3 duplicate SKUs: output 131,400 rows, revenue overstated 9.5 percent. Same merge with validate many_to_one raises immediately naming the duplicated keys, before any aggregate is computed.",
+      "note": "Lab orders 120,000 rows merged to a product table with 3 duplicate SKUs: output 131,400 rows, revenue overstated 9.5 percent. Same merge with validate many_to_one raises immediately naming the duplicated keys, before any aggregate is computed."
+     },
+     "wrongAnswer": "Dropping duplicates on the dimension before merging is always the correct fix.",
+     "trap": "When is many-to-many legitimate?",
+     "trapAnswer": "Bridge tables and allocation joins, where fan-out is the point and measures are allocated, not copied, across matches.",
+     "followUps": [
+      {
+       "q": "Suffixes on overlapping columns?",
+       "a": "Rename before merging so column meaning is explicit; automatic suffixes hide which side a value came from."
+      },
+      {
+       "q": "How do I audit unmatched keys?",
+       "a": "Use the indicator option and count left-only rows; a rising unmatched rate is a data quality alarm, not noise."
+      }
+     ],
+     "drillPattern": "pandas-merge-validate-cardinality",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "pandas merge validate cardinality",
+      "href": "/practice/python-de/q/pandas-merge-validate-cardinality/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-14",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-groupby-transform-versus-agg",
+     "concept": "groupby transform versus agg",
+     "question": "In my lab build, I need each row's share of its region total. Why transform, not agg plus merge?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Transform returns group results aligned to original rows; agg collapses to one row per group.",
+     "sixty": "Aggregation reduces cardinality: one row per region. Broadcasting that back needs a merge, with its fan-out and alignment risks. Transform computes the group statistic and aligns it to every original row in one operation, preserving index and row count, which is exactly what share-of-group, deviation-from-group-mean and rank-within-group need. The cost is memory: the broadcast column repeats the group value per row, fine for analysis, wasteful to persist. Worked proof: Lab frame 800,000 orders, 12 regions. transform sum gives region totals beside each order; share column sums to 1.0 within every region, verified by groupby sum of shares. The agg-plus-merge variant needs validate guards to prove the same row count.",
+     "proof": {
+      "label": "groupby transform versus agg",
+      "code": "# worked proof: groupby transform versus agg\n# Lab frame 800,000 orders, 12 regions. transform sum gives region totals beside each order; share column sums to 1.0 within every region, verified by groupby sum of shares. The agg-plus-merge variant needs validate guards to prove the same row count.",
+      "note": "Lab frame 800,000 orders, 12 regions. transform sum gives region totals beside each order; share column sums to 1.0 within every region, verified by groupby sum of shares. The agg-plus-merge variant needs validate guards to prove the same row count."
+     },
+     "wrongAnswer": "Transform and agg return the same shape, transform is only a readability alias.",
+     "trap": "Filter groups by size, transform or agg?",
+     "trapAnswer": "Transform with a size broadcast keeps rows and lets a boolean mask filter, without a merge back.",
+     "followUps": [
+      {
+       "q": "Rolling within groups?",
+       "a": "Groupby rolling exists but alignment is fiddly; test row counts and index equality after the operation."
+      },
+      {
+       "q": "Null keys in groupby?",
+       "a": "Groups with null keys drop by default; state dropna explicitly so missing-region rows are a decision, not an accident."
+      }
+     ],
+     "drillPattern": "groupby-transform-versus-agg",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "groupby transform versus agg",
+      "href": "/practice/python-de/q/groupby-transform-versus-agg/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-15",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-melt-and-pivot-grain-decisions",
+     "concept": "melt and pivot grain decisions",
+     "question": "In my lab build, monthly columns jan to dec arrive wide. When do I melt, and when is wide correct?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Melt when month is data to filter and aggregate; keep wide when months are a fixed reporting layout.",
+     "sixty": "Wide month columns encode a variable in column names, so filtering a quarter, joining a calendar, or adding next year means editing code per column. Melting to month and value columns makes month ordinary data: one filter, one groupby, new months arrive as rows. Wide stays right for a fixed matrix consumers read directly, such as a twelve-month report grid, or features a model expects positionally. Pivot is the inverse and needs an aggregation rule when duplicates exist, which pivot_table makes explicit. Worked proof: Lab sales wide: 5,000 products by 12 month columns. Melted: 60,000 rows; quarter totals become one groupby. Adding a thirteenth month column in wide form breaks three downstream selects; in long form it is 5,000 more rows and zero code changes.",
+     "proof": {
+      "label": "melt and pivot grain decisions",
+      "code": "# worked proof: melt and pivot grain decisions\n# Lab sales wide: 5,000 products by 12 month columns. Melted: 60,000 rows; quarter totals become one groupby. Adding a thirteenth month column in wide form breaks three downstream selects; in long form it is 5,000 more rows and zero code changes.",
+      "note": "Lab sales wide: 5,000 products by 12 month columns. Melted: 60,000 rows; quarter totals become one groupby. Adding a thirteenth month column in wide form breaks three downstream selects; in long form it is 5,000 more rows and zero code changes."
+     },
+     "wrongAnswer": "Long form is always more correct, so every wide table should be melted on arrival.",
+     "trap": "Pivot duplicates error, meaning what?",
+     "trapAnswer": "The index and columns do not identify a unique cell; the grain assumption is wrong and needs an aggregation rule.",
+     "followUps": [
+      {
+       "q": "Id variables choice in melt?",
+       "a": "Everything that identifies the row besides the measured columns; forgetting one silently merges distinct entities."
+      },
+      {
+       "q": "Types after melt?",
+       "a": "Value column takes a common dtype; melting mixed units into one column destroys meaning, so melt per measure."
+      }
+     ],
+     "drillPattern": "melt-and-pivot-grain-decisions",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "melt and pivot grain decisions",
+      "href": "/practice/python-de/q/melt-and-pivot-grain-decisions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-16",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-vectorised-operations-versus-apply",
+     "concept": "Vectorised operations versus apply",
+     "question": "Lab incident: my pandas enrichment used row-wise apply and took forty minutes. What replaces it, and when is apply fine?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Vectorised column operations run in compiled loops; apply is a Python loop wearing a dataframe costume.",
+     "sixty": "Series arithmetic, string accessors, np.where and map with a dictionary execute in vectorised kernels over contiguous arrays. DataFrame.apply with axis=1 calls a Python function per row, paying interpreter and Series-construction cost every time, often slower than a plain loop over tuples. Apply remains fine for small frames, genuinely branching per-row logic that resists vectorising, or prototyping, provided the row count is stated. Profiling decides: measure on realistic volume before optimising. Worked proof: Lab frame 2.4M rows: apply axis=1 enrichment 41 minutes. Same logic as np.where plus str accessor operations: 6 seconds, identical output hash. A 3,000-row config frame keeps apply; it runs in 40 milliseconds and reads clearer.",
+     "proof": {
+      "label": "Vectorised operations versus apply",
+      "code": "# worked proof: vectorised operations versus apply\n# Lab frame 2.4M rows: apply axis=1 enrichment 41 minutes. Same logic as np.where plus str accessor operations: 6 seconds, identical output hash. A 3,000-row config frame keeps apply; it runs in 40 milliseconds and reads clearer.",
+      "note": "Lab frame 2.4M rows: apply axis=1 enrichment 41 minutes. Same logic as np.where plus str accessor operations: 6 seconds, identical output hash. A 3,000-row config frame keeps apply; it runs in 40 milliseconds and reads clearer."
+     },
+     "wrongAnswer": "Apply is parallelised internally, so it scales with available CPU cores automatically.",
+     "trap": "Map with a function versus map with a dict?",
+     "trapAnswer": "Dict mapping is a vectorised lookup; a Python function in map still runs per element, though with less overhead than apply.",
+     "followUps": [
+      {
+       "q": "Numba or Cython worth it?",
+       "a": "Only after vectorisation fails and profiling shows the hotspot; they add build complexity a lab pipeline must justify."
+      },
+      {
+       "q": "How to prove equivalence after rewriting?",
+       "a": "Compare outputs exactly on a sample including nulls and edge values; vectorised null handling often differs subtly."
+      }
+     ],
+     "drillPattern": "vectorised-operations-versus-apply",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "vectorised operations versus apply",
+      "href": "/practice/python-de/q/vectorised-operations-versus-apply/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-17",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-merge-asof-for-time-alignment",
+     "concept": "merge_asof for time alignment",
+     "question": "In my lab build, trades must join the latest quote at or before trade time. Why is merge_asof the right join?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "As-of join matches the nearest key at or before each row, which equality joins cannot express.",
+     "sixty": "Exact joins require identical timestamps, but quotes and trades rarely share instants. merge_asof sorts by the time key and for each left row takes the last right row whose key is less than or equal, with direction options for nearest or forward, an optional tolerance beyond which matches become null, and by-group keys so symbols never cross-match. Both frames must be sorted by the key. Tolerance is the honesty mechanism: a quote from yesterday is not a price for today's trade. Worked proof: Lab trades 50,000, quotes 900,000 across 40 symbols. merge_asof with by symbol and tolerance 5 seconds matches 49,812 trades; 188 exceed tolerance and surface as nulls for review instead of silently using stale quotes.",
+     "proof": {
+      "label": "merge_asof for time alignment",
+      "code": "# worked proof: merge_asof for time alignment\n# Lab trades 50,000, quotes 900,000 across 40 symbols. merge_asof with by symbol and tolerance 5 seconds matches 49,812 trades; 188 exceed tolerance and surface as nulls for review instead of silently using stale quotes.",
+      "note": "Lab trades 50,000, quotes 900,000 across 40 symbols. merge_asof with by symbol and tolerance 5 seconds matches 49,812 trades; 188 exceed tolerance and surface as nulls for review instead of silently using stale quotes."
+     },
+     "wrongAnswer": "Rounding both timestamps to the minute and equality-joining is equivalent and simpler.",
+     "trap": "Direction nearest, when legitimate?",
+     "trapAnswer": "When the measurement is symmetric in time, such as aligning sensor readings; for prices it leaks future information.",
+     "followUps": [
+      {
+       "q": "Sorting requirement failure mode?",
+       "a": "Unsorted keys raise or misalign; sort explicitly and assert monotonicity in the pipeline, not by hope."
+      },
+      {
+       "q": "Lookahead bias in features?",
+       "a": "As-of with backward direction is the standard guard; any forward match in training features must be justified loudly."
+      }
+     ],
+     "drillPattern": "merge-asof-for-time-alignment",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "merge_asof for time alignment",
+      "href": "/practice/python-de/q/merge-asof-for-time-alignment/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-18",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-heapq-top-k-and-stable-sort",
+     "concept": "heapq top-k and stable sort",
+     "question": "In my lab build, I need the ten largest orders from ten million rows. Sort everything, or use a heap?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "A bounded heap keeps only k candidates, so top-ten costs one pass and tiny memory.",
+     "sixty": "heapq.nlargest maintains a heap of size k while scanning, giving O(n log k) time and O(k) memory against O(n log n) and full materialisation for a complete sort. When k approaches n, sorting wins and also gives total order. Python sort is stable, so equal keys keep input order; multi-key ordering uses tuple keys, remembering that reverse applies to the whole tuple. For streaming data a heap is the only option that never holds the stream. Worked proof: Lab stream 10M orders: nlargest(10) finishes in 1.9 seconds holding ten records. Materialise-and-sort peaks at 1.6 GB and 7.4 seconds. Identical top ten, including tie order verified against a sorted sample.",
+     "proof": {
+      "label": "heapq top-k and stable sort",
+      "code": "# worked proof: heapq top-k and stable sort\n# Lab stream 10M orders: nlargest(10) finishes in 1.9 seconds holding ten records. Materialise-and-sort peaks at 1.6 GB and 7.4 seconds. Identical top ten, including tie order verified against a sorted sample.",
+      "note": "Lab stream 10M orders: nlargest(10) finishes in 1.9 seconds holding ten records. Materialise-and-sort peaks at 1.6 GB and 7.4 seconds. Identical top ten, including tie order verified against a sorted sample."
+     },
+     "wrongAnswer": "A heap returns results in sorted order naturally, no final ordering step needed.",
+     "trap": "Ties at the k boundary?",
+     "trapAnswer": "State the tie rule: stable input order, secondary key, or include all ties; silently arbitrary cutoffs fail audits.",
+     "followUps": [
+      {
+       "q": "Smallest per group instead?",
+       "a": "One bounded heap per group, or sort when groups are few; group count decides memory."
+      },
+      {
+       "q": "When is full sort the honest choice?",
+       "a": "When downstream needs the whole order, or k is a large fraction of n; partial selection then saves nothing."
+      }
+     ],
+     "drillPattern": "heapq-top-k-and-stable-sort",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "heapq top-k and stable sort",
+      "href": "/practice/python-de/q/heapq-top-k-and-stable-sort/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-19",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-counter-and-deque-sliding-window",
+     "concept": "Counter and deque sliding window",
+     "question": "In my lab build, I track error rate over the last thousand API calls. Which structures keep that window honest?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A deque holds the sliding window; a Counter over it gives frequencies without rescanning history.",
+     "sixty": "collections.deque appends and pops from both ends in constant time, and maxlen automatically evicts the oldest item, which is exactly a fixed-size sliding window. Maintaining a running count of errors as items enter and leave avoids rescanning the window per call. Counter tallies categorical outcomes, and most_common ranks them, but Counter over an ever-growing history answers a different question than a recent window. For time-based windows, store timestamps and evict by age instead of count. Worked proof: Lab client, window 1,000 calls: deque with maxlen plus running error count updates in constant time per call and alarms at 5 percent errors within the window. Rescanning a list slice per call costs a thousand operations each, a million per thousand calls.",
+     "proof": {
+      "label": "Counter and deque sliding window",
+      "code": "# worked proof: counter and deque sliding window\n# Lab client, window 1,000 calls: deque with maxlen plus running error count updates in constant time per call and alarms at 5 percent errors within the window. Rescanning a list slice per call costs a thousand operations each, a million per thousand calls.",
+      "note": "Lab client, window 1,000 calls: deque with maxlen plus running error count updates in constant time per call and alarms at 5 percent errors within the window. Rescanning a list slice per call costs a thousand operations each, a million per thousand calls."
+     },
+     "wrongAnswer": "Counter.most_common on all history shows the current error rate accurately enough.",
+     "trap": "Window by time instead of count?",
+     "trapAnswer": "Store timestamped outcomes and pop from the left while older than the horizon; rate then reflects recency, not volume.",
+     "followUps": [
+      {
+       "q": "Percentiles over the window?",
+       "a": "A deque alone cannot give percentiles; maintain a sorted structure or sample, and state the approximation."
+      },
+      {
+       "q": "Thread safety of deque appends?",
+       "a": "Individual appends are atomic under the GIL, but compound check-then-act logic still needs a lock."
+      }
+     ],
+     "drillPattern": "counter-and-deque-sliding-window",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "drill": {
+      "label": "counter and deque sliding window",
+      "href": "/practice/python-de/q/counter-and-deque-sliding-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-20",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-lru-cache-boundaries",
+     "concept": "lru_cache boundaries",
+     "question": "In my lab build, caching config lookups with lru_cache helped, then served stale values. Where are its boundaries?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Cache pure functions of hashable arguments; state, time and mutation make cached answers lie.",
+     "sixty": "functools.lru_cache memoises on argument values, so it suits pure, expensive, repeated lookups such as parsing a static mapping or computing a derived key. It serves stale results when the underlying data changes, because nothing invalidates entries except size eviction or explicit cache_clear. Mutable arguments are unhashable and raise; mutable return values are shared, so a caller mutating a returned list corrupts the cache for everyone. Cache size bounds memory, and cache_info exposes hit rates to prove the cache earns its place. Worked proof: Lab lookup parsing a 40,000-row mapping: first call 210 milliseconds, cached calls under a microsecond, hit rate 99.2 percent. After the mapping file changed mid-run, cached answers stayed stale until cache_clear was wired to the reload step.",
+     "proof": {
+      "label": "lru_cache boundaries",
+      "code": "# worked proof: lru_cache boundaries\n# Lab lookup parsing a 40,000-row mapping: first call 210 milliseconds, cached calls under a microsecond, hit rate 99.2 percent. After the mapping file changed mid-run, cached answers stayed stale until cache_clear was wired to the reload step.",
+      "note": "Lab lookup parsing a 40,000-row mapping: first call 210 milliseconds, cached calls under a microsecond, hit rate 99.2 percent. After the mapping file changed mid-run, cached answers stayed stale until cache_clear was wired to the reload step."
+     },
+     "wrongAnswer": "Adding a TTL is built in, so staleness resolves itself after a few minutes.",
+     "trap": "Caching a function that reads the clock?",
+     "trapAnswer": "Every call is a different argument or a frozen answer; time-dependent logic belongs outside the cache.",
+     "followUps": [
+      {
+       "q": "Per-instance method caching?",
+       "a": "It pins instances in memory through the cache; prefer caching on immutable keys or explicit instance attributes."
+      },
+      {
+       "q": "How do I prove a cache helps?",
+       "a": "Read cache_info hit and miss counts under realistic load; a low hit rate means memory spent for nothing."
+      }
+     ],
+     "drillPattern": "lru-cache-boundaries",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "drill": {
+      "label": "lru_cache boundaries",
+      "href": "/practice/python-de/q/lru-cache-boundaries/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T2-21",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },

@@ -497,6 +497,1740 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Usually compute dominates; storing a small intermediate table costs paise while recomputing a heavy join five times costs credits and wall-clock.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-seed-csv-type-inference-and-leading-zero-ids",
+     "concept": "Seed CSV type inference and leading-zero IDs",
+     "question": "A seed of Indian pincodes and store codes loads 001234 as 1234 and joins to nothing. Why did dbt change the value, and how do you pin seed types?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Seeds infer column types from CSV values; pin identifier columns as strings with column_types so leading zeros survive.",
+     "sixty": "dbt seed loads a CSV through the adapter, inferring types from the values it samples. A column of digit-only codes looks numeric, so 001234 becomes the integer 1234 and string joins against source codes silently match zero rows. The fix is explicit seed config: `+column_types: {store_code: varchar}` in dbt_project.yml or the seed properties YAML, plus quote_columns where identifiers need quoting. Seeds suit small, slow-changing reference data committed to git, not transactional feeds. Worked proof: Input seed rows: store_code 001234, 001235. Inferred integer column stores 1234, 1235; join to source varchar codes matches 0 of 2 rows. After column_types varchar and `dbt seed --full-refresh`, values stay 001234/001235 and the join matches 2 of 2.",
+     "proof": {
+      "label": "Seed CSV type inference and leading-zero IDs",
+      "code": "# worked proof: seed csv type inference and leading-zero ids\n# Input seed rows: store_code 001234, 001235. Inferred integer column stores 1234, 1235; join to source varchar codes matches 0 of 2 rows. After column_types varchar and `dbt seed --full-refresh`, values stay 001234/001235 and the join matches 2 of 2.",
+      "note": "Input seed rows: store_code 001234, 001235. Inferred integer column stores 1234, 1235; join to source varchar codes matches 0 of 2 rows. After column_types varchar and `dbt seed --full-refresh`, values stay 001234/001235 and the join matches 2 of 2."
+     },
+     "wrongAnswer": "The warehouse trimmed zeros during the join; cast in every downstream model.",
+     "trap": "You fix column_types but rerun plain `dbt seed` and values stay numeric — why?",
+     "trapAnswer": "The existing seed table keeps its old schema; seed needs --full-refresh to recreate the relation with the new types before values reload correctly.",
+     "followUps": [
+      {
+       "q": "When is a seed the wrong tool entirely?",
+       "a": "When data is large, changes outside code review, or arrives from a system of record — that belongs in a source loaded by ingestion, with freshness and tests attached."
+      },
+      {
+       "q": "How do you stop this regressing for the next seed?",
+       "a": "Declare column_types for every identifier column by convention, and add relationships or not_null tests from staging to the seed so a zero-match join fails loudly."
+      }
+     ],
+     "drillPattern": "seed-csv-type-inference-and-leading-zero-ids",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      },
+      {
+       "label": "Dbt Schema Generator",
+       "href": "/tools/dbt-schema-generator/"
+      }
+     ],
+     "drill": {
+      "label": "seed csv type inference and leading-zero ids",
+      "href": "/practice/dbt-analytics-engineer/q/seed-csv-type-inference-and-leading-zero-ids/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-01",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-analyses-folder-compiled-never-materialized",
+     "concept": "Analyses folder: compiled, never materialized",
+     "question": "An analyst puts an ad-hoc investigation query in models/ and it starts building nightly. Where should one-off SQL live in a dbt project, and what does dbt do with it there?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "One-off SQL belongs in analyses: dbt compiles it with ref and Jinja support but never materializes or schedules it.",
+     "sixty": "Files under analyses/ are parsed and compiled like models, so ref(), source() and macros resolve and lineage stays honest, but dbt creates no warehouse relation for them and they sit outside the build graph's materialization path. That makes analyses the home for investigations, one-off extracts and queries pasted into a BI tool. Anything in models/ is a node dbt builds, tests and schedules, so parking scratch SQL there adds nightly cost and a relation nobody owns. Worked proof: analysis `churn_probe.sql` refs fct_orders; `dbt compile` emits target/compiled SQL with the prod relation resolved, row count check runs manually in the warehouse. No relation churn_probe appears in the schema, and `dbt build` node count is unchanged.",
+     "proof": {
+      "label": "Analyses folder: compiled, never materialized",
+      "code": "# worked proof: analyses folder: compiled, never materialized\n# analysis `churn_probe.sql` refs fct_orders; `dbt compile` emits target/compiled SQL with the prod relation resolved, row count check runs manually in the warehouse. No relation churn_probe appears in the schema, and `dbt build` node count is unchanged.",
+      "note": "analysis `churn_probe.sql` refs fct_orders; `dbt compile` emits target/compiled SQL with the prod relation resolved, row count check runs manually in the warehouse. No relation churn_probe appears in the schema, and `dbt build` node count is unchanged."
+     },
+     "wrongAnswer": "Put it in models with materialized view; views are free so nightly builds cost nothing.",
+     "trap": "The investigation becomes a weekly finance extract — keep it as an analysis?",
+     "trapAnswer": "No. Recurring, consumed output graduates to a model with tests, docs and an owner, or an exposure pointing at the analysis if a dashboard consumes it directly.",
+     "followUps": [
+      {
+       "q": "Can an analysis ref an ephemeral model?",
+       "a": "Yes; compilation inlines the ephemeral CTE into the analysis SQL exactly as it would into a model, since both go through the same compiler."
+      },
+      {
+       "q": "How do you keep analyses from rotting?",
+       "a": "Date and owner in the filename or header comment, delete after the investigation closes, and let compile errors in CI surface analyses whose refs were renamed."
+      }
+     ],
+     "drillPattern": "analyses-folder-compiled-never-materialized",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      },
+      {
+       "label": "Dbt Manifest Lineage Viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      }
+     ],
+     "drill": {
+      "label": "analyses folder: compiled, never materialized",
+      "href": "/practice/dbt-analytics-engineer/q/analyses-folder-compiled-never-materialized/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-02",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-enabled-false-and-downstream-breakage",
+     "concept": "enabled=false and downstream breakage",
+     "question": "You disable a broken staging model with enabled=false to unblock the nightly run. What happens to the three marts that ref it, and when does dbt complain?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Disabling a model removes it from the graph; anything ref-ing it fails at parse time until refs are removed or disabled too.",
+     "sixty": "The enabled config excludes a resource from the project graph entirely, as if the file did not exist. That is stronger than excluding it from a run: downstream ref() calls now point at a node dbt cannot find, so parsing fails for the whole project, not just the nightly selection. Disabling is for genuinely retired or environment-specific resources, ideally applied to a whole subgraph or folder so no live node references a disabled one. Worked proof: stg_legacy enabled=false; fct_a, fct_b, rpt_c ref it. `dbt parse` errors: depends on node stg_legacy which was not found. Disable the folder containing all four, or repoint refs, and parse succeeds with those nodes absent from the manifest.",
+     "proof": {
+      "label": "enabled=false and downstream breakage",
+      "code": "# worked proof: enabled=false and downstream breakage\n# stg_legacy enabled=false; fct_a, fct_b, rpt_c ref it. `dbt parse` errors: depends on node stg_legacy which was not found. Disable the folder containing all four, or repoint refs, and parse succeeds with those nodes absent from the manifest.",
+      "note": "stg_legacy enabled=false; fct_a, fct_b, rpt_c ref it. `dbt parse` errors: depends on node stg_legacy which was not found. Disable the folder containing all four, or repoint refs, and parse succeeds with those nodes absent from the manifest."
+     },
+     "wrongAnswer": "Downstream marts build with stale data from the last successful run of the disabled model.",
+     "trap": "CI passes with the model disabled but prod fails — how?",
+     "trapAnswer": "Config can be conditional on target; if enabled is tied to target.name, the graph differs per environment, so always parse against the prod target before merging.",
+     "followUps": [
+      {
+       "q": "enabled=false versus --exclude in the scheduler — which for a one-night skip?",
+       "a": "Exclude at selection time. The graph stays intact, downstream still parses, and the skip is an operational choice rather than a code change needing a revert PR."
+      },
+      {
+       "q": "How do you retire a model cleanly?",
+       "a": "Check lineage and exposures for consumers, migrate or disable the whole downstream subgraph in one PR, then delete files once nothing refs them."
+      }
+     ],
+     "drillPattern": "enabled-false-and-downstream-breakage",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Project Linter",
+       "href": "/tools/dbt-project-linter/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      }
+     ],
+     "drill": {
+      "label": "enabled=false and downstream breakage",
+      "href": "/practice/dbt-analytics-engineer/q/enabled-false-and-downstream-breakage/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-03",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-doc-blocks-and-persist-docs-to-the-warehouse",
+     "concept": "Doc blocks and persist_docs to the warehouse",
+     "question": "Column descriptions live in YAML but analysts querying Snowflake see no comments, and the same definition is copy-pasted in six models. How do doc blocks and persist_docs fix both?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Doc blocks define a description once for reuse in YAML; persist_docs pushes model and column descriptions into warehouse comments.",
+     "sixty": "A docs block in a markdown file, referenced as {{ doc('name') }} in properties YAML, gives one canonical definition reused across models, so a metric definition changes in exactly one place. Separately, descriptions in YAML only reach dbt's own docs site unless persist_docs is enabled: with relation and columns set true, dbt writes them as comments on the warehouse table and its columns during builds, where BI tools and warehouse UIs surface them. Worked proof: doc block `net_revenue_def` referenced by 6 models; edit once, all six descriptions update. With persist_docs columns true, Snowflake shows the comment on fct_orders.net_revenue; without it, the comment is null while dbt docs still display the text.",
+     "proof": {
+      "label": "Doc blocks and persist_docs to the warehouse",
+      "code": "# worked proof: doc blocks and persist_docs to the warehouse\n# doc block `net_revenue_def` referenced by 6 models; edit once, all six descriptions update. With persist_docs columns true, Snowflake shows the comment on fct_orders.net_revenue; without it, the comment is null while dbt docs still display the text.",
+      "note": "doc block `net_revenue_def` referenced by 6 models; edit once, all six descriptions update. With persist_docs columns true, Snowflake shows the comment on fct_orders.net_revenue; without it, the comment is null while dbt docs still display the text."
+     },
+     "wrongAnswer": "Descriptions in YAML automatically sync to warehouse comments on every build.",
+     "trap": "persist_docs is on but comments vanish after a table rebuild — why might that be?",
+     "trapAnswer": "Table materialization recreates the relation; comments persist only if dbt reapplies them each build, and a manual create-or-replace outside dbt wipes them until the next run.",
+     "followUps": [
+      {
+       "q": "Docs block or plain YAML string for a one-model description?",
+       "a": "Plain string. Doc blocks earn their keep when the same definition is reused or long enough to need markdown formatting and review as prose."
+      },
+      {
+       "q": "What breaks when a doc block is renamed?",
+       "a": "Every YAML reference to the old name fails at parse time, which is the good failure mode: grep finds references and CI catches the rename before merge."
+      }
+     ],
+     "drillPattern": "doc-blocks-and-persist-docs-to-the-warehouse",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      },
+      {
+       "label": "Dbt Schema Generator",
+       "href": "/tools/dbt-schema-generator/"
+      }
+     ],
+     "drill": {
+      "label": "doc blocks and persist_docs to the warehouse",
+      "href": "/practice/dbt-analytics-engineer/q/doc-blocks-and-persist-docs-to-the-warehouse/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-04",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-run-query-and-the-execute-flag-at-parse",
+     "concept": "run_query and the execute flag at parse time",
+     "question": "A macro queries the warehouse for a list of regions to build a pivot. `dbt parse` in CI suddenly needs warehouse credentials and slows to a crawl. What is happening and what is the guard?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "run_query executes during parsing unless guarded by the execute flag; wrap warehouse calls so parse stays offline and fast.",
+     "sixty": "Jinja in models and macros renders at parse time as well as compile time. A run_query call without a guard fires a real warehouse query during parsing, so commands that should be offline — parse, docs, linting in CI — need credentials and pay query latency. The execute context variable is false during parsing and true during compilation and execution, so `{% if execute %}` around run_query, with a sensible default list for parse, keeps both paths working. Worked proof: Unguarded macro: `dbt parse` opens a Snowflake connection and runs select distinct region. Guarded with execute and default ['unknown']: parse completes offline in seconds; `dbt compile` runs the query and emits pivot columns for the real regions returned.",
+     "proof": {
+      "label": "run_query and the execute flag at parse time",
+      "code": "# worked proof: run_query and the execute flag at parse time\n# Unguarded macro: `dbt parse` opens a Snowflake connection and runs select distinct region. Guarded with execute and default ['unknown']: parse completes offline in seconds; `dbt compile` runs the query and emits pivot columns for the real regions returned.",
+      "note": "Unguarded macro: `dbt parse` opens a Snowflake connection and runs select distinct region. Guarded with execute and default ['unknown']: parse completes offline in seconds; `dbt compile` runs the query and emits pivot columns for the real regions returned."
+     },
+     "wrongAnswer": "Parsing never touches the warehouse; the slowdown must be network latency in CI.",
+     "trap": "The guard returns an empty list at parse and a downstream macro divides by its length — failure mode?",
+     "trapAnswer": "Parse-time defaults must be structurally valid, not just empty: provide placeholder values shaped like real results so arithmetic and loops survive parsing.",
+     "followUps": [
+      {
+       "q": "When is compile-time querying the wrong design altogether?",
+       "a": "When the value set changes often or is large: the compiled SQL then depends on warehouse state at compile time, hurting reproducibility; a join or explicit config list ages better."
+      },
+      {
+       "q": "How do you test a macro that queries at compile time?",
+       "a": "Unit-test the SQL shape with the execute path stubbed or defaults forced, and integration-test compilation against a small fixture schema in CI."
+      }
+     ],
+     "drillPattern": "run-query-and-the-execute-flag-at-parse",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      },
+      {
+       "label": "Dbt Column Lineage Browser Select Star Limits",
+       "href": "/articles/dbt-column-lineage-browser-select-star-limits/"
+      }
+     ],
+     "drill": {
+      "label": "run_query and the execute flag at parse time",
+      "href": "/practice/dbt-analytics-engineer/q/run-query-and-the-execute-flag-at-parse/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-05",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-macro-arguments-versus-project-vars",
+     "concept": "Macro arguments versus project vars",
+     "question": "A currency-conversion macro reads the base currency from a project var, so two marts needing different bases cannot both use it. What design rule separates macro arguments from vars?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Per-call variation belongs in macro arguments; vars hold project-wide settings that change per environment or run, not per caller.",
+     "sixty": "Macro arguments are explicit inputs at the call site, visible in code review and varying freely between callers. Project vars are global configuration: one value per run, overridable from the command line, suited to environment differences, backfill windows and feature flags. When a macro secretly reads a var for something callers legitimately differ on, reuse breaks and the dependency is invisible in the model SQL. Pass the varying value as an argument, optionally defaulting from the var. Worked proof: convert(amount, base='INR') in fct_orders and convert(amount, base='USD') in fct_exports both compile correctly in one run. Var-based version forces a single base per invocation, so one mart is always wrong or the job runs twice with different vars.",
+     "proof": {
+      "label": "Macro arguments versus project vars",
+      "code": "# worked proof: macro arguments versus project vars\n# convert(amount, base='INR') in fct_orders and convert(amount, base='USD') in fct_exports both compile correctly in one run. Var-based version forces a single base per invocation, so one mart is always wrong or the job runs twice with different vars.",
+      "note": "convert(amount, base='INR') in fct_orders and convert(amount, base='USD') in fct_exports both compile correctly in one run. Var-based version forces a single base per invocation, so one mart is always wrong or the job runs twice with different vars."
+     },
+     "wrongAnswer": "Vars are just macro arguments with defaults; use whichever is shorter to type.",
+     "trap": "A var override on the command line changes a finance number in prod — what control was missing?",
+     "trapAnswer": "Vars that move money need the same review as code: document them, default them safely, and restrict who can pass overrides in the production job definition.",
+     "followUps": [
+      {
+       "q": "Where do env_var and target fit in this rule?",
+       "a": "Secrets and environment identity: env_var for credentials and endpoints, target for dev-versus-prod branching. Neither is a per-caller business parameter."
+      },
+      {
+       "q": "How do you spot hidden var dependencies in a project?",
+       "a": "Grep macros for var( calls and check each against the rule; any var read inside a reusable macro is a candidate argument with the var as its default."
+      }
+     ],
+     "drillPattern": "macro-arguments-versus-project-vars",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      }
+     ],
+     "drill": {
+      "label": "macro arguments versus project vars",
+      "href": "/practice/dbt-analytics-engineer/q/macro-arguments-versus-project-vars/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-07",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-compile-time-column-discovery-with-adapter-get-columns",
+     "concept": "Compile-time column discovery with adapter.get_columns_in_relation",
+     "question": "A staging model uses a macro that lists source columns at compile time and excludes PII. A new source column appears and flows straight into the mart. Walk through the failure and the safer pattern.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Compile-time column discovery reflects the warehouse at compile moment; new columns flow through unless exclusions and tests fail closed.",
+     "sixty": "adapter.get_columns_in_relation queries the warehouse during compilation and generates an explicit column list, which beats select-star for lineage but inherits a timing trap: the list reflects the source as it exists when dbt compiles, in that environment. A new upstream column is automatically included unless excluded, so PII or junk columns propagate silently, and dev compiled against a stale source produces different SQL from prod. Safer patterns pin the expected column list in code, or pair discovery with a test or contract that fails when the source shape changes unexpectedly. Worked proof: Source gains aadhaar_hash column Monday; nightly compile discovers 14 columns instead of 13, staging and mart now carry the hash, exposure report shows it downstream. With a pinned list plus a source-shape test, the same change fails CI naming the unexpected column before anything ships.",
+     "proof": {
+      "label": "Compile-time column discovery with adapter.get_columns_in_relation",
+      "code": "# worked proof: compile-time column discovery with adapter.get_columns_in_relation\n# Source gains aadhaar_hash column Monday; nightly compile discovers 14 columns instead of 13, staging and mart now carry the hash, exposure report shows it downstream. With a pinned list plus a source-shape test, the same change fails CI naming the unexpected column before anything ships.",
+      "note": "Source gains aadhaar_hash column Monday; nightly compile discovers 14 columns instead of 13, staging and mart now carry the hash, exposure report shows it downstream. With a pinned list plus a source-shape test, the same change fails CI naming the unexpected column before anything ships."
+     },
+     "wrongAnswer": "Explicit column lists generated at compile time are equivalent to writing columns by hand.",
+     "trap": "CI compiled against a dev source without the new column and passed — what did CI actually prove?",
+     "trapAnswer": "Only that the code compiles against dev's shape. Compile-time discovery makes CI evidence environment-dependent; shape tests must run against prod-like source metadata.",
+     "followUps": [
+      {
+       "q": "When is column discovery still the right tool?",
+       "a": "Wide, stable sources where hand-listing hundreds of columns is error-prone, combined with exclusion lists for sensitive columns and a drift test that alerts on shape change."
+      },
+      {
+       "q": "How does this interact with model contracts?",
+       "a": "An enforced contract on the staging model turns silent propagation into a build failure when discovered columns diverge from the declared shape."
+      }
+     ],
+     "drillPattern": "compile-time-column-discovery-with-adapter-get-columns",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Column Lineage Browser Select Star Limits",
+       "href": "/articles/dbt-column-lineage-browser-select-star-limits/"
+      },
+      {
+       "label": "Column Lineage",
+       "href": "/glossary/column-lineage/"
+      }
+     ],
+     "drill": {
+      "label": "compile-time column discovery with adapter.get_columns_in_relation",
+      "href": "/practice/dbt-analytics-engineer/q/compile-time-column-discovery-with-adapter-get-columns/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-08",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-union-relations-across-drifted-regional-sources",
+     "concept": "union_relations across drifted regional sources",
+     "question": "Five regional order tables have drifted: columns in different orders, two missing discount, one with an extra channel column. How does dbt_utils.union_relations handle this, and what must you still decide?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "union_relations aligns columns by name across relations, null-filling missing ones; you still own type casts and column inclusion decisions.",
+     "sixty": "A hand-written union all matches columns by position, so drifted order silently puts channel values into discount. union_relations inspects each relation's columns at compile time, builds the superset, and emits explicit casts with nulls for columns a relation lacks, aligning by name. It does not decide semantics: incompatible types across regions, whether the extra column belongs in the unified model, and source precedence for duplicates remain modelling decisions the macro cannot make. Worked proof: Regions A (order_id, amount, discount), B (amount, order_id), C (order_id, amount, channel). union_relations output columns: order_id, amount, discount, channel; B rows get null discount and channel, C rows null discount. Positional union all would have placed B amounts under order_id.",
+     "proof": {
+      "label": "union_relations across drifted regional sources",
+      "code": "# worked proof: union_relations across drifted regional sources\n# Regions A (order_id, amount, discount), B (amount, order_id), C (order_id, amount, channel). union_relations output columns: order_id, amount, discount, channel; B rows get null discount and channel, C rows null discount. Positional union all would have placed B amounts under order_id.",
+      "note": "Regions A (order_id, amount, discount), B (amount, order_id), C (order_id, amount, channel). union_relations output columns: order_id, amount, discount, channel; B rows get null discount and channel, C rows null discount. Positional union all would have placed B amounts under order_id."
+     },
+     "wrongAnswer": "union all with select-star is fine because warehouses match columns by name automatically.",
+     "trap": "A region changes amount from integer paise to decimal rupees — macro handles it?",
+     "trapAnswer": "No. The macro aligns names and casts to a common type, but a unit change is semantic; staging per region must normalise units before the union.",
+     "followUps": [
+      {
+       "q": "Why stage each region before unioning instead of unioning raw sources?",
+       "a": "Staging owns per-source renaming, casting and unit fixes, so the union combines already-conformed shapes and drift is visible in one place per source."
+      },
+      {
+       "q": "What test protects the unified model?",
+       "a": "Row-count reconciliation per region against source counts, plus not_null on the grain key, so a region silently dropping out of the union fails loudly."
+      }
+     ],
+     "drillPattern": "union-relations-across-drifted-regional-sources",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      },
+      {
+       "label": "Dbt Schema Generator",
+       "href": "/tools/dbt-schema-generator/"
+      }
+     ],
+     "drill": {
+      "label": "union_relations across drifted regional sources",
+      "href": "/practice/dbt-analytics-engineer/q/union-relations-across-drifted-regional-sources/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-09",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-pivot-macro-with-a-stale-hardcoded-value-list",
+     "concept": "Pivot macro with a stale hardcoded value list",
+     "question": "A pivot macro turns payment methods into columns from a hardcoded list. A new method, wallet, launches and its revenue vanishes from the mart while totals still reconcile at source. Diagnose and fix.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Hardcoded pivot value lists silently drop new categories; derive values at compile time or test that pivoted totals reconcile to source.",
+     "sixty": "dbt_utils.pivot generates one conditional-sum column per value in a list supplied at compile time. If the list is hardcoded, a new category matches no column and its amount disappears from every pivoted column, while row counts and source totals still look healthy. Fixes: discover distinct values with run_query guarded by execute, accepting compile-time warehouse dependency, or keep the explicit list as a governed contract and add a reconciliation test comparing sum of pivoted columns to the unpivoted total so new values fail loudly. Worked proof: Methods card ₹60, upi ₹30, wallet ₹10. Pivot list [card, upi] produces columns summing ₹90 against source ₹100; reconciliation test returns the ₹10 gap and fails. Adding wallet to the list, or discovering values at compile, restores ₹100 across three columns.",
+     "proof": {
+      "label": "Pivot macro with a stale hardcoded value list",
+      "code": "# worked proof: pivot macro with a stale hardcoded value list\n# Methods card ₹60, upi ₹30, wallet ₹10. Pivot list [card, upi] produces columns summing ₹90 against source ₹100; reconciliation test returns the ₹10 gap and fails. Adding wallet to the list, or discovering values at compile, restores ₹100 across three columns.",
+      "note": "Methods card ₹60, upi ₹30, wallet ₹10. Pivot list [card, upi] produces columns summing ₹90 against source ₹100; reconciliation test returns the ₹10 gap and fails. Adding wallet to the list, or discovering values at compile, restores ₹100 across three columns."
+     },
+     "wrongAnswer": "The pivot dropped wallet because of a join fanout in the staging model.",
+     "trap": "Compile-time discovery fixes it — what new risk did you just accept?",
+     "trapAnswer": "Compiled SQL now depends on warehouse state and environment; a method present in prod but absent in dev changes column shape between environments and can break contracts.",
+     "followUps": [
+      {
+       "q": "Pivot in dbt or leave long format for BI?",
+       "a": "Long format is more flexible and self-describing; pivot in dbt only when consumers need stable wide columns, such as a finance template with fixed layout."
+      },
+      {
+       "q": "How do you make new-category arrival a reviewed event?",
+       "a": "An accepted_values test on the category column in staging: a new method fails the test, forcing a conscious decision to extend the pivot list."
+      }
+     ],
+     "drillPattern": "pivot-macro-with-a-stale-hardcoded-value-list",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Tests Generator",
+       "href": "/tools/dbt-tests-generator/"
+      },
+      {
+       "label": "Dbt Tests Pass Bad Data",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "pivot macro with a stale hardcoded value list",
+      "href": "/practice/dbt-analytics-engineer/q/pivot-macro-with-a-stale-hardcoded-value-list/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-12",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-defining-a-custom-generic-test",
+     "concept": "Defining a custom generic test",
+     "question": "Every mart needs a test that amounts are never negative beyond a tolerance, with the column and tolerance varying. How do you define this once as a custom generic test?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Define a test block with arguments returning failing rows; attach it in YAML like a built-in test wherever needed.",
+     "sixty": "A custom generic test is a Jinja test block, `{% test non_negative(model, column_name, tolerance=0) %}`, whose SQL returns the rows that violate the rule — dbt's convention is failing rows returned, zero rows means pass. Once defined in macros, it attaches in properties YAML with arguments per column, gaining severity, where and store_failures config like built-ins. This beats copy-pasted singular tests because the rule, its name and its failure output stay consistent across models. Worked proof: Test SQL: select * from {{ model }} where {{ column_name }} < -{{ tolerance }}. Applied to fct_orders.net_amount tolerance 0 and fct_refunds.amount tolerance 1. Inserted row -50 in orders: test returns 1 row and fails; refunds row -0.5 passes within tolerance.",
+     "proof": {
+      "label": "Defining a custom generic test",
+      "code": "# worked proof: defining a custom generic test\n# Test SQL: select * from {{ model }} where {{ column_name }} < -{{ tolerance }}. Applied to fct_orders.net_amount tolerance 0 and fct_refunds.amount tolerance 1. Inserted row -50 in orders: test returns 1 row and fails; refunds row -0.5 passes within tolerance.",
+      "note": "Test SQL: select * from {{ model }} where {{ column_name }} < -{{ tolerance }}. Applied to fct_orders.net_amount tolerance 0 and fct_refunds.amount tolerance 1. Inserted row -50 in orders: test returns 1 row and fails; refunds row -0.5 passes within tolerance."
+     },
+     "wrongAnswer": "Write one singular test per model; generic tests are only for dbt's built-ins.",
+     "trap": "Your test SQL returns a count of violations instead of rows — what does dbt conclude?",
+     "trapAnswer": "dbt counts returned rows as failures, so returning one row containing the number 500 still counts as one failure and store_failures shows a useless aggregate instead of offending records.",
+     "followUps": [
+      {
+       "q": "When does a singular test still win?",
+       "a": "One-off, model-specific logic such as a bespoke reconciliation between two named tables, where parameterising would add abstraction nobody reuses."
+      },
+      {
+       "q": "How do you unit-test the generic test itself?",
+       "a": "Apply it to a small fixture model or seed with known violations in CI and assert it fails there while passing on clean data."
+      }
+     ],
+     "drillPattern": "defining-a-custom-generic-test",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Tests Generator",
+       "href": "/tools/dbt-tests-generator/"
+      },
+      {
+       "label": "Dbt Tests Pass Bad Data",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "defining a custom generic test",
+      "href": "/practice/dbt-analytics-engineer/q/defining-a-custom-generic-test/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-13",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-unit-testing-an-incremental-model-with-is-incremental",
+     "concept": "Unit-testing an incremental model with is_incremental override",
+     "question": "Your incremental model's lookback logic only runs when is_incremental() is true, so unit tests always exercise the full-load branch. How do you test the incremental branch?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Override is_incremental in the unit test's given config and mock the existing target relation as an input fixture.",
+     "sixty": "Unit tests mock ref and source inputs with fixture rows, but an incremental model also reads its own target through {{ this }} and branches on is_incremental(). dbt unit tests support overrides: set is_incremental to true in the test definition and provide the model's existing rows as a given input for this, so the merge-window predicate and dedupe logic execute against known state. Without the override, tests pass while the branch that runs every night remains untested. Worked proof: Given this: order 1 amount 500 already loaded; given source batch: order 1 corrected 550, order 2 new 300, with is_incremental override true. Expect output rows: order 1 at 550 and order 2 at 300 within the lookback window. Without override, the same test exercises full-load SQL and would pass even with a broken predicate.",
+     "proof": {
+      "label": "Unit-testing an incremental model with is_incremental override",
+      "code": "# worked proof: unit-testing an incremental model with is_incremental override\n# Given this: order 1 amount 500 already loaded; given source batch: order 1 corrected 550, order 2 new 300, with is_incremental override true. Expect output rows: order 1 at 550 and order 2 at 300 within the lookback window. Without override, the same test exercises full-load SQL and would pass even with a broken predicate.",
+      "note": "Given this: order 1 amount 500 already loaded; given source batch: order 1 corrected 550, order 2 new 300, with is_incremental override true. Expect output rows: order 1 at 550 and order 2 at 300 within the lookback window. Without override, the same test exercises full-load SQL and would pass even with a broken predicate."
+     },
+     "wrongAnswer": "Unit tests cannot cover incremental logic; only integration runs against a warehouse can.",
+     "trap": "The override is set but no fixture for this is given — what does the test read?",
+     "trapAnswer": "It reads whatever relation exists in the test schema, making the test environment-dependent; always fixture the existing target explicitly for determinism.",
+     "followUps": [
+      {
+       "q": "What still needs an integration test after unit coverage?",
+       "a": "Actual merge behaviour, schema-change handling and warehouse-specific strategy mechanics, which unit tests deliberately mock away."
+      },
+      {
+       "q": "How do you keep unit fixtures small but meaningful?",
+       "a": "Include boundary rows: a correction inside the window, one outside it, a brand-new key and a duplicate key, so each branch of the logic is exercised."
+      }
+     ],
+     "drillPattern": "unit-testing-an-incremental-model-with-is-incremental",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Unit Tests",
+       "href": "/glossary/dbt-unit-tests/"
+      },
+      {
+       "label": "Dbt Unit Testing Complete Guide",
+       "href": "/articles/dbt-unit-testing-complete-guide/"
+      }
+     ],
+     "drill": {
+      "label": "unit-testing an incremental model with is_incremental override",
+      "href": "/practice/dbt-analytics-engineer/q/unit-testing-an-incremental-model-with-is-incremental/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-15",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-model-constraints-enforced-versus-informational",
+     "concept": "Model constraints: enforced versus informational",
+     "question": "You declare primary_key and foreign_key constraints in a model contract on Snowflake. A duplicate key loads anyway. What do constraints actually guarantee per warehouse?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Contract constraints document intent everywhere; enforcement depends on the warehouse, and Snowflake treats most as informational only.",
+     "sixty": "Model contracts let you declare column types and constraints such as primary_key, foreign_key, not_null and check. Whether violations are rejected at load depends on the adapter and warehouse: some enforce not_null and check, while Snowflake records primary and foreign keys as metadata for the optimizer without enforcing uniqueness or referential integrity. Declaring a constraint is therefore documentation and, on some platforms, a performance hint — never a substitute for uniqueness and relationships tests that actually fail builds. Worked proof: Contract declares order_id primary_key on fct_orders; loading a duplicate order_id succeeds on Snowflake and the constraint shows in information schema. A unique test on order_id returns the duplicate row and fails the build, which is the only gate that fired.",
+     "proof": {
+      "label": "Model constraints: enforced versus informational",
+      "code": "# worked proof: model constraints: enforced versus informational\n# Contract declares order_id primary_key on fct_orders; loading a duplicate order_id succeeds on Snowflake and the constraint shows in information schema. A unique test on order_id returns the duplicate row and fails the build, which is the only gate that fired.",
+      "note": "Contract declares order_id primary_key on fct_orders; loading a duplicate order_id succeeds on Snowflake and the constraint shows in information schema. A unique test on order_id returns the duplicate row and fails the build, which is the only gate that fired."
+     },
+     "wrongAnswer": "Declaring primary_key in the contract makes dbt reject duplicate keys on any warehouse.",
+     "trap": "The optimizer uses your unenforced foreign key for join elimination and results go wrong — lesson?",
+     "trapAnswer": "Informational constraints are promises the optimizer may trust. Declaring keys you have not tested can change query plans and results, so only declare what tests prove.",
+     "followUps": [
+      {
+       "q": "Which constraints are worth declaring on Snowflake?",
+       "a": "Ones that are true and tested: they document the model for consumers and can help the optimizer, provided uniqueness and relationships tests back every claim."
+      },
+      {
+       "q": "How do contracts and tests divide responsibility?",
+       "a": "Contracts pin shape and declared intent at build time; data tests verify the actual rows. Shape without row checks, or rows without shape, each leave a gap."
+      }
+     ],
+     "drillPattern": "model-constraints-enforced-versus-informational",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Contracts",
+       "href": "/glossary/dbt-contracts/"
+      },
+      {
+       "label": "Data Contracts Dbt Model Contracts Ci Breaking Changes",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      }
+     ],
+     "drill": {
+      "label": "model constraints: enforced versus informational",
+      "href": "/practice/dbt-analytics-engineer/q/model-constraints-enforced-versus-informational/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-16",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-source-database-schema-overrides-per-environment",
+     "concept": "Source database/schema overrides per environment",
+     "question": "Dev runs keep reading production raw tables because the source definition hardcodes the prod database. How should source location vary by target without duplicating YAML?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Parameterise source database and schema with env_var or target-aware Jinja so each environment reads its own raw layer.",
+     "sixty": "Sources declare where externally loaded tables live, and that location legitimately differs per environment: prod reads the production raw database, dev and CI should read a dev copy or a sampled clone. Hardcoding prod in source YAML means dev builds silently compute from production data while writing dev schemas — expensive, confusing and a data-governance problem. The standard pattern templates the database or schema with env_var, or branches on target.name, keeping one source definition whose resolution follows the active target. Worked proof: source database: \"{{ env_var('RAW_DB', 'raw_dev') }}\" with RAW_DB=raw_prod only in the prod job. Dev compile resolves raw_dev.orders, prod compile resolves raw_prod.orders; same YAML, and a dev run can no longer scan production raw tables by accident.",
+     "proof": {
+      "label": "Source database/schema overrides per environment",
+      "code": "# worked proof: source database/schema overrides per environment\n# source database: \"{{ env_var('RAW_DB', 'raw_dev') }}\" with RAW_DB=raw_prod only in the prod job. Dev compile resolves raw_dev.orders, prod compile resolves raw_prod.orders; same YAML, and a dev run can no longer scan production raw tables by accident.",
+      "note": "source database: \"{{ env_var('RAW_DB', 'raw_dev') }}\" with RAW_DB=raw_prod only in the prod job. Dev compile resolves raw_dev.orders, prod compile resolves raw_prod.orders; same YAML, and a dev run can no longer scan production raw tables by accident."
+     },
+     "wrongAnswer": "Reading prod raw from dev is fine because dbt only writes to the dev schema.",
+     "trap": "CI has no raw copy at all — what are the honest options?",
+     "trapAnswer": "Clone or sample the raw layer into a CI database, defer to prod artifacts for unchanged upstreams, or accept CI cannot build source-dependent models and scope CI selection accordingly.",
+     "followUps": [
+      {
+       "q": "env_var or target.name branching for source location?",
+       "a": "env_var keeps the mapping in job configuration where environments are defined; target branching embeds environment names in code. Either beats hardcoding, env_var usually ages better."
+      },
+      {
+       "q": "How do you verify no dev run touches prod raw?",
+       "a": "Compile against the dev target and grep compiled SQL for the prod database name, and check warehouse query history for the dev role reading prod raw schemas."
+      }
+     ],
+     "drillPattern": "source-database-schema-overrides-per-environment",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Slim Ci Snowflake Credit Maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      }
+     ],
+     "drill": {
+      "label": "source database/schema overrides per environment",
+      "href": "/practice/dbt-analytics-engineer/q/source-database-schema-overrides-per-environment/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-17",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-custom-loaded-at-query-for-source-freshness",
+     "concept": "Custom loaded_at_query for source freshness",
+     "question": "A source table has no loaded_at timestamp column, only a batch_id and an ingestion log table. How do you still get meaningful dbt source freshness?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Supply a loaded_at_query that computes the latest load time from wherever the truth lives, such as the ingestion log.",
+     "sixty": "Source freshness normally reads max(loaded_at_field). When the table itself lacks a trustworthy load timestamp, loaded_at_query lets you provide SQL returning a single timestamp — for example joining the ingestion log on batch_id, or reading file metadata the loader recorded. The warn_after and error_after thresholds then evaluate against that computed value. The trap is inventing a proxy like max(order_date), which measures business activity, not arrival, and stays green while ingestion is broken on a quiet day. Worked proof: loaded_at_query: select max(finished_at) from ingestion_log where table_name='orders'. Loader stalls at 02:00, thresholds warn 6h error 12h: freshness warns by 08:00 even though max(order_date) is yesterday, which a business-date proxy would also show on a healthy holiday.",
+     "proof": {
+      "label": "Custom loaded_at_query for source freshness",
+      "code": "# worked proof: custom loaded_at_query for source freshness\n# loaded_at_query: select max(finished_at) from ingestion_log where table_name='orders'. Loader stalls at 02:00, thresholds warn 6h error 12h: freshness warns by 08:00 even though max(order_date) is yesterday, which a business-date proxy would also show on a healthy holiday.",
+      "note": "loaded_at_query: select max(finished_at) from ingestion_log where table_name='orders'. Loader stalls at 02:00, thresholds warn 6h error 12h: freshness warns by 08:00 even though max(order_date) is yesterday, which a business-date proxy would also show on a healthy holiday."
+     },
+     "wrongAnswer": "Use max(order_date) as loaded_at_field; fresh orders imply fresh ingestion.",
+     "trap": "The ingestion log itself is written by the failing loader — freshness value?",
+     "trapAnswer": "If the loader dies before logging, max(finished_at) freezes, which is exactly the signal wanted: the timestamp stops advancing and thresholds trip. The risk is a log written optimistically before data lands.",
+     "followUps": [
+      {
+       "q": "Freshness on the source or a volume test on staging?",
+       "a": "Both, for different failures: freshness catches a stalled loader, volume and reconciliation tests catch a loader that runs but delivers partial or duplicated data."
+      },
+      {
+       "q": "Who should own freshness thresholds?",
+       "a": "The team that owns the downstream SLA, agreed with the source owner, so thresholds reflect consumer need rather than loader convenience."
+      }
+     ],
+     "drillPattern": "custom-loaded-at-query-for-source-freshness",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Source Freshness Config Generator",
+       "href": "/tools/dbt-source-freshness-config-generator/"
+      },
+      {
+       "label": "Data Freshness Sla Alert Design",
+       "href": "/articles/data-freshness-sla-alert-design/"
+      }
+     ],
+     "drill": {
+      "label": "custom loaded_at_query for source freshness",
+      "href": "/practice/dbt-analytics-engineer/q/custom-loaded-at-query-for-source-freshness/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-18",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-backdated-updated-at-defeating-a-timestamp-snapshot",
+     "concept": "Backdated updated_at defeating a timestamp snapshot",
+     "question": "A source system lets agents edit records with an effective date in the past, rewriting updated_at backwards. Your timestamp-strategy snapshot misses changes. Explain and fix.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Timestamp snapshots trust updated_at to move forward; backdated edits need check strategy or a separate change-capture feed.",
+     "sixty": "Timestamp strategy detects change by comparing the source updated_at against the snapshot's recorded value: a row is a new version only if updated_at advanced. When an edit rewrites updated_at to an earlier effective date, the comparison sees no advancement and the change is invisible, so history keeps the pre-edit values with current validity. Check strategy compares tracked column values instead and catches the edit regardless of timestamps, at the cost of comparing columns every run and stamping detection time rather than effective time. Worked proof: Customer tier Silver, updated_at 10 Dec in snapshot. Agent edits tier to Gold with updated_at backdated to 1 Dec. Timestamp snapshot run: 1 Dec is not after 10 Dec, no new version, current row still Silver. Check strategy on tier: value differs, Silver closed, Gold opened at detection time.",
+     "proof": {
+      "label": "Backdated updated_at defeating a timestamp snapshot",
+      "code": "# worked proof: backdated updated_at defeating a timestamp snapshot\n# Customer tier Silver, updated_at 10 Dec in snapshot. Agent edits tier to Gold with updated_at backdated to 1 Dec. Timestamp snapshot run: 1 Dec is not after 10 Dec, no new version, current row still Silver. Check strategy on tier: value differs, Silver closed, Gold opened at detection time.",
+      "note": "Customer tier Silver, updated_at 10 Dec in snapshot. Agent edits tier to Gold with updated_at backdated to 1 Dec. Timestamp snapshot run: 1 Dec is not after 10 Dec, no new version, current row still Silver. Check strategy on tier: value differs, Silver closed, Gold opened at detection time."
+     },
+     "wrongAnswer": "Increase snapshot frequency so backdated edits get caught sooner.",
+     "trap": "Check strategy fixes detection — what accuracy did you lose?",
+     "trapAnswer": "Validity start becomes detection time, not the business effective time, so point-in-time queries between effective and detection dates attribute the old value. Document that granularity honestly.",
+     "followUps": [
+      {
+       "q": "When is neither strategy sufficient?",
+       "a": "When audit needs true effective-dated history including backdated corrections: that requires source-side change capture or an effective-dated history feed, not snapshot inference."
+      },
+      {
+       "q": "How do you detect this failure in production?",
+       "a": "Reconcile snapshot current rows against source current values on tracked columns; mismatches where source differs but snapshot shows no new version expose missed changes."
+      }
+     ],
+     "drillPattern": "backdated-updated-at-defeating-a-timestamp-snapshot",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Snapshots",
+       "href": "/glossary/dbt-snapshots/"
+      },
+      {
+       "label": "Dbt Snapshot Scd2 Failure Modes Diagnosis Recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      }
+     ],
+     "drill": {
+      "label": "backdated updated_at defeating a timestamp snapshot",
+      "href": "/practice/dbt-analytics-engineer/q/backdated-updated-at-defeating-a-timestamp-snapshot/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-19",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-snapshot-unique-key-on-a-joined-fanned-out",
+     "concept": "Snapshot unique_key on a joined, fanned-out grain",
+     "question": "You snapshot a query joining customers to their addresses, keyed on customer_id. Customers with two addresses produce duplicate current rows. What went wrong with the grain?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Snapshot unique_key must match the grain of the snapshot query; a join that fans out needs a composite key or pre-aggregation.",
+     "sixty": "A snapshot versions rows by unique_key, assuming one source row per key per run. Joining customers to addresses fans out to one row per address, so a customer with home and office addresses presents two rows with the same key and different tracked values; dbt versions them as competing current rows and downstream current-record queries double-count. Fix by snapshotting at the true grain — composite key customer_id plus address_type — or aggregating to one row per customer before snapshotting, depending on what history consumers need. Worked proof: Customer 7 with 2 addresses: snapshot input has 2 rows keyed 7. After run, two current versions for customer 7 exist; current-customer count overstates by 1 per multi-address customer. Composite key (7, home) and (7, office) yields one current row per address, count reconciles.",
+     "proof": {
+      "label": "Snapshot unique_key on a joined, fanned-out grain",
+      "code": "# worked proof: snapshot unique_key on a joined, fanned-out grain\n# Customer 7 with 2 addresses: snapshot input has 2 rows keyed 7. After run, two current versions for customer 7 exist; current-customer count overstates by 1 per multi-address customer. Composite key (7, home) and (7, office) yields one current row per address, count reconciles.",
+      "note": "Customer 7 with 2 addresses: snapshot input has 2 rows keyed 7. After run, two current versions for customer 7 exist; current-customer count overstates by 1 per multi-address customer. Composite key (7, home) and (7, office) yields one current row per address, count reconciles."
+     },
+     "wrongAnswer": "dbt deduplicates snapshot input by unique_key automatically, keeping the latest row.",
+     "trap": "Duplicates appear only for some customers after a source change — first check?",
+     "trapAnswer": "Whether the source or join began fanning out: compare input row count to distinct key count before the snapshot; equality is the invariant to test.",
+     "followUps": [
+      {
+       "q": "Snapshot the join or snapshot base tables separately?",
+       "a": "Separately where possible: history per entity stays clean, and point-in-time joins reconstruct combinations. Snapshot a join only when the combination itself is the tracked entity."
+      },
+      {
+       "q": "What test guards snapshot grain?",
+       "a": "A uniqueness test on the snapshot key among current rows, or a singular test asserting one current row per key, run after each snapshot."
+      }
+     ],
+     "drillPattern": "snapshot-unique-key-on-a-joined-fanned-out",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Snapshot Scd2 Generator",
+       "href": "/tools/dbt-snapshot-scd2-generator/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot unique_key on a joined, fanned-out grain",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-unique-key-on-a-joined-fanned-out/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-20",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-merge-exclude-columns-protecting-audit-columns",
+     "concept": "merge_exclude_columns protecting audit columns",
+     "question": "Your incremental mart has a first_loaded_at audit column that merge keeps overwriting on every update. How do you preserve original values for matched rows?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Exclude audit columns from merge updates so matched rows keep first-loaded values while new rows still populate them.",
+     "sixty": "By default merge updates every column of matched rows from the batch, so a first_loaded_at computed as current timestamp in the model resets whenever a row is corrected. merge_exclude_columns lists columns the merge should not update on match, while inserts still populate them for new keys. The mirror config, merge_update_columns, whitelists only the columns allowed to change. Either way the decision belongs in model config, documented, rather than in downstream coalesce gymnastics. Worked proof: Order 1 first loaded 1 Dec, corrected 5 Dec. Default merge: first_loaded_at becomes 5 Dec, audit trail lost. With merge_exclude_columns ['first_loaded_at']: matched row keeps 1 Dec, amount updates to corrected value, new order 2 inserted with 5 Dec.",
+     "proof": {
+      "label": "merge_exclude_columns protecting audit columns",
+      "code": "# worked proof: merge_exclude_columns protecting audit columns\n# Order 1 first loaded 1 Dec, corrected 5 Dec. Default merge: first_loaded_at becomes 5 Dec, audit trail lost. With merge_exclude_columns ['first_loaded_at']: matched row keeps 1 Dec, amount updates to corrected value, new order 2 inserted with 5 Dec.",
+      "note": "Order 1 first loaded 1 Dec, corrected 5 Dec. Default merge: first_loaded_at becomes 5 Dec, audit trail lost. With merge_exclude_columns ['first_loaded_at']: matched row keeps 1 Dec, amount updates to corrected value, new order 2 inserted with 5 Dec."
+     },
+     "wrongAnswer": "Compute first_loaded_at in the BI layer from the minimum order date instead.",
+     "trap": "A column excluded from updates was wrong at first load and needs correction — now what?",
+     "trapAnswer": "Exclusion means corrections never land via merge; fix it with a targeted update or full-refresh, and only exclude columns whose first-load value is definitionally final.",
+     "followUps": [
+      {
+       "q": "merge_exclude_columns versus merge_update_columns — choosing?",
+       "a": "Exclude suits a few protected columns among many updatable ones; update-whitelist suits wide tables where only named columns may ever change, failing safe for new columns."
+      },
+      {
+       "q": "Does this apply to delete+insert strategy?",
+       "a": "No: delete+insert replaces whole rows, so excluded-column semantics do not exist there; preserving audit values needs merge or carrying values through the batch query."
+      }
+     ],
+     "drillPattern": "merge-exclude-columns-protecting-audit-columns",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Incremental Model Generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      },
+      {
+       "label": "Incremental Model",
+       "href": "/glossary/incremental-model/"
+      }
+     ],
+     "drill": {
+      "label": "merge_exclude_columns protecting audit columns",
+      "href": "/practice/dbt-analytics-engineer/q/merge-exclude-columns-protecting-audit-columns/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-21",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-incremental-predicates-for-partition-pruned-merges",
+     "concept": "incremental_predicates for partition-pruned merges",
+     "question": "Merge on a large partitioned fact table scans the whole target every night despite a small batch. What does incremental_predicates add beyond unique_key matching?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Extra merge predicates restrict which target partitions the merge scans, so small batches stop paying full-table merge cost.",
+     "sixty": "unique_key tells merge how to match rows, but the warehouse may still scan the entire target to find matches. incremental_predicates adds conditions to the merge's target side — typically a date bound aligned with partitioning or clustering — so the engine prunes to recent partitions. The predicate must be a superset of where batch keys can exist: too narrow and matched rows outside the bound are missed, producing duplicates instead of updates. It is a performance contract the modeller asserts about data layout. Worked proof: Target 2 years partitioned by order_date, nightly batch covers last 3 days. Merge without predicate scans ~730 partitions. With predicate target.order_date >= current_date - 7, scan prunes to 7 partitions; a correction to a 30-day-old order would fall outside and insert as duplicate, which is why the bound must exceed the correction window.",
+     "proof": {
+      "label": "incremental_predicates for partition-pruned merges",
+      "code": "# worked proof: incremental_predicates for partition-pruned merges\n# Target 2 years partitioned by order_date, nightly batch covers last 3 days. Merge without predicate scans ~730 partitions. With predicate target.order_date >= current_date - 7, scan prunes to 7 partitions; a correction to a 30-day-old order would fall outside and insert as duplicate, which is why the bound must exceed the correction window.",
+      "note": "Target 2 years partitioned by order_date, nightly batch covers last 3 days. Merge without predicate scans ~730 partitions. With predicate target.order_date >= current_date - 7, scan prunes to 7 partitions; a correction to a 30-day-old order would fall outside and insert as duplicate, which is why the bound must exceed the correction window."
+     },
+     "wrongAnswer": "unique_key alone guarantees the warehouse only touches matching rows efficiently.",
+     "trap": "Duplicates appear after adding a tight predicate — mechanism?",
+     "trapAnswer": "Batch keys whose target rows sit outside the predicate bound never match, so merge inserts them as new rows. Widen the bound beyond the latest possible correction or drop the predicate.",
+     "followUps": [
+      {
+       "q": "How do you choose the predicate bound safely?",
+       "a": "From measured correction latency: if updates arrive within 14 days, bound at 21-plus days and monitor duplicate-key tests so a violated assumption fails loudly."
+      },
+      {
+       "q": "Predicate or clustering change — which first?",
+       "a": "Check the query profile: if pruning is available but unused, predicates help immediately; if the table layout itself fights access patterns, fix clustering or partitioning."
+      }
+     ],
+     "drillPattern": "incremental-predicates-for-partition-pruned-merges",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Incremental Model",
+       "href": "/glossary/incremental-model/"
+      },
+      {
+       "label": "Dbt Incremental Models Late Arriving Data Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      }
+     ],
+     "drill": {
+      "label": "incremental_predicates for partition-pruned merges",
+      "href": "/practice/dbt-analytics-engineer/q/incremental-predicates-for-partition-pruned-merges/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-22",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-null-unique-key-rows-duplicating-under-merge",
+     "concept": "Null unique_key rows duplicating under merge",
+     "question": "Guest orders with null customer_id duplicate on every incremental run, while identified orders merge cleanly. The unique_key is customer_id plus order_id. Explain the null mechanics.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Merge matching uses equality, and null never equals null, so null-keyed rows insert fresh on every run instead of matching.",
+     "sixty": "Merge joins batch to target on the unique_key columns with equality conditions. In SQL, null = null is unknown, not true, so a batch row whose key contains null never matches its existing target copy and is inserted again each run. Identified rows match and update normally, which makes the duplication look selective. Fixes: coalesce key components to a sentinel in the model so keys are never null, choose a key that is genuinely not null at grain, and add not_null tests on key columns so nulls fail at staging instead of duplicating in the mart. Worked proof: Guest order G1, customer_id null. Run 1 inserts G1. Run 2 batch contains G1 again; merge condition customer_id = customer_id evaluates unknown, no match, inserts second G1. After 7 nightly runs, 7 copies. Coalescing customer_id to -1 for guests makes run 2 match and update the single row.",
+     "proof": {
+      "label": "Null unique_key rows duplicating under merge",
+      "code": "# worked proof: null unique_key rows duplicating under merge\n# Guest order G1, customer_id null. Run 1 inserts G1. Run 2 batch contains G1 again; merge condition customer_id = customer_id evaluates unknown, no match, inserts second G1. After 7 nightly runs, 7 copies. Coalescing customer_id to -1 for guests makes run 2 match and update the single row.",
+      "note": "Guest order G1, customer_id null. Run 1 inserts G1. Run 2 batch contains G1 again; merge condition customer_id = customer_id evaluates unknown, no match, inserts second G1. After 7 nightly runs, 7 copies. Coalescing customer_id to -1 for guests makes run 2 match and update the single row."
+     },
+     "wrongAnswer": "The warehouse merge implementation is buggy for guest orders specifically.",
+     "trap": "Dedupe downstream with qualify row_number — acceptable permanent fix?",
+     "trapAnswer": "It hides unbounded growth in the mart and every consumer must remember it. Fix key nullability at the model, keep dedupe only as a temporary shield.",
+     "followUps": [
+      {
+       "q": "Sentinel value or exclude null-key rows from the mart?",
+       "a": "Depends on reporting truth: guest revenue is real, so a documented guest sentinel preserves totals; exclusion silently understates. Decide with finance, not by accident."
+      },
+      {
+       "q": "Which test would have caught this on day one?",
+       "a": "not_null on every unique_key column in staging, plus a uniqueness test on the mart grain run after each build to catch duplicates that slip through."
+      }
+     ],
+     "drillPattern": "null-unique-key-rows-duplicating-under-merge",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Dbt Tests Generator",
+       "href": "/tools/dbt-tests-generator/"
+      }
+     ],
+     "drill": {
+      "label": "null unique_key rows duplicating under merge",
+      "href": "/practice/dbt-analytics-engineer/q/null-unique-key-rows-duplicating-under-merge/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-23",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-watermark-freezing-when-max-updated-at-stalls",
+     "concept": "Watermark freezing when max(updated_at) stalls",
+     "question": "Your incremental predicate is updated_at greater than max(updated_at) in target. After a source outage and backfill with original timestamps, new rows never load. Why does the watermark freeze?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A max-timestamp watermark only advances past rows it has seen; backfilled rows older than the watermark are excluded forever.",
+     "sixty": "Watermark predicates assume source timestamps arrive in increasing order. If a few rows with very recent updated_at load before an outage, the target max jumps ahead; backfilled rows carrying their original, older timestamps then fail the greater-than-max filter on every subsequent run, even though they were never loaded. The model looks healthy — runs succeed, some new rows arrive — while a slice of history is permanently missing. Lookback windows, processing-time watermarks, or batch-id tracking tolerate out-of-order arrival better than a strict max filter. Worked proof: Target max updated_at 12 Dec 23:00 from a partial load. Backfill delivers 10–11 Dec rows with original timestamps: predicate updated_at > 12 Dec 23:00 excludes all of them, 0 rows merged. A 7-day lookback predicate reprocesses 5–12 Dec and merge on key inserts the missing rows idempotently.",
+     "proof": {
+      "label": "Watermark freezing when max(updated_at) stalls",
+      "code": "# worked proof: watermark freezing when max(updated_at) stalls\n# Target max updated_at 12 Dec 23:00 from a partial load. Backfill delivers 10–11 Dec rows with original timestamps: predicate updated_at > 12 Dec 23:00 excludes all of them, 0 rows merged. A 7-day lookback predicate reprocesses 5–12 Dec and merge on key inserts the missing rows idempotently.",
+      "note": "Target max updated_at 12 Dec 23:00 from a partial load. Backfill delivers 10–11 Dec rows with original timestamps: predicate updated_at > 12 Dec 23:00 excludes all of them, 0 rows merged. A 7-day lookback predicate reprocesses 5–12 Dec and merge on key inserts the missing rows idempotently."
+     },
+     "wrongAnswer": "Rerun the model; the watermark will eventually catch the backfilled rows.",
+     "trap": "One future-dated row with updated_at in 2030 loads — consequence?",
+     "trapAnswer": "The watermark jumps to 2030 and every real row thereafter is excluded. Guard with sanity bounds on source timestamps and alert when max updated_at leaps implausibly.",
+     "followUps": [
+      {
+       "q": "Watermark on ingestion time instead of source updated_at?",
+       "a": "Ingestion time is monotonic with arrival, so backfills load; but corrections to old rows then need key-based merge to land, which the strategy already provides."
+      },
+      {
+       "q": "How do you detect a frozen watermark in production?",
+       "a": "Reconcile source and target row counts or max keys per day, and alert when the model merges zero rows while the source keeps growing."
+      }
+     ],
+     "drillPattern": "watermark-freezing-when-max-updated-at-stalls",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ],
+     "drill": {
+      "label": "watermark freezing when max(updated_at) stalls",
+      "href": "/practice/dbt-analytics-engineer/q/watermark-freezing-when-max-updated-at-stalls/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-24",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-full-refresh-false-as-a-guardrail-on-history",
+     "concept": "full_refresh=false as a guardrail on history tables",
+     "question": "A well-meaning engineer runs dbt build --full-refresh on the whole project and wipes a snapshot-fed history table that cannot be rebuilt from source. What config prevents this class of accident?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Set full_refresh=false on irreplaceable models so a project-wide full-refresh flag cannot destroy accumulated history.",
+     "sixty": "The --full-refresh flag applies to every incremental model and snapshot in the selection, recreating relations from current source state. For tables whose value is accumulated history that the source no longer holds, that is irreversible data loss. Configuring full_refresh=false on such a resource makes dbt refuse to full-refresh it even when the flag is passed, turning a catastrophic accident into an explicit error. It is a guardrail, not a substitute for backups, restricted prod credentials and selection discipline. Worked proof: snap_customers with full_refresh=false; `dbt build --full-refresh` errors on that node and leaves history intact, while other models rebuild. Without the config, the snapshot recreates from today's source: 3 years of versions collapse to current rows only.",
+     "proof": {
+      "label": "full_refresh=false as a guardrail on history tables",
+      "code": "# worked proof: full_refresh=false as a guardrail on history tables\n# snap_customers with full_refresh=false; `dbt build --full-refresh` errors on that node and leaves history intact, while other models rebuild. Without the config, the snapshot recreates from today's source: 3 years of versions collapse to current rows only.",
+      "note": "snap_customers with full_refresh=false; `dbt build --full-refresh` errors on that node and leaves history intact, while other models rebuild. Without the config, the snapshot recreates from today's source: 3 years of versions collapse to current rows only."
+     },
+     "wrongAnswer": "Full-refresh is always safe because dbt can rebuild anything from source.",
+     "trap": "You genuinely need to rebuild that table after a logic fix — path?",
+     "trapAnswer": "Deliberately override in a reviewed change: back up the relation, temporarily lift the guard or rebuild into a new relation and swap, then restore the protection.",
+     "followUps": [
+      {
+       "q": "Which resources deserve this guard?",
+       "a": "Snapshots and incremental history tables whose past states cannot be re-derived from source, plus any model feeding regulatory reporting with restatement risk."
+      },
+      {
+       "q": "Guardrail or permissions — which layer matters more?",
+       "a": "Both: restrict who can run full-refresh in prod, and keep the config guard so even authorised broad runs cannot silently include irreplaceable nodes."
+      }
+     ],
+     "drillPattern": "full-refresh-false-as-a-guardrail-on-history",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Snapshots",
+       "href": "/glossary/dbt-snapshots/"
+      },
+      {
+       "label": "Dbt Snapshot Scd2 Failure Modes Diagnosis Recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      }
+     ],
+     "drill": {
+      "label": "full_refresh=false as a guardrail on history tables",
+      "href": "/practice/dbt-analytics-engineer/q/full-refresh-false-as-a-guardrail-on-history/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-25",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-bigquery-insert-overwrite-partition-replacement",
+     "concept": "BigQuery insert_overwrite partition replacement",
+     "question": "On BigQuery, your incremental model uses insert_overwrite with partition_by on event_date. A late file for three days ago arrives. What exactly gets replaced, and what must the model SQL guarantee?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "insert_overwrite replaces whole partitions present in the batch; the model must emit complete partitions, not partial deltas.",
+     "sixty": "insert_overwrite is a partition-replacement strategy: dbt determines which partitions the batch touches and overwrites those partitions in the target with the batch rows. Correctness therefore requires the batch query to produce the complete contents of each touched partition, typically by filtering source to the partition dates and recomputing them fully. Emitting only changed rows would delete the unchanged remainder of the partition. In exchange, deletes and corrections inside a reprocessed partition are handled naturally, since the partition is rebuilt from source truth. Worked proof: Target partition 10 Dec holds 1,000 rows. Late file adds 50 rows for 10 Dec; model recomputes 10 Dec from source yielding 1,050 rows, partition overwritten to 1,050. If the model emitted only the 50 late rows, the partition would shrink to 50 and 1,000 good rows would vanish.",
+     "proof": {
+      "label": "BigQuery insert_overwrite partition replacement",
+      "code": "# worked proof: bigquery insert_overwrite partition replacement\n# Target partition 10 Dec holds 1,000 rows. Late file adds 50 rows for 10 Dec; model recomputes 10 Dec from source yielding 1,050 rows, partition overwritten to 1,050. If the model emitted only the 50 late rows, the partition would shrink to 50 and 1,000 good rows would vanish.",
+      "note": "Target partition 10 Dec holds 1,000 rows. Late file adds 50 rows for 10 Dec; model recomputes 10 Dec from source yielding 1,050 rows, partition overwritten to 1,050. If the model emitted only the 50 late rows, the partition would shrink to 50 and 1,000 good rows would vanish."
+     },
+     "wrongAnswer": "insert_overwrite merges changed rows into partitions like merge does on Snowflake.",
+     "trap": "Batch touches a partition partially because source retention dropped older rows — outcome?",
+     "trapAnswer": "The overwritten partition reflects only what source still holds, silently shrinking history. Partition replacement demands source completeness for every partition it touches.",
+     "followUps": [
+      {
+       "q": "insert_overwrite or merge on BigQuery for correction-heavy data?",
+       "a": "Merge when corrections are sparse row-level updates across many partitions; insert_overwrite when data naturally restates by partition, such as daily files reissued whole."
+      },
+      {
+       "q": "How does partition expiration interact with reprocessing old partitions?",
+       "a": "Reprocessing a partition past its expiration can resurrect or conflict with lifecycle rules; align backfill windows with retention policy explicitly."
+      }
+     ],
+     "drillPattern": "bigquery-insert-overwrite-partition-replacement",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Incremental Model",
+       "href": "/glossary/incremental-model/"
+      },
+      {
+       "label": "Backfill",
+       "href": "/concepts/backfill/"
+      }
+     ],
+     "drill": {
+      "label": "bigquery insert_overwrite partition replacement",
+      "href": "/practice/dbt-analytics-engineer/q/bigquery-insert-overwrite-partition-replacement/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-26",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-snowflake-cluster-by-and-automatic-clustering-cost",
+     "concept": "Snowflake cluster_by and automatic clustering cost",
+     "question": "A large fact table is rebuilt nightly as a table materialization with cluster_by on order_date. Queries are fast but the Snowflake bill grew. What cost mechanics are you missing?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Clustering keys organise micro-partitions for pruning, but reclustering consumes credits; on a nightly rebuild the benefit may never repay.",
+     "sixty": "cluster_by config tells dbt to create the table with a clustering key, and Snowflake automatic clustering then maintains that organisation as data changes, consuming serverless credits in the background. For an append-mostly fact queried by date, pruning gains can be real. For a table fully rebuilt nightly, data may already land roughly ordered, queries may not filter on the key, and reclustering spend continues between builds. The decision needs query-profile evidence: pruning effectiveness, filter patterns and clustering credit consumption versus query credits saved. Worked proof: Illustrative arithmetic: reclustering consumes credits daily while date-filtered queries save a smaller amount through pruning; net cost rises despite faster individual queries. Removing cluster_by, or clustering only when table size and filter selectivity justify it, reverses the balance. Measure both sides in account usage views rather than assuming.",
+     "proof": {
+      "label": "Snowflake cluster_by and automatic clustering cost",
+      "code": "# worked proof: snowflake cluster_by and automatic clustering cost\n# Illustrative arithmetic: reclustering consumes credits daily while date-filtered queries save a smaller amount through pruning; net cost rises despite faster individual queries. Removing cluster_by, or clustering only when table size and filter selectivity justify it, reverses the balance. Measure both sides in account usage views rather than assuming.",
+      "note": "Illustrative arithmetic: reclustering consumes credits daily while date-filtered queries save a smaller amount through pruning; net cost rises despite faster individual queries. Removing cluster_by, or clustering only when table size and filter selectivity justify it, reverses the balance. Measure both sides in account usage views rather than assuming."
+     },
+     "wrongAnswer": "Clustering always reduces cost because queries scan fewer micro-partitions.",
+     "trap": "Queries got faster after clustering, so the change must be net positive — flaw?",
+     "trapAnswer": "Query speed is one side of the ledger; automatic clustering credits, rebuild behaviour and whether filters actually prune decide net cost. Measure total credits, not latency alone.",
+     "followUps": [
+      {
+       "q": "cluster_by in dbt config versus altering the table manually?",
+       "a": "Config keeps the intent in code and reapplies on rebuild; manual alters vanish on the next table materialization recreate, causing silent drift."
+      },
+      {
+       "q": "When is clustering clearly worth it?",
+       "a": "Very large tables with selective, frequent filters on the clustering key and data arriving out of order, where pruning saves substantial scan credits daily."
+      }
+     ],
+     "drillPattern": "snowflake-cluster-by-and-automatic-clustering-cost",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Materialized Views Vs Dynamic Tables Vs Dbt Incremental Snowflake",
+       "href": "/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/"
+      },
+      {
+       "label": "Incremental Model",
+       "href": "/glossary/incremental-model/"
+      }
+     ],
+     "drill": {
+      "label": "snowflake cluster_by and automatic clustering cost",
+      "href": "/practice/dbt-analytics-engineer/q/snowflake-cluster-by-and-automatic-clustering-cost/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-27",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-dbt-python-models-when-sql-is-not-enough",
+     "concept": "dbt Python models: when SQL is not enough",
+     "question": "A data scientist wants a dbt model that calls a forecasting library and writes predictions. What do Python models support, what are their limits, and when do you refuse?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Python models run dataframe code in the warehouse platform and materialize as tables; refuse when SQL expresses the logic clearly.",
+     "sixty": "dbt Python models define a model function receiving a dbt context for ref and source as dataframes, returning a dataframe that dbt materializes, typically as a table on platforms like Snowflake with Snowpark or Databricks. They suit logic SQL expresses badly: statistical functions, library calls, iterative algorithms. Limits matter: no incremental merge semantics comparable to SQL models, heavier runtime and debugging, and lineage that stops at dataframe operations. Refuse when the request is ordinary joins and aggregations wearing a Python costume, because SQL models are cheaper to test, review and optimise. Worked proof: model(dbt, session) reads dbt.ref('fct_daily_sales') as a dataframe, fits a forecast, returns predictions dataframe; dbt writes it as a table that downstream SQL models ref normally. The same logic attempted as incremental merge is unavailable: each run recomputes and replaces the table.",
+     "proof": {
+      "label": "dbt Python models: when SQL is not enough",
+      "code": "# worked proof: dbt python models: when sql is not enough\n# model(dbt, session) reads dbt.ref('fct_daily_sales') as a dataframe, fits a forecast, returns predictions dataframe; dbt writes it as a table that downstream SQL models ref normally. The same logic attempted as incremental merge is unavailable: each run recomputes and replaces the table.",
+      "note": "model(dbt, session) reads dbt.ref('fct_daily_sales') as a dataframe, fits a forecast, returns predictions dataframe; dbt writes it as a table that downstream SQL models ref normally. The same logic attempted as incremental merge is unavailable: each run recomputes and replaces the table."
+     },
+     "wrongAnswer": "Python models are a drop-in replacement for SQL models with identical materializations.",
+     "trap": "The Python model works in dev but fails in prod on package versions — governance point?",
+     "trapAnswer": "Warehouse Python environments pin packages per platform; declare and test the exact environment in CI, because library availability is part of the model's contract.",
+     "followUps": [
+      {
+       "q": "How do tests apply to Python model outputs?",
+       "a": "The same data tests attach to the resulting relation in YAML; unit testing the function itself happens with ordinary Python test tooling outside dbt."
+      },
+      {
+       "q": "Where should forecasting logic live if it outgrows a model?",
+       "a": "In a dedicated ML pipeline that writes predictions to a table dbt then treats as a source, keeping dbt focused on transformation and consumption modelling."
+      }
+     ],
+     "drillPattern": "dbt-python-models-when-sql-is-not-enough",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Python Models Snowpark When Sql Not Enough",
+       "href": "/articles/dbt-python-models-snowpark-when-sql-not-enough/"
+      },
+      {
+       "label": "Snowpark Dbt Python Model Generator",
+       "href": "/tools/snowpark-dbt-python-model-generator/"
+      }
+     ],
+     "drill": {
+      "label": "dbt python models: when sql is not enough",
+      "href": "/practice/dbt-analytics-engineer/q/dbt-python-models-when-sql-is-not-enough/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-28",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-dbt-clone-for-zero-copy-ci-environments",
+     "concept": "dbt clone for zero-copy CI environments",
+     "question": "CI needs prod-like tables to test against without rebuilding two years of history or paying full storage. How does dbt clone work and where does it not help?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Clone creates zero-copy copies of relations in a target schema, giving CI prod-shaped data cheaply where the warehouse supports it.",
+     "sixty": "dbt clone copies relations defined in the project from a state manifest into the current target schema using warehouse clone features where available, such as Snowflake zero-copy cloning. CI can then build only changed models against realistic upstream data instead of rebuilding everything or testing against empty schemas. It does not help where the warehouse lacks cloning, where data governance forbids prod data in CI, or where the change under test alters the cloned upstream shape itself — then the clone faithfully reproduces the old shape you are trying to move away from. Worked proof: Prod fct_orders 500GB cloned into CI schema in seconds with near-zero initial storage; CI builds the one changed downstream model against it. Without clone, CI either rebuilds history for hours or tests against a tiny sample that misses skew and edge cases.",
+     "proof": {
+      "label": "dbt clone for zero-copy CI environments",
+      "code": "# worked proof: dbt clone for zero-copy ci environments\n# Prod fct_orders 500GB cloned into CI schema in seconds with near-zero initial storage; CI builds the one changed downstream model against it. Without clone, CI either rebuilds history for hours or tests against a tiny sample that misses skew and edge cases.",
+      "note": "Prod fct_orders 500GB cloned into CI schema in seconds with near-zero initial storage; CI builds the one changed downstream model against it. Without clone, CI either rebuilds history for hours or tests against a tiny sample that misses skew and edge cases."
+     },
+     "wrongAnswer": "Clone copies the underlying data files, so CI storage costs match production.",
+     "trap": "Cloned prod data in CI contains customer PII — governance response?",
+     "trapAnswer": "Cloning does not anonymise. Restrict clone targets, mask sensitive columns, or clone only non-sensitive models; convenience never overrides data-handling policy.",
+     "followUps": [
+      {
+       "q": "Clone versus defer for slim CI?",
+       "a": "Defer reads prod relations in place for unchanged upstreams; clone materialises copies CI can write against. Clone suits tests that must mutate or rebuild downstream of realistic data."
+      },
+      {
+       "q": "What happens to clones after CI finishes?",
+       "a": "Drop the CI schema in teardown; clones share storage until modified, but orphaned schemas accumulate governance and cost confusion if left behind."
+      }
+     ],
+     "drillPattern": "dbt-clone-for-zero-copy-ci-environments",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Slim Ci Snowflake Credit Maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "Dbt State Selection Defer Slim Ci Advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      }
+     ],
+     "drill": {
+      "label": "dbt clone for zero-copy ci environments",
+      "href": "/practice/dbt-analytics-engineer/q/dbt-clone-for-zero-copy-ci-environments/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-29",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-dbt-list-output-as-a-ci-build-matrix",
+     "concept": "dbt list output as a CI build matrix",
+     "question": "Your CI hardcodes model names and keeps missing new models. How do you drive CI selection from dbt list instead, and what output format makes it robust?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Use dbt list with JSON output to enumerate selected nodes programmatically, so CI matrices follow the graph instead of a hardcoded list.",
+     "sixty": "dbt list prints the nodes a selection resolves to without building them. With JSON output, each line carries structured fields such as unique_id, name and resource_type, which CI scripts can parse to build matrices, shard work, or assert that a change touches expected models. Hardcoded name lists rot: new models are silently untested and renamed models break jobs. Deriving selection from the graph, often combined with state selection for changed nodes, keeps CI coverage aligned with the project as it evolves. Worked proof: dbt list --select state:modified+ --output json emits one JSON object per node; CI parses unique_ids into a matrix of 6 jobs. A newly added model downstream of a change appears automatically, whereas the old hardcoded list of 40 names missed it for two sprints.",
+     "proof": {
+      "label": "dbt list output as a CI build matrix",
+      "code": "# worked proof: dbt list output as a ci build matrix\n# dbt list --select state:modified+ --output json emits one JSON object per node; CI parses unique_ids into a matrix of 6 jobs. A newly added model downstream of a change appears automatically, whereas the old hardcoded list of 40 names missed it for two sprints.",
+      "note": "dbt list --select state:modified+ --output json emits one JSON object per node; CI parses unique_ids into a matrix of 6 jobs. A newly added model downstream of a change appears automatically, whereas the old hardcoded list of 40 names missed it for two sprints."
+     },
+     "wrongAnswer": "Parse the human-readable dbt list output with grep; format changes are unlikely.",
+     "trap": "dbt list in CI needs warehouse access and slows the pipeline — mitigation?",
+     "trapAnswer": "Listing is a parse-level operation for most selections; where state comparison needs artifacts, cache the manifest. If a selection forces warehouse queries through macros, that is the earlier compile-time discovery problem surfacing.",
+     "followUps": [
+      {
+       "q": "List for CI matrix or single build with threads?",
+       "a": "Matrix sharding helps when models need isolated schemas or parallel runners; a single build with threads is simpler when one warehouse can absorb the concurrency."
+      },
+      {
+       "q": "How do you assert no model is accidentally untested?",
+       "a": "Compare list output for the full project against the CI selection in a scheduled job and report nodes never covered, rather than discovering gaps after an incident."
+      }
+     ],
+     "drillPattern": "dbt-list-output-as-a-ci-build-matrix",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Selection Syntax Builder",
+       "href": "/tools/dbt-selection-syntax-builder/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      }
+     ],
+     "drill": {
+      "label": "dbt list output as a ci build matrix",
+      "href": "/practice/dbt-analytics-engineer/q/dbt-list-output-as-a-ci-build-matrix/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-30",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-on-run-end-hooks-and-invocation-audit-logging",
+     "concept": "on-run-end hooks and invocation audit logging",
+     "question": "You need an audit row per dbt invocation: who ran it, which models, success or failure. How do on-run-end hooks and invocation context provide this?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "on-run-end hooks execute SQL after the run with access to results and invocation_id, ideal for writing audit records.",
+     "sixty": "Hooks attach SQL to lifecycle points: pre/post hooks around individual models, on-run-start and on-run-end around the whole invocation. on-run-end receives the results of executed nodes and context such as invocation_id and run_started_at, so a hook can insert one audit row per model result or a summary row per invocation into a control table. Because hooks run inside dbt's transaction handling, design them to be idempotent and cheap; a failing audit hook should not mask the real build outcome. Worked proof: on-run-end hook inserts into audit.dbt_runs select invocation_id, run_started_at, node name and status from results. A nightly build of 120 models writes 120 audit rows sharing one invocation_id; a failed model appears with error status, giving on-call a queryable run history without scraping logs.",
+     "proof": {
+      "label": "on-run-end hooks and invocation audit logging",
+      "code": "# worked proof: on-run-end hooks and invocation audit logging\n# on-run-end hook inserts into audit.dbt_runs select invocation_id, run_started_at, node name and status from results. A nightly build of 120 models writes 120 audit rows sharing one invocation_id; a failed model appears with error status, giving on-call a queryable run history without scraping logs.",
+      "note": "on-run-end hook inserts into audit.dbt_runs select invocation_id, run_started_at, node name and status from results. A nightly build of 120 models writes 120 audit rows sharing one invocation_id; a failed model appears with error status, giving on-call a queryable run history without scraping logs."
+     },
+     "wrongAnswer": "Parse dbt's console logs in the scheduler to reconstruct run history after the fact.",
+     "trap": "The audit hook itself fails and the build reports failure despite models succeeding — handling?",
+     "trapAnswer": "Keep hook SQL minimal and tested, write to a table the dbt role can always insert into, and monitor hook failures separately so audit plumbing never blocks data delivery unnoticed.",
+     "followUps": [
+      {
+       "q": "Hooks or run_results.json for audit?",
+       "a": "Artifacts are richer and structured for external systems; hooks write directly into the warehouse where SQL consumers live. Many teams use hooks for in-warehouse audit and ship artifacts to observability tooling."
+      },
+      {
+       "q": "What belongs in the audit row beyond status?",
+       "a": "Target environment, git commit or job id where available, row counts or adapter response where meaningful, and timestamps — enough to answer what ran, where, and with what outcome."
+      }
+     ],
+     "drillPattern": "on-run-end-hooks-and-invocation-audit-logging",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Cosmos Dbt Airflow Production Pattern",
+       "href": "/articles/cosmos-dbt-airflow-production-pattern/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      }
+     ],
+     "drill": {
+      "label": "on-run-end hooks and invocation audit logging",
+      "href": "/practice/dbt-analytics-engineer/q/on-run-end-hooks-and-invocation-audit-logging/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-32",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-query-tags-and-comments-for-cost-attribution",
+     "concept": "Query tags and comments for cost attribution",
+     "question": "Finance asks which dbt models drive warehouse spend, but query history shows anonymous SQL. How do query comments and tags attribute cost to models?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "dbt query comments embed node identity into executed SQL, and warehouse query tags group spend by model, job and environment.",
+     "sixty": "dbt can prepend a structured comment to every statement identifying the node, invocation and target, and adapters such as Snowflake support query_tag config set per model or folder. Warehouse query history then joins spend back to models, letting you rank models by credits, spot a single mart dominating the bill, and separate dev experimentation from production jobs. Attribution must be designed before the bill arrives: consistent tags for environment, team and job make later analysis possible. Worked proof: Query comment carries node fct_orders and invocation id; Snowflake query history grouped by tag shows fct_orders consuming the largest share of nightly credits while 80 small models share the remainder. Optimisation effort targets the one model instead of blanket warehouse resizing.",
+     "proof": {
+      "label": "Query tags and comments for cost attribution",
+      "code": "# worked proof: query tags and comments for cost attribution\n# Query comment carries node fct_orders and invocation id; Snowflake query history grouped by tag shows fct_orders consuming the largest share of nightly credits while 80 small models share the remainder. Optimisation effort targets the one model instead of blanket warehouse resizing.",
+      "note": "Query comment carries node fct_orders and invocation id; Snowflake query history grouped by tag shows fct_orders consuming the largest share of nightly credits while 80 small models share the remainder. Optimisation effort targets the one model instead of blanket warehouse resizing."
+     },
+     "wrongAnswer": "Estimate model cost from row counts; query history cannot identify dbt nodes.",
+     "trap": "Developers' ad-hoc queries pollute attribution — separation?",
+     "trapAnswer": "Tag by environment and role: production job tags distinct from dev targets, so finance sees production cost cleanly and dev spend is visible as its own line.",
+     "followUps": [
+      {
+       "q": "Query comment or query tag — which carries what?",
+       "a": "Comments travel inside SQL text and suit node-level identity; tags are warehouse metadata suited to grouping and filtering spend. Use both where the adapter supports them."
+      },
+      {
+       "q": "Attribution shows one model dominating — next steps?",
+       "a": "Profile that model: materialization choice, incremental versus full rebuild, join fanout and warehouse size, in that order, before touching global settings."
+      }
+     ],
+     "drillPattern": "query-tags-and-comments-for-cost-attribution",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Cloud Cost Calculator",
+       "href": "/tools/dbt-cloud-cost-calculator/"
+      },
+      {
+       "label": "Dbt Slim Ci Snowflake Credit Maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      }
+     ],
+     "drill": {
+      "label": "query tags and comments for cost attribution",
+      "href": "/practice/dbt-analytics-engineer/q/query-tags-and-comments-for-cost-attribution/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-33",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-dev-sampling-limits-biasing-tests-and-joins",
+     "concept": "Dev sampling limits biasing tests and joins",
+     "question": "Staging models apply limit 10000 when target is dev to save cost. Relationships tests pass in dev and fail in prod, and a dev mart shows wrong totals. What is sampling doing to correctness?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Row limits in dev break referential completeness and aggregate truth; sample by a stable key or time window instead of arbitrary limits.",
+     "sixty": "A bare limit takes an arbitrary slice: child rows whose parents fall outside the slice fail relationships in prod-shaped data but pass in dev, aggregates computed over the slice are simply wrong numbers that look plausible, and rare categories vanish entirely. Safer dev strategies filter by a recent time window applied consistently across related models, or sample by hashing a stable entity key so joins stay complete for sampled entities. The goal is cheaper dev builds whose behaviour still predicts production. Worked proof: stg_orders limit 10000 keeps orders for customers mostly outside stg_customers limit 10000 slice; dev relationships test passes because both slices happen to overlap on early rows, prod fails on real orphans. Hash sampling on customer_id at 1 percent keeps each sampled customer's orders and profile together, so join behaviour matches prod shape.",
+     "proof": {
+      "label": "Dev sampling limits biasing tests and joins",
+      "code": "# worked proof: dev sampling limits biasing tests and joins\n# stg_orders limit 10000 keeps orders for customers mostly outside stg_customers limit 10000 slice; dev relationships test passes because both slices happen to overlap on early rows, prod fails on real orphans. Hash sampling on customer_id at 1 percent keeps each sampled customer's orders and profile together, so join behaviour matches prod shape.",
+      "note": "stg_orders limit 10000 keeps orders for customers mostly outside stg_customers limit 10000 slice; dev relationships test passes because both slices happen to overlap on early rows, prod fails on real orphans. Hash sampling on customer_id at 1 percent keeps each sampled customer's orders and profile together, so join behaviour matches prod shape."
+     },
+     "wrongAnswer": "Dev data just needs to be smaller; exact composition does not affect test validity.",
+     "trap": "Time-window dev filter applied to facts but not dimensions — effect?",
+     "trapAnswer": "Dimensions stay complete while facts shrink, which is safe for relationships but aggregates still describe the window, not the business; label dev outputs accordingly and never compare dev totals to prod.",
+     "followUps": [
+      {
+       "q": "When is a plain limit acceptable in dev?",
+       "a": "For compile and smoke checks where only SQL validity matters, never where test outcomes or numbers inform decisions."
+      },
+      {
+       "q": "How do you keep dev fast without sampling bias?",
+       "a": "Clone or defer to prod upstreams, build only changed models with slim selection, and sample consistently by entity key where volume truly blocks iteration."
+      }
+     ],
+     "drillPattern": "dev-sampling-limits-biasing-tests-and-joins",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Slim Ci Snowflake Credit Maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      }
+     ],
+     "drill": {
+      "label": "dev sampling limits biasing tests and joins",
+      "href": "/practice/dbt-analytics-engineer/q/dev-sampling-limits-biasing-tests-and-joins/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-34",
+     "questionType": "experienced"
+    },
+    {
+     "id": "dbt-semantic-layer-entities-and-join-paths",
+     "concept": "Semantic layer entities and join paths",
+     "question": "In the dbt semantic layer, what do primary and foreign entities do, and why does a metric query sometimes fail to join two semantic models?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Entities declare join keys and their role per semantic model; MetricFlow joins models only along declared entity paths.",
+     "sixty": "A semantic model declares entities: the primary entity is the grain key of that model, foreign entities are keys referencing other models' primaries. MetricFlow uses these declarations to construct joins when a metric query spans models, choosing paths through matching entity names. If entity names differ between models, or a needed foreign entity is undeclared, no join path exists and the query fails rather than guessing. This explicitness is the point: join logic is governed once in YAML instead of re-derived in every BI query. Worked proof: fct_orders declares primary entity order and foreign entity customer; dim_customers declares primary customer. Query revenue by customer segment joins through customer entity automatically. Rename the foreign entity to buyer in one model only: MetricFlow finds no path and errors, exposing the naming drift.",
+     "proof": {
+      "label": "Semantic layer entities and join paths",
+      "code": "# worked proof: semantic layer entities and join paths\n# fct_orders declares primary entity order and foreign entity customer; dim_customers declares primary customer. Query revenue by customer segment joins through customer entity automatically. Rename the foreign entity to buyer in one model only: MetricFlow finds no path and errors, exposing the naming drift.",
+      "note": "fct_orders declares primary entity order and foreign entity customer; dim_customers declares primary customer. Query revenue by customer segment joins through customer entity automatically. Rename the foreign entity to buyer in one model only: MetricFlow finds no path and errors, exposing the naming drift."
+     },
+     "wrongAnswer": "MetricFlow infers joins from column names and data types automatically.",
+     "trap": "Two join paths exist between models via different entities — behaviour?",
+     "trapAnswer": "Ambiguity must be resolved by design: rename entities to reflect distinct relationships, such as billing_customer versus shipping_customer, so each path is explicit and selectable.",
+     "followUps": [
+      {
+       "q": "Entity naming convention across a project?",
+       "a": "One canonical name per business entity everywhere, role-prefixed only where the same entity plays genuinely different roles in one model."
+      },
+      {
+       "q": "How do entities relate to model grain declarations?",
+       "a": "The primary entity should match the model's tested grain; a mismatch means the semantic layer promises joins the data cannot honour without fanout."
+      }
+     ],
+     "drillPattern": "semantic-layer-entities-and-join-paths",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Layer",
+       "href": "/glossary/semantic-layer/"
+      },
+      {
+       "label": "Semantic Metrics Layer Design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      }
+     ],
+     "drill": {
+      "label": "semantic layer entities and join paths",
+      "href": "/practice/dbt-analytics-engineer/q/semantic-layer-entities-and-join-paths/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-35",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-metricflow-time-spine-requirement",
+     "concept": "MetricFlow time spine requirement",
+     "question": "Cumulative and time-offset metrics error out in the semantic layer until you add a time spine model. What does the time spine provide that fact tables cannot?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A time spine is a complete calendar model MetricFlow joins against for cumulative, offset and grain-conversion metric logic.",
+     "sixty": "Time-based metric features — cumulative sums, period offsets, converting between day and month grains — need a complete, gapless calendar to anchor calculations, including periods with no fact rows. A time spine is a dedicated model with one row per day (or finer grain) declared in semantic configuration. Fact tables cannot serve this role because silent periods are absent, which breaks cumulative continuity and offset alignment exactly where reporting needs them most. Worked proof: Cumulative revenue metric over a spine of 1–31 Jan produces a value for every day, carrying forward across a zero-sales Sunday. Without the spine, the same metric errors or skips the Sunday, and a 7-day offset comparison misaligns after the gap.",
+     "proof": {
+      "label": "MetricFlow time spine requirement",
+      "code": "# worked proof: metricflow time spine requirement\n# Cumulative revenue metric over a spine of 1–31 Jan produces a value for every day, carrying forward across a zero-sales Sunday. Without the spine, the same metric errors or skips the Sunday, and a 7-day offset comparison misaligns after the gap.",
+      "note": "Cumulative revenue metric over a spine of 1–31 Jan produces a value for every day, carrying forward across a zero-sales Sunday. Without the spine, the same metric errors or skips the Sunday, and a 7-day offset comparison misaligns after the gap."
+     },
+     "wrongAnswer": "Any model with a date column automatically serves as the time spine.",
+     "trap": "Spine ends at a hardcoded date and metrics fail next quarter — prevention?",
+     "trapAnswer": "Generate the spine well past the reporting horizon or derive its end from current_date, and monitor its max date like any other critical model.",
+     "followUps": [
+      {
+       "q": "Time spine grain: day or hour?",
+       "a": "Match the finest metric grain consumers query; finer spines cost rows and join effort, coarser spines cannot answer finer questions."
+      },
+      {
+       "q": "Spine as dbt model or warehouse calendar table?",
+       "a": "Either, provided it is declared to MetricFlow and governed; a dbt model keeps calendar logic, fiscal periods and holiday flags in code review."
+      }
+     ],
+     "drillPattern": "metricflow-time-spine-requirement",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Layer",
+       "href": "/glossary/semantic-layer/"
+      },
+      {
+       "label": "Dbt Exposures Metrics Semantic Layer Governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      }
+     ],
+     "drill": {
+      "label": "metricflow time spine requirement",
+      "href": "/practice/dbt-analytics-engineer/q/metricflow-time-spine-requirement/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-36",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-dbt-show-for-inline-preview-queries",
+     "concept": "dbt show for inline preview queries",
+     "question": "You want to preview a model's output rows without building it or opening a separate SQL client. What does dbt show do, including with inline queries?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "dbt show compiles and runs a model or inline query with a limit, previewing rows without materializing anything.",
+     "sixty": "dbt show takes a model selection or an inline SQL string, compiles it with refs and macros resolved against the active target, wraps it with a row limit, and prints results. It is the quick feedback loop for checking model logic, macro output or a refactored query before building. Because it executes real SQL against the warehouse, it costs a query and respects target credentials, unlike compile which only renders SQL. Previewing is not testing: sampled rows looking right proves little about grain or totals. Worked proof: dbt show --select stg_orders --limit 5 prints five compiled-and-executed rows from the staging logic. Inline form with a ref to fct_orders and a count aggregation returns the total without creating any relation or touching the mart.",
+     "proof": {
+      "label": "dbt show for inline preview queries",
+      "code": "# worked proof: dbt show for inline preview queries\n# dbt show --select stg_orders --limit 5 prints five compiled-and-executed rows from the staging logic. Inline form with a ref to fct_orders and a count aggregation returns the total without creating any relation or touching the mart.",
+      "note": "dbt show --select stg_orders --limit 5 prints five compiled-and-executed rows from the staging logic. Inline form with a ref to fct_orders and a count aggregation returns the total without creating any relation or touching the mart."
+     },
+     "wrongAnswer": "dbt show builds the model into a temporary schema and drops it afterwards.",
+     "trap": "Preview looks correct but the built mart is wrong — possible causes?",
+     "trapAnswer": "Materialization-specific behaviour such as incremental merge, hooks or schema-change handling never runs in a preview; show validates query logic, not build mechanics.",
+     "followUps": [
+      {
+       "q": "show versus compile versus run for debugging?",
+       "a": "Compile inspects rendered SQL offline, show executes for sample rows, run materializes. Escalate in that order as the question demands."
+      },
+      {
+       "q": "Can show preview an ephemeral model?",
+       "a": "Yes: compilation inlines the ephemeral logic into the preview query, which is often the fastest way to inspect glue-model output."
+      }
+     ],
+     "drillPattern": "dbt-show-for-inline-preview-queries",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      }
+     ],
+     "drill": {
+      "label": "dbt show for inline preview queries",
+      "href": "/practice/dbt-analytics-engineer/q/dbt-show-for-inline-preview-queries/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-38",
+     "questionType": "practical"
+    },
+    {
+     "id": "dbt-codegen-generating-source-and-model-yaml",
+     "concept": "Codegen: generating source and model YAML",
+     "question": "Onboarding a source with 80 tables means hand-writing YAML for every table and column. How does the codegen package accelerate this without becoming the source of truth?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Codegen macros introspect the warehouse and emit starter YAML; humans then review, prune and own the generated definitions.",
+     "sixty": "The dbt-codegen package provides macros such as generate_source and generate_model_yaml that inspect warehouse metadata and print YAML skeletons: table names, columns, and optionally descriptions placeholders. This removes transcription errors and tedium when onboarding wide sources. Generated YAML is a draft, not truth: it cannot know which tables matter, what columns mean, which tests encode the grain, or what freshness thresholds consumers need. Reviewing and pruning the output is where modelling judgement enters. Worked proof: generate_source for schema raw_crm emits YAML for 80 tables with columns in seconds; the team keeps 12 relevant tables, adds owners, freshness and descriptions, and deletes the rest. Hand-writing the same skeleton would take hours and still contain typos the generator avoids.",
+     "proof": {
+      "label": "Codegen: generating source and model YAML",
+      "code": "# worked proof: codegen: generating source and model yaml\n# generate_source for schema raw_crm emits YAML for 80 tables with columns in seconds; the team keeps 12 relevant tables, adds owners, freshness and descriptions, and deletes the rest. Hand-writing the same skeleton would take hours and still contain typos the generator avoids.",
+      "note": "generate_source for schema raw_crm emits YAML for 80 tables with columns in seconds; the team keeps 12 relevant tables, adds owners, freshness and descriptions, and deletes the rest. Hand-writing the same skeleton would take hours and still contain typos the generator avoids."
+     },
+     "wrongAnswer": "Generated YAML should be committed as-is so it stays in sync with the warehouse.",
+     "trap": "Regenerating YAML overwrites hand-written descriptions — workflow guard?",
+     "trapAnswer": "Generate into a scratch file and diff against committed YAML, merging deliberately; never regenerate directly over curated definitions.",
+     "followUps": [
+      {
+       "q": "Codegen in CI to detect drift?",
+       "a": "A scheduled comparison between generated and committed source YAML can flag new upstream tables or columns for review, without auto-committing changes."
+      },
+      {
+       "q": "What must humans always add after generation?",
+       "a": "Descriptions, owners, grain tests, freshness thresholds and relationships — the semantic layer of meaning that metadata introspection cannot infer."
+      }
+     ],
+     "drillPattern": "codegen-generating-source-and-model-yaml",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Schema Generator",
+       "href": "/tools/dbt-schema-generator/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      }
+     ],
+     "drill": {
+      "label": "codegen: generating source and model yaml",
+      "href": "/practice/dbt-analytics-engineer/q/codegen-generating-source-and-model-yaml/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-39",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-anomaly-detection-versus-fixed-volume-thresholds",
+     "concept": "Anomaly detection versus fixed volume thresholds",
+     "question": "A fixed row-count threshold test pages the team every festival spike and misses a slow leak on quiet days. How does anomaly detection on volume change the alerting contract?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Anomaly tests learn expected volume from history and alert on deviation, trading fixed thresholds for sensitivity to pattern and seasonality.",
+     "sixty": "Fixed thresholds encode one number for all days, so legitimate spikes breach them and gradual decay hides beneath them. Anomaly detection approaches, such as those in observability tooling integrated with dbt, model expected volume from historical runs including day-of-week patterns, and alert when observed volume deviates beyond a learned band. The contract changes from a human guessing a threshold to monitoring a model's behaviour, which needs enough history to learn from, tuning for known events, and care that training data itself was healthy. Worked proof: Daily orders normally 10k weekdays, 4k Sundays, 25k festival days. Fixed threshold warn below 8k pages every Sunday and says nothing when a weekday leaks to 8.5k. Anomaly band expects roughly 10k on a Tuesday, so 8.5k alerts, while Sunday 4k and festival 25k sit inside learned patterns.",
+     "proof": {
+      "label": "Anomaly detection versus fixed volume thresholds",
+      "code": "# worked proof: anomaly detection versus fixed volume thresholds\n# Daily orders normally 10k weekdays, 4k Sundays, 25k festival days. Fixed threshold warn below 8k pages every Sunday and says nothing when a weekday leaks to 8.5k. Anomaly band expects roughly 10k on a Tuesday, so 8.5k alerts, while Sunday 4k and festival 25k sit inside learned patterns.",
+      "note": "Daily orders normally 10k weekdays, 4k Sundays, 25k festival days. Fixed threshold warn below 8k pages every Sunday and says nothing when a weekday leaks to 8.5k. Anomaly band expects roughly 10k on a Tuesday, so 8.5k alerts, while Sunday 4k and festival 25k sit inside learned patterns."
+     },
+     "wrongAnswer": "Raise the fixed threshold until festival spikes stop paging the team.",
+     "trap": "Anomaly model trained during a month of partial loads — consequence?",
+     "trapAnswer": "It learns broken volume as normal and stops alerting on the defect. Baseline periods need validation, and retraining after incidents should be a deliberate act.",
+     "followUps": [
+      {
+       "q": "Anomaly detection or reconciliation tests for revenue-critical marts?",
+       "a": "Both: anomaly detection catches unexpected shape changes early, reconciliation proves exact agreement with source where money demands certainty."
+      },
+      {
+       "q": "Who tunes anomaly sensitivity?",
+       "a": "The team owning the downstream SLA, balancing page fatigue against detection delay, with alert outcomes reviewed like any other operational signal."
+      }
+     ],
+     "drillPattern": "anomaly-detection-versus-fixed-volume-thresholds",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Elementary Dbt Observability Vs Sodacl",
+       "href": "/articles/elementary-dbt-observability-vs-sodacl/"
+      },
+      {
+       "label": "Data Quality Observability Sodacl Trends Slos Alert Fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ],
+     "drill": {
+      "label": "anomaly detection versus fixed volume thresholds",
+      "href": "/practice/dbt-analytics-engineer/q/anomaly-detection-versus-fixed-volume-thresholds/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-40",
+     "questionType": "experienced"
     }
    ]
   },
@@ -1086,6 +2820,57 @@
      "proofKind": "Illustrative",
      "trapAnswer": "No — it replays duplicates and blows the window. A scoped, idempotent slice merge plus reconciliation is both faster and more provably correct.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-jinja-namespace-for-loop-accumulation",
+     "concept": "Jinja namespace for loop accumulation",
+     "question": "A macro loops over columns building a list with set inside the for loop, but after the loop the list is empty. Why, and what is the idiomatic fix?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Jinja loop scope swallows set assignments; use a namespace object whose attributes mutate across iterations.",
+     "sixty": "Jinja2 scoping means a variable assigned with set inside a for loop does not persist outside that iteration's scope, so the accumulator pattern from Python silently produces an empty or unchanged list. The idiomatic fix is a namespace: `{% set ns = namespace(cols=[]) %}`, then `{% do ns.cols.append(col) %}` inside the loop, because attribute mutation on the namespace object escapes loop scoping. The do extension is available in dbt's Jinja environment for exactly this side-effect style. Worked proof: set cols = [] then set cols = cols + [c] inside loop over 3 columns: after loop cols is still []. Namespace version appends a, b, c; rendered SQL contains all three column expressions joined by commas.",
+     "proof": {
+      "label": "Jinja namespace for loop accumulation",
+      "code": "# worked proof: jinja namespace for loop accumulation\n# set cols = [] then set cols = cols + [c] inside loop over 3 columns: after loop cols is still []. Namespace version appends a, b, c; rendered SQL contains all three column expressions joined by commas.",
+      "note": "set cols = [] then set cols = cols + [c] inside loop over 3 columns: after loop cols is still []. Namespace version appends a, b, c; rendered SQL contains all three column expressions joined by commas."
+     },
+     "wrongAnswer": "dbt's Jinja is broken for lists; build the string with SQL concatenation instead.",
+     "trap": "The macro works when called from one model but renders empty from another — suspect what?",
+     "trapAnswer": "A default argument or var feeding the loop differs per caller, so the loop body never executes there; print the rendered SQL with dbt compile to compare.",
+     "followUps": [
+      {
+       "q": "When should you avoid accumulation macros entirely?",
+       "a": "When a SQL construct like a join, pivot or array aggregation expresses the logic declaratively; Jinja string-building is for generating SQL shape, not for data logic."
+      },
+      {
+       "q": "How do you debug rendered macro output quickly?",
+       "a": "Compile the model and read target/compiled SQL, or use dbt show with an inline query calling the macro, rather than guessing from the template."
+      }
+     ],
+     "drillPattern": "jinja-namespace-for-loop-accumulation",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      }
+     ],
+     "drill": {
+      "label": "jinja namespace for loop accumulation",
+      "href": "/practice/dbt-analytics-engineer/q/jinja-namespace-for-loop-accumulation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-06",
+     "questionType": "practical"
     }
    ]
   },
@@ -2166,6 +3951,57 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Passes while two days are wrong. Reconciliation grain must match the grain at which errors occur and finance reports: daily.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-test-where-clause-and-warn-if-error-if",
+     "concept": "Test where clause and warn_if/error_if thresholds",
+     "question": "A uniqueness test on a staging table fails nightly because of known duplicate test accounts, and a volume test should warn at 10 bad rows but error at 100. Which test configs express both?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Scope tests with a where filter to exclude known noise, and set warn_if and error_if thresholds on failure counts.",
+     "sixty": "Test config supports a where clause that restricts which rows the test examines, so known test accounts can be excluded explicitly instead of disabling the test. Separately, warn_if and error_if compare the number of failing rows against thresholds, turning a binary pass/fail into graded response: a handful of bad rows warns, a flood errors and blocks downstream. Both keep the test running and visible, unlike severity warn alone or deleting the test. Worked proof: unique test with where \"account_type != 'test'\": 3 duplicate test accounts excluded, real duplicates still fail. Volume test warn_if '>10', error_if '>100': 25 failing rows produces a warning and build continues; 250 failing rows errors and downstream models are skipped.",
+     "proof": {
+      "label": "Test where clause and warn_if/error_if thresholds",
+      "code": "# worked proof: test where clause and warn_if/error_if thresholds\n# unique test with where \"account_type != 'test'\": 3 duplicate test accounts excluded, real duplicates still fail. Volume test warn_if '>10', error_if '>100': 25 failing rows produces a warning and build continues; 250 failing rows errors and downstream models are skipped.",
+      "note": "unique test with where \"account_type != 'test'\": 3 duplicate test accounts excluded, real duplicates still fail. Volume test warn_if '>10', error_if '>100': 25 failing rows produces a warning and build continues; 250 failing rows errors and downstream models are skipped."
+     },
+     "wrongAnswer": "Set severity to warn and ignore the test output until duplicates matter.",
+     "trap": "The where filter excludes a segment that later becomes real revenue — risk?",
+     "trapAnswer": "The exclusion becomes a blind spot with no expiry. Document why it exists, keep it narrow, and review exclusions periodically so scope creep does not hide real failures.",
+     "followUps": [
+      {
+       "q": "Thresholds on failing-row count versus percentage?",
+       "a": "Counts suit small, stable tables; percentages scale with volume but can hide absolute damage on huge tables. Choose per test and state the reasoning in the description."
+      },
+      {
+       "q": "How do thresholds interact with store_failures?",
+       "a": "Stored failures still capture the offending rows at whichever level triggered, so a warning still leaves evidence to investigate before it becomes an error."
+      }
+     ],
+     "drillPattern": "test-where-clause-and-warn-if-error-if",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Tests Generator",
+       "href": "/tools/dbt-tests-generator/"
+      },
+      {
+       "label": "Freshness Sla",
+       "href": "/glossary/freshness-sla/"
+      }
+     ],
+     "drill": {
+      "label": "test where clause and warn_if/error_if thresholds",
+      "href": "/practice/dbt-analytics-engineer/q/test-where-clause-and-warn-if-error-if/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-14",
+     "questionType": "theoretical"
     }
    ]
   },
@@ -2706,6 +4542,159 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Race windows where dashboards fail between rebuild and re-grant, plus access intent living in a cron job nobody reviews. Config makes grants atomic with the build.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-generate-surrogate-key-null-handling-and-hash-stability",
+     "concept": "generate_surrogate_key null handling and hash stability",
+     "question": "Your surrogate key macro hashes customer_id and region. Rows with null region collide with rows where region is the string 'null', and keys changed after a warehouse migration. Explain both.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Surrogate keys hash cast, coalesced fields; null handling and warehouse hash functions decide whether keys stay stable and collision-free.",
+     "sixty": "dbt_utils.generate_surrogate_key casts each field to string, coalesces nulls to a sentinel, concatenates with a separator, and hashes. Collisions arise when the sentinel or separator lets distinct inputs produce the same string — null region versus a literal sentinel value, or field boundaries blurring without separators. Stability breaks when the hash function or string representation differs across warehouses or after type changes, so keys regenerated post-migration no longer match historical keys stored downstream. Worked proof: Inputs (42, null) and (42, '_dbt_utils_surrogate_key_null_') hash identically under default sentinel. Migration Snowflake to BigQuery changes hash output for the same input string, so dim key for customer 42 differs and fact joins to history break until keys are rebuilt consistently.",
+     "proof": {
+      "label": "generate_surrogate_key null handling and hash stability",
+      "code": "# worked proof: generate_surrogate_key null handling and hash stability\n# Inputs (42, null) and (42, '_dbt_utils_surrogate_key_null_') hash identically under default sentinel. Migration Snowflake to BigQuery changes hash output for the same input string, so dim key for customer 42 differs and fact joins to history break until keys are rebuilt consistently.",
+      "note": "Inputs (42, null) and (42, '_dbt_utils_surrogate_key_null_') hash identically under default sentinel. Migration Snowflake to BigQuery changes hash output for the same input string, so dim key for customer 42 differs and fact joins to history break until keys are rebuilt consistently."
+     },
+     "wrongAnswer": "Hash keys are universally stable; collisions only happen with weak hash functions.",
+     "trap": "Adding a new field to the surrogate key definition — what breaks?",
+     "trapAnswer": "Every existing key value changes, so incremental facts and snapshots keyed on the old hash orphan; treat key-definition changes as a full rebuild with downstream coordination.",
+     "followUps": [
+      {
+       "q": "Surrogate hash or natural composite key in the mart?",
+       "a": "Keep natural keys visible for debugging and joins; add the hash where a single-column key simplifies relationships tests, snapshots or BI joins."
+      },
+      {
+       "q": "How do you test key quality?",
+       "a": "Uniqueness and not_null tests on the key at declared grain, plus a collision check grouping by key and counting distinct natural-key combinations."
+      }
+     ],
+     "drillPattern": "generate-surrogate-key-null-handling-and-hash-stability",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      },
+      {
+       "label": "Dbt Tests Generator",
+       "href": "/tools/dbt-tests-generator/"
+      }
+     ],
+     "drill": {
+      "label": "generate_surrogate_key null handling and hash stability",
+      "href": "/practice/dbt-analytics-engineer/q/generate-surrogate-key-null-handling-and-hash-stability/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-10",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-date-spine-for-zero-filled-daily-reporting",
+     "concept": "date_spine for zero-filled daily reporting",
+     "question": "Daily revenue chart has gaps on festival days with no orders, and the BI tool connects the dots misleadingly. How does a date spine fix this in dbt?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Generate a complete date spine and left-join facts onto it, coalescing measures to zero so missing days appear explicitly.",
+     "sixty": "Facts only contain days with activity, so aggregating facts alone cannot produce rows for silent days. dbt_utils.date_spine generates one row per day between start and end dates; left-joining daily aggregates onto the spine and coalescing sums to zero yields a complete series. The spine also anchors rolling windows and period comparisons, which otherwise skip missing days and quietly change window lengths. Worked proof: Orders on 1 Nov ₹10k, 3 Nov ₹12k, none 2 Nov. Fact-only aggregate: 2 rows. Spine 1–3 Nov left join: 3 rows, 2 Nov revenue 0. A 3-day rolling sum over the spine divides by three calendar days; over fact rows it averages two active days and overstates.",
+     "proof": {
+      "label": "date_spine for zero-filled daily reporting",
+      "code": "# worked proof: date_spine for zero-filled daily reporting\n# Orders on 1 Nov ₹10k, 3 Nov ₹12k, none 2 Nov. Fact-only aggregate: 2 rows. Spine 1–3 Nov left join: 3 rows, 2 Nov revenue 0. A 3-day rolling sum over the spine divides by three calendar days; over fact rows it averages two active days and overstates.",
+      "note": "Orders on 1 Nov ₹10k, 3 Nov ₹12k, none 2 Nov. Fact-only aggregate: 2 rows. Spine 1–3 Nov left join: 3 rows, 2 Nov revenue 0. A 3-day rolling sum over the spine divides by three calendar days; over fact rows it averages two active days and overstates."
+     },
+     "wrongAnswer": "The BI tool should zero-fill; modelling should only contain real transactions.",
+     "trap": "Spine end date hardcoded to a fixed date — what happens next quarter?",
+     "trapAnswer": "Reports silently stop at the hardcoded end. Derive the end from current_date or a var, and test that the spine max date keeps pace with the fact max date.",
+     "followUps": [
+      {
+       "q": "Date spine as seed, model or macro-generated CTE?",
+       "a": "A small model or seed-backed dimension when many marts share it and it carries attributes like fiscal period or holiday flags; inline macro for a single use."
+      },
+      {
+       "q": "Spine grain hourly for intraday reporting — cost concern?",
+       "a": "Rows multiply by 24 per day, still trivial for a spine, but join and aggregation cost grows; keep the spine at the coarsest grain consumers need."
+      }
+     ],
+     "drillPattern": "date-spine-for-zero-filled-daily-reporting",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Backfill",
+       "href": "/concepts/backfill/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      }
+     ],
+     "drill": {
+      "label": "date_spine for zero-filled daily reporting",
+      "href": "/practice/dbt-analytics-engineer/q/date-spine-for-zero-filled-daily-reporting/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-11",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-partial-parsing-and-stale-manifest-surprises",
+     "concept": "Partial parsing and stale manifest surprises",
+     "question": "After editing a macro, local builds keep using the old logic until you delete the target folder. What is partial parsing doing, and when do you disable it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Partial parsing reuses a saved manifest for unchanged files; when it misjudges changes, no-partial-parse forces a clean re-read.",
+     "sixty": "To keep invocations fast, dbt saves a parsed manifest and on the next run re-parses only files it believes changed, based on file state. This is normally invisible, but edge cases — files changed by tools that preserve timestamps, generated files, or version-control operations — can leave the cached parse stale, so builds render yesterday's macro. Deleting target or passing --no-partial-parse forces full re-parsing and is the first diagnostic when behaviour contradicts the code on disk. In CI, fresh checkouts make partial parsing mostly irrelevant. Worked proof: Macro edited by a script preserving mtime; dbt compile emits old SQL from cached manifest. Same compile with --no-partial-parse emits new SQL. Diffing compiled output before and after proves the cache, not the code, was wrong.",
+     "proof": {
+      "label": "Partial parsing and stale manifest surprises",
+      "code": "# worked proof: partial parsing and stale manifest surprises\n# Macro edited by a script preserving mtime; dbt compile emits old SQL from cached manifest. Same compile with --no-partial-parse emits new SQL. Diffing compiled output before and after proves the cache, not the code, was wrong.",
+      "note": "Macro edited by a script preserving mtime; dbt compile emits old SQL from cached manifest. Same compile with --no-partial-parse emits new SQL. Diffing compiled output before and after proves the cache, not the code, was wrong."
+     },
+     "wrongAnswer": "dbt always re-reads every file, so stale output must mean the edit never saved.",
+     "trap": "Disabling partial parsing everywhere for safety — cost?",
+     "trapAnswer": "Parse time on large projects grows from seconds to minutes per invocation, taxing every developer loop. Reserve full parsing for diagnosis and CI, fix the file-change workflow instead.",
+     "followUps": [
+      {
+       "q": "How do you confirm stale parse versus warehouse caching?",
+       "a": "Read the compiled SQL in target: if compiled output contains old logic, parsing or rendering is stale; if compiled SQL is new but results are old, look at warehouse caching or materialization."
+      },
+      {
+       "q": "Does partial parsing affect correctness of state selection?",
+       "a": "State selection compares manifests, so a stale manifest can misidentify modified nodes; CI should parse fresh from a clean checkout for trustworthy comparisons."
+      }
+     ],
+     "drillPattern": "partial-parsing-and-stale-manifest-surprises",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Project Linter",
+       "href": "/tools/dbt-project-linter/"
+      },
+      {
+       "label": "Dbt State Selection Defer Slim Ci Advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      }
+     ],
+     "drill": {
+      "label": "partial parsing and stale manifest surprises",
+      "href": "/practice/dbt-analytics-engineer/q/partial-parsing-and-stale-manifest-surprises/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-31",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3498,6 +5487,57 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Yesterday's data, green, email silent. Clock scheduling without a freshness gate cannot distinguish late source from healthy run.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-derived-metrics-and-offset-windows",
+     "concept": "Derived metrics and offset windows",
+     "question": "Finance wants week-over-week revenue growth as a governed metric, not dashboard arithmetic. How do derived metrics with offset windows express this, and what breaks at data edges?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Derived metrics combine other metrics with expressions and time offsets, so growth logic is governed once in the semantic layer.",
+     "sixty": "A derived metric defines an expression over input metrics, optionally offsetting an input by a time window, such as revenue versus revenue offset by seven days. MetricFlow generates the aligned queries and the arithmetic, so every consumer computes growth identically. Edge behaviour needs explicit thought: the first week has no offset counterpart, partial current weeks compare against full prior weeks, and division by a zero or missing base must produce null rather than an error or a misleading infinity. Worked proof: Revenue this week 120, offset revenue last week 100: derived growth (120-100)/100 = 20 percent. First week in range: offset input is null, growth returns null instead of dividing by an absent base. A zero-revenue base week likewise yields null with a guarded denominator.",
+     "proof": {
+      "label": "Derived metrics and offset windows",
+      "code": "# worked proof: derived metrics and offset windows\n# Revenue this week 120, offset revenue last week 100: derived growth (120-100)/100 = 20 percent. First week in range: offset input is null, growth returns null instead of dividing by an absent base. A zero-revenue base week likewise yields null with a guarded denominator.",
+      "note": "Revenue this week 120, offset revenue last week 100: derived growth (120-100)/100 = 20 percent. First week in range: offset input is null, growth returns null instead of dividing by an absent base. A zero-revenue base week likewise yields null with a guarded denominator."
+     },
+     "wrongAnswer": "Derived metrics are just SQL views; define growth in each dashboard for flexibility.",
+     "trap": "Growth metric queried at monthly grain with a 7-day offset — semantic problem?",
+     "trapAnswer": "Offset windows assume a grain; mixing grains produces comparisons nobody defined. Document supported grains or define separate metrics per grain with matching offsets.",
+     "followUps": [
+      {
+       "q": "Derived metric or ratio metric type for conversion rate?",
+       "a": "Ratio metrics suit numerator over denominator within a period; derived metrics suit expressions across metrics and time, such as growth and rolling comparisons."
+      },
+      {
+       "q": "How do you test a derived metric?",
+       "a": "Query it over a small known range and reconcile against hand-computed values, including edge periods where the offset base is missing or zero."
+      }
+     ],
+     "drillPattern": "derived-metrics-and-offset-windows",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Layer",
+       "href": "/glossary/semantic-layer/"
+      },
+      {
+       "label": "Semantic Sql Analytics Api Metrics Layer Consumers",
+       "href": "/articles/semantic-sql-analytics-api-metrics-layer-consumers/"
+      }
+     ],
+     "drill": {
+      "label": "derived metrics and offset windows",
+      "href": "/practice/dbt-analytics-engineer/q/derived-metrics-and-offset-windows/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-W2-37",
+     "questionType": "theoretical"
     }
    ]
   },

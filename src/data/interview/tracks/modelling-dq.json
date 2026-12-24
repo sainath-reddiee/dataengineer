@@ -779,6 +779,159 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Shared family emails and recycled addresses fuse strangers. Multi-signal matching with thresholds, or accept duplicates.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "modelling-dq-role-playing-dimensions",
+     "concept": "Role-playing dimensions",
+     "question": "Orders have order date, ship date, and delivery date. How many date dimensions do you build?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "One physical date dimension, three role-playing views or aliases — same calendar, different roles.",
+     "sixty": "A role-playing dimension is one conformed dimension used several times in the same fact under different roles, each with its own foreign key. The calendar attributes and definitions stay identical; only the role differs. Implement as views or aliases over one table so a fiscal-calendar correction lands once. Separate physical copies drift: one gets the holiday fix, the others silently keep last year's calendar. Worked proof: Fact keys order_date_key, ship_date_key, delivery_date_key all reference dim_date. Query: orders placed in March but delivered in April = join dim_date twice with role aliases. One calendar fix updates all three roles; three copies would need three fixes and would disagree until done.",
+     "proof": {
+      "label": "Role-playing dimensions",
+      "code": "# worked proof: role-playing dimensions\n# Fact keys order_date_key, ship_date_key, delivery_date_key all reference dim_date. Query: orders placed in March but delivered in April = join dim_date twice with role aliases. One calendar fix updates all three roles; three copies would need three fixes and would disagree until done.",
+      "note": "Fact keys order_date_key, ship_date_key, delivery_date_key all reference dim_date. Query: orders placed in March but delivered in April = join dim_date twice with role aliases. One calendar fix updates all three roles; three copies would need three fixes and would disagree until done."
+     },
+     "wrongAnswer": "\"Three date tables, one per role, so teams can customise each.\" Customised calendars are how March stops meaning March.",
+     "trap": "BI tool cannot alias one table thrice?",
+     "trapAnswer": "Publish three views over the one table, named by role; storage stays single-sourced, tool sees three objects.",
+     "followUps": [
+      {
+       "q": "Role-playing for customer as buyer and payer?",
+       "a": "Same pattern: one conformed customer dimension, two keys, two role views with clear names."
+      },
+      {
+       "q": "Different attributes per role?",
+       "a": "Keep the conformed core shared; role-specific attributes go in the role view or an extension, never a forked copy."
+      }
+     ],
+     "drillPattern": "role-playing-dimensions",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Conformed Dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      }
+     ],
+     "drill": {
+      "label": "role-playing dimensions",
+      "href": "/practice/dimensional-modeling/q/role-playing-dimensions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-04",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-junk-dimensions-for-stray-flags",
+     "concept": "Junk dimensions for stray flags",
+     "question": "Six low-cardinality flags and indicators sit on a huge fact. Where should they live?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Group stray low-cardinality flags into one junk dimension — one small key replaces six repeated columns.",
+     "sixty": "Flags like payment method code, promo applied, gift wrap, channel indicator each have few values but appear on every fact row. A junk dimension enumerates the combinations actually observed, gives each a surrogate key, and the fact carries one small integer instead of six columns. It also gives the flags a governed home with descriptions. Watch combination growth: junk dimensions work while observed combinations stay modest relative to fact rows. Worked proof: 50M order lines; six flags with 4x2x2x3x2x5 = 480 possible combinations, 312 observed. Junk dimension: 312 rows. Fact drops six columns for one key; flag filtering becomes a join to a tiny table, and new flag values get documented rows.",
+     "proof": {
+      "label": "Junk dimensions for stray flags",
+      "code": "# worked proof: junk dimensions for stray flags\n# 50M order lines; six flags with 4x2x2x3x2x5 = 480 possible combinations, 312 observed. Junk dimension: 312 rows. Fact drops six columns for one key; flag filtering becomes a join to a tiny table, and new flag values get documented rows.",
+      "note": "50M order lines; six flags with 4x2x2x3x2x5 = 480 possible combinations, 312 observed. Junk dimension: 312 rows. Fact drops six columns for one key; flag filtering becomes a join to a tiny table, and new flag values get documented rows."
+     },
+     "wrongAnswer": "\"Put each flag in its own dimension table for cleanliness.\" Six joins to two-row tables is ceremony, not cleanliness.",
+     "trap": "One flag gains 50,000 distinct values?",
+     "trapAnswer": "It has outgrown the junk dimension; promote it to a real dimension or degenerate attribute by cardinality.",
+     "followUps": [
+      {
+       "q": "Junk dimension or leave flags on fact?",
+       "a": "Either can work at small scale; junk wins when flags are many, fact is huge, and definitions need governing."
+      },
+      {
+       "q": "Combinations explode combinatorially?",
+       "a": "Split into two junk dimensions by flag family; observed combinations, not theoretical ones, decide."
+      }
+     ],
+     "drillPattern": "junk-dimensions-for-stray-flags",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimension Table",
+       "href": "/glossary/dimension-table/"
+      }
+     ],
+     "drill": {
+      "label": "junk dimensions for stray flags",
+      "href": "/practice/dimensional-modeling/q/junk-dimensions-for-stray-flags/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-05",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-fiscal-calendar-and-timezone-date-modelling",
+     "concept": "Fiscal calendar and timezone date modelling",
+     "question": "Sales in three timezones must close on a fiscal calendar that starts in April. What does the date dimension carry?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "One governed date dimension with fiscal attributes; event timestamps converted by a declared timezone rule.",
+     "sixty": "Two separate decisions hide in date modelling. The calendar decision: fiscal year, quarter, period, week definitions live as attributes on the date dimension, owned by finance, so every report closes identically. The timezone decision: event timestamps are stored in UTC with a declared business timezone for date assignment, because an order at 01:30 IST is yesterday in UTC. Mixing local timestamps from each region into one date key makes daily totals depend on geography. Worked proof: Order 2026-04-01 01:30 IST = 2026-03-31 20:00 UTC. Business-date rule IST: counts in fiscal 2027 April. UTC rule: fiscal 2026 March. Month-end revenue differs by every late-night order; the rule must be declared, not discovered during close.",
+     "proof": {
+      "label": "Fiscal calendar and timezone date modelling",
+      "code": "# worked proof: fiscal calendar and timezone date modelling\n# Order 2026-04-01 01:30 IST = 2026-03-31 20:00 UTC. Business-date rule IST: counts in fiscal 2027 April. UTC rule: fiscal 2026 March. Month-end revenue differs by every late-night order; the rule must be declared, not discovered during close.",
+      "note": "Order 2026-04-01 01:30 IST = 2026-03-31 20:00 UTC. Business-date rule IST: counts in fiscal 2027 April. UTC rule: fiscal 2026 March. Month-end revenue differs by every late-night order; the rule must be declared, not discovered during close."
+     },
+     "wrongAnswer": "\"Use each store's local date, most natural.\" Then global daily totals double-count or drop hours at timezone seams.",
+     "trap": "Fiscal weeks crossing months?",
+     "trapAnswer": "Model the retail 4-5-4 or finance rule explicitly as attributes; do not approximate with calendar weeks.",
+     "followUps": [
+      {
+       "q": "Timestamp storage?",
+       "a": "UTC instant plus business date key; keep both so re-derivation under a changed rule stays possible."
+      },
+      {
+       "q": "Who owns fiscal definitions?",
+       "a": "Finance, versioned; a fiscal calendar change is a restatement decision with communication, not a code tweak."
+      }
+     ],
+     "drillPattern": "fiscal-calendar-and-timezone-date-modelling",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Kimball Fact Dimension Bus Matrix",
+       "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+      }
+     ],
+     "drill": {
+      "label": "fiscal calendar and timezone date modelling",
+      "href": "/practice/dimensional-modeling/q/fiscal-calendar-and-timezone-date-modelling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-15",
+     "questionType": "practical"
     }
    ]
   },
@@ -1201,6 +1354,618 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Accuracy with versioning, yes; silent mutation of closed periods destroys comparability and audit trust. Restatement is a governed event, not a background process.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "modelling-dq-star-versus-snowflaked-dimensions",
+     "concept": "Star versus snowflaked dimensions",
+     "question": "A dimension is normalised into five joined tables to save space. What did that saving actually cost?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Snowflaking saves little storage and taxes every query with joins and ambiguity — denormalise dimensions by default.",
+     "sixty": "Snowflaking normalises dimension hierarchies into separate tables: product to subcategory to category to department. In a columnar warehouse, repeated text attributes compress extremely well, so the storage saving is small, while every query pays extra joins, every BI tool needs more relationship definitions, and users face more ways to join wrongly. Normalisation earns its place in operational systems preventing update anomalies; warehouse dimensions are read-mostly and history-managed, so the anomaly argument largely evaporates. Worked proof: Product dimension 200k rows; category name repeated averages 18 bytes. Snowflaking saves roughly 200k x 18B = 3.6MB before compression, near zero after. Cost: every sales query gains 3 joins and the semantic model gains 3 relationships to maintain and get wrong.",
+     "proof": {
+      "label": "Star versus snowflaked dimensions",
+      "code": "# worked proof: star versus snowflaked dimensions\n# Product dimension 200k rows; category name repeated averages 18 bytes. Snowflaking saves roughly 200k x 18B = 3.6MB before compression, near zero after. Cost: every sales query gains 3 joins and the semantic model gains 3 relationships to maintain and get wrong.",
+      "note": "Product dimension 200k rows; category name repeated averages 18 bytes. Snowflaking saves roughly 200k x 18B = 3.6MB before compression, near zero after. Cost: every sales query gains 3 joins and the semantic model gains 3 relationships to maintain and get wrong."
+     },
+     "wrongAnswer": "\"Third normal form is always correct modelling, warehouse included.\" Normal form optimises update integrity, not analytic query simplicity.",
+     "trap": "When is snowflaking justified?",
+     "trapAnswer": "Very large dimensions with genuinely shared sub-structures, or conformed sub-dimensions reused across many dimensions with one owner.",
+     "followUps": [
+      {
+       "q": "Does denormalising risk inconsistent category names?",
+       "a": "The load process owns consistency; one pipeline writes the dimension, so repetition is controlled, not hand-edited."
+      },
+      {
+       "q": "What about slowly changing category hierarchy?",
+       "a": "History lives on the product dimension rows in a star; snowflaking does not remove the versioning problem."
+      }
+     ],
+     "drillPattern": "star-versus-snowflaked-dimensions",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Star Schema Vs Snowflake Schema Comparison",
+       "href": "/articles/star-schema-vs-snowflake-schema-comparison/"
+      },
+      {
+       "label": "Star Schema",
+       "href": "/glossary/star-schema/"
+      }
+     ],
+     "drill": {
+      "label": "star versus snowflaked dimensions",
+      "href": "/practice/dimensional-modeling/q/star-versus-snowflaked-dimensions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-03",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-mini-dimensions-for-volatile-attributes",
+     "concept": "Mini-dimensions for volatile attributes",
+     "question": "Customer risk band changes weekly and would explode your SCD2 customer dimension. What pattern fits?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Split volatile attributes into a mini-dimension of banded values; the fact carries both keys.",
+     "sixty": "When a few attributes change far more often than the rest, SCD2 on the whole dimension creates a new full row per twitch. A mini-dimension extracts the volatile attributes, bands them into ranges, and enumerates observed combinations; facts reference the main dimension key plus the mini-dimension key capturing values at event time. History of the volatile attributes is preserved at band granularity without versioning the entire customer. Worked proof: 2M customers, risk band changes weekly for 30% of them: full SCD2 adds roughly 600k rows a week, 31M a year. Mini-dimension with 10 risk bands x 5 tenure bands = 50 rows; fact carries mini key, band-at-purchase preserved, customer dimension stays stable.",
+     "proof": {
+      "label": "Mini-dimensions for volatile attributes",
+      "code": "# worked proof: mini-dimensions for volatile attributes\n# 2M customers, risk band changes weekly for 30% of them: full SCD2 adds roughly 600k rows a week, 31M a year. Mini-dimension with 10 risk bands x 5 tenure bands = 50 rows; fact carries mini key, band-at-purchase preserved, customer dimension stays stable.",
+      "note": "2M customers, risk band changes weekly for 30% of them: full SCD2 adds roughly 600k rows a week, 31M a year. Mini-dimension with 10 risk bands x 5 tenure bands = 50 rows; fact carries mini key, band-at-purchase preserved, customer dimension stays stable."
+     },
+     "wrongAnswer": "\"Just overwrite risk band, Type 1, nobody needs history.\" Then last quarter's risk analysis silently uses today's bands.",
+     "trap": "Banding loses precision?",
+     "trapAnswer": "Yes, deliberately; keep exact values on the fact as measures if precise analysis matters, bands for slicing.",
+     "followUps": [
+      {
+       "q": "Mini-dimension vs separate SCD2 table?",
+       "a": "Mini-dimension when banded slicing suffices; separate historised table when exact value history must be queryable."
+      },
+      {
+       "q": "How choose bands?",
+       "a": "With the business, at decision thresholds they actually act on, versioned when thresholds change."
+      }
+     ],
+     "drillPattern": "mini-dimensions-for-volatile-attributes",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Slowly Changing Dimension",
+       "href": "/concepts/slowly-changing-dimension/"
+      },
+      {
+       "label": "Scd Type 1 2 3 6 Choice Guide Warehouse",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      }
+     ],
+     "drill": {
+      "label": "mini-dimensions for volatile attributes",
+      "href": "/practice/dimensional-modeling/q/mini-dimensions-for-volatile-attributes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-06",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-inferred-members-for-late-dimensions",
+     "concept": "Inferred members for late dimensions",
+     "question": "Facts arrive for a store that is not in the store dimension yet. Reject, drop, or load?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Load with an inferred member: placeholder dimension row now, completed when the real store arrives.",
+     "sixty": "Facts and dimensions rarely arrive in perfect order. Rejecting facts loses revenue; dropping them understates totals invisibly. An inferred member is a dimension row created from the fact's natural key with unknown attributes and a flag marking it inferred, so facts load and totals reconcile. When the true dimension record arrives, the placeholder is updated in place and the flag cleared. Ageing inferred members expose broken dimension feeds. Worked proof: Day 1: 14,000 sales rows for new store S-991, dimension feed lagging. Inferred member created; revenue reports include the store as Unknown-region. Day 3: store master arrives, attributes filled, flag cleared, history restated correctly with zero fact reloads.",
+     "proof": {
+      "label": "Inferred members for late dimensions",
+      "code": "# worked proof: inferred members for late dimensions\n# Day 1: 14,000 sales rows for new store S-991, dimension feed lagging. Inferred member created; revenue reports include the store as Unknown-region. Day 3: store master arrives, attributes filled, flag cleared, history restated correctly with zero fact reloads.",
+      "note": "Day 1: 14,000 sales rows for new store S-991, dimension feed lagging. Inferred member created; revenue reports include the store as Unknown-region. Day 3: store master arrives, attributes filled, flag cleared, history restated correctly with zero fact reloads."
+     },
+     "wrongAnswer": "\"Hold facts in staging until dimensions catch up.\" A three-day dimension outage then becomes a three-day revenue outage.",
+     "trap": "Inferred member vs single Unknown row?",
+     "trapAnswer": "Unknown bucket loses identity; inferred members keep each missing entity distinct and completable later.",
+     "followUps": [
+      {
+       "q": "Inferred rows never completed?",
+       "a": "Ageing report with owner and deadline; beyond SLA it is a source defect, not a modelling choice."
+      },
+      {
+       "q": "Attributes needed for security filtering?",
+       "a": "Default inferred members to the most restrictive visibility until real attributes land; never default open."
+      }
+     ],
+     "drillPattern": "inferred-members-for-late-dimensions",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Reconciliation Checks Snowflake Control Totals Tie Outs",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Dimension Table",
+       "href": "/glossary/dimension-table/"
+      }
+     ],
+     "drill": {
+      "label": "inferred members for late dimensions",
+      "href": "/practice/dimensional-modeling/q/inferred-members-for-late-dimensions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-07",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-bitemporal-modelling-valid-time-versus-system-time",
+     "concept": "Bitemporal modelling: valid time versus system time",
+     "question": "Finance asks what we believed revenue was on 5 January, and what it actually was for December. One timestamp cannot answer both — why?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Two clocks: valid time says when it was true; system time says when we knew it. Bitemporal keeps both.",
+     "sixty": "Corrections arrive late and restate the past. Valid time records when a fact was true in the business; transaction or system time records when the warehouse learned it. Keeping both lets you reproduce a report exactly as it stood on a past date (as-known-then) and also show corrected truth for that period (as-known-now). One timestamp forces a choice between reproducibility and correctness, and audits eventually demand both. Worked proof: December revenue reported 5 Jan: 100. Correction learned 20 Jan: December truly 97. Bitemporal query as-known 5 Jan returns 100 (reproduces the board pack); as-known now returns 97. Single-timestamp model can only ever show one of them.",
+     "proof": {
+      "label": "Bitemporal modelling: valid time versus system time",
+      "code": "# worked proof: bitemporal modelling: valid time versus system time\n# December revenue reported 5 Jan: 100. Correction learned 20 Jan: December truly 97. Bitemporal query as-known 5 Jan returns 100 (reproduces the board pack); as-known now returns 97. Single-timestamp model can only ever show one of them.",
+      "note": "December revenue reported 5 Jan: 100. Correction learned 20 Jan: December truly 97. Bitemporal query as-known 5 Jan returns 100 (reproduces the board pack); as-known now returns 97. Single-timestamp model can only ever show one of them."
+     },
+     "wrongAnswer": "\"Just overwrite with corrections; latest truth is the only truth.\" Then no past report can ever be reproduced or defended.",
+     "trap": "Cost of bitemporal everywhere?",
+     "trapAnswer": "Real: more rows, harder queries. Apply where audit, regulation, or restatement disputes justify it, not by default.",
+     "followUps": [
+      {
+       "q": "Bitemporal dimensions too?",
+       "a": "Yes where attribute corrections are backdated; same two-clock logic on validity windows."
+      },
+      {
+       "q": "How do users query it safely?",
+       "a": "Through views or semantic definitions with explicit as-known parameters, never raw bitemporal tables."
+      }
+     ],
+     "drillPattern": "bitemporal-modelling-valid-time-versus-system-time",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Scd Type 1 2 3 6 Choice Guide Warehouse",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      },
+      {
+       "label": "Slowly Changing Dimension",
+       "href": "/concepts/slowly-changing-dimension/"
+      }
+     ],
+     "drill": {
+      "label": "bitemporal modelling: valid time versus system time",
+      "href": "/practice/dimensional-modeling/q/bitemporal-modelling-valid-time-versus-system-time/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-08",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-point-in-time-join-to-scd2-dimension",
+     "concept": "Point-in-time join to SCD2 dimension",
+     "question": "Write the join that attaches the customer segment in force on the order date — and state the boundary rule.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Join on natural key plus order date inside the validity window, with one stated boundary convention.",
+     "sixty": "The point-in-time join matches each fact to the dimension version whose window contains the event date: natural key equal, event date on or after valid_from, and before valid_to under a half-open convention. Half-open windows [valid_from, valid_to) make boundaries unambiguous and adjacency gapless. Resolve keys at load time where possible so queries stay simple, and test that every fact matches exactly one version — zero matches and double matches are both defects. Worked proof: Customer segment Gold from 2026-01-01, Platinum from 2026-04-01. Order on 2026-03-31 joins Gold; order on 2026-04-01 joins Platinum under [from, to). Closed-closed windows would match both rows on 2026-04-01 if to-dates are inclusive, doubling that day's revenue.",
+     "proof": {
+      "label": "Point-in-time join to SCD2 dimension",
+      "code": "# worked proof: point-in-time join to scd2 dimension\n# Customer segment Gold from 2026-01-01, Platinum from 2026-04-01. Order on 2026-03-31 joins Gold; order on 2026-04-01 joins Platinum under [from, to). Closed-closed windows would match both rows on 2026-04-01 if to-dates are inclusive, doubling that day's revenue.",
+      "note": "Customer segment Gold from 2026-01-01, Platinum from 2026-04-01. Order on 2026-03-31 joins Gold; order on 2026-04-01 joins Platinum under [from, to). Closed-closed windows would match both rows on 2026-04-01 if to-dates are inclusive, doubling that day's revenue."
+     },
+     "wrongAnswer": "\"Join to the current dimension row; segment is segment.\" Historical orders then restate themselves every time a customer upgrades.",
+     "trap": "Fact date has time, windows are dates?",
+     "trapAnswer": "Align precision deliberately: truncate event to date or store timestamp windows; mixed precision creates boundary orphans.",
+     "followUps": [
+      {
+       "q": "Load-time or query-time resolution?",
+       "a": "Load-time surrogate key resolution is faster and auditable; query-time suits ad-hoc as-was analysis with tested views."
+      },
+      {
+       "q": "Test for double matches?",
+       "a": "Count matches per fact in a DQ check; anything other than exactly one fails the load or warns by policy."
+      }
+     ],
+     "drillPattern": "point-in-time-join-to-scd2-dimension",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Slowly Changing Dimension",
+       "href": "/concepts/slowly-changing-dimension/"
+      },
+      {
+       "label": "Dbt Snapshots Scd Type 2 Snowflake Pitfalls",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      }
+     ],
+     "drill": {
+      "label": "point-in-time join to scd2 dimension",
+      "href": "/practice/dimensional-modeling/q/point-in-time-join-to-scd2-dimension/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-11",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-cdc-deletes-and-tombstones-in-gold",
+     "concept": "CDC deletes and tombstones in Gold",
+     "question": "A customer is deleted in source. Gold still counts them in every cohort. How should deletes flow through modelling?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Deletes are data: tombstone in Silver, soft-delete or expire in Gold, hard-delete only where law requires.",
+     "sixty": "CDC streams carry deletes as events; ignoring them resurrects dead entities in every downstream count. The modelling path: land the delete as a tombstone with timestamp, expire the dimension version or set a deleted flag with effective date, and decide explicitly what facts referencing the entity mean afterwards. Hard deletion is reserved for legal erasure, executed as a governed process, not a load side-effect. Cohort definitions must state whether deleted entities remain in historical denominators. Worked proof: Source deletes 8,000 test accounts. Without tombstones, Gold cohorts keep them: activation rate diluted from 41% to 38%. With expire-on-delete, current cohorts exclude them, historical reports as-was still explain past numbers, and the delete count reconciles to source.",
+     "proof": {
+      "label": "CDC deletes and tombstones in Gold",
+      "code": "# worked proof: cdc deletes and tombstones in gold\n# Source deletes 8,000 test accounts. Without tombstones, Gold cohorts keep them: activation rate diluted from 41% to 38%. With expire-on-delete, current cohorts exclude them, historical reports as-was still explain past numbers, and the delete count reconciles to source.",
+      "note": "Source deletes 8,000 test accounts. Without tombstones, Gold cohorts keep them: activation rate diluted from 41% to 38%. With expire-on-delete, current cohorts exclude them, historical reports as-was still explain past numbers, and the delete count reconciles to source."
+     },
+     "wrongAnswer": "\"Deletes are rare; full reload monthly will clean up.\" Between reloads every metric is wrong, and reloads destroy history you needed.",
+     "trap": "Fact rows referencing deleted customer?",
+     "trapAnswer": "Keep facts, point at the expired dimension version; deleting facts rewrites revenue history without authority.",
+     "followUps": [
+      {
+       "q": "Delete arrives before the insert (out of order)?",
+       "a": "Order by source sequence and apply tombstone logic idempotently; late inserts older than the tombstone must not resurrect."
+      },
+      {
+       "q": "Soft-delete flag versus window expiry?",
+       "a": "Expiry preserves as-was queries naturally; a flag plus deleted_at can work if every query respects it — windows are safer."
+      }
+     ],
+     "drillPattern": "cdc-deletes-and-tombstones-in-gold",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Change Data Capture",
+       "href": "/concepts/change-data-capture/"
+      },
+      {
+       "label": "Cdc Into Snowflake Streams Merge Deletes Replay",
+       "href": "/articles/cdc-into-snowflake-streams-merge-deletes-replay/"
+      }
+     ],
+     "drill": {
+      "label": "cdc deletes and tombstones in gold",
+      "href": "/practice/dimensional-modeling/q/cdc-deletes-and-tombstones-in-gold/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-13",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-currency-conversion-modelling",
+     "concept": "Currency conversion modelling",
+     "question": "Global revenue must report in INR and USD, restated and as-booked. Where do rates live and which rate applies?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Store original amount, currency, and rate keys; convert with a declared rate type and date rule.",
+     "sixty": "Currency conversion is a modelling decision, not a formatting step. Facts keep transaction amount and currency untouched; an exchange-rate dimension or table carries rate by currency pair, date, and rate type — spot at transaction, month-end, budget. Reporting currency conversion joins the declared rate; as-booked uses transaction-date spot, restated views may use current or month-end rates, each labelled. Converting at load and discarding originals makes every later question unanswerable. Worked proof: Sale USD 1,000 on 10 Jan at 83.0 = INR 83,000 as-booked. Month-end rate 84.5 restates to INR 84,500. Both are correct answers to different questions; storing only 83,000 with no rate provenance makes the second uncomputable and the first unauditable.",
+     "proof": {
+      "label": "Currency conversion modelling",
+      "code": "# worked proof: currency conversion modelling\n# Sale USD 1,000 on 10 Jan at 83.0 = INR 83,000 as-booked. Month-end rate 84.5 restates to INR 84,500. Both are correct answers to different questions; storing only 83,000 with no rate provenance makes the second uncomputable and the first unauditable.",
+      "note": "Sale USD 1,000 on 10 Jan at 83.0 = INR 83,000 as-booked. Month-end rate 84.5 restates to INR 84,500. Both are correct answers to different questions; storing only 83,000 with no rate provenance makes the second uncomputable and the first unauditable."
+     },
+     "wrongAnswer": "\"Convert everything to INR at load, simpler.\" Simpler until finance asks for USD reporting or rate restatement, which is immediately.",
+     "trap": "Rate missing for a holiday date?",
+     "trapAnswer": "Declared fallback: last available prior rate, flagged; never silently use 1.0 or today's rate for history.",
+     "followUps": [
+      {
+       "q": "Budget versus actual comparison?",
+       "a": "Budget rate type keeps plan comparisons free of FX noise; variance splits into operational and currency effects."
+      },
+      {
+       "q": "Rounding rules?",
+       "a": "Convert at full precision, round only for presentation; rounding per line then summing creates reconciliation gaps."
+      }
+     ],
+     "drillPattern": "currency-conversion-modelling",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Reconciliation Checks Snowflake Control Totals Tie Outs",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Dimensional Modeling",
+       "href": "/concepts/dimensional-modeling/"
+      }
+     ],
+     "drill": {
+      "label": "currency conversion modelling",
+      "href": "/practice/dimensional-modeling/q/currency-conversion-modelling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-14",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-incremental-watermark-with-lookback-window",
+     "concept": "Incremental watermark with lookback window",
+     "question": "Incremental loads miss late corrections that arrive two days after the watermark passes. Fix without full reloads.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Watermark plus lookback: reprocess a trailing window each run and merge on keys, idempotently.",
+     "sixty": "A strict watermark — only rows newer than last load — drops late-arriving corrections whose event time is old but whose arrival is new. The standard repair reprocesses a lookback window sized to observed lateness, merging on the natural or surrogate key so reprocessed rows update rather than duplicate. Idempotent merge makes the overlap safe; window size is a cost-versus-completeness dial set from measured lateness percentiles, not guesswork. Worked proof: Corrections arrive up to 72 hours late at p99. Daily incremental with 4-day lookback re-merges roughly 4x daily volume, catches 99.9% of corrections, versus full reload of 900M rows. Merge on order_id keeps row count exact across reruns.",
+     "proof": {
+      "label": "Incremental watermark with lookback window",
+      "code": "# worked proof: incremental watermark with lookback window\n# Corrections arrive up to 72 hours late at p99. Daily incremental with 4-day lookback re-merges roughly 4x daily volume, catches 99.9% of corrections, versus full reload of 900M rows. Merge on order_id keeps row count exact across reruns.",
+      "note": "Corrections arrive up to 72 hours late at p99. Daily incremental with 4-day lookback re-merges roughly 4x daily volume, catches 99.9% of corrections, versus full reload of 900M rows. Merge on order_id keeps row count exact across reruns."
+     },
+     "wrongAnswer": "\"Advance the watermark by load time instead of event time.\" Load-time watermarks reprocess everything or miss backdated corrections; the window is the honest mechanism.",
+     "trap": "Lateness beyond the window?",
+     "trapAnswer": "Periodic reconciliation against source totals detects residue; rare ancient corrections get a governed restatement path.",
+     "followUps": [
+      {
+       "q": "Lookback cost grows?",
+       "a": "Partition pruning by event date bounds scan cost; window applies to partitions, not the whole table."
+      },
+      {
+       "q": "Deletes inside the window?",
+       "a": "Merge must handle tombstones in the reprocessed slice, or deleted rows resurrect from the target side."
+      }
+     ],
+     "drillPattern": "incremental-watermark-with-lookback-window",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dbt Incremental Models Late Arriving Data Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "incremental watermark with lookback window",
+      "href": "/practice/dimensional-modeling/q/incremental-watermark-with-lookback-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-20",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-dimension-cardinality-explosion-incident",
+     "concept": "Dimension cardinality explosion incident",
+     "question": "Customer dimension grew from 2M to 90M rows in a quarter while customers barely grew. Diagnose the modelling failure.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Something volatile or high-cardinality was historised as SCD2 — every twitch minted a full dimension row.",
+     "sixty": "Dimension explosion usually means an attribute that changes constantly — last login, balance, session count, a timestamp — was included in SCD2 change detection, so each load versions most of the dimension. Diagnosis: row growth versus entity growth, versions per natural key distribution, which attributes differ between consecutive versions. Fix: remove volatile attributes from change detection, move them to fact measures or a mini-dimension, and rebuild or prune history with a stated retention decision. Worked proof: 2M customers, dimension 90M rows, median 38 versions per customer. Diffing versions: last_login_at changed in 97% of versions. Removing it from SCD2 tracking and storing login events as facts: dimension returns to 2.3M rows, joins speed up, history that mattered is intact.",
+     "proof": {
+      "label": "Dimension cardinality explosion incident",
+      "code": "# worked proof: dimension cardinality explosion incident\n# 2M customers, dimension 90M rows, median 38 versions per customer. Diffing versions: last_login_at changed in 97% of versions. Removing it from SCD2 tracking and storing login events as facts: dimension returns to 2.3M rows, joins speed up, history that mattered is intact.",
+      "note": "2M customers, dimension 90M rows, median 38 versions per customer. Diffing versions: last_login_at changed in 97% of versions. Removing it from SCD2 tracking and storing login events as facts: dimension returns to 2.3M rows, joins speed up, history that mattered is intact."
+     },
+     "wrongAnswer": "\"Storage is cheap, keep all versions.\" Join cost, scan cost, and confusion are not cheap; 45 versions per customer is noise wearing a history costume.",
+     "trap": "Prune existing bogus versions?",
+     "trapAnswer": "Collapse versions differing only in the volatile attribute, re-point facts, reconcile counts; document the restatement.",
+     "followUps": [
+      {
+       "q": "Prevent recurrence?",
+       "a": "Change-detection attribute list reviewed in code review; dimension growth-rate alert versus entity growth."
+      },
+      {
+       "q": "Balance history genuinely needed?",
+       "a": "Periodic snapshot fact or mini-dimension bands, not full customer versioning per balance twitch."
+      }
+     ],
+     "drillPattern": "dimension-cardinality-explosion-incident",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Cardinality Data Modeling",
+       "href": "/articles/cardinality-data-modeling/"
+      },
+      {
+       "label": "Slowly Changing Dimension",
+       "href": "/concepts/slowly-changing-dimension/"
+      }
+     ],
+     "drill": {
+      "label": "dimension cardinality explosion incident",
+      "href": "/practice/dimensional-modeling/q/dimension-cardinality-explosion-incident/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-22",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-backdated-attribute-correction-and-restatement-decision",
+     "concept": "Backdated attribute correction and restatement decision",
+     "question": "Sales ops discovers region assignments were wrong for six months. Restate history, fix forward only, or both views?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Decide with owners which truth each consumer gets; model so as-was and as-corrected both remain answerable.",
+     "sixty": "Backdated corrections force a governance choice disguised as a technical one. Fix-forward preserves reported history but leaves trend analysis wrong; full restatement corrects trends but makes past board numbers irreproducible; dual views cost complexity but serve both. The modelling enabler is keeping correction provenance — original value, corrected value, effective date, learned date — so the chosen policy is implementable and reversible. Silent overwrite is the only indefensible option. Worked proof: Region wrong for 12% of customers, Jan to Jun. Restated regional revenue shifts up to 9% per region. Decision: Gold restated for analysis, as-reported snapshot retained for the two board packs already issued, change note published with bridge numbers explaining the delta.",
+     "proof": {
+      "label": "Backdated attribute correction and restatement decision",
+      "code": "# worked proof: backdated attribute correction and restatement decision\n# Region wrong for 12% of customers, Jan to Jun. Restated regional revenue shifts up to 9% per region. Decision: Gold restated for analysis, as-reported snapshot retained for the two board packs already issued, change note published with bridge numbers explaining the delta.",
+      "note": "Region wrong for 12% of customers, Jan to Jun. Restated regional revenue shifts up to 9% per region. Decision: Gold restated for analysis, as-reported snapshot retained for the two board packs already issued, change note published with bridge numbers explaining the delta."
+     },
+     "wrongAnswer": "\"Just update the dimension, nobody will notice.\" Finance notices when June changes after June was closed and presented.",
+     "trap": "Commissions already paid on wrong regions?",
+     "trapAnswer": "That is a business remediation decision; the model must preserve what was paid on, separately from corrected analysis.",
+     "followUps": [
+      {
+       "q": "How communicate restatement?",
+       "a": "Bridge table old versus new by period and region, owner-signed, linked from every affected dashboard."
+      },
+      {
+       "q": "Prevent recurrence?",
+       "a": "Region assignment becomes a contracted reference-data feed with validation, not a spreadsheet upload."
+      }
+     ],
+     "drillPattern": "backdated-attribute-correction-and-restatement-decision",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Reconciliation Checks Snowflake Control Totals Tie Outs",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Data Governance Operating Model Small Team",
+       "href": "/articles/data-governance-operating-model-small-team/"
+      }
+     ],
+     "drill": {
+      "label": "backdated attribute correction and restatement decision",
+      "href": "/practice/dimensional-modeling/q/backdated-attribute-correction-and-restatement-decision/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-23",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-history-retention-and-dimension-pruning-economics",
+     "concept": "History retention and dimension pruning economics",
+     "question": "Ten years of SCD2 history costs real money and nobody queries beyond three. Prune, archive, or keep everything?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Retention by declared consumer need: hot recent history, archived deep history, deletion only by policy with owners.",
+     "sixty": "History retention is an economic and governance decision: storage and scan costs grow with versions, but deleted history cannot answer audit or trend questions later. Tier it — recent years hot in Gold, deep history archived to cheap storage in queryable form, true deletion only where regulation or policy requires with owner sign-off. Measure actual query patterns before pruning; the one annual audit query nobody mentioned is the one that matters. Worked proof: Dimension history 1.8TB, queries touch last 3 years in 99.4% of scans. Tiering years 4-10 to archive storage cuts Gold scan cost materially; archive remains queryable for audit with slower SLA. Deleting outright would have saved slightly more and failed the first regulator question.",
+     "proof": {
+      "label": "History retention and dimension pruning economics",
+      "code": "# worked proof: history retention and dimension pruning economics\n# Dimension history 1.8TB, queries touch last 3 years in 99.4% of scans. Tiering years 4-10 to archive storage cuts Gold scan cost materially; archive remains queryable for audit with slower SLA. Deleting outright would have saved slightly more and failed the first regulator question.",
+      "note": "Dimension history 1.8TB, queries touch last 3 years in 99.4% of scans. Tiering years 4-10 to archive storage cuts Gold scan cost materially; archive remains queryable for audit with slower SLA. Deleting outright would have saved slightly more and failed the first regulator question."
+     },
+     "wrongAnswer": "\"Delete everything older than three years, storage is waste.\" Unqueried is not unneeded; audit and litigation holds do not check your cost dashboard first.",
+     "trap": "Legal hold interaction?",
+     "trapAnswer": "Holds override retention tiers absolutely; pruning jobs must check hold registries before touching rows.",
+     "followUps": [
+      {
+       "q": "Archive format?",
+       "a": "Open columnar format with schema and lineage preserved, restorable without the original pipeline code."
+      },
+      {
+       "q": "Who signs retention policy?",
+       "a": "Data owners plus compliance, reviewed annually against query evidence and regulatory change."
+      }
+     ],
+     "drillPattern": "history-retention-and-dimension-pruning-economics",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Governance Operating Model Small Team",
+       "href": "/articles/data-governance-operating-model-small-team/"
+      },
+      {
+       "label": "Medallion Architecture",
+       "href": "/glossary/medallion-architecture/"
+      }
+     ],
+     "drill": {
+      "label": "history retention and dimension pruning economics",
+      "href": "/practice/dimensional-modeling/q/history-retention-and-dimension-pruning-economics/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-28",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-point-in-time-correctness-for-ml-features",
+     "concept": "Point-in-time correctness for ML features",
+     "question": "A churn model shows 99% accuracy offline and fails in production. Suspect the feature table — what leakage did modelling allow?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Features used information from after prediction time; point-in-time joins must use only what was known then.",
+     "sixty": "Training data built by joining today's dimension values onto historical events leaks the future: current segment, lifetime value to date, or status after churn all encode the outcome. Point-in-time correctness requires as-of joins — feature values as they stood at prediction time, using validity windows and event timestamps strictly before the label window. Offline metrics inflated by leakage are the classic signature: too good, then useless live. Worked proof: Churn features included current account status joined at training time; status already reflected churn for historical rows. Offline AUC 0.99, production 0.61. Rebuilt with as-of joins on status history as of prediction date: offline 0.78, production 0.76 — honest and useful.",
+     "proof": {
+      "label": "Point-in-time correctness for ML features",
+      "code": "# worked proof: point-in-time correctness for ml features\n# Churn features included current account status joined at training time; status already reflected churn for historical rows. Offline AUC 0.99, production 0.61. Rebuilt with as-of joins on status history as of prediction date: offline 0.78, production 0.76 — honest and useful.",
+      "note": "Churn features included current account status joined at training time; status already reflected churn for historical rows. Offline AUC 0.99, production 0.61. Rebuilt with as-of joins on status history as of prediction date: offline 0.78, production 0.76 — honest and useful."
+     },
+     "wrongAnswer": "\"More data and tuning will fix production performance.\" Tuning a leaked pipeline optimises the leak; the join semantics are the bug.",
+     "trap": "Feature store solves this automatically?",
+     "trapAnswer": "Only if it enforces point-in-time retrieval with event and ingestion timestamps; a store without as-of discipline leaks at scale.",
+     "followUps": [
+      {
+       "q": "Label window definition?",
+       "a": "Features strictly before prediction time, label strictly after; overlapping windows are leakage by construction."
+      },
+      {
+       "q": "Detect leakage in review?",
+       "a": "Ask of every feature: was this knowable at prediction time, from data landed by then? Any hesitation is a finding."
+      }
+     ],
+     "drillPattern": "point-in-time-correctness-for-ml-features",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Point In Time Correctness Feature Leakage Ml Data Engineering",
+       "href": "/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/"
+      },
+      {
+       "label": "Slowly Changing Dimension",
+       "href": "/concepts/slowly-changing-dimension/"
+      }
+     ],
+     "drill": {
+      "label": "point-in-time correctness for ml features",
+      "href": "/practice/dimensional-modeling/q/point-in-time-correctness-for-ml-features/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-30",
+     "questionType": "experienced"
     }
    ]
   },
@@ -1971,6 +2736,465 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Neither — an unexplained number is unusable for decisions. Itemise, decide, name variants distinctly.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "modelling-dq-declaring-grain-before-measures",
+     "concept": "Declaring grain before measures",
+     "question": "Before anyone names a column, what sentence must a new fact table start with, and what breaks without it?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "One row means exactly one declared thing — grain first, measures and dimensions after.",
+     "sixty": "Grain is the contract that fixes what a row represents: one order line, one click, one account-day. Every measure, key, uniqueness test, and join cardinality follows from it. Mixing grains in one table — some rows per order, some per line — makes every aggregate ambiguous, because the same sum counts different things depending on which rows a filter keeps. Declare grain in one sentence, test uniqueness on exactly those columns, and split tables when a second grain appears. Worked proof: Order fact mixing 12M order rows and 50M line rows: SUM(amount) counts an order once at header grain and again across its lines. Split into header and line facts (or line only, header derived): 50M rows, one meaning, totals reconcile to source to the rupee.",
+     "proof": {
+      "label": "Declaring grain before measures",
+      "code": "# worked proof: declaring grain before measures\n# Order fact mixing 12M order rows and 50M line rows: SUM(amount) counts an order once at header grain and again across its lines. Split into header and line facts (or line only, header derived): 50M rows, one meaning, totals reconcile to source to the rupee.",
+      "note": "Order fact mixing 12M order rows and 50M line rows: SUM(amount) counts an order once at header grain and again across its lines. Split into header and line facts (or line only, header derived): 50M rows, one meaning, totals reconcile to source to the rupee."
+     },
+     "wrongAnswer": "\"Grain is an implementation detail we can document later once queries settle.\" Later never comes; queries encode assumptions immediately.",
+     "trap": "Can grain be finer than source data?",
+     "trapAnswer": "No — you cannot invent detail the source never captured; finer grain needs a new source or a stated allocation rule.",
+     "followUps": [
+      {
+       "q": "Atomic or summarised grain by default?",
+       "a": "Atomic, because summaries can be derived from detail but detail can never be recovered from summaries."
+      },
+      {
+       "q": "Who signs off the grain sentence?",
+       "a": "The business owner of the process and the modelling owner together; grain disputes are definition disputes."
+      }
+     ],
+     "drillPattern": "declaring-grain-before-measures",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      },
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "declaring grain before measures",
+      "href": "/practice/dimensional-modeling/q/declaring-grain-before-measures/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-factless-fact-tables-for-coverage",
+     "concept": "Factless fact tables for coverage",
+     "question": "Marketing asks which customers were eligible for a campaign but never bought. There is no measure — what do you build?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "A factless fact: one row per eligibility event, keys only, so absence becomes queryable.",
+     "sixty": "A factless fact records that an event or state occurred — eligibility, attendance, coverage, assignment — with dimension keys and no numeric measure, or a constant count of one. Its power is the anti-join: eligible customers left-joined to purchases expose the non-buyers, which a purchase fact alone can never show because absence leaves no row. Grain and date keys still matter; eligibility on which day, under which campaign version. Worked proof: Campaign eligible 400,000 customers; buyers during window 62,000. Factless eligibility fact anti-joined to order fact: 338,000 eligible non-buyers by segment — the exact audience for the follow-up offer, unanswerable from orders alone.",
+     "proof": {
+      "label": "Factless fact tables for coverage",
+      "code": "# worked proof: factless fact tables for coverage\n# Campaign eligible 400,000 customers; buyers during window 62,000. Factless eligibility fact anti-joined to order fact: 338,000 eligible non-buyers by segment — the exact audience for the follow-up offer, unanswerable from orders alone.",
+      "note": "Campaign eligible 400,000 customers; buyers during window 62,000. Factless eligibility fact anti-joined to order fact: 338,000 eligible non-buyers by segment — the exact audience for the follow-up offer, unanswerable from orders alone."
+     },
+     "wrongAnswer": "\"No measure means no fact table; keep eligibility in a spreadsheet.\" Then the highest-value question — who did not respond — is unjoinable.",
+     "trap": "Add a measure of 1 to every row?",
+     "trapAnswer": "A constant count helps BI tools count rows; it is a convenience, not a business measure, and should be labelled as such.",
+     "followUps": [
+      {
+       "q": "Eligibility changes daily?",
+       "a": "Then grain includes date: one row per customer per day eligible, or validity windows if storage matters."
+      },
+      {
+       "q": "How is this different from a dimension?",
+       "a": "Dimensions describe entities; this records an event/state occurrence at a time, which is fact behaviour."
+      }
+     ],
+     "drillPattern": "factless-fact-tables-for-coverage",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "drill": {
+      "label": "factless fact tables for coverage",
+      "href": "/practice/dimensional-modeling/q/factless-fact-tables-for-coverage/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-02",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-aggregate-tables-and-aggregate-awareness",
+     "concept": "Aggregate tables and aggregate awareness",
+     "question": "Dashboards scan 2B rows to show monthly totals. Aggregates help — what makes them safe rather than a second truth?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Aggregates are derived, reconciled, and navigated transparently — never independently maintained truths.",
+     "sixty": "An aggregate table pre-sums facts to a coarser grain, such as month by region. Safety comes from three rules: it is built only from the atomic fact by a declared derivation, reconciled back to atomic totals on every load, and queries are routed to it only when the requested grain is fully covered — aggregate awareness. Hand-maintained or partially covered aggregates become rival truths that disagree with detail exactly when someone drills down. Worked proof: Monthly dashboard: atomic scan 2B rows, 48s. Aggregate month-region: 36 x 12 = 432 rows, under 1s. Reconciliation: SUM(aggregate) vs SUM(atomic) per month must match to 0.00, checked each load; drill to store routes back to atomic automatically.",
+     "proof": {
+      "label": "Aggregate tables and aggregate awareness",
+      "code": "# worked proof: aggregate tables and aggregate awareness\n# Monthly dashboard: atomic scan 2B rows, 48s. Aggregate month-region: 36 x 12 = 432 rows, under 1s. Reconciliation: SUM(aggregate) vs SUM(atomic) per month must match to 0.00, checked each load; drill to store routes back to atomic automatically.",
+      "note": "Monthly dashboard: atomic scan 2B rows, 48s. Aggregate month-region: 36 x 12 = 432 rows, under 1s. Reconciliation: SUM(aggregate) vs SUM(atomic) per month must match to 0.00, checked each load; drill to store routes back to atomic automatically."
+     },
+     "wrongAnswer": "\"Build aggregates from source extracts directly, faster to load.\" Two derivations of revenue will diverge; it is only a question of when.",
+     "trap": "Aggregate for every dashboard?",
+     "trapAnswer": "No — build for repeated, expensive, stable query patterns; each aggregate is a maintenance and reconciliation liability.",
+     "followUps": [
+      {
+       "q": "Late-arriving facts and aggregates?",
+       "a": "Rebuild or incrementally restate affected aggregate partitions, then re-reconcile; stale aggregates are wrong answers served fast."
+      },
+      {
+       "q": "Who decides routing?",
+       "a": "Semantic layer or query engine with declared coverage, not each dashboard author guessing."
+      }
+     ],
+     "drillPattern": "aggregate-tables-and-aggregate-awareness",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Metrics Layer",
+       "href": "/concepts/metrics-layer/"
+      }
+     ],
+     "drill": {
+      "label": "aggregate tables and aggregate awareness",
+      "href": "/practice/dimensional-modeling/q/aggregate-tables-and-aggregate-awareness/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-09",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-additive-semi-additive-and-non-additive-measures",
+     "concept": "Additive, semi-additive, and non-additive measures",
+     "question": "A dashboard sums conversion rate across regions and averages the averages. Name the error class.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Ratios are non-additive: store numerator and denominator, divide after aggregating — never sum rates.",
+     "sixty": "Measures fall into three classes. Additive measures sum across every dimension: revenue, units. Semi-additive sum across some dimensions but not time: account balance, inventory level. Non-additive never sum: ratios, percentages, averages, unit prices. For ratios, store the components and compute the ratio at whatever grain is requested; a stored rate has already thrown away the weights needed to combine it correctly. Worked proof: Region A: 90 conversions / 100 visits = 90%. Region B: 100 / 1,000 = 10%. Summed rate 100%, averaged rate 50%, true combined rate 190/1,100 = 17.3%. Only component storage survives aggregation; the stored percentages cannot be repaired afterwards.",
+     "proof": {
+      "label": "Additive, semi-additive, and non-additive measures",
+      "code": "# worked proof: additive, semi-additive, and non-additive measures\n# Region A: 90 conversions / 100 visits = 90%. Region B: 100 / 1,000 = 10%. Summed rate 100%, averaged rate 50%, true combined rate 190/1,100 = 17.3%. Only component storage survives aggregation; the stored percentages cannot be repaired afterwards.",
+      "note": "Region A: 90 conversions / 100 visits = 90%. Region B: 100 / 1,000 = 10%. Summed rate 100%, averaged rate 50%, true combined rate 190/1,100 = 17.3%. Only component storage survives aggregation; the stored percentages cannot be repaired afterwards."
+     },
+     "wrongAnswer": "\"Average the percentages, close enough.\" It weights a 100-visit region equally with a 1,000-visit region; close is doing heavy lifting.",
+     "trap": "Average order value on the fact?",
+     "trapAnswer": "Store revenue and order count; AOV is revenue divided by orders at query grain, never a summed column.",
+     "followUps": [
+      {
+       "q": "Semi-additive in the metric layer?",
+       "a": "Declare allowed aggregation per dimension in the metric definition so tools refuse invalid sums."
+      },
+      {
+       "q": "Distinct counts additive?",
+       "a": "No — distinct customers per region double-counts multi-region customers; use exact distinct at query grain or sketches with stated error."
+      }
+     ],
+     "drillPattern": "additive-semi-additive-and-non-additive-measures",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Metrics",
+       "href": "/concepts/metrics/"
+      },
+      {
+       "label": "Semantic Metrics Layer Design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      }
+     ],
+     "drill": {
+      "label": "additive, semi-additive, and non-additive measures",
+      "href": "/practice/dimensional-modeling/q/additive-semi-additive-and-non-additive-measures/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-10",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-date-spine-and-zero-filled-reporting",
+     "concept": "Date spine and zero-filled reporting",
+     "question": "Stores with no sales on a day vanish from the daily report, breaking averages. What is missing?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "A date spine crossed with the store list, left-joined to facts, so zero days exist as rows.",
+     "sixty": "Facts only contain days with activity; absence is information the fact cannot express. A spine — every date in range crossed with every store, or generated per report — left-joined to aggregated facts produces explicit zero rows. Averages, streaks, and rolling windows then compute over calendar time rather than over days that happened to have sales. Spine scope must match the reporting population, including store open and close dates. Worked proof: Store sells on 20 of 30 days, total 300 units. Fact-only average: 300/20 = 15 per day. Spine average: 300/30 = 10 per day. The first number overstates daily rate by 50% and punishes stores open on quiet days.",
+     "proof": {
+      "label": "Date spine and zero-filled reporting",
+      "code": "# worked proof: date spine and zero-filled reporting\n# Store sells on 20 of 30 days, total 300 units. Fact-only average: 300/20 = 15 per day. Spine average: 300/30 = 10 per day. The first number overstates daily rate by 50% and punishes stores open on quiet days.",
+      "note": "Store sells on 20 of 30 days, total 300 units. Fact-only average: 300/20 = 15 per day. Spine average: 300/30 = 10 per day. The first number overstates daily rate by 50% and punishes stores open on quiet days."
+     },
+     "wrongAnswer": "\"Average over selling days is the fairer metric.\" It may be a valid metric, but it is a different one; label it, do not let join behaviour choose it silently.",
+     "trap": "Spine for every dimension combination?",
+     "trapAnswer": "No — spine the dimensions the metric ranges over, bounded by validity, or row counts explode combinatorially.",
+     "followUps": [
+      {
+       "q": "Store opened mid-period?",
+       "a": "Spine starts at open date; zero-filling before existence understates averages just as surely as missing zeros overstate them."
+      },
+      {
+       "q": "Where generate the spine?",
+       "a": "In the semantic model or a governed calendar table joined at query time, not hand-built per dashboard."
+      }
+     ],
+     "drillPattern": "date-spine-and-zero-filled-reporting",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "drill": {
+      "label": "date spine and zero-filled reporting",
+      "href": "/practice/dimensional-modeling/q/date-spine-and-zero-filled-reporting/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-16",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-join-cardinality-guard-before-fanout",
+     "concept": "Join cardinality guard before fanout",
+     "question": "A new lookup join doubled revenue overnight. What check, run where, would have caught it pre-publish?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Assert lookup key uniqueness and pre/post-join row counts in the pipeline; fanout fails the build, not the dashboard.",
+     "sixty": "Fanout happens when the supposedly one side of a join contains duplicate keys. Guards: uniqueness test on the lookup key at its declared grain, row-count reconciliation before and after the join, and measure-total reconciliation across the join. These belong in the transformation pipeline as blocking tests, because by dashboard time the doubled revenue has already been screenshotted into a board deck. Worked proof: Orders 1.0M rows, revenue 50M. Product lookup accidentally holds 2 rows for 30% of SKUs after a reload. Post-join: 1.3M rows, revenue 65M. Uniqueness test on lookup SKU fails first; row-count delta of +30% blocks publish even if uniqueness was waived.",
+     "proof": {
+      "label": "Join cardinality guard before fanout",
+      "code": "# worked proof: join cardinality guard before fanout\n# Orders 1.0M rows, revenue 50M. Product lookup accidentally holds 2 rows for 30% of SKUs after a reload. Post-join: 1.3M rows, revenue 65M. Uniqueness test on lookup SKU fails first; row-count delta of +30% blocks publish even if uniqueness was waived.",
+      "note": "Orders 1.0M rows, revenue 50M. Product lookup accidentally holds 2 rows for 30% of SKUs after a reload. Post-join: 1.3M rows, revenue 65M. Uniqueness test on lookup SKU fails first; row-count delta of +30% blocks publish even if uniqueness was waived."
+     },
+     "wrongAnswer": "\"Analysts should notice doubled revenue.\" They notice after decisions; pipeline tests notice before publish, which is the entire point.",
+     "trap": "Legitimate one-to-many join?",
+     "trapAnswer": "Then declare it, aggregate measures appropriately, and reconcile at the new grain; the sin is undeclared cardinality, not multiplicity.",
+     "followUps": [
+      {
+       "q": "Lookup duplicates are historical versions?",
+       "a": "Filter to current version or join point-in-time; versioned lookups joined naively are the classic fanout source."
+      },
+      {
+       "q": "Where do guards live in dbt?",
+       "a": "Data tests on models plus singular tests for row-count deltas, severity set to error for revenue-bearing joins."
+      }
+     ],
+     "drillPattern": "join-cardinality-guard-before-fanout",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Grain And Join Fanout Sql Duplicate Rows Metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Dbt Tests Pass Bad Data",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "join cardinality guard before fanout",
+      "href": "/practice/dimensional-modeling/q/join-cardinality-guard-before-fanout/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-19",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-activity-schema-versus-star-for-product-analytics",
+     "concept": "Activity schema versus star for product analytics",
+     "question": "Product analytics wants every user action in one activity stream; finance wants stars. Who wins, and where?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Both, in layers: activity stream for product exploration, dimensional marts for governed business reporting.",
+     "sixty": "An activity schema — one row per user action with activity type and JSON detail — optimises flexible funnel and sequence analysis over evolving events. Dimensional models optimise governed, reconciled business measures with conformed definitions. Forcing one to do the other's job produces either ungoverned revenue or rigid product analysis. The mature shape keeps event detail in Silver, publishes activity views for product, and builds Gold stars for finance-grade measures, with shared identity keys across both. Worked proof: Event stream 3B rows/month serves funnel queries in minutes of modelling time per new question. Revenue star reconciles to ledger to 0.00 monthly. When product asked revenue-by-funnel-step, shared user key joined both worlds without either model compromising its purpose.",
+     "proof": {
+      "label": "Activity schema versus star for product analytics",
+      "code": "# worked proof: activity schema versus star for product analytics\n# Event stream 3B rows/month serves funnel queries in minutes of modelling time per new question. Revenue star reconciles to ledger to 0.00 monthly. When product asked revenue-by-funnel-step, shared user key joined both worlds without either model compromising its purpose.",
+      "note": "Event stream 3B rows/month serves funnel queries in minutes of modelling time per new question. Revenue star reconciles to ledger to 0.00 monthly. When product asked revenue-by-funnel-step, shared user key joined both worlds without either model compromising its purpose."
+     },
+     "wrongAnswer": "\"One model to rule everything is cleaner architecture.\" Clean on a diagram, wrong for at least one of the two jobs in production.",
+     "trap": "JSON detail in activity rows?",
+     "trapAnswer": "Typed core columns for common attributes, JSON for the long tail, with schema-on-read costs stated honestly.",
+     "followUps": [
+      {
+       "q": "Identity across both models?",
+       "a": "One conformed user identity resolution feeding both; divergent user definitions poison every cross-model question."
+      },
+      {
+       "q": "When does activity schema alone suffice?",
+       "a": "Early product stage with no governed reporting obligations; revisit when finance starts quoting product numbers."
+      }
+     ],
+     "drillPattern": "activity-schema-versus-star-for-product-analytics",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Activity Schema Event Modeling Vs Dimensional Warehouse",
+       "href": "/articles/activity-schema-event-modeling-vs-dimensional-warehouse/"
+      },
+      {
+       "label": "Entity Centric Modeling Ecm Vs Star Schema Dbt",
+       "href": "/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "activity schema versus star for product analytics",
+      "href": "/practice/dimensional-modeling/q/activity-schema-versus-star-for-product-analytics/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-24",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-dq-alert-fatigue-and-severity-tiering",
+     "concept": "DQ alert fatigue and severity tiering",
+     "question": "Two hundred DQ alerts a week, team ignores all of them, real incident sailed through. Redesign the alerting, not the team.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Tiers with owners and actions: page only on consumer-impacting breaches; everything else is a digest with trends.",
+     "sixty": "Alert fatigue is a design failure: undifferentiated severity trains people to ignore the channel. Tier by consumer impact — blocking checks that stop publish and page the owner, warning checks that log to a daily digest with trend, and informational metrics on a dashboard. Every alert needs an owner, a runbook action, and a false-positive budget reviewed monthly; checks that never change a decision get deleted. Fewer, sharper alerts beat comprehensive noise. Worked proof: Before: 200 alerts/week, median acknowledgement never. After tiering: 6 blocking checks page (2 fires/month, both real), 40 warnings in daily digest, rest dashboarded. The next genuine feed break paged and was fixed in 40 minutes because the channel meant something again.",
+     "proof": {
+      "label": "DQ alert fatigue and severity tiering",
+      "code": "# worked proof: dq alert fatigue and severity tiering\n# Before: 200 alerts/week, median acknowledgement never. After tiering: 6 blocking checks page (2 fires/month, both real), 40 warnings in daily digest, rest dashboarded. The next genuine feed break paged and was fixed in 40 minutes because the channel meant something again.",
+      "note": "Before: 200 alerts/week, median acknowledgement never. After tiering: 6 blocking checks page (2 fires/month, both real), 40 warnings in daily digest, rest dashboarded. The next genuine feed break paged and was fixed in 40 minutes because the channel meant something again."
+     },
+     "wrongAnswer": "\"Team needs discipline to read alerts.\" Systems that require heroism to function are misdesigned; fix signal quality first.",
+     "trap": "Which checks block publish?",
+     "trapAnswer": "Those protecting money, regulatory, or executive numbers: reconciliation, grain uniqueness, freshness of critical feeds.",
+     "followUps": [
+      {
+       "q": "Warning tier still noisy?",
+       "a": "Trend-based escalation: warn on first deviation, escalate only on persistence or growth beyond band."
+      },
+      {
+       "q": "Measure alert quality?",
+       "a": "Precision per check — fires that led to action divided by total fires — reviewed with check owners monthly."
+      }
+     ],
+     "drillPattern": "dq-alert-fatigue-and-severity-tiering",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality Observability Sodacl Trends Slos Alert Fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "Freshness Slo Design Data Pipelines Error Budgets Alerts",
+       "href": "/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/"
+      }
+     ],
+     "drill": {
+      "label": "dq alert fatigue and severity tiering",
+      "href": "/practice/dimensional-modeling/q/dq-alert-fatigue-and-severity-tiering/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-25",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-multi-entity-consolidation-and-close-calendar",
+     "concept": "Multi-entity consolidation and close calendar",
+     "question": "Five subsidiaries, three currencies, two fiscal calendars, one group P&L. What modelling decisions make close possible?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Conformed chart of accounts and entity dimension, declared FX rules, and a close calendar encoded as data.",
+     "sixty": "Consolidation fails on definitions before arithmetic: each subsidiary's accounts map to a group chart of accounts through a governed mapping table, entities sit in a versioned hierarchy for ownership changes, intercompany transactions are flagged for elimination, FX uses declared rate types, and the close calendar — period status, late-adjustment windows — is modelled data, not email folklore. Every mapping change is versioned so prior closes reproduce. Worked proof: Subsidiary A books revenue in account 4001, B in 71-200, C splits product and services. Mapping table to group lines, versioned by period: group revenue reconciles to sum of subsidiaries minus intercompany eliminations, bridge published each close, auditors trace any line to source accounts.",
+     "proof": {
+      "label": "Multi-entity consolidation and close calendar",
+      "code": "# worked proof: multi-entity consolidation and close calendar\n# Subsidiary A books revenue in account 4001, B in 71-200, C splits product and services. Mapping table to group lines, versioned by period: group revenue reconciles to sum of subsidiaries minus intercompany eliminations, bridge published each close, auditors trace any line to source accounts.",
+      "note": "Subsidiary A books revenue in account 4001, B in 71-200, C splits product and services. Mapping table to group lines, versioned by period: group revenue reconciles to sum of subsidiaries minus intercompany eliminations, bridge published each close, auditors trace any line to source accounts."
+     },
+     "wrongAnswer": "\"Finance can map accounts in Excel at close.\" Excel mapping at close is how group numbers become unreproducible and key-person dependent.",
+     "trap": "Ownership changes mid-year?",
+     "trapAnswer": "Entity hierarchy versioned by effective date; consolidation scope per period follows ownership then, not now.",
+     "followUps": [
+      {
+       "q": "Intercompany eliminations?",
+       "a": "Flagged at transaction level with counterparty entity; elimination is a modelled adjustment layer, never deletion."
+      },
+      {
+       "q": "Late subsidiary adjustment after close?",
+       "a": "Period status governs: reopen with approval and restatement note, or post to next period by policy — encoded, not improvised."
+      }
+     ],
+     "drillPattern": "multi-entity-consolidation-and-close-calendar",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Reconciliation Checks Snowflake Control Totals Tie Outs",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Dimensional Modeling",
+       "href": "/concepts/dimensional-modeling/"
+      }
+     ],
+     "drill": {
+      "label": "multi-entity consolidation and close calendar",
+      "href": "/practice/dimensional-modeling/q/multi-entity-consolidation-and-close-calendar/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-26",
+     "questionType": "experienced"
     }
    ]
   },
@@ -2536,6 +3760,210 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Robustness for known variance, yes; unlimited absorption hides the defect and its cost from the party who can fix it.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "modelling-dq-deterministic-latest-record-deduplication",
+     "concept": "Deterministic latest-record deduplication",
+     "question": "Source sends three versions of one account in a day. Your latest-wins dedupe picks different winners on rerun — why?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Latest is undefined without a total order: timestamp plus tie-breakers, or reruns choose arbitrarily.",
+     "sixty": "Deduplication by maximum updated_at fails when timestamps tie, arrive out of order, or share granularity coarser than change rate. A deterministic rule orders by updated_at, then source sequence or version, then a stable hash or primary key as final tie-breaker, so every rerun on the same input selects the same survivor. Document the rule in the model; undocumented latest-wins is a coin flip with extra steps. Worked proof: Account 77 versions at 10:00:00 from two feeds, balances 500 and 540. ORDER BY updated_at DESC LIMIT 1 picks either across reruns. Adding source_sequence DESC, feed_priority, row_hash makes the winner stable; reconciliation totals stop flapping between runs.",
+     "proof": {
+      "label": "Deterministic latest-record deduplication",
+      "code": "# worked proof: deterministic latest-record deduplication\n# Account 77 versions at 10:00:00 from two feeds, balances 500 and 540. ORDER BY updated_at DESC LIMIT 1 picks either across reruns. Adding source_sequence DESC, feed_priority, row_hash makes the winner stable; reconciliation totals stop flapping between runs.",
+      "note": "Account 77 versions at 10:00:00 from two feeds, balances 500 and 540. ORDER BY updated_at DESC LIMIT 1 picks either across reruns. Adding source_sequence DESC, feed_priority, row_hash makes the winner stable; reconciliation totals stop flapping between runs."
+     },
+     "wrongAnswer": "\"Ties are rare, ignore them.\" Rare ties at a billion rows are thousands of silently unstable records.",
+     "trap": "Source has no sequence number?",
+     "trapAnswer": "Use ingestion order plus content hash, and push the producer for a version field via contract; state the assumption.",
+     "followUps": [
+      {
+       "q": "Deletes in the version stream?",
+       "a": "Tombstone is a version too; latest tombstone wins means the entity is deleted, not resurrected by an older update."
+      },
+      {
+       "q": "How test determinism?",
+       "a": "Run dedupe twice on shuffled input and diff survivors; any difference is a bug, full stop."
+      }
+     ],
+     "drillPattern": "deterministic-latest-record-deduplication",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Idempotent Dbt Airflow Reruns Merge Keys Partition Overwrite Backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "deterministic latest-record deduplication",
+      "href": "/practice/dimensional-modeling/q/deterministic-latest-record-deduplication/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-12",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-freshness-checks-event-time-versus-load-time",
+     "concept": "Freshness checks: event time versus load time",
+     "question": "Freshness check is green, yet yesterday's orders are missing. Which timestamp was the check actually watching?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Load time proves the pipeline ran; event time proves the data arrived. Freshness needs both, separately.",
+     "sixty": "A pipeline can load punctually and still load nothing new, or load late data whose event times are old. Freshness therefore splits: pipeline freshness (last successful load, row counts) and data freshness (maximum event time, lag distribution, completeness of the expected window). Checking only loaded_at certifies the scheduler, not the data. Source watermarks and expected-volume checks close the gap between ran and arrived. Worked proof: Loads succeed hourly, loaded_at fresh. Source extract silently froze: max(order_time) is 26 hours old, expected 40k orders yesterday, received 0. Load-time check green throughout; event-time lag check pages within the hour.",
+     "proof": {
+      "label": "Freshness checks: event time versus load time",
+      "code": "# worked proof: freshness checks: event time versus load time\n# Loads succeed hourly, loaded_at fresh. Source extract silently froze: max(order_time) is 26 hours old, expected 40k orders yesterday, received 0. Load-time check green throughout; event-time lag check pages within the hour.",
+      "note": "Loads succeed hourly, loaded_at fresh. Source extract silently froze: max(order_time) is 26 hours old, expected 40k orders yesterday, received 0. Load-time check green throughout; event-time lag check pages within the hour."
+     },
+     "wrongAnswer": "\"Green pipeline means fresh data.\" It means code executed; whether the source sent anything is a different claim needing different evidence.",
+     "trap": "Late data normal for this source?",
+     "trapAnswer": "Set lag thresholds from observed source behaviour with percentiles, and alert on deviation, not on any lateness.",
+     "followUps": [
+      {
+       "q": "Completeness of a window?",
+       "a": "Compare received counts to source control totals or historical expectation per window, not just maximum timestamp."
+      },
+      {
+       "q": "Who owns source freeze?",
+       "a": "Producer, via contract freshness SLA; consumer checks detect, producer accountability fixes."
+      }
+     ],
+     "drillPattern": "freshness-checks-event-time-versus-load-time",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Freshness Sla Alert Design",
+       "href": "/articles/data-freshness-sla-alert-design/"
+      },
+      {
+       "label": "Data Quality Observability Sodacl Trends Slos Alert Fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ],
+     "drill": {
+      "label": "freshness checks: event time versus load time",
+      "href": "/practice/dimensional-modeling/q/freshness-checks-event-time-versus-load-time/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-17",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-volume-anomaly-checks-without-false-alarms",
+     "concept": "Volume anomaly checks without false alarms",
+     "question": "Row counts swing 40% between weekdays and weekends, and your volume alert cries wolf every Monday. Design the check.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Compare like with like: expected volume by day-type with tolerance bands, alert on deviation from expectation.",
+     "sixty": "Naive thresholds on raw counts fail wherever volume has seasonality: weekday, month-end, campaign spikes. A sound volume check models expectation — same weekday recent weeks, or a rolling baseline with day-of-week factors — and alerts when actual deviates beyond a tolerance that reflects normal variance. Pair volume with control totals where money is involved, because count can be right while amounts are wrong. Worked proof: Mondays average 1.2M rows, Sundays 0.7M. Fixed threshold below 1M pages every Sunday and misses a Monday drop to 0.95M, which is 21% under expectation. Day-type expectation with plus-or-minus 15% band: Sundays silent, the Monday shortfall alerts.",
+     "proof": {
+      "label": "Volume anomaly checks without false alarms",
+      "code": "# worked proof: volume anomaly checks without false alarms\n# Mondays average 1.2M rows, Sundays 0.7M. Fixed threshold below 1M pages every Sunday and misses a Monday drop to 0.95M, which is 21% under expectation. Day-type expectation with plus-or-minus 15% band: Sundays silent, the Monday shortfall alerts.",
+      "note": "Mondays average 1.2M rows, Sundays 0.7M. Fixed threshold below 1M pages every Sunday and misses a Monday drop to 0.95M, which is 21% under expectation. Day-type expectation with plus-or-minus 15% band: Sundays silent, the Monday shortfall alerts."
+     },
+     "wrongAnswer": "\"Widen the threshold until alerts stop.\" That tunes the check to never fire, including on the real incident it exists for.",
+     "trap": "New source, no history?",
+     "trapAnswer": "Start with producer-stated expected ranges and wide bands, tighten as baseline accumulates; document the learning period.",
+     "followUps": [
+      {
+       "q": "Volume fine but values wrong?",
+       "a": "Control totals and distribution checks on key measures complement counts; volume alone is a smoke alarm, not a fire investigation."
+      },
+      {
+       "q": "Alert or block on volume deviation?",
+       "a": "Severity by deviation size and downstream criticality; small deviations warn, collapses block publish."
+      }
+     ],
+     "drillPattern": "volume-anomaly-checks-without-false-alarms",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality",
+       "href": "/glossary/data-quality/"
+      },
+      {
+       "label": "Sodacl Data Quality Checks Snowflake Dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "volume anomaly checks without false alarms",
+      "href": "/practice/dimensional-modeling/q/volume-anomaly-checks-without-false-alarms/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-18",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-testing-strategy-unit-tests-versus-data-tests-for",
+     "concept": "Testing strategy: unit tests versus data tests for models",
+     "question": "Your dbt project has data tests everywhere and still ships wrong joins. What test layer is missing?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Unit tests on transformation logic with fixture inputs; data tests assert outcomes, unit tests prove logic.",
+     "sixty": "Data tests check properties of produced data — uniqueness, not-null, relationships — and pass happily when logic is consistently wrong, such as a join that drops a legitimate category every time. Unit tests feed small fixture inputs through model logic and assert exact expected outputs, catching logic errors before production data arrives. The layers complement: unit tests for branching logic, edge cases, and calculations; data tests for source reality and invariants at scale. Neither substitutes for the other. Worked proof: Margin model join excluded returns with null reason codes: uniqueness and not-null tests all green, margin overstated 3%. Unit test with fixture rows covering null reason code fails immediately. Fixture cost: 12 rows; incident cost avoided: a restated quarter.",
+     "proof": {
+      "label": "Testing strategy: unit tests versus data tests for models",
+      "code": "# worked proof: testing strategy: unit tests versus data tests for models\n# Margin model join excluded returns with null reason codes: uniqueness and not-null tests all green, margin overstated 3%. Unit test with fixture rows covering null reason code fails immediately. Fixture cost: 12 rows; incident cost avoided: a restated quarter.",
+      "note": "Margin model join excluded returns with null reason codes: uniqueness and not-null tests all green, margin overstated 3%. Unit test with fixture rows covering null reason code fails immediately. Fixture cost: 12 rows; incident cost avoided: a restated quarter."
+     },
+     "wrongAnswer": "\"More data tests will catch logic bugs eventually.\" Property tests cannot catch a wrong-but-consistent transformation; that is precisely their blind spot.",
+     "trap": "Unit test everything?",
+     "trapAnswer": "No — target models with branching, calculations, and join logic; simple staging renames need only data tests.",
+     "followUps": [
+      {
+       "q": "Fixtures maintenance?",
+       "a": "Keep fixtures tiny and named by scenario; a failing fixture should read like the bug report it prevents."
+      },
+      {
+       "q": "CI cost?",
+       "a": "Unit tests run on fixtures in seconds; the expensive layer is full data tests, tiered by model criticality."
+      }
+     ],
+     "drillPattern": "testing-strategy-unit-tests-versus-data-tests-for",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dbt Unit Tests Given Expect Fixtures Ci",
+       "href": "/articles/dbt-unit-tests-given-expect-fixtures-ci/"
+      },
+      {
+       "label": "Dbt Tests Pass Bad Data",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "testing strategy: unit tests versus data tests for models",
+      "href": "/practice/dimensional-modeling/q/testing-strategy-unit-tests-versus-data-tests-for/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-29",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3101,6 +4529,108 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Quarter-end and year-end jobs complain exactly once, at the worst moment. Log evidence over silence.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "modelling-dq-grain-change-migration-without-breaking-consumers",
+     "concept": "Grain change migration without breaking consumers",
+     "question": "Product wants clickstream grain changed from session to event. Forty dashboards sit on the session table. Your migration plan?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "New grain gets a new table and contract; old grain is derived or deprecated on a communicated timeline.",
+     "sixty": "Changing grain in place silently redefines every row, breaking counts, joins, and uniqueness assumptions across all consumers at once. The safe path publishes the event-grain table as a new data product, derives the session grain from it for continuity where feasible, migrates consumers in waves with reconciliation between grains, and deprecates the old table on an announced schedule. Grain is identity; identity changes are versioned, never mutated. Worked proof: Session table 80M rows; event grain 2.1B rows. Derived session view from events reconciles to legacy within 0.02% (bot-filter definition difference, documented). Dashboards migrate over 6 weeks; legacy table deprecated with 90-day notice, zero surprise breakage.",
+     "proof": {
+      "label": "Grain change migration without breaking consumers",
+      "code": "# worked proof: grain change migration without breaking consumers\n# Session table 80M rows; event grain 2.1B rows. Derived session view from events reconciles to legacy within 0.02% (bot-filter definition difference, documented). Dashboards migrate over 6 weeks; legacy table deprecated with 90-day notice, zero surprise breakage.",
+      "note": "Session table 80M rows; event grain 2.1B rows. Derived session view from events reconciles to legacy within 0.02% (bot-filter definition difference, documented). Dashboards migrate over 6 weeks; legacy table deprecated with 90-day notice, zero surprise breakage."
+     },
+     "wrongAnswer": "\"Alter the table and tell teams to adjust queries.\" Forty dashboards break simultaneously and trust in the platform breaks with them.",
+     "trap": "Storage cost of both grains?",
+     "trapAnswer": "Temporary and budgeted as migration cost; permanent dual grain only if both serve distinct declared consumers.",
+     "followUps": [
+      {
+       "q": "Session definition disputes during migration?",
+       "a": "Migration is when definitions surface; resolve with owners and record in the contract, do not average two definitions."
+      },
+      {
+       "q": "Rollback if event grain disappoints?",
+       "a": "Legacy table remains authoritative until cutover criteria pass; rollback is a routing decision, not a restore."
+      }
+     ],
+     "drillPattern": "grain-change-migration-without-breaking-consumers",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Grain",
+       "href": "/glossary/grain/"
+      },
+      {
+       "label": "Serving Model Design Gold Bi Api Reverse Etl Contracts",
+       "href": "/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/"
+      }
+     ],
+     "drill": {
+      "label": "grain change migration without breaking consumers",
+      "href": "/practice/dimensional-modeling/q/grain-change-migration-without-breaking-consumers/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-21",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-producer-refuses-contract-versioning",
+     "concept": "Producer refuses contract versioning",
+     "question": "A critical producer ships breaking schema changes without notice and refuses contracts. You cannot block their releases. Your defence?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Defensive ingestion: schema-tolerant landing, contract tests at your boundary, and blast-radius isolation per source.",
+     "sixty": "When producer governance fails, consumer-side defence is the engineering answer: land raw payloads immutably, parse with explicit schema expectations that fail loudly into quarantine rather than silently into Gold, isolate each source's blast radius so one break cannot stall unrelated marts, and keep last-good data serving with staleness labels. Pair the technical defence with an incident ledger quantifying breakage cost; executives fund contracts when breakage has a price tag. Worked proof: Producer renamed amount to amt twice in a quarter. Raw landing preserved payloads; boundary test quarantined the feed, Gold served last-good with a staleness banner, unrelated marts unaffected. Incident ledger: 11 engineer-hours and one delayed close — the contract conversation reopened with numbers.",
+     "proof": {
+      "label": "Producer refuses contract versioning",
+      "code": "# worked proof: producer refuses contract versioning\n# Producer renamed amount to amt twice in a quarter. Raw landing preserved payloads; boundary test quarantined the feed, Gold served last-good with a staleness banner, unrelated marts unaffected. Incident ledger: 11 engineer-hours and one delayed close — the contract conversation reopened with numbers.",
+      "note": "Producer renamed amount to amt twice in a quarter. Raw landing preserved payloads; boundary test quarantined the feed, Gold served last-good with a staleness banner, unrelated marts unaffected. Incident ledger: 11 engineer-hours and one delayed close — the contract conversation reopened with numbers."
+     },
+     "wrongAnswer": "\"Escalate until they comply, build nothing meanwhile.\" Escalation without defence leaves every release a production incident on your side.",
+     "trap": "Schema-tolerant parsing risks?",
+     "trapAnswer": "Tolerance must be bounded: accept additive change, quarantine renames and type breaks; unlimited tolerance becomes silent corruption.",
+     "followUps": [
+      {
+       "q": "Last-good serving ethics?",
+       "a": "Label staleness visibly with as-of timestamps; serving old data silently is worse than serving none."
+      },
+      {
+       "q": "When does defence become permanent?",
+       "a": "If producer never governs, defence is the architecture; budget it as such instead of treating each break as surprise."
+      }
+     ],
+     "drillPattern": "producer-refuses-contract-versioning",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Contracts Dbt Model Contracts Ci Breaking Changes",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "Schema Change Playbook Snowflake Dbt Additive Breaking",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      }
+     ],
+     "drill": {
+      "label": "producer refuses contract versioning",
+      "href": "/practice/dimensional-modeling/q/producer-refuses-contract-versioning/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-T2-27",
+     "questionType": "experienced"
     }
    ]
   }
