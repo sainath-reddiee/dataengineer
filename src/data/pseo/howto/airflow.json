@@ -64,7 +64,7 @@
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "deduplicate rows",
@@ -164,7 +164,7 @@
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "scd type 2",
@@ -464,7 +464,7 @@
     "relatedArticles": [
       "snowflake-streams-offset-how-they-work",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "upsert merge",
@@ -564,7 +564,7 @@
     "relatedArticles": [
       "snowflake-query-profile-spilling-exploding-joins",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "partition table",
@@ -664,7 +664,7 @@
     "relatedArticles": [
       "snowflake-query-profile-spilling-exploding-joins",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "optimize slow query",
@@ -964,7 +964,7 @@
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "handle schema changes",
@@ -1064,7 +1064,7 @@
     "relatedArticles": [
       "snowflake-streams-offset-how-they-work",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "flatten json",
@@ -1164,7 +1164,7 @@
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "delete duplicates keep latest",
@@ -1364,7 +1364,7 @@
     "relatedArticles": [
       "load-data-into-snowflake",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "load files from object storage",
@@ -1664,7 +1664,7 @@
     "relatedArticles": [
       "sql-pattern-that-kills-data-engineer-interviews",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "calculate running totals",
@@ -2164,7 +2164,7 @@
     "relatedArticles": [
       "data-contracts-schema-brekage-guide",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "migrate table schema",
@@ -2364,7 +2364,7 @@
     "relatedArticles": [
       "airflow-etl-audit-logger-snowflake",
       "airflow-common-ai-provider-llm-tasks",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "build audit trail",

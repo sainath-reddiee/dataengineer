@@ -1228,7 +1228,7 @@
     "relatedArticles": [
       "snowflake-unique-aggregations-hidden-functions",
       "snowflake-true-cost-per-dbt-model",
-      "advanced-snowflake-interview-questions-experienced"
+      "snowflake-expert-interview-questions"
     ],
     "keywords": [
       "snowflake aggregate functions",
@@ -1990,7 +1990,7 @@
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
       "dbt-incremental-models-late-arriving-data-snowflake",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "dbt snapshot command",
@@ -2252,7 +2252,7 @@
     "relatedArticles": [
       "dbt-column-lineage-browser-select-star-limits",
       "dbt-projects-snowflake-structure",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "dbt docs generate",
@@ -2380,7 +2380,7 @@
     "relatedArticles": [
       "data-freshness-sla-alert-design",
       "sodacl-data-quality-checks-snowflake-dbt",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "dbt source freshness",
@@ -2507,7 +2507,7 @@
     "relatedArticles": [
       "dbt-column-lineage-browser-select-star-limits",
       "dbt-state-skip-unchanged-models",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "dbt compile command",
@@ -2888,7 +2888,7 @@
       }
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "automated-etl-airflow-python",
       "airflow-common-ai-provider-llm-tasks"
     ],

@@ -1439,8 +1439,7 @@
     ],
     "relatedArticles": [
       "snowflake-cortex-ai-hidden-token-costs",
-      "airflow-llm-cost-tracking-reasoning-tokens-compaction",
-      "snowflake-cortex-token-usage-monitoring"
+      "airflow-llm-cost-tracking-reasoning-tokens-compaction"
     ],
     "relatedTools": [
       "Anthropic Claude",

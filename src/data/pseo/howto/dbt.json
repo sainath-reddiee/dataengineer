@@ -67,7 +67,7 @@
     ],
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -173,7 +173,7 @@
     ],
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -270,7 +270,7 @@
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
       "snowflake-dynamic-tables-vs-dbt-incremental-models",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "incremental load",
@@ -479,7 +479,7 @@
     ],
     "relatedArticles": [
       "snowflake-streams-offset-how-they-work",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -575,7 +575,7 @@
     ],
     "relatedArticles": [
       "snowflake-query-profile-spilling-exploding-joins",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -683,7 +683,7 @@
     ],
     "relatedArticles": [
       "snowflake-query-profile-spilling-exploding-joins",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -995,7 +995,7 @@
     ],
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-contracts-schema-brekage-guide"
     ],
     "keywords": [
@@ -1099,7 +1099,7 @@
     ],
     "relatedArticles": [
       "snowflake-streams-offset-how-they-work",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -1199,7 +1199,7 @@
     ],
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -1399,7 +1399,7 @@
     ],
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -1699,7 +1699,7 @@
     ],
     "relatedArticles": [
       "optimizing-dbt-models-modern-warehouses",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -2100,7 +2100,7 @@
     "relatedArticles": [
       "snowflake-true-cost-per-dbt-model",
       "optimizing-dbt-models-modern-warehouses",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "optimize storage costs",
@@ -2200,7 +2200,7 @@
     "relatedArticles": [
       "data-contracts-schema-brekage-guide",
       "dbt-column-lineage-browser-select-star-limits",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "migrate table schema",
@@ -2299,7 +2299,7 @@
     ],
     "relatedArticles": [
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-stack-weekly-1-airflow-snowflake-dbt"
     ],
     "keywords": [
@@ -2400,7 +2400,7 @@
     "relatedArticles": [
       "airflow-etl-audit-logger-snowflake",
       "dbt-snapshots-scd-type-2-snowflake-pitfalls",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "keywords": [
       "audit trail",
@@ -4422,7 +4422,7 @@
     "relatedArticles": [
       "dbt-column-lineage-browser-select-star-limits",
       "dbt-projects-snowflake-structure",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "dbt-unit-testing-snowflake-credit-cost"
     ],
     "relatedGlossary": [
@@ -4542,7 +4542,7 @@
       "dbt-projects-snowflake-structure",
       "dbt-column-lineage-browser-select-star-limits",
       "snowflake-true-cost-per-dbt-model",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "relatedGlossary": [
       "dbt",
