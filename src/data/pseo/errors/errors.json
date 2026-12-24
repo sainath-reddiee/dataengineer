@@ -8751,9 +8751,8 @@
       }
     ],
     "relatedArticles": [
-      "airflow-dbt-snowflake-orchestration-guide",
-      "dbt-projects-snowflake-structure",
-      "snowflake-dbt-projects-airflow-orchestration"
+      "snowflake-dbt-projects-airflow-orchestration",
+      "dbt-projects-snowflake-structure"
     ],
     "relatedGlossary": [
       "dbt",
@@ -8873,7 +8872,7 @@
     "relatedArticles": [
       "dbt-state-skip-unchanged-models",
       "dbt-state-skip-unchanged-models",
-      "airflow-dbt-snowflake-orchestration-guide"
+      "snowflake-dbt-projects-airflow-orchestration"
     ],
     "relatedGlossary": [
       "dbt",
@@ -9377,7 +9376,7 @@
     ],
     "relatedArticles": [
       "dbt-projects-snowflake-structure",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "duckdb-vs-spark-when-to-switch"
     ],
     "relatedGlossary": [
@@ -9497,7 +9496,7 @@
     ],
     "relatedArticles": [
       "dynamic-airflow-dags-snowflake-metadata",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "automated-etl-airflow-python"
     ],
     "relatedGlossary": [
@@ -9874,7 +9873,7 @@
     ],
     "relatedArticles": [
       "airflow-vs-prefect",
-      "airflow-dbt-snowflake-orchestration-guide",
+      "snowflake-dbt-projects-airflow-orchestration",
       "data-pipelines-python"
     ],
     "relatedGlossary": [
