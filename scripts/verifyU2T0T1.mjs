@@ -45,5 +45,45 @@ ok('SSG standfirst hook', ssg.includes('excerpt article-description u2-standfirs
 ok('PSEO template version bumped for shell change',
   /PSEO_TEMPLATE_VERSION = 1[7-9]/.test(ssg));
 
-console.log(fail ? `\n${fail} FAIL` : '\nAll U2 T0 checks pass');
+// T1: homepage ink cover + no counts + ladder; article standfirst + ladder.
+const hero = read('src/components/Hero.jsx');
+const home = read('src/pages/HomePage.jsx');
+const shell = read('index.html');
+const header = read('src/components/Header.jsx');
+const ladder = read('src/components/NextStepLadder.jsx');
+const ladderLib = read('src/lib/nextStepLadder.js');
+
+ok('homepage ink cover (React)', hero.includes('className="u2-cover"'));
+ok('homepage ink cover (static shell)', shell.includes('deh-home-hero') &&
+  shell.includes('background: #1B1A17') && shell.includes('<em>production.</em>'));
+ok('no counts: Browse all articles', home.includes('Browse all articles') &&
+  !/Browse all \{/.test(home) && ssg.includes('Browse all articles</a>'));
+ok('no counts: reference total gone', !home.includes('referenceTotal') &&
+  !shell.includes('1,115') && !home.includes('section.count'));
+ok('no counts: tools count gone', !home.includes('formatCount(homeCounts.tools)') &&
+  !shell.includes('120 live tools'));
+ok('no counts: header nav labels', !header.includes('ENTRIES') &&
+  !header.includes('homeCounts'));
+ok('homepage learn-next ladder', home.includes('Learn next, by path') &&
+  home.indexOf("href: '/articles'") < home.indexOf("href: '/concepts'") &&
+  home.indexOf("href: '/concepts'") < home.indexOf("href: '/interview-prep'") &&
+  home.indexOf("href: '/practice'") < home.indexOf("href: '/tools'"));
+ok('one newsletter block on homepage',
+  (home.match(/DarkNewsletterBlock/g) || []).length >= 1 &&
+  (home.match(/id="letter"/g) || []).length === 1);
+ok('article standfirst', article.includes('u2-standfirst mt-5'));
+ok('article ladder rendered + curated deduped',
+  article.includes('<NextStepLadder') && article.includes('excludeHrefs={ladderHrefs}'));
+ok('ladder order Article<Concept<Interview<Tool',
+  ladderLib.indexOf("kind: 'Article'") < ladderLib.indexOf("kind: 'Concept'") &&
+  ladderLib.indexOf("kind: 'Concept'") < ladderLib.indexOf("kind: 'Interview Prep'") &&
+  ladderLib.indexOf("kind: 'Interview Prep'") < ladderLib.indexOf("kind: 'Tool'"));
+ok('SSG ladder parity (shared lib)', ssg.includes('nextStepLadderHTML') &&
+  ssg.includes("from '../src/lib/nextStepLadder.js'") &&
+  ladder.includes("from '@/lib/nextStepLadder'"));
+ok('author card untouched/clean', read('src/components/AuthorBioCard.jsx').length > 0 &&
+  !/BRONZE|SILVER|GOLD|medallion/i.test(read('src/components/AuthorBioCard.jsx')));
+ok('no floating header introduced', !/position:\s*fixed/.test(css.slice(css.indexOf('U2 AC3-lite'))));
+
+console.log(fail ? `\n${fail} FAIL` : '\nAll U2 T0+T1 checks pass');
 process.exit(fail ? 1 : 0);

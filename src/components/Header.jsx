@@ -6,7 +6,6 @@ const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
-import homeCounts from '@/data/homeCounts.json';
 import SupportButton from '@/components/Support/SupportButton';
 
 // Header B — reference tiles / mega-menu (19 Dec 2026, owner add-ons same
@@ -35,18 +34,19 @@ const REVIEW_HIDDEN_LEARN = new Set([
   '/reading-list',
 ]);
 
-// Counts are the real pSEO section sizes (359+200+150+140+90+75 = 1,014);
-// update per batch. Articles first (owner priority), Weekly last in tiles —
-// the bar button and dark card already carry it.
+// No inventory counts in nav (U2 no-counts rule, 24 Dec 2026):
+// labels say what the section is for, not how big it is. Articles
+// first (owner priority), Weekly last in tiles — the bar button and
+// dark card already carry it.
 const SECTIONS = [
-  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: String(homeCounts.articles), countLabel: `${homeCounts.articles} ARTICLES` },
-  { name: 'Concepts', path: '/concepts', descriptor: '101 concepts, one path', count: '101', countLabel: '101 CONCEPTS' },
-  { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '200', countLabel: '200 ENTRIES' },
-  { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '150', countLabel: '150 ENTRIES' },
-  { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '359', countLabel: '359 ENTRIES' },
-  { name: 'Errors', path: '/errors', descriptor: 'Errors & fixes', count: '140', countLabel: '140 ENTRIES' },
-  { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits', count: '90', countLabel: '90 ENTRIES' },
-  { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs', count: '75', countLabel: '75 ENTRIES' },
+  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: '', countLabel: 'READ FIRST' },
+  { name: 'Concepts', path: '/concepts', descriptor: '101 concepts, one path', count: '', countLabel: 'ONE PATH' },
+  { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '', countLabel: 'PLAINLY DEFINED' },
+  { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '', countLabel: 'WITH A VERDICT' },
+  { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '', countLabel: 'STEP BY STEP' },
+  { name: 'Errors', path: '/errors', descriptor: 'Errors & fixes', count: '', countLabel: 'FIX FIRST' },
+  { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits', count: '', countLabel: 'CHECK IN SECONDS' },
+  { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs', count: '', countLabel: 'KEEP OPEN' },
   { name: 'Tools', path: '/tools', descriptor: 'Free, on-device', count: '', countLabel: 'ON-DEVICE' },
   { name: 'Interview Prep', path: '/interview-prep', descriptor: 'Tracks, traps & drills', count: '', countLabel: 'TRACKS' },
   { name: 'Weekly', path: '/weekly', descriptor: 'The Friday digest', count: 'FRI', countLabel: 'FRIDAYS' },

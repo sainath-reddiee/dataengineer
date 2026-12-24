@@ -53,6 +53,7 @@ const SaveArticleButton = React.lazy(() => import('@/components/SaveArticleButto
 const ArticleSeries = React.lazy(() => import('@/components/ArticleSeries'));
 const RelatedPosts = React.lazy(() => import('@/components/RelatedPosts'));
 const CuratedRelatedLinks = React.lazy(() => import('@/components/CuratedRelatedLinks'));
+const NextStepLadder = React.lazy(() => import('@/components/NextStepLadder'));
 
 const ArticleSkeleton = () => (
   <div className="container mx-auto max-w-4xl px-6 py-8">
@@ -274,6 +275,12 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
       <h1 className="font-serif text-[32px] font-semibold leading-[1.12] text-ink sm:text-[42px] lg:text-[46px]">
         {slug === '101-data-engineering-concepts-production-edition' ? '101 Data Engineering Concepts, Production Edition: A Learning Path' : safePost.title}
       </h1>
+
+      {safePost.excerpt && (
+        <p className="u2-standfirst mt-5">
+          {safePost.excerpt.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()}
+        </p>
+      )}
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-y border-paper-500 py-4">
         <AuthorWrapper className="flex items-center gap-3">
@@ -531,6 +538,7 @@ const ArticlePage = () => {
   }, [slug, processedHtml, post?.title]);
 
   const parkedSsgHtml = useSsgArticleFallback(slug);
+  const [ladderHrefs, setLadderHrefs] = useState([]);
 
   if ((loading && !post) || ((error || !post) && parkedSsgHtml)) {
     if (parkedSsgHtml) {
@@ -822,7 +830,11 @@ const ArticlePage = () => {
             </Suspense>
 
             <Suspense fallback={null}>
-              <CuratedRelatedLinks sourcePath={`/articles/${slug}/`} />
+              <NextStepLadder slug={slug} onRungs={setLadderHrefs} />
+            </Suspense>
+
+            <Suspense fallback={null}>
+              <CuratedRelatedLinks sourcePath={`/articles/${slug}/`} excludeHrefs={ladderHrefs} />
             </Suspense>
 
             <Suspense fallback={null}>

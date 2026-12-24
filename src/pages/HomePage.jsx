@@ -1,11 +1,11 @@
-// src/pages/HomePage.jsx - Homepage Option A: editorial front page
-// (19 Dec 2026). Masthead -> lead article + numbered latest ledger
-// (each article exactly once, Weekly issues excluded) -> Weekly strip
-// (read link, no form) -> reference library index -> tools -> ONE dark
-// newsletter block. Counts come from the build-time manifest
-// (src/data/homeCounts.json via scripts/generate-home-counts.mjs) and
-// the live WordPress total; no count is hard-coded here, and no pSEO
-// corpus / tools catalog is imported into the homepage bundle.
+// src/pages/HomePage.jsx - U2 AC3-lite front page (24 Dec 2026).
+// Ink cover -> start-here path -> lead article + numbered latest
+// ledger (each article exactly once, Weekly issues excluded) ->
+// learn-next ladder (Articles -> Concept -> Interview/Practice ->
+// Tool) -> Weekly strip -> reference library -> tools -> pillars
+// -> ONE dark newsletter block. No inventory counts anywhere on
+// the homepage (owner no-counts rule); the manifest still seeds
+// front-page posts/Weekly/tools, and no pSEO corpus is imported.
 import React, { Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
@@ -16,10 +16,8 @@ import homeCounts from '@/data/homeCounts.json';
 import { HOME_LEAD_PIN } from '@/data/homeLeadPin';
 import { hubCrossLinks } from '@/data/hubCrossLinks';
 import {
+  REFERENCE_SECTION_META,
   WEEKLY_TAG_SLUG,
-  articleCount,
-  formatCount,
-  referenceSections,
   selectFrontPage,
   selectWeekly,
 } from '@/data/homeData';
@@ -125,7 +123,7 @@ const StreamsOffsetDiagram = () => (
 );
 
 const HomePage = () => {
-  const { posts, loading, error, totalPosts } = usePosts({ per_page: FRONT_PAGE_COUNT });
+  const { posts, loading, error } = usePosts({ per_page: FRONT_PAGE_COUNT });
   const weeklyQuery = usePostsByTag(WEEKLY_TAG_SLUG, { per_page: 1 });
 
   const isLive = !loading && !error;
@@ -133,8 +131,7 @@ const HomePage = () => {
     .filter((p, i, a) => p?.slug && a.findIndex((x) => x.slug === p.slug) === i)
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const { lead, ledger } = selectFrontPage(mergedPosts, { ledgerCount: 3, pin: HOME_LEAD_PIN });
-  const browseCount = articleCount(isLive ? totalPosts : 0, homeCounts);
-  const { sections, total: referenceTotal } = referenceSections(homeCounts);
+  const sections = REFERENCE_SECTION_META;
   const weekly =
     selectWeekly(weeklyQuery.posts, weeklyQuery.totalPosts) ||
     (homeCounts.latestWeekly
@@ -251,9 +248,43 @@ const HomePage = () => {
                 to="/articles"
                 className="inline-flex min-h-11 items-center py-2 text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
               >
-                Browse all{' '}{formatCount(browseCount)}{' '}articles →
+                Browse all articles →
               </Link>
             </aside>
+          </section>
+
+          {/* Learn next, by path: the U2 ladder on the front page.
+              Articles first, then Concept, Interview/Practice, Tool.
+              Section fronts only — no extra article slots here. */}
+          <section data-home-option-a="react" id="learn-next" aria-label="Learn next, by path" className="u2-ladder">
+            <p className="u2-kicker">Where to go next</p>
+            <h2>Learn next, by path</h2>
+            <ol>
+              {[
+                { href: '/articles', kind: 'Articles', title: 'Read the production notes', why: 'Deep articles on the failures and trade-offs behind the stack — start with the lead above.' },
+                { href: '/concepts', kind: 'Concepts', title: 'Pin down the concept underneath', why: 'Every concept in the order it bites in production, each opening its deepest page.' },
+                { href: '/interview-prep', kind: 'Interview Prep', title: 'Say it the way interviewers ask', why: 'Tracks with say-as-is answers, traps and drills for Snowflake, dbt, SQL and more.' },
+                { href: '/practice', kind: 'Practice', title: 'Drill it closed-book', why: 'Timed mocks and explained questions; wrong answers route back to the exact article section.' },
+                { href: '/tools', kind: 'Tools', title: 'Do it in the browser', why: 'Free on-device tools for the small jobs — generate the SQL, build the DAG, write the tests.' },
+              ].map((rung) => (
+                <li key={rung.href}>
+                  <Link to={rung.href}>
+                    <span>
+                      <span className="u2-rung-title">{rung.title}</span>
+                      <span className="u2-rung-why">{rung.why}</span>
+                    </span>
+                    <span className="u2-chip">{rung.kind}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-base leading-relaxed text-ink-body">
+              Prefer a sequenced route?{' '}
+              <Link to="/roadmaps" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700">
+                Follow a roadmap by role
+              </Link>{' '}
+              — stages with browser-local ticks, no account.
+            </p>
           </section>
 
           {/* Weekly: read the latest issue. The only subscribe form is the
@@ -297,7 +328,7 @@ const HomePage = () => {
           <section data-home-option-a="react" id="sections" aria-label="Reference library" className="pt-14">
             <SectionHead title="Reference library" />
             <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
-              {formatCount(referenceTotal)} short reference pages for the moment you are mid-task:
+              Short reference pages for the moment you are mid-task:
               a command to get right, a term to pin down, an error to decode, or two tools to
               choose between.
             </p>
@@ -306,18 +337,15 @@ const HomePage = () => {
                 <Link
                   key={section.id}
                   to={section.path}
-                  className={`group grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-paper-500 py-5 ${
+                  className={`group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-paper-500 py-5 ${
                     index < 2 ? 'md:border-t md:border-t-paper-500' : ''
                   } ${index === 0 ? 'border-t border-t-paper-500' : ''}`}
                 >
                   <h3 className="font-serif text-[23px] font-semibold tracking-tight text-ink group-hover:text-rust-600">
                     {section.name}
                   </h3>
-                  <span className="font-mono text-[13px] text-ink-muted">
-                    {formatCount(section.count)}
-                  </span>
                   <span aria-hidden="true" className="font-bold text-rust-500">→</span>
-                  <p className="col-span-3 mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+                  <p className="col-span-2 mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
                     {section.blurb}
                   </p>
                 </Link>
@@ -329,7 +357,7 @@ const HomePage = () => {
           <section data-home-option-a="react" id="tools" aria-label="Tools" className="pt-14">
             <SectionHead title="Tools" actionText="Browse all tools" actionLink="/tools" />
             <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
-              {formatCount(homeCounts.tools)}{' '}live tools for the small jobs that interrupt bigger
+              Live tools for the small jobs that interrupt bigger
               ones — generate the SQL, build the DAG, write the tests, then get back to the
               pipeline.
             </p>

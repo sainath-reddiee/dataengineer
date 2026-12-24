@@ -195,6 +195,7 @@ import { HOOKS as CONCEPT_HOOKS, GROUP_META as CONCEPT_GROUP_META, groupAnchor a
 import { buildLinkGraph, groupLinks } from '../src/lib/pseo/relatedLinks.js';
 import { HOWTO_ERRORS_LINKS } from '../src/data/pseo/howtoErrorsLinks.js';
 import { curatedLinksFor, groupCuratedLinks, mergeCuratedRelated } from '../src/lib/internalLinks.js';
+import { ladderRungs } from '../src/lib/nextStepLadder.js';
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
   glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
@@ -4839,9 +4840,26 @@ const CLUSTER_SOURCE_PREFIX = {
 function curatedCountFor(sourcePath) {
   return curatedLinksFor(INTERNAL_LINKS, sourcePath).length;
 }
+/** U2 next-step ladder HTML: Article -> Concept -> Interview/Practice
+ *  -> Tool, identical rungs to React NextStepLadder (shared lib). */
+function nextStepLadderHTML(slug) {
+  const rungs = ladderRungs(slug, curatedLinksFor(INTERNAL_LINKS, '/articles/' + slug + '/'));
+  const html = '<section aria-label="Next step, in order" class="u2-ladder">' +
+    '<p class="u2-kicker">Keep learning</p><h2>Next step, in order</h2><ol>' +
+    rungs.map((r) =>
+      '<li><a href="https://dataengineerhub.blog' + escapeHtmlAttrSSG(r.href) + '">' +
+      '<span><span class="u2-rung-title">' + escapeHtml(r.title) + '</span>' +
+      '<span class="u2-rung-why">' + escapeHtml(r.why) + '</span></span>' +
+      '<span class="u2-chip">' + escapeHtml(r.kind) + '</span></a></li>'
+    ).join('') + '</ol></section>\n';
+  return { html, hrefs: rungs.map((r) => r.href.split('?')[0]) };
+}
+
 /** Curated related block HTML for article / concept-primer pages. */
-function curatedLinksHTML(sourcePath) {
-  const groups = groupCuratedLinks(curatedLinksFor(INTERNAL_LINKS, sourcePath));
+function curatedLinksHTML(sourcePath, excludeHrefs = []) {
+  const excluded = new Set(excludeHrefs.map((h) => (h.endsWith('/') ? h : h + '/')));
+  const groups = groupCuratedLinks(
+    curatedLinksFor(INTERNAL_LINKS, sourcePath).filter((l) => !excluded.has(l.href)));
   if (!groups.length) return '';
   return '<section aria-label="Keep exploring" style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(27,26,23,0.1);">' +
     '<h2 class="hybrid-related-h" style="color:#9C3A1A;font-size:1.4rem;margin-bottom:1rem;">Keep exploring</h2>' +
@@ -6012,7 +6030,7 @@ ${wasUpdated ? `            <span>·</span>
           <!-- Auto Ads placement hint (no manual slot). Safe no-op when Auto Ads is on. -->
           <div class="auto-ads-placement" style="min-height: 1px;" aria-hidden="true"></div>`}
           
-          ${curatedLinksHTML('/articles/' + slug + '/')}
+          ${(() => { const ladder = nextStepLadderHTML(slug); return ladder.html + curatedLinksHTML('/articles/' + slug + '/', ladder.hrefs); })()}
           ${relatedArticles.length > 0 ? `
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
             <h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem;">More Articles</h2>
@@ -6240,14 +6258,8 @@ ${relativeModulePreload}
 // - Weekly issues are excluded (slug prefix data-stack-weekly- or the
 //   data-stack-weekly tag, mirroring homeData.isWeeklyPost): the Weekly
 //   strip carries the latest issue, so it never doubles as lead/ledger.
-// - Article count appears once: "Browse all N articles". N is the manifest
-//   count (src/data/homeCounts.json, generated in prebuild) when present,
-//   else the bundled catalog length (src/data/pseo/articles.json via
-//   LINKED_ARTICLES) — the 136 definition (WP published posts = catalog
-//   length, incl. merged/redirect slugs). It is NEVER
-//   allArticleSummaries.length: that list is filtered by isListableArticle
-//   (merged/thin posts held out), so it understates the archive total and
-//   would disagree with React/AllArticlesPage.
+// - No inventory counts on the homepage (U2 no-counts rule, 24 Dec
+//   2026): "Browse all articles", no N. React HomePage matches.
 // - No category grouping/counts, no author/topics blocks, no
 //   "technologies" stat. Weekly/Reference/Tools/newsletter sections live
 //   in the index.html fallback (and in React), not duplicated here.
@@ -6277,7 +6289,6 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
   const summaries = allArticleSummaries.map((a) => ({ ...a, category: ((categories || []).find((c) => c.id === (a.categories || [])[0])?.name || 'Articles') }));
   const { lead, ledger } = selectFrontPage(summaries, { ledgerCount: 3, pin: HOME_LEAD_PIN });
   if (!lead) return '';
-  const count = Number(articleCount) > 0 ? Number(articleCount) : resolveHomeArticleCount();
   const catName = (article) => {
     const cat = (categories || []).find((c) => c.id === (article.categories || [])[0]);
     return cat ? cat.name : 'Articles';
@@ -6298,7 +6309,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
           <h2>Latest articles</h2>
           <ol class="deh-ledger">${ledger.map(item).join('')}
           </ol>
-          <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${count} articles</a>
+          <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all articles</a>
           <h2>Pillars &amp; practice</h2>
           <ul>
             <li><a href="https://dataengineerhub.blog/interview-prep/snowflake/">Snowflake interview prep track — say-as-is answers with traps</a></li>
@@ -9842,12 +9853,9 @@ function buildPracticeQuestionPreview(quizSlug) {
             );
             console.log('   \u2713 Homepage enhanced with Option A lead + latest');
           }
-          // No deh-meta count rewrite: Option A shows each count once, in
-          // its section (Browse all N / 1,014 / 50 tools); the masthead
-          // deh-meta line is the byline.
-          // Cached/prerendered homepage may carry a stale archive count;
-          // the manifest (sitemap-derived) is the single source of truth.
-          homepageHTML = homepageHTML.replace(/Browse all \d+ articles/g, `Browse all ${resolveHomeArticleCount()} articles`);
+          // U2 no-counts: strip any stale "Browse all N articles" a
+          // cached/prerendered homepage may carry.
+          homepageHTML = homepageHTML.replace(/Browse all \d+ articles/g, 'Browse all articles');
           homepageHTML = cleanHomepagePaintHtml(homepageHTML);
 
           // Stamp the actual build time so bots see a freshness signal

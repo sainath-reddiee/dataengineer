@@ -3067,11 +3067,11 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
 }
 .u2-ladder ol { list-style: none; margin: 0; padding: 0; counter-reset: u2-rung; }
 .u2-ladder li { border-bottom: 1px solid var(--u2-line); }
-.u2-ladder a {
+.u2-ladder ol a {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px;
   align-items: baseline; padding: 16px 2px; min-height: 44px; text-decoration: none;
 }
-.u2-ladder a::before {
+.u2-ladder ol a::before {
   counter-increment: u2-rung; content: counter(u2-rung, decimal-leading-zero);
   font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--u2-rust-text);
 }
@@ -3079,7 +3079,7 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
   font-family: var(--font-serif); font-size: 20px; font-weight: 600;
   line-height: 1.3; color: var(--u2-ink);
 }
-.u2-ladder a:hover .u2-rung-title { color: var(--u2-rust-text); }
+.u2-ladder ol a:hover .u2-rung-title { color: var(--u2-rust-text); }
 .u2-ladder .u2-rung-why { display: block; font-size: 14.5px; line-height: 1.55; color: var(--u2-muted); margin-top: 3px; }
 .u2-chip {
   display: inline-block; border: 1px solid var(--u2-line2); border-radius: 999px;
@@ -3109,7 +3109,7 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
   border-bottom: 2px solid var(--u2-ink); padding: 8px 10px;
 }
 .u2-table-frame td { border-bottom: 1px solid var(--u2-line); padding: 8px 10px; font-variant-numeric: tabular-nums; }
-.u2-cover a:focus-visible, .u2-ladder a:focus-visible, .u2-hub-card:focus-visible,
+.u2-cover a:focus-visible, .u2-ladder ol a:focus-visible, .u2-hub-card:focus-visible,
 .u2-btn:focus-visible {
   outline: 3px solid var(--u2-rust); outline-offset: 2px;
 }
@@ -3120,7 +3120,7 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
   .u2-standfirst { font-size: 17px; }
   .u2-pullquote { padding-left: 16px; }
   .u2-pullquote li { font-size: 17.5px; }
-  .u2-ladder a { grid-template-columns: 36px minmax(0, 1fr); }
+  .u2-ladder ol a { grid-template-columns: 36px minmax(0, 1fr); }
   .u2-ladder .u2-chip { grid-column: 2; justify-self: start; margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {

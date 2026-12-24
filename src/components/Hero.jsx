@@ -1,7 +1,8 @@
-// src/components/Hero.jsx - Option A editorial masthead (19 Dec 2026).
-// Text only, so it paints fast. One proposition, stated once: no stats
-// line, no article/technology counts, no CTAs competing with the lead
-// article below. Counts live exactly once each in their own sections.
+// src/components/Hero.jsx - U2 AC3-lite ink cover (24 Dec 2026).
+// Homepage is a front, so it gets the ink cover; reading pages get
+// the editorial head instead. Text only, paints fast. One
+// proposition, no inventory counts, Articles-first CTAs. The static
+// shell in index.html renders the same cover before hydration.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -21,22 +22,26 @@ const Hero = () => {
   }, []);
 
   return (
-    <section data-home-option-a="react" className="border-b border-ink px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-12">
-      <div className="mx-auto max-w-6xl text-center">
-        <div className="mb-7 flex items-center justify-between gap-4 border-b border-paper-500 pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint sm:mb-9">
+    <section data-home-option-a="react" className="u2-cover">
+      <div className="mx-auto max-w-6xl">
+        <div className="u2-mast">
           <span className="hidden sm:inline">Snowflake · dbt · Airflow · Spark · Kafka · AWS</span>
-          <span className="mx-auto sm:mx-0">{today || ' '}</span>
+          <span>{today || ' '}</span>
           <span className="hidden sm:inline">Written from production</span>
         </div>
-        <p className="kicker mb-4">For working data engineers</p>
-        <h1 className="mx-auto mb-5 max-w-3xl font-serif text-[38px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-[72px]">
-          Data engineering, written from <em className="italic text-rust-500">production.</em>
+        <p className="u2-kicker mt-9">For working data engineers</p>
+        <h1 className="max-w-3xl">
+          Data engineering, written from <em>production.</em>
         </h1>
-        <p className="mx-auto max-w-2xl font-serif text-[17px] leading-relaxed text-ink-body sm:text-[19px]">
+        <p className="u2-standfirst">
           Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
         </p>
-        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-          By <Link to="/about" className="font-semibold text-ink underline decoration-paper-600 underline-offset-2 hover:text-rust-600">Sainath Reddy</Link> · Data engineer
+        <p className="mt-7 flex flex-wrap gap-3">
+          <Link to="/articles" className="u2-btn u2-btn-primary">Start with the articles →</Link>
+          <Link to="/interview-prep" className="u2-btn u2-btn-plain">Interview prep tracks</Link>
+        </p>
+        <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]">
+          By <Link to="/about" className="font-semibold text-[#F6F1E8] underline decoration-[#5A5348] underline-offset-2 hover:text-[#E8936F]">Sainath Reddy</Link> · Data engineer
         </p>
       </div>
     </section>

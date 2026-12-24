@@ -20,28 +20,17 @@
  * Checks: Header B nav order (Articles/Tools/Weekly/Sections/Advertise/
  * About), exactly one H1, sections once in Option A order, exactly 4
  * article slots (lead + 3 ledger, no duplicates, no Weekly issue, footer
- * Popular must not repeat them), counts once scoped to their sections
- * (Browse all N; 101/359/200/150/140/90/75 = 1,115; tools from manifest), no stale
- * 119/120+/technologies, exactly one newsletter heading, sitemap size
- * (default 153) + no AdSense-gated URLs, gate closed.
- *
- * EXPECT_ARTICLES: expected "Browse all N" (e.g. 136). Defaults to
- * src/data/homeCounts.json `articles` when that manifest exists.
+ * Popular must not repeat them), NO inventory counts (U2 no-counts rule,
+ * 24 Dec 2026: no "Browse all N", no reference total/per-section counts,
+ * no tools count), no stale 119/120+/technologies, exactly one
+ * newsletter heading, sitemap size + no AdSense-gated URLs, gate closed.
+ * Prerendered state also carries the U2 ink cover + learn-next ladder.
  */
 import fs from 'node:fs';
 
 const homePath = process.argv[2] || 'dist/index.html';
 const sitemapPath = process.argv[3] || 'dist/sitemap.xml';
 const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 2167); // gate lifted 23 Dec 2026
-let EXPECT_ARTICLES = process.env.EXPECT_ARTICLES || '';
-let EXPECT_TOOLS = process.env.EXPECT_TOOLS || '';
-if (!EXPECT_ARTICLES || !EXPECT_TOOLS) {
-  try {
-    const manifest = JSON.parse(fs.readFileSync('src/data/homeCounts.json', 'utf8'));
-    if (!EXPECT_ARTICLES && Number(manifest?.articles) > 0) EXPECT_ARTICLES = String(manifest.articles);
-    if (!EXPECT_TOOLS && Number(manifest?.tools) > 0) EXPECT_TOOLS = String(manifest.tools);
-  } catch { /* manifest not generated yet */ }
-}
 let fails = 0;
 const ok = (name, cond, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`);
@@ -130,9 +119,9 @@ ok('front page article slots == 4 (lead + 3 ledger)', slugs.length === 4,
 ok('no Weekly issue in lead/ledger',
   !slugs.some((s) => s.startsWith('data-stack-weekly-')), slugs.join(','));
 
-// --- Counts once, scoped to their sections ---------------------------------
+// --- No inventory counts (U2) ----------------------------------------------
 // Slice HTML from a section's <h2> to the next <h2> so numerals in article
-// excerpts/dates elsewhere cannot false-fail the count-once checks.
+// excerpts/dates elsewhere cannot false-fail the no-counts checks.
 function sectionText(label) {
   const re = new RegExp(`<h2[^>]*>\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h2>`, 'i');
   const m = re.exec(html);
@@ -141,28 +130,31 @@ function sectionText(label) {
   const next = rest.search(/<h2[\s>]/i);
   return stripTags(next === -1 ? rest : rest.slice(0, next));
 }
-const browse = [...text.matchAll(/Browse all (\d+) articles/g)].map((m) => m[1]);
-ok('Browse-all article count once', browse.length === 1, browse.join(','));
-if (EXPECT_ARTICLES) {
-  ok(`article count = ${EXPECT_ARTICLES} (manifest definition)`,
-    browse[0] === EXPECT_ARTICLES, browse[0] || 'none');
-}
+ok('Browse all articles, no count', /Browse all articles/.test(text) &&
+  !/Browse all \d+ articles/.test(text));
 ok('no stale 119/120+ counts', !/\b119\+?\b|\b120\+/.test(text));
 ok('no technologies stat', !/technologies/i.test(text));
 const refText = sectionText('Reference library');
 ok('reference section found for count scoping', refText.length > 0);
-for (const n of ['101', '359', '200', '150', '140', '90', '75']) {
-  ok(`reference count ${n} once (in Reference section)`,
-    count(new RegExp(`\\b${n}\\b`, 'g'), refText) === 1,
+ok('no reference total 1,115', !/1,115/.test(refText));
+for (const n of ['359', '200', '150', '140', '90', '75']) {
+  ok(`no reference count ${n} in Reference section`,
+    count(new RegExp(`\\b${n}\\b`, 'g'), refText) === 0,
     `${count(new RegExp(`\\b${n}\\b`, 'g'), refText)}x`);
 }
-ok('reference total 1,115 once (in Reference section)',
-  count(/1,115/g, refText) === 1, `${count(/1,115/g, refText)}x`);
 const toolsText = sectionText('Tools');
-const toolsRe = new RegExp(`\\b${EXPECT_TOOLS || '\\d+'} (free |live )?tools\\b`, 'gi');
-ok(`tools count ${EXPECT_TOOLS || 'N'} once (in Tools section)`,
-  count(toolsRe, toolsText) === 1,
-  `${count(toolsRe, toolsText)}x`);
+ok('no tools count in Tools section',
+  !/\b\d+ (free |live )?tools\b/i.test(toolsText), toolsText.slice(0, 80));
+if (state === 'prerendered') {
+  ok('U2 ink cover present', /class="u2-cover"/.test(html));
+  ok('U2 learn-next ladder present', /Learn next, by path/.test(text));
+  const ladderIdx = ['Read the production notes', 'Pin down the concept underneath',
+    'Say it the way interviewers ask', 'Drill it closed-book', 'Do it in the browser']
+    .map((t) => text.indexOf(t));
+  ok('ladder order Articles<Concept<Interview<Practice<Tool',
+    ladderIdx.every((v, i) => v > -1 && (i === 0 || v > ladderIdx[i - 1])),
+    ladderIdx.join(','));
+}
 
 // --- Exactly one newsletter block ------------------------------------------
 ok('one newsletter heading', count(/One email on Friday\. Nothing else\./g) === 1,
