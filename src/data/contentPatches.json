@@ -251,7 +251,7 @@
       {
         "id": "cost-intro-claims-20261224",
         "op": "replace",
-        "find": "If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you&#8217;re not alone. I&#8217;ve audited dozens of Snowflake environments where organizations unknowingly waste 40-60% of their spend on preventable issues.",
+        "find": "If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you\u2019re not alone. I\u2019ve audited dozens of Snowflake environments where organizations unknowingly waste 40-60% of their spend on preventable issues.",
         "replace": "If your Snowflake bill is climbing faster than your data volume, the usual causes are mundane: warehouses that never suspend, oversized warehouses running small queries, and serverless features nobody is watching. (An earlier version of this introduction quoted unsourced waste percentages; they have been removed \u2014 measure your own account with the queries below instead.)"
       },
       {
