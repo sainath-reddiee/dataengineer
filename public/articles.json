@@ -371,7 +371,7 @@
         "dbt",
         "Streams",
         "Tasks",
-        "cdc",
+        "CDC (Change Data Capture)",
         "incremental models"
       ],
       "citation": {
@@ -421,7 +421,7 @@
         "Data Engineer"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "learning path",
         "snowflake",
         "dbt",
@@ -616,7 +616,7 @@
         "snowflake",
         "dbt",
         "Apache Airflow",
-        "cdc",
+        "CDC (Change Data Capture)",
         "backfill",
         "idempotency"
       ],
@@ -906,7 +906,7 @@
         "stateful processing",
         "checkpoints",
         "event time",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained. DataEngineer Hub. https://dataengineerhub.blog/articles/apache-flink-watermarks-state-checkpoints-data-engineers/",
@@ -957,7 +957,7 @@
         "Snowflake"
       ],
       "tags": [
-        "cdc",
+        "CDC (Change Data Capture)",
         "snowflake",
         "Streams",
         "merge",
@@ -1133,7 +1133,7 @@
         "Snowpipe Streaming",
         "streaming ingestion",
         "exactly-once",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality. DataEngineer Hub. https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/",
@@ -1242,7 +1242,7 @@
       "tags": [
         "Spark",
         "snowflake",
-        "data-engineering",
+        "Data Engineering",
         "Cost Optimisation",
         "architecture",
         "iceberg",
@@ -1273,7 +1273,7 @@
         "streaming",
         "snowflake",
         "latency",
-        "data-engineering",
+        "Data Engineering",
         "architecture"
       ],
       "citation": {
@@ -1503,7 +1503,7 @@
         "delta lake",
         "iceberg",
         "Cost Optimisation",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision. DataEngineer Hub. https://dataengineerhub.blog/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/",
@@ -1561,7 +1561,7 @@
         "testing",
         "CI",
         "snowflake",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). dbt Unit Tests: Given, Expect, Fixtures and a CI Gate That Earns Its Keep. DataEngineer Hub. https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/",
@@ -1588,7 +1588,7 @@
         "sql",
         "Python",
         "Parquet",
-        "data-engineering",
+        "Data Engineering",
         "local analytics"
       ],
       "citation": {
@@ -1702,7 +1702,7 @@
         "snowflake",
         "dbt",
         "airflow",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Idempotent Replay Design: Reprocessing a Day Without Duplicating Gold. DataEngineer Hub. https://dataengineerhub.blog/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/",
@@ -1811,7 +1811,7 @@
         "pandas",
         "Polars",
         "duckdb",
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "citation": {
@@ -1950,7 +1950,7 @@
         "cost governance",
         "anomaly detection",
         "credits",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Cost Anomaly Detection With ACCOUNT_USAGE: Catching the Runaway Query Early. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-cost-anomaly-detection-account-usage-alerts/",
@@ -1979,7 +1979,7 @@
         "openflow",
         "COPY INTO",
         "ingestion",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Ingestion Decision Tree: COPY INTO, Snowpipe, Snowpipe Streaming or Openflow. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow/",
@@ -2007,7 +2007,7 @@
         "dynamic data masking",
         "row access policy",
         "governance",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). PII Masking and Row Access Policies in Snowflake: A Design That Holds. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/",
@@ -2035,7 +2035,7 @@
         "security",
         "least privilege",
         "governance",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake RBAC and Least Privilege: Roles a Small Data Team Can Audit. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/",
@@ -2089,7 +2089,7 @@
         "data contracts",
         "data quality",
         "migration",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Soda v4 Migration: From SodaCL Checks to Data Contracts Without Losing Coverage. DataEngineer Hub. https://dataengineerhub.blog/articles/soda-v4-migration-sodacl-checks-to-data-contracts/",
@@ -2198,7 +2198,7 @@
         "infrastructure as code",
         "RBAC",
         "grants",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Terraform for Snowflake: Roles, Warehouses and Grants as Code. DataEngineer Hub. https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/",
@@ -2553,7 +2553,7 @@
         "concurrency",
         "orchestration",
         "dbt",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Airflow Pools and Concurrency: Designing Slots So Pipelines Do Not Fight. DataEngineer Hub. https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/",
@@ -2607,7 +2607,7 @@
         "contract testing",
         "data quality",
         "dbt",
-        "data-engineering",
+        "Data Engineering",
         "governance"
       ],
       "citation": {
@@ -2821,9 +2821,8 @@
       "tags": [
         "dbt snapshots",
         "Snowflake Streams",
-        "cdc",
-        "SCD Type 2",
-        "Change Data Capture"
+        "CDC (Change Data Capture)",
+        "SCD Type 2"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History. DataEngineer Hub. https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/",
@@ -2851,7 +2850,7 @@
         "state selection",
         "defer",
         "CI/CD",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). dbt State Selection, Defer and Slim CI: Advanced Patterns That Stay Honest. DataEngineer Hub. https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/",
@@ -2875,7 +2874,7 @@
       ],
       "tags": [
         "Debezium",
-        "cdc",
+        "CDC (Change Data Capture)",
         "Postgres",
         "snowflake",
         "Kafka Connect",
@@ -2906,7 +2905,7 @@
         "Apache Hudi",
         "Lakehouse",
         "open table format",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format. DataEngineer Hub. https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/",
@@ -2933,7 +2932,7 @@
         "Kafka",
         "streaming",
         "architecture",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Event-Driven Architecture for Data Pipelines: Patterns, Contracts and Failure Modes. DataEngineer Hub. https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/",
@@ -3118,7 +3117,7 @@
         "embeddings",
         "rag",
         "metadata",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). LLM Data Pipelines: Chunking, Embeddings and Metadata Done Properly. DataEngineer Hub. https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/",
@@ -3226,7 +3225,7 @@
         "Data Vault",
         "privacy",
         "snowflake",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). PII Tokenisation and Vault Design: Keep Identifiers Out of Your Analytics Tables. DataEngineer Hub. https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/",
@@ -3277,7 +3276,7 @@
       ],
       "tags": [
         "Python",
-        "data-engineering",
+        "Data Engineering",
         "API ingestion",
         "snowflake",
         "dbt",
@@ -3363,7 +3362,7 @@
         "audit logging",
         "governance",
         "security",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Audit Logging with ACCOUNT_USAGE: Governance You Can Actually Query. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/",
@@ -3418,7 +3417,7 @@
         "showback",
         "chargeback",
         "FinOps",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/",
@@ -3446,7 +3445,7 @@
         "Marketplace",
         "governance",
         "secure views",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/",
@@ -3501,7 +3500,7 @@
         "ingestion",
         "connectors",
         "NiFi",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Openflow Connectors: When Managed Ingestion Beats Building Your Own. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/",
@@ -3556,7 +3555,7 @@
         "multi-cluster",
         "concurrency",
         "Cost Optimisation",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/",
@@ -3639,7 +3638,7 @@
         "data quality",
         "dbt",
         "snowflake",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos. DataEngineer Hub. https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/",
@@ -3666,7 +3665,7 @@
         "watermarks",
         "streaming",
         "late data",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained. DataEngineer Hub. https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/",
@@ -3891,7 +3890,7 @@
         "Python",
         "duckdb",
         "snowflake",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically. DataEngineer Hub. https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/",
@@ -3917,8 +3916,8 @@
         "distributed systems",
         "consistency",
         "availability",
-        "data-engineering",
-        "cdc"
+        "Data Engineering",
+        "CDC (Change Data Capture)"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving. DataEngineer Hub. https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/",
@@ -4062,7 +4061,7 @@
         "data transformation",
         "CI/CD",
         "cost optimization",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference. DataEngineer Hub. https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/",
@@ -4088,7 +4087,7 @@
         "dbt",
         "airflow",
         "declarative pipelines",
-        "data-engineering",
+        "Data Engineering",
         "orchestration",
         "snowflake",
         "idempotency"
@@ -4178,7 +4177,7 @@
         "ETLT",
         "ingestion",
         "dbt",
-        "data-engineering",
+        "Data Engineering",
         "COPY INTO"
       ],
       "citation": {
@@ -4237,7 +4236,7 @@
         "orchestration",
         "snowflake",
         "dbt",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt. DataEngineer Hub. https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/",
@@ -4264,7 +4263,7 @@
         "snowflake",
         "dbt",
         "local development",
-        "data-engineering",
+        "Data Engineering",
         "workflow"
       ],
       "citation": {
@@ -4293,7 +4292,7 @@
         "Dynamic Tables",
         "dbt",
         "incremental models",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?. DataEngineer Hub. https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/",
@@ -4439,7 +4438,7 @@
         "iceberg",
         "Lakehouse",
         "performance",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything. DataEngineer Hub. https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/",
@@ -4495,7 +4494,7 @@
         "data-warehouse",
         "delta lake",
         "iceberg",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). ACID Transactions in Data Engineering: What Actually Breaks Without Them. DataEngineer Hub. https://dataengineerhub.blog/articles/acid-transactions-data-engineering/",
@@ -4522,7 +4521,7 @@
         "LLM agents",
         "airflow",
         "Snowflake Cortex",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). AI Orchestrators in Data Engineering: What They Actually Do. DataEngineer Hub. https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/",
@@ -4625,7 +4624,7 @@
       ],
       "tags": [
         "data architecture",
-        "data-engineering",
+        "Data Engineering",
         "pipelines",
         "orchestration",
         "governance"
@@ -4681,7 +4680,7 @@
         "notebooks",
         "Jupyter",
         "Python",
-        "data-engineering",
+        "Data Engineering",
         "databricks",
         "concepts"
       ],
@@ -4710,7 +4709,7 @@
         "data modelling",
         "OLAP",
         "snowflake",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition. DataEngineer Hub. https://dataengineerhub.blog/articles/data-warehouse-explained/",
@@ -4761,7 +4760,7 @@
       "tags": [
         "delta load",
         "incremental loading",
-        "cdc",
+        "CDC (Change Data Capture)",
         "watermark",
         "data pipelines"
       ],
@@ -4948,7 +4947,7 @@
       "tags": [
         "big data",
         "three Vs",
-        "data-engineering",
+        "Data Engineering",
         "concepts",
         "data architecture"
       ],
@@ -4977,7 +4976,7 @@
         "Excel",
         "sql",
         "BI",
-        "data-engineering",
+        "Data Engineering",
         "concepts"
       ],
       "citation": {
@@ -5004,7 +5003,7 @@
         "HDFS",
         "MapReduce",
         "big data",
-        "data-engineering",
+        "Data Engineering",
         "concepts"
       ],
       "takeaways": [
@@ -5038,7 +5037,7 @@
         "Hadoop",
         "Spark",
         "big data",
-        "data-engineering",
+        "Data Engineering",
         "concepts"
       ],
       "takeaways": [
@@ -5072,7 +5071,7 @@
         "OneLake",
         "Lakehouse",
         "Power BI",
-        "data-engineering",
+        "Data Engineering",
         "concepts"
       ],
       "citation": {
@@ -5098,8 +5097,8 @@
         "OLTP",
         "OLAP",
         "databases",
-        "data-engineering",
-        "cdc",
+        "Data Engineering",
+        "CDC (Change Data Capture)",
         "concepts"
       ],
       "citation": {
@@ -5151,8 +5150,7 @@
         "Snowflake"
       ],
       "tags": [
-        "cdc",
-        "Change Data Capture",
+        "CDC (Change Data Capture)",
         "Data Engineering",
         "snowflake",
         "Snowflake Streams"
@@ -5425,7 +5423,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "productivity",
         "snowflake"
@@ -5484,7 +5482,7 @@
       ],
       "tags": [
         "batch",
-        "data-engineering",
+        "Data Engineering",
         "interview",
         "late data",
         "pipelines"
@@ -5536,8 +5534,8 @@
         "Data Engineer"
       ],
       "tags": [
-        "cdc",
-        "data-engineering"
+        "CDC (Change Data Capture)",
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit. DataEngineer Hub. https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/",
@@ -5561,7 +5559,7 @@
       "tags": [
         "ai",
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "LLM Cost Optimization"
       ],
       "citation": {
@@ -5584,8 +5582,8 @@
         "Data Engineer"
       ],
       "tags": [
-        "cdc",
-        "data-engineering"
+        "CDC (Change Data Capture)",
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture & Python Guide. DataEngineer Hub. https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/",
@@ -5607,7 +5605,7 @@
         "Data Engineer"
       ],
       "tags": [
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing. DataEngineer Hub. https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/",
@@ -5629,9 +5627,9 @@
         "Snowflake"
       ],
       "tags": [
-        "agents",
+        "agent",
         "cortex",
-        "data-engineering",
+        "Data Engineering",
         "sense",
         "snowflake"
       ],
@@ -5655,7 +5653,7 @@
         "Data Engineer"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "interview",
         "sql"
       ],
@@ -5679,7 +5677,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dcm",
         "Platform Engineering",
         "snowflake"
@@ -5705,7 +5703,7 @@
       ],
       "tags": [
         "agent",
-        "data-engineering",
+        "Data Engineering",
         "mcp"
       ],
       "citation": {
@@ -5729,7 +5727,7 @@
       ],
       "tags": [
         "Cost Engineering",
-        "data-engineering",
+        "Data Engineering",
         "dbt"
       ],
       "takeaways": [
@@ -5758,7 +5756,7 @@
       "tags": [
         "ai",
         "airflow",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "The common.ai provider (GA April 13 2026) ships five operators: LLMOperator, LLMBranchOperator, LLMSQLQueryOperator, AgentOperator, and DocumentLoaderOperator — each has a matching @task decorator.",
@@ -5789,7 +5787,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "data-masking",
         "snowflake"
       ],
@@ -5815,7 +5813,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Building Data Pipelines That Feed AI Features Without Breaking the Bill. DataEngineer Hub. https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/",
@@ -5837,7 +5835,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "mcp",
         "snowflake"
       ],
@@ -5870,7 +5868,7 @@
         "Developer Productivity"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "citation": {
@@ -5894,7 +5892,7 @@
         "Developer Productivity"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "elt",
         "etl"
       ],
@@ -5919,7 +5917,7 @@
         "Developer Productivity"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "roi"
       ],
       "citation": {
@@ -5943,7 +5941,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "citation": {
@@ -5966,7 +5964,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "etl",
         "snowflake"
       ],
@@ -6021,7 +6019,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "snowflake"
       ],
@@ -6048,7 +6046,7 @@
       "tags": [
         "agent",
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "An AI agent is an LLM plus five components: tools, knowledge, memory, a reasoning loop, and guardrails — design those and the architecture follows.",
@@ -6082,7 +6080,7 @@
         "agent",
         "ai",
         "cortex",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "For data engineers, the AI stack reduces to four tiers: foundations (how models learn), language models (how LLMs behave), grounding (how you make them use your data), and production (how you ship them safely).",
@@ -6116,7 +6114,7 @@
       "tags": [
         "agent",
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "llm"
       ],
       "takeaways": [
@@ -6148,7 +6146,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake",
         "sql"
       ],
@@ -6215,7 +6213,7 @@
       "tags": [
         "agent",
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "Data engineering isn’t being automated away; the role is moving up the stack from writing pipelines to governing the systems that write them.",
@@ -6245,7 +6243,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -6277,7 +6275,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "sql"
       ],
       "takeaways": [
@@ -6311,7 +6309,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "security"
       ],
       "takeaways": [
@@ -6376,7 +6374,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "dbt"
       ],
       "takeaways": [
@@ -6408,7 +6406,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "sql"
       ],
       "takeaways": [
@@ -6441,7 +6439,7 @@
         "Developer Productivity"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "sql"
       ],
       "takeaways": [
@@ -6474,7 +6472,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "mcp"
       ],
       "takeaways": [
@@ -6508,7 +6506,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "Loop engineering is the practice of designing the system that prompts an AI agent for you — its trigger, its steps, its verifier, and its stop rules — instead of prompting the agent by hand each time.",
@@ -6542,7 +6540,7 @@
       "tags": [
         "ai",
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "etl",
         "snowflake"
       ],
@@ -6577,7 +6575,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "mcp"
       ],
       "takeaways": [
@@ -6643,7 +6641,7 @@
       "tags": [
         "agent",
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "Most agent failures are tool-design failures, not model failures. The model reasons only from the interface: name, description, schema, parameter docs. Fix the interface and the “model mistakes” largely disappear.",
@@ -6708,7 +6706,7 @@
       "tags": [
         "ai",
         "cortex",
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -6739,7 +6737,7 @@
         "Databricks"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "databricks",
         "iceberg"
       ],
@@ -6771,7 +6769,7 @@
         "Salesforce"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "salesforce",
         "snowflake"
       ],
@@ -6807,7 +6805,7 @@
       ],
       "tags": [
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -6838,7 +6836,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "iceberg",
         "snowflake"
       ],
@@ -6871,7 +6869,7 @@
       ],
       "tags": [
         "cortex",
-        "data-engineering",
+        "Data Engineering",
         "mcp",
         "snowflake"
       ],
@@ -6895,7 +6893,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "snowflake"
       ],
@@ -6932,7 +6930,7 @@
       ],
       "tags": [
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "takeaways": [
@@ -6963,7 +6961,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -6995,7 +6993,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "mcp",
         "snowflake"
       ],
@@ -7029,7 +7027,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering",
+        "Data Engineering",
         "llm"
       ],
       "takeaways": [
@@ -7060,7 +7058,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -7091,7 +7089,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "rag"
       ],
       "takeaways": [
@@ -7122,7 +7120,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "snowflake"
       ],
@@ -7154,7 +7152,7 @@
         "Python"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -7185,7 +7183,7 @@
         "Data Engineer"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "takeaways": [
@@ -7218,7 +7216,7 @@
       ],
       "tags": [
         "ai",
-        "data-engineering"
+        "Data Engineering"
       ],
       "takeaways": [
         "The context window behaves like RAM, not storage: volatile, finite, and degraded by clutter. Most agent failures blamed on “the model” are actually memory architecture failures.",
@@ -7248,7 +7246,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "fusion"
       ],
@@ -7280,7 +7278,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -7311,7 +7309,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -7342,7 +7340,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "snowflake",
         "sql"
@@ -7428,7 +7426,7 @@
       ],
       "tags": [
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "perfect"
       ],
       "citation": {
@@ -7456,7 +7454,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "delta lake",
         "iceberg"
       ],
@@ -7488,7 +7486,7 @@
       "tags": [
         "aws",
         "azure",
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "takeaways": [
@@ -7519,7 +7517,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "snowflake"
       ],
       "citation": {
@@ -7573,7 +7571,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "duckdb",
         "snowflake"
       ],
@@ -7597,7 +7595,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt"
       ],
       "citation": {
@@ -7620,7 +7618,7 @@
         "Python"
       ],
       "tags": [
-        "data-engineering"
+        "Data Engineering"
       ],
       "citation": {
         "apa": "Sainath Reddy (2026). Automation in Data Engineering: It’s Not AI You Should Worry About. DataEngineer Hub. https://dataengineerhub.blog/articles/automation-in-data-engineering/",
@@ -7910,7 +7908,7 @@
       ],
       "tags": [
         "data-warehouse",
-        "optimization",
+        "Cost Optimisation",
         "snowflake"
       ],
       "citation": {
@@ -8327,7 +8325,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "data-warehouse",
         "snowflake"
       ],
@@ -8490,7 +8488,7 @@
         "Python"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "etl",
         "snowflake"
       ],
@@ -8602,7 +8600,7 @@
         "Snowflake"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "data-warehouse",
         "snowflake"
       ],
@@ -8631,7 +8629,7 @@
         "SQL"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "etl",
         "snowflake"
       ],
@@ -8656,8 +8654,8 @@
       ],
       "tags": [
         "aws",
-        "data-engineering",
-        "optimization"
+        "Data Engineering",
+        "Cost Optimisation"
       ],
       "citation": {
         "apa": "Sainath Reddy (2025). AWS Data Pipeline Cost Optimization Strategies. DataEngineer Hub. https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/",
@@ -8680,7 +8678,7 @@
       ],
       "tags": [
         "airflow",
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "citation": {
@@ -8729,7 +8727,7 @@
       ],
       "tags": [
         "aws",
-        "data-engineering",
+        "Data Engineering",
         "etl"
       ],
       "citation": {
@@ -8752,7 +8750,7 @@
         "dbt"
       ],
       "tags": [
-        "data-engineering",
+        "Data Engineering",
         "dbt",
         "snowflake"
       ],
