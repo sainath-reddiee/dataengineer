@@ -28,6 +28,16 @@ assert.ok(out.indexOf('TOP') < out.indexOf('Intro') && out.endsWith('</div>'));
 out = applyContentPatches('<p>old old</p>', 'post', store([{ id: 'r1', op: 'replace', find: 'old', replace: 'new' }]));
 assert.equal(out, '<p>new old</p>');
 
+// replaceAll / removeSection / replaceSection (SEO refresh tranche 1)
+out = applyContentPatches('<p>old old</p>', 'post', store([{ id: 'ra1', op: 'replaceAll', find: 'old', replace: 'new' }]));
+assert.equal(out, '<p>new new</p>');
+out = applyContentPatches(HTML, 'post', store([{ id: 'rs1', op: 'removeSection', heading: 'What is dbt state?' }]));
+assert.ok(!out.includes('What is dbt state?') && !out.includes('<p>D</p>') && out.includes('Next steps'), 'removeSection drops heading, body and h3 children');
+assert.equal(applyContentPatches(out, 'post', store([{ id: 'rs1', op: 'removeSection', heading: 'What is dbt state?' }])), out, 'removeSection idempotent');
+out = applyContentPatches(HTML, 'post', store([{ id: 'rp1', op: 'replaceSection', heading: 'What is dbt state?', html: '<h2>Fresh</h2><p>F</p>' }]));
+assert.ok(out.includes('<h2>Fresh</h2>') && !out.includes('<p>A</p>') && out.includes('Next steps'), 'replaceSection swaps whole section');
+assert.equal(applyContentPatches(out, 'post', store([{ id: 'rp1', op: 'replaceSection', heading: 'What is dbt state?', html: '<h2>Fresh</h2><p>F</p>' }])), out, 'replaceSection idempotent via marker');
+
 // idempotent: applying twice equals applying once
 const patches = store([
     { id: 'i1', op: 'afterHeading', heading: 'Detail', html: '<p>X</p>' },

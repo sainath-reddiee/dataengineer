@@ -43,7 +43,6 @@ Updated: ${today}
 DataEngineer Hub is written by Sainath Reddy, a data engineer working in production on Snowflake, dbt, SQL and Airflow. That is the wedge: Snowflake cost and architecture, dbt production patterns, and data-quality gates are written from production use. Python API ingestion and AWS are lab-labelled where they appear, and Spark/Kafka coverage is decision-level — each page says which it is. Interview tracks separate say-as-is answers from traps and worked proof; practice questions are original, explained, and not leaked exam dumps.
 
 - [Author LinkedIn Profile](https://www.linkedin.com/in/sainathreddypogaku/): Professional experience and credentials
-- [GitHub Repository](https://github.com/sainath-reddiee/dataengineer): Project source code and repository
 - [About & Contact Page](${SITE_URL}/about/): Contact details and platform overview
 
 Author entity (dated, checkable): ${authorEntitySummary()}

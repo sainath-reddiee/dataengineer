@@ -81,9 +81,11 @@ function paramsToInputs(searchParams) {
   return next;
 }
 
-const LAST_UPDATED = 'April 2026';
+const LAST_UPDATED = '24 December 2026 (Service Consumption Table effective 18 December 2026)';
 
-const INTRO = `**Snowflake's pricing is simple to state and devastating to misread.** Credits × credit rate × hours, plus storage, plus a few serverless meters. That's the whole model. The reason teams still end up 3-5x over budget is that every variable in that equation has a non-obvious multiplier attached to it, and the defaults in the UI push you toward the expensive end of each.
+const INTRO = `**Snowflake pricing in one screen (on demand, AWS US East, checked 24 Dec 2026):** Platform Credits cost $2.00 (Standard), $3.00 (Enterprise), $4.00 (Business Critical) and $6.00 (VPS, plus an annual deployment fee). A Gen1 X-Small warehouse burns 1 credit/hour, doubling per size; Gen2 X-Small burns 1.35 credits/hour on AWS/GCP and 1.25 on Azure. Storage is $23.00 per TB-month on demand. Cloud services bill only above 10% of the day's warehouse credits. AI features are separate AI Credits at $2.00 global / $2.20 regional.
+
+**Snowflake's pricing is simple to state and devastating to misread.** Credits × credit rate × hours, plus storage, plus a few serverless meters. That's the whole model. The reason teams still end up over budget is that every variable in that equation has a non-obvious multiplier attached to it, and each variable has a non-obvious multiplier attached to it.
 
 This calculator lets you pull every lever — edition, region, warehouse size, hours, auto-suspend, cloud services, Snowpipe, Cortex AI, auto-clustering — and shows the all-in monthly number update live so you can see which dial actually moves the bill.
 
@@ -93,7 +95,7 @@ Monthly compute cost boils down to: \`sum(warehouse_size_credits × hours_active
 
 1. **Warehouse size is exponential, not linear.** Going from \`XS\` (1 credit/hr) to \`XL\` (16 credits/hr) is a **16x** per-hour cost increase — and queries rarely get 16x faster. The right sizing move is usually **one size smaller than your gut says**.
 2. **Edition is a multiplier on every credit.** Business Critical is ~1.5-2x Standard's credit rate. If your data doesn't legally require BC, Enterprise is usually the right answer.
-3. **Region matters more than people think.** AWS \`us-east-1\` is the cheapest; European and APAC regions can add 10-30% per credit. Multi-region replication doubles compute.
+3. **Region matters more than people think.** AWS \`us-east-1\` is the cheapest; Credit prices vary by region (for example Singapore Standard is $2.50 vs $2.00 in AWS US East). Multi-region replication doubles compute.
 
 ### Where teams over-pay on Snowflake
 
@@ -132,11 +134,11 @@ const FAQ = [
   },
   {
     q: 'What is the cheapest Snowflake edition?',
-    a: 'Standard Edition at 1.0x credit rate. Enterprise (1.5x) adds multi-cluster, time travel up to 90 days, and materialized views. Business Critical (2.0x) adds HIPAA/PCI compliance and customer-managed keys. VPS (2.5x) isolates your account at the infrastructure level.',
+    a: 'Standard Edition at 1.0x credit rate. Enterprise (1.5x) adds multi-cluster, time travel up to 90 days, and materialized views. Business Critical (2.0x) adds HIPAA/PCI compliance and customer-managed keys. VPS is 3.0x the Standard credit price in AWS US East ($6.00 vs $2.00), plus an annual deployment fee, and isolates your account at the infrastructure level.',
   },
   {
     q: 'Does auto-suspend really save money?',
-    a: 'Yes — significantly. A warehouse running 24/7 at size Medium costs roughly 4 credits/hour × 720 hours = 2,880 credits/month (~$5,760 at Enterprise rates). Auto-suspend after 60 seconds of idle can cut compute costs by 70–90% for bursty workloads.',
+    a: 'Yes — significantly. A warehouse running 24/7 at size Medium costs roughly 4 credits/hour × 720 hours = 2,880 credits/month (~$5,760 at Enterprise rates). Auto-suspend after 60 seconds of idle stops paying for idle time on bursty workloads; how much it saves depends on your idle share — measure it in ACCOUNT_USAGE rather than trusting a percentage.',
   },
   {
     q: 'What counts as "cloud services" billing?',
@@ -144,11 +146,11 @@ const FAQ = [
   },
   {
     q: 'Is on-demand or capacity storage cheaper?',
-    a: 'On-demand storage is ~$23/TB/month (pay-as-you-go). Capacity storage requires a pre-purchased commitment but drops to roughly $40/TB/month on flat terms — not always cheaper; it depends on contract length and volume.',
+    a: 'On-demand storage is ~$23/TB/month (pay-as-you-go). Capacity storage tiers in AWS US East go down to $13.80/TB/month at the largest commitment, versus $23.00 on demand; the tier you actually get depends on commitment size, so the capacity option here uses the lowest tier as a labelled best case.',
   },
   {
     q: 'How do I estimate Cortex AI costs?',
-    a: 'Cortex AI is billed per million tokens at roughly 3 credits per million tokens (varies by model). A chatbot handling 10M prompt+response tokens/month would cost about 30 credits (~$60–$90 depending on edition and region).',
+    a: 'Cortex AI bills in AI Credits ($2.00 global / $2.20 regional), separate from warehouse Platform Credits and unaffected by edition. Rates vary by function: AI_CLASSIFY is 1.62 AI Credits per million tokens, so 10M tokens ≈ 16.2 AI Credits ≈ $32.40 at global routing, plus warehouse credits for the query. Set the function rate from the Consumption Table; see Snowflake AI pricing for the rate table.',
   },
   {
     q: 'Why is my Snowflake bill higher than the calculator estimate?',

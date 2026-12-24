@@ -26,6 +26,7 @@ Allow: /*.woff2$
 
 Allow: /manifest.json
 Allow: /sitemap.xml
+Allow: /sitemap-index.xml
 Allow: /robots.txt
 Allow: /llms.txt
 Allow: /llms-full.txt
@@ -230,9 +231,25 @@ Disallow: /*?sql=
 Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: AhrefsBot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 Crawl-delay: 10
 
 User-agent: SemrushBot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 Crawl-delay: 10
 
 User-agent: MJ12bot

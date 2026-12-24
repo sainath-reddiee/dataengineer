@@ -124,6 +124,139 @@ export const BATCH_B_LINKS = {
   ],
 };
 
+
+// SEO reach/refresh tranche 1 (24 Dec 2026, wsD): 41 proposed inbound
+// links to striking/near pages (39 new; 2 already linked via Batch B
+// rows and dropped as duplicates). One proposed source
+// (/articles/airflow-dbt-snowflake-orchestration-guide/) is not in the
+// catalog and was dropped; 3 phase-2 dbt-on-snowflake links wait for GSC.
+// Anchors varied; exact-match anchor at most twice per target.
+export const SEO_REFRESH_LINKS = {
+  "/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/": [
+    { row: 'S1', href: "/articles/airflow-vs-prefect/", anchor: "the two-way Airflow\u2013Prefect decision in depth" },
+  ],
+  "/articles/all-in-monthly-cost-one-gold-table-snowflake/": [
+  ],
+  "/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads/": [
+    { row: 'S3', href: "/reference/bigquery-slots-vs-on-demand-pricing-explained/", anchor: "BigQuery pricing: slots vs on-demand" },
+  ],
+  "/articles/build-snowflake-cortex-ai-agent-guide/": [
+    { row: 'S4', href: "/articles/cortex-agents-evaluation-guardrails-production/", anchor: "guardrails and evals for production agents" },
+  ],
+  "/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/": [
+    { row: 'S5', href: "/articles/cortex-agents-evaluation-guardrails-production/", anchor: "agent evaluation patterns that transfer" },
+  ],
+  "/articles/cortex-medallion-architecture-cost-per-row-snowflake/": [
+    { row: 'S6', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "Cortex token pricing behind the per-row maths" },
+  ],
+  "/articles/dbt-exposures-metrics-semantic-layer-governance/": [
+    { row: 'S7', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "where OSI fits metric governance" },
+  ],
+  "/articles/dbt-interview-questions-production-incremental-snapshots-tests/": [
+    { row: 'S8', href: "/articles/dbt-projects-snowflake-structure/", anchor: "project-structure answers interviewers probe" },
+  ],
+  "/articles/dbt-state-snowflake-configuration/": [
+    { row: 'S9', href: "/articles/dbt-projects-snowflake-structure/", anchor: "project layout that keeps state selection fast" },
+  ],
+  "/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/": [
+    { row: 'S10', href: "/articles/cortex-agents-evaluation-guardrails-production/", anchor: "evaluating Cortex agents before they ship" },
+  ],
+  "/articles/governing-ai-agents-snowflake-coco-mcp-security/": [
+    { row: 'S11', href: "/articles/cortex-agents-evaluation-guardrails-production/", anchor: "Cortex agents in production, safely" },
+  ],
+  "/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/": [
+    { row: 'S12', href: "/articles/airflow-vs-prefect/", anchor: "what Prefect Cloud pricing changes in the choice" },
+  ],
+  "/articles/snowflake-coco-mcp-guide/": [
+    { row: 'S13', href: "/articles/snowflake-coco-desktop/", anchor: "what CoCo Desktop is and who needs it" },
+  ],
+  "/articles/snowflake-cortex-ai-complete-guide-2026/": [
+    { row: 'S14', href: "/articles/snowflake-coco-desktop/", anchor: "CoCo Desktop in the Cortex stack" },
+  ],
+  "/articles/snowflake-cortex-ai-hidden-token-costs/": [
+    { row: 'S15', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "the full Cortex pricing comparison" },
+  ],
+  "/articles/snowflake-cortex-aisql-query-optimization-guide/": [
+    { row: 'S16', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "what Cortex AI functions cost per call" },
+  ],
+  "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/": [
+    { row: 'S17', href: "/articles/snowflake-cost-optimization-techniques-2026/", anchor: "the pricing meters those guardrails watch" },
+  ],
+  "/articles/snowflake-native-dbt-integration-2025-guide/": [
+    { row: 'S18', href: "/articles/dbt-projects-snowflake-structure/", anchor: "structuring the dbt project behind the integration" },
+  ],
+  "/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/": [
+    { row: 'S19', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "semantic views vs the OSI specification" },
+  ],
+  "/articles/snowflake-true-cost-per-dbt-model/": [
+    { row: 'S20', href: "/articles/snowflake-cost-optimization-techniques-2026/", anchor: "how credit pricing becomes cost per model" },
+  ],
+  "/cheatsheets/bigquery-for-data-engineers/": [
+    { row: 'S21', href: "/reference/bigquery-slots-vs-on-demand-pricing-explained/", anchor: "how BigQuery pricing works: slots vs on-demand" },
+  ],
+  "/cheatsheets/dbt-best-practices/": [
+    { row: 'S22', href: "/articles/dbt-projects-snowflake-structure/", anchor: "a production dbt project structure on Snowflake" },
+  ],
+  "/cheatsheets/prefect-essentials/": [
+    { row: 'S23', href: "/articles/airflow-vs-prefect/", anchor: "when Prefect beats Airflow (and when it doesn't)" },
+  ],
+  "/compare/airflow-vs-prefect/": [
+    { row: 'S24', href: "/articles/airflow-vs-prefect/", anchor: "the full Airflow vs Prefect evaluation" },
+  ],
+  "/compare/dagster-vs-prefect/": [
+    { row: 'S25', href: "/articles/airflow-vs-prefect/", anchor: "Prefect against Airflow, head to head" },
+  ],
+  "/concepts/apache-airflow/": [
+    { row: 'S26', href: "/articles/airflow-vs-prefect/", anchor: "choosing between Airflow and Prefect" },
+  ],
+  "/concepts/metrics-layer/": [
+    { row: 'S27', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "portable metric definitions under OSI" },
+  ],
+  "/concepts/modern-semantic-layer/": [
+    { row: 'S28', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "the Open Semantic Interchange effort" },
+  ],
+  "/concepts/semantic-layer/": [
+    { row: 'S29', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "how OSI standardises semantic definitions across tools" },
+  ],
+  "/glossary/apache-airflow/": [
+    { row: 'S30', href: "/articles/airflow-vs-prefect/", anchor: "how Airflow compares with Prefect" },
+  ],
+  "/glossary/cortex-ai/": [
+    { row: 'S31', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "Snowflake AI pricing, function by function" },
+  ],
+  "/glossary/prefect/": [
+    { row: 'S32', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect for production orchestration" },
+  ],
+  "/glossary/semantic-layer/": [
+    { row: 'S33', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "OSI and Snowflake's semantic interchange work" },
+  ],
+  "/practice/dbt-analytics-engineer/topics/models/": [
+    { row: 'S34', href: "/articles/dbt-projects-snowflake-structure/", anchor: "how models are organised in a real project" },
+  ],
+  "/practice/snowpro-genai/q/cortex-agents-overview/": [
+    { row: 'S35', href: "/articles/cortex-agents-evaluation-guardrails-production/", anchor: "Cortex agents beyond the exam definition" },
+  ],
+  "/tools/bigquery-cost-calculator/": [
+    { row: 'S36', href: "/reference/bigquery-slots-vs-on-demand-pricing-explained/", anchor: "BigQuery slots vs on-demand pricing explained" },
+  ],
+  "/tools/cloud-data-warehouse-cost-comparison/": [
+    { row: 'S37', href: "/articles/snowflake-cost-optimization-techniques-2026/", anchor: "Snowflake's pricing model in context" },
+  ],
+  "/tools/ingestion-tool-cost-estimator/": [
+    { row: 'S38', href: "/articles/airflow-vs-prefect/", anchor: "managed orchestrator pricing, compared" },
+  ],
+  "/tools/snowflake-cortex-ai-cost-calculator/": [
+    { row: 'S39', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "how Cortex AI pricing is structured" },
+  ],
+  "/tools/snowflake-cost-calculator/": [
+    { row: 'S41', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "Snowflake AI pricing: AI Credits and Cortex rates" },
+  ],
+};
+
+for (const [source, links] of Object.entries(SEO_REFRESH_LINKS)) {
+  BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
+}
+
 /** No rows held: H8/H9 landed with the AC3 integration (24 Dec 2026). */
 export const BATCH_B_HELD_ROWS = [];
 

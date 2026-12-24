@@ -121,8 +121,8 @@ const seoOverrides = {
   },
 
   'snowflake-cortex-cost-comparison': {
-    title: 'Snowflake Cortex Pricing Guide 2026: Full Cost Breakdown',
-    description: 'Compare Snowflake Cortex AI costs across AISQL, Cortex Search, Analyst, and Document AI. Credit usage breakdowns and optimization tips included.'
+    title: 'Snowflake AI Pricing: AI Credits and Cortex Token Rates',
+    description: 'Snowflake AI pricing explained: AI Credits at $2.00 global / $2.20 regional, Cortex AI function rates per million tokens, Cortex Search, Analyst and Agents meters.'
   },
 
   'snowflake-streams-tasks-pipeline-guide': {
@@ -260,8 +260,8 @@ const seoOverrides = {
   },
 
   'open-semantic-interchange-snowflake-ai-problem-solved': {
-    title: 'Open Semantic Interchange (OSI) Explained for Data Teams',
-    description: 'What Open Semantic Interchange is, who backs it, how the YAML spec works, and what it changes for semantic layers, BI tools and AI on Snowflake.'
+    title: 'OSI on Snowflake: Open Semantic Interchange, Now Apache Ossie',
+    description: 'OSI Snowflake explained: what Open Semantic Interchange is, its rename to Apache Ossie, the YAML model, and how Snowflake semantic views import/export it.'
   },
 
   'synapse-to-fabric-migration-adx-eventhouse-guide': {
@@ -270,8 +270,8 @@ const seoOverrides = {
   },
 
   'build-snowflake-cortex-ai-agent-guide': {
-    title: 'Build a Snowflake Cortex AI Agent (2026 Tutorial)',
-    description: 'Build a conversational AI data agent with Snowflake Cortex. Complete tutorial covering setup, natural language queries, and deployment.'
+    title: 'Snowflake Cortex Agents: Build Your First Agent',
+    description: 'Build a Snowflake Cortex Agent step by step: semantic view for structured questions, Cortex Search for documents, CREATE AGENT specification, RBAC, evaluation and cost.'
   },
 
   'mastering-real-time-etl-with-google-cloud-dataflow': {
@@ -392,8 +392,8 @@ const seoOverrides = {
   },
 
   'dbt-projects-snowflake-structure': {
-    title: 'How to Structure dbt Projects in Snowflake',
-    description: 'Structure dbt projects the right way in Snowflake. Folder layout, naming conventions, staging/marts pattern, and team collaboration tips.'
+    title: 'dbt Project Structure: Staging, Intermediate, Marts',
+    description: 'A dbt project structure that scales on Snowflake: sources, staging, intermediate and marts folders, naming, materializations, YAML tests and dbt_project.yml defaults.'
   },
 
   'snowflake-architecture': {
@@ -422,8 +422,8 @@ const seoOverrides = {
   },
 
   'airflow-vs-prefect': {
-    title: 'Prefect vs Airflow: What Six Weeks of Testing Showed',
-    description: 'Prefect vs Airflow after six weeks against about 60 DAGs: learning curve, migration cost, where each tool wins, and why we stayed on Airflow.'
+    title: 'Airflow vs Prefect: Evaluation, Migration Cost, Verdict',
+    description: 'Airflow vs Prefect evaluated honestly: dynamic workflows, local dev, ecosystem, Prefect Cloud pricing, migration cost — updated for Airflow 3.4 and Prefect 3.9.'
   },
 
   'the-problem-with-data-engineering-certifications-that-nobody-talks-about': {
@@ -779,6 +779,17 @@ export function getOptimizedDescription(slug, originalDescription) {
 const DISPLAY_TITLE_OVERRIDES = {
   '101-data-engineering-concepts-production-edition':
     '101 Data Engineering Concepts, Production Edition: A Learning Path',
+  // SEO refresh tranche 1 (24 Dec 2026): H1s match refreshed intent;
+  // Airflow H1 drops the unverified six-weeks claim.
+  'open-semantic-interchange-snowflake-ai-problem-solved':
+    'Open Semantic Interchange (OSI) on Snowflake — Now Apache Ossie',
+  'airflow-vs-prefect': 'Airflow vs Prefect: Evaluation, Migration Cost and the Honest Verdict',
+  'dbt-projects-snowflake-structure':
+    'dbt Project Structure: Staging, Intermediate and Marts on Snowflake',
+  'snowflake-cortex-cost-comparison':
+    'Snowflake AI Pricing: AI Credits, Cortex Token Rates and Search Costs',
+  'build-snowflake-cortex-ai-agent-guide':
+    'Snowflake Cortex Agents: Build Your First Agent with Analyst and Search',
 };
 
 export function getDisplayTitle(slug, originalTitle) {

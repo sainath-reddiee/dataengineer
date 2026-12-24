@@ -1,27 +1,31 @@
 // src/data/snowflakePricing.js
-// Public Snowflake pricing data — updated April 2026.
-// Source: https://www.snowflake.com/en/data-cloud/pricing-options/
-// Prices are per-credit (compute) in USD and per-TB-month (storage).
-// These are list prices; enterprise contracts often see 20-40% discounts.
+// Public Snowflake pricing data — checked 24 December 2026 against the
+// Service Consumption Table effective 18 December 2026.
+// Platform Credit prices are per-credit USD by edition/region; storage is
+// per TB-month. AI features bill separately in AI Credits ($2.00 global /
+// $2.20 regional on demand); edition/region and Platform Credit discounts
+// do not change the AI Credit price. Capacity storage below uses the
+// lowest AWS US East capacity tier ($13.80/TB-month); other regions use
+// on-demand as a labelled placeholder until their tiers are verified.
 
 export const EDITIONS = [
   { id: 'standard', label: 'Standard', multiplier: 1.0 },
   { id: 'enterprise', label: 'Enterprise', multiplier: 1.5 },
   { id: 'business-critical', label: 'Business Critical', multiplier: 2.0 },
-  { id: 'vps', label: 'VPS (Virtual Private Snowflake)', multiplier: 2.5 },
+  { id: 'vps', label: 'VPS (Virtual Private Snowflake)', multiplier: 3.0 },
 ];
 
 // Credit price (USD) for Standard edition, by region.
 // Other editions scale via EDITIONS[].multiplier.
 export const REGIONS = [
-  { id: 'aws-us-east', label: 'AWS US East (N. Virginia)', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 40 },
-  { id: 'aws-us-west', label: 'AWS US West (Oregon)', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 40 },
-  { id: 'aws-eu', label: 'AWS EU (Ireland/Frankfurt)', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 42.5 },
-  { id: 'aws-ap', label: 'AWS Asia Pacific (Singapore/Tokyo)', creditPrice: 2.9, storagePerTB: 25, storageCapacityPerTB: 45 },
-  { id: 'azure-us-east', label: 'Azure US East 2', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 40 },
-  { id: 'azure-eu', label: 'Azure West Europe', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 42.5 },
-  { id: 'gcp-us', label: 'GCP US Central', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 40 },
-  { id: 'gcp-eu', label: 'GCP Europe West', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 42.5 },
+  { id: 'aws-us-east', label: 'AWS US East (N. Virginia)', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 13.8 },
+  { id: 'aws-us-west', label: 'AWS US West (Oregon)', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 13.8 },
+  { id: 'aws-eu', label: 'AWS EU (Ireland/Frankfurt)', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 24.5 },
+  { id: 'aws-ap', label: 'AWS Asia Pacific (Singapore)', creditPrice: 2.5, storagePerTB: 25, storageCapacityPerTB: 25 },
+  { id: 'azure-us-east', label: 'Azure US East 2', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 13.8 },
+  { id: 'azure-eu', label: 'Azure West Europe', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 24.5 },
+  { id: 'gcp-us', label: 'GCP US Central', creditPrice: 2.0, storagePerTB: 23, storageCapacityPerTB: 13.8 },
+  { id: 'gcp-eu', label: 'GCP Europe West', creditPrice: 2.6, storagePerTB: 24.5, storageCapacityPerTB: 24.5 },
 ];
 
 // Warehouse credits consumed per hour (doubles with each T-shirt size).
@@ -41,7 +45,7 @@ export const WAREHOUSE_SIZES = [
 // Serverless / managed feature pricing
 export const SERVERLESS = {
   snowpipe: { creditsPerFile: 0.06, label: 'Snowpipe (continuous ingest)' },
-  cortexAI: { creditsPerMillionTokens: 3.0, label: 'Cortex AI (LLM inference)' },
+  cortexAI: { aiCreditsPerMillionTokens: 1.62, aiCreditPriceUsd: 2.0, label: 'Cortex AI (AI Credits, AI_CLASSIFY-rate default)' },
   autoClustering: { multiplier: 1.0, label: 'Auto-Clustering (reclustering credits)' },
 };
 
@@ -107,10 +111,11 @@ export function calculateCost(inputs) {
   }
   if (inputs.enableCortex) {
     const cortexCredits =
-      SERVERLESS.cortexAI.creditsPerMillionTokens * Math.max(0, inputs.cortexTokensPerMonth);
-    const cost = cortexCredits * creditPrice;
+      SERVERLESS.cortexAI.aiCreditsPerMillionTokens * Math.max(0, inputs.cortexTokensPerMonth);
+    // AI Credits price independently of edition/region Platform Credits.
+    const cost = cortexCredits * SERVERLESS.cortexAI.aiCreditPriceUsd;
     serverlessCost += cost;
-    serverlessBreakdown.push({ label: 'Cortex AI inference', cost });
+    serverlessBreakdown.push({ label: 'Cortex AI (AI Credits)', cost });
   }
   if (inputs.enableAutoClustering) {
     const autoClusterCredits =

@@ -151,6 +151,17 @@ const stringsDeep = (value) => {
 };
 const faqQuestions = (faqs, n = 2) => (faqs || []).slice(0, n).map((f) => f.question).filter(Boolean);
 
+// SEO refresh tranche 1 (24 Dec 2026): secondary terms for refreshed
+// pages, keywords field only (wsD search budget: <=60 chars/page).
+const REFRESH_KEYWORDS = {
+  'open-semantic-interchange-snowflake-ai-problem-solved': 'apache ossie ossie yaml osi snowflake semantic view import',
+  'airflow-vs-prefect': 'airflow vs prefect pricing prefect cloud pricing migration airflow 3',
+  'dbt-projects-snowflake-structure': 'dbt project structure dbt project layout dbt on snowflake',
+  'snowflake-cortex-cost-comparison': 'snowflake ai pricing cortex ai pricing per token ai credits',
+  'build-snowflake-cortex-ai-agent-guide': 'cortex agents create agent data_agent_run cortex analyst search',
+  'snowflake-cost-optimization-techniques-2026': 'snowflake pricing guide snowflake credit cost',
+};
+
 async function collectDocs() {
   const docs = [];
   const push = (section, href, title, excerpt, headings, keywords, body, tokenCap) =>
@@ -190,7 +201,7 @@ async function collectDocs() {
       post.title?.rendered || meta.title || post.slug,
       cap(post.excerpt?.rendered || '', CAPS.excerpt),
       cap(headings.join(' · '), CAPS.headings),
-      cap(joinText([...(meta.keywords || []), ...(meta.categories || [])]), CAPS.keywords),
+      cap(joinText([REFRESH_KEYWORDS[post.slug] || '', ...(meta.keywords || []), ...(meta.categories || [])]), CAPS.keywords),
       stripHtml(post.content?.rendered || '')
     );
   }
@@ -200,9 +211,9 @@ async function collectDocs() {
     '/weekly',
     'Data Stack Weekly',
     'The Friday data engineering digest: the write-ups and stack changes worth your time, with a practitioner take on each.',
-    'Past issues · Every Friday · Five-minute read',
+    'Past issues · Every Friday · One sharp brief',
     'newsletter digest weekly friday data stack weekly',
-    'Data Stack Weekly newsletter digest Friday curated pipelines lakehouses streaming data quality platforms AI practitioner take five minute read'
+    'Data Stack Weekly newsletter digest Friday curated pipelines lakehouses streaming data quality platforms AI practitioner take'
   );
 
   // --- Interview system: hub, tracks, bank, drill (synonyms: interview

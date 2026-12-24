@@ -401,9 +401,12 @@ const ArticlePage = () => {
         import('@/lib/pseo/injectArticleLinks'),
         import('@/data/contentPatches.json'),
       ]);
-      const analysis = analyzeKeyTakeaways(post.content);
+      // Patches before takeaways/FAQ extraction (SSG parity): refreshed
+      // sections are what the template elevates, not stale originals.
+      const patchedContent = applyContentPatches(post.content, slug, patchStore);
+      const analysis = analyzeKeyTakeaways(patchedContent);
       const elevate = isElevatedTakeawaysSource(analysis.source);
-      const bodySource = elevate ? analysis.html : post.content;
+      const bodySource = elevate ? analysis.html : patchedContent;
       const faqAnalysis = analyzeArticleFaqs(bodySource);
       const faqBody = faqAnalysis.source === 'section' || faqAnalysis.source === 'rendered'
         ? faqAnalysis.html
@@ -412,13 +415,9 @@ const ArticlePage = () => {
       if (cancelled) return;
       setLiveProcessed({
         processedHtml: enhanceArticleCodeBlocks(
-          applyContentPatches(
-            injectArticleContextualLinks(
-              injectArticleLinks(sanitized, slug, { articles: articlesData }),
-              slug
-            ),
-            slug,
-            patchStore
+          injectArticleContextualLinks(
+            injectArticleLinks(sanitized, slug, { articles: articlesData }),
+            slug
           )
         ),
         keyTakeaways: elevate ? analysis.items : [],

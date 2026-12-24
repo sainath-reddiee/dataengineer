@@ -23,6 +23,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const WORDPRESS_API_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+const CONTENT_PATCH_DATES = (() => {
+  try {
+    const store = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'contentPatches.json'), 'utf8'));
+    return Object.fromEntries(Object.entries(store).map(([slug, e]) => [slug, e.updatedAt || '']));
+  } catch { return {}; }
+})();
 const SITE_URL = 'https://dataengineerhub.blog';
 
 
@@ -552,7 +558,14 @@ async function generateSitemap() {
         return;
       }
 
-      const postDate = formatDate(post.modified || post.date || new Date());
+      // Content patches are real content changes: lastmod is the later of
+      // the WordPress modified date and the patch store's updatedAt.
+      const patchDate = CONTENT_PATCH_DATES[post.slug];
+      const postDate = formatDate(
+        patchDate && patchDate > String(post.modified || '')
+          ? patchDate
+          : (post.modified || post.date || new Date())
+      );
       new Date(post.date);
 
       // Extract featured image URL from _embedded if available

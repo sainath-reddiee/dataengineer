@@ -523,7 +523,10 @@ export function ensureAbsoluteUrl(url) {
  * Get image URL (ensure absolute)
  */
 export function getImageUrl(image) {
-  if (!image) return SITE_CONFIG.ogImage.url;
+  // og:image must be a raster scrapers render, on the main domain.
+  if (!image || /\.svg(\?|$)/i.test(image) || image.includes('app.dataengineerhub.blog')) {
+    return SITE_CONFIG.ogImage.url;
+  }
   return ensureAbsoluteUrl(image);
 }
 

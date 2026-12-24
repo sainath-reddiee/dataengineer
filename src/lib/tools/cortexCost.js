@@ -1,9 +1,8 @@
 // E3 — Snowflake Cortex AI Cost Calculator.
 // NO invented pricing: every rate is an editable input. Defaults are
 // labelled placeholders seeded from this site's own pricing table
-// (src/data/snowflakePricing.js, "updated April 2026"): Cortex AI at
-// 3.0 credits per million tokens and $2.00/credit (Standard, AWS US
-// East). Real Cortex rates vary by function and model — the page says
+// (src/data/snowflakePricing.js, "updated April 2026"): Cortex AI_CLASSIFY at
+// 1.62 AI Credits per million tokens and $2.00 per AI Credit (global). Real Cortex rates vary by function and model — the page says
 // verify against Snowflake's current pricing before budgeting.
 // Pure logic, no React/DOM.
 
@@ -18,9 +17,9 @@ export const CORTEX_FUNCTIONS = [
 ];
 
 export const CORTEX_RATE_DEFAULTS = {
-  creditsPerMillionTokens: 3.0, // snowflakePricing.js SERVERLESS.cortexAI
-  creditPriceUsd: 2.0,          // snowflakePricing.js Standard, AWS US East
-  source: 'Site pricing table (snowflakePricing.js), updated April 2026 — editable defaults, verify before budgeting.',
+  creditsPerMillionTokens: 1.62, // AI_CLASSIFY rate, Consumption Table eff. 18 Dec 2026
+  creditPriceUsd: 2.0,          // AI Credit, global routing on demand
+  source: 'Service Consumption Table effective 18 Dec 2026, checked 24 Dec 2026: AI_CLASSIFY 1.62 AI Credits/M tokens, AI Credit $2.00 global — editable defaults, set your function/model rate before budgeting.',
 };
 
 const money = (n) => Math.round(n * 100) / 100;

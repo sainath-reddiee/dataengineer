@@ -86,7 +86,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg</image:loc>
       <image:title>How a six-row SQLite import ends up with eight rows</image:title>
@@ -326,7 +326,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake-hero.svg</image:loc>
       <image:title>Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?</image:title>
@@ -558,7 +558,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-interview-sql-patterns-window-qualify-merge-hero.svg</image:loc>
       <image:title>Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data</image:title>
@@ -574,7 +574,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-showback-chargeback-teams-hero.svg</image:loc>
       <image:title>Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept</image:title>
@@ -606,7 +606,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/reverse-etl-hightouch-census-decision-guide-hero.svg</image:loc>
       <image:title>Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams</image:title>
@@ -614,7 +614,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/python-for-data-engineers-essentials-honest-lab-hero.svg</image:loc>
       <image:title>Python for Data Engineers: The Essentials, Learned Honestly in a Lab</image:title>
@@ -654,7 +654,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/migrate-legacy-etl-to-dbt-snowflake-strangler-hero.svg</image:loc>
       <image:title>Migrating Legacy ETL to dbt and Snowflake: The Strangler Approach That De-Risks Cutover</image:title>
@@ -806,7 +806,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/cortex-agents-evaluation-guardrails-production-hero.svg</image:loc>
       <image:title>Cortex Agents in Production: Evaluation, Guardrails and Tool Safety</image:title>
@@ -1014,7 +1014,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cost-anomaly-detection-account-usage-alerts/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-anomaly-detection-account-usage-alerts-hero.svg</image:loc>
       <image:title>Snowflake Cost Anomaly Detection With ACCOUNT_USAGE: Catching the Runaway Query Early</image:title>
@@ -1046,7 +1046,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/point-in-time-correctness-feature-leakage-ml-data-engineering-hero.svg</image:loc>
       <image:title>Point-in-Time Correctness: How Feature Leakage Quietly Ruins ML Models</image:title>
@@ -1126,7 +1126,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/dbt-unit-tests-given-expect-fixtures-ci-hero.svg</image:loc>
       <image:title>dbt Unit Tests: Given, Expect, Fixtures and a CI Gate That Earns Its Keep</image:title>
@@ -1222,7 +1222,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback.svg</image:loc>
       <image:title>Snowflake Cost Guardrails: Budgets, Alerts, Resource Monitors and Showback</image:title>
@@ -1254,7 +1254,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths-hero.svg</image:loc>
       <image:title>India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths</image:title>
@@ -1318,7 +1318,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator-hero.svg</image:loc>
       <image:title>Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack</image:title>
@@ -1326,7 +1326,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg</image:loc>
       <image:title>Snowflake System Design Interview for Data Engineers: A Worked India Design</image:title>
@@ -1334,7 +1334,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg</image:loc>
       <image:title>The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie</image:title>
@@ -1422,7 +1422,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-hero-v3.svg</image:loc>
       <image:title>101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides</image:title>
@@ -1438,7 +1438,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-hero-v3.svg</image:loc>
       <image:title>Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide</image:title>
@@ -1486,7 +1486,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/12/data-stack-weekly-1.png</image:loc>
       <image:title>Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models</image:title>
@@ -1534,11 +1534,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/12/snowflake-true-cost-featured.png</image:loc>
       <image:title>The True Cost of a Snowflake Model: Idle Time, Storage and Cloud Services</image:title>
@@ -2082,7 +2082,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-coco-desktop/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/06/Cortex-code-desktop.jpg</image:loc>
       <image:title>Snowflake CoCo Desktop: What It Is, Limits, Who Needs It</image:title>
@@ -2090,7 +2090,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/airflow-vs-prefect/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/05/Airflow-vs-Perfect.jpg</image:loc>
       <image:title>Airflow vs Prefect: Comparison Guide</image:title>
@@ -2146,7 +2146,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/automation-in-data-engineering/</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Data-Engineering-automation.jpg</image:loc>
       <image:title>Automation in Data Engineering: It’s Not AI You Should Worry About</image:title>
@@ -2162,7 +2162,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-cortex-code-cost.jpg</image:loc>
       <image:title>Cortex Code Daily Credit Limits: Parameters and Setup</image:title>
@@ -2170,7 +2170,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-interview-questions.jpg</image:loc>
       <image:title>Snowflake Interview Questions — Expert Level</image:title>
@@ -2218,7 +2218,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Snowflake-cortex-cost-comparison.jpg</image:loc>
       <image:title>Snowflake Cortex Cost 2026: The Definitive Expert’s Guide</image:title>
@@ -2234,7 +2234,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8317_11zon.jpg</image:loc>
       <image:title>Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026</image:title>
@@ -2250,7 +2250,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8310.jpeg</image:loc>
       <image:title>Snowflake Interview Questions and Answers 2026</image:title>
@@ -2314,7 +2314,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Copilot_20251017_163250_11zon.jpg</image:loc>
       <image:title>Snowflake Native dbt Integration: Complete 2025 Guide</image:title>
@@ -2354,7 +2354,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dynamic-tables-complete-guide-2025/</loc>
-    <lastmod>2025-10-16</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/resizefile_Designer.png</image:loc>
       <image:title>Snowflake Dynamic Tables: Complete 2025 Guide &amp; Examples</image:title>
@@ -2378,7 +2378,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg-optimizer_jpeg-3.jpg</image:loc>
       <image:title>Open Semantic Interchange (OSI) Explained for Data Teams</image:title>
@@ -2394,7 +2394,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/build-snowflake-cortex-ai-agent-guide/</loc>
-    <lastmod>2026-05-09</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_img.jpg</image:loc>
       <image:title>Cortex Agents 2026: Build AI Bots with Snowflake</image:title>
@@ -2434,7 +2434,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/</loc>
-    <lastmod>2025-10-08</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-1.jpg</image:loc>
       <image:title>Snowflake Data Science Agent: Automate ML Workflows 2025</image:title>
@@ -2442,7 +2442,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/featured.png</image:loc>
       <image:title>5 Advanced Techniques for Optimizing Snowflake MERGE Queries</image:title>
@@ -2498,7 +2498,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/09/dbt_featured.png</image:loc>
       <image:title>Structuring dbt Projects in Snowflake: The Definitive Guide</image:title>

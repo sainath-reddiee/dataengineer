@@ -1312,7 +1312,7 @@ const ESSENTIAL_PAGES = [
       <ul>
         <li><strong>Every Friday:</strong> one issue a week, no daily noise and no rewritten press releases.</li>
         <li><strong>The items that matter:</strong> pipelines, lakehouses, streaming, data quality, platforms and AI - the write-ups and releases worth a data engineer time.</li>
-        <li><strong>Five-minute read:</strong> what changed, who should care, and what I would actually do about it.</li>
+        <li><strong>One sharp brief:</strong> what changed, who should care, and what I would actually do about it.</li>
         <li><strong>Practitioner take:</strong> written from production experience, with honest cost and breakage notes.</li>
       </ul>
       <h2>Latest issue</h2>
@@ -1762,10 +1762,10 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/tools/snowflake-cost-calculator',
-    title: 'Snowflake Cost Calculator 2026 - Free Pricing Estimator',
-    description: 'Free Snowflake cost calculator. Estimate warehouse credits, storage and cloud services costs by edition and region, with monthly and annual totals.',
+    title: 'Snowflake Pricing Guide and Cost Calculator: Credits, Editions, Storage',
+    description: 'Snowflake pricing guide with calculator: Platform Credit prices by edition and region, Gen1/Gen2 warehouse rates, storage per TB-month, cloud services and AI Credits.',
     content: `
-      <h1>Snowflake Cost Calculator 2026</h1>
+      <h1>Snowflake Pricing Guide and Cost Calculator</h1>
       <p><strong>Free, instant Snowflake pricing estimator.</strong> Enter your warehouse size, hours of usage, storage, and edition to see a live monthly and annual cost breakdown across compute, storage, cloud services, and serverless features like Cortex AI and Snowpipe.</p>
 
       <h2>How Snowflake Pricing Works</h2>
@@ -1776,11 +1776,11 @@ const ESSENTIAL_PAGES = [
         <li><strong>Standard Edition:</strong> 1.0x multiplier - the base price. Includes complete SQL data warehouse features.</li>
         <li><strong>Enterprise Edition:</strong> 1.5x - adds multi-cluster warehouses, materialized views, 90-day time travel, and column-level security.</li>
         <li><strong>Business Critical:</strong> 2.0x - adds HIPAA/PCI compliance, customer-managed keys, and private connectivity.</li>
-        <li><strong>Virtual Private Snowflake (VPS):</strong> 2.5x - fully isolated infrastructure for regulated industries.</li>
+        <li><strong>Virtual Private Snowflake (VPS):</strong> 3.0x in AWS US East ($6.00 vs $2.00 Standard), plus an annual deployment fee - fully isolated infrastructure for regulated industries.</li>
       </ul>
 
       <h2>Regional Price Variation</h2>
-      <p>Credit prices vary significantly by cloud region. AWS US East (N. Virginia), Azure US East 2, and GCP US Central are the cheapest at roughly $2.00 per Standard credit. European regions add a ~30% premium (around $2.60/credit), and APAC regions can reach $2.90/credit. Storage follows a similar pattern: approximately $23 per TB per month on-demand in US regions, rising to $25/TB in APAC.</p>
+      <p>Credit prices vary significantly by cloud region. AWS US East (N. Virginia), Azure US East 2, and GCP US Central are the cheapest at roughly $2.00 per Standard credit. Prices vary by region: Singapore Standard is $2.50/credit and Tokyo $2.85, versus $2.00 in AWS US East and Mumbai. Storage is $23.00 per TB-month on demand in AWS US East, with capacity tiers down to $13.80. AI features bill separately in AI Credits ($2.00 global / $2.20 regional) — see <a href="/articles/snowflake-cortex-cost-comparison/">Snowflake AI pricing</a>. Rates checked 24 December 2026 against the Service Consumption Table effective 18 December 2026.</p>
 
       <h2>How to Estimate Your Snowflake Costs</h2>
       <ol>
@@ -1793,7 +1793,7 @@ const ESSENTIAL_PAGES = [
 
       <h2>Top Ways to Cut Snowflake Costs</h2>
       <ul>
-        <li><strong>Aggressive auto-suspend:</strong> Set warehouses to suspend after 60 seconds of idle. For bursty workloads this can cut compute by 70-90%.</li>
+        <li><strong>Aggressive auto-suspend:</strong> Set warehouses to suspend after 60 seconds of idle. For bursty workloads this stops paying for idle time; measure your idle share before quoting a saving.</li>
         <li><strong>Right-size warehouses:</strong> Moving from Large (8 credits/hr) to Medium (4 credits/hr) halves compute cost - test whether queries still meet SLAs at the smaller size.</li>
         <li><strong>Resource monitors:</strong> Cap monthly credit usage per warehouse with automatic suspend-on-threshold actions.</li>
         <li><strong>Query tagging + Account Usage review:</strong> Identify top spending queries and optimize or cache them.</li>
@@ -1806,19 +1806,19 @@ const ESSENTIAL_PAGES = [
       <p>Credits are consumed per second of warehouse run time, billed at a rate determined by warehouse size. A 60-second minimum applies when a warehouse resumes from suspend.</p>
 
       <h3>What is the cheapest Snowflake edition?</h3>
-      <p>Standard Edition at 1.0x credit rate. Enterprise is 1.5x, Business Critical is 2.0x, and VPS is 2.5x.</p>
+      <p>Standard Edition at 1.0x credit rate. Enterprise is 1.5x, Business Critical is 2.0x, and VPS is 3.0x in AWS US East, plus an annual deployment fee.</p>
 
       <h3>Does auto-suspend really save money?</h3>
-      <p>Yes, significantly. A Medium warehouse running 24/7 costs about 2,880 credits per month. Auto-suspend after 60 seconds of idle can cut compute costs by 70-90% for bursty workloads.</p>
+      <p>Yes, significantly. A Medium warehouse running 24/7 costs about 2,880 credits per month. Auto-suspend after 60 seconds of idle stops paying for idle time on bursty workloads.</p>
 
       <h3>What counts as cloud services billing?</h3>
       <p>Cloud Services handle query compilation, metadata, authentication, and transaction coordination. Snowflake gives a 10% free allowance against compute credits - only usage above 10% is billed.</p>
 
       <h3>Is on-demand or capacity storage cheaper?</h3>
-      <p>On-demand storage is roughly $23 per TB per month (pay-as-you-go). Capacity storage requires a pre-purchased commitment but can drop to about $40/TB/month on flat terms.</p>
+      <p>On-demand storage is $23.00 per TB-month in AWS US East. Capacity storage tiers go down to $13.80/TB/month at the largest commitment.</p>
 
       <h3>How do I estimate Cortex AI costs?</h3>
-      <p>Cortex AI is billed per million tokens at roughly 3 credits per million tokens. A chatbot handling 10M tokens per month costs about 30 credits (~$60-$90 depending on edition and region).</p>
+      <p>Cortex AI bills in AI Credits ($2.00 global / $2.20 regional), separate from warehouse credits. AI_CLASSIFY is 1.62 AI Credits per million tokens, so 10M tokens is about 16.2 AI Credits, roughly $32.40 at global routing, plus warehouse credits.</p>
 
       <h3>Why is my Snowflake bill higher than the calculator estimate?</h3>
       <p>Common culprits include warehouses not auto-suspending, cloud services usage above 10%, replication and data transfer, serverless features (Snowpipe, Tasks), and Search Optimization Service. Use Account Usage views to audit actual credits.</p>
@@ -1827,7 +1827,7 @@ const ESSENTIAL_PAGES = [
       <p>Yes - cluster count multiplies compute credits linearly. A Medium warehouse with 3 clusters running 8 hours consumes 4 x 8 x 3 = 96 credits before edition multiplier.</p>
 
       <h2>Disclaimer</h2>
-      <p>Estimates are based on publicly documented Snowflake list pricing as of 2026. Actual costs depend on your contract, regional discounts (enterprise contracts often negotiate 20-40% off list), and real usage patterns. This tool is for planning purposes only - always verify against your Account Usage views for authoritative billing data.</p>
+      <p>Estimates are based on publicly documented Snowflake list pricing as of 2026. Actual costs depend on your contract, your contracted rates (Platform Credit discounts do not apply to AI Credits), and real usage patterns. This tool is for planning purposes only - always verify against your Account Usage views for authoritative billing data.</p>
     `
   },
   {
@@ -1839,22 +1839,22 @@ const ESSENTIAL_PAGES = [
       <p><strong>Convert any number of Snowflake credits to US dollars instantly.</strong> Price depends on two inputs: your edition (Standard, Enterprise, Business Critical, or VPS) and your cloud region (AWS, Azure, or GCP).</p>
 
       <h2>How much does one Snowflake credit cost?</h2>
-      <p>A single Snowflake credit costs between <strong>$2.00</strong> (AWS US East or GCP US Central on Standard edition) and <strong>$7.25</strong> (AWS Asia Pacific on VPS edition). The formula is simple: <code>credit_price = region_base_price x edition_multiplier</code>. Multipliers are Standard 1.0x, Enterprise 1.5x, Business Critical 2.0x, and VPS 2.5x.</p>
+      <p>A single Snowflake credit costs between <strong>$2.00</strong> (AWS US East or GCP US Central on Standard edition) and <strong>$7.50</strong> (AWS Singapore on VPS edition at 3.0x). The formula is simple: <code>credit_price = region_base_price x edition_multiplier</code>. Multipliers are Standard 1.0x, Enterprise 1.5x, Business Critical 2.0x, and VPS 3.0x in AWS US East, plus an annual deployment fee.</p>
 
       <h2>Regional Credit Price Reference</h2>
       <ul>
-        <li><strong>AWS US East (N. Virginia):</strong> $2.00 Standard, $3.00 Enterprise, $4.00 Business Critical, $5.00 VPS</li>
-        <li><strong>AWS EU (Ireland/Frankfurt):</strong> $2.60 Standard, $3.90 Enterprise, $5.20 Business Critical, $6.50 VPS</li>
-        <li><strong>AWS Asia Pacific (Singapore/Tokyo):</strong> $2.90 Standard, $4.35 Enterprise, $5.80 Business Critical, $7.25 VPS</li>
+        <li><strong>AWS US East (N. Virginia):</strong> $2.00 Standard, $3.00 Enterprise, $4.00 Business Critical, $6.00 VPS</li>
+        <li><strong>AWS EU (Ireland/Frankfurt):</strong> $2.60 Standard, $3.90 Enterprise, $5.20 Business Critical</li>
+        <li><strong>AWS Asia Pacific (Singapore):</strong> $2.50 Standard; Tokyo $2.85 Standard; Mumbai $2.00 Standard</li>
         <li><strong>Azure US East 2:</strong> $2.00 Standard (matches AWS US)</li>
         <li><strong>GCP US Central:</strong> $2.00 Standard (matches AWS US)</li>
       </ul>
 
       <h2>Why regional pricing differs</h2>
-      <p>Snowflake prices credits higher in regions with higher underlying cloud infrastructure costs. US regions are cheapest. European regions carry roughly a 30% premium; APAC regions carry roughly 45%. If your workload is portable, deploying in US regions can cut your Snowflake bill by 30-45% vs. APAC.</p>
+      <p>Snowflake prices credits by region; check the Service Consumption Table for your exact region and edition before budgeting, and weigh data-residency and egress costs before moving a workload for a credit-price difference.</p>
 
       <h2>Can I get a discount?</h2>
-      <p>Yes. Enterprise capacity contracts (annual or multi-year commitments) typically negotiate 20-40% off list price. On-demand customers pay full list rate. If your annual spend exceeds $50k, a capacity contract is almost always cheaper than on-demand.</p>
+      <p>Capacity commitments can reduce Platform Credit prices versus on demand; the discount is order-form specific, and it does not apply to AI Credits. Compare committed versus on-demand at your actual usage before signing.</p>
 
       <h2>Related Tools</h2>
       <p>Use our <a href="/tools/snowflake-cost-calculator/">full Snowflake Cost Calculator</a> to factor warehouse size, hours of use, storage, and serverless features into a complete monthly estimate. For single-query cost estimation, use the <a href="/tools/snowflake-query-cost-estimator/">Query Cost Estimator</a>. To pick the right warehouse size for your workload, see the <a href="/tools/snowflake-warehouse-sizing/">Warehouse Sizing Estimator</a>.</p>
@@ -5021,7 +5021,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 27; // 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 28; // 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5404,6 +5404,20 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   let processedContent = normalizeHeadings(absoluteContent);
   processedContent = decodeTypographicEntities(processedContent);
 
+  // Content patches run before takeaways/FAQ extraction so refreshed
+  // sections (e.g. replaced Key Takeaways, appended FAQ) are what the
+  // template elevates into boxes and schema — not the stale originals.
+  // Owner-written content patches (src/data/contentPatches.json), applied outside WordPress.
+  if (!isAnnouncement && CONTENT_PATCHES[slug]) {
+    for (const r of reportPatches(processedContent, slug, CONTENT_PATCHES)) {
+      if (!r.applied && r.reason !== 'already applied') {
+        console.warn(`⚠️  content patch ${slug}#${r.id} (${r.op}) skipped: ${r.reason}`);
+      }
+    }
+    processedContent = applyContentPatches(processedContent, slug, CONTENT_PATCHES);
+  }
+
+
   // Elevate TL;DR / Key Takeaways into a single .key-takeaways box (speakable)
   // and strip that section from the body so crawlers do not see it twice.
   const takeawaysAnalysis = analyzeKeyTakeaways(processedContent);
@@ -5466,16 +5480,6 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
     }
   }
 
-  // Owner-written content patches (src/data/contentPatches.json), applied outside WordPress.
-  if (!isAnnouncement && CONTENT_PATCHES[slug]) {
-    for (const r of reportPatches(processedContent, slug, CONTENT_PATCHES)) {
-      if (!r.applied && r.reason !== 'already applied') {
-        console.warn(`⚠️  content patch ${slug}#${r.id} (${r.op}) skipped: ${r.reason}`);
-      }
-    }
-    processedContent = applyContentPatches(processedContent, slug, CONTENT_PATCHES);
-  }
-
   // Heading permalinks arrive from WordPress as empty <a href="#id"></a>; crawlers flag them
   // as links with no anchor text. They are invisible, so drop them.
   processedContent = processedContent.replace(/<a\s+href="#[^"]*"\s*><\/a>/gi, '');
@@ -5534,7 +5538,11 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   })() : '';
 
   // ðŸ–¼ï¸ Determine OG image: use featured image or fallback to default
-  const ogImageUrl = featuredImage || 'https://dataengineerhub.blog/og-image.jpg';
+  // og:image must be a raster scrapers render, on the main domain:
+  // SVG and app-subdomain featured images fall back to the site card.
+  const ogImageUrl = (featuredImage && !/\.svg(\?|$)/i.test(featuredImage) && !featuredImage.includes('app.dataengineerhub.blog'))
+    ? featuredImage
+    : 'https://dataengineerhub.blog/og-image.jpg';
 
   // Static body is the full WordPress article, identical to what React
   // renders. Never trim or rewrite it for crawlers: that is cloaking.
@@ -10023,7 +10031,9 @@ async function buildIncremental(options = {}) {
         fullContent: fullContent, // 🔥 FULL content for crawlers
         slug: post.slug,
         date: post.date,
-        modified: post.modified,
+        modified: (CONTENT_PATCHES[post.slug]?.updatedAt > String(post.modified || '')
+          ? CONTENT_PATCHES[post.slug].updatedAt
+          : post.modified),
         dateGmt: post.date_gmt,
         seedOnly: !!post.seed_only,
         modifiedGmt: post.modified_gmt,

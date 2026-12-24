@@ -21,7 +21,9 @@ const check = (cond, msg) => {
 const catalogPaths = new Set(loadSiteCatalog().map((e) => (e.path === '/' ? '/' : `${e.path}/`)));
 const rows = Object.entries(BATCH_B_LINKS).flatMap(([source, links]) =>
   links.map((l) => ({ source, ...l })));
-check(rows.length === 49, `49 implemented rows (got ${rows.length})`);
+check(rows.length === 88, `88 implemented rows = 49 Batch B + 39 SEO refresh (got ${rows.length})`);
+const seenPair = new Set();
+for (const r of rows) { const k = r.source + '->' + r.href; check(!seenPair.has(k), `no duplicate source->target ${k}`); seenPair.add(k); }
 check(BATCH_B_HELD_ROWS.length === 0, 'no rows held (H8/H9 landed)');
 const GENERIC = new Set(['click here', 'read more', 'go deeper', 'articles', 'concepts', 'tools']);
 for (const r of rows) {
@@ -75,4 +77,4 @@ if (failures) {
   console.error(`\n❌ Batch B: ${failures} check(s) failed`);
   process.exit(1);
 }
-console.log(`✅ Batch B: 49/49 link rows, sitemap ${sitemapTotal} URLs in 8 children, llms total matches, drill ${drillWords} words, topic→q ${topicQLinks}/782`);
+console.log(`✅ Batch B: 88/88 link rows (49 + 39 SEO refresh), sitemap ${sitemapTotal} URLs in 8 children, llms total matches, drill ${drillWords} words, topic→q ${topicQLinks}/782`);

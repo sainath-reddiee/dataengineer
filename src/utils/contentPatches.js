@@ -14,9 +14,12 @@
 //   afterHeading, beforeHeading  heading (text of a heading, case-insensitive), html
 //   endOfSection                 heading, html  (before the next heading of the same or higher level)
 //   replace                      find, replace  (first occurrence, plain text inside the HTML)
+//   replaceAll                   find, replace  (every occurrence; SEO refresh claim removal)
+//   removeSection                heading        (heading + body to next same/higher heading)
+//   replaceSection               heading, html  (replace that whole section with html)
 //   link                         find (anchor text in the prose), to (slug of an article)
 
-export const OPS = ['prepend', 'append', 'afterHeading', 'beforeHeading', 'endOfSection', 'replace', 'link'];
+export const OPS = ['prepend', 'append', 'afterHeading', 'beforeHeading', 'endOfSection', 'replace', 'replaceAll', 'removeSection', 'replaceSection', 'link'];
 
 const HEADING_RE = /<h([1-6])([^>]*)>([\s\S]*?)<\/h\1>/gi;
 
@@ -63,7 +66,7 @@ function wrap(patch) {
  */
 export function applyPatch(html, patch) {
     if (!patch || !patch.id || !OPS.includes(patch.op)) return { html, applied: false, reason: 'invalid patch' };
-    if (patch.op !== 'replace' && html.includes('data-deh-patch="' + patch.id + '"')) {
+    if (!['replace', 'replaceAll', 'removeSection'].includes(patch.op) && html.includes('data-deh-patch="' + patch.id + '"')) {
         return { html, applied: false, reason: 'already applied' };
     }
 
@@ -80,6 +83,22 @@ export function applyPatch(html, patch) {
             if (idx === -1) return { html, applied: false, reason: 'text not found (already replaced or post changed)' };
             const safe = sanitizePatchHtml(patch.replace);
             return { html: html.slice(0, idx) + safe + html.slice(idx + patch.find.length), applied: true };
+        }
+        case 'replaceAll': {
+            if (!patch.find) return { html, applied: false, reason: 'missing find text' };
+            if (!html.includes(patch.find)) return { html, applied: false, reason: 'text not found (already replaced or post changed)' };
+            const safe = sanitizePatchHtml(patch.replace);
+            return { html: html.split(patch.find).join(safe), applied: true };
+        }
+        case 'removeSection':
+        case 'replaceSection': {
+            const found = findHeading(html, patch.heading);
+            if (!found) return { html, applied: false, reason: 'heading not found: ' + patch.heading };
+            const { all, hit } = found;
+            const next = all.find((h) => h.start > hit.start && h.level <= hit.level);
+            const end = next ? next.start : html.length;
+            const replacement = patch.op === 'removeSection' ? '' : wrap(patch);
+            return { html: html.slice(0, hit.start) + replacement + html.slice(end), applied: true };
         }
         default: {
             const found = findHeading(html, patch.heading);

@@ -25,7 +25,7 @@ const PERKS = [
   },
   {
     icon: Clock3,
-    title: 'Five-minute read',
+    title: 'One sharp brief',
     text: 'What changed, who should care, and what I would actually do about it.',
   },
   {
