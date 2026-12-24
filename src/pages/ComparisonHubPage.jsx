@@ -15,6 +15,7 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import { firstSentence } from '@/lib/u2CompareHowto';
 import {
   loadFacetMap, facetOptions, facetLabel, matchesQuery,
   paramList, withParam, toggleParam, passesFacet,
@@ -136,31 +137,30 @@ export function ComparisonHubPage() {
             <span aria-current="page" className="text-ink-muted">Comparisons</span>
           </nav>
 
-          <header className="mx-auto max-w-3xl pb-10 pt-10 text-center sm:pt-14">
+          {/* U2 T2: ink cover on the hub (section front), search inside it */}
+          <header className="u2t2-cover">
+            <div className="u2t2-mast"><span>Compare</span><span>Decisions, not feature lists</span></div>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-              <p className="kicker">Compare</p>
-              <h1 className="mt-4 font-serif text-[40px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-[56px]">
-                Decisions, not feature lists.
-              </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
-                Unbiased, in-depth comparisons of the top data engineering tools.
-                We break down features, pricing, and use cases so you don't have to.
+              <h1>Which tool, <em>for your situation?</em></h1>
+              <p className="u2t2-standfirst">
+                Every comparison opens with the verdict and the decision table —
+                find your situation, that is your answer. The evidence follows.
               </p>
-              <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#C4BDB0]">
                 Start with the{' '}
-                <Link to="/articles" className="font-bold text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">articles library</Link>{' '}
+                <Link to="/articles">articles library</Link>{' '}
                 for deep dives, pair these side-by-sides with our{' '}
-                <Link to="/cheatsheets" className="font-medium text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">cheat sheets</Link>{' '}
+                <Link to="/cheatsheets">cheat sheets</Link>{' '}
                 for syntax reference, or use the{' '}
-                <Link to="/glossary" className="font-medium text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">glossary</Link>{' '}
+                <Link to="/glossary">glossary</Link>{' '}
                 for concept lookups.
               </p>
             </motion.div>
-            <div className="relative mx-auto mt-8 max-w-xl text-left">
+            <div className="relative mt-8 max-w-xl text-left">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
               <input type="text" value={q} onChange={(e) => setParam('q', e.target.value)}
                 placeholder="Filter comparisons…" aria-label="Search comparisons"
-                className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pl-12 pr-11 text-[16px] text-ink shadow-[0_10px_30px_rgba(80,55,20,0.08)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none" />
+                className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pl-12 pr-11 text-[16px] text-ink placeholder:text-ink-faint focus:border-rust-500 focus:outline-none" />
               {q && (
                 <button onClick={() => setParam('q', '')} aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint hover:text-ink">
@@ -243,15 +243,10 @@ export function ComparisonHubPage() {
                             <span className="block font-serif text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-rust-700 md:text-[16px]">
                               {c.toolA}{' '}<span className="font-sans text-[13px] font-medium text-ink-faint">vs</span>{' '}{c.toolB}
                             </span>
-                            {c.f?.verdictType && (
-                              <span className="mt-1.5 inline-block rounded-full bg-paper-300 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-muted">
-                                {facetLabel(c.f.verdictType)}
-                              </span>
-                            )}
                           </span>
                           <span className="col-span-2 min-w-0 text-[14px] leading-relaxed text-ink-muted [overflow-wrap:anywhere] md:col-span-1">
-                            {c.shortVerdict}
-                            <span className="mt-1.5 block text-[13px] font-semibold text-ink-body">{c.winner}</span>
+                            {firstSentence(c.shortVerdict)}
+                            <span className="u2t2-pick mt-1.5 block text-[13.5px]"><span>Pick:</span> {c.winner}</span>
                           </span>
                           <span className="hidden md:block">
                             <span className="inline-block rounded-full border border-paper-500 bg-paper px-2.5 py-1 text-[12px] font-semibold leading-snug text-ink-body [overflow-wrap:anywhere]">

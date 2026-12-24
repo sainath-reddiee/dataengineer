@@ -42,6 +42,8 @@ import { DarkNewsletterBlock } from '@/components/hybrid';
 import { buildTechArticleSchema, normalizeSources } from '@/lib/pseo/pageMeta';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+import { parseChooseLists } from '@/lib/u2CompareHowto';
+import U2NextStepLadder from '@/components/U2NextStepLadder';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
@@ -139,7 +141,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
                 onClick={() => setOpen((v) => !v)}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-paper-500 bg-paper-50 px-4 py-3.5 text-left font-semibold text-ink lg:hidden"
             >
-                <span>More in {label} ({links.length})</span>
+                <span>More in {label}</span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
             <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
@@ -325,18 +327,13 @@ const ComparisonPage = () => {
 
     // Dimension tally counted from the existing feature winners (presentation only).
     const features = Array.isArray(comparison.features) ? comparison.features : [];
-    // Feature winners sometimes use short names ("Airflow" for "Apache Airflow").
-    const winnerIs = (winner, tool) => {
-        if (!winner || !tool) return false;
-        const w = String(winner).toLowerCase();
-        const t = String(tool).toLowerCase();
-        return w === t || t.includes(w) || w.includes(t);
-    };
 
+    const chooseLists = parseChooseLists(comparison.finalVerdict);
     const tocItems = [
         { id: 'verdict', label: 'The verdict' },
         { id: 'feature-comparison', label: 'Feature comparison' },
         { id: 'pros-cons', label: 'Pros & cons' },
+        ...(comparison.finalVerdict ? [{ id: 'recommendation', label: 'Recommendation' }] : []),
         { id: 'detailed-analysis', label: 'Detailed analysis' },
         ...(Array.isArray(comparison.faqs) && comparison.faqs.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
         ...((comparison.reviewNote || sources.length > 0) ? [{ id: 'how-reviewed', label: 'How this was reviewed' }] : []),
@@ -414,25 +411,29 @@ const ComparisonPage = () => {
                                 </h1>
                                 <p className="mt-2.5 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
                                     By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link>
-
+                                    {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
                                 </p>
                             </header>
 
-                            {/* Compact verdict = TL;DR, above the fold */}
-                            <section
-                                id="verdict"
-                                className="mt-5 scroll-mt-24 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-5 sm:p-6"
-                            >
-                                <p className={KICKER}>
-                                    <span className="[overflow-wrap:anywhere]">TL;DR — The verdict: {comparison.winner}</span>
+                            {/* U2 T2 verdict: sentence-case serif pull-quote +
+                                choose cards, decision table immediately after */}
+                            <section id="verdict" className="u2t2-verdict scroll-mt-24">
+                                <p className="u2t2-kicker">The verdict</p>
+                                <p className="u2t2-verdict-line">
+                                    <strong>{comparison.toolA} vs {comparison.toolB}:</strong>{' '}
+                                    {comparison.winner}
                                 </p>
-                                <p className="mt-2 text-[17px] font-medium leading-relaxed text-ink">
-                                    {comparison.shortVerdict}
-                                </p>
-
-                                {comparison.finalVerdict && (
-                                    <div className="mt-4 border-t border-rust-500/20 pt-2">
-                                        {renderMarkdown(comparison.finalVerdict)}
+                                <p className="u2t2-verdict-sub">{comparison.shortVerdict}</p>
+                                {chooseLists.length > 0 && (
+                                    <div className="u2t2-choose">
+                                        {chooseLists.map((list) => (
+                                            <div key={list.tool} className="u2t2-choose-card">
+                                                <h3>Choose {list.tool} if</h3>
+                                                <ul>
+                                                    {list.items.map((item, i) => <li key={i}>{item}</li>)}
+                                                </ul>
+                                            </div>
+                                        ))}
                                     </div>
                                 )}
                             </section>
@@ -459,8 +460,8 @@ const ComparisonPage = () => {
                                                     <td className="px-5 py-4 font-semibold text-ink [overflow-wrap:anywhere]">{feature.name}</td>
                                                     <td className="px-5 py-4 leading-relaxed [overflow-wrap:anywhere]">{feature.toolAValue}</td>
                                                     <td className="px-5 py-4 leading-relaxed [overflow-wrap:anywhere]">{feature.toolBValue}</td>
-                                                    <td className={`px-5 py-4 font-bold leading-snug [overflow-wrap:anywhere] ${winnerIs(feature.winner, comparison.toolA) ? 'text-rust-500' : 'text-ink'}`}>
-                                                        {feature.winner}
+                                                    <td className="px-5 py-4 leading-snug [overflow-wrap:anywhere]">
+                                                        <span className="u2t2-winner-chip">{feature.winner}</span>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -477,6 +478,15 @@ const ComparisonPage = () => {
                                     {prosConsCard(comparison.toolB, comparison.pros.toolB, comparison.cons.toolB)}
                                 </div>
                             </section>
+
+                            {/* Recommendation: full final-verdict prose, after the
+                                scannable verdict/table layer (nothing trimmed) */}
+                            {comparison.finalVerdict && (
+                                <section id="recommendation" className="mt-12 scroll-mt-24">
+                                    <h2 className="font-serif text-[28px] font-semibold text-ink">Recommendation</h2>
+                                    {renderMarkdown(comparison.finalVerdict)}
+                                </section>
+                            )}
 
                             {/* Detailed Analysis / Intro */}
                             <article id="detailed-analysis" className="mt-12 scroll-mt-24">
@@ -546,6 +556,7 @@ const ComparisonPage = () => {
                                 </p>
                             </div>
 
+                            <U2NextStepLadder kind="compare" links={derivedData.relatedLinks} />
                         </main>
 
                         {/* Detail v3 rail: TOC, Articles first, siblings
