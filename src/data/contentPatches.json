@@ -240,5 +240,119 @@
         "to": "in-demand-data-engineer-ai-age-india-snowflake-cortex"
       }
     ]
+  },
+  "snowflake-cost-optimization-techniques-2026": {
+    "patches": [
+      {
+        "id": "cost-tldr-supersede-20261224",
+        "op": "prepend",
+        "html": "<p><strong>TL;DR:</strong> Start with ACCOUNT_USAGE, not guesswork: find the warehouses and queries actually burning credits, right-size and auto-suspend them, then put budgets and alerts around the result. Every dollar figure below uses a labelled example rate \u2014 substitute your own contract rate (edition and region change it). For the current, deeper treatment see <a href=\"/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/\">Snowflake cost guardrails</a>, <a href=\"/articles/snowflake-cost-anomaly-detection-account-usage-alerts/\">cost anomaly detection with ACCOUNT_USAGE</a> and <a href=\"/articles/snowflake-true-cost-per-dbt-model/\">the true cost per dbt model</a>; this older guide is kept for its technique checklist and corrected where it was wrong.</p>"
+      },
+      {
+        "id": "cost-intro-claims-20261224",
+        "op": "replace",
+        "find": "If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you&#8217;re not alone. I&#8217;ve audited dozens of Snowflake environments where organizations unknowingly waste 40-60% of their spend on preventable issues.",
+        "replace": "If your Snowflake bill is climbing faster than your data volume, the usual causes are mundane: warehouses that never suspend, oversized warehouses running small queries, and serverless features nobody is watching. (An earlier version of this introduction quoted unsourced waste percentages; they have been removed \u2014 measure your own account with the queries below instead.)"
+      },
+      {
+        "id": "cost-snowpipe-claim-20261224",
+        "op": "replace",
+        "find": "With the December 2025 Snowpipe pricing changes adding new cost dimensions, optimization is no longer optional.",
+        "replace": "Check Snowflake's current pricing page for your edition and region before budgeting ingestion, because serverless rates change over time."
+      },
+      {
+        "id": "cost-rate-label-20261224",
+        "op": "replace",
+        "find": "ROUND(SUM(credits_used) * 3.50, 2) AS estimated_cost_usd  -- Adjust rate for your contract",
+        "replace": "ROUND(SUM(credits_used) * 3.50, 2) AS estimated_cost_usd  -- EXAMPLE rate only: substitute your contract $/credit (varies by edition/region)"
+      },
+      {
+        "id": "cost-expensive-ranking-20261224",
+        "op": "replace",
+        "find": "ORDER BY credits_used_cloud_services DESC",
+        "replace": "ORDER BY execution_time DESC"
+      },
+      {
+        "id": "cost-expensive-note-20261224",
+        "op": "replace",
+        "find": "Look for patterns: Are expensive queries scanning entire tables? Running repeatedly? Executing on oversized warehouses?",
+        "replace": "Note what this query ranks: QUERY_HISTORY has no per-query warehouse-credit column, so it orders by execution time (warehouse time is the cost driver) and shows credits_used_cloud_services only as a separate cloud-services signal \u2014 ordering by that column, as an earlier version did, ranks cloud-services credits, not warehouse cost. Attribute warehouse credits with WAREHOUSE_METERING_HISTORY above. Then look for patterns: Are expensive queries scanning entire tables? Running repeatedly? Executing on oversized warehouses?"
+      },
+      {
+        "id": "cost-clustering-claim-20261224",
+        "op": "replace",
+        "find": "Proper clustering can reduce query costs by 70-90% for large tables.",
+        "replace": "Proper clustering can cut the partitions a filtered query scans on large tables; how much that saves depends on your filters and data distribution, so measure before and after rather than trusting a headline percentage."
+      },
+      {
+        "id": "cost-clustering-sql-20261224",
+        "op": "replace",
+        "find": "    clustering_key,\n    CASE \n        WHEN avg_depth &gt; 5 THEN 'POOR - CONSIDER RECLUSTERING'\n        WHEN avg_depth &gt; 3 THEN 'MODERATE - MONITOR'\n        ELSE 'GOOD'\n    END AS clustering_health\nFROM snowflake.account_usage.tables",
+        "replace": "    clustering_key\nFROM snowflake.account_usage.tables"
+      },
+      {
+        "id": "cost-clustering-depth-20261224",
+        "op": "replace",
+        "find": "Tables with average clustering depth over 5 need attention.",
+        "replace": "ACCOUNT_USAGE.TABLES has no clustering-depth column (an earlier version of this query selected one and failed). It lists candidate tables; get depth per table with SELECT SYSTEM$CLUSTERING_INFORMATION('database.schema.table'); and read average_depth in the JSON result \u2014 sustained high depth on a table your filters actually use is the signal to revisit its clustering key."
+      },
+      {
+        "id": "cost-storage-rate-20261224",
+        "op": "replace",
+        "find": "ROUND((time_travel_bytes + failsafe_bytes) / POWER(1024, 3) * 23, 2) AS time_travel_cost_usd  -- $23/TB/month",
+        "replace": "ROUND((time_travel_bytes + failsafe_bytes) / POWER(1024, 4) * 23, 2) AS time_travel_cost_usd  -- EXAMPLE $23/TB-month only: substitute your contract storage rate"
+      },
+      {
+        "id": "cost-autosuspend-claim-20261224",
+        "op": "replace",
+        "find": "This single change typically reduces costs by 15-25% within 24 hours.",
+        "replace": "How much this saves depends on how much idle time your warehouses were billing; compare WAREHOUSE_METERING_HISTORY for the week before and after."
+      },
+      {
+        "id": "cost-warehouse-anecdote-20261224",
+        "op": "replace",
+        "find": "environments where a single analytics warehouse consumed 70% of credits because it never auto-suspended.",
+        "replace": "accounts where one analytics warehouse dominated the bill simply because it never auto-suspended \u2014 the query above shows whether yours is one of them."
+      },
+      {
+        "id": "cost-breakdown-claim-20261224",
+        "op": "replace",
+        "find": "Typical breakdown: 75-85% compute, 10-20% storage, 5-10% serverless features. If storage exceeds 25%, audit time travel retention and archive old data.",
+        "replace": "There is no universal compute/storage split worth budgeting against: compute the shares from your own metering and storage views, and if storage is a large share, audit Time Travel retention and archive old data."
+      }
+    ],
+    "updatedAt": "2026-12-24T00:00:00.000Z"
+  },
+  "data-stack-weekly-1-airflow-snowflake-dbt": {
+    "patches": [
+      {
+        "id": "weekly1-source-labels-20261224",
+        "op": "replace",
+        "find": "Sources: <a href=\"https://developerscodex.com/apache-airflow-3-4-1-connection-test-cve/\" rel=\"nofollow\">Developers Codex</a>, <a href=\"https://severitydaily.com/apache-airflow-nine-cves-december-14-2026-core-3-4-1-pypi-december-11-five-incomplete-fixes-cve-2026-101030-allowlist-third-pass-kube-config-keytab-cve-2026-146860-test-connection-no-cvss-received/\" rel=\"nofollow\">Severity Daily</a>.",
+        "replace": "Primary source: <a href=\"https://airflow.apache.org/docs/apache-airflow/3.4.1/release_notes.html\" rel=\"nofollow\">Apache Airflow 3.4.1 release notes</a>. Secondary trackers (labelled as such; verify against the advisories before acting): <a href=\"https://developerscodex.com/apache-airflow-3-4-1-connection-test-cve/\" rel=\"nofollow\">Developers Codex</a>, <a href=\"https://severitydaily.com/apache-airflow-nine-cves-december-14-2026-core-3-4-1-pypi-december-11-five-incomplete-fixes-cve-2026-101030-allowlist-third-pass-kube-config-keytab-cve-2026-146860-test-connection-no-cvss-received/\" rel=\"nofollow\">Severity Daily</a>."
+      },
+      {
+        "id": "weekly1-genie-unsourced-20261224",
+        "op": "replace",
+        "find": "got dashboards (beta, 18 Dec) and code execution (GA, 17 Dec) \u2014 the agentic BI race continues on both sides.",
+        "replace": "shipped updates this week \u2014 no primary source was linked for this brief in issue #1, so treat it as a pointer to check in Databricks' own release notes, not a verified claim."
+      },
+      {
+        "id": "weekly1-sourcing-note-20261224",
+        "op": "append",
+        "html": "<p><strong>Sourcing note (added 24 Dec 2026):</strong> items above sourced to a news tracker rather than vendor release notes are secondary reporting. Where a primary source exists it is now labelled as such; check the vendor advisory or release notes before acting on any security item.</p>"
+      }
+    ],
+    "updatedAt": "2026-12-24T00:00:00.000Z"
+  },
+  "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction": {
+    "patches": [
+      {
+        "id": "guest-editorial-label-20261224",
+        "op": "prepend",
+        "html": "<p><strong>Guest editorial \u2014 unpaid.</strong> Written by Viorel Ciprian Brisc and published after editorial review. It was not paid for, and links to the author's company are marked nofollow. Our <a href=\"/editorial-standards/\">editorial standards</a> apply.</p>"
+      }
+    ],
+    "updatedAt": "2026-12-24T00:00:00.000Z"
   }
 }
