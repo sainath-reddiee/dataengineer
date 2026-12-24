@@ -61,7 +61,7 @@ const LETTER_REF = /\*\*[a-e](, [a-e])*( and [a-e])? wrong|\*\*Why [a-e] is righ
 // is the recount metric — word count alone understated the cue (bank-wide
 // 42.5% by characters vs 34.3% by words, ties included) because correct
 // options carried longer words, not just more of them.
-const CHAR_PARITY_SETS = new Set(['aws-de-associate', 'snowpro-genai']);
+const CHAR_PARITY_SETS = new Set(['aws-de-associate', 'snowpro-genai', 'databricks-de', 'snowpro-core']);
 // Interview units a practice topic links to must exist (anchor = unit id).
 const interviewUnitIds = (() => {
   const dir = path.join(ROOT, 'src', 'data', 'interview', 'tracks');
@@ -198,6 +198,7 @@ if (!arg) {
   console.log(`Letter references in explanations: ${totals.letterRefs}`);
   console.log(`Topics linked to interview units: ${totals.topicsLinked}/${totals.topics}`);
   if (pct > 40 || pickPct > 35) { console.error('❌ Length cue above threshold (longest >40% or pick-longest >35%)'); allOk = false; }
+  if (charPctAll > 30) { console.error(`❌ Bank-wide character-length cue ${charPctAll.toFixed(1)}% — above the 30% ceiling`); allOk = false; }
 }
 console.log(`\n${allOk ? '✅ All valid' : '❌ Validation failed'}`);
 process.exit(allOk ? 0 : 1);

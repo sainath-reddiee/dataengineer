@@ -27,10 +27,10 @@
     "type": "single",
     "stem": "You have a warehouse that frequently has queued queries during peak hours. Which warehouse setting should you adjust to reduce queuing without manually resizing?",
     "options": [
-      { "id": "a", "text": "Increase WAREHOUSE_SIZE from Medium to Large" },
+      { "id": "a", "text": "Increase WAREHOUSE_SIZE from Medium to Large so each queued query runs faster once it finally starts" },
       { "id": "b", "text": "Enable multi-cluster warehouse with MAX_CLUSTER_COUNT > 1" },
-      { "id": "c", "text": "Set AUTO_SUSPEND to a higher value" },
-      { "id": "d", "text": "Enable query acceleration service" }
+      { "id": "c", "text": "Set AUTO_SUSPEND to a higher value so the warehouse stays warm between peaks" },
+      { "id": "d", "text": "Enable query acceleration service to offload the queued statements" }
     ],
     "correctIds": ["b"],
     "explanation": "Queuing at peak is a concurrency symptom: more statements arrive than one cluster will run at once, even if each statement is individually fast. A **multi-cluster warehouse** with `MAX_CLUSTER_COUNT > 1` adds whole clusters when queries queue and removes them as demand falls, so throughput rises without anyone resizing anything by hand. `MIN_CLUSTER_COUNT` can pre-warm capacity for a predictable morning rush, at the cost of paying for idle clusters.\n\nMoving from Medium to Large makes each query faster but leaves a single cluster's concurrency ceiling roughly where it was, so short dashboard queries still line up behind each other. Raising `AUTO_SUSPEND` only delays shutdown after work finishes; it creates no new capacity. Query Acceleration offloads eligible large scans, not general admission control. Decision rule: slow single query, scale up; many queries waiting, scale out — then verify in warehouse load history whether queued time actually fell.",
@@ -228,10 +228,10 @@
     "type": "single",
     "stem": "What is the primary purpose of a Snowflake Stream object?",
     "options": [
-      { "id": "a", "text": "To continuously load files from a cloud stage" },
+      { "id": "a", "text": "To continuously load files from a cloud stage into a table as soon as they arrive in the bucket" },
       { "id": "b", "text": "To track DML changes (inserts/updates/deletes) on a table for CDC processing" },
-      { "id": "c", "text": "To replicate data to another account, for historical and new data" },
-      { "id": "d", "text": "To store streaming data before ingestion, at the account level" }
+      { "id": "c", "text": "To replicate data to another account, keeping a standby copy in a second region" },
+      { "id": "d", "text": "To store streaming data before ingestion, buffering rows until a COPY loads them" }
     ],
     "correctIds": ["b"],
     "explanation": "A **Stream** is a change-tracking bookmark on a table: it records inserts, updates, and deletes since its offset, exposing them with `METADATA$ACTION` and `METADATA$ISUPDATE` so a downstream `MERGE` can apply exactly the delta. Reading a stream inside a DML transaction consumes it and advances the offset atomically, which is what makes stream-plus-task pipelines safe to retry — either the merge and the offset move together, or neither does.\n\nLoading files is Snowpipe's job, replication moves data between accounts, and a stream stores no payload of its own beyond relying on the source table's change history. The failure mode is neglect: if nobody consumes a stream within the table's retention window, it goes stale and the delta is lost, forcing a full reload. Monitor stream staleness like any other pipeline freshness signal.",
@@ -479,10 +479,10 @@
     "type": "single",
     "stem": "You are designing role-based access for an analytics org with hundreds of users and dozens of databases. Which approach best follows Snowflake's recommended functional-role pattern for maintainability and least privilege?",
     "options": [
-      { "id": "a", "text": "Grant ACCOUNTADMIN directly to each analyst and rotate it quarterly, as part of the security & access control setup for the whole team" },
-      { "id": "b", "text": "Create one custom role per user, each granted USAGE + SELECT on the schemas they need — using the settings inherited from the parent configuration" },
-      { "id": "c", "text": "Create access roles (e.g. DB_SALES_R, DB_SALES_RW) that hold object privileges; create functional roles (ANALYST, DATA_ENGINEER, FINANCE) that are granted the relevant access roles; grant functional roles to users" },
-      { "id": "d", "text": "Grant SYSADMIN to all users and rely on masking policies to restrict sensitive data — across the security & access control configuration rather than a single object" }
+      { "id": "a", "text": "Grant ACCOUNTADMIN directly to each analyst and rotate it quarterly, relying on audit logs to catch misuse after the fact" },
+      { "id": "b", "text": "Create one custom role per user, each granted USAGE + SELECT on the schemas they need, maintained individually as people change teams, with no shared role definitions to reuse" },
+      { "id": "c", "text": "Access roles (DB_SALES_R, DB_SALES_RW) hold object privileges; functional roles (ANALYST, DATA_ENGINEER, FINANCE) are granted access roles; users get functional roles" },
+      { "id": "d", "text": "Grant SYSADMIN to all users and rely on masking policies to restrict sensitive data, accepting broad object-creation rights" }
     ],
     "correctIds": ["c"],
     "explanation": "Snowflake's reference pattern is a **two-tier role model**: **access roles** own fine-grained object privileges (USAGE on database/schema, SELECT/INSERT/UPDATE on tables, separated read vs write), and **functional roles** map to job families (ANALYST, DATA_ENGINEER, FINANCE_ANALYST) and are granted the access roles relevant to that function. Users only ever hold functional roles. This gives clean least privilege, one place per object to audit, and scales as users change teams - you simply grant them a different functional role. Access roles form a reusable privilege library.\n\n**Why “Grant ACCOUNTADMIN directly to each analyst and…” is wrong:** ACCOUNTADMIN is the most privileged role in the account (includes SECURITYADMIN + SYSADMIN and bypasses most governance). Best practice is to restrict it to a handful of break-glass operators with MFA. Granting it broadly destroys least privilege and is a common audit finding.\n\n**Why “Create one custom role per user, each…” is wrong:** per-user roles is an explicit anti-pattern - O(users x objects) grants, impossible to audit, breaks entirely when people change teams, and the SECURITYADMIN-level work to rewire on every change becomes unmanageable.\n\n**Why “Grant SYSADMIN to all users and rely…” is wrong:** SYSADMIN sits at the top of the object-ownership hierarchy (owns databases and warehouses). Granting it broadly hands out DDL, not just DML. Masking policies protect *values* inside columns - they do not substitute for object-level access control.",
@@ -753,10 +753,10 @@
     "type": "single",
     "stem": "An organization wants to fail over their Snowflake account between AWS us-east-1 and AWS us-west-2 with minimum RPO. Which Snowflake feature supports this?",
     "options": [
-      { "id": "a", "text": "Zero-copy cloning of the database" },
+      { "id": "a", "text": "Zero-copy cloning of the database into a second account in the other region" },
       { "id": "b", "text": "Database replication with failover groups (Client Redirect)" },
-      { "id": "c", "text": "External tables pointing at replicated S3 buckets" },
-      { "id": "d", "text": "Snowpipe Streaming into both regions simultaneously" }
+      { "id": "c", "text": "External tables pointing at replicated S3 buckets in both regions" },
+      { "id": "d", "text": "Snowpipe Streaming into both regions simultaneously, keeping two independent copies of every table in sync" }
     ],
     "correctIds": ["b"],
     "explanation": "Cross-region disaster recovery is built from **replication groups and failover groups with Client Redirect**. You replicate databases — and, in a failover group, the account objects around them: users, roles, warehouses, resource monitors, shares — to a secondary account in the other region on a refresh schedule, and applications connect through a redirect URL that Snowflake repoints at whichever account is currently primary. Minimum RPO is then a function of replication frequency and how much change each refresh must ship.\n\nA zero-copy clone never leaves its account, so it cannot survive a regional loss. External tables over replicated buckets replicate files but not Snowflake metadata, RBAC, or grants, leaving you to rebuild the account by hand during an incident. Dual-writing with Snowpipe Streaming duplicates ingestion logic and still skips account objects. DR rule: replicate the account, rehearse the failover, and measure actual RPO in the rehearsal rather than trusting the schedule.",
@@ -821,10 +821,10 @@
     "type": "single",
     "stem": "A data engineer trains a scikit-learn model inside a Snowpark Python stored procedure and hits memory errors on a Standard Large warehouse. Which warehouse configuration is the RECOMMENDED fix?",
     "options": [
-      { "id": "a", "text": "Scale up to Standard XXL" },
+      { "id": "a", "text": "Scale up to Standard XXL, adding more standard nodes until the Python process has room to fit" },
       { "id": "b", "text": "Create a Snowpark-optimized warehouse with WAREHOUSE_TYPE = SNOWPARK-OPTIMIZED" },
-      { "id": "c", "text": "Enable multi-cluster with MIN_CLUSTER_COUNT = 3" },
-      { "id": "d", "text": "Set QUERY_ACCELERATION_MAX_SCALE_FACTOR = 8" }
+      { "id": "c", "text": "Enable multi-cluster with MIN_CLUSTER_COUNT = 3 so the training spreads across clusters" },
+      { "id": "d", "text": "Set QUERY_ACCELERATION_MAX_SCALE_FACTOR = 8 to borrow serverless compute" }
     ],
     "correctIds": ["b"],
     "explanation": "Memory-bound Python fails differently from SQL: a scikit-learn fit inside a stored procedure needs RAM on the node executing it, and a standard warehouse's per-node memory profile is tuned for relational operators, not for holding a training matrix in a single process. **Snowpark-optimized warehouses** (`WAREHOUSE_TYPE = 'SNOWPARK-OPTIMIZED'`) provide far more memory per node at the same T-shirt size, which is the direct fix for out-of-memory errors in Python, Java, or Scala UDFs and procedures.\n\nScaling a standard warehouse up adds nodes, but a single-threaded Python workload still lives on one of them with the standard memory ceiling. Multi-cluster adds concurrency, not per-query memory. Query Acceleration offloads scan, filter, and aggregate work to a serverless pool and does nothing for code running inside your procedure. Start with a Medium Snowpark-optimized warehouse, measure, and keep it separate from SQL warehouses so ML jobs and dashboards stop sizing each other.",
@@ -931,10 +931,10 @@
     "type": "single",
     "stem": "An admin wants to HARD-STOP a warehouse when it hits its monthly credit quota (not just notify). Which resource monitor action achieves this?",
     "options": [
-      { "id": "a", "text": "NOTIFY, at the account level" },
-      { "id": "b", "text": "SUSPEND (default)" },
-      { "id": "c", "text": "SUSPEND_IMMEDIATE, on a fixed schedule" },
-      { "id": "d", "text": "ALERT_ONLY, for the whole pipeline" }
+      { "id": "a", "text": "NOTIFY — email the admins, but queries keep running" },
+      { "id": "b", "text": "SUSPEND — graceful stop once running queries finish" },
+      { "id": "c", "text": "SUSPEND_IMMEDIATE" },
+      { "id": "d", "text": "ALERT_ONLY — log the breach without stopping anything" }
     ],
     "correctIds": ["c"],
     "explanation": "Resource monitors enforce credit quotas with escalating triggers, and the trigger action decides how hard the stop is. **SUSPEND_IMMEDIATE** aborts running queries and suspends the warehouse the moment the threshold is crossed — the true hard stop for a runaway workload or a hard monthly ceiling. It is deliberately brutal: in-flight work is lost and must be retried, which is the point when the alternative is an unbounded bill.\n\nPlain SUSPEND is the graceful version, letting running statements finish before the warehouse stops accepting work; it overshoots the quota by however long those queries run. NOTIFY only emails account administrators and stops nothing, and ALERT_ONLY is not a real trigger. Production pattern: layer them — notify at 75 percent, suspend at 100, suspend-immediate only where overspend is genuinely worse than aborted work, such as sandbox accounts.",
@@ -975,10 +975,10 @@
     "type": "single",
     "stem": "A Medium warehouse shows high concurrency queuing even though CPU utilization is low. You have already confirmed the warehouse is single-cluster. Which setting should you tune FIRST?",
     "options": [
-      { "id": "a", "text": "Increase WAREHOUSE_SIZE to Large" },
-      { "id": "b", "text": "Lower STATEMENT_QUEUED_TIMEOUT_IN_SECONDS" },
+      { "id": "a", "text": "Increase WAREHOUSE_SIZE to Large, buying more CPU for a warehouse that is not CPU-bound" },
+      { "id": "b", "text": "Lower STATEMENT_QUEUED_TIMEOUT_IN_SECONDS so queued queries fail faster" },
       { "id": "c", "text": "Raise MAX_CONCURRENCY_LEVEL (or enable multi-cluster)" },
-      { "id": "d", "text": "Enable AUTO_SUSPEND = 60" }
+      { "id": "d", "text": "Enable AUTO_SUSPEND = 60 so the warehouse restarts with a clear queue" }
     ],
     "correctIds": ["c"],
     "explanation": "High queuing with low CPU means queries are waiting for **permission to run**, not for compute: the cluster is at its concurrency ceiling — `MAX_CONCURRENCY_LEVEL`, default 8 statements — while the nodes sit underused because each statement is small. Raising that level lets more small queries share the cluster, and enabling multi-cluster adds whole clusters when even that is not enough. Either attacks the actual bottleneck directly.\n\nResizing to Large buys CPU the workload demonstrably is not using and leaves the admission ceiling where it was, so the queue persists at a higher hourly rate. Lowering the queued-statement timeout merely converts waiting into failures. `AUTO_SUSPEND` governs idle shutdown and is irrelevant mid-rush. Caution in the other direction: raising concurrency too far on memory-hungry queries invites spilling, so increase in steps and watch both queued time and spill in query history.",
@@ -1019,9 +1019,9 @@
     "type": "single",
     "stem": "Which of these is NOT a real Snowflake stage type?",
     "options": [
-      { "id": "a", "text": "User stage (@~)" },
-      { "id": "b", "text": "Table stage (@%mytable)" },
-      { "id": "c", "text": "Named internal stage" },
+      { "id": "a", "text": "User stage (@~) — one per user, for personal file uploads" },
+      { "id": "b", "text": "Table stage (@%mytable) — bound to a single table's load history" },
+      { "id": "c", "text": "Named internal stage — created explicitly and shared by grants" },
       { "id": "d", "text": "Warehouse stage (@!mywarehouse)" }
     ],
     "correctIds": ["d"],
@@ -1063,10 +1063,10 @@
     "type": "single",
     "stem": "Which scenario BEST justifies using Snowpipe instead of batched COPY INTO?",
     "options": [
-      { "id": "a", "text": "Nightly 4-hour warehouse-bound COPY of billions of rows" },
+      { "id": "a", "text": "Nightly 4-hour warehouse-bound COPY of billions of rows from a stage, reconciled as one batch" },
       { "id": "b", "text": "Sub-minute availability of micro-batches arriving continuously in S3" },
-      { "id": "c", "text": "One-time bulk historical migration from RDS" },
-      { "id": "d", "text": "Ad-hoc CSV upload from a data scientist's laptop" }
+      { "id": "c", "text": "One-time bulk historical migration from RDS, loaded once and never repeated" },
+      { "id": "d", "text": "Ad-hoc CSV upload from a data scientist's laptop for a quick analysis" }
     ],
     "correctIds": ["b"],
     "explanation": "Snowpipe earns its keep when files arrive **continuously** and each micro-batch should be queryable within about a minute: cloud notifications trigger serverless loads as files land in S3, with no warehouse to keep warm and no scheduler polling for work. Freshness is the product being bought, and the billing follows the serverless ingestion meter rather than warehouse credits.\n\nA nightly four-hour bulk load is the opposite shape — a scheduled warehouse `COPY INTO` is cheaper, easier to retry as a unit, and trivially reconciled. A one-time historical migration needs no standing ingestion infrastructure at all. A scientist's ad-hoc CSV belongs in a user stage with a manual COPY. The decision rule is arrival pattern plus freshness requirement: continuous and urgent means Snowpipe, batch and predictable means COPY, and in both cases monitor load history because silent stalls, not slow loads, cause the incidents.",
@@ -1196,10 +1196,10 @@
     "type": "single",
     "stem": "Which authentication method is RECOMMENDED for a non-interactive service account that runs Airflow DAGs against Snowflake?",
     "options": [
-      { "id": "a", "text": "Username + password" },
+      { "id": "a", "text": "Username + password, stored in the Airflow connection and rotated by hand when it expires" },
       { "id": "b", "text": "Key-pair authentication (RSA private key)" },
-      { "id": "c", "text": "SSO via SAML" },
-      { "id": "d", "text": "OAuth external with browser flow" }
+      { "id": "c", "text": "SSO via SAML, with the DAG completing a browser-based login flow" },
+      { "id": "d", "text": "OAuth external with browser flow, refreshed interactively by an operator" }
     ],
     "correctIds": ["b"],
     "explanation": "A non-interactive service account needs authentication with no human in the loop, and **key-pair authentication** is Snowflake's recommended pattern: the service holds an RSA private key, signs a JWT, and Snowflake verifies it against the public key registered on the user. It is rotatable — register a second key, cut over, remove the first — supported across drivers and orchestrators like Airflow, and leaves no password to leak, reuse, or expire at 2 a.m. before a critical DAG.\n\nUsername-plus-password is the legacy path Snowflake is actively retiring for service users, and it fails any serious security review. SAML SSO and browser-flow OAuth both assume an interactive human completing a login, which a scheduler cannot do. Operational rules: one key pair per service account, private key in a secrets manager rather than in code or DAG files, and a calendar reminder for rotation before it becomes an emergency.",
@@ -1438,10 +1438,10 @@
     "type": "single",
     "stem": "A STREAM on a standard table tracks which of the following?",
     "options": [
-      { "id": "a", "text": "Only INSERTs, at the account level" },
+      { "id": "a", "text": "Only INSERTs, with updates and deletes invisible to the consuming pipeline unless it rescans the whole table" },
       { "id": "b", "text": "INSERTs, UPDATEs, DELETEs (with METADATA$ACTION and METADATA$ISUPDATE)" },
-      { "id": "c", "text": "DDL changes on the table" },
-      { "id": "d", "text": "Just the current row count" }
+      { "id": "c", "text": "DDL changes on the table, such as columns added or dropped" },
+      { "id": "d", "text": "Just the current row count, updated after each committed transaction" }
     ],
     "correctIds": ["b"],
     "explanation": "A standard stream captures the full DML delta on its table — **inserts, updates, and deletes** — presenting each changed row with `METADATA$ACTION` (`INSERT` or `DELETE`) and `METADATA$ISUPDATE`, where an update appears as a delete-plus-insert pair flagged as such. A consuming `MERGE` uses those columns to apply inserts, updates, and deletes to a target in one set-based statement, and committing that statement advances the stream offset atomically with the merge.\n\nInsert-only tracking exists but is a different flavour, created with `APPEND_ONLY = TRUE`, suited to immutable event tables. DDL changes are not tracked — a stream will not tell you a column was added. And a stream is not a counter or a copy of the table; it is a bookmark into change history, which is why an unconsumed stream eventually goes stale when retention passes. Check `SYSTEM$STREAM_HAS_DATA` before running merge logic, and alert on staleness.",

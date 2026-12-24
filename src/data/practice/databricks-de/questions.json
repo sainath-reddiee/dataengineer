@@ -27,10 +27,10 @@
     "type": "single",
     "stem": "A query frequently filters a 1TB Delta table on the `customer_id` column and is slow due to reading many small files. Which combination of commands should you run?",
     "options": [
-      { "id": "a", "text": "VACUUM then ANALYZE" },
+      { "id": "a", "text": "VACUUM then ANALYZE, to delete stale files and refresh table statistics" },
       { "id": "b", "text": "OPTIMIZE ... ZORDER BY (customer_id)" },
-      { "id": "c", "text": "REFRESH TABLE then CACHE TABLE" },
-      { "id": "d", "text": "CLONE then MERGE" }
+      { "id": "c", "text": "REFRESH TABLE then CACHE TABLE to pin every data file in executor memory" },
+      { "id": "d", "text": "CLONE then MERGE, copying the table before rewriting it in place" }
     ],
     "correctIds": ["b"],
     "explanation": "Two separate problems are stacked here: **too many small files** means excessive file-open and metadata overhead, and **unclustered `customer_id` values** means a filter for one customer may touch files scattered across the whole table. `OPTIMIZE ... ZORDER BY (customer_id)` attacks both in one rewrite: compaction merges small Parquet files into larger target-sized files, and Z-ordering co-locates rows with nearby `customer_id` values so each file's min/max statistics cover a narrow range. Later queries can then skip most files through data skipping instead of scanning them.\n\n`VACUUM` only deletes files no longer referenced by the log; it does not reorganise live data, and `ANALYZE` collects statistics without moving rows. `REFRESH`/`CACHE` help repeated reads of already-laid-out data, not a bad physical layout, while `CLONE` plus `MERGE` copies or rewrites rows without clustering them. One caution: Z-ordering helps selective filters on that column, but rewriting 1 TB to cluster on a column nobody filters on is pure cost — cluster on the columns your predicates and joins actually use.",
@@ -127,10 +127,10 @@
     "type": "single",
     "stem": "Which PySpark operation triggers a shuffle (wide transformation)?",
     "options": [
-      { "id": "a", "text": "filter(), at the account level" },
-      { "id": "b", "text": "select(), on a fixed schedule" },
-      { "id": "c", "text": "groupBy().agg(), for the whole pipeline" },
-      { "id": "d", "text": "withColumn(), across the whole account" }
+      { "id": "a", "text": "filter() — drops rows within each existing partition" },
+      { "id": "b", "text": "select() — projects columns within each existing partition" },
+      { "id": "c", "text": "groupBy().agg() — aggregates rows by key" },
+      { "id": "d", "text": "withColumn() — adds a derived column row by row, partition by partition" }
     ],
     "correctIds": ["c"],
     "explanation": "The narrow/wide distinction is about **where output partitions get their input**. A narrow transformation computes each output partition from a single input partition, so work stays local to one executor: `filter` drops rows in place, `select` projects columns, and `withColumn` adds a derived column row by row. None of them needs to move data across the network.\n\n`groupBy().agg()` is wide because all rows sharing a key must meet on the same partition before the aggregate is final. Spark therefore shuffles: it writes shuffle files, transfers them across the network, and sorts or hashes them on the receiving side. That is why shuffles dominate job cost and why skew in one key can stall an otherwise parallel job. Two refinements worth keeping: Spark partially aggregates before the shuffle where it can, so the shuffled volume is smaller than the input; and a `groupBy` on an already-partitioned dataset can occasionally avoid re-shuffling. The decision rule is to count shuffles in your plan first — joins, aggregations, `distinct`, and repartitioning are where the money goes.",
@@ -167,10 +167,10 @@
     "type": "single",
     "stem": "Which statement BEST describes the Databricks Lakehouse architecture?",
     "options": [
-      { "id": "a", "text": "A data warehouse with no support for unstructured data — as part of the databricks lakehouse platform setup for the whole team" },
-      { "id": "b", "text": "Unified analytics and ML on open file formats (Delta/Parquet) stored in cloud object storage, with ACID transactions and governance via Unity Catalog" },
-      { "id": "c", "text": "A Hadoop-only compute engine, running on a fixed schedule whether or not new data has arrived" },
-      { "id": "d", "text": "A proprietary columnar store that locks data into Databricks, covering every table in the database, not just the affected one" }
+      { "id": "a", "text": "A data warehouse with no support for unstructured data, kept separate from the lake where raw files land" },
+      { "id": "b", "text": "Unified analytics and ML on open Delta/Parquet in cloud object storage, with ACID transactions and Unity Catalog governance" },
+      { "id": "c", "text": "A Hadoop-only compute engine that requires HDFS underneath and cannot read cloud object storage directly" },
+      { "id": "d", "text": "A proprietary columnar store that locks data into Databricks-only files no other engine can read, governed inside a single workspace only" }
     ],
     "correctIds": ["b"],
     "explanation": "The lakehouse idea is a deliberate merger: keep data in **open formats (Delta/Parquet) on cheap cloud object storage** like a data lake, but add the table management a warehouse provides — ACID transactions and schema enforcement from Delta, central governance and lineage from Unity Catalog, and one compute platform serving SQL analytics, streaming, and ML against the same tables instead of copies exported between systems.\n\nEach wrong option denies one half of that merger. A warehouse with no unstructured support describes the old warehouse boundary; lakehouse tables sit alongside volumes holding images, PDFs, and other files under the same governance. Hadoop-only misdates the platform: Spark is a core engine, but so are Databricks SQL, Photon, and serverless compute, none of which need Hadoop. A proprietary columnar store is the lock-in the design explicitly avoids, since the files and log remain readable by external engines. The honest caveat is that openness is not magic: governance, layout maintenance, and cost control still have to be operated, they just happen on portable data.",
@@ -300,10 +300,10 @@
     "type": "single",
     "stem": "With cluster autoscaling enabled (min=2, max=10 workers), Databricks uses which metric to add/remove workers?",
     "options": [
-      { "id": "a", "text": "CPU utilization of drivers" },
+      { "id": "a", "text": "CPU utilization of the driver node coordinating the job" },
       { "id": "b", "text": "Pending task queue and shuffle activity" },
-      { "id": "c", "text": "Number of notebook cells executed" },
-      { "id": "d", "text": "Random selection per minute" }
+      { "id": "c", "text": "Number of notebook cells executed by all users attached to the cluster" },
+      { "id": "d", "text": "Random selection per minute, independent of queued work" }
     ],
     "correctIds": ["b"],
     "explanation": "Databricks autoscaling watches **work waiting for capacity**: the queue of pending Spark tasks and shuffle activity indicate executors are the bottleneck, so workers are added up to the configured maximum; when executors sit idle, they are removed down to the minimum. Optimised autoscaling makes those decisions faster, which matters for interactive clusters where a human is waiting on a cell.\n\nDriver CPU is the wrong signal because the driver coordinates rather than processes partitions — a busy driver often means a `collect()` or a huge plan, problems more workers cannot fix. Cell counts measure human activity, not load, and nothing about scaling is random. The failure mode to remember is that autoscaling cannot rescue a skewed stage: if one partition holds most of the data, extra workers idle while a single task runs, and the fix is salting, AQE skew handling, or better partitioning. Set min/max bounds deliberately too — an unbounded maximum turns a runaway query into a runaway bill, and a high minimum quietly reintroduces the idle cost autoscaling was meant to remove.",
@@ -344,10 +344,10 @@
     "type": "single",
     "stem": "Which feature lets you sync Databricks notebooks with a remote Git provider (GitHub/GitLab/Azure DevOps) for version control?",
     "options": [
-      { "id": "a", "text": "Workspace Files only" },
+      { "id": "a", "text": "Workspace Files only, with no remote repository attached to the workspace" },
       { "id": "b", "text": "Databricks Git folders (formerly Repos)" },
-      { "id": "c", "text": "DBFS zip export" },
-      { "id": "d", "text": "Unity Catalog Volumes" }
+      { "id": "c", "text": "DBFS zip export, downloaded and re-uploaded by hand each release" },
+      { "id": "d", "text": "Unity Catalog Volumes, which govern file access but do not sync with Git" }
     ],
     "correctIds": ["b"],
     "explanation": "**Databricks Git folders** (formerly Repos) clone a remote Git repository — GitHub, GitLab, Azure DevOps, Bitbucket — into the workspace, so notebooks and files can be pulled, committed, and pushed with normal branch workflows, authenticated by OAuth or a personal access token. That is what makes code review, CI checks, and deployment from a branch possible instead of notebooks being edited in place with no history.\n\nWorkspace Files alone is just storage: notebooks live there, but nothing syncs them to a remote. Exporting a DBFS zip is a manual, one-way snapshot that loses commit history and invites divergence between the zip and the workspace. Unity Catalog Volumes store governed data files, not source code under version control. The working discipline that follows: treat the Git repository as the source of truth and the workspace clone as a checkout. Editing production notebooks directly in a workspace folder that nobody commits is the Databricks equivalent of editing files on a server — it works until the day you need to know what changed.",
@@ -432,10 +432,10 @@
     "type": "single",
     "stem": "Delta Lake provides ACID transactions on top of cloud object storage. The transaction log is stored:",
     "options": [
-      { "id": "a", "text": "Inside the Parquet files' footers, for historical and new data" },
-      { "id": "b", "text": "In the _delta_log/ subdirectory as JSON commit files (with periodic Parquet checkpoints)" },
-      { "id": "c", "text": "In the Hive metastore only, handled downstream by whoever consumes the output" },
-      { "id": "d", "text": "As rows inside each table, for every run that touches Delta Lake" }
+      { "id": "a", "text": "Inside the Parquet files' footers, so each data file carries the full commit history of the whole table" },
+      { "id": "b", "text": "In the _delta_log/ subdirectory as JSON commit files and periodic Parquet checkpoints" },
+      { "id": "c", "text": "In the Hive metastore only, with no log files written beside the table data" },
+      { "id": "d", "text": "As rows inside each table, mixed in with the user data they describe" }
     ],
     "correctIds": ["b"],
     "explanation": "Every Delta table carries a **`_delta_log` directory** beside its data files. Each commit writes one ordered JSON file — `00000000000000000042.json` and so on — recording actions such as add this file, remove that file, change this metadata. A reader reconstructs the table at a version by replaying those actions, and periodically (every 10 commits by default) a Parquet checkpoint summarises the log so replay stays fast on tables with long histories. Atomicity comes from the commit protocol: a writer either succeeds in creating the next numbered log file, making all its file changes visible at once, or it does not, and nothing changes.\n\nThat mechanism rules out the alternatives. Parquet footers describe a single file's columns and statistics; they know nothing about which files belong to which table version. The Hive metastore historically held table definitions, but Delta's state lives with the data, which is why the table stays transactional even outside Databricks. Storing the log as rows inside the table would be circular — you would need a transaction to read the transaction record. When you debug a Delta table, `DESCRIBE HISTORY` is reading this log for you.",
@@ -454,10 +454,10 @@
     "type": "single",
     "stem": "You often filter a Delta table by `region` and `customer_id`. Which command co-locates rows so scans prune more files?",
     "options": [
-      { "id": "a", "text": "OPTIMIZE sales — for historical and new data" },
+      { "id": "a", "text": "OPTIMIZE sales (file compaction only, no clustering columns specified)" },
       { "id": "b", "text": "OPTIMIZE sales ZORDER BY (region, customer_id)" },
-      { "id": "c", "text": "VACUUM sales, through the platform defaults" },
-      { "id": "d", "text": "ANALYZE TABLE sales COMPUTE STATISTICS" }
+      { "id": "c", "text": "VACUUM sales, deleting files that are no longer referenced by the log" },
+      { "id": "d", "text": "ANALYZE TABLE sales COMPUTE STATISTICS for the query optimizer" }
     ],
     "correctIds": ["b"],
     "explanation": "Filtering by `region` and `customer_id` is fast only if files can be **skipped**, and skipping works through per-file min/max statistics: a file is read only if the filter value could fall inside its recorded ranges. In an unclustered table every file spans all regions and a wide range of customers, so almost nothing is skipped. `OPTIMIZE sales ZORDER BY (region, customer_id)` rewrites the data so rows with similar values on those columns land in the same files, narrowing each file's ranges until most files can be pruned for a selective filter. It also compacts small files as a side effect.\n\nPlain `OPTIMIZE` compacts but preserves the existing row distribution, so ranges stay wide and skipping stays weak. `VACUUM` deletes unreferenced files and does not move live rows at all. `ANALYZE TABLE ... COMPUTE STATISTICS` refreshes statistics the optimiser uses for planning; it does not rewrite data into a better layout. Two cautions: Z-ordering effectiveness drops as you add columns, so keep the list short and ordered by filter selectivity, and on newer tables liquid clustering is the successor mechanism for the same goal.",
@@ -476,10 +476,10 @@
     "type": "single",
     "stem": "You run `VACUUM orders RETAIN 1 HOURS`. Why does Databricks throw a safety error by default?",
     "options": [
-      { "id": "a", "text": "VACUUM always requires a locked cluster, running on a fixed schedule whether or not new data has arrived" },
-      { "id": "b", "text": "Retention under 7 days can delete files needed for concurrent readers / Time Travel; override with spark.databricks.delta.retentionDurationCheck.enabled = false" },
-      { "id": "c", "text": "VACUUM is not supported on external tables, relying on the built-in defaults for retries and timeouts" },
-      { "id": "d", "text": "VACUUM requires MANAGE grant only, applied to the whole pipeline instead of the step that needs it, and at the account level" }
+      { "id": "a", "text": "VACUUM always requires a locked cluster, and Databricks blocks it whenever another job might still be reading the table at that moment" },
+      { "id": "b", "text": "Under 7 days can delete files readers/Time Travel still need; override: spark.databricks.delta.retentionDurationCheck.enabled=false" },
+      { "id": "c", "text": "VACUUM is not supported on external tables, so the command is rejected before it can delete anything" },
+      { "id": "d", "text": "VACUUM requires MANAGE grant only, and the safety check is really a privilege check that any table owner can bypass at will" }
     ],
     "correctIds": ["b"],
     "explanation": "`VACUUM orders RETAIN 1 HOURS` asks Delta to physically delete files that left the table more than an hour ago, and Databricks refuses by default because that can destroy data still legitimately reachable: a reader scanning an older snapshot, a streaming query that has not consumed that version, or a time-travel/`RESTORE` request inside the window you are about to erase. The guard is the **7-day retention safety check**, and bypassing it requires explicitly setting `spark.databricks.delta.retentionDurationCheck.enabled = false` — a deliberate acknowledgement that you accept the risk.\n\nThe other options invent restrictions that do not exist. VACUUM does not need a specially locked cluster; it runs as a normal maintenance command, though you should still avoid racing it against heavy write traffic. It is supported on external tables, where it deletes files at the external location. And while you need appropriate privileges to run it, a `MANAGE` grant is not the reason for this particular error. Treat disabling the check as an incident-recovery move — for example purging accidentally written sensitive data — never as routine storage hygiene.",
@@ -565,9 +565,9 @@
     "stem": "Change Data Feed (CDF) on a Delta table exposes:",
     "options": [
       { "id": "a", "text": "Row-level inserts/updates/deletes with `_change_type`, `_commit_version`, `_commit_timestamp` columns" },
-      { "id": "b", "text": "Only updated rows, no inserts or deletes" },
-      { "id": "c", "text": "Schema changes only" },
-      { "id": "d", "text": "A snapshot at a given timestamp" }
+      { "id": "b", "text": "Only updated rows, with inserts and deletes omitted and no commit metadata columns attached to the change records" },
+      { "id": "c", "text": "Schema changes only, such as columns added, renamed, or dropped" },
+      { "id": "d", "text": "A snapshot at a given timestamp, identical to a Time Travel query" }
     ],
     "correctIds": ["a"],
     "explanation": "Change Data Feed turns a Delta table into a **row-level change stream**: once enabled with `delta.enableChangeDataFeed = true`, updates, deletes, and merges record exactly which rows changed, and readers query them through `table_changes('catalog.schema.tbl', startVersion, endVersion)`. Each change row carries `_change_type` (`insert`, `update_preimage`, `update_postimage`, `delete`), plus `_commit_version` and `_commit_timestamp`, so a downstream pipeline can apply only the deltas instead of rescanning or diffing whole snapshots.\n\nIt is not limited to updates — inserts and deletes are first-class change types, and an update appears as a preimage/postimage pair so consumers can see both states. Schema changes are recorded in the transaction log, not delivered as CDF rows. A snapshot at a timestamp is time travel, a different feature answering a different question. Two operational facts decide whether CDF helps you: it only captures changes made **after** it is enabled, so enabling it today gives no history of yesterday; and change files are subject to retention, so a consumer that falls too far behind can find the versions it needs already vacuumed.",
@@ -608,10 +608,10 @@
     "type": "single",
     "stem": "Liquid Clustering replaces traditional Hive-style partitioning because:",
     "options": [
-      { "id": "a", "text": "It requires manual partition pruning, on the schedule the platform chooses rather than your own" },
-      { "id": "b", "text": "It automatically co-locates data on clustering columns without rigid directory partitions, and allows changing clustering keys later" },
-      { "id": "c", "text": "It disables Delta ACID — running on a fixed schedule whether or not new data has arrived" },
-      { "id": "d", "text": "It is only for streaming, applied to the whole pipeline instead of the step that needs it" }
+      { "id": "a", "text": "It requires manual partition pruning on every query and a fixed directory layout chosen when the table is created" },
+      { "id": "b", "text": "It co-locates data on clustering columns without rigid directory partitions, and clustering keys can change later" },
+      { "id": "c", "text": "It disables Delta ACID guarantees and transaction-log commits, trading correctness for faster file-layout maintenance" },
+      { "id": "d", "text": "It is only for streaming tables, where append-only writes make directory partitioning impractical to maintain" }
     ],
     "correctIds": ["b"],
     "explanation": "Hive-style partitioning bakes one column's values into directory paths, which forces hard choices early: partition by a high-cardinality column and you get millions of tiny directories; partition by the wrong column and pruning never fires; change your mind and you rewrite the table. **Liquid clustering** removes the directories and instead co-locates rows into files by clustering keys recorded in Delta metadata, so data skipping prunes files for filters on those keys without a rigid physical hierarchy. Clustering keys can also be changed later — new writes and optimisation follow the new keys, and existing data is gradually reclustered rather than rewritten in one migration.\n\nIt does not require manual partition pruning; pruning is automatic from file statistics, which is the point. ACID semantics are untouched — clustering is a layout feature inside Delta, not a different format. And it is not streaming-only; batch tables are its main beneficiary, though streaming writes benefit too. The decision rule: for new Delta tables, prefer liquid clustering on your main filter/join columns over partitioning, reserving partitions for genuinely coarse, stable splits — and even then, question whether clustering alone suffices.",
@@ -630,10 +630,10 @@
     "type": "single",
     "stem": "Two concurrent jobs both write to the same Delta table. Job A appends new rows; Job B deletes old rows where `date < '2024-01-01'`. Will they conflict?",
     "options": [
-      { "id": "a", "text": "Yes, always; Delta serializes all writes, as part of the delta lake setup for the whole team" },
+      { "id": "a", "text": "Yes, always; Delta serializes all writes behind a table lock, so one job must wait for the other to finish" },
       { "id": "b", "text": "No, because append and a disjoint delete on different files do not conflict under Delta's optimistic concurrency" },
-      { "id": "c", "text": "Yes, because Delta has no conflict detection, using the settings inherited from the parent configuration" },
-      { "id": "d", "text": "Only if partition columns differ — triggered by time rather than by the arrival of the data" }
+      { "id": "c", "text": "Yes, because Delta has no conflict detection, so the second writer overwrites the first commit without checking file overlap" },
+      { "id": "d", "text": "Only if partition columns differ — writes to the same partition always conflict, writes elsewhere never do" }
     ],
     "correctIds": ["b"],
     "explanation": "Delta uses **optimistic concurrency**: writers do not lock the table; each prepares its commit against the version it read, and at commit time Delta checks whether a concurrent commit conflicts with it. An append that only adds new files and a delete that removes old files for `date < '2024-01-01'` touch disjoint file sets, so the second committer can rebase onto the first's version and both succeed. Serialising every write behind a lock is the warehouse behaviour Delta deliberately avoids, which is why concurrent ingestion into one table is practical.\n\nBut the safe answer is conditional, and the conditions are the exam-worthy part. Conflicts arise when concurrent transactions modify overlapping files, when one rewrites files the other also rewrote, or when metadata changes collide; the loser gets a concurrent-modification error and must retry. Partition columns differing is not the criterion — file overlap and the operations' read sets are. So design writers to touch disjoint slices where possible, keep transactions short, and make jobs retry-safe, because optimistic concurrency means conflicts are detected and reported, not prevented.",
@@ -653,9 +653,9 @@
     "stem": "You want a `date_partition` column automatically derived from `event_ts` without writing ETL logic. Which Delta feature?",
     "options": [
       { "id": "a", "text": "Generated columns via `GENERATED ALWAYS AS (CAST(event_ts AS DATE))`" },
-      { "id": "b", "text": "A scheduled job updating the column" },
-      { "id": "c", "text": "Materialized view only, for historical and new data" },
-      { "id": "d", "text": "It's not possible — for every run that touches `date_partition`" }
+      { "id": "b", "text": "A scheduled job updating the column after each load, backfilling rows the writers left null" },
+      { "id": "c", "text": "Materialized view only, recomputing the derived column on every refresh cycle" },
+      { "id": "d", "text": "It's not possible — every column value must be supplied explicitly by the writer" }
     ],
     "correctIds": ["a"],
     "explanation": "A **generated column** is declared in the table definition — `date_partition DATE GENERATED ALWAYS AS (CAST(event_ts AS DATE))` — and Delta computes its value from other columns at write time. Every writer gets the derivation for free and identically, with no ETL step to forget or implement inconsistently, and because the expression is known to the engine, queries filtering on `event_ts` ranges can still prune using the generated column when it is used for partitioning or clustering.\n\nA scheduled job updating the column afterwards creates a window where rows exist without correct values, plus a second writer racing the first. A materialised view can derive the column, but then consumers must query the view and you maintain a second object for what is really a column property. Saying it is impossible misses a standard Delta feature. Constraints to respect: the expression must be deterministic and use supported functions, and you cannot insert an arbitrary value into a generated column — it is derived, always. Use generated columns for mechanical derivations like dates and buckets; keep business logic that changes over time in the pipeline, where it can be versioned.",
@@ -697,9 +697,9 @@
     "stem": "Your streaming writes produced 500,000 small Parquet files in a Delta table. Queries are slow. Which remediation is MOST effective?",
     "options": [
       { "id": "a", "text": "Enable auto-optimize (optimizeWrite + autoCompact) and/or run OPTIMIZE periodically" },
-      { "id": "b", "text": "Disable statistics collection, for historical and new data" },
-      { "id": "c", "text": "Drop all indexes — handled downstream by whoever consumes the output" },
-      { "id": "d", "text": "Switch to CSV — at the account level" }
+      { "id": "b", "text": "Disable statistics collection so queries stop reading file metadata and skip straight to scanning the raw Parquet data" },
+      { "id": "c", "text": "Drop all indexes — Delta maintains a B-tree index per file that is slowing the scans down" },
+      { "id": "d", "text": "Switch to CSV, which has no per-file footer overhead to read" }
     ],
     "correctIds": ["a"],
     "explanation": "Half a million small Parquet files hurt twice: queries spend their time opening files and reading footers instead of scanning data, and file statistics become so fragmented that data skipping loses precision. The remediation works at both ends. **`OPTIMIZE`** compacts existing small files into larger ones now; **auto-optimize** prevents recurrence — `optimizeWrite` shuffles data before writing so files come out balanced and larger, and `autoCompact` runs a lightweight compaction after writes that produced small files. On managed tables, predictive optimisation can schedule this maintenance automatically.\n\nDisabling statistics collection makes skipping worse, not better. Dropping indexes is a category error — Delta has no classic B-tree indexes to drop; its performance comes from layout and statistics. Switching to CSV abandons columnar pruning, compression, and transactions to solve a file-count problem. The root-cause question matters as much as the fix: streaming writes with tiny micro-batches, over-partitioning, and excessive shuffle partitions all manufacture small files continuously. Compact the table, then fix the writer — trigger intervals, partition choices, and shuffle settings — or you will be compacting forever.",
@@ -719,9 +719,9 @@
     "stem": "An analyst accidentally ran DELETE FROM orders; 2 million rows gone. The table has default retention. Which recovery is simplest?",
     "options": [
       { "id": "a", "text": "Run RESTORE TABLE orders TO VERSION AS OF <prior_version>" },
-      { "id": "b", "text": "Drop the table and re-ingest from source" },
-      { "id": "c", "text": "Rerun the DELETE in reverse" },
-      { "id": "d", "text": "Contact Databricks support for a backup" }
+      { "id": "b", "text": "Drop the table and re-ingest from source, replaying every load since the table was first created" },
+      { "id": "c", "text": "Rerun the DELETE in reverse, re-inserting rows from the transaction log" },
+      { "id": "d", "text": "Contact Databricks support for a backup restored from their internal copy" }
     ],
     "correctIds": ["a"],
     "explanation": "Because the accidental `DELETE` was itself a Delta commit, the pre-delete state still exists as the previous table version, and **`RESTORE TABLE orders TO VERSION AS OF <prior_version>`** atomically makes that version current again. No data is copied; the log simply gains a new commit pointing at the earlier file set, so recovery takes seconds and is itself reversible. Find the right version with `DESCRIBE HISTORY orders`, choosing the version before the delete commit.\n\nDropping and re-ingesting from source is hours of work, loses any corrections applied since ingestion, and depends on the source still holding the data. There is no reverse delete to rerun — the rows are gone from the current version, which is the whole problem. Support cannot restore what the platform already lets you restore yourself. The boundary condition is retention: `RESTORE` works only while the old files survive, so once `VACUUM` passes the retention window the version is unrecoverable. That is the practical argument for keeping retention at 7 days or longer on tables where human error is a realistic failure mode.",
@@ -762,10 +762,10 @@
     "type": "single",
     "stem": "What is the DEFAULT isolation level for Delta tables on Databricks?",
     "options": [
-      { "id": "a", "text": "READ UNCOMMITTED" },
-      { "id": "b", "text": "WriteSerializable, at the account level" },
-      { "id": "c", "text": "Snapshot, on a fixed schedule" },
-      { "id": "d", "text": "NONE, for the whole pipeline" }
+      { "id": "a", "text": "READ UNCOMMITTED — readers may see uncommitted writes" },
+      { "id": "b", "text": "WriteSerializable" },
+      { "id": "c", "text": "Snapshot isolation, with full read-write conflict checks" },
+      { "id": "d", "text": "NONE — no isolation or conflict detection at all" }
     ],
     "correctIds": ["b"],
     "explanation": "Delta's default isolation level on Databricks is **WriteSerializable**. Readers always see a consistent snapshot of one table version — never a half-committed write — and concurrent writes are checked so their combined effect is equivalent to some serial order of those writes. What WriteSerializable relaxes, compared with full **Serializable**, is read-write conflict detection: a transaction that read data another transaction then changed may still commit, provided the writes themselves serialise. That relaxation is what allows an append and a delete on disjoint data to proceed concurrently instead of one failing.\n\n`READ UNCOMMITTED` would expose uncommitted data, which Delta never does. `Snapshot` names the read mechanism rather than the table's isolation setting. `NONE` would mean no guarantees at all. You can tighten a table to Serializable via the `delta.isolationLevel` property when correctness depends on reads being stable against concurrent writes — some merge patterns want that — but expect more concurrent-modification failures and retries in exchange. The decision is per-table: default WriteSerializable for throughput, Serializable only where you can name the anomaly you are preventing.",
@@ -807,9 +807,9 @@
     "stem": "You need to create a Delta table at an external UC-governed location. Which clause do you use?",
     "options": [
       { "id": "a", "text": "CREATE TABLE foo USING DELTA LOCATION 's3://mybucket/foo'" },
-      { "id": "b", "text": "CREATE MANAGED TABLE foo USING DELTA" },
-      { "id": "c", "text": "CREATE TABLE foo USING DELTA STORED AS S3" },
-      { "id": "d", "text": "CREATE EXTERNAL TABLE foo (schema) LOCATION '...'" }
+      { "id": "b", "text": "CREATE MANAGED TABLE foo USING DELTA, with data stored in the catalog's managed storage location" },
+      { "id": "c", "text": "CREATE TABLE foo USING DELTA STORED AS S3, naming the cloud provider as the format" },
+      { "id": "d", "text": "CREATE EXTERNAL TABLE foo (schema) LOCATION '...' with no format clause" }
     ],
     "correctIds": ["a"],
     "explanation": "A table becomes **external** when its definition includes a `LOCATION` pointing at storage you control: `CREATE TABLE foo USING DELTA LOCATION 's3://mybucket/foo'`. Under Unity Catalog that location must sit inside a registered external location backed by a storage credential, so access is governed by grants rather than embedded keys. The practical difference from a managed table is lifecycle: dropping an external table removes the catalog entry but leaves the data files in place, while dropping a managed table eventually deletes its data.\n\nOmitting `LOCATION` — the second option's shape — creates a managed table in Unity Catalog-managed storage, the right default when you do not need to own the path. `STORED AS S3` is not Databricks syntax. The fourth option gestures at legacy Hive-style external-table DDL; modern Unity Catalog DDL expresses the same idea with `USING DELTA` plus `LOCATION`, and the option as written is incomplete. Choose external when data must live in a specific bucket, be shared with non-Databricks tools, or survive table drops; choose managed when you want Databricks to handle storage, layout maintenance, and cleanup for you.",
@@ -851,9 +851,9 @@
     "stem": "A streaming query reads a Delta table as a source. What tracks progress so restarts don't reprocess data?",
     "options": [
       { "id": "a", "text": "A per-stream checkpoint directory storing committed Delta versions" },
-      { "id": "b", "text": "The _delta_log alone — at the account level" },
-      { "id": "c", "text": "Spark's in-memory state only, for historical and new data" },
-      { "id": "d", "text": "Nothing - streams always reprocess" }
+      { "id": "b", "text": "The _delta_log alone, which records which versions each streaming query has already consumed" },
+      { "id": "c", "text": "Spark's in-memory state only, rebuilt from the table history on restart" },
+      { "id": "d", "text": "Nothing - streams always reprocess from the earliest version" }
     ],
     "correctIds": ["a"],
     "explanation": "Structured Streaming progress lives in the query's **checkpoint directory**, not in the source table. For a Delta source, each micro-batch records the Delta version range it consumed as offsets in the checkpoint, alongside commit records showing which batches finished. On restart, the query reads the checkpoint, resumes from the next unprocessed version, and — combined with an idempotent sink such as Delta — avoids reprocessing data it already committed.\n\nThe `_delta_log` alone cannot serve this purpose: it describes the table's history, but it does not know which versions *this* query has consumed, and several queries can stream from the same table at different positions. In-memory state vanishes on restart, which is precisely the failure checkpoints exist to survive. Streams certainly do not always reprocess; that would make streaming ingestion into tables unusable. The operational rules follow directly: give every streaming query its own checkpoint location, never share one between queries, and treat deleting a checkpoint as resetting the query's memory — the next start behaves like a brand-new query, with duplicate or missed data depending on the starting-version options.",
@@ -916,10 +916,10 @@
     "type": "single",
     "stem": "Which statement is TRUE of the DataFrame API vs RDDs?",
     "options": [
-      { "id": "a", "text": "RDDs are recommended for most new ETL code; DataFrames are legacy" },
+      { "id": "a", "text": "RDDs are recommended for most new ETL code; DataFrames are legacy and only kept for compatibility with older SQL jobs" },
       { "id": "b", "text": "DataFrames leverage the Catalyst optimizer and Tungsten execution; RDDs bypass both" },
-      { "id": "c", "text": "DataFrames and RDDs have identical APIs and performance" },
-      { "id": "d", "text": "Only RDDs support SQL, handled downstream by whoever consumes the output" }
+      { "id": "c", "text": "DataFrames and RDDs have identical APIs and performance, differing only in naming" },
+      { "id": "d", "text": "Only RDDs support SQL, because DataFrames cannot be registered as temporary views" }
     ],
     "correctIds": ["b"],
     "explanation": "DataFrames carry a schema and a declarative plan, so the **Catalyst optimiser** can reason about them: pushing predicates into scans, pruning unused columns, reordering joins, and choosing join strategies, before **Tungsten** generates efficient code for execution. RDDs are opaque collections of objects with user-supplied functions; Spark can schedule them but cannot see inside the lambdas to optimise, so RDD code pays serialisation and object overhead and forfeits every plan-level optimisation.\n\nThat is why recommending RDDs for new ETL inverts current guidance — DataFrames and SQL are the default, RDDs the escape hatch for genuinely unstructured data or custom partitioning that the structured APIs cannot express. The APIs and performance are not identical; the whole point of the structured layer is that they differ. And SQL is a DataFrame feature, not an RDD one — `spark.sql` returns a DataFrame. A useful mental model: writing DataFrame code is telling Spark *what* result you want and letting it choose how; writing RDD code is specifying the how yourself, including every inefficiency. On Databricks serverless compute the point is enforced — RDD APIs are not even available.",
@@ -961,9 +961,9 @@
     "stem": "A join between a 1 TB fact table and a 50 MB dimension table is slow due to shuffle. Which optimization should you apply?",
     "options": [
       { "id": "a", "text": "Use a broadcast join: broadcast(dim) or set spark.sql.autoBroadcastJoinThreshold high enough" },
-      { "id": "b", "text": "Repartition the fact to 100,000 partitions — for historical and new data" },
-      { "id": "c", "text": "Switch to CSV, handled downstream by whoever consumes the output" },
-      { "id": "d", "text": "Disable Photon — handled upstream before the data reaches this system" }
+      { "id": "b", "text": "Repartition the fact to 100,000 partitions so each task shuffles a smaller slice of the terabyte across the network" },
+      { "id": "c", "text": "Switch to CSV, so the join keys parse faster on every executor during the shuffle" },
+      { "id": "d", "text": "Disable Photon — its vectorized execution is what forces the shuffle in the first place" }
     ],
     "correctIds": ["a"],
     "explanation": "A shuffle join on a 1 TB fact table means redistributing that terabyte across the network so matching keys meet — the most expensive thing Spark does. A **broadcast join** avoids moving the large side entirely: the 50 MB dimension is copied to every executor, held in memory as a hash table, and each fact partition probes it locally. Request it with the `broadcast(dim)` hint, or raise `spark.sql.autoBroadcastJoinThreshold` so Spark chooses it automatically; AQE can also convert a planned shuffle join to broadcast at runtime if a side turns out smaller than estimated.\n\nRepartitioning the fact table to 100,000 partitions adds shuffle and task overhead while solving nothing. CSV makes scans slower and loses statistics. Disabling Photon slows the join operators. Two cautions keep broadcast joins honest: the small side must genuinely fit in executor (and driver, during distribution) memory — broadcasting a table that grew to several gigabytes causes OOM failures worse than the shuffle you avoided; and the default auto-broadcast threshold is only 10 MB, so a 50 MB dimension needs the hint or a raised threshold rather than hope. Check the physical plan for `BroadcastHashJoin` to confirm the strategy actually changed.",
@@ -1027,9 +1027,9 @@
     "stem": "What is the difference between `df.cache()` and `df.persist(StorageLevel.MEMORY_AND_DISK)`?",
     "options": [
       { "id": "a", "text": "cache() is shorthand for persist(MEMORY_AND_DISK); both are equivalent by default" },
-      { "id": "b", "text": "cache() is faster because it is memory-only and never spills" },
-      { "id": "c", "text": "persist() is only for RDDs, at the account level" },
-      { "id": "d", "text": "cache() disables Catalyst — handled downstream by whoever consumes the output" }
+      { "id": "b", "text": "cache() is faster because it is memory-only and never spills, while persist() always writes every partition to disk first" },
+      { "id": "c", "text": "persist() is only for RDDs; DataFrames expose cache() as their sole option" },
+      { "id": "d", "text": "cache() disables Catalyst — cached plans bypass the optimizer on every later action" }
     ],
     "correctIds": ["a"],
     "explanation": "In the DataFrame API, **`cache()` is shorthand for `persist(StorageLevel.MEMORY_AND_DISK)`** — same storage level, same behaviour. Both are lazy: calling either only marks the DataFrame; materialisation happens on the first action, after which reused partitions are served from memory, spilling to disk under pressure rather than being recomputed. `persist` earns its keep when you want a different level, such as `DISK_ONLY` for data too large for memory or a replicated level for fault tolerance.\n\nThe memory-only claim describes RDD `cache()` semantics, not DataFrames — a common cross-API confusion. `persist` is fully available on DataFrames, and neither disables Catalyst; the cached plan is still optimised. The engineering judgement is when *not* to cache: caching a DataFrame used once wastes memory and the materialisation pass; caching everything evicts the entries you actually needed; and on Databricks, the Delta/disk cache may already accelerate repeated scans without explicit caching. Cache when a costly DataFrame is genuinely reused by multiple actions, call `unpersist` when done, and measure — an unexamined `cache()` is a superstition, not an optimisation.",
@@ -1070,10 +1070,10 @@
     "type": "single",
     "stem": "You need a custom transformation in Python. Which option is MOST performant for large data?",
     "options": [
-      { "id": "a", "text": "Row-at-a-time Python UDF" },
-      { "id": "b", "text": "Pandas UDF (vectorized, Arrow-based)" },
+      { "id": "a", "text": "Row-at-a-time Python UDF, serialising every record between the JVM and a Python worker process" },
+      { "id": "b", "text": "Pandas UDF (vectorized, Arrow-based) for every transformation, built-ins included" },
       { "id": "c", "text": "SQL built-ins if available, otherwise Pandas UDF" },
-      { "id": "d", "text": "Convert to RDD and use map()" }
+      { "id": "d", "text": "Convert to RDD and use map(), keeping the logic in plain Python objects" }
     ],
     "correctIds": ["c"],
     "explanation": "The performance ranking is about how much of the work stays inside Spark's optimised engine. **Native SQL/DataFrame functions** run as Catalyst-planned, Tungsten-compiled operators — fastest, and visible to the optimiser for pushdown and code generation. **Pandas UDFs** are the fallback for logic built-ins cannot express: data crosses to Python in Arrow batches and your function processes whole columns vectorised with pandas/NumPy, so per-row overhead is amortised. **Row-at-a-time Python UDFs** serialise every row between JVM and Python and hide the logic from Catalyst entirely — routinely an order of magnitude slower.\n\nThat ordering is why plain pandas UDF is the second-best answer, not the best: reaching for a UDF before checking for a built-in (`regexp_extract`, `when`, window functions, `transform` on arrays) leaves the biggest win unclaimed. Converting to RDD `map` is worse still, forfeiting the structured engine. Two further cautions: UDFs complicate governance and lineage, since the engine cannot see what they compute; and on Unity Catalog shared/serverless compute, arbitrary Python UDFs face restrictions. Treat a UDF as a deliberate, measured exception — prototype with it if needed, then try to eliminate it.",
@@ -1093,9 +1093,9 @@
     "stem": "Which Spark join strategy is the DEFAULT for large-large joins when neither side fits for broadcast?",
     "options": [
       { "id": "a", "text": "Sort-merge join (SMJ)" },
-      { "id": "b", "text": "Nested loop join" },
-      { "id": "c", "text": "Broadcast hash join" },
-      { "id": "d", "text": "Cartesian product" }
+      { "id": "b", "text": "Nested loop join (each row matched against the other side)" },
+      { "id": "c", "text": "Broadcast hash join (small side copied to every executor)" },
+      { "id": "d", "text": "Cartesian product (every row paired with every row)" }
     ],
     "correctIds": ["a"],
     "explanation": "When both join sides are large and neither can be broadcast, Spark's default equi-join strategy is **sort-merge join**: both sides are shuffled on the join key, sorted within partitions, and merged in a streaming pass. It handles arbitrarily large inputs gracefully because the merge needs only the current key group in memory, and the sorted output can serve downstream operations that need ordering. The preference is controlled by `spark.sql.join.preferSortMergeJoin`, on by default.\n\nBroadcast hash join is better when one side is small — that is its precondition, and forcing it on a large side causes executor OOM. Nested loop and cartesian joins are for non-equi conditions or cross joins; on large tables they are quadratic disasters that Spark only chooses when no equi-key exists. Shuffled hash join is the real alternative worth knowing: Spark may pick it when one side is much smaller than the other but still too big to broadcast, building a hash table from the smaller shuffled side. Reading the physical plan — `SortMergeJoin`, `ShuffledHashJoin`, `BroadcastHashJoin` — tells you which strategy you actually got, which beats assuming the default survived contact with your data sizes.",
@@ -1114,10 +1114,10 @@
     "type": "single",
     "stem": "Which file format is RECOMMENDED as the default for new analytic tables on Databricks?",
     "options": [
-      { "id": "a", "text": "CSV, at the account level" },
-      { "id": "b", "text": "JSON, for the whole pipeline" },
+      { "id": "a", "text": "CSV (row-oriented text, no schema enforcement or column pruning)" },
+      { "id": "b", "text": "JSON (nested text records, parsed in full on every scan)" },
       { "id": "c", "text": "Delta (Parquet-based, open-source)" },
-      { "id": "d", "text": "Avro, on a fixed schedule" }
+      { "id": "d", "text": "Avro (row-oriented binary, built for streaming ingestion)" }
     ],
     "correctIds": ["c"],
     "explanation": "**Delta** is the default for analytic tables on Databricks because it layers table semantics on columnar Parquet: compression and column pruning for scan efficiency, per-file statistics for data skipping, ACID transactions, schema enforcement and evolution, time travel, and unified batch/streaming access. It is also the format the platform's optimisations — liquid clustering, deletion vectors, predictive optimisation, Photon — are built around, so choosing it aligns your tables with where the engineering investment goes.\n\nCSV and JSON are row-oriented text: no column pruning, weak typing, no statistics, expensive parsing — acceptable as landing formats from external systems, poor as analytic storage. Avro is a respectable row-based binary format with schema support, well suited to Kafka serialisation and record-at-a-time writes, but analytic queries read whole rows when they need two columns. The pragmatic pattern is format by layer: land data as it arrives, then convert to Delta for anything queried repeatedly. Keeping gold tables in CSV to avoid a conversion step trades a one-time cost for a permanent tax on every query.",
@@ -1137,9 +1137,9 @@
     "stem": "You want to check if a table exists in UC before creating it. Which SQL is idiomatic?",
     "options": [
       { "id": "a", "text": "CREATE TABLE IF NOT EXISTS catalog.schema.tbl ..." },
-      { "id": "b", "text": "BEGIN TRY ... CATCH" },
-      { "id": "c", "text": "IF EXISTS (SELECT 1 FROM tables...) THEN ..." },
-      { "id": "d", "text": "MERGE INTO schema.tbl .., at the account level." }
+      { "id": "b", "text": "BEGIN TRY ... CATCH, catching the error if the table already exists" },
+      { "id": "c", "text": "IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'tbl') THEN CREATE TABLE ..." },
+      { "id": "d", "text": "MERGE INTO schema.tbl ..., which creates the target when it is missing" }
     ],
     "correctIds": ["a"],
     "explanation": "Spark SQL DDL is designed to be idempotent when you ask it to be: **`CREATE TABLE IF NOT EXISTS catalog.schema.tbl ...`** creates the table only when absent and otherwise leaves it untouched, which is what deployment scripts and job setup steps need to be safely rerunnable. The same family includes `DROP TABLE IF EXISTS` and `CREATE OR REPLACE TABLE` for deliberate rebuilds. Fully qualifying the name matters in Unity Catalog, so the check happens against the intended catalog and schema rather than session defaults.\n\n`BEGIN TRY ... CATCH` and procedural `IF EXISTS (...) THEN` blocks are T-SQL/PL-SQL idioms that Spark SQL does not support. `MERGE INTO` operates on rows inside an existing table; it cannot create the table. The trap inside the correct answer: `IF NOT EXISTS` checks existence, not shape — if the table already exists with an outdated schema, the statement silently succeeds and your pipeline fails later, or worse, writes into the wrong structure. For schema-managed deployments, pair idempotent DDL with explicit schema checks or migrations rather than treating existence as correctness.",
@@ -1158,10 +1158,10 @@
     "type": "single",
     "stem": "You have a Machine Learning workload needing pinned library versions. Which Databricks Runtime (DBR) variant do you pick?",
     "options": [
-      { "id": "a", "text": "Standard DBR, using the inherited settings" },
+      { "id": "a", "text": "Standard DBR, with ML libraries installed and pinned manually on every cluster at startup" },
       { "id": "b", "text": "DBR ML (includes MLflow, XGBoost, scikit-learn, etc.)" },
-      { "id": "c", "text": "Photon DBR — for historical and new data" },
-      { "id": "d", "text": "DBR Light — at the account level" }
+      { "id": "c", "text": "Photon DBR — the vectorized engine variant with the ML stack preinstalled" },
+      { "id": "d", "text": "DBR Light — a minimal runtime with only the core Spark libraries" }
     ],
     "correctIds": ["b"],
     "explanation": "Databricks Runtime variants bundle a curated, version-pinned library stack so environments are reproducible. The **ML runtime** ships MLflow, scikit-learn, XGBoost, PyTorch/TensorFlow and related libraries at tested versions, with GPU variants for training — picking it means every cluster of that version gets the identical stack, instead of each job installing its own drifting set of packages.\n\nStandard runtime has Spark and core libraries but not the ML stack, so you would hand-install and pin everything yourself. Photon is an execution-engine option that can be enabled on runtimes, not an ML library bundle; it accelerates SQL/DataFrame operators and does nothing for library pinning. DBR Light is a deprecated variant and not a current choice. The broader decision is reproducibility strategy: runtime variants, cluster libraries with pinned versions, or environment definitions on serverless compute all serve it, but the failure mode is identical — unpinned `pip install latest` in a notebook, so the job that worked in March breaks in April with no code change. Pin versions somewhere explicit, and upgrade runtimes deliberately with tests.",
@@ -1181,9 +1181,9 @@
     "stem": "Hive-style bucketing in Spark is generally NOT recommended on Databricks today. Which feature should you use instead?",
     "options": [
       { "id": "a", "text": "Liquid Clustering or Z-ORDER on Delta tables" },
-      { "id": "b", "text": "DISTRIBUTE BY clause in every query" },
-      { "id": "c", "text": "Manual partitioning on file name" },
-      { "id": "d", "text": "No replacement is needed" }
+      { "id": "b", "text": "DISTRIBUTE BY clause in every query, re-sorting the data at read time instead of fixing the table layout" },
+      { "id": "c", "text": "Manual partitioning on file name, encoding the bucket in each path" },
+      { "id": "d", "text": "No replacement is needed; bucketing still works exactly as before" }
     ],
     "correctIds": ["a"],
     "explanation": "Hive bucketing pre-sorted data into a fixed number of bucket files by hash of a key, so joins on that key could skip shuffles. On Databricks it has been superseded because the bucket count and key are frozen at table creation: as data grows or access patterns change, the layout cannot adapt without a rewrite, and bucketing interacts poorly with Delta's file management. **Liquid clustering** (preferred) or Z-ordering achieves the underlying goal — co-locating rows so filters and joins touch fewer files — through Delta metadata that can be redefined and incrementally maintained by `OPTIMIZE`.\n\nAdding `DISTRIBUTE BY` to every query reshuffles at query time without persisting any layout benefit. Partitioning by file name is not a data organisation strategy at all. And claiming no replacement is needed ignores that the co-location benefit bucketing provided is real — it is the mechanism that aged, not the idea. If you inherit bucketed Hive tables during a migration, the move is to convert to Delta with liquid clustering on the former bucket/join keys and validate that query plans and runtimes hold up, rather than recreating bucketing out of habit.",
@@ -1291,9 +1291,9 @@
     "stem": "When reading a 100-million-row PostgreSQL table via JDBC, which options unlock parallel reads?",
     "options": [
       { "id": "a", "text": "partitionColumn, lowerBound, upperBound, numPartitions" },
-      { "id": "b", "text": "broadcast(true), at the account level" },
-      { "id": "c", "text": "spark.sql.shuffle.partitions only" },
-      { "id": "d", "text": "None; JDBC is always single-threaded" }
+      { "id": "b", "text": "broadcast(true), copying the PostgreSQL table to every executor before reading it" },
+      { "id": "c", "text": "spark.sql.shuffle.partitions only, which parallelises the JDBC source read itself" },
+      { "id": "d", "text": "None; JDBC is always single-threaded, so the only lever is a bigger driver to pull the whole table through one connection" }
     ],
     "correctIds": ["a"],
     "explanation": "A plain JDBC read is a single connection issuing one query — one Spark task reading a 100-million-row table while the cluster idles. Parallelism is unlocked by telling Spark how to slice the table: **`partitionColumn`** (a numeric, date, or timestamp column), **`lowerBound`** and **`upperBound`** defining its range, and **`numPartitions`** for how many concurrent range queries to issue. Spark divides the range into strides and each task runs a `WHERE` clause for its slice, so reads proceed in parallel.\n\nBroadcast options concern joins, not source reads. `spark.sql.shuffle.partitions` sizes shuffles downstream; it cannot parallelise a single-task source. And JDBC is only single-threaded by default, not by nature. Three traps matter in practice: the bounds are used to compute strides, not as filters, so rows outside the bounds still land in the first or last partition; a skewed partition column produces one giant slice and many empty ones; and parallel reads hammer the source database, so `numPartitions` is also a load decision to coordinate with the database owner. Choose a well-distributed, indexed column and a partition count the source can absorb.",
@@ -1334,10 +1334,10 @@
     "type": "single",
     "stem": "Which trigger setting runs a streaming micro-batch exactly ONCE and then stops the query?",
     "options": [
-      { "id": "a", "text": "Trigger.ProcessingTime('1 minute')" },
+      { "id": "a", "text": "Trigger.ProcessingTime('1 minute') — repeated micro-batches on a fixed interval" },
       { "id": "b", "text": "Trigger.Once() (legacy) or Trigger.AvailableNow() (preferred)" },
-      { "id": "c", "text": "Trigger.Continuous('1 second')" },
-      { "id": "d", "text": "No trigger specified" }
+      { "id": "c", "text": "Trigger.Continuous('1 second') — low-latency continuous processing mode" },
+      { "id": "d", "text": "No trigger specified — the default micro-batch behaviour" }
     ],
     "correctIds": ["b"],
     "explanation": "A trigger controls when micro-batches run. **`Trigger.AvailableNow()`** processes all data available at query start — in one or more micro-batches, respecting rate limits — and then stops the query cleanly, checkpointing progress so the next run resumes where this one ended. It is the modern replacement for the legacy `Trigger.Once()`, which forced everything into a single micro-batch and could overwhelm the query when a large backlog had accumulated. This pattern turns streaming ingestion into a scheduled batch job: run hourly, drain what arrived, shut down, pay for no idle compute.\n\n`Trigger.ProcessingTime('1 minute')` runs micro-batches on a recurring interval forever; the query never stops on its own. Continuous triggering is an experimental low-latency mode with restricted operations, not a run-once mechanism. Specifying no trigger defaults to processing micro-batches as fast as possible, indefinitely. The design question is latency versus cost: continuous streaming buys freshness with always-on compute, while AvailableNow on a schedule buys most of the incremental-processing benefit — checkpoints, exactly-once sinks, schema handling — at batch prices. Many pipelines that call themselves streaming are honestly better served by the scheduled pattern.",
@@ -1753,10 +1753,10 @@
     "type": "single",
     "stem": "A job needs a database password at runtime. The RIGHT way to provide it is:",
     "options": [
-      { "id": "a", "text": "Hard-code it in the notebook" },
+      { "id": "a", "text": "Hard-code it in the notebook, relying on workspace permissions to keep the source file private from other users" },
       { "id": "b", "text": "Use Databricks Secrets via secret scope + dbutils.secrets.get('scope','key')" },
-      { "id": "c", "text": "Paste it into a job parameter" },
-      { "id": "d", "text": "Store it in Delta" }
+      { "id": "c", "text": "Paste it into a job parameter, where it is masked in the run history UI" },
+      { "id": "d", "text": "Store it in Delta, in a restricted table only the job can read" }
     ],
     "correctIds": ["b"],
     "explanation": "Credentials belong in **Databricks secret scopes**, fetched at runtime with `dbutils.secrets.get('scope', 'key')` or referenced in job configuration as `{{secrets/scope/key}}`. Scopes are backed by Databricks itself or, on Azure, by Azure Key Vault; access is controlled per scope, values are redacted from notebook output and logs, and rotation happens in one place without touching code. The job receives the secret only in memory at runtime, never in a file anyone can read.\n\nHardcoding a password in a notebook puts it in Git history forever. Pasting the raw value into a job parameter exposes it in the job definition and UI to anyone with view access — note the distinction from a secret *reference* in a parameter, which is the supported pattern. Storing it in a Delta table makes your credential as readable as your data grants allow. One correction to common descriptions: AWS Secrets Manager is not a secret-scope backend; on AWS you use Databricks-backed scopes or fetch from Secrets Manager via IAM-authenticated SDK calls. The rule generalises — secrets live in a secret store, code holds only references, and anything else is a leak waiting for an audience.",
