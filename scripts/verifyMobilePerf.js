@@ -25,7 +25,7 @@ assert(indexHtml.includes('deh-need-consent'), 'head script must opt humans into
 // Compare H1 *text* (both carry an <em> accent word, so a plain-text
 // capture up to the first tag cannot match the closing </h1>).
 const h1Text = (src) => ((src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '')
-  .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  .replace(/\{' '\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 assert(h1Text(hero) && h1Text(hero) === h1Text(indexHtml),
   `static H1 in index.html must match the React masthead H1 (hero="${h1Text(hero)}" shell="${h1Text(indexHtml)}")`);
 // Strip inline tags (<em>production.</em>) before comparing: the old
@@ -33,9 +33,9 @@ assert(h1Text(hero) && h1Text(hero) === h1Text(indexHtml),
 // this guard failed on the verifier, not the site, and stayed out of
 // build:verify (24 Dec 2026 perf sweep).
 const heroH1Raw = (hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
-const heroH1 = heroH1Raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const heroH1 = heroH1Raw.replace(/\{' '\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const staticH1Raw = (indexHtml.match(/<section id="deh-static-hero"[\s\S]*?<h1>([\s\S]*?)<\/h1>/) || [])[1] || '';
-const staticH1 = staticH1Raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const staticH1 = staticH1Raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 assert(heroH1 && staticH1 === heroH1, `static H1 in index.html must match the React masthead H1 (${JSON.stringify(staticH1)} vs ${JSON.stringify(heroH1)})`);
 assert(indexHtml.includes('id="deh-static-hero"'), 'static hero must live outside #root so createRoot cannot reset LCP');
 const rootAt = indexHtml.indexOf('id="root"');
