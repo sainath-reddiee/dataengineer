@@ -59,14 +59,14 @@ check(
   missingArticles.length ? `missing ${missingArticles.join(',')}` : `${expectedArticles.length} articles`
 );
 check('total docs >= 2000', payload.docs.length >= 2000, String(payload.docs.length));
-check('practice coverage is all 1141 pages', payload.counts.practice === 1141, String(payload.counts.practice));
+check('practice coverage is all 1815 pages', payload.counts.practice === 1815, String(payload.counts.practice));
 check(
-  'practice coverage includes all 1049 questions',
-  payload.docs.filter(([section, slug]) => section === 'practice' && slug.includes('/q/')).length === 1049
+  'practice coverage includes all 1711 questions',
+  payload.docs.filter(([section, slug]) => section === 'practice' && slug.includes('/q/')).length === 1711
 );
 for (const [section, min] of Object.entries({
   article: 130, glossary: 195, compare: 145, howto: 350, errors: 135,
-  reference: 85, cheatsheet: 70, tool: 48, weekly: 1, practice: 1141,
+  reference: 85, cheatsheet: 70, tool: 48, weekly: 1, practice: 1815,
 })) {
   check(`${section} count >= ${min}`, (payload.counts[section] || 0) >= min, String(payload.counts[section] || 0));
 }

@@ -142,7 +142,7 @@ for (const track of tracks) {
 }
 check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell carries Start ledger');
 
-// Practice topic -> interview unit mapping (65 topics): every topic maps to
+// Practice topic -> interview unit mapping (73 topics): every topic maps to
 // >=1 real unit anchor; adjacent mappings (fabric/gcp, no dedicated track)
 // must be labelled as such.
 {
@@ -165,7 +165,7 @@ check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell ca
       }
     }
   }
-  check(topicCount === 65, `practice topics counted (${topicCount}/65)`);
+  check(topicCount === 73, `practice topics counted (${topicCount}/73)`);
   const onTopic = tracks.flatMap((t) => (t.blocks || []).flatMap((b) => b.units)).filter((u) => u.drill?.relevance === 'on-topic').length;
   console.log(`ℹ️ Drill relevance: ${onTopic} on-topic of ${tracks.flatMap((t) => (t.blocks || []).flatMap((b) => b.units)).length} units (rest related-labelled or no drill by design)`);
 }

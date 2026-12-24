@@ -113,8 +113,8 @@ export default function InterviewPrepHubPage() {
                       ? `/interview-prep/${t.track}/#${prog.current.id}`
                       : `/interview-prep/${t.track}/`;
                     const sub = started && prog.current
-                      ? `${t.scenarios?.length ? 'Scenario' : 'Unit'} ${pad2(prog.current.index + 1)} · ${prog.current.title} · ${prog.done} of ${prog.total} done`
-                      : `${prog.total} ${t.sections?.length ? 'sections' : t.scenarios?.length ? 'scenarios' : 'core units'} · Not started`;
+                      ? `${'Unit'} ${pad2(prog.current.index + 1)} · ${prog.current.title} · ${prog.done} of ${prog.total} done`
+                      : `${prog.total} ${t.sections?.length ? 'sections' : t.blocks?.length && t.scenarios?.length ? 'units + scenarios' : t.scenarios?.length ? 'scenarios' : 'core units'} · Not started`;
                     return (
                       <Link key={t.track} to={href} className="ac-rrow">
                         <span className="ac-rn">{pad2(index + 1)}</span>
@@ -152,7 +152,7 @@ export default function InterviewPrepHubPage() {
                   </div>
                   {rows.filter((r) => r.track.meta.group === group.name).map(({ track: t, index, prog }) => {
                     const count = unitCount(t);
-                    const noun = t.sections?.length ? 'sections' : t.scenarios?.length ? 'scenarios' : 'core units';
+                    const noun = t.sections?.length ? 'sections' : t.blocks?.length && t.scenarios?.length ? 'units + scenarios' : t.scenarios?.length ? 'scenarios' : 'core units';
                     const started = prog.done > 0 && prog.done < prog.total;
                     return (
                       <article key={t.track} className="ac-row">

@@ -1480,6 +1480,8 @@ const ESSENTIAL_PAGES = [
         <li><a href="/practice/python-de/"><strong>Python for data engineers</strong></a> — memory, DuckDB and Polars, secrets, and tests that fail a bad extract.</li>
         <li><a href="/practice/sql-de/"><strong>SQL for data engineers</strong></a> — grain, anti-joins, windows, and predicates a warehouse can prune.</li>
         <li><a href="/practice/dimensional-modeling/"><strong>Dimensional modeling</strong></a> — facts, SCD, surrogate keys, bridges, and semi-additive balances.</li>
+        <li><a href="/practice/behavioural-situational/"><strong>Behavioural situational judgement</strong></a> — ownership, conflict, prioritisation and growth calls. Rehearses judgement; spoken STAR stories remain the real preparation.</li>
+        <li><a href="/practice/system-design-decisions/"><strong>System design decisions</strong></a> — prompts, trade-offs, estimation and failure modes. Checks design judgement; does not measure end-to-end design ability.</li>
       </ul>
 
       <h2>How scoring works</h2>
@@ -1648,6 +1650,24 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Dimensional Modeling Practice Test</h1>
       <p>A study bank for star schemas. Questions cover declaring a grain, type 1 versus type 2 changes, surrogate keys, many-to-many bridges, role-playing dates, and why a balance does not sum across days.</p>
+    `
+  },
+  {
+    path: '/practice/behavioural-situational',
+    title: 'Behavioural Situational Judgement Practice',
+    description: 'Situational-judgement scenarios for behavioural rounds: ownership, conflict, prioritisation and growth. Rehearses judgement calls; spoken STAR stories remain the real preparation.',
+    content: `
+      <h1>Behavioural Situational Judgement Practice</h1>
+      <p>A study bank, not a vendor exam. Each scenario rehearses the judgement call underneath a behavioural prompt — what to own, escalate, refuse or repair first. It does not replace preparing and speaking your own STAR stories aloud with your own numbers; pair it with the <a href="/interview-prep/behavioural/">behavioural interview track</a>.</p>
+    `
+  },
+  {
+    path: '/practice/system-design-decisions',
+    title: 'System Design Decisions Practice',
+    description: 'Design-decision scenarios: prompts, trade-offs, estimation and failure modes. Checks design judgement; does not measure end-to-end design ability.',
+    content: `
+      <h1>System Design Decisions Practice</h1>
+      <p>A study bank, not a vendor exam. Each question checks one design decision — a prompt's first move, a trade-off, an estimation, or a failure mode. That is design judgement in slices; it does not measure end-to-end design ability, which only a full spoken design against a fresh prompt can show. Pair it with the worked scenarios on the <a href="/interview-prep/system-design/">system-design interview track</a>.</p>
     `
   },
   {

@@ -53,6 +53,14 @@ import modelingMeta from './dimensional-modeling/metadata.json';
 import modelingTopics from './dimensional-modeling/topics.json';
 import modelingQuestions from './dimensional-modeling/questions.json';
 
+import behaviouralMeta from './behavioural-situational/metadata.json';
+import behaviouralTopics from './behavioural-situational/topics.json';
+import behaviouralQuestions from './behavioural-situational/questions.json';
+
+import systemDesignMeta from './system-design-decisions/metadata.json';
+import systemDesignTopics from './system-design-decisions/topics.json';
+import systemDesignQuestions from './system-design-decisions/questions.json';
+
 /**
  * Full quiz registry. Each entry has the shape:
  *   { meta: QuizMeta, topics: Topic[], questions: Question[] }
@@ -122,6 +130,16 @@ export const QUIZZES = {
     meta: modelingMeta,
     topics: modelingTopics,
     questions: modelingQuestions,
+  },
+  'behavioural-situational': {
+    meta: behaviouralMeta,
+    topics: behaviouralTopics,
+    questions: behaviouralQuestions,
+  },
+  'system-design-decisions': {
+    meta: systemDesignMeta,
+    topics: systemDesignTopics,
+    questions: systemDesignQuestions,
   },
 };
 

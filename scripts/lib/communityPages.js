@@ -234,8 +234,8 @@ const TRACK_META = {
   'modelling-dq': { order: 6, group: 'Core stack', practice: [{ slug: 'dimensional-modeling', label: 'Dimensional modeling practice' }], sheets: ['data-modeling', 'data-engineering-interview-questions'], related: ['sql', 'dbt', 'system-design'] },
   aws: { order: 7, group: 'Adjacent — JD depth', practice: [{ slug: 'aws-de-associate', label: 'AWS Data Engineer practice' }], sheets: ['aws-for-data-engineers', 'azure-for-data-engineers'], related: ['snowflake', 'python', 'spark-kafka'] },
   'spark-kafka': { order: 8, group: 'Adjacent — JD depth', practice: [{ slug: 'pyspark-de', label: 'PySpark practice' }, { slug: 'kafka-fundamentals', label: 'Kafka practice' }, { slug: 'databricks-de', label: 'Databricks practice' }], sheets: ['pyspark', 'databricks', 'snowflake-snowpipe-streaming-interview'], related: ['system-design', 'aws', 'snowflake'] },
-  'system-design': { order: 9, group: 'Rounds that decide seniority', practice: [], sheets: ['data-engineering-interview-questions', 'data-modeling'], related: ['snowflake', 'modelling-dq', 'behavioural'] },
-  behavioural: { order: 10, group: 'Rounds that decide seniority', practice: [], sheets: ['data-engineering-interview-questions'], related: ['system-design', 'india'] },
+  'system-design': { order: 9, group: 'Rounds that decide seniority', practice: [{ slug: 'system-design-decisions', label: 'System design decisions practice' }], sheets: ['data-engineering-interview-questions', 'data-modeling'], related: ['snowflake', 'modelling-dq', 'behavioural'] },
+  behavioural: { order: 10, group: 'Rounds that decide seniority', practice: [{ slug: 'behavioural-situational', label: 'Behavioural situational practice' }], sheets: ['data-engineering-interview-questions'], related: ['system-design', 'india'] },
   india: { order: 11, group: 'Rounds that decide seniority', practice: [], sheets: [], related: ['behavioural', 'snowflake'] },
 };
 const GROUP_BLURBS = {
@@ -250,6 +250,7 @@ const metaOf = (track) => TRACK_META[track.track] || {};
 const trackTotal = (track) => (track.blocks || []).reduce((n, b) => n + b.units.length, 0)
   + (track.scenarios || []).length + (track.sections || []).length;
 const trackNoun = (track) => ((track.sections || []).length ? 'sections'
+  : (track.blocks || []).length && (track.scenarios || []).length ? 'units + scenarios'
   : (track.scenarios || []).length ? 'scenarios' : 'core units');
 const segs = (count) => `<div class="ac-segs" aria-hidden="true">${'<i><b style="width:0%"></b></i>'.repeat(Math.max(1, count))}</div>`;
 const mast = (left, right) => `<div class="ac-mast"><span>${escapeHtml(left)}</span><span>${escapeHtml(right)}</span></div>`;
@@ -493,7 +494,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
     const total = trackTotal(track);
     const noun = trackNoun(track);
     const count = unitCountOf(track);
-    const checkpointCount = (track.blocks || []).length || 1;
+    const checkpointCount = ((track.blocks || []).length + ((track.scenarios || []).length ? 1 : 0)) || 1;
     const voice = track.voice && track.voice !== 'production'
       ? `<p class="ac-voice"><strong>Honest framing:</strong> this track is ${track.voice === 'lab-labelled'
         ? 'lab-labelled — built from hands-on labs and JD patterns, not claimed as production war stories'
@@ -501,7 +502,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
     const jd = (track.jdLines || []).length
       ? `<div class="ac-jd" aria-label="JD lines this track answers">${track.jdLines.map((j) => `<span class="ac-chip">${escapeHtml(j)}</span>`).join('')}</div>` : '';
     const firstItem = (track.blocks || [])[0]?.units[0] || (track.scenarios || [])[0] || (track.sections || [])[0];
-    const startLabel = (track.scenarios || []).length ? 'Scenario' : (track.sections || []).length ? 'Section' : 'Unit';
+    const startLabel = (track.blocks || []).length ? 'Unit' : (track.scenarios || []).length ? 'Scenario' : (track.sections || []).length ? 'Section' : 'Unit';
     const ctas = `
               <div class="ac-ctas">
                 ${firstItem ? `<a class="ac-btn ac-btn-primary" href="#${escapeHtml(firstItem.id)}">Start: ${startLabel} 01 →</a>` : ''}
@@ -525,6 +526,13 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
                   ${segs(b.units.length)}
                   <p>Not started · ${b.units.length} units</p>
                 </div>`).join('')}
+                ${(track.scenarios || []).length ? `
+                <div class="ac-node">
+                  <div class="ac-nn">${pad2(track.blocks.length + 1)}</div>
+                  <h3><a href="#scenarios">Worked scenarios</a></h3>
+                  ${segs(track.scenarios.length)}
+                  <p>Not started · ${track.scenarios.length} scenarios</p>
+                </div>` : ''}
               </div>
               <nav class="ac-alltracks" aria-label="All interview tracks">
                 <span class="ac-kicker">All tracks</span>

@@ -111,8 +111,9 @@ export default function InterviewTrackPage() {
   const prog = trackProgress(track, progress.isDone);
   const isScenarios = (track.scenarios || []).length > 0;
   const isSections = (track.sections || []).length > 0;
-  const noun = isSections ? 'sections' : isScenarios ? 'scenarios' : 'core units';
-  const checkpointCount = isScenarios || isSections ? 1 : (track.blocks || []).length;
+  const hasBlocks = (track.blocks || []).length > 0;
+  const noun = isSections ? 'sections' : hasBlocks && isScenarios ? 'units + scenarios' : isScenarios ? 'scenarios' : 'core units';
+  const checkpointCount = isSections ? 1 : (track.blocks || []).length + (isScenarios ? 1 : 0);
   const started = prog.done > 0 && prog.done < prog.total;
   const crumbs = [
     { name: 'Home', url: getCanonicalUrl('/') },
@@ -182,8 +183,8 @@ export default function InterviewTrackPage() {
                   {prog.current && (
                     <a href={`#${prog.current.id}`} className="ac-btn ac-btn-primary">
                       {started
-                        ? `Continue: ${isScenarios ? 'Scenario' : isSections ? 'Section' : 'Unit'} ${pad2(prog.current.index + 1)} →`
-                        : `Start: ${isScenarios ? 'Scenario' : isSections ? 'Section' : 'Unit'} 01 →`}
+                        ? `Continue: ${isSections ? 'Section' : 'Unit'} ${pad2(prog.current.index + 1)} →`
+                        : `Start: ${isSections ? 'Section' : 'Unit'} 01 →`}
                     </a>
                   )}
                   {count > 0 && (
@@ -232,7 +233,7 @@ export default function InterviewTrackPage() {
                     return (
                       <div key={g.id} className={`ac-node${g.done >= g.total && g.total > 0 ? ' ac-done' : isNow && prog.done > 0 ? ' ac-now' : ''}`}>
                         <div className="ac-nn">{pad2(i + 1)}</div>
-                        <h3><a href={`#block-${g.id}`}>{g.title}</a></h3>
+                        <h3><a href={g.id === 'scenarios' ? '#scenarios' : `#block-${g.id}`}>{g.title}</a></h3>
                         <Segs fractions={g.items.map((it) => (progress.isDone(it.id) ? 1 : 0))} />
                         <p>
                           {g.done > 0 ? <><b>{g.done} of {g.total} done</b>{g.done < g.total ? ' · in progress' : ' · cleared'} · </> : 'Not started · '}
@@ -504,7 +505,7 @@ export default function InterviewTrackPage() {
                           <p className="ac-blocks">{t.meta.group}</p>
                         </div>
                         <div className="ac-meta">
-                          <p className="ac-count">{rp.total} <span>{t.sections?.length ? 'sections' : t.scenarios?.length ? 'scenarios' : 'core units'}</span></p>
+                          <p className="ac-count">{rp.total} <span>{t.sections?.length ? 'sections' : t.blocks?.length && t.scenarios?.length ? 'units + scenarios' : t.scenarios?.length ? 'scenarios' : 'core units'}</span></p>
                           <Segs fractions={rp.groups.map((g) => (g.total ? g.done / g.total : 0))} />
                           <p className="ac-state">{rp.done > 0 ? <b>{stateLine(rp.done, rp.total)}</b> : 'Not started'}</p>
                           <Link to={`/interview-prep/${id}/`} className="ac-go">Open track →</Link>

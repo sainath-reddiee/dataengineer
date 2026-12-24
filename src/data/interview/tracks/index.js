@@ -64,13 +64,13 @@ export const TRACK_META = {
   },
   'system-design': {
     order: 9, group: 'Rounds that decide seniority',
-    practice: [],
+    practice: [{ slug: 'system-design-decisions', label: 'System design decisions practice' }],
     sheets: ['data-engineering-interview-questions', 'data-modeling'],
     related: ['snowflake', 'modelling-dq', 'behavioural'],
   },
   behavioural: {
     order: 10, group: 'Rounds that decide seniority',
-    practice: [],
+    practice: [{ slug: 'behavioural-situational', label: 'Behavioural situational practice' }],
     sheets: ['data-engineering-interview-questions'],
     related: ['system-design', 'india'],
   },

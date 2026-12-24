@@ -33,6 +33,8 @@ const TRACK_LINKS = {
   'python-de': { interview: '/interview-prep/python/', roadmap: '/roadmaps/data-engineer' },
   'sql-de': { interview: '/interview-prep/sql/', roadmap: '/roadmaps/analytics-engineer' },
   'dimensional-modeling': { interview: '/interview-prep/modelling-dq/', roadmap: '/roadmaps/analytics-engineer' },
+  'behavioural-situational': { interview: '/interview-prep/behavioural/', roadmap: '/roadmaps/data-engineer' },
+  'system-design-decisions': { interview: '/interview-prep/system-design/', roadmap: '/roadmaps/data-platform-engineer' },
 };
 
 const PRACTICE_ICONS = {

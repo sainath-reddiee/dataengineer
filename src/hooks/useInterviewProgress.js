@@ -70,7 +70,17 @@ export function trackItems(track) {
     intro: block.intro || '',
     items: block.units.map((u) => ({ id: u.id, title: u.concept || u.question, unit: u })),
   }));
-  if (blocks.length) return blocks;
+  if (blocks.length) {
+    // System design carries typed blocks beside its worked scenarios;
+    // both count toward progress (bank denominator = units + scenarios).
+    if ((track.scenarios || []).length) {
+      blocks.push({
+        id: 'scenarios', title: 'Worked scenarios', intro: '',
+        items: track.scenarios.map((s) => ({ id: s.id, title: s.title, scenario: s })),
+      });
+    }
+    return blocks;
+  }
   if ((track.scenarios || []).length) {
     return [{
       id: 'scenarios',

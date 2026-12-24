@@ -247,6 +247,32 @@ export const PRACTICE_TRACK_FACETS = {
       "Anti-joins and nulls",
       "Plans and pruning"
     ]
+  },
+  "behavioural-situational": {
+    "goal": "skill-drill",
+    "provider": "DataEngineer Hub",
+    "level": "Intermediate",
+    "timeBucket": "30-60",
+    "durationMinutes": 30,
+    "topics": [
+      "Ownership & incidents",
+      "Conflict & stakeholders",
+      "Judgement & prioritisation",
+      "Growth & motivation"
+    ]
+  },
+  "system-design-decisions": {
+    "goal": "skill-drill",
+    "provider": "DataEngineer Hub",
+    "level": "Advanced",
+    "timeBucket": "30-60",
+    "durationMinutes": 40,
+    "topics": [
+      "Design prompts",
+      "Trade-offs",
+      "Estimation",
+      "Failure modes"
+    ]
   }
 };
 
