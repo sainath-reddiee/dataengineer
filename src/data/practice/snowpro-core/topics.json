@@ -24,11 +24,19 @@
       {
         "track": "snowflake",
         "unit": "snowflake-three-layers",
-        "title": "Three-layer architecture"
+        "unitAnchor": "snowflake-three-layers",
+        "title": "Explain Snowflake's architecture. Why does separating storage and compute matter in practice?"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-micro-partitions-pruning",
+        "unitAnchor": "snowflake-micro-partitions-pruning",
+        "title": "What is a micro-partition, and how does Snowflake decide which ones to scan?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-iceberg-maintenance",
+        "unitAnchor": "snowflake-iceberg-maintenance",
         "title": "Iceberg maintenance: compaction, snapshots, partition evolution"
       }
     ]
@@ -57,12 +65,20 @@
     "interviewUnits": [
       {
         "track": "snowflake",
+        "unit": "snowflake-scale-up-vs-out",
+        "unitAnchor": "snowflake-scale-up-vs-out",
+        "title": "Queries are slow. Do you make the warehouse bigger or add clusters?"
+      },
+      {
+        "track": "snowflake",
         "unit": "snowflake-multi-cluster",
-        "title": "Multi-cluster warehouses"
+        "unitAnchor": "snowflake-multi-cluster",
+        "title": "How does multi-cluster scaling decide to start another cluster, and what does it cost?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-slow-query-order",
+        "unitAnchor": "snowflake-slow-query-order",
         "title": "Slow-query order of operations"
       }
     ]
@@ -92,12 +108,14 @@
       {
         "track": "snowflake",
         "unit": "snowflake-copy-vs-snowpipe",
-        "title": "COPY vs Snowpipe vs Snowpipe Streaming"
+        "unitAnchor": "snowflake-copy-vs-snowpipe",
+        "title": "Batch files land in S3 hourly, and events stream continuously. COPY, Snowpipe, or Snowpipe Streaming?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-stages-file-formats",
-        "title": "Stages, file formats, storage integrations"
+        "unitAnchor": "snowflake-stages-file-formats",
+        "title": "Walk me through loading from S3 securely: stage, file format, storage integration — what does each do?"
       }
     ]
   },
@@ -125,12 +143,26 @@
     "interviewUnits": [
       {
         "track": "snowflake",
+        "unit": "snowflake-rbac-design",
+        "unitAnchor": "snowflake-rbac-design",
+        "title": "Design RBAC for a data platform with ingestion, dbt, BI, and analysts. How do you structure roles?"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-masking-policies",
+        "unitAnchor": "snowflake-masking-policies",
+        "title": "Analysts need the customer table but must not see full email addresses. How do you implement that?"
+      },
+      {
+        "track": "snowflake",
         "unit": "snowflake-governance-audit-tags",
+        "unitAnchor": "snowflake-governance-audit-tags",
         "title": "Governance: tags, classification, access history, erasure"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-row-access-composition",
+        "unitAnchor": "snowflake-row-access-composition",
         "title": "Row access policies and policy composition"
       }
     ]
@@ -160,11 +192,19 @@
       {
         "track": "snowflake",
         "unit": "snowflake-time-travel-failsafe",
-        "title": "Time Travel vs Fail-safe"
+        "unitAnchor": "snowflake-time-travel-failsafe",
+        "title": "A bad update corrupted a Gold table yesterday. How do you recover without losing today's valid loads?"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-secure-sharing",
+        "unitAnchor": "snowflake-secure-sharing",
+        "title": "A partner needs daily access to your Gold data. How do you share it without copying files or leaking raw tables?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-replication-failover",
+        "unitAnchor": "snowflake-replication-failover",
         "title": "Replication, failover groups, RPO/RTO"
       }
     ]
@@ -184,12 +224,26 @@
     "interviewUnits": [
       {
         "track": "snowflake",
+        "unit": "snowflake-streams-tasks",
+        "unitAnchor": "snowflake-streams-tasks",
+        "title": "How do Streams and Tasks build a CDC pipeline, and when does the stream offset advance?"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-merge-scd2",
+        "unitAnchor": "snowflake-merge-scd2",
+        "title": "Design an SCD Type 2 load with MERGE. How do late-arriving changes and duplicates break naive versions?"
+      },
+      {
+        "track": "snowflake",
         "unit": "snowflake-dynamic-tables-vs-dbt",
+        "unitAnchor": "snowflake-dynamic-tables-vs-dbt",
         "title": "Dynamic Tables vs dbt incremental vs Streams/Tasks"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-serverless-vs-warehouse",
+        "unitAnchor": "snowflake-serverless-vs-warehouse",
         "title": "Serverless vs warehouse compute"
       }
     ]

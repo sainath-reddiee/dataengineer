@@ -55,9 +55,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check the CI profile/target and generate_schema_name first, then grep for hardcoded three-part names bypassing ref()."
     },
     {
      "id": "dbt-materializations",
@@ -100,9 +103,12 @@
       }
      ],
      "drill": {
-      "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "label": "Related drill (different topic): incremental unique key late rows",
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Ephemeral models are inlined as CTEs into every consumer, so the same logic is recomputed six times — materialise it as a table or view once reuse is real."
     },
     {
      "id": "dbt-profiles-targets-dag",
@@ -114,7 +120,7 @@
      "sixty": "profiles.yml holds connection outputs such as dev, ci and prod, each with its own database, schema, role and warehouse; --target selects one, and generate_schema_name decides the final schema. dbt parses every model, source, test and snapshot into a manifest, builds the DAG from ref() and source() edges, then runs nodes in topological order with threads controlling parallelism, not order. A cycle fails at parse time, which is good. The dangerous failure is target leakage: a dev profile pointing at the prod database, or a hardcoded relation bypassing the target. I keep prod credentials out of developer profiles entirely and let CI use its own role with create-schema rights only in CI databases.",
      "proof": {
       "label": "Profile outputs",
-      "code": "dev:\n  type: snowflake\n  database: DEV_DB\n  schema: dbt_sainath\nprod:\n  type: snowflake\n  database: PROD_DB\n  schema: analytics",
+      "code": "dev:\n  type: snowflake\n  database: DEV_DB\n  schema: dbt_dev\nprod:\n  type: snowflake\n  database: PROD_DB\n  schema: analytics",
       "note": "Same project, two targets: ref() resolves inside DEV_DB for dev and PROD_DB for prod, so no SQL changes between environments."
      },
      "wrongAnswer": "Saying dbt runs models in folder or alphabetical order. Order comes from the ref() graph; folders only affect config inheritance.",
@@ -145,9 +151,12 @@
       }
      ],
      "drill": {
-      "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "label": "Related drill (different topic): incremental unique key late rows",
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Model the dependency honestly with ref() if data flows, or use an exposure/hook ordering only as a last resort — never rely on alphabetical or accidental run order."
     },
     {
      "id": "dbt-layering-grain",
@@ -190,9 +199,12 @@
       }
      ],
      "drill": {
-      "label": "generic test grain",
-      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/"
-     }
+      "label": "Related drill (different topic): generic test grain",
+      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A grain/uniqueness test on the join key (unique_combination_of_columns) plus a reconciliation total — row-level tests cannot see fanout."
     },
     {
      "id": "dbt-seeds",
@@ -235,9 +247,12 @@
       }
      ],
      "drill": {
-      "label": "grants not in the bi tool",
-      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/"
-     }
+      "label": "Related drill (different topic): grants not in the bi tool",
+      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Add unique + not_null tests on the seed key and review seed diffs like code; a seed is reference data with a contract, not a spreadsheet dump."
     },
     {
      "id": "dbt-run-test-build-selectors",
@@ -280,9 +295,12 @@
       }
      ],
      "drill": {
-      "label": "unit test not only unique",
-      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/"
-     }
+      "label": "Related drill (different topic): unit test not only unique",
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "They ran dbt run separately from test, or severity was warn — dbt build is what stops downstream models when an upstream test fails."
     }
    ]
   },
@@ -333,8 +351,11 @@
      ],
      "drill": {
       "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "unique_key and the incremental predicate/strategy: without a key (or with append strategy) every run inserts the full filtered set again."
     },
     {
      "id": "dbt-late-data-lookback",
@@ -378,8 +399,11 @@
      ],
      "drill": {
       "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Compare source loaded_at/event-date distribution for last month against the lookback window and re-run with a wider window into a shadow table; the delta is the late data."
     },
     {
      "id": "dbt-unique-key-strategy",
@@ -423,8 +447,11 @@
      ],
      "drill": {
       "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check clustering/partitioning on the merge key, rows scanned per merge, and whether the predicate prunes — an unpruned merge scans the whole target every run."
     },
     {
      "id": "dbt-on-schema-change",
@@ -467,9 +494,12 @@
       }
      ],
      "drill": {
-      "label": "empty flag schema check",
-      "href": "/practice/dbt-analytics-engineer/q/empty-flag-schema-check/"
-     }
+      "label": "Related drill (different topic): empty flag schema check",
+      "href": "/practice/dbt-analytics-engineer/q/empty-flag-schema-check/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Restore the column contract upstream or alias it back in staging, set on_schema_change deliberately, full-refresh affected models, and add a contract test so the next rename fails in CI."
     },
     {
      "id": "dbt-microbatch-backfill",
@@ -513,8 +543,11 @@
      ],
      "drill": {
       "label": "microbatch versus hand filter",
-      "href": "/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Bound batches by event time, make each batch idempotent (delete+insert or merge on key), and exclude the live window or pause the schedule for the overlapping range."
     },
     {
      "id": "dbt-incremental-debug",
@@ -557,9 +590,12 @@
       }
      ],
      "drill": {
-      "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
-     }
+      "label": "Related drill (different topic): incremental unique key late rows",
+      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Incremental merge never sees absent rows, so you need a delete strategy: periodic full reconciliation, a tombstone feed, or snapshot hard-delete handling — and prove erasure downstream."
     }
    ]
   },
@@ -609,9 +645,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "snapshot timestamp missed changes",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-timestamp-missed-changes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Changes from that job never create versions, so history silently misses them; detect it by reconciling row counts/check_cols against source, then switch to check strategy or fix the job."
     },
     {
      "id": "dbt-snapshot-hard-deletes",
@@ -655,8 +694,11 @@
      ],
      "drill": {
       "label": "snapshot hard deletes stay current",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-hard-deletes-stay-current/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-hard-deletes-stay-current/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Restore the snapshot from before the bad run (clone/Time Travel), fix the upstream load, add a row-count guard before snapshotting, then re-run — never hand-edit dbt_valid_to en masse."
     },
     {
      "id": "dbt-point-in-time-joins",
@@ -700,8 +742,11 @@
      ],
      "drill": {
       "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Fact predates the first snapshot version, the dimension key never existed in the snapshot, or timezone/boundary handling excludes the matching interval."
     },
     {
      "id": "dbt-snapshot-vs-merge-scd2",
@@ -744,9 +789,12 @@
       }
      ],
      "drill": {
-      "label": "microbatch versus hand filter",
-      "href": "/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/"
-     }
+      "label": "snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Hand-rolled MERGE: snapshots only append versions from today forward; correcting a closed historical interval needs interval surgery a snapshot cannot express."
     },
     {
      "id": "dbt-protect-rebuild-snapshot",
@@ -789,9 +837,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Restore the pre-change snapshot clone, revert check_cols, and re-snapshot from the restored state — noise versions already written cannot be un-written by config alone."
     },
     {
      "id": "dbt-snapshot-scheduling",
@@ -834,9 +885,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "snapshot timestamp missed changes",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-timestamp-missed-changes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Capture transitions at source (CDC/audit table) or snapshot at the transition cadence; a daily snapshot cannot reconstruct intra-day status changes after the fact."
     }
    ]
   },
@@ -887,8 +941,11 @@
      ],
      "drill": {
       "label": "unit test not only unique",
-      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A unit test with mocked inputs and expected output — data tests check shape and uniqueness, not whether the business logic computes the right number."
     },
     {
      "id": "dbt-freshness",
@@ -931,9 +988,12 @@
       }
      ],
      "drill": {
-      "label": "microbatch versus hand filter",
-      "href": "/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/"
-     }
+      "label": "Related drill (different topic): microbatch versus hand filter",
+      "href": "/practice/dbt-analytics-engineer/q/microbatch-versus-hand-filter/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A volume/row-count check against expected range (or source row-count reconciliation); freshness only proves something arrived, not that all of it did."
     },
     {
      "id": "dbt-contracts-versions",
@@ -976,9 +1036,12 @@
       }
      ],
      "drill": {
-      "label": "model versions deprecation",
-      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/"
-     }
+      "label": "contract before downstream break",
+      "href": "/practice/dbt-analytics-engineer/q/contract-before-downstream-break/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Publish a new model version with the renamed column, keep the old version for existing consumers with a deprecation date, and let contracts fail anyone still on the old shape at upgrade time."
     },
     {
      "id": "dbt-severity-store-failures",
@@ -1021,9 +1084,12 @@
       }
      ],
      "drill": {
-      "label": "unit test not only unique",
-      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/"
-     }
+      "label": "Related drill (different topic): unit test not only unique",
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Cut noise: warn for the merely interesting, error only for consumer-breaking checks, store failures for triage, and delete or fix every chronically failing test."
     },
     {
      "id": "dbt-custom-generic-test",
@@ -1067,8 +1133,11 @@
      ],
      "drill": {
       "label": "generic test grain",
-      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Unit-test it against fixtures with known bad rows and assert it returns them; a test that has never failed on purpose is unproven."
     },
     {
      "id": "dbt-test-strategy-reconciliation",
@@ -1111,9 +1180,12 @@
       }
      ],
      "drill": {
-      "label": "unit test not only unique",
-      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/"
-     }
+      "label": "Related drill (different topic): unit test not only unique",
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-not-only-unique/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check timing first (cut-off differences), then a stable 0.4% pattern by segment — a constant proportional gap is a bug or definition difference, not tolerance."
     }
    ]
   },
@@ -1163,9 +1235,12 @@
       }
      ],
      "drill": {
-      "label": "read compiled sql",
-      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/"
-     }
+      "label": "Related drill (different topic): read compiled sql",
+      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Version the change, run slim CI on state:modified+ to build every dependent model, and compare compiled SQL diffs before merging."
     },
     {
      "id": "dbt-compiled-sql-debugging",
@@ -1209,8 +1284,11 @@
      ],
      "drill": {
       "label": "read compiled sql",
-      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check the target/profile it ran against, incremental state and predicates, and whether hooks or grants altered the table after build."
     },
     {
      "id": "dbt-packages-pinning",
@@ -1253,9 +1331,12 @@
       }
      ],
      "drill": {
-      "label": "model versions deprecation",
-      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/"
-     }
+      "label": "Related drill (different topic): model versions deprecation",
+      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pin versions in packages.yml with package-lock, and let slim CI build/test affected models on the upgrade PR before it reaches prod."
     },
     {
      "id": "dbt-vars-env-target",
@@ -1298,9 +1379,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Log resolved vars in run artifacts, require explicit vars in prod invocation, and fail CI when a var default changes without review."
     },
     {
      "id": "dbt-adapter-dispatch",
@@ -1343,9 +1427,12 @@
       }
      ],
      "drill": {
-      "label": "contract before downstream break",
-      "href": "/practice/dbt-analytics-engineer/q/contract-before-downstream-break/"
-     }
+      "label": "Related drill (different topic): contract before downstream break",
+      "href": "/practice/dbt-analytics-engineer/q/contract-before-downstream-break/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The dispatched macro resolved to a different adapter implementation (or the default) — check dispatch search order and that a Snowflake-specific implementation exists."
     },
     {
      "id": "dbt-hooks-grants-schema",
@@ -1389,8 +1476,11 @@
      ],
      "drill": {
       "label": "grants not in the bi tool",
-      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "generate_schema_name: without the custom macro, CI target schema plus model schema combine unexpectedly — or the CI profile points at prod database/schema outright."
     }
    ]
   },
@@ -1441,8 +1531,11 @@
      ],
      "drill": {
       "label": "slim ci state modified",
-      "href": "/practice/dbt-analytics-engineer/q/slim-ci-state-modified/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/slim-ci-state-modified/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The manifest/state was stale or macro changes were not detected as modifying dependents; refresh the prod manifest artifact and check state selection includes macro dependents."
     },
     {
      "id": "dbt-defer-clone-empty",
@@ -1486,8 +1579,11 @@
      ],
      "drill": {
       "label": "empty flag schema check",
-      "href": "/practice/dbt-analytics-engineer/q/empty-flag-schema-check/"
-     }
+      "href": "/practice/dbt-analytics-engineer/q/empty-flag-schema-check/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "--empty proves schema and SQL compile with zero rows; it proves nothing about data-dependent logic, uniqueness, or performance at volume."
     },
     {
      "id": "dbt-cosmos-airflow",
@@ -1530,9 +1626,12 @@
       }
      ],
      "drill": {
-      "label": "model versions deprecation",
-      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/"
-     }
+      "label": "Related drill (different topic): model versions deprecation",
+      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Serialise with max_active_runs=1, pool limits, and idempotent incremental merges so overlap cannot double-process the same window."
     },
     {
      "id": "dbt-artifacts-state-retry",
@@ -1575,9 +1674,12 @@
       }
      ],
      "drill": {
-      "label": "grants not in the bi tool",
-      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/"
-     }
+      "label": "Related drill (different topic): grants not in the bi tool",
+      "href": "/practice/dbt-analytics-engineer/q/grants-not-in-the-bi-tool/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "run_results.json history: compare per-model execution_time across runs to find when the doubling started and which model changed."
     },
     {
      "id": "dbt-exposures-ownership",
@@ -1620,9 +1722,12 @@
       }
      ],
      "drill": {
-      "label": "read compiled sql",
-      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/"
-     }
+      "label": "Related drill (different topic): read compiled sql",
+      "href": "/practice/dbt-analytics-engineer/q/read-compiled-sql/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "An exposure declaring the finance dashboard as a consumer, with an owner — lineage cannot protect consumers nobody declared."
     },
     {
      "id": "dbt-semantic-mesh",
@@ -1665,11 +1770,15 @@
       }
      ],
      "drill": {
-      "label": "model versions deprecation",
-      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/"
-     }
+      "label": "Related drill (different topic): model versions deprecation",
+      "href": "/practice/dbt-analytics-engineer/q/model-versions-deprecation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Define revenue once in the semantic layer (metric, grain, filters) so both dashboards query the same definition instead of re-implementing it in BI SQL."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · dbt Core 1.9+ syntax where version matters (state:modified+, --empty, package-lock) · Code is illustrative unless labelled lab-verified."
 }

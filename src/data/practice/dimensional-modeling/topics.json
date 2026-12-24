@@ -20,11 +20,19 @@
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-grain-declaration",
-        "title": "Declaring the grain of a fact table"
+        "unitAnchor": "modelling-dq-grain-declaration",
+        "title": "How do you design a fact table for orders — where do you start?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-fact-table-types",
+        "unitAnchor": "modelling-dq-fact-table-types",
+        "title": "What types of fact tables are there, and when do you use each?"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-conformed-dimensions",
+        "unitAnchor": "modelling-dq-conformed-dimensions",
         "title": "Conformed dimensions and the bus matrix"
       }
     ]
@@ -53,13 +61,21 @@
     "interviewUnits": [
       {
         "track": "modelling-dq",
-        "unit": "modelling-dq-late-arriving-dimension",
-        "title": "Late-arriving dimensions and inferred members"
+        "unit": "modelling-dq-scd-type-choice",
+        "unitAnchor": "modelling-dq-scd-type-choice",
+        "title": "A customer's region changes. Do you overwrite it or keep history — and who decides?"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-scd2-implementation",
-        "title": "Implementing SCD2: change detection, effective dates and the current flag"
+        "unitAnchor": "modelling-dq-scd2-implementation",
+        "title": "Walk me through loading a Type 2 dimension when a customer's segment changes."
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-late-arriving-dimension",
+        "unitAnchor": "modelling-dq-late-arriving-dimension",
+        "title": "Late-arriving dimensions and inferred members"
       }
     ]
   },
@@ -84,11 +100,19 @@
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-surrogate-keys",
-        "title": "Surrogate keys, natural keys and degenerate dimensions"
+        "unitAnchor": "modelling-dq-surrogate-keys",
+        "title": "Why not just use the source system's customer_id as the dimension key?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-bridge-tables",
+        "unitAnchor": "modelling-dq-bridge-tables",
+        "title": "An account can have multiple account managers, and revenue must report by manager. How do you model it?"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-scd2-implementation",
+        "unitAnchor": "modelling-dq-scd2-implementation",
         "title": "Implementing SCD2: change detection, effective dates and the current flag"
       }
     ]
@@ -114,11 +138,19 @@
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-additive-measures",
-        "title": "Additive, semi-additive and non-additive measures"
+        "unitAnchor": "modelling-dq-additive-measures",
+        "title": "Which measures can you safely SUM in a dashboard, and which will lie to you?"
+      },
+      {
+        "track": "modelling-dq",
+        "unit": "modelling-dq-derived-metrics",
+        "unitAnchor": "modelling-dq-derived-metrics",
+        "title": "Conversion rate by channel, then rolled up to company level. How do you compute it correctly?"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-fact-table-types",
+        "unitAnchor": "modelling-dq-fact-table-types",
         "title": "Transaction, periodic snapshot, accumulating snapshot and factless facts"
       }
     ]

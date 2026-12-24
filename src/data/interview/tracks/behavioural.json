@@ -8,7 +8,7 @@
   {
    "id": "behavioural-1",
    "title": "Ownership & incidents",
-   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "intro": "Ownership and incident stories: scope, your decision, and the leftover control that stopped recurrence.",
    "units": [
     {
      "id": "beh-ownership",
@@ -45,7 +45,11 @@
        "label": "On-call rotation and runbooks",
        "href": "/articles/on-call-data-pipeline-rotation-runbooks-alerts/"
       }
-     ]
+     ],
+     "example": "Example (illustrative, invent your own numbers): \"Our nightly Gold orders load failed silently twice a week and nobody owned it. I traced it to a source file arriving after the COPY window, added a freshness check that pages before dashboards open, and moved the load to a merge on order_id so late files self-heal. Failures went from two a week to zero in the next quarter; the check and runbook are still the team's first stop.\"",
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name the unasked action concretely (check, runbook, owner assignment) and the recurrence or consumer impact that would have continued without it."
     },
     {
      "id": "beh-conflict",
@@ -82,7 +86,11 @@
        "label": "Stakeholder communication and trust",
        "href": "/articles/stakeholder-communication-data-team-trust-updates/"
       }
-     ]
+     ],
+     "example": "Example (illustrative, invent your own numbers): \"Finance wanted revenue restated nightly; I argued that would break month-end reproducibility. Their strongest point was that late refunds made daily numbers misleading. We shipped two labelled metrics — as-reported and as-corrected — with a published bridge; dashboard disputes dropped from weekly to none in two months.\"",
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "State their argument fairly enough that they would agree with your summary, then show which part changed your design."
     },
     {
      "id": "beh-failure-incident",
@@ -119,7 +127,11 @@
        "label": "Data quality observability and SLOs",
        "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
       }
-     ]
+     ],
+     "example": "Example (illustrative, invent your own numbers): \"A schema change silently nulled discount_amount and Gold revenue was overstated for six hours before a reconciliation check caught it. I paused the publish, backfilled from Bronze, and added a null-rate gate. Detection went from a stakeholder complaint to an automated page within fifteen minutes.\"",
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Give the real exposure window and detection source honestly; a fast honest number with the new detection check beats a minimised one."
     },
     {
      "id": "beh-ambiguity",
@@ -156,7 +168,11 @@
        "label": "Data contracts and breaking changes",
        "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
       }
-     ]
+     ],
+     "example": "Example (illustrative, invent your own numbers): \"Nobody could say whether event time or ingestion time defined the reporting day. I tested both against one week of finance totals, showed the 2% swing, and got the definition signed before building. The signed definition later settled three dashboard disputes without a meeting.\"",
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name the costliest assumption and the cheapest test you ran first (sample, prototype, stakeholder check) before committing the build."
     },
     {
      "id": "beh-stakeholder-pushback",
@@ -193,14 +209,17 @@
        "label": "Requirements discovery and acceptance criteria",
        "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Offer the alternative you actually proposed, with its time/scope cost, so pushback reads as trade-off management, not refusal."
     }
    ]
   },
   {
    "id": "behavioural-2",
    "title": "Conflict & stakeholders",
-   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "intro": "Conflict stories: their strongest argument first, then the trade-off you proposed and what it cost.",
    "units": [
     {
      "id": "beh-mentoring",
@@ -237,7 +256,10 @@
        "label": "Data quality checks with SodaCL",
        "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Describe the signal you used — they could explain the next step themselves — and the safety net (review, pairing on demand) that stayed in place."
     },
     {
      "id": "beh-prioritisation",
@@ -274,7 +296,10 @@
        "label": "Data quality SLOs and alert fatigue",
        "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name what you cut, who was told and when, and how that stakeholder's reaction was handled with a date or alternative."
     },
     {
      "id": "beh-disagree-commit",
@@ -311,7 +336,10 @@
        "label": "Migration: legacy ETL to dbt strangler",
        "href": "/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Show the mechanism: decision recorded, your concerns documented once, then full-effort execution with the same quality bar as your own proposal."
     },
     {
      "id": "beh-production-incident",
@@ -348,7 +376,10 @@
        "label": "CDC backfill and idempotency runbook",
        "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Protect consumers first (pause publish, banner, rollback) unless the fix is faster than the harm — then fix the job with the blast radius contained."
     },
     {
      "id": "beh-cost-saving",
@@ -385,14 +416,17 @@
        "label": "True cost per dbt model",
        "href": "/articles/snowflake-true-cost-per-dbt-model/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Reconciliation: row counts, checksums/control totals and sampled outputs identical before and after, over a representative window."
     }
    ]
   },
   {
    "id": "behavioural-3",
    "title": "Judgement & prioritisation",
-   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "intro": "Judgement stories: what you deliberately did not do, who was told, and how the cut was defended.",
    "units": [
     {
      "id": "beh-quality-gate",
@@ -429,7 +463,10 @@
        "label": "Data quality observability and alert fatigue",
        "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Quote your measured false-positive rate and the override path with owner approval and an audit trail — a gate with no escape hatch gets bypassed."
     },
     {
      "id": "beh-migration",
@@ -466,7 +503,10 @@
        "label": "Schema change playbook: additive vs breaking",
        "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "State the measurable cutover criterion (reconciliation tolerance, parallel-run duration) and the named approver who signed it."
     },
     {
      "id": "beh-deadline",
@@ -503,7 +543,10 @@
        "label": "Stakeholder communication and trust updates",
        "href": "/articles/stakeholder-communication-data-team-trust-updates/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Give the date you knew, who you told that day, and the reduced-scope option you brought with the bad news."
     },
     {
      "id": "beh-cross-team",
@@ -540,7 +583,10 @@
        "label": "Consumer-driven data contract testing",
        "href": "/articles/consumer-driven-data-contract-testing/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name the riskiest dependency, its early-warning signal, and the concrete plan B you had ready before it slipped."
     },
     {
      "id": "beh-learning-stack",
@@ -577,14 +623,17 @@
        "label": "Certification ROI for India data engineers",
        "href": "/articles/snowpro-dbt-certification-roi-india-data-engineer/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pick that stack's classic first failure (for example silent partial loads) and the check you would add on day one — labelled as lab learning if not yet production."
     }
    ]
   },
   {
    "id": "behavioural-4",
    "title": "Growth & motivation",
-   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "intro": "Growth and motivation stories: the gap you name honestly and the evidence you are closing it.",
    "units": [
     {
      "id": "beh-saying-no",
@@ -621,7 +670,10 @@
        "label": "Requirements discovery questions",
        "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name the decision owner, how the no was framed as a trade-off, and evidence the relationship still works (later collaboration)."
     },
     {
      "id": "beh-data-trust",
@@ -658,7 +710,10 @@
        "label": "Data quality observability and SLOs",
        "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Point to the reconciliation: source control total, query they can run, and the definition document — verification without trusting you."
     },
     {
      "id": "beh-on-call",
@@ -695,7 +750,10 @@
        "label": "Incident runbook: triage and recovery",
        "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Give the real split; a high rerun-only percentage is an automation backlog you should name, with what you automated first."
     },
     {
      "id": "beh-leadership-no-title",
@@ -732,7 +790,10 @@
        "label": "India GCC roles, skills and interview maths",
        "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Credit the resister's valid point and the design change it caused; leadership without title is shown by what improved, not who won."
     },
     {
      "id": "beh-why-company",
@@ -769,9 +830,13 @@
        "label": "Data engineer vs software vs analytics engineer in India",
        "href": "/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/"
       }
-     ]
+     ],
+     "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
+     "proofKind": "Illustrative",
+     "trapAnswer": "Name the JD gap honestly, your adjacent evidence, and a concrete 30-60-90 learning plan — never claim production depth you do not have."
     }
    ]
   }
- ]
+ ],
+ "checked": "Reviewed 23 Dec 2026 · STAR skeletons plus clearly-labelled illustrative examples — invent your own numbers · No practice drill by design; prove it aloud."
 }

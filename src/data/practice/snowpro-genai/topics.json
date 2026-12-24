@@ -20,11 +20,13 @@
       {
         "track": "snowflake",
         "unit": "snowflake-cortex-vs-external-llm",
-        "title": "Cortex functions vs external LLM API"
+        "unitAnchor": "snowflake-cortex-vs-external-llm",
+        "title": "When do you call Cortex functions in SQL versus an external LLM API from your pipeline?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-flatten-schema-drift",
+        "unitAnchor": "snowflake-flatten-schema-drift",
         "title": "FLATTEN, VARIANT and schema drift"
       }
     ]
@@ -54,12 +56,14 @@
       {
         "track": "snowflake",
         "unit": "snowflake-cortex-analyst-search-evals",
-        "title": "Cortex Analyst vs Search, evals and cost caps"
+        "unitAnchor": "snowflake-cortex-analyst-search-evals",
+        "title": "A stakeholder asks for 'chat with our data'. Cortex Analyst, Cortex Search, or an agent — how do you choose and control it?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-rag-shape",
-        "title": "RAG in Snowflake shape"
+        "unitAnchor": "snowflake-rag-shape",
+        "title": "Design a RAG assistant over company documents inside Snowflake. What are the moving parts?"
       }
     ]
   },
@@ -79,11 +83,13 @@
       {
         "track": "snowflake",
         "unit": "snowflake-cortex-analyst-search-evals",
-        "title": "Cortex Analyst vs Search, evals and cost caps"
+        "unitAnchor": "snowflake-cortex-analyst-search-evals",
+        "title": "A stakeholder asks for 'chat with our data'. Cortex Analyst, Cortex Search, or an agent — how do you choose and control it?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-edition-gating",
+        "unitAnchor": "snowflake-edition-gating",
         "title": "Edition gating: Standard vs Enterprise vs Business Critical"
       }
     ]
@@ -108,13 +114,15 @@
     "interviewUnits": [
       {
         "track": "snowflake",
-        "unit": "snowflake-cortex-analyst-search-evals",
-        "title": "Cortex Analyst vs Search, evals and cost caps"
+        "unit": "snowflake-rag-shape",
+        "unitAnchor": "snowflake-rag-shape",
+        "title": "Design a RAG assistant over company documents inside Snowflake. What are the moving parts?"
       },
       {
         "track": "snowflake",
-        "unit": "snowflake-rag-shape",
-        "title": "RAG in Snowflake shape"
+        "unit": "snowflake-cortex-analyst-search-evals",
+        "unitAnchor": "snowflake-cortex-analyst-search-evals",
+        "title": "Cortex Analyst vs Search, evals and cost caps"
       }
     ]
   },
@@ -129,11 +137,13 @@
       {
         "track": "snowflake",
         "unit": "snowflake-cortex-vs-external-llm",
-        "title": "Cortex functions vs external LLM API"
+        "unitAnchor": "snowflake-cortex-vs-external-llm",
+        "title": "When do you call Cortex functions in SQL versus an external LLM API from your pipeline?"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-cortex-analyst-search-evals",
+        "unitAnchor": "snowflake-cortex-analyst-search-evals",
         "title": "Cortex Analyst vs Search, evals and cost caps"
       }
     ]
@@ -153,12 +163,26 @@
     "interviewUnits": [
       {
         "track": "snowflake",
+        "unit": "snowflake-governance-audit-tags",
+        "unitAnchor": "snowflake-governance-audit-tags",
+        "title": "How do you prove who accessed PII last quarter, and how do you find every table containing it?"
+      },
+      {
+        "track": "snowflake",
+        "unit": "snowflake-masking-policies",
+        "unitAnchor": "snowflake-masking-policies",
+        "title": "Analysts need the customer table but must not see full email addresses. How do you implement that?"
+      },
+      {
+        "track": "snowflake",
         "unit": "snowflake-cortex-vs-external-llm",
+        "unitAnchor": "snowflake-cortex-vs-external-llm",
         "title": "Cortex functions vs external LLM API"
       },
       {
         "track": "snowflake",
         "unit": "snowflake-row-access-composition",
+        "unitAnchor": "snowflake-row-access-composition",
         "title": "Row access policies and policy composition"
       }
     ]

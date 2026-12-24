@@ -14,13 +14,21 @@
     "interviewUnits": [
       {
         "track": "aws",
-        "unit": "aws-athena-ctas-compaction",
-        "title": "Athena CTAS for curated tables and compaction"
+        "unit": "aws-glue-vs-athena-vs-lambda",
+        "unitAnchor": "aws-glue-vs-athena-vs-lambda",
+        "title": "A JD lists Glue, Athena and Lambda. How do you decide which one transforms a given dataset?"
       },
       {
         "track": "aws",
         "unit": "aws-glue-job-bookmarks",
-        "title": "Glue job bookmarks for incremental loads"
+        "unitAnchor": "aws-glue-job-bookmarks",
+        "title": "How does a Glue job avoid reprocessing yesterday's files on every run?"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-athena-ctas-compaction",
+        "unitAnchor": "aws-athena-ctas-compaction",
+        "title": "Athena CTAS for curated tables and compaction"
       }
     ]
   },
@@ -39,12 +47,20 @@
     "interviewUnits": [
       {
         "track": "aws",
+        "unit": "aws-s3-partition-layout",
+        "unitAnchor": "aws-s3-partition-layout",
+        "title": "How would you partition data in S3 for a daily pipeline feeding Snowflake and Athena?"
+      },
+      {
+        "track": "aws",
         "unit": "aws-s3-lifecycle-tiering",
-        "title": "S3 lifecycle rules and storage classes"
+        "unitAnchor": "aws-s3-lifecycle-tiering",
+        "title": "How do you stop S3 storage costs growing forever on a landing bucket?"
       },
       {
         "track": "aws",
         "unit": "aws-s3-versioning-protection",
+        "unitAnchor": "aws-s3-versioning-protection",
         "title": "Versioning, Object Lock and delete protection"
       }
     ]
@@ -59,12 +75,26 @@
     "interviewUnits": [
       {
         "track": "aws",
+        "unit": "aws-step-functions-vs-airflow",
+        "unitAnchor": "aws-step-functions-vs-airflow",
+        "title": "The JD mentions Step Functions and Airflow. When do you use which?"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-cost-audit-pipeline",
+        "unitAnchor": "aws-cost-audit-pipeline",
+        "title": "The AWS bill for the data platform doubled. How do you find why?"
+      },
+      {
+        "track": "aws",
         "unit": "aws-eventbridge-triggers",
+        "unitAnchor": "aws-eventbridge-triggers",
         "title": "EventBridge schedules, event patterns and DLQs"
       },
       {
         "track": "aws",
         "unit": "aws-step-functions-retry-catch",
+        "unitAnchor": "aws-step-functions-retry-catch",
         "title": "Retry, Catch and idempotent steps"
       }
     ]
@@ -85,11 +115,19 @@
       {
         "track": "aws",
         "unit": "aws-iam-least-privilege-pipeline",
-        "title": "IAM least privilege for pipeline roles"
+        "unitAnchor": "aws-iam-least-privilege-pipeline",
+        "title": "How do you scope IAM permissions for a Glue job and a Snowflake storage integration?"
+      },
+      {
+        "track": "aws",
+        "unit": "aws-security-encryption-network",
+        "unitAnchor": "aws-security-encryption-network",
+        "title": "How do you secure a landing bucket holding customer data?"
       },
       {
         "track": "aws",
         "unit": "aws-snowflake-storage-integration",
+        "unitAnchor": "aws-snowflake-storage-integration",
         "title": "Snowflake storage integration and IAM trust"
       }
     ]

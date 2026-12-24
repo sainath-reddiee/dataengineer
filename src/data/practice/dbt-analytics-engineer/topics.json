@@ -27,12 +27,32 @@
     "interviewUnits": [
       {
         "track": "dbt",
+        "unit": "dbt-ref-vs-source-dag",
+        "unitAnchor": "dbt-ref-vs-source-dag",
+        "title": "What is the difference between ref() and source(), and why not just hardcode table names?"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-materializations",
+        "unitAnchor": "dbt-materializations",
+        "title": "How do you choose between view, table, incremental and ephemeral materializations?"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-incremental-flow",
+        "unitAnchor": "dbt-incremental-flow",
+        "title": "Walk me through how an incremental model works on its first and subsequent runs."
+      },
+      {
+        "track": "dbt",
         "unit": "dbt-microbatch-backfill",
+        "unitAnchor": "dbt-microbatch-backfill",
         "title": "Microbatch and backfill without full-refresh"
       },
       {
         "track": "dbt",
         "unit": "dbt-protect-rebuild-snapshot",
+        "unitAnchor": "dbt-protect-rebuild-snapshot",
         "title": "Protecting and rebuilding snapshot history"
       }
     ]
@@ -62,12 +82,14 @@
       {
         "track": "dbt",
         "unit": "dbt-contracts-versions",
-        "title": "Model contracts and versions"
+        "unitAnchor": "dbt-contracts-versions",
+        "title": "What are dbt model contracts and versions, and when do you enforce them?"
       },
       {
         "track": "dbt",
         "unit": "dbt-exposures-ownership",
-        "title": "Exposures, docs and ownership"
+        "unitAnchor": "dbt-exposures-ownership",
+        "title": "What are dbt exposures, and how do docs and ownership prevent orphan models?"
       }
     ]
   },
@@ -92,11 +114,19 @@
       {
         "track": "dbt",
         "unit": "dbt-compiled-sql-debugging",
-        "title": "Compiled SQL debugging"
+        "unitAnchor": "dbt-compiled-sql-debugging",
+        "title": "A model fails or returns wrong rows. How do you debug with compiled SQL?"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-incremental-debug",
+        "unitAnchor": "dbt-incremental-debug",
+        "title": "Your incremental table has duplicates and missing deletes. How do you debug and recover?"
       },
       {
         "track": "dbt",
         "unit": "dbt-contracts-versions",
+        "unitAnchor": "dbt-contracts-versions",
         "title": "Model contracts and versions"
       }
     ]
@@ -122,11 +152,19 @@
       {
         "track": "dbt",
         "unit": "dbt-slim-ci",
-        "title": "Slim CI with state:modified+"
+        "unitAnchor": "dbt-slim-ci",
+        "title": "What is slim CI, and how does state:modified+ work?"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-cosmos-airflow",
+        "unitAnchor": "dbt-cosmos-airflow",
+        "title": "How do you schedule dbt with Airflow and Cosmos, and handle retries and backfills?"
       },
       {
         "track": "dbt",
         "unit": "dbt-artifacts-state-retry",
+        "unitAnchor": "dbt-artifacts-state-retry",
         "title": "Artifacts: manifest, run_results and retry"
       }
     ]
@@ -159,13 +197,21 @@
     "interviewUnits": [
       {
         "track": "dbt",
-        "unit": "dbt-custom-generic-test",
-        "title": "Custom generic tests"
+        "unit": "dbt-generic-singular-unit",
+        "unitAnchor": "dbt-generic-singular-unit",
+        "title": "Explain generic, singular and unit tests in dbt. When do you use each?"
       },
       {
         "track": "dbt",
-        "unit": "dbt-generic-singular-unit",
-        "title": "Generic vs singular vs unit tests"
+        "unit": "dbt-test-strategy-reconciliation",
+        "unitAnchor": "dbt-test-strategy-reconciliation",
+        "title": "What is your testing strategy across layers, including reconciliation to source?"
+      },
+      {
+        "track": "dbt",
+        "unit": "dbt-custom-generic-test",
+        "unitAnchor": "dbt-custom-generic-test",
+        "title": "Custom generic tests"
       }
     ]
   }

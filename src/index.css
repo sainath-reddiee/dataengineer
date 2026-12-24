@@ -2485,6 +2485,8 @@ html.dark .ac-page .ac-hero { border: 1px solid var(--ac-line); }
   color: var(--ac-cover-body); font-size: 15px; max-width: 640px;
 }
 .ac-page .ac-voice strong { color: var(--ac-cover-ink); }
+.ac-page .ac-checked { margin-top: 16px; color: var(--ac-cover-faint); font-size: 13px; max-width: 640px; }
+.ac-page .ac-voice-tag { color: var(--ac-muted); font-size: 13.5px; font-style: italic; margin-top: 6px; }
 .ac-page .ac-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .ac-page .ac-hero .ac-btn-plain { background: transparent; color: var(--ac-cover-ink); border-color: var(--ac-cover-border); }
 .ac-page .ac-hero .ac-btn-plain:hover { border-color: var(--ac-cover-rust); color: var(--ac-cover-rust); }

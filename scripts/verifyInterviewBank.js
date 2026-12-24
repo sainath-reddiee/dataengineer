@@ -87,8 +87,16 @@ let unitLinks = 0;
 for (const track of tracks) {
   const units = (track.blocks || []).flatMap((b) => b.units);
   check(units.length + (track.scenarios || []).length + (track.sections || []).length > 0, `${track.track} has content`);
+  check(!!track.checked, `${track.track} freshness/checked line in crawlable text`);
+  for (const sc of track.scenarios || []) check(!!sc.sayFirst, `${sc.id} scenario say-first`);
   for (const u of units) {
     check(!!(u.sayFirst && u.sixty && u.wrongAnswer && u.trap && (u.followUps || []).length >= 2), `${u.id} unit complete (say-first/60s/wrong/trap/follow-ups)`);
+    check(!!u.trapAnswer, `${u.id} trap follow-up answered`);
+    check(!/Strong answer:/.test(u.trap), `${u.id} trap question carries no inline answer`);
+    check(!!u.proofKind, `${u.id} proof labelled (${u.proofKind || 'missing'})`);
+    if (track.voice && track.voice !== 'production') check(!!u.voiceTag, `${u.id} per-unit lab/decision tag`);
+    if (u.drill) check(['on-topic', 'related'].includes(u.drill.relevance), `${u.id} drill relevance gated`);
+    if (u.drill?.relevance === 'related') check(u.drill.label.startsWith('Related drill (different topic):'), `${u.id} related drill labelled honestly`);
     for (const l of [...(u.links || []), ...(u.drill ? [u.drill] : [])]) {
       unitLinks += 1;
       const link = resolveInternalHref(l.href, routes);
@@ -133,6 +141,34 @@ for (const track of tracks) {
   check(details >= Math.max(0, units.length - 3), `${track.track} shell disclosure rows (${details} details for ${units.length} units)`);
 }
 check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell carries Start ledger');
+
+// Practice topic -> interview unit mapping (59 topics): every topic maps to
+// >=1 real unit anchor; adjacent mappings (fabric/gcp, no dedicated track)
+// must be labelled as such.
+{
+  const anchors = new Set();
+  for (const track of tracks) {
+    for (const u of (track.blocks || []).flatMap((b) => b.units)) anchors.add(`${track.track}#${u.id}`);
+    for (const sc of track.scenarios || []) anchors.add(`${track.track}#${sc.id}`);
+  }
+  let topicCount = 0;
+  const practiceDir = path.join(root, 'src/data/practice');
+  for (const dir of fs.readdirSync(practiceDir)) {
+    const topicsPath = path.join(practiceDir, dir, 'topics.json');
+    if (!fs.existsSync(topicsPath)) continue;
+    for (const t of JSON.parse(fs.readFileSync(topicsPath, 'utf8'))) {
+      topicCount += 1;
+      check((t.interviewUnits || []).length >= 1, `${dir}/${t.slug} maps to an interview unit`);
+      for (const iu of t.interviewUnits || []) {
+        check(anchors.has(`${iu.track}#${iu.unitAnchor}`), `${dir}/${t.slug} -> ${iu.track}#${iu.unitAnchor} resolves`);
+        if (iu.adjacent) check(!!iu.note, `${dir}/${t.slug} adjacent mapping labelled`);
+      }
+    }
+  }
+  check(topicCount === 59, `practice topics counted (${topicCount}/59)`);
+  const onTopic = tracks.flatMap((t) => (t.blocks || []).flatMap((b) => b.units)).filter((u) => u.drill?.relevance === 'on-topic').length;
+  console.log(`ℹ️ Drill relevance: ${onTopic} on-topic of 294 units (rest related-labelled or no drill by design)`);
+}
 
 const minApproved = Number((process.argv.find((x) => x.startsWith('--min-approved=')) || '').split('=')[1] || 0);
 const approvedOwner = owner.questions.filter((q) => q.status === 'approved').length;

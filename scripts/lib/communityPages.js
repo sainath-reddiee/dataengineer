@@ -371,13 +371,16 @@ function unitBodyHtml(u, { showQuestion = true } = {}) {
     ? `<span class="ac-read"><span>Read:</span>${u.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span>` : '';
   return `
         ${showQuestion ? `<h3>${escapeHtml(u.question)}</h3>` : ''}
+        ${u.voiceTag ? `<p class="ac-voice-tag">${escapeHtml(u.voiceTag)}</p>` : ''}
         <blockquote class="ac-pull"><span class="ac-kicker">Say this first</span><p>“${escapeHtml(u.sayFirst)}”</p></blockquote>
         <div class="ac-sec"><span class="ac-lab">The 60-second expansion</span><p class="ac-body">${escapeHtml(u.sixty)}</p></div>
-        ${u.proof && (u.proof.code || u.proof.note) ? `<div class="ac-sec"><span class="ac-lab">Proof — ${escapeHtml(u.proof.label || '')}</span>${u.proof.code ? `<pre class="ac-code"><code>${escapeHtml(u.proof.code)}</code></pre>` : ''}${u.proof.note ? `<p class="ac-proof-note">${escapeHtml(u.proof.note)}</p>` : ''}</div>` : ''}
-        ${(u.wrongAnswer || u.trap) ? `<div class="ac-aside">${u.wrongAnswer ? `<div class="ac-wrong"><span class="ac-kicker">Wrong answer that sinks people</span><p>${escapeHtml(u.wrongAnswer)}</p></div>` : ''}${u.trap ? `<div><span class="ac-kicker">Trap follow-up</span><p>${escapeHtml(u.trap)}</p></div>` : ''}</div>` : ''}
+        ${u.proof && (u.proof.code || u.proof.note) ? `<div class="ac-sec"><span class="ac-lab">Proof — ${escapeHtml(u.proof.label || '')}${u.proofKind ? ` · ${escapeHtml(u.proofKind)}` : ''}</span>${u.proof.code ? `<pre class="ac-code"><code>${escapeHtml(u.proof.code)}</code></pre>` : ''}${u.proof.note ? `<p class="ac-proof-note">${escapeHtml(u.proof.note)}</p>` : ''}</div>` : ''}
+        ${(u.wrongAnswer || u.trap) ? `<div class="ac-aside">${u.wrongAnswer ? `<div class="ac-wrong"><span class="ac-kicker">Wrong answer that sinks people</span><p>${escapeHtml(u.wrongAnswer)}</p></div>` : ''}${u.trap ? `<div><span class="ac-kicker">Trap follow-up</span><p>${escapeHtml(u.trap)}</p>${u.trapAnswer ? `<p><strong>Trap answer:</strong> ${escapeHtml(u.trapAnswer)}</p>` : ''}</div>` : ''}</div>` : ''}
+        ${u.example ? `<div class="ac-sec"><span class="ac-lab">Filled example</span><p class="ac-body">${escapeHtml(u.example)}</p></div>` : ''}
+        ${u.proveIt ? `<p class="ac-proof-note">${escapeHtml(u.proveIt)}</p>` : ''}
         ${followUps}
         <div class="ac-unit-foot">
-          ${u.drill ? `<a class="ac-btn ac-btn-primary" href="${escapeHtml(u.drill.href)}">Drill this →</a>` : ''}
+          ${u.drill ? `<a class="ac-btn ac-btn-primary" href="${escapeHtml(u.drill.href)}">${u.drill.relevance === 'related' ? 'Related drill →' : 'Drill this →'}</a>` : ''}
           ${read}
           ${u.drill ? `<span class="ac-read"><span>${escapeHtml(u.drill.label)}</span></span>` : ''}
         </div>`;
@@ -392,6 +395,8 @@ function scenarioBodyHtml(sc) {
           </div>
         </details>` : '';
   return `
+        ${sc.sayFirst ? `<blockquote class="ac-pull"><span class="ac-kicker">Say this first</span><p>“${escapeHtml(sc.sayFirst)}”</p></blockquote>` : ''}
+        ${sc.formatNote ? `<p class="ac-proof-note">${escapeHtml(sc.formatNote)}</p>` : ''}
         <blockquote class="ac-pull"><span class="ac-kicker">The prompt</span><p>“${escapeHtml(sc.prompt)}”</p></blockquote>
         ${(sc.clarify || []).length ? `<div class="ac-sec"><span class="ac-lab">Clarify before designing</span><ul>${sc.clarify.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>` : ''}
         <div class="ac-sec"><span class="ac-lab">The design, out loud</span>${String(sc.design || '').split(/\n\n+/).map((p) => `<p class="ac-body">${escapeHtml(p)}</p>`).join('')}</div>
@@ -646,6 +651,7 @@ export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
             <h1>${escapeHtml(track.title)}, <em>say-as-is</em></h1>
             <p class="ac-stand">${escapeHtml(track.tagline || '')}</p>
             ${voice}
+            ${track.checked ? `<p class="ac-checked">${escapeHtml(track.checked)}</p>` : ''}
             ${jd}
             ${ctas}
           </div>

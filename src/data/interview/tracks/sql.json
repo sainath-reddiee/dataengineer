@@ -47,18 +47,17 @@
        "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
       },
       {
-       "label": "Drill: fanout sums the header twice",
-       "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
-      },
-      {
        "label": "Semantic layer fanout: why metrics double-count",
        "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
       }
      ],
      "drill": {
       "label": "fan out sums header twice",
-      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
-     }
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes, pre-aggregation still gives 250; SUM(DISTINCT amount) gives 150 because the two distinct 100 orders collapse into one."
     },
     {
      "id": "sql-anti-join-not-in-null",
@@ -92,18 +91,17 @@
        "href": "/articles/sql-join-types-anti-semi-joins-explained/"
       },
       {
-       "label": "Drill: NOT IN and the NULL that kills it",
-       "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-      },
-      {
        "label": "NULL and three-valued logic in SQL",
        "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
       }
      ],
      "drill": {
       "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Then NOT IN is safe today; I still write NOT EXISTS so a future nullable feed cannot silently empty the result."
     },
     {
      "id": "sql-semi-join-exists",
@@ -137,18 +135,17 @@
        "href": "/articles/sql-join-types-anti-semi-joins-explained/"
       },
       {
-       "label": "Drill: semi-join with EXISTS",
-       "href": "/practice/sql-de/q/semi-join-exists/"
-      },
-      {
        "label": "SQL patterns that actually show up in interviews",
        "href": "/articles/sql-patterns-that-show-up-in-interviews/"
       }
      ],
      "drill": {
       "label": "semi join exists",
-      "href": "/practice/sql-de/q/semi-join-exists/"
-     }
+      "href": "/practice/sql-de/q/semi-join-exists/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "EXISTS cannot return columns; replace it with a join to a per-customer MAX(order_date) aggregate, or a lateral/top-1 per group."
     },
     {
      "id": "sql-left-join-where-becomes-inner",
@@ -182,18 +179,17 @@
        "href": "/articles/sql-join-types-anti-semi-joins-explained/"
       },
       {
-       "label": "Drill: left join then WHERE becomes inner",
-       "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
-      },
-      {
        "label": "NULL and three-valued logic in SQL",
        "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
       }
      ],
      "drill": {
       "label": "left join then where becomes inner",
-      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
-     }
+      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The customer shows with NULL paid-order columns; that is correct only if the business asked for all customers with paid orders where they exist — confirm which population they meant."
     },
     {
      "id": "sql-join-cardinality-check",
@@ -236,9 +232,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A point-in-time validity condition: fact_date >= valid_from AND fact_date < valid_to (half-open), so each fact matches exactly one version."
     },
     {
      "id": "sql-aggregate-many-side-first",
@@ -281,9 +280,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pre-aggregate returns to order grain in its own CTE before joining; the three many-sides must never join each other directly or every measure multiplies."
     },
     {
      "id": "sql-self-join-manager-null",
@@ -326,9 +328,12 @@
       }
      ],
      "drill": {
-      "label": "left join then where becomes inner",
-      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
-     }
+      "label": "Related drill (different topic): left join then where becomes inner",
+      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A recursive CTE walking manager_id upward, with a depth cap and cycle guard so a data loop cannot recurse forever."
     },
     {
      "id": "sql-full-outer-reconciliation",
@@ -371,9 +376,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "In the key-uniqueness check on each side before comparing amounts — totals can match while a duplicated key hides a missing one."
     }
    ]
   },
@@ -414,18 +422,17 @@
        "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
       },
       {
-       "label": "Drill: row-number latest with a tie",
-       "href": "/practice/sql-de/q/row-number-latest-tie/"
-      },
-      {
        "label": "SQL window functions cheatsheet",
        "href": "/cheatsheets/sql-window-functions/"
       }
      ],
      "drill": {
       "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Ask which status wins by business rule; meanwhile ship a deterministic, documented tie-break and flag tied keys instead of letting the engine choose randomly."
     },
     {
      "id": "sql-rank-dense-row-number-ties",
@@ -468,9 +475,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "Related drill (different topic): row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "RANK pays both tied at rank 2 (three people); DENSE_RANK also pays both and may include the next distinct score at rank 2 logic depending on definition; ROW_NUMBER pays exactly two by arbitrary order — policy must choose."
     },
     {
      "id": "sql-top-n-per-group-ties",
@@ -513,9 +523,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "Related drill (different topic): row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Defensible tie-breaks are business measures (revenue, recency, tenure) agreed in advance; surface ties with RANK and a tie flag rather than silently cutting at N."
     },
     {
      "id": "sql-lag-lead-date-spine",
@@ -558,9 +571,12 @@
       }
      ],
      "drill": {
-      "label": "sargable date filter",
-      "href": "/practice/sql-de/q/sargable-date-filter/"
-     }
+      "label": "Related drill (different topic): sargable date filter",
+      "href": "/practice/sql-de/q/sargable-date-filter/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Then zero-fill missing months on the spine, and March growth is undefined/infinite off a zero base — report the absolute change instead of a percentage."
     },
     {
      "id": "sql-window-frames-rows-range",
@@ -603,9 +619,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "Related drill (different topic): where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "ROWS with an explicit deterministic ordering: add a unique sequence/id as secondary sort key so millisecond ties cannot reorder between runs."
     },
     {
      "id": "sql-moving-average-rows-vs-days",
@@ -648,9 +667,12 @@
       }
      ],
      "drill": {
-      "label": "fan out sums header twice",
-      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
-     }
+      "label": "Related drill (different topic): fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Average over open days only, encoding closed days explicitly (calendar flag) so they neither dilute the average as zeros nor vanish silently."
     },
     {
      "id": "sql-first-last-value-frame",
@@ -693,9 +715,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "Related drill (different topic): row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It returns whichever tied row the frame ends on — non-deterministic; add a unique tie-break to ORDER BY so 'latest' means one row."
     },
     {
      "id": "sql-filter-after-window-qualify",
@@ -738,9 +763,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Filter to delivered orders first, then QUALIFY row_number = 1 per customer; customers whose latest order overall was cancelled now return their latest delivered one."
     }
    ]
   },
@@ -790,9 +818,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "Related drill (different topic): row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Chargeback rows fall into no column and totals silently undercount; notice via a catch-all OTHER column or a status-domain check that fails on unknown values."
     },
     {
      "id": "sql-integer-division-zero",
@@ -822,10 +853,6 @@
      "drillPattern": "integer-division",
      "links": [
       {
-       "label": "Drill: integer division and the cancel rate",
-       "href": "/practice/sql-de/q/integer-division-cancel-rate/"
-      },
-      {
        "label": "NULL and three-valued logic in SQL",
        "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
       },
@@ -836,8 +863,11 @@
      ],
      "drill": {
       "label": "integer division cancel rate",
-      "href": "/practice/sql-de/q/integer-division-cancel-rate/"
-     }
+      "href": "/practice/sql-de/q/integer-division-cancel-rate/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "In the BI/presentation layer, documented as display-only: the model keeps NULL for undefined rates so averages and alerts do not treat 'no data' as 0%."
     },
     {
      "id": "sql-count-distinct-in-window",
@@ -867,10 +897,6 @@
      "drillPattern": "count-distinct-window",
      "links": [
       {
-       "label": "Drill: count distinct in a window",
-       "href": "/practice/sql-de/q/count-distinct-in-a-window/"
-      },
-      {
        "label": "SQL window functions cheatsheet",
        "href": "/cheatsheets/sql-window-functions/"
       },
@@ -881,8 +907,11 @@
      ],
      "drill": {
       "label": "count distinct in a window",
-      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
-     }
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "First-seen only proves a user appeared before, not within 30 days; use per-day distinct sets merged over the window, or an approximate sketch with stated error."
     },
     {
      "id": "sql-distinct-hides-grain",
@@ -912,10 +941,6 @@
      "drillPattern": "distinct-hides-grain",
      "links": [
       {
-       "label": "Drill: DISTINCT hides the grain",
-       "href": "/practice/sql-de/q/distinct-hides-the-grain/"
-      },
-      {
        "label": "Grain and join fanout: how duplicate rows corrupt metrics",
        "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
       },
@@ -926,8 +951,11 @@
      ],
      "drill": {
       "label": "distinct hides the grain",
-      "href": "/practice/sql-de/q/distinct-hides-the-grain/"
-     }
+      "href": "/practice/sql-de/q/distinct-hides-the-grain/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Deduplicate on event_id keeping the earliest (or latest) ingestion row with QUALIFY row_number — DISTINCT keeps both because timestamps differ."
     },
     {
      "id": "sql-agg-null-logic",
@@ -970,9 +998,12 @@
       }
      ],
      "drill": {
-      "label": "left join then where becomes inner",
-      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
-     }
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "COUNT(payment_id) — it counts non-NULL payment rows, so customers with no payments get 0; COUNT(*) would count the left-joined row as 1."
     },
     {
      "id": "sql-agg-having-vs-where",
@@ -1015,9 +1046,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "Related drill (different topic): where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "WHERE restricts rows considered (or conditional aggregation counts cancelled), HAVING applies the completed-total >= 120 group condition — cancelled existence is a group condition too, via SUM(CASE...) in HAVING."
     },
     {
      "id": "sql-agg-grouping-sets-rollup",
@@ -1060,9 +1094,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Hand them the detail grain only, or a separate totals table clearly labelled — rollup output must never be summed as if it were detail."
     },
     {
      "id": "sql-agg-approx-vs-exact-distinct",
@@ -1105,9 +1142,12 @@
       }
      ],
      "drill": {
-      "label": "count distinct in a window",
-      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
-     }
+      "label": "Related drill (different topic): count distinct in a window",
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Exact weekly actives cannot be derived from daily approximations; recompute from raw events or store mergeable sketches next time."
     }
    ]
   },
@@ -1158,8 +1198,11 @@
      ],
      "drill": {
       "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Stop and quarantine: identical ordering keys with different payloads is a source contract breach; picking one silently invents truth."
     },
     {
      "id": "sql-change-scd2-merge",
@@ -1202,9 +1245,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "Related drill (different topic): row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — a standard merge only closes current and opens new; a backdated correction needs interval splitting/restatement logic, stated honestly."
     },
     {
      "id": "sql-change-gaps-and-islands",
@@ -1247,9 +1293,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Bucket logins to weeks first, then gaps-and-islands on week sequence; months need a calendar spine so a missing month breaks the streak explicitly."
     },
     {
      "id": "sql-change-sessionization",
@@ -1292,9 +1341,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "Related drill (different topic): where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Sessions merge and downstream session ids/counts change; publish sessionisation as a restatable model with a lookback, not as immutable facts."
     },
     {
      "id": "sql-change-late-arriving-data",
@@ -1337,9 +1389,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "Related drill (different topic): where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No: use a short daily lookback plus a scheduled month-end restatement window for the 40-day corrections, so daily cost stays bounded."
     },
     {
      "id": "sql-change-idempotent-merge",
@@ -1382,9 +1437,12 @@
       }
      ],
      "drill": {
-      "label": "fan out sums header twice",
-      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
-     }
+      "label": "Related drill (different topic): fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Deletes go in WHEN MATCHED AND delete-flag THEN DELETE (or tombstone); a delete before insert needs tombstone retention so the late insert does not resurrect the row."
     },
     {
      "id": "sql-change-validity-join",
@@ -1427,9 +1485,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Two labelled joins: as-was via validity interval at order time, as-is via current flag — same dimension, explicitly different semantics."
     },
     {
      "id": "sql-change-running-balance",
@@ -1472,9 +1533,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "Related drill (different topic): where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Every balance from Jan 1 forward changes; recompute the account from the backdated point rather than patching, and restate downstream aggregates."
     }
    ]
   },
@@ -1524,9 +1588,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "sargable date filter",
+      "href": "/practice/sql-de/q/sargable-date-filter/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No, not reliably: implicit conversion defeats min-max pruning; store dates as DATE or compare in the column's native format with a sargable predicate."
     },
     {
      "id": "sql-perf-why-slow-order",
@@ -1569,9 +1636,12 @@
       }
      ],
      "drill": {
-      "label": "integer division cancel rate",
-      "href": "/practice/sql-de/q/integer-division-cancel-rate/"
-     }
+      "label": "Related drill (different topic): integer division cancel rate",
+      "href": "/practice/sql-de/q/integer-division-cancel-rate/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes if that operator is queueing/concurrency-bound, but multi-cluster fixes queueing, not a single exploding operator — check queued versus execution time first."
     },
     {
      "id": "sql-perf-query-profile-reading",
@@ -1614,9 +1684,12 @@
       }
      ],
      "drill": {
-      "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "label": "Related drill (different topic): declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check for a UDF or Python/Java operator running single-threaded, external function calls, and result-fetch/client time outside the profile."
     },
     {
      "id": "sql-perf-join-explosion",
@@ -1659,9 +1732,12 @@
       }
      ],
      "drill": {
-      "label": "where filters before window",
-      "href": "/practice/sql-de/q/where-filters-before-window/"
-     }
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "One row per SCD2 version of that dimension member — orders multiply by history length until a validity or current-flag condition is added."
     },
     {
      "id": "sql-perf-distinct-cost",
@@ -1705,8 +1781,11 @@
      ],
      "drill": {
       "label": "count distinct in a window",
-      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
-     }
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes, same trap: regional distincts cannot be summed into overall distinct when users cross regions; compute overall from raw grain."
     },
     {
      "id": "sql-perf-correlated-rewrite",
@@ -1749,9 +1828,12 @@
       }
      ],
      "drill": {
-      "label": "not in null kills anti join",
-      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
-     }
+      "label": "Related drill (different topic): not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Zero rows: NOT IN with a NULL in the list makes every comparison UNKNOWN, so nothing qualifies — rewrite as NOT EXISTS."
     },
     {
      "id": "sql-perf-filter-before-window",
@@ -1794,9 +1876,12 @@
       }
      ],
      "drill": {
-      "label": "row number latest tie",
-      "href": "/practice/sql-de/q/row-number-latest-tie/"
-     }
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Window first over all orders, then filter to latest = completed; filtering first would resurrect customers whose last act was cancelling."
     },
     {
      "id": "sql-perf-warehouse-vs-oltp",
@@ -1839,11 +1924,15 @@
       }
      ],
      "drill": {
-      "label": "sargable date filter",
-      "href": "/practice/sql-de/q/sargable-date-filter/"
-     }
+      "label": "Related drill (different topic): sargable date filter",
+      "href": "/practice/sql-de/q/sargable-date-filter/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Cluster on date (the pruning and lifecycle column) and let customer filters ride along; clustering on both with all-day writes pays constant reclustering."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · Snowflake SQL semantics where dialect matters · Worked examples are illustrative with exact input/output, not benchmarks."
 }

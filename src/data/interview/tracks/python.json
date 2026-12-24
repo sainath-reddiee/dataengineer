@@ -56,9 +56,13 @@
       }
      ],
      "drill": {
-      "label": "do not pandas the warehouse",
-      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
-     }
+      "label": "secrets not in source",
+      "href": "/practice/python-de/q/secrets-not-in-source/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Refresh the token once on the 401, then retry the same page request with the same cursor — never restart pagination from page one."
     },
     {
      "id": "python-cursor-vs-offset-pagination",
@@ -102,8 +106,12 @@
      ],
      "drill": {
       "label": "cursor pagination stable under inserts",
-      "href": "/practice/python-de/q/cursor-pagination-stable-under-inserts/"
-     }
+      "href": "/practice/python-de/q/cursor-pagination-stable-under-inserts/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Bound the extract by a snapshot window (created_at range), overlap pages and dedup on key, or order by an immutable key so inserts cannot shift already-read offsets."
     },
     {
      "id": "python-rate-limits-429",
@@ -115,8 +123,8 @@
      "sixty": "A 429 is the vendor telling me my request rate, not my code, is wrong. First I honour the Retry-After header when present; otherwise exponential backoff with full jitter so parallel workers do not retry in lockstep and recreate the spike. I also reduce concurrency and page rate proactively once limits are known, because prevention beats recovery. Retries are capped, every 429 is logged with the endpoint and attempt count, and a sustained limit fails the run visibly instead of silently returning partial data. The metric I watch is 429 rate per run, and the failure mode is a retry storm.",
      "proof": {
       "label": "Lab pattern: honour Retry-After before backoff",
-      "code": "if resp.status_code == 429:\n    wait = int(resp.headers.get('Retry-After', backoff(attempt)))\n    time.sleep(wait + random.uniform(0, 1))",
-      "note": "Server instruction wins over my guess; jitter stops synchronised retries."
+      "code": "if resp.status_code == 429:\n    wait = parse_retry_after(resp.headers.get('Retry-After')) or backoff(attempt)\n    time.sleep(wait + random.uniform(0, 1))",
+      "note": "Server instruction wins over my guess; jitter stops synchronised retries. Retry-After can be seconds or an HTTP date; parse both."
      },
      "wrongAnswer": "Retrying immediately in a tight loop, or sleeping a fixed one second regardless of what Retry-After says.",
      "trap": "Your backoff works in the lab but production has twenty parallel workers. Why does it still fail?",
@@ -142,9 +150,13 @@
       }
      ],
      "drill": {
-      "label": "rate limit 429 retry-after",
-      "href": "/practice/python-de/q/rate-limit-429-retry-after/"
-     }
+      "label": "rate limit 429 retry after",
+      "href": "/practice/python-de/q/rate-limit-429-retry-after/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Per-worker backoff is not enough; add a shared rate limiter/token bucket so aggregate request rate stays under the vendor ceiling."
     },
     {
      "id": "python-incremental-watermark",
@@ -187,9 +199,13 @@
       }
      ],
      "drill": {
-      "label": "no iterrows",
-      "href": "/practice/python-de/q/no-iterrows/"
-     }
+      "label": "Related drill (different topic): no iterrows",
+      "href": "/practice/python-de/q/no-iterrows/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Updates are invisible: you can only capture inserts, so use periodic full/lookback reloads with merge on key, or get CDC/updated_at from the vendor."
     },
     {
      "id": "python-session-timeouts",
@@ -232,9 +248,13 @@
       }
      ],
      "drill": {
-      "label": "context manager connection",
-      "href": "/practice/python-de/q/context-manager-connection/"
-     }
+      "label": "Related drill (different topic): context manager connection",
+      "href": "/practice/python-de/q/context-manager-connection/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Only with an idempotency key: a read timeout means outcome unknown, so retrying a non-idempotent POST can double-create."
     },
     {
      "id": "python-response-validation",
@@ -278,8 +298,12 @@
      ],
      "drill": {
       "label": "schema check before write",
-      "href": "/practice/python-de/q/schema-check-before-write/"
-     }
+      "href": "/practice/python-de/q/schema-check-before-write/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Volume anomaly checks against trailing baseline with warn/error thresholds — schema checks pass on a truncated extract; row-count distribution catches it."
     }
    ]
   },
@@ -330,8 +354,12 @@
      ],
      "drill": {
       "label": "retry only transient errors",
-      "href": "/practice/python-de/q/retry-only-transient-errors/"
-     }
+      "href": "/practice/python-de/q/retry-only-transient-errors/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "An idempotency key on the request, so the retry is recognised as the same operation instead of creating a duplicate."
     },
     {
      "id": "python-idempotent-loads",
@@ -375,8 +403,12 @@
      ],
      "drill": {
       "label": "idempotent partition write",
-      "href": "/practice/python-de/q/idempotent-partition-write/"
-     }
+      "href": "/practice/python-de/q/idempotent-partition-write/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Hash the stable business fields into a surrogate key; what still breaks is legitimate duplicate-looking rows and field-format changes changing the hash."
     },
     {
      "id": "python-checkpointing",
@@ -420,8 +452,12 @@
      ],
      "drill": {
       "label": "pagination checkpoint after page commit",
-      "href": "/practice/python-de/q/pagination-checkpoint-after-page-commit/"
-     }
+      "href": "/practice/python-de/q/pagination-checkpoint-after-page-commit/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Claim the source with a lock/lease and write checkpoints conditionally (compare-and-swap on run id), so the second worker fails fast instead of interleaving."
     },
     {
      "id": "python-schema-drift",
@@ -465,8 +501,12 @@
      ],
      "drill": {
       "label": "schema check before write",
-      "href": "/practice/python-de/q/schema-check-before-write/"
-     }
+      "href": "/practice/python-de/q/schema-check-before-write/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Fail the run for breaking drift and quarantine the payload: partial loads publish silently wrong data, while a failed run is visible and replayable from raw."
     },
     {
      "id": "python-at-least-once",
@@ -509,9 +549,13 @@
       }
      ],
      "drill": {
-      "label": "idempotent partition write",
-      "href": "/practice/python-de/q/idempotent-partition-write/"
-     }
+      "label": "idempotency key unknown outcome",
+      "href": "/practice/python-de/q/idempotency-key-unknown-outcome/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Ranked: vendor idempotency/event id if any field qualifies, hash of stable payload fields, then full-partition overwrite per window so duplicates land in the same partition and dedup at merge."
     },
     {
      "id": "python-backfill-replay",
@@ -554,9 +598,13 @@
       }
      ],
      "drill": {
-      "label": "empty extract is a failure",
-      "href": "/practice/python-de/q/empty-extract-is-a-failure/"
-     }
+      "label": "Related drill (different topic): empty extract is a failure",
+      "href": "/practice/python-de/q/empty-extract-is-a-failure/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Exclude manually corrected partitions, or layer corrections as a separate override table applied after backfill so replay cannot overwrite them."
     }
    ]
   },
@@ -606,9 +654,13 @@
       }
      ],
      "drill": {
-      "label": "context manager connection",
-      "href": "/practice/python-de/q/context-manager-connection/"
-     }
+      "label": "Related drill (different topic): context manager connection",
+      "href": "/practice/python-de/q/context-manager-connection/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Exploding both arrays cross-joins them (payments × items per order), inventing combinations that never existed; flatten each to its own table at its own grain."
     },
     {
      "id": "python-parquet-choice",
@@ -652,8 +704,12 @@
      ],
      "drill": {
       "label": "duckdb on parquet not pandas",
-      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
-     }
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "For small, human-inspected, append-one-row or schema-unknown interchange data, CSV/JSON wins; Parquet pays off for repeated analytic scans at volume."
     },
     {
      "id": "python-csv-traps",
@@ -696,9 +752,13 @@
       }
      ],
      "drill": {
-      "label": "schema check before write",
-      "href": "/practice/python-de/q/schema-check-before-write/"
-     }
+      "label": "Related drill (different topic): schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Thousands separators or decimal-comma parsing: amounts like 1,234.56 or 1.234 read with the wrong locale shift values by 1000× while counts stay perfect."
     },
     {
      "id": "python-streaming-reads",
@@ -741,9 +801,13 @@
       }
      ],
      "drill": {
-      "label": "pytest the transform",
-      "href": "/practice/python-de/q/pytest-the-transform/"
-     }
+      "label": "Related drill (different topic): pytest the transform",
+      "href": "/practice/python-de/q/pytest-the-transform/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Two passes or external state: stream to a staging store keyed by dedup key (DuckDB/SQLite/warehouse merge) instead of holding all keys in memory."
     },
     {
      "id": "python-ndjson-quarantine",
@@ -786,9 +850,13 @@
       }
      ],
      "drill": {
-      "label": "step functions error handling",
-      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
-     }
+      "label": "Related drill (different topic): step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Alert on quarantine rate and age with a named owner and a threshold that fails the run — green loads with growing quarantine is silent data loss."
     },
     {
      "id": "python-landing-layout",
@@ -831,9 +899,13 @@
       }
      ],
      "drill": {
-      "label": "schema check before write",
-      "href": "/practice/python-de/q/schema-check-before-write/"
-     }
+      "label": "Related drill (different topic): schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "It lands as a new versioned raw file for that date (never overwrite), and the affected date partition reprocesses through the normal idempotent path."
     }
    ]
   },
@@ -884,8 +956,12 @@
      ],
      "drill": {
       "label": "duckdb on parquet not pandas",
-      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
-     }
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "DuckDB or Polars lazy/streaming over Parquet with predicate pushdown: 40 GB never enters RAM whole; pandas would need chunking gymnastics for the same result."
     },
     {
      "id": "python-memory-dtypes",
@@ -924,9 +1000,13 @@
       }
      ],
      "drill": {
-      "label": "do not pandas the warehouse",
-      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
-     }
+      "label": "Related drill (different topic): do not pandas the warehouse",
+      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Production cardinality, string lengths and join fanout differ from the sample; estimate from full-column stats and set dtypes explicitly instead of trusting sample memory."
     },
     {
      "id": "python-polars-lazy",
@@ -965,9 +1045,13 @@
       }
      ],
      "drill": {
-      "label": "log exceptions with context",
-      "href": "/practice/python-de/q/log-exceptions-with-context/"
-     }
+      "label": "Related drill (different topic): log exceptions with context",
+      "href": "/practice/python-de/q/log-exceptions-with-context/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Operations needing full materialisation (some sorts/joins/collect) fall back to in-memory execution; Polars still runs them, just without the streaming memory guarantee."
     },
     {
      "id": "python-duckdb-sql-files",
@@ -1011,8 +1095,12 @@
      ],
      "drill": {
       "label": "duckdb on parquet not pandas",
-      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
-     }
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "When data already lives governed in Snowflake at scale with concurrency and RBAC needs — local processing then duplicates data and bypasses governance for no gain."
     },
     {
      "id": "python-vectorisation",
@@ -1056,8 +1144,12 @@
      ],
      "drill": {
       "label": "no iterrows",
-      "href": "/practice/python-de/q/no-iterrows/"
-     }
+      "href": "/practice/python-de/q/no-iterrows/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Use cumulative/window functions where possible; if truly stateful, a compiled loop (numba) or SQL window — not Python iterrows over millions of rows."
     },
     {
      "id": "python-join-groupby-correctness",
@@ -1100,9 +1192,13 @@
       }
      ],
      "drill": {
-      "label": "step functions error handling",
-      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
-     }
+      "label": "Related drill (different topic): step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Fanout: the right side had duplicate keys, so rows matched multiple times; counts can coincidentally match while sums multiply — check key uniqueness before joining."
     }
    ]
   },
@@ -1153,8 +1249,12 @@
      ],
      "drill": {
       "label": "pytest the transform",
-      "href": "/practice/python-de/q/pytest-the-transform/"
-     }
+      "href": "/practice/python-de/q/pytest-the-transform/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Hidden clock dependency makes tests date-dependent and flaky; inject the date as a parameter with a default at the boundary."
     },
     {
      "id": "python-mocking-http",
@@ -1197,9 +1297,13 @@
       }
      ],
      "drill": {
-      "label": "pytest the transform",
-      "href": "/practice/python-de/q/pytest-the-transform/"
-     }
+      "label": "Related drill (different topic): pytest the transform",
+      "href": "/practice/python-de/q/pytest-the-transform/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Contract tests against recorded real responses (refreshed deliberately) or a sandbox endpoint — mocks only prove your code matches your assumptions."
     },
     {
      "id": "python-packaging-reproducibility",
@@ -1242,9 +1346,13 @@
       }
      ],
      "drill": {
-      "label": "idempotent load on retry",
-      "href": "/practice/airflow-fundamentals/q/idempotent-load-on-retry/"
-     }
+      "label": "Related drill (different topic): idempotent load on retry",
+      "href": "/practice/airflow-fundamentals/q/idempotent-load-on-retry/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Lockfile/dependency versions actually deployed, Python version parity, and whether the package is installed in the runtime image versus only in CI."
     },
     {
      "id": "python-structured-logging",
@@ -1288,8 +1396,12 @@
      ],
      "drill": {
       "label": "log exceptions with context",
-      "href": "/practice/python-de/q/log-exceptions-with-context/"
-     }
+      "href": "/practice/python-de/q/log-exceptions-with-context/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Checksums/control totals, per-status counts, watermark range and sample keys — row counts alone cannot prove the right rows landed."
     },
     {
      "id": "python-typing-validation",
@@ -1332,9 +1444,13 @@
       }
      ],
      "drill": {
-      "label": "do not pandas the warehouse",
-      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
-     }
+      "label": "Related drill (different topic): do not pandas the warehouse",
+      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/",
+      "relevance": "related"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "Types check your code's assumptions, not the vendor's payload; runtime validation at the boundary (pydantic/schema) is what catches a changed field."
     },
     {
      "id": "python-config-secrets-cli",
@@ -1378,10 +1494,15 @@
      ],
      "drill": {
       "label": "secrets not in source",
-      "href": "/practice/python-de/q/secrets-not-in-source/"
-     }
+      "href": "/practice/python-de/q/secrets-not-in-source/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "trapAnswer": "The exit-code contract: it exited 0 despite landing nothing, so the scheduler believed success — fail loudly with non-zero exit and an empty-extract check."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · Lab-labelled patterns, not production war stories · Code is illustrative unless labelled lab-verified."
 }

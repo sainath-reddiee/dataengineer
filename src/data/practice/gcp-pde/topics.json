@@ -15,11 +15,14 @@
       {
         "track": "system-design",
         "unit": "cdc-into-snowflake-medallion",
-        "title": "CDC into a Snowflake medallion"
+        "unitAnchor": "cdc-into-snowflake-medallion",
+        "title": "CDC into a Snowflake medallion",
+        "adjacent": true
       },
       {
         "track": "system-design",
         "unit": "iceberg-migration-decision",
+        "unitAnchor": "iceberg-migration-decision",
         "title": "Iceberg migration decision"
       }
     ]
@@ -38,13 +41,29 @@
     "related": {},
     "interviewUnits": [
       {
+        "track": "python",
+        "unit": "python-incremental-watermark",
+        "unitAnchor": "python-incremental-watermark",
+        "title": "How do you pull only new or changed records each run?",
+        "adjacent": true
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-batch-vs-streaming-decision",
+        "unitAnchor": "spark-kafka-batch-vs-streaming-decision",
+        "title": "When is streaming actually justified, and when is micro-batch or plain batch the better answer?",
+        "adjacent": true
+      },
+      {
         "track": "system-design",
         "unit": "cdc-into-snowflake-medallion",
+        "unitAnchor": "cdc-into-snowflake-medallion",
         "title": "CDC into a Snowflake medallion"
       },
       {
         "track": "system-design",
         "unit": "backfill-90-days-no-duplicates",
+        "unitAnchor": "backfill-90-days-no-duplicates",
         "title": "Backfill 90 days without duplicating"
       }
     ]
@@ -72,13 +91,22 @@
     },
     "interviewUnits": [
       {
+        "track": "aws",
+        "unit": "aws-s3-partition-layout",
+        "unitAnchor": "aws-s3-partition-layout",
+        "title": "How would you partition data in S3 for a daily pipeline feeding Snowflake and Athena?",
+        "adjacent": true
+      },
+      {
         "track": "system-design",
         "unit": "iceberg-migration-decision",
+        "unitAnchor": "iceberg-migration-decision",
         "title": "Iceberg migration decision"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-medallion-mapping",
+        "unitAnchor": "modelling-dq-medallion-mapping",
         "title": "Medallion layers versus modelling: what bronze, silver and gold actually decide"
       }
     ]
@@ -97,13 +125,22 @@
     "related": {},
     "interviewUnits": [
       {
+        "track": "sql",
+        "unit": "sql-perf-why-slow-order",
+        "unitAnchor": "sql-perf-why-slow-order",
+        "title": "A dashboard query went from seconds to minutes. Walk me through your investigation, in order.",
+        "adjacent": true
+      },
+      {
         "track": "system-design",
         "unit": "metric-fanout-contract",
+        "unitAnchor": "metric-fanout-contract",
         "title": "Metric fanout and the join contract"
       },
       {
         "track": "system-design",
         "unit": "dashboard-vs-finance-numbers",
+        "unitAnchor": "dashboard-vs-finance-numbers",
         "title": "Dashboard numbers do not match finance"
       }
     ]
@@ -122,13 +159,22 @@
     },
     "interviewUnits": [
       {
+        "track": "airflow",
+        "unit": "airflow-sla-freshness-observability",
+        "unitAnchor": "airflow-sla-freshness-observability",
+        "title": "How do you monitor Airflow pipelines so stale data alerts before consumers notice?",
+        "adjacent": true
+      },
+      {
         "track": "system-design",
         "unit": "bad-rows-gold-quarantine-replay",
+        "unitAnchor": "bad-rows-gold-quarantine-replay",
         "title": "Bad rows in Gold: quarantine and replay"
       },
       {
         "track": "system-design",
         "unit": "warehouse-cost-spike-incident",
+        "unitAnchor": "warehouse-cost-spike-incident",
         "title": "Warehouse cost-spike incident"
       }
     ]

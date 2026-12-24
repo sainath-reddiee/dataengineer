@@ -24,12 +24,14 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-databricks-vs-snowflake",
-        "title": "Databricks versus Snowflake decision"
+        "unitAnchor": "spark-kafka-databricks-vs-snowflake",
+        "title": "Databricks or Snowflake for a new data platform — how do you decide?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-databricks-compute-choice",
-        "title": "Databricks compute: job clusters, all-purpose, SQL warehouses, Photon, serverless"
+        "unitAnchor": "spark-kafka-databricks-compute-choice",
+        "title": "How do you choose Databricks compute types, and where does cost leak?"
       }
     ]
   },
@@ -62,11 +64,19 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-delta-vs-iceberg-choice",
-        "title": "Delta Lake versus Apache Iceberg (and Hudi) table format choice"
+        "unitAnchor": "spark-kafka-delta-vs-iceberg-choice",
+        "title": "Delta or Iceberg — how do you actually decide, beyond vendor preference?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-delta-merge-scd2",
+        "unitAnchor": "spark-kafka-delta-merge-scd2",
+        "title": "How do you implement SCD Type 2 or CDC upserts on Delta Lake?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-small-files-compaction",
+        "unitAnchor": "spark-kafka-small-files-compaction",
         "title": "Small files, compaction, OPTIMIZE and data skipping"
       }
     ]
@@ -90,12 +100,20 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
+        "unit": "spark-kafka-lazy-evaluation-dag",
+        "unitAnchor": "spark-kafka-lazy-evaluation-dag",
+        "title": "What happens when you write a Spark transformation — when does the work actually run?"
+      },
+      {
+        "track": "spark-kafka",
         "unit": "spark-kafka-broadcast-vs-shuffle-join",
-        "title": "Broadcast hash join versus shuffle joins"
+        "unitAnchor": "spark-kafka-broadcast-vs-shuffle-join",
+        "title": "When does Spark broadcast a table in a join, and when should you force or prevent it?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-driver-vs-executor-oom",
+        "unitAnchor": "spark-kafka-driver-vs-executor-oom",
         "title": "Driver versus executor memory, and the collect() trap"
       }
     ]
@@ -121,11 +139,19 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-structured-streaming-checkpoint",
-        "title": "Structured Streaming micro-batches and checkpointing"
+        "unitAnchor": "spark-kafka-structured-streaming-checkpoint",
+        "title": "How does Spark Structured Streaming process a Kafka topic, and what does the checkpoint actually store?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-watermarks-late-data",
+        "unitAnchor": "spark-kafka-watermarks-late-data",
+        "title": "What is a watermark in streaming, and what happens to data that arrives later than it?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-autoloader-ingestion-sharing",
+        "unitAnchor": "spark-kafka-autoloader-ingestion-sharing",
         "title": "Auto Loader ingestion and data sharing across platforms"
       }
     ]
@@ -150,12 +176,26 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
+        "unit": "spark-kafka-medallion-on-delta",
+        "unitAnchor": "spark-kafka-medallion-on-delta",
+        "title": "Explain medallion architecture on Delta Lake — what belongs in each layer and what do people get wrong?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-autoloader-ingestion-sharing",
+        "unitAnchor": "spark-kafka-autoloader-ingestion-sharing",
+        "title": "How does Auto Loader ingest files incrementally, and how would you share lakehouse data with another platform?"
+      },
+      {
+        "track": "spark-kafka",
         "unit": "spark-kafka-databricks-compute-choice",
+        "unitAnchor": "spark-kafka-databricks-compute-choice",
         "title": "Databricks compute: job clusters, all-purpose, SQL warehouses, Photon, serverless"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-lazy-evaluation-dag",
+        "unitAnchor": "spark-kafka-lazy-evaluation-dag",
         "title": "Lazy evaluation: transformations, actions, stages and tasks"
       }
     ]
@@ -185,11 +225,13 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-unity-catalog-governance",
-        "title": "Unity Catalog: namespaces, grants, lineage and external data"
+        "unitAnchor": "spark-kafka-unity-catalog-governance",
+        "title": "What is Unity Catalog and how does its governance model work?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-delta-vs-iceberg-choice",
+        "unitAnchor": "spark-kafka-delta-vs-iceberg-choice",
         "title": "Delta Lake versus Apache Iceberg (and Hudi) table format choice"
       }
     ]

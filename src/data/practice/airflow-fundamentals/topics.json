@@ -19,12 +19,26 @@
     "interviewUnits": [
       {
         "track": "airflow",
+        "unit": "airflow-data-interval-logical-date",
+        "unitAnchor": "airflow-data-interval-logical-date",
+        "title": "What is the difference between logical date, data interval, and when the DAG actually runs?"
+      },
+      {
+        "track": "airflow",
         "unit": "airflow-catchup",
-        "title": "Catchup"
+        "unitAnchor": "airflow-catchup",
+        "title": "You deploy a DAG with start_date 30 days ago. What happens, and how do you control it?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-schedule-timetable",
+        "unitAnchor": "airflow-schedule-timetable",
+        "title": "How do you choose between cron, a preset like @daily, and a custom timetable?"
       },
       {
         "track": "airflow",
         "unit": "airflow-dag-parsing-top-level",
+        "unitAnchor": "airflow-dag-parsing-top-level",
         "title": "DAG parsing and top-level code"
       }
     ]
@@ -49,13 +63,21 @@
     "interviewUnits": [
       {
         "track": "airflow",
-        "unit": "airflow-pools-concurrency-control",
-        "title": "Pools and concurrency control"
+        "unit": "airflow-executor-choice",
+        "unitAnchor": "airflow-executor-choice",
+        "title": "Local, Celery, Kubernetes or managed Airflow — how do you choose an executor?"
       },
       {
         "track": "airflow",
-        "unit": "airflow-executor-choice",
-        "title": "Executor choice"
+        "unit": "airflow-deferrable-operators-triggers",
+        "unitAnchor": "airflow-deferrable-operators-triggers",
+        "title": "How do deferrable operators work, and what runs the trigger?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-pools-concurrency-control",
+        "unitAnchor": "airflow-pools-concurrency-control",
+        "title": "Pools and concurrency control"
       }
     ]
   },
@@ -79,11 +101,19 @@
       {
         "track": "airflow",
         "unit": "airflow-xcom-limits",
-        "title": "XCom limits"
+        "unitAnchor": "airflow-xcom-limits",
+        "title": "What belongs in XCom, and what must never go there?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-taskflow-api",
+        "unitAnchor": "airflow-taskflow-api",
+        "title": "What does the TaskFlow API change versus classic operators, and where does it not help?"
       },
       {
         "track": "airflow",
         "unit": "airflow-scaling-scheduler-metadata",
+        "unitAnchor": "airflow-scaling-scheduler-metadata",
         "title": "Scaling the scheduler and metadata DB"
       }
     ]
@@ -109,12 +139,14 @@
       {
         "track": "airflow",
         "unit": "airflow-idempotent-partition-overwrite",
-        "title": "Idempotent partition overwrite"
+        "unitAnchor": "airflow-idempotent-partition-overwrite",
+        "title": "What makes a task idempotent, concretely, in a warehouse load?"
       },
       {
         "track": "airflow",
         "unit": "airflow-exactly-once-illusion",
-        "title": "Exactly-once, honestly"
+        "unitAnchor": "airflow-exactly-once-illusion",
+        "title": "Can Airflow guarantee exactly-once processing? What do you build instead?"
       }
     ]
   }

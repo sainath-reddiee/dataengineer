@@ -23,7 +23,7 @@
     "Can the source team enable logical replication and guarantee a stable primary key on every table?",
     "What is the replay window — how far back must we be able to rebuild Gold from raw?"
    ],
-   "design": "Start with grain and contracts, because CDC fails on identity, not plumbing. Assume 40 source tables, the largest doing 2 million changes a day with 10x bursts. Every table needs a declared primary key, an updated-at or LSN ordering field, and a contract covering schema changes: additive columns flow through, renames and type narrowings are breaking and need a version bump. Bronze grain is one row per change event, never one row per entity — that is what makes replay possible.\n\nIngestion: Debezium on logical replication publishes insert/update/delete events with before/after images to Kafka, or straight to Snowpipe Streaming if Kafka is not already in the estate. Land events append-only in Bronze with source LSN, operation type, event timestamp, ingestion timestamp, and the raw payload as VARIANT. Never merge in Bronze; merging destroys the audit trail you need when Silver logic turns out wrong. The initial snapshot is the dangerous part: take it at a recorded LSN and start streaming from that exact offset, or you get duplicates and gaps at the seam.\n\nModelling: Silver holds current state per entity, built by a MERGE keyed on primary key that only applies an event if its LSN is newer than the stored one — that single guard makes out-of-order delivery harmless. Deletes become tombstones with a deleted flag and timestamp, physically purged later if compliance requires it. Run the merge on a schedule matched to the SLA: every 5 minutes for a 15-minute target, leaving headroom for one failed run. Gold is dbt incremental models reading Silver, keyed and idempotent, so a rerun of the same window produces the same rows.\n\nQuality gates: row-count and checksum reconciliation between source and Silver per table per hour, a lag monitor alerting when Bronze ingestion timestamp minus event timestamp exceeds 10 minutes, and dbt tests on keys and referential integrity before Gold publishes. Serving reads Gold only; nobody queries Bronze except forensics.\n\nCost: Snowpipe Streaming charges per row ingested, so filter heartbeat and no-op updates at the connector, and size the merge warehouse small — a merge of 50k changed rows does not need a Large. The expensive mistake is a 1-minute merge cadence on an always-on warehouse; batch to the SLA you actually sold.\n\nFailure and replay: if the connector dies, the replication slot holds WAL on Postgres, so set a slot lag alarm before disk fills. Replay means re-running Silver and Gold from Bronze for a bounded LSN range; because Bronze is append-only and merges are LSN-guarded, replay is a re-run, not a restore. Prove it quarterly by rebuilding one table into a shadow schema and diffing checksums.",
+   "design": "Start with grain and contracts, because CDC fails on identity, not plumbing. Assume 40 source tables, the largest doing 2 million changes a day with 10x bursts. Every table needs a declared primary key, an updated-at or LSN ordering field, and a contract covering schema changes: additive columns flow through, renames and type narrowings are breaking and need a version bump. Bronze grain is one row per change event, never one row per entity — that is what makes replay possible.\n\nIngestion: Debezium on logical replication publishes insert/update/delete events with before/after images to Kafka, or straight to Snowpipe Streaming if Kafka is not already in the estate. Land events append-only in Bronze with source LSN, operation type, event timestamp, ingestion timestamp, and the raw payload as VARIANT. Never merge in Bronze; merging destroys the audit trail you need when Silver logic turns out wrong. The initial snapshot is the dangerous part: take it at a recorded LSN and start streaming from that exact offset, or you get duplicates and gaps at the seam.\n\nModelling: Silver holds current state per entity, built by a MERGE keyed on primary key that only applies an event if its LSN is newer than the stored one — that single guard makes out-of-order delivery harmless. Deletes become tombstones with a deleted flag and timestamp, physically purged later if compliance requires it. Run the merge on a schedule matched to the SLA: every 5 minutes for a 15-minute target, leaving headroom for one failed run. Gold is dbt incremental models reading Silver, keyed and idempotent, so a rerun of the same window produces the same rows.\n\nQuality gates: row-count and checksum reconciliation between source and Silver per table per hour, a lag monitor alerting when Bronze ingestion timestamp minus event timestamp exceeds 10 minutes, and dbt tests on keys and referential integrity before Gold publishes. Serving reads Gold only; nobody queries Bronze except forensics.\n\nCost: Snowpipe Streaming billing scales with ingested volume, so filter heartbeat and no-op updates at the connector, and size the merge warehouse small — a merge of 50k changed rows does not need a Large. The expensive mistake is a 1-minute merge cadence on an always-on warehouse; batch to the SLA you actually sold.\n\nFailure and replay: if the connector dies, the replication slot holds WAL on Postgres, so set a slot lag alarm before disk fills. Replay means re-running Silver and Gold from Bronze for a bounded LSN range; because Bronze is append-only and merges are LSN-guarded, replay is a re-run, not a restore. Prove it quarterly by rebuilding one table into a shadow schema and diffing checksums.",
    "traps": [
     "Merging directly into the final table and calling it CDC — no raw history means no replay and no way to debug a wrong merge.",
     "Ignoring deletes, or hard-deleting in Silver so downstream Gold keeps orphaned facts and nobody can explain the diff.",
@@ -52,7 +52,9 @@
      "label": "CDC snapshot-to-binlog handoff and watermark architecture",
      "href": "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/"
     }
-   ]
+   ],
+   "sayFirst": "Append-only Bronze at change-event grain, LSN-guarded MERGE into Silver, dbt Gold on top — replay is a re-run, not a restore.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "warehouse-cost-spike-incident",
@@ -65,7 +67,7 @@
     "Did anything deploy yesterday — new models, a schedule change, a BI tool rollout?",
     "What alerting exists today, and who got paged, if anyone?"
    ],
-   "design": "Treat it as an incident with two clocks: stop the burn, then explain it. First, grain: cost attribution only works at query grain joined to warehouse metering. ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY tells you which warehouse burned the credits and when; QUERY_HISTORY tells you which queries, users, and query tags were running. Assume the bill went from 400 to 1,200 credits a day — I want the top warehouse, then the top queries by credits approximated from execution time and warehouse size, within the first 30 minutes.\n\nIngestion of evidence: ACCOUNT_USAGE has up to 45 minutes latency, so for the live picture use INFORMATION_SCHEMA and SHOW WAREHOUSES to see what is running now, queued, or suspended-but-billing. Check the usual suspects in order: a warehouse resized up and never resized down, auto-suspend disabled or set to an hour, a runaway query or a BI dashboard refreshing every minute, a dbt full-refresh accidentally scheduled, multi-cluster scaling pinned at max clusters, and a task or dynamic table with a 1-minute target lag.\n\nModelling the fix: right-size before you restrict. Most spikes are one XL warehouse doing XS work with 600-second auto-suspend. Set auto-suspend to 60 seconds for ad-hoc, separate BI concurrency onto its own multi-cluster warehouse so it cannot starve batch, and put statement timeouts on human roles. If a single query is the culprit, kill it and fix the join or the missing clustering — do not just give it a bigger warehouse.\n\nQuality gates for cost are budgets with teeth: resource monitors per warehouse with notify at 75% and suspend at 100% for non-critical warehouses, account-level budget alerts, and a daily cost anomaly check comparing credits by warehouse and tag against a 28-day median, alerting at plus 50%. Tag every dbt run and BI tool so the next spike attributes itself.\n\nServing protection: the morning dashboards get a reserved, correctly sized warehouse that resource monitors notify on but never auto-suspend; everything experimental gets the hard cap. That ordering is the political answer finance actually wants.\n\nCost of the fix itself is near zero; the trade-off is queueing. Smaller warehouses with tight auto-suspend trade a few seconds of resume latency for large credit savings, and that trade should be explicit per workload.\n\nFailure and replay: write the timeline while it is fresh — detection time, top offender, action taken, credits saved per day. Then the prevention backlog: query tags enforced, warehouse-per-workload, anomaly alert wired to on-call. If the spike recurs, the alert fires at hour one, not at the invoice.",
+   "design": "Treat it as an incident with two clocks: stop the burn, then explain it. First, grain: cost attribution only works at query grain joined to warehouse metering. ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY tells you which warehouse burned the credits and when; QUERY_HISTORY tells you which queries, users, and query tags were running. Assume the bill went from 400 to 1,200 credits a day — I want the top warehouse, then the top queries by credits approximated from execution time and warehouse size, within the first 30 minutes.\n\nIngestion of evidence: ACCOUNT_USAGE latency is view-dependent — up to 45 minutes for query history, up to 3 hours for some views — so for the live picture use INFORMATION_SCHEMA and SHOW WAREHOUSES to see what is running now, queued, or suspended-but-billing. Check the usual suspects in order: a warehouse resized up and never resized down, auto-suspend disabled or set to an hour, a runaway query or a BI dashboard refreshing every minute, a dbt full-refresh accidentally scheduled, multi-cluster scaling pinned at max clusters, and a task or dynamic table with a 1-minute target lag.\n\nModelling the fix: right-size before you restrict. Most spikes are one XL warehouse doing XS work with 600-second auto-suspend. Set auto-suspend to 60 seconds for ad-hoc, separate BI concurrency onto its own multi-cluster warehouse so it cannot starve batch, and put statement timeouts on human roles. If a single query is the culprit, kill it and fix the join or the missing clustering — do not just give it a bigger warehouse.\n\nQuality gates for cost are budgets with teeth: resource monitors per warehouse with notify at 75% and suspend at 100% for non-critical warehouses, account-level budget alerts, and a daily cost anomaly check comparing credits by warehouse and tag against a 28-day median, alerting at plus 50%. Tag every dbt run and BI tool so the next spike attributes itself.\n\nServing protection: the morning dashboards get a reserved, correctly sized warehouse that resource monitors notify on but never auto-suspend; everything experimental gets the hard cap. That ordering is the political answer finance actually wants.\n\nCost of the fix itself is near zero; the trade-off is queueing. Smaller warehouses with tight auto-suspend trade a few seconds of resume latency for large credit savings, and that trade should be explicit per workload.\n\nFailure and replay: write the timeline while it is fresh — detection time, top offender, action taken, credits saved per day. Then the prevention backlog: query tags enforced, warehouse-per-workload, anomaly alert wired to on-call. If the spike recurs, the alert fires at hour one, not at the invoice.",
    "traps": [
     "Answering with generic optimisation tips — clustering, caching — before identifying which warehouse and query actually burned the credits.",
     "Suspending everything including the BI warehouse, trading a cost incident for a business incident at 9 a.m.",
@@ -94,7 +96,9 @@
      "label": "Snowflake warehouse sizing and multi-cluster concurrency",
      "href": "/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/"
     }
-   ]
+   ],
+   "sayFirst": "Stop the burn first, then attribute it: top warehouse, top queries, then budgets with teeth so it cannot recur silently.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "bad-rows-gold-quarantine-replay",
@@ -136,7 +140,9 @@
      "label": "When dbt tests pass but the data is still bad",
      "href": "/articles/dbt-tests-pass-bad-data/"
     }
-   ]
+   ],
+   "sayFirst": "Quarantine the bad rows with reason codes, publish only validated Gold, and replay from Bronze once the source is fixed.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "dashboard-vs-finance-numbers",
@@ -178,7 +184,9 @@
      "label": "Semantic metrics layer design for one governed definition",
      "href": "/articles/semantic-metrics-layer-design/"
     }
-   ]
+   ],
+   "sayFirst": "Both numbers are usually correct under different definitions; find the definition gap, label both, and publish the bridge.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "migrate-legacy-etl-to-dbt",
@@ -220,7 +228,9 @@
      "label": "dbt model contracts in CI to catch breaking changes",
      "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
     }
-   ]
+   ],
+   "sayFirst": "Strangler migration: inventory and reconcile first, move domain by domain behind parallel runs, never big-bang 200 procedures.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "scd2-late-arriving-dimension",
@@ -262,7 +272,9 @@
      "label": "SCD Type 1, 2, 3 and 6 choice guide for warehouses",
      "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
     }
-   ]
+   ],
+   "sayFirst": "Inferred members keep facts loadable, SCD2 versions keep history honest, and late attributes backfill the inferred row in place.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "cortex-feature-evals-cost-cap",
@@ -304,7 +316,9 @@
      "label": "Snowflake Cortex AI hidden token costs",
      "href": "/articles/snowflake-cortex-ai-hidden-token-costs/"
     }
-   ]
+   ],
+   "sayFirst": "Classify in SQL inside the governance boundary, cap tokens by filtering before the call, and eval against a labelled set before scaling.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "dpdp-erasure-snowflake",
@@ -346,7 +360,9 @@
      "label": "Snowflake PII masking and row-access policy design",
      "href": "/articles/snowflake-pii-masking-row-access-policies-design/"
     }
-   ]
+   ],
+   "sayFirst": "Erase across every copy — Bronze, Silver, Gold, clones, shares and backups — with retention windows and proof, not just the Gold table.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "metric-fanout-contract",
@@ -388,7 +404,9 @@
      "label": "Consumer-driven data contract testing",
      "href": "/articles/consumer-driven-data-contract-testing/"
     }
-   ]
+   ],
+   "sayFirst": "Declare grain and join cardinality in the contract, test uniqueness at the join key, and reconcile totals before publish.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "backfill-90-days-no-duplicates",
@@ -430,7 +448,9 @@
      "label": "Airflow interview scenarios: backfills, sensors and failures",
      "href": "/articles/airflow-interview-scenarios-backfills-sensors-failures/"
     }
-   ]
+   ],
+   "sayFirst": "Idempotent partition overwrite per day from a fixed source, reconciled day by day, so re-running any day is safe.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "rbac-masking-pii-across-regions",
@@ -472,7 +492,9 @@
      "label": "Terraform for Snowflake roles, warehouses and grants as code",
      "href": "/articles/terraform-snowflake-roles-warehouses-grants-as-code/"
     }
-   ]
+   ],
+   "sayFirst": "Functional roles for access, row-access policies for region, masking policies for PII — composed on one governed table set.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   },
   {
    "id": "iceberg-migration-decision",
@@ -514,7 +536,10 @@
      "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
      "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
     }
-   ]
+   ],
+   "sayFirst": "Migrate for interoperability and exit options, not fashion: pilot one domain, price maintenance ownership, then decide.",
+   "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · Scenario format by design: clarify, design, traps, follow-ups · Numbers are worked-example assumptions, stated in each scenario."
 }

@@ -12,6 +12,7 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
   return (
     <>
       {showQuestion && <h3>{unit.question}</h3>}
+      {unit.voiceTag && <p className="ac-voice-tag">{unit.voiceTag}</p>}
       <blockquote className="ac-pull">
         <span className="ac-kicker">Say this first</span>
         <p>“{unit.sayFirst}”</p>
@@ -22,7 +23,7 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
       </div>
       {unit.proof && (unit.proof.code || unit.proof.note) && (
         <div className="ac-sec">
-          <span className="ac-lab">Proof — {unit.proof.label}</span>
+          <span className="ac-lab">Proof — {unit.proof.label}{unit.proofKind ? ` · ${unit.proofKind}` : ''}</span>
           {unit.proof.code && <pre className="ac-code"><code>{unit.proof.code}</code></pre>}
           {unit.proof.note && <p className="ac-proof-note">{unit.proof.note}</p>}
         </div>
@@ -39,10 +40,18 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
             <div>
               <span className="ac-kicker">Trap follow-up</span>
               <p>{unit.trap}</p>
+              {unit.trapAnswer && <p><strong>Trap answer:</strong> {unit.trapAnswer}</p>}
             </div>
           )}
         </div>
       )}
+      {unit.example && (
+        <div className="ac-sec">
+          <span className="ac-lab">Filled example</span>
+          <p className="ac-body">{unit.example}</p>
+        </div>
+      )}
+      {unit.proveIt && <p className="ac-proof-note">{unit.proveIt}</p>}
       {(unit.followUps || []).length > 0 && (
         <details className="ac-fu">
           <summary>
@@ -61,7 +70,7 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
       )}
       <div className="ac-unit-foot">
         {drill && (
-          <Link to={drill.href} className="ac-btn ac-btn-primary">Drill this →</Link>
+          <Link to={drill.href} className="ac-btn ac-btn-primary">{drill.relevance === 'related' ? 'Related drill →' : 'Drill this →'}</Link>
         )}
         {onToggle && (ticked || !drilled ? (
           <button

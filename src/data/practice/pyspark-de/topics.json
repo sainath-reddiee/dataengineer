@@ -9,13 +9,15 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
-        "unit": "spark-kafka-driver-vs-executor-oom",
-        "title": "Driver versus executor memory, and the collect() trap"
+        "unit": "spark-kafka-lazy-evaluation-dag",
+        "unitAnchor": "spark-kafka-lazy-evaluation-dag",
+        "title": "What happens when you write a Spark transformation — when does the work actually run?"
       },
       {
         "track": "spark-kafka",
-        "unit": "spark-kafka-lazy-evaluation-dag",
-        "title": "Lazy evaluation: transformations, actions, stages and tasks"
+        "unit": "spark-kafka-driver-vs-executor-oom",
+        "unitAnchor": "spark-kafka-driver-vs-executor-oom",
+        "title": "A job dies with out-of-memory. How do you tell whether it is the driver or an executor, and why does it matter?"
       }
     ]
   },
@@ -39,13 +41,21 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
-        "unit": "spark-kafka-reducing-shuffle",
-        "title": "Reducing shuffle volume before it happens"
+        "unit": "spark-kafka-broadcast-vs-shuffle-join",
+        "unitAnchor": "spark-kafka-broadcast-vs-shuffle-join",
+        "title": "When does Spark broadcast a table in a join, and when should you force or prevent it?"
       },
       {
         "track": "spark-kafka",
-        "unit": "spark-kafka-broadcast-vs-shuffle-join",
-        "title": "Broadcast hash join versus shuffle joins"
+        "unit": "spark-kafka-narrow-wide-shuffle-cost",
+        "unitAnchor": "spark-kafka-narrow-wide-shuffle-cost",
+        "title": "What is the difference between narrow and wide transformations, and why do interviewers care?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-reducing-shuffle",
+        "unitAnchor": "spark-kafka-reducing-shuffle",
+        "title": "Reducing shuffle volume before it happens"
       }
     ]
   },
@@ -65,11 +75,19 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-data-skew-salting-aqe",
-        "title": "Data skew: detection, salting and AQE skew joins"
+        "unitAnchor": "spark-kafka-data-skew-salting-aqe",
+        "title": "One task runs for an hour while the rest finish in minutes. What is happening and how do you fix it?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-partition-count-sizing",
+        "unitAnchor": "spark-kafka-partition-count-sizing",
+        "title": "How many partitions should a Spark job have, and what goes wrong at both extremes?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-broadcast-vs-shuffle-join",
+        "unitAnchor": "spark-kafka-broadcast-vs-shuffle-join",
         "title": "Broadcast hash join versus shuffle joins"
       }
     ]
@@ -99,12 +117,14 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-structured-streaming-checkpoint",
-        "title": "Structured Streaming micro-batches and checkpointing"
+        "unitAnchor": "spark-kafka-structured-streaming-checkpoint",
+        "title": "How does Spark Structured Streaming process a Kafka topic, and what does the checkpoint actually store?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-watermarks-late-data",
-        "title": "Event time, watermarks and late-arriving data"
+        "unitAnchor": "spark-kafka-watermarks-late-data",
+        "title": "What is a watermark in streaming, and what happens to data that arrives later than it?"
       }
     ]
   }

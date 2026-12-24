@@ -23,12 +23,20 @@
     "interviewUnits": [
       {
         "track": "python",
+        "unit": "python-engine-decision",
+        "unitAnchor": "python-engine-decision",
+        "title": "pandas, Polars or DuckDB — how do you choose?"
+      },
+      {
+        "track": "python",
         "unit": "python-memory-dtypes",
-        "title": "Memory estimation and dtype discipline"
+        "unitAnchor": "python-memory-dtypes",
+        "title": "Your pandas job OOMs. How do you diagnose and fix it?"
       },
       {
         "track": "python",
         "unit": "python-streaming-reads",
+        "unitAnchor": "python-streaming-reads",
         "title": "Streaming large files without loading them whole"
       }
     ]
@@ -48,12 +56,26 @@
     "interviewUnits": [
       {
         "track": "python",
+        "unit": "python-api-auth",
+        "unitAnchor": "python-api-auth",
+        "title": "How do you authenticate to a vendor API from a pipeline?"
+      },
+      {
+        "track": "python",
+        "unit": "python-config-secrets-cli",
+        "unitAnchor": "python-config-secrets-cli",
+        "title": "How is your pipeline configured across environments?"
+      },
+      {
+        "track": "python",
         "unit": "python-idempotent-loads",
+        "unitAnchor": "python-idempotent-loads",
         "title": "Idempotent loads and deduplication"
       },
       {
         "track": "python",
         "unit": "python-rate-limits-429",
+        "unitAnchor": "python-rate-limits-429",
         "title": "Rate limits and 429 handling"
       }
     ]
@@ -79,11 +101,19 @@
       {
         "track": "python",
         "unit": "python-response-validation",
-        "title": "Validating API responses before loading"
+        "unitAnchor": "python-response-validation",
+        "title": "The API returns 200. Do you load the payload as-is?"
+      },
+      {
+        "track": "python",
+        "unit": "python-schema-drift",
+        "unitAnchor": "python-schema-drift",
+        "title": "The vendor adds, renames or retypes a field. What breaks?"
       },
       {
         "track": "python",
         "unit": "python-typing-validation",
+        "unitAnchor": "python-typing-validation",
         "title": "Typing and validation at boundaries"
       }
     ]
@@ -104,11 +134,19 @@
       {
         "track": "python",
         "unit": "python-pytest-transforms",
-        "title": "Testing transforms with pytest"
+        "unitAnchor": "python-pytest-transforms",
+        "title": "How do you test a Python data transform?"
+      },
+      {
+        "track": "python",
+        "unit": "python-mocking-http",
+        "unitAnchor": "python-mocking-http",
+        "title": "How do you test API ingestion without hitting the vendor?"
       },
       {
         "track": "python",
         "unit": "python-cursor-vs-offset-pagination",
+        "unitAnchor": "python-cursor-vs-offset-pagination",
         "title": "Cursor vs offset pagination"
       }
     ]

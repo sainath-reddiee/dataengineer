@@ -57,9 +57,13 @@
       }
      ],
      "drill": {
-      "label": "repartition before write not coalesce wide",
-      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
-     }
+      "label": "spark lazy evaluation",
+      "href": "/practice/databricks-de/q/spark-lazy-evaluation/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "A full extra execution of the lineage: count() is an action, so the plan ran once for the log and again for the write unless cached."
     },
     {
      "id": "spark-kafka-partition-count-sizing",
@@ -102,9 +106,13 @@
       }
      ],
      "drill": {
-      "label": "count distinct shuffle",
-      "href": "/practice/pyspark-de/q/count-distinct-shuffle/"
-     }
+      "label": "Related drill (different topic): count distinct shuffle",
+      "href": "/practice/pyspark-de/q/count-distinct-shuffle/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Partition count or a single huge input partition is capping parallelism; check partitions before touching cluster size."
     },
     {
      "id": "spark-kafka-repartition-vs-coalesce",
@@ -113,7 +121,7 @@
      "difficulty": "Core",
      "frequency": "Common",
      "sayFirst": "Repartition shuffles to rebalance or increase partitions; coalesce only merges partitions locally to reduce count cheaply.",
-     "sixty": "Repartition performs a full shuffle, so it can increase partition count, rebalance uneven partitions, or partition by a key so downstream writes land in the right folders. Coalesce avoids the shuffle by merging neighbouring partitions on the same executor, which is cheap but can leave merged partitions badly unbalanced if the inputs were skewed. The classic use is before writing: coalesce or repartition down to a sane file count so the output is not thousands of tiny files. The trap is coalesce(1) on a large frame to get one output file — that funnels everything through a single task and invites executor OOM. Partitioning a write by a low-cardinality column such as date is usually the better answer than forcing one file.",
+     "sixty": "Repartition performs a full shuffle, so it can increase partition count, rebalance uneven partitions, or partition by a key so downstream writes land in the right folders. Coalesce reduces partition count without a full shuffle by merging existing partitions, which is cheap but can leave merged partitions badly unbalanced if the inputs were skewed. The classic use is before writing: coalesce or repartition down to a sane file count so the output is not thousands of tiny files. The trap is coalesce(1) on a large frame to get one output file — that funnels everything through a single task and invites executor OOM. Partitioning a write by a low-cardinality column such as date is usually the better answer than forcing one file.",
      "proof": {
       "label": "Control output files without a single-task funnel",
       "code": "df.repartition('event_date') \\\n  .write.partitionBy('event_date') \\\n  .parquet('s3://bucket/events/')  # balanced files per date, no coalesce(1)",
@@ -134,10 +142,6 @@
      "drillPattern": "repartition-coalesce",
      "links": [
       {
-       "label": "Practice: repartition before write, not coalesce wide",
-       "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
-      },
-      {
        "label": "Partitioning and clustering DDL generator",
        "href": "/tools/partitioning-clustering-ddl-generator/"
       },
@@ -148,8 +152,12 @@
      ],
      "drill": {
       "label": "repartition before write not coalesce wide",
-      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
-     }
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Coalesce/repartition to a sane file count before write (or compact after); it costs a shuffle or a compaction job, far less than 40,000-file listing and scan overhead."
     },
     {
      "id": "spark-kafka-data-skew-salting-aqe",
@@ -183,18 +191,18 @@
        "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
       },
       {
-       "label": "Practice: skew — salt or AQE?",
-       "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
-      },
-      {
        "label": "Spark skew and shuffle estimator",
        "href": "/tools/spark-skew-shuffle-estimator/"
       }
      ],
      "drill": {
       "label": "skew salt or aqe",
-      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
-     }
+      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Skew in non-join operations (groupBy, distinct), skew below its threshold, and single-key partitions too large to split — salting or pre-aggregation is still needed there."
     },
     {
      "id": "spark-kafka-driver-vs-executor-oom",
@@ -228,18 +236,18 @@
        "href": "/practice/pyspark-de/q/collect-oom-on-driver/"
       },
       {
-       "label": "Practice: executor OOM is not driver memory",
-       "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
-      },
-      {
        "label": "Spark executor sizing calculator",
        "href": "/tools/spark-executor-sizing-calculator/"
       }
      ],
      "drill": {
       "label": "executor oom not driver memory",
-      "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
-     }
+      "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Not fine: spill trades memory for disk I/O and runtime; it is a sizing/skew signal, costing minutes per run and masking the partition problem."
     },
     {
      "id": "spark-kafka-narrow-wide-shuffle-cost",
@@ -282,9 +290,13 @@
       }
      ],
      "drill": {
-      "label": "repartition before write not coalesce wide",
-      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
-     }
+      "label": "pyspark narrow wide",
+      "href": "/practice/databricks-de/q/pyspark-narrow-wide/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Combine aggregations sharing a key into one groupBy with multiple aggregates, or order keys so the second grouping reuses the first shuffle's partitioning."
     }
    ]
   },
@@ -325,18 +337,18 @@
        "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
       },
       {
-       "label": "Practice: broadcast the small dimension",
-       "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
-      },
-      {
        "label": "PySpark cheatsheet for data engineers",
        "href": "/cheatsheets/pyspark/"
       }
      ],
      "drill": {
       "label": "broadcast small dimension",
-      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
-     }
+      "href": "/practice/pyspark-de/q/broadcast-small-dimension/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Stale/missing statistics, broadcast threshold config, a non-equi join condition, or the dimension grew past the threshold after filtering — check the physical plan."
     },
     {
      "id": "spark-kafka-reducing-shuffle",
@@ -379,9 +391,13 @@
       }
      ],
      "drill": {
-      "label": "repartition before write not coalesce wide",
-      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
-     }
+      "label": "Related drill (different topic): repartition before write not coalesce wide",
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "You broke join multiplicity: pre-aggregation is only valid if the join does not need row-level matches from the many side."
     },
     {
      "id": "spark-kafka-caching-persist",
@@ -411,10 +427,6 @@
      "drillPattern": "caching-discipline",
      "links": [
       {
-       "label": "Practice: checkpoint, not cache, for streaming",
-       "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
-      },
-      {
        "label": "PySpark cheatsheet for data engineers",
        "href": "/cheatsheets/pyspark/"
       },
@@ -424,9 +436,13 @@
       }
      ],
      "drill": {
-      "label": "checkpoint not cache for streaming",
-      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
-     }
+      "label": "spark cache vs persist",
+      "href": "/practice/databricks-de/q/spark-cache-vs-persist/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "The cache was evicted under memory pressure, or the next action's plan does not reuse the cached lineage (different filter/projection) and recomputes anyway."
     },
     {
      "id": "spark-kafka-parquet-avro-orc-choice",
@@ -469,9 +485,13 @@
       }
      ],
      "drill": {
-      "label": "predicate pushdown parquet",
-      "href": "/practice/pyspark-de/q/predicate-pushdown-parquet/"
-     }
+      "label": "spark file formats",
+      "href": "/practice/databricks-de/q/spark-file-formats/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Schema/type inference drift and full scans: CSV has no statistics, no types and no pruning, so cost and silent type changes grow with every year of files."
     },
     {
      "id": "spark-kafka-delta-vs-iceberg-choice",
@@ -514,9 +534,13 @@
       }
      ],
      "drill": {
-      "label": "consumers beyond partitions idle",
-      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
-     }
+      "label": "Related drill (different topic): consumers beyond partitions idle",
+      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Interoperability: Delta tables need UniForm/Iceberg translation or a copy for Snowflake to read natively — format choice is an ecosystem commitment."
     },
     {
      "id": "spark-kafka-small-files-compaction",
@@ -559,9 +583,13 @@
       }
      ],
      "drill": {
-      "label": "broadcast small dimension",
-      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
-     }
+      "label": "optimize zorder",
+      "href": "/practice/databricks-de/q/optimize-zorder/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Compaction writes new large files while old small files remain until vacuum/retention expires them; the retention window knob controls how long both copies are billed."
     }
    ]
   },
@@ -612,8 +640,12 @@
      ],
      "drill": {
       "label": "consumers beyond partitions idle",
-      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
-     }
+      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Key-to-partition mapping changes, so the same key's records split across old and new partitions and per-key ordering breaks."
     },
     {
      "id": "spark-kafka-consumer-groups-rebalancing",
@@ -647,18 +679,18 @@
        "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
       },
       {
-       "label": "Practice: max.poll.interval and rebalancing",
-       "href": "/practice/kafka-fundamentals/q/max-poll-interval-rebalance/"
-      },
-      {
        "label": "Kafka consumer lag calculator",
        "href": "/tools/kafka-consumer-lag-calculator/"
       }
      ],
      "drill": {
       "label": "max poll interval rebalance",
-      "href": "/practice/kafka-fundamentals/q/max-poll-interval-rebalance/"
-     }
+      "href": "/practice/kafka-fundamentals/q/max-poll-interval-rebalance/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "max.poll.interval.ms versus actual processing time per poll: slow processing triggers rebalance, which restarts processing, in a loop."
     },
     {
      "id": "spark-kafka-delivery-semantics",
@@ -701,9 +733,13 @@
       }
      ],
      "drill": {
-      "label": "checkpoint not cache for streaming",
-      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
-     }
+      "label": "Related drill (different topic): checkpoint not cache for streaming",
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "On restart it re-reads from the last committed offset and re-writes those records — duplicates unless the sink write is idempotent or transactional with the offset."
     },
     {
      "id": "spark-kafka-acks-replication-isr",
@@ -733,10 +769,6 @@
      "drillPattern": "acks-isr-durability",
      "links": [
       {
-       "label": "Practice: acks=all and min in-sync replicas",
-       "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
-      },
-      {
        "label": "Kafka cheatsheet",
        "href": "/interview-prep/spark-kafka/"
       },
@@ -747,8 +779,12 @@
      ],
      "drill": {
       "label": "acks all min insync",
-      "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
-     }
+      "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "The system working as configured: acks=all with min.insync.replicas refuses writes it cannot make durable rather than silently losing them."
     },
     {
      "id": "spark-kafka-retention-vs-compaction",
@@ -791,9 +827,13 @@
       }
      ],
      "drill": {
-      "label": "watermark streaming state",
-      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
-     }
+      "label": "retention versus compaction",
+      "href": "/practice/kafka-fundamentals/q/retention-versus-compaction/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Three days of messages are permanently gone from the topic; recover from source/snapshot or accept and document the gap — replay cannot invent expired data."
     },
     {
      "id": "spark-kafka-schema-registry-evolution",
@@ -836,9 +876,13 @@
       }
      ],
      "drill": {
-      "label": "collect oom on driver",
-      "href": "/practice/pyspark-de/q/collect-oom-on-driver/"
-     }
+      "label": "Related drill (different topic): collect oom on driver",
+      "href": "/practice/pyspark-de/q/collect-oom-on-driver/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Add a new field with the new type, dual-write/migrate consumers, then deprecate the old field — in-place type change breaks compatibility checks and old readers."
     }
    ]
   },
@@ -881,16 +925,16 @@
       {
        "label": "Spark Structured Streaming cheatsheet",
        "href": "/cheatsheets/spark-structured-streaming/"
-      },
-      {
-       "label": "Practice: checkpoint, not cache, for streaming",
-       "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
       }
      ],
      "drill": {
       "label": "checkpoint not cache for streaming",
-      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
-     }
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Destroyed exactly-once state: offsets and aggregation state are gone, so restart reprocesses or skips data and duplicates reach the sink."
     },
     {
      "id": "spark-kafka-watermarks-late-data",
@@ -934,8 +978,12 @@
      ],
      "drill": {
       "label": "watermark streaming state",
-      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
-     }
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Not alone: exact totals with two-day lateness need a batch restatement layer; streaming gives the provisional number, batch closes the books."
     },
     {
      "id": "spark-kafka-exactly-once-end-to-end",
@@ -978,9 +1026,13 @@
       }
      ],
      "drill": {
-      "label": "checkpoint not cache for streaming",
-      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
-     }
+      "label": "structured streaming exactly once",
+      "href": "/practice/databricks-de/q/structured-streaming-exactly-once/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Between sink write and offset/checkpoint commit; detect it with duplicate-key checks and reconciliation counts in the sink."
     },
     {
      "id": "spark-kafka-cdc-debezium-lakehouse",
@@ -1024,8 +1076,12 @@
      ],
      "drill": {
       "label": "sink needs a merge",
-      "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/"
-     }
+      "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Updates and deletes cannot be keyed to a row identity, so merges and tombstones have nothing stable to match — add a key or treat it as append-only events."
     },
     {
      "id": "spark-kafka-cdc-into-snowflake",
@@ -1068,9 +1124,13 @@
       }
      ],
      "drill": {
-      "label": "watermark streaming state",
-      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
-     }
+      "label": "Related drill (different topic): watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Pin the freshness SLA in minutes and the consumer that needs it; 'near real-time' spans 1 minute to 1 hour and the architecture differs completely."
     },
     {
      "id": "spark-kafka-batch-vs-streaming-decision",
@@ -1113,9 +1173,13 @@
       }
      ],
      "drill": {
-      "label": "watermark streaming state",
-      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
-     }
+      "label": "Related drill (different topic): watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Price the streaming option honestly, propose micro-batch at the decision's actual cadence, and ask what decision changes at minute-level freshness."
     }
    ]
   },
@@ -1165,9 +1229,13 @@
       }
      ],
      "drill": {
-      "label": "broadcast small dimension",
-      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
-     }
+      "label": "Related drill (different topic): broadcast small dimension",
+      "href": "/practice/pyspark-de/q/broadcast-small-dimension/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "A bounded Databricks workspace for that ML workload reading governed data via sharing/Iceberg, with Snowflake remaining the warehouse — not a second copy of everything."
     },
     {
      "id": "spark-kafka-medallion-on-delta",
@@ -1210,9 +1278,13 @@
       }
      ],
      "drill": {
-      "label": "skew salt or aqe",
-      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
-     }
+      "label": "Related drill (different topic): skew salt or aqe",
+      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/",
+      "relevance": "related"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Fix the transform or quarantine rule in silver, replay bronze through silver to gold for the affected window, and reconcile gold before republishing."
     },
     {
      "id": "spark-kafka-unity-catalog-governance",
@@ -1255,9 +1327,13 @@
       }
      ],
      "drill": {
-      "label": "executor oom not driver memory",
-      "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
-     }
+      "label": "unity catalog privilege model",
+      "href": "/practice/databricks-de/q/unity-catalog-privilege-model/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Row filters (and column masks) on the table in Unity Catalog, applied by group membership so each region's group sees only its rows."
     },
     {
      "id": "spark-kafka-delta-merge-scd2",
@@ -1300,9 +1376,13 @@
       }
      ],
      "drill": {
-      "label": "sink needs a merge",
-      "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/"
-     }
+      "label": "delta merge upsert",
+      "href": "/practice/databricks-de/q/delta-merge-upsert/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "A standard merge cannot rewrite a closed window; it needs interval-splitting restatement logic, or the correction lands as a new version with the history caveat stated."
     },
     {
      "id": "spark-kafka-databricks-compute-choice",
@@ -1345,9 +1425,13 @@
       }
      ],
      "drill": {
-      "label": "acks all min insync",
-      "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
-     }
+      "label": "cluster types all purpose vs job",
+      "href": "/practice/databricks-de/q/cluster-types-all-purpose-vs-job/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Compute type and idle time: all-purpose clusters left running, Photon/serverless premium, or job clusters oversized for the workload."
     },
     {
      "id": "spark-kafka-autoloader-ingestion-sharing",
@@ -1390,11 +1474,16 @@
       }
      ],
      "drill": {
-      "label": "predicate pushdown parquet",
-      "href": "/practice/pyspark-de/q/predicate-pushdown-parquet/"
-     }
+      "label": "autoloader cloudfiles",
+      "href": "/practice/databricks-de/q/autoloader-cloudfiles/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision-level — enough to choose and justify, not a tuning war story.",
+     "proofKind": "Decision-level",
+     "trapAnswer": "Auto Loader tracks processed files, so a same-name correction may be skipped; add a merge/upsert on business key with file-version handling for corrections."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · Spark/Kafka/Databricks decision-level, not tuning war stories · Code is illustrative unless labelled lab-verified."
 }

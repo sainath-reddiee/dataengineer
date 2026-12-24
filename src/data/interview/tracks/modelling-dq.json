@@ -31,7 +31,7 @@
       "note": "Input: fct_order_line loaded from order lines. Output: test fails the build if any (order_id, line_no) repeats, proving the declared grain holds in data, not just in the design doc."
      },
      "wrongAnswer": "Starting from the dashboard columns and listing measures first, with no grain sentence — the table then quietly mixes header and line rows.",
-     "trap": "'Your fact is at order-line grain but finance wants order-level discount allocation. Where does the discount live?' — allocation rule, degenerate header attributes, or a separate header fact.",
+     "trap": "'Your fact is at order-line grain but finance wants order-level discount allocation. Where does the discount live?'",
      "followUps": [
       {
        "q": "Atomic grain or pre-aggregated for performance?",
@@ -51,16 +51,15 @@
       {
        "label": "Grain and join fanout: duplicate rows in metrics",
        "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
-      },
-      {
-       "label": "Drill: declare the grain first",
-       "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
       }
      ],
      "drill": {
       "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Allocation rule, degenerate header attributes, or a separate header fact."
     },
     {
      "id": "modelling-dq-fact-table-types",
@@ -76,7 +75,7 @@
       "note": "Input: monthly snapshot fact. Output: balance as of one month-end; summing balance_amount over several month_end values would multiply-count the same money."
      },
      "wrongAnswer": "Listing the four types from a textbook but then modelling account balances as transactions, so a quiet month with no activity vanishes from the report.",
-     "trap": "'Orders go through placed, paid, shipped, delivered over weeks. One fact or four?' — accumulating snapshot with milestone dates and lag measures.",
+     "trap": "'Orders go through placed, paid, shipped, delivered over weeks. One fact or four?'",
      "followUps": [
       {
        "q": "When is a factless fact the right answer?",
@@ -103,9 +102,12 @@
       }
      ],
      "drill": {
-      "label": "semi additive balance",
-      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
-     }
+      "label": "Related drill (different topic): semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Accumulating snapshot with milestone dates and lag measures."
     },
     {
      "id": "modelling-dq-conformed-dimensions",
@@ -121,7 +123,7 @@
       "note": "Input: two facts at different grains sharing dim_customer. Output: one row per customer with net amount; each fact is aggregated before joining, so no fanout."
      },
      "wrongAnswer": "Joining fct_sales directly to fct_returns on customer_id and summing — every sale row repeats once per return row and both totals inflate.",
-     "trap": "'Marketing wants its own customer segment, different from finance. Still conformed?' — conformed core plus a governed extension, or a documented non-conformed dimension with the drill-across ban stated.",
+     "trap": "'Marketing wants its own customer segment, different from finance. Still conformed?'",
      "followUps": [
       {
        "q": "What is a shrunken conformed dimension?",
@@ -141,16 +143,15 @@
       {
        "label": "Bus matrix: processes against conformed dimensions",
        "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
-      },
-      {
-       "label": "Drill: conformed customer dimension",
-       "href": "/practice/dimensional-modeling/q/conformed-customer/"
       }
      ],
      "drill": {
       "label": "conformed customer",
-      "href": "/practice/dimensional-modeling/q/conformed-customer/"
-     }
+      "href": "/practice/dimensional-modeling/q/conformed-customer/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Conformed core plus a governed extension, or a documented non-conformed dimension with the drill-across ban stated."
     },
     {
      "id": "modelling-dq-surrogate-keys",
@@ -166,7 +167,7 @@
       "note": "Input: staged customer history. Output: one stable customer_key per customer version; facts store customer_key, reports filter or display natural_customer_id."
      },
      "wrongAnswer": "Saying surrogate keys are 'for performance' only — the real reasons are source independence, integration and SCD2 versioning.",
-     "trap": "'Two source CRMs both have customer 1001. Show me the dimension.' — surrogate key plus source-system column in the natural key, or a mastered golden record mapping.",
+     "trap": "'Two source CRMs both have customer 1001. Show me the dimension.'",
      "followUps": [
       {
        "q": "Integer sequence or hash key?",
@@ -186,16 +187,15 @@
       {
        "label": "Data modelling cheat sheet",
        "href": "/cheatsheets/data-modeling/"
-      },
-      {
-       "label": "Drill: surrogate, not natural, key",
-       "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
       }
      ],
      "drill": {
       "label": "surrogate not natural key",
-      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
-     }
+      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Surrogate key plus source-system column in the natural key, or a mastered golden record mapping."
     },
     {
      "id": "modelling-dq-additive-measures",
@@ -211,7 +211,7 @@
       "note": "Input: line-level margin and revenue. Output: correctly weighted margin per region; averaging stored percentages would weight a tiny order the same as a huge one."
      },
      "wrongAnswer": "Storing margin_pct on the fact and letting the BI tool average it — small orders then distort the reported margin.",
-     "trap": "'Inventory dashboard shows stock summed over the last 30 days. What's wrong and what's the fix?' — semi-additive: latest snapshot per product, or average with the label saying so.",
+     "trap": "'Inventory dashboard shows stock summed over the last 30 days. What's wrong and what's the fix?'",
      "followUps": [
       {
        "q": "How do you handle count-distinct customers by month and by quarter?",
@@ -231,16 +231,15 @@
       {
        "label": "Semantic layer fanout and double-count prevention",
        "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
-      },
-      {
-       "label": "Drill: semi-additive balance",
-       "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
       }
      ],
      "drill": {
       "label": "semi additive balance",
-      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
-     }
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Semi-additive: latest snapshot per product, or average with the label saying so."
     },
     {
      "id": "modelling-dq-bridge-tables",
@@ -256,7 +255,7 @@
       "note": "Input: account revenue plus weighted bridge rows summing to 1.0 per account. Output: manager revenue whose grand total equals the fact total."
      },
      "wrongAnswer": "Adding manager as a column on the account dimension and duplicating the account row per manager — every fact join then multiplies revenue.",
-     "trap": "'Weights change mid-quarter and finance restates last month. What breaks?' — effective-dated bridge rows and a restatement policy, not an overwrite.",
+     "trap": "'Weights change mid-quarter and finance restates last month. What breaks?'",
      "followUps": [
       {
        "q": "Bridge table or a comma-separated list of managers on the dimension?",
@@ -276,16 +275,15 @@
       {
        "label": "Grain and join fanout in metrics",
        "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
-      },
-      {
-       "label": "Drill: bridge for many-to-many",
-       "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
       }
      ],
      "drill": {
       "label": "bridge for many to many",
-      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
-     }
+      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Effective-dated bridge rows and a restatement policy, not an overwrite."
     }
    ]
   },
@@ -308,7 +306,7 @@
       "note": "Input: one dimension, four attributes. Output: a written policy per attribute that the load logic and the dbt snapshot config both implement."
      },
      "wrongAnswer": "Answering 'we use SCD Type 2' for the whole table without asking which attributes need history and which are corrections.",
-     "trap": "'Sales wants last year's revenue by today's regions; finance wants it by regions as they were. One dimension?' — Type 6, or Type 2 plus a current-row join, with both views labelled.",
+     "trap": "'Sales wants last year's revenue by today's regions; finance wants it by regions as they were. One dimension?'",
      "followUps": [
       {
        "q": "When is Type 3 genuinely enough?",
@@ -336,8 +334,11 @@
      ],
      "drill": {
       "label": "scd2 when history must hold",
-      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
-     }
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Type 6, or Type 2 plus a current-row join, with both views labelled."
     },
     {
      "id": "modelling-dq-scd2-implementation",
@@ -353,7 +354,7 @@
       "note": "Input: CRM customer extract with updated_at. Output: versioned rows with dbt_valid_from, dbt_valid_to and one open-ended current row per customer_id."
      },
      "wrongAnswer": "Describing SCD2 as 'insert a new row' without closing the old row's end date or enforcing one current row per key.",
-     "trap": "'The same load runs twice after a failure. What happens to your dimension?' — idempotent hash comparison, no duplicate version, no second current row.",
+     "trap": "'The same load runs twice after a failure. What happens to your dimension?'",
      "followUps": [
       {
        "q": "Timestamp strategy or check strategy in a dbt snapshot?",
@@ -380,9 +381,12 @@
       }
      ],
      "drill": {
-      "label": "late arriving dimension",
-      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
-     }
+      "label": "scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Idempotent hash comparison, no duplicate version, no second current row."
     },
     {
      "id": "modelling-dq-point-in-time-join",
@@ -398,7 +402,7 @@
       "note": "Input: sales facts plus versioned customer dimension. Output: revenue by segment as it stood on each order date, one dimension row matched per fact."
      },
      "wrongAnswer": "Joining facts to the dimension on customer_id only and letting the BI tool deduplicate — totals inflate by the average number of versions per customer.",
-     "trap": "'The join is slow on a big dimension. Optimise it without changing semantics.' — resolve surrogate key at load time, cluster on natural key, or pre-join in the gold model.",
+     "trap": "'The join is slow on a big dimension. Optimise it without changing semantics.'",
      "followUps": [
       {
        "q": "Should facts store the surrogate key of the version, or join at query time?",
@@ -426,8 +430,11 @@
      ],
      "drill": {
       "label": "scd2 when history must hold",
-      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
-     }
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Resolve surrogate key at load time, cluster on natural key, or pre-join in the gold model."
     },
     {
      "id": "modelling-dq-late-arriving-dimension",
@@ -443,7 +450,7 @@
       "note": "Input: staged orders referencing missing customers. Output: placeholder dimension rows so every fact resolves a key; is_inferred tracks which rows still await real attributes."
      },
      "wrongAnswer": "Dropping the fact rows or loading them with a null customer key — revenue disappears from every customer-level report and reconciliation fails.",
-     "trap": "'The customer never arrives. When do you escalate, and what do reports show meanwhile?' — age threshold on inferred members, unknown bucket visible, not hidden.",
+     "trap": "'The customer never arrives. When do you escalate, and what do reports show meanwhile?'",
      "followUps": [
       {
        "q": "Inferred member or a single shared unknown row?",
@@ -463,16 +470,15 @@
       {
        "label": "Data quarantine pattern runbook",
        "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
-      },
-      {
-       "label": "Drill: late-arriving dimension",
-       "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
       }
      ],
      "drill": {
       "label": "late arriving dimension",
-      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
-     }
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Age threshold on inferred members, unknown bucket visible, not hidden."
     },
     {
      "id": "modelling-dq-late-arriving-fact",
@@ -488,7 +494,7 @@
       "note": "Input: staged orders including three-day-late rows. Output: merged fact where late orders insert, corrected orders update, and nothing duplicates on re-run."
      },
      "wrongAnswer": "Filtering strictly greater than max(order_date) and calling the model incremental — every late row is lost without an error anywhere.",
-     "trap": "'A refund arrives 45 days late, after finance closed the month. Load it or not?' — restatement policy, closed-period handling, and who approves reopening.",
+     "trap": "'A refund arrives 45 days late, after finance closed the month. Load it or not?'",
      "followUps": [
       {
        "q": "How do you choose the lookback length?",
@@ -515,9 +521,12 @@
       }
      ],
      "drill": {
-      "label": "late arriving dimension",
-      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
-     }
+      "label": "Related drill (different topic): late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Restatement policy, closed-period handling, and who approves reopening."
     },
     {
      "id": "modelling-dq-hard-deletes-corrections",
@@ -533,7 +542,7 @@
       "note": "Input: customer extract where a row disappeared. Output: that customer's current version is end-dated, history and fact joins survive, current-state views exclude them."
      },
      "wrongAnswer": "Running a delete against the dimension to match the source — historical facts lose their customer and published reports change without a trace.",
-     "trap": "'Legal asks for erasure of one customer everywhere, including history. What do you actually delete?' — personal attributes removed or tokenised, aggregates and keys retained under a documented policy.",
+     "trap": "'Legal asks for erasure of one customer everywhere, including history. What do you actually delete?'",
      "followUps": [
       {
        "q": "How do you detect deletes when the source only sends full extracts?",
@@ -553,16 +562,15 @@
       {
        "label": "Reconciliation checks and control totals",
        "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
-      },
-      {
-       "label": "Drill: SCD1 for corrections",
-       "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
       }
      ],
      "drill": {
-      "label": "scd1 for corrections",
-      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
-     }
+      "label": "Related drill (different topic): scd1 for corrections",
+      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Personal attributes removed or tokenised, aggregates and keys retained under a documented policy."
     }
    ]
   },
@@ -585,7 +593,7 @@
       "note": "Input: three business processes. Output: a planning grid showing which dimensions must be conformed before any mart is built."
      },
      "wrongAnswer": "Reciting definitions of both schools and then choosing whichever the interviewer seems to like, with no decision criteria.",
-     "trap": "'You inherited disconnected marts with conflicting customer definitions. Migrate to what, in what order?' — conform the highest-value dimension first, strangler style.",
+     "trap": "'You inherited disconnected marts with conflicting customer definitions. Migrate to what, in what order?'",
      "followUps": [
       {
        "q": "Is Kimball still relevant with cheap columnar storage?",
@@ -612,9 +620,12 @@
       }
      ],
      "drill": {
-      "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "label": "Related drill (different topic): declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Conform the highest-value dimension first, strangler style."
     },
     {
      "id": "modelling-dq-data-vault-choice",
@@ -630,7 +641,7 @@
       "note": "Input: CRM customer feed. Output: key, relationship and attribute history stored separately, each row traceable to its load and source."
      },
      "wrongAnswer": "Describing hubs, links and satellites accurately but recommending vault for a single stable source and a two-person team.",
-     "trap": "'Auditors want to reproduce exactly what the source sent on a given date. Does your Kimball mart do that?' — raw vault or immutable bronze with load stamps, honestly scoped.",
+     "trap": "'Auditors want to reproduce exactly what the source sent on a given date. Does your Kimball mart do that?'",
      "followUps": [
       {
        "q": "Data Vault or medallion bronze-silver-gold?",
@@ -657,9 +668,12 @@
       }
      ],
      "drill": {
-      "label": "scd2 when history must hold",
-      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
-     }
+      "label": "Related drill (different topic): scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Raw vault or immutable bronze with load stamps, honestly scoped."
     },
     {
      "id": "modelling-dq-one-big-table",
@@ -675,7 +689,7 @@
       "note": "Input: governed star schema. Output: one wide table at order-line grain for self-service; definitions still live once in the dimensions."
      },
      "wrongAnswer": "Claiming OBT is always wrong because Kimball said so — or always right because storage is cheap — without naming grain, history and ownership conditions.",
-     "trap": "'Three teams each built their own wide table from raw and revenue differs. Fix it without banning wide tables.' — governed core plus derived serving tables with owners.",
+     "trap": "'Three teams each built their own wide table from raw and revenue differs. Fix it without banning wide tables.'",
      "followUps": [
       {
        "q": "Does OBT help with AI or Cortex Analyst style querying?",
@@ -702,9 +716,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Governed core plus derived serving tables with owners."
     },
     {
      "id": "modelling-dq-medallion-mapping",
@@ -720,7 +737,7 @@
       "note": "Input: raw order feed. Output: each layer adds a stated guarantee — fidelity, then cleanliness, then modelled meaning — instead of three copies of the same table."
      },
      "wrongAnswer": "Answering 'bronze raw, silver cleaned, gold aggregated' and stopping, with no grain, dimension or measure decision anywhere.",
-     "trap": "'Your gold layer has 40 tables and finance trusts none of them. Diagnose.' — missing contracts, duplicated definitions, no reconciliation, gates not blocking.",
+     "trap": "'Your gold layer has 40 tables and finance trusts none of them. Diagnose.'",
      "followUps": [
       {
        "q": "Where do SCD2 dimensions live in medallion?",
@@ -747,9 +764,12 @@
       }
      ],
      "drill": {
-      "label": "role playing date",
-      "href": "/practice/dimensional-modeling/q/role-playing-date/"
-     }
+      "label": "Related drill (different topic): role playing date",
+      "href": "/practice/dimensional-modeling/q/role-playing-date/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Missing contracts, duplicated definitions, no reconciliation, gates not blocking."
     },
     {
      "id": "modelling-dq-star-vs-snowflake-schema",
@@ -765,7 +785,7 @@
       "note": "Input: product hierarchy from source. Output: one dimension table; fact queries join once and group by any hierarchy level directly."
      },
      "wrongAnswer": "Normalising dimensions to third normal form because 'that is good database design', importing OLTP rules into an analytics model.",
-     "trap": "'Category hierarchy changes quarterly and history matters. Still one flat dimension?' — SCD2 on the dimension, or a separate hierarchy bridge with validity dates.",
+     "trap": "'Category hierarchy changes quarterly and history matters. Still one flat dimension?'",
      "followUps": [
       {
        "q": "Does denormalisation hurt update performance?",
@@ -792,9 +812,12 @@
       }
      ],
      "drill": {
-      "label": "scd1 for corrections",
-      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
-     }
+      "label": "Related drill (different topic): scd1 for corrections",
+      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "SCD2 on the dimension, or a separate hierarchy bridge with validity dates."
     },
     {
      "id": "modelling-dq-modelling-decision-framework",
@@ -810,7 +833,7 @@
       "note": "Input: three sources, small team. Output: a sequenced first mart with conformed dimensions, instead of a platform programme with no report at the end."
      },
      "wrongAnswer": "Proposing a full Data Vault plus semantic layer plus data mesh for three sources, with no sequencing or reconciliation plan.",
-     "trap": "'Six months in, sources doubled and auditors arrived. What do you add, and what do you refuse to rebuild?' — vault or raw-traceability layer underneath, stars kept as consumption.",
+     "trap": "'Six months in, sources doubled and auditors arrived. What do you add, and what do you refuse to rebuild?'",
      "followUps": [
       {
        "q": "How do you sell modelling discipline to a team that wants tables fast?",
@@ -837,9 +860,12 @@
       }
      ],
      "drill": {
-      "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "label": "Related drill (different topic): declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Vault or raw-traceability layer underneath, stars kept as consumption."
     }
    ]
   },
@@ -862,7 +888,7 @@
       "note": "Input: order fact at line grain. Output: one governed definition every dashboard references; changing it is a reviewed, versioned change."
      },
      "wrongAnswer": "Defining the metric as a SQL snippet pasted into a wiki, with no grain, time basis, exclusions or owner.",
-     "trap": "'Marketing's active customers include trial signups; finance excludes them. One metric or two?' — two named metrics with distinct labels, or one definition with a governed variant.",
+     "trap": "'Marketing's active customers include trial signups; finance excludes them. One metric or two?'",
      "followUps": [
       {
        "q": "Where should the definition physically live?",
@@ -889,9 +915,12 @@
       }
      ],
      "drill": {
-      "label": "surrogate not natural key",
-      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
-     }
+      "label": "Related drill (different topic): surrogate not natural key",
+      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Two named metrics with distinct labels, or one definition with a governed variant."
     },
     {
      "id": "modelling-dq-semantic-fanout",
@@ -907,7 +936,7 @@
       "note": "Input: two line-grain facts sharing dim_customer. Output: segment revenue and returns with no row multiplication, because facts never join row-to-row."
      },
      "wrongAnswer": "Adding DISTINCT to the generated SQL or dividing by the average number of returns — both hide the cardinality bug instead of fixing it.",
-     "trap": "'The BI tool offers symmetric aggregates. Trust it or remodel?' — understand what it counts, test against fact totals, and still fix the join declaration.",
+     "trap": "'The BI tool offers symmetric aggregates. Trust it or remodel?'",
      "followUps": [
       {
        "q": "How do you test a semantic model change before it ships?",
@@ -934,9 +963,12 @@
       }
      ],
      "drill": {
-      "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "label": "Related drill (different topic): declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Understand what it counts, test against fact totals, and still fix the join declaration."
     },
     {
      "id": "modelling-dq-derived-metrics",
@@ -952,7 +984,7 @@
       "note": "Input: session and conversion counts per channel. Output: channel rates and a company rate weighted by session volume, from one definition."
      },
      "wrongAnswer": "Averaging percentages across channels or months, or summing distinct customer counts across segments to get a company total.",
-     "trap": "'Finance wants margin percent by product and by region in one table. What must the model guarantee?' — components stored at line grain, division after grouping, no stored percentages.",
+     "trap": "'Finance wants margin percent by product and by region in one table. What must the model guarantee?'",
      "followUps": [
       {
        "q": "When is approximate distinct count acceptable?",
@@ -979,9 +1011,12 @@
       }
      ],
      "drill": {
-      "label": "semi additive balance",
-      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
-     }
+      "label": "Related drill (different topic): semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Components stored at line grain, division after grouping, no stored percentages."
     },
     {
      "id": "modelling-dq-semantic-layer-placement",
@@ -997,7 +1032,7 @@
       "note": "Input: gold order-line fact. Output: a warehouse-resident metric definition with dimensions and measures declared once."
      },
      "wrongAnswer": "Choosing by vendor preference or licence already paid, without asking how many consumer tools must reuse the definition.",
-     "trap": "'Power BI team refuses to give up dataset logic. Coexistence plan?' — warehouse definition as source of truth, dataset mirroring under reconciliation tests, or scoped exception with an owner.",
+     "trap": "'Power BI team refuses to give up dataset logic. Coexistence plan?'",
      "followUps": [
       {
        "q": "Does a semantic layer remove the need for dimensional modelling?",
@@ -1024,9 +1059,12 @@
       }
      ],
      "drill": {
-      "label": "bridge for many to many",
-      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
-     }
+      "label": "Related drill (different topic): bridge for many to many",
+      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Warehouse definition as source of truth, dataset mirroring under reconciliation tests, or scoped exception with an owner."
     },
     {
      "id": "modelling-dq-dashboard-vs-finance",
@@ -1042,7 +1080,7 @@
       "note": "Input: the same month at three pipeline stages. Output: totals per step so the gap is localised to one transformation instead of argued about in aggregate."
      },
      "wrongAnswer": "Immediately changing the dashboard filter to force a match, or blaming finance's spreadsheet without quantifying a single delta.",
-     "trap": "'The gap is refund timing and both numbers are correct. What do you ship?' — two labelled metrics, a published bridge, and a recurring reconciliation check with tolerance.",
+     "trap": "'The gap is refund timing and both numbers are correct. What do you ship?'",
      "followUps": [
       {
        "q": "How often should reconciliation run?",
@@ -1069,9 +1107,12 @@
       }
      ],
      "drill": {
-      "label": "role playing date",
-      "href": "/practice/dimensional-modeling/q/role-playing-date/"
-     }
+      "label": "Related drill (different topic): role playing date",
+      "href": "/practice/dimensional-modeling/q/role-playing-date/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Two labelled metrics, a published bridge, and a recurring reconciliation check with tolerance."
     },
     {
      "id": "modelling-dq-metric-time-semantics",
@@ -1087,7 +1128,7 @@
       "note": "Input: order fact plus governed date dimension. Output: revenue by fiscal period from one calendar definition shared by every report."
      },
      "wrongAnswer": "Computing fiscal periods with month offsets inside each dashboard query, so two dashboards disagree at year boundaries.",
-     "trap": "'Leadership wants last month's number exactly as reported on the 5th. Can you reproduce it?' — as-of snapshots or load-timestamp filtering, honestly scoped.",
+     "trap": "'Leadership wants last month's number exactly as reported on the 5th. Can you reproduce it?'",
      "followUps": [
       {
        "q": "Where do timezone boundaries belong?",
@@ -1114,9 +1155,12 @@
       }
      ],
      "drill": {
-      "label": "semi additive balance",
-      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
-     }
+      "label": "Related drill (different topic): semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "As-of snapshots or load-timestamp filtering, honestly scoped."
     }
    ]
   },
@@ -1139,7 +1183,7 @@
       "note": "Input: gold order-line fact after load. Output: pass or fail per check with measured values, so a breach names the exact column and count."
      },
      "wrongAnswer": "Copying a generic check template with not-null on every column and no grain, referential or validity check that reflects how this table actually breaks.",
-     "trap": "'Checks pass but revenue is wrong. What class of check is missing?' — reconciliation or cross-table checks against source control totals, not more column checks.",
+     "trap": "'Checks pass but revenue is wrong. What class of check is missing?'",
      "followUps": [
       {
        "q": "SodaCL or dbt tests — or both?",
@@ -1166,9 +1210,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Reconciliation or cross-table checks against source control totals, not more column checks."
     },
     {
      "id": "modelling-dq-blocking-vs-warn-gates",
@@ -1184,7 +1231,7 @@
       "note": "Input: daily gold load. Output: warnings for drift, hard failure for grain duplicates or a collapsed row count, with the promotion task gated on fail."
      },
      "wrongAnswer": "Making every check blocking to sound rigorous, then watching the team add a skip flag that bypasses all of them under deadline pressure.",
-     "trap": "'A blocking check fails during month-end close and finance is waiting. Your move?' — quantified impact, publish-with-label decision by the data owner, never a silent bypass.",
+     "trap": "'A blocking check fails during month-end close and finance is waiting. Your move?'",
      "followUps": [
       {
        "q": "Where in the pipeline do gates sit?",
@@ -1211,9 +1258,12 @@
       }
      ],
      "drill": {
-      "label": "factless attendance",
-      "href": "/practice/dimensional-modeling/q/factless-attendance/"
-     }
+      "label": "Related drill (different topic): factless attendance",
+      "href": "/practice/dimensional-modeling/q/factless-attendance/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Quantified impact, publish-with-label decision by the data owner, never a silent bypass."
     },
     {
      "id": "modelling-dq-quarantine-pattern",
@@ -1229,7 +1279,7 @@
       "note": "Input: raw order batch with invalid amounts. Output: valid rows in silver, invalid rows quarantined with reason codes, batch blocked only if the bad share breaches threshold."
      },
      "wrongAnswer": "Filtering bad rows out with a WHERE clause and no record of what was dropped, why, or how much revenue it represented.",
-     "trap": "'Quarantined rows are worth real revenue and the source team is slow. Escalation path?' — ageing report, quantified revenue at risk, completeness label to consumers.",
+     "trap": "'Quarantined rows are worth real revenue and the source team is slow. Escalation path?'",
      "followUps": [
       {
        "q": "Quarantine at row level or reject whole files?",
@@ -1256,9 +1306,12 @@
       }
      ],
      "drill": {
-      "label": "conformed customer",
-      "href": "/practice/dimensional-modeling/q/conformed-customer/"
-     }
+      "label": "Related drill (different topic): conformed customer",
+      "href": "/practice/dimensional-modeling/q/conformed-customer/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Ageing report, quantified revenue at risk, completeness label to consumers."
     },
     {
      "id": "modelling-dq-replay-reprocessing",
@@ -1274,7 +1327,7 @@
       "note": "Input: replayed, now-valid order lines for the affected week. Output: gold updated in place for existing keys, inserted for recovered rows, safe to run twice."
      },
      "wrongAnswer": "Appending the recovered rows to gold and hoping deduplication downstream sorts it out — totals double until someone notices.",
-     "trap": "'Replay changes a closed month. Who approves, and what do reports show during the replay?' — owner approval, provisional label, delta communicated before publish.",
+     "trap": "'Replay changes a closed month. Who approves, and what do reports show during the replay?'",
      "followUps": [
       {
        "q": "How do you scope a backfill window?",
@@ -1301,9 +1354,12 @@
       }
      ],
      "drill": {
-      "label": "late arriving dimension",
-      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
-     }
+      "label": "Related drill (different topic): late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Owner approval, provisional label, delta communicated before publish."
     },
     {
      "id": "modelling-dq-freshness-slo",
@@ -1319,7 +1375,7 @@
       "note": "Input: CRM orders landing table. Output: warning after 6 hours without new data, error after 12, checked before downstream models build on stale input."
      },
      "wrongAnswer": "Setting freshness to one hour for every table because fresher sounds better, then paging the team nightly for a source that lands daily.",
-     "trap": "'Freshness is green but the dashboard shows no orders for today. Diagnose.' — empty loads, event-time versus load-time, source landed but transform filtered everything.",
+     "trap": "'Freshness is green but the dashboard shows no orders for today. Diagnose.'",
      "followUps": [
       {
        "q": "Freshness on event time or load time?",
@@ -1346,9 +1402,12 @@
       }
      ],
      "drill": {
-      "label": "scd2 when history must hold",
-      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
-     }
+      "label": "Related drill (different topic): scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Empty loads, event-time versus load-time, source landed but transform filtered everything."
     },
     {
      "id": "modelling-dq-reconciliation-anomaly",
@@ -1364,7 +1423,7 @@
       "note": "Input: gold fact plus source control total for yesterday. Output: failure if revenue diverges by more than a paisa-level rounding tolerance, regardless of column checks."
      },
      "wrongAnswer": "Relying on not-null and accepted-values tests alone, which pass happily on a half-loaded table.",
-     "trap": "'Volume dropped 30 percent on a festival day. Alert or not?' — baselines with calendar awareness, warn versus fail, and who confirms a genuine business dip.",
+     "trap": "'Volume dropped 30 percent on a festival day. Alert or not?'",
      "followUps": [
       {
        "q": "Anomaly detection or fixed thresholds?",
@@ -1391,9 +1450,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Baselines with calendar awareness, warn versus fail, and who confirms a genuine business dip."
     }
    ]
   },
@@ -1416,7 +1478,7 @@
       "note": "Input: gold model definition. Output: build fails if the produced table's columns or types drift from the contracted schema."
      },
      "wrongAnswer": "Calling a table schema or an ERD a data contract, with no semantics, quality guarantees, owner or change policy attached.",
-     "trap": "'Producer renames a status value from COMPLETE to COMPLETED. Schema unchanged. Contract breach?' — yes, semantics are contracted; valid-value checks catch it.",
+     "trap": "'Producer renames a status value from COMPLETE to COMPLETED. Schema unchanged. Contract breach?'",
      "followUps": [
       {
        "q": "Who writes the contract — producer or consumer?",
@@ -1443,9 +1505,12 @@
       }
      ],
      "drill": {
-      "label": "generic test grain",
-      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/"
-     }
+      "label": "Related drill (different topic): generic test grain",
+      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes, semantics are contracted; valid-value checks catch it."
     },
     {
      "id": "modelling-dq-breaking-schema-change",
@@ -1461,7 +1526,7 @@
       "note": "Input: versioned public model. Output: consumers pin a version; v1 keeps working until its deprecation date while v2 rolls out."
      },
      "wrongAnswer": "Emailing consumers that a column will be dropped next week and treating silence as consent, with no version, test or usage check.",
-     "trap": "'Usage logs show nobody reads the column — except a quarterly regulatory extract. Drop it?' — lineage plus query history over a full cycle before removal.",
+     "trap": "'Usage logs show nobody reads the column",
      "followUps": [
       {
        "q": "What counts as breaking beyond schema?",
@@ -1488,9 +1553,12 @@
       }
      ],
      "drill": {
-      "label": "semi additive balance",
-      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
-     }
+      "label": "Related drill (different topic): semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Except a quarterly regulatory extract. Drop it?' — lineage plus query history over a full cycle before removal."
     },
     {
      "id": "modelling-dq-lineage-depth",
@@ -1506,7 +1574,7 @@
       "note": "Input: a completed pipeline run. Output: a queryable lineage event linking job, inputs and outputs across tools, with run timestamps."
      },
      "wrongAnswer": "Pointing at the dbt DAG picture and calling it lineage, when BI datasets, extracts and manual jobs are invisible in it.",
-     "trap": "'Column lineage says revenue comes from amount. Amount changed meaning upstream. What did lineage not tell you?' — semantics and contract version, not just provenance.",
+     "trap": "'Column lineage says revenue comes from amount. Amount changed meaning upstream. What did lineage not tell you?'",
      "followUps": [
       {
        "q": "How do you keep lineage trustworthy?",
@@ -1533,9 +1601,12 @@
       }
      ],
      "drill": {
-      "label": "snapshot scd2 not table",
-      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
-     }
+      "label": "Related drill (different topic): snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Semantics and contract version, not just provenance."
     },
     {
      "id": "modelling-dq-observability-signals",
@@ -1551,7 +1622,7 @@
       "note": "Input: one pipeline run. Output: a single trended record joining freshness, volume, quality and schema state for alerting and incident review."
      },
      "wrongAnswer": "Monitoring only whether DAG tasks succeeded, which stays green through partial loads, schema drift and silent definition changes.",
-     "trap": "'Volume is normal, freshness green, checks pass — but a key segment vanished. Which signal catches it?' — distribution monitoring on segment share.",
+     "trap": "'Volume is normal, freshness green, checks pass",
      "followUps": [
       {
        "q": "Build observability or buy a tool?",
@@ -1578,9 +1649,12 @@
       }
      ],
      "drill": {
-      "label": "empty extract is a failure",
-      "href": "/practice/python-de/q/empty-extract-is-a-failure/"
-     }
+      "label": "Related drill (different topic): empty extract is a failure",
+      "href": "/practice/python-de/q/empty-extract-is-a-failure/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "But a key segment vanished. Which signal catches it?' — distribution monitoring on segment share."
     },
     {
      "id": "modelling-dq-incident-narration",
@@ -1596,7 +1670,7 @@
       "note": "Input: gold fact plus source control totals. Output: per-day delta showing exactly which dates are wrong and by how much, for the first stakeholder update."
      },
      "wrongAnswer": "Diving into code to fix the bug for two hours while stakeholders keep using wrong numbers and hear nothing from the data team.",
-     "trap": "'The fix restates a number already sent to the board. Who tells them, and what exactly?' — data owner with quantified correction, same channel as the original number.",
+     "trap": "'The fix restates a number already sent to the board. Who tells them, and what exactly?'",
      "followUps": [
       {
        "q": "What goes in the post-mortem?",
@@ -1623,9 +1697,12 @@
       }
      ],
      "drill": {
-      "label": "declare the grain first",
-      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
-     }
+      "label": "Related drill (different topic): declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Data owner with quantified correction, same channel as the original number."
     },
     {
      "id": "modelling-dq-schema-drift-detection",
@@ -1641,7 +1718,7 @@
       "note": "Input: contracted schema and today's landed columns. Output: only the drifted columns, so the alert to the producer names the exact change."
      },
      "wrongAnswer": "Letting dbt models fail with column-not-found errors as the detection mechanism, discovered by dashboard users instead of the pipeline.",
-     "trap": "'Producer adds a column with personal data you never agreed to receive. Land it?' — quarantine the column, privacy review, contract amendment before promotion.",
+     "trap": "'Producer adds a column with personal data you never agreed to receive. Land it?'",
      "followUps": [
       {
        "q": "Schema-on-read everywhere — why contract at all?",
@@ -1668,11 +1745,15 @@
       }
      ],
      "drill": {
-      "label": "fan out sums header twice",
-      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
-     }
+      "label": "Related drill (different topic): fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Quarantine the column, privacy review, contract amendment before promotion."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · SodaCL/dbt check syntax where version matters · Worked examples are illustrative with exact input/output."
 }

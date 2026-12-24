@@ -15,11 +15,19 @@
       {
         "track": "sql",
         "unit": "sql-fanout-header-vs-line",
-        "title": "Fanout: header money summed at line grain"
+        "unitAnchor": "sql-fanout-header-vs-line",
+        "title": "Revenue doubled after joining orders to order_lines. What went wrong and how do you fix the query?"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-join-cardinality-check",
+        "unitAnchor": "sql-join-cardinality-check",
+        "title": "A dimension join inflated revenue. How do you check whether a join key is actually unique?"
       },
       {
         "track": "sql",
         "unit": "sql-semi-join-exists",
+        "unitAnchor": "sql-semi-join-exists",
         "title": "Semi-join: EXISTS keeps each left row once"
       }
     ]
@@ -39,12 +47,26 @@
     "interviewUnits": [
       {
         "track": "sql",
+        "unit": "sql-latest-per-key-tie-break",
+        "unitAnchor": "sql-latest-per-key-tie-break",
+        "title": "Get each customer's latest order status. Two orders share the same timestamp — what do you order by?"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-window-frames-rows-range",
+        "unitAnchor": "sql-window-frames-rows-range",
+        "title": "Running total with two rows on the same day. Why do ROWS and RANGE disagree, and what is the default?"
+      },
+      {
+        "track": "sql",
         "unit": "sql-perf-filter-before-window",
+        "unitAnchor": "sql-perf-filter-before-window",
         "title": "Filter before the window — semantics first, speed second"
       },
       {
         "track": "sql",
         "unit": "sql-filter-after-window-qualify",
+        "unitAnchor": "sql-filter-after-window-qualify",
         "title": "Filter after the window: QUALIFY versus filtering first"
       }
     ]
@@ -70,11 +92,19 @@
       {
         "track": "sql",
         "unit": "sql-anti-join-not-in-null",
-        "title": "Anti-join: NOT IN dies on a single NULL"
+        "unitAnchor": "sql-anti-join-not-in-null",
+        "title": "Find orders with no payment. Why does NOT IN return zero rows, and what do you write instead?"
+      },
+      {
+        "track": "sql",
+        "unit": "sql-agg-null-logic",
+        "unitAnchor": "sql-agg-null-logic",
+        "title": "What do COUNT, SUM and AVG return when the column contains NULLs — and what changes if every value is NULL?"
       },
       {
         "track": "sql",
         "unit": "sql-integer-division-zero",
+        "unitAnchor": "sql-integer-division-zero",
         "title": "Integer division and divide-by-zero in rate calculations"
       }
     ]
@@ -95,12 +125,14 @@
       {
         "track": "sql",
         "unit": "sql-perf-sargable-pruning",
-        "title": "Sargable predicates and micro-partition pruning"
+        "unitAnchor": "sql-perf-sargable-pruning",
+        "title": "This query filters WHERE DATE_TRUNC(month, order_ts) = '2026-02-01' and scans the whole table. Rewrite it and explain why it is faster."
       },
       {
         "track": "sql",
         "unit": "sql-perf-why-slow-order",
-        "title": "\"Why is this query slow?\" — order of operations"
+        "unitAnchor": "sql-perf-why-slow-order",
+        "title": "A dashboard query went from seconds to minutes. Walk me through your investigation, in order."
       }
     ]
   }

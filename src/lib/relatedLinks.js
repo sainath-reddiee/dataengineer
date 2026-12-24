@@ -2,6 +2,7 @@
 // interview bank/drill, practice topic/question pages and (via the same
 // shapes in JSON) the static generator. Entries: {slug, title?} per type.
 export const RELATED_TYPES = {
+  interviewUnit: { label: 'Say it in the interview', href: (slug) => slug },
   article: { label: 'Article', href: (slug) => `/articles/${slug}/` },
   glossary: { label: 'Glossary', href: (slug) => `/glossary/${slug}/` },
   howto: { label: 'How-to', href: (slug) => `/how-to/${slug}/` },
@@ -29,6 +30,13 @@ export function relatedLinkList(related) {
 export function topicRelated(topic) {
   if (!topic) return null;
   const related = { ...(topic.related || {}) };
+  const unit = (topic.interviewUnits || [])[0];
+  if (unit) {
+    related.interviewUnit = {
+      slug: `/interview-prep/${unit.track}/#${unit.unitAnchor}`,
+      title: unit.adjacent ? `${unit.title} (nearest unit — no dedicated track)` : unit.title,
+    };
+  }
   const first = (topic.relatedArticles || [])[0];
   if (first && !related.article) {
     related.article = typeof first === 'string' ? { slug: first } : first;

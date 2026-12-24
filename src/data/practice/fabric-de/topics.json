@@ -15,11 +15,14 @@
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-medallion-mapping",
-        "title": "Medallion layers versus modelling: what bronze, silver and gold actually decide"
+        "unitAnchor": "modelling-dq-medallion-mapping",
+        "title": "We use medallion architecture. Where does dimensional modelling fit?",
+        "adjacent": true
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-semantic-layer-placement",
+        "unitAnchor": "modelling-dq-semantic-layer-placement",
         "title": "Where metric definitions live: dbt, Snowflake semantic views or the BI tool"
       }
     ]
@@ -38,13 +41,22 @@
     "related": {},
     "interviewUnits": [
       {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-medallion-on-delta",
+        "unitAnchor": "spark-kafka-medallion-on-delta",
+        "title": "Explain medallion architecture on Delta Lake — what belongs in each layer and what do people get wrong?",
+        "adjacent": true
+      },
+      {
         "track": "modelling-dq",
         "unit": "modelling-dq-late-arriving-fact",
+        "unitAnchor": "modelling-dq-late-arriving-fact",
         "title": "Late-arriving facts, restatement and lookback windows"
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-grain-declaration",
+        "unitAnchor": "modelling-dq-grain-declaration",
         "title": "Declaring the grain of a fact table"
       }
     ]
@@ -63,14 +75,17 @@
     },
     "interviewUnits": [
       {
-        "track": "system-design",
-        "unit": "warehouse-cost-spike-incident",
-        "title": "Warehouse cost-spike incident"
-      },
-      {
         "track": "modelling-dq",
         "unit": "modelling-dq-observability-signals",
-        "title": "Observability signals: freshness, volume, schema, quality and run metadata"
+        "unitAnchor": "modelling-dq-observability-signals",
+        "title": "What would you monitor on a production warehouse so problems surface before users complain?",
+        "adjacent": true
+      },
+      {
+        "track": "system-design",
+        "unit": "warehouse-cost-spike-incident",
+        "unitAnchor": "warehouse-cost-spike-incident",
+        "title": "Warehouse cost-spike incident"
       }
     ]
   }

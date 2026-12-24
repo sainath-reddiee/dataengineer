@@ -14,12 +14,20 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
+        "unit": "spark-kafka-partition-offset-ordering",
+        "unitAnchor": "spark-kafka-partition-offset-ordering",
+        "title": "What ordering does Kafka guarantee, and how do partitions and offsets actually work?"
+      },
+      {
+        "track": "spark-kafka",
         "unit": "spark-kafka-consumer-groups-rebalancing",
-        "title": "Consumer groups, parallelism limits and rebalancing"
+        "unitAnchor": "spark-kafka-consumer-groups-rebalancing",
+        "title": "How does a consumer group scale, and what happens during a rebalance?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-partition-count-sizing",
+        "unitAnchor": "spark-kafka-partition-count-sizing",
         "title": "Choosing partition count: parallelism versus overhead"
       }
     ]
@@ -40,12 +48,14 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-delivery-semantics",
-        "title": "Delivery semantics: at-most-once, at-least-once, exactly-once"
+        "unitAnchor": "spark-kafka-delivery-semantics",
+        "title": "Explain at-most-once, at-least-once and exactly-once in Kafka — and what you would actually build."
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-acks-replication-isr",
-        "title": "Replication, ISR, acks and durability settings"
+        "unitAnchor": "spark-kafka-acks-replication-isr",
+        "title": "What do acks=all and min.insync.replicas protect against, and what do they cost?"
       }
     ]
   },
@@ -69,11 +79,19 @@
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-exactly-once-end-to-end",
-        "title": "Exactly-once end to end: source, processing, sink"
+        "unitAnchor": "spark-kafka-exactly-once-end-to-end",
+        "title": "A stakeholder demands exactly-once streaming into the lakehouse. What do you actually promise and build?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-cdc-debezium-lakehouse",
+        "unitAnchor": "spark-kafka-cdc-debezium-lakehouse",
+        "title": "Design CDC from an operational Postgres database into a Delta or Iceberg lakehouse. What are the moving parts?"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-delivery-semantics",
+        "unitAnchor": "spark-kafka-delivery-semantics",
         "title": "Delivery semantics: at-most-once, at-least-once, exactly-once"
       }
     ]
@@ -97,12 +115,26 @@
     "interviewUnits": [
       {
         "track": "spark-kafka",
+        "unit": "spark-kafka-retention-vs-compaction",
+        "unitAnchor": "spark-kafka-retention-vs-compaction",
+        "title": "What is the difference between retention and compaction, and why does it matter for rebuilding state?"
+      },
+      {
+        "track": "spark-kafka",
+        "unit": "spark-kafka-schema-registry-evolution",
+        "unitAnchor": "spark-kafka-schema-registry-evolution",
+        "title": "Why put a schema registry in front of Kafka, and what do backward and forward compatibility mean?"
+      },
+      {
+        "track": "spark-kafka",
         "unit": "spark-kafka-consumer-groups-rebalancing",
+        "unitAnchor": "spark-kafka-consumer-groups-rebalancing",
         "title": "Consumer groups, parallelism limits and rebalancing"
       },
       {
         "track": "spark-kafka",
         "unit": "spark-kafka-partition-count-sizing",
+        "unitAnchor": "spark-kafka-partition-count-sizing",
         "title": "Choosing partition count: parallelism versus overhead"
       }
     ]

@@ -55,9 +55,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "snowflake three layer architecture",
+      "href": "/practice/snowpro-core/q/snowflake-three-layer-architecture/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Cloud services; billed only for the portion above 10% of that day's warehouse credits, calculated daily in UTC — serverless usage does not count toward the allowance."
     },
     {
      "id": "snowflake-micro-partitions-pruning",
@@ -65,7 +68,7 @@
      "question": "What is a micro-partition, and how does Snowflake decide which ones to scan?",
      "difficulty": "Core",
      "frequency": "Asked constantly",
-     "sayFirst": "Tables are stored as immutable 50–500 MB compressed columnar micro-partitions with min-max metadata; pruning skips partitions your filter cannot match.",
+     "sayFirst": "Tables are stored as immutable micro-partitions of 50–500 MB uncompressed, columnar and compressed on disk, with min-max metadata; pruning skips partitions your filter cannot match.",
      "sixty": "On load, Snowflake splits rows into micro-partitions of roughly 50 to 500 MB uncompressed, columnar and compressed, each with per-column min, max, null and distinct metadata. At query time the optimiser compares your predicates against that metadata and prunes partitions that cannot contain matching rows — there are no user-managed indexes to maintain. Pruning fails when data arrives in random order, so every partition's range overlaps the filter, or when functions wrap the filtered column. I check partitions scanned versus total in Query Profile, fix load order or clustering, and treat a full scan on a selective filter as a pruning failure.",
      "proof": {
       "label": "Pruning check in Query Profile terms",
@@ -100,9 +103,12 @@
       }
      ],
      "drill": {
-      "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "label": "micro partition size",
+      "href": "/practice/snowpro-core/q/micro-partition-size/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check whether the filter column's values are actually ordered in the data, whether the predicate is sargable, and partitions scanned versus total in the profile — a clustering key only pays if natural order is absent and the filter is selective and repeated."
     },
     {
      "id": "snowflake-clustering-when",
@@ -146,8 +152,11 @@
      ],
      "drill": {
       "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pruning is not the bottleneck; look at spill, join explosion, warehouse size, queueing and the profile's most expensive node instead of paying for more clustering."
     },
     {
      "id": "snowflake-time-travel-failsafe",
@@ -190,9 +199,12 @@
       }
      ],
      "drill": {
-      "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "label": "fail safe vs time travel",
+      "href": "/practice/snowpro-core/q/fail-safe-vs-time-travel/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Time Travel is gone; Fail-safe is a Snowflake-support recovery path for permanent tables, not self-service — otherwise restore from a clone, share, backup export or reload from source, and say so plainly."
     },
     {
      "id": "snowflake-zero-copy-clone",
@@ -235,9 +247,12 @@
       }
      ],
      "drill": {
-      "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "label": "zero copy clone storage billing",
+      "href": "/practice/snowpro-core/q/zero-copy-clone-storage-billing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The clone diverged: updates, deletes and reclustering in dev wrote new micro-partitions that only the clone references, so storage converged on a full copy."
     },
     {
      "id": "snowflake-transient-permanent",
@@ -280,9 +295,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "transient table cost savings",
+      "href": "/practice/snowpro-core/q/transient-table-cost-savings/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It cost recoverability: no Fail-safe and at most one day of Time Travel, so with the source gone the data is unrecoverable — the saving was only safe for reloadable data."
     },
     {
      "id": "snowflake-search-opt-vs-clustering",
@@ -325,9 +343,12 @@
       }
      ],
      "drill": {
-      "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "label": "search optimization service",
+      "href": "/practice/snowpro-core/q/search-optimization-service/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Search optimization serves equality and substring point lookups on high-cardinality columns; a date-range scan with grouping needs pruning/clustering and aggregation efficiency, which it does not provide."
     },
     {
      "id": "snowflake-constraints-not-enforced",
@@ -370,9 +391,12 @@
       }
      ],
      "drill": {
-      "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "label": "architecture primary keys enforced",
+      "href": "/practice/snowpro-core/q/architecture-primary-keys-enforced/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Uniqueness of the join key on the dimension side — Snowflake does not enforce the primary key, so duplicate dimension rows fan the fact out and double revenue."
     }
    ]
   },
@@ -422,9 +446,12 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "virtual warehouse scaling",
+      "href": "/practice/snowpro-core/q/virtual-warehouse-scaling/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Scale out (multi-cluster), not up: execution is fast but queueing dominates, proven by queued time in query history versus execution time."
     },
     {
      "id": "snowflake-auto-suspend",
@@ -467,9 +494,12 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "auto suspend resume",
+      "href": "/practice/snowpro-core/q/auto-suspend-resume/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Warm cache and instant resume: aggressive suspend saves credits but every dashboard hit pays warehouse resume plus cold local cache, so p95 rises."
     },
     {
      "id": "snowflake-multi-cluster",
@@ -512,9 +542,12 @@
       }
      ],
      "drill": {
-      "label": "warehouse concurrency tuning",
-      "href": "/practice/snowpro-core/q/warehouse-concurrency-tuning/"
-     }
+      "label": "multi cluster scaling policy",
+      "href": "/practice/snowpro-core/q/multi-cluster-scaling-policy/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "STANDARD scaling for a predictable 9am burst so clusters start immediately, with MAX sized to the observed concurrency peak and a short auto-suspend so they die after the burst."
     },
     {
      "id": "snowflake-resource-monitors",
@@ -558,8 +591,11 @@
      ],
      "drill": {
       "label": "resource monitor credit quota",
-      "href": "/practice/snowpro-core/q/resource-monitor-credit-quota/"
-     }
+      "href": "/practice/snowpro-core/q/resource-monitor-credit-quota/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Finance should have had notify-only thresholds, or a separate monitor with headroom for month-end — hard suspend belongs on non-critical warehouses, never the close-critical one."
     },
     {
      "id": "snowflake-bill-doubled",
@@ -602,9 +638,12 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "Related drill (different topic): remote spill remediation",
+      "href": "/practice/snowpro-core/q/remote-spill-remediation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Warehouse resized up, auto-suspend lengthened or disabled, and multi-cluster MAX raised (or a serverless feature like automatic clustering/Search Optimization switched on) — same queries, more credits each."
     },
     {
      "id": "snowflake-credit-arithmetic",
@@ -647,9 +686,12 @@
       }
      ],
      "drill": {
-      "label": "resource monitor credit quota",
-      "href": "/practice/snowpro-core/q/resource-monitor-credit-quota/"
-     }
+      "label": "cloud services layer responsibilities",
+      "href": "/practice/snowpro-core/q/cloud-services-layer-responsibilities/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Cloud-services work per query (parsing, metadata, optimisation) is roughly fixed, so hundreds of tiny queries make it exceed 10% of the small warehouse credits and the excess bills."
     },
     {
      "id": "snowflake-serverless-vs-warehouse",
@@ -692,9 +734,12 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "tasks serverless vs warehouse",
+      "href": "/practice/snowpro-core/q/tasks-serverless-vs-warehouse/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Not necessarily a bug: a backfill rewrites many micro-partitions, and automatic clustering then reclusters them; check clustering credits by table and whether the backfill pattern destroyed natural order."
     },
     {
      "id": "snowflake-cost-attribution",
@@ -737,9 +782,12 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "Related drill (different topic): remote spill remediation",
+      "href": "/practice/snowpro-core/q/remote-spill-remediation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Only the warehouse total, honestly — without tags or separate warehouses you cannot split credits by team; report the shared total and fix attribution with query tags or per-team warehouses."
     }
    ]
   },
@@ -789,9 +837,12 @@
       }
      ],
      "drill": {
-      "label": "snowpipe streaming low latency",
-      "href": "/practice/snowpro-core/q/snowpipe-streaming-low-latency/"
-     }
+      "label": "snowpipe vs copy into",
+      "href": "/practice/snowpro-core/q/snowpipe-vs-copy-into/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Snowpipe Streaming or batch the files first: 50 KB files every 2 minutes create tiny-file and per-file overhead; what breaks first is micro-partition quality and listing/ingest cost, not throughput."
     },
     {
      "id": "snowflake-stages-file-formats",
@@ -834,9 +885,12 @@
       }
      ],
      "drill": {
-      "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "label": "copy into file formats",
+      "href": "/practice/snowpro-core/q/copy-into-file-formats/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Check the COPY pattern/prefix actually matches the files, file format options (skip header, field delimiter), and whether load history thinks they already loaded — LIST proves visibility, not match or parse."
     },
     {
      "id": "snowflake-copy-on-error-idempotency",
@@ -879,9 +933,12 @@
       }
      ],
      "drill": {
-      "label": "merge statement pattern",
-      "href": "/practice/snowpro-core/q/merge-statement-pattern/"
-     }
+      "label": "copy on error semantics",
+      "href": "/practice/snowpro-core/q/copy-on-error-semantics/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Load history is tied to the table, so a recreated table has empty history and the file loads again — idempotency must come from your own load ledger or merge key, not history alone."
     },
     {
      "id": "snowflake-streams-tasks",
@@ -924,9 +981,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "streams cdc",
+      "href": "/practice/snowpro-core/q/streams-cdc/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Nothing, or stale data: the MERGE consumed the stream offset, so the second statement sees only changes since — capture counts in the same statement or a temp table first."
     },
     {
      "id": "snowflake-stale-stream",
@@ -969,9 +1029,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "streams cdc",
+      "href": "/practice/snowpro-core/q/streams-cdc/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The stream is stale and its offset is unrecoverable; rebuild the target from source (full reload or clone-and-reconcile), recreate the stream, and add stale-stream alerting plus retention headroom."
     },
     {
      "id": "snowflake-dynamic-tables-vs-dbt",
@@ -1015,8 +1078,11 @@
      ],
      "drill": {
       "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Refresh checks and compute for a freshness the source cannot support — TARGET_LAG below the source load cadence pays for polling and refreshes that find nothing new."
     },
     {
      "id": "snowflake-merge-scd2",
@@ -1059,9 +1125,12 @@
       }
      ],
      "drill": {
-      "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "label": "merge statement pattern",
+      "href": "/practice/snowpro-core/q/merge-statement-pattern/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It must split the closed interval or restate history deliberately: close/reopen rows around the correction date with correct effective ranges, never silently overwrite the current row."
     },
     {
      "id": "snowflake-flatten-schema-drift",
@@ -1104,9 +1173,12 @@
       }
      ],
      "drill": {
-      "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "label": "flatten array navigation",
+      "href": "/practice/snowpro-core/q/flatten-array-navigation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It fails at the cast in Silver, which is the right place — raw VARIANT keeps the evidence, and the typed layer quarantines the drift instead of silently coercing it."
     }
    ]
   },
@@ -1157,8 +1229,11 @@
      ],
      "drill": {
       "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Join cardinality, spill, warehouse size, queueing and result size — pruning can be perfect while one exploding join or remote spill owns the runtime."
     },
     {
      "id": "snowflake-query-profile-reading",
@@ -1201,9 +1276,12 @@
       }
      ],
      "drill": {
-      "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "label": "architecture query profile reading",
+      "href": "/practice/snowpro-core/q/architecture-query-profile-reading/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The join key repeats on both sides (many-to-many fanout) or the build side is far larger than expected; check rows in versus out at that node before resizing anything."
     },
     {
      "id": "snowflake-spilling-skew",
@@ -1247,8 +1325,11 @@
      ],
      "drill": {
       "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "href": "/practice/snowpro-core/q/remote-spill-remediation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It proves the problem is skew or join explosion, not raw memory: one partition/key dominates, so fix the key distribution or pre-aggregate instead of scaling up."
     },
     {
      "id": "snowflake-cache-layers",
@@ -1291,9 +1372,12 @@
       }
      ],
      "drill": {
-      "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "label": "Related drill (different topic): poor pruning remediation query profile",
+      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The warehouse local (SSD) cache and result cache: warm in your demo after repeated runs, cold every morning after overnight suspend — first run pays full scan."
     },
     {
      "id": "snowflake-search-opt-vs-clustering-vs-mv",
@@ -1336,9 +1420,12 @@
       }
      ],
      "drill": {
-      "label": "clustering key cardinality pruning",
-      "href": "/practice/snowpro-core/q/clustering-key-cardinality-pruning/"
-     }
+      "label": "search optimization service",
+      "href": "/practice/snowpro-core/q/search-optimization-service/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pay for the pattern that dominates cost: measure both query classes; equality ID lookups favour Search Optimization, date-range reports favour clustering — decide from profile scan cost, not preference."
     },
     {
      "id": "snowflake-pruning-failures",
@@ -1382,8 +1469,11 @@
      ],
      "drill": {
       "label": "poor pruning remediation query profile",
-      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/"
-     }
+      "href": "/practice/snowpro-core/q/poor-pruning-remediation-query-profile/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Bulk loads, updates or merges wrote data out of filter-column order; check load pattern and whether sorting on ingest fixes it before paying for automatic clustering forever."
     },
     {
      "id": "snowflake-materialized-views",
@@ -1426,9 +1516,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "materialized view restrictions",
+      "href": "/practice/snowpro-core/q/materialized-view-restrictions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A dbt model: weekly-changing dimensions need versioned, testable logic; MVs restrict joins/aggregations and Dynamic Tables still need a stable definition."
     },
     {
      "id": "snowflake-constraints-governance-enforcement",
@@ -1471,9 +1564,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "architecture primary keys enforced",
+      "href": "/practice/snowpro-core/q/architecture-primary-keys-enforced/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Only when uniqueness/referential integrity is proven by tests on every load — RELY lets the optimiser trust the constraint for join elimination, so a false RELY silently returns wrong results."
     }
    ]
   },
@@ -1524,8 +1620,11 @@
      ],
      "drill": {
       "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A dedicated dbt/owner role owns Gold objects and runs dbt; analysts get USAGE on database/schema plus SELECT via future grants, never ownership or write privileges."
     },
     {
      "id": "snowflake-future-grants-managed-access",
@@ -1568,9 +1667,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "Related drill (different topic): dynamic tables vs streams tasks vs mv",
+      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "USAGE on the database or schema, or the grant was made by a role that does not own the schema in a managed-access schema — future grants only work inside a complete privilege chain."
     },
     {
      "id": "snowflake-masking-policies",
@@ -1614,8 +1716,11 @@
      ],
      "drill": {
       "label": "masking policy dynamic",
-      "href": "/practice/snowpro-core/q/masking-policy-dynamic/"
-     }
+      "href": "/practice/snowpro-core/q/masking-policy-dynamic/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Masking hid display, not identity: a deterministic hash is a join key, so the policy must also block or salt the hash, or remove it from analyst-facing views."
     },
     {
      "id": "snowflake-row-access-composition",
@@ -1659,8 +1764,11 @@
      ],
      "drill": {
       "label": "row access policy",
-      "href": "/practice/snowpro-core/q/row-access-policy/"
-     }
+      "href": "/practice/snowpro-core/q/row-access-policy/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Row-access policy grants the manager role all regions while the masking policy independently masks PII for that same role — the two policies compose on one table."
     },
     {
      "id": "snowflake-secure-sharing",
@@ -1703,9 +1811,12 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
-     }
+      "label": "secure data sharing consumer",
+      "href": "/practice/snowpro-core/q/secure-data-sharing-consumer/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Direct shares are same-region only; cross-region needs replication of the shared database (with its cost and lag) or a Snowflake Marketplace/private listing pattern."
     },
     {
      "id": "snowflake-edition-gating",
@@ -1748,9 +1859,12 @@
       }
      ],
      "drill": {
-      "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "label": "Related drill (different topic): functional role hierarchy design",
+      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "First deliver without the gated features (views with masking logic, workload separation by warehouse), then make the Enterprise upgrade case with the compliance and concurrency numbers."
     },
     {
      "id": "snowflake-ownership-rights",
@@ -1793,9 +1907,12 @@
       }
      ],
      "drill": {
-      "label": "streams on tables",
-      "href": "/practice/snowpro-core/q/streams-on-tables/"
-     }
+      "label": "rbac ownership transfer",
+      "href": "/practice/snowpro-core/q/rbac-ownership-transfer/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Through predicate pushdown and user-defined functions in the view: a non-secure view can leak via crafted filters or error messages, which is why secure views exist for row-hiding."
     },
     {
      "id": "snowflake-governance-audit-tags",
@@ -1838,9 +1955,12 @@
       }
      ],
      "drill": {
-      "label": "row access policy",
-      "href": "/practice/snowpro-core/q/row-access-policy/"
-     }
+      "label": "access history use case",
+      "href": "/practice/snowpro-core/q/access-history-use-case/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Bronze/raw copies, clones, Time Travel and Fail-safe retention, shares, exports and backups — erasure must address each copy and its retention window, not just Gold."
     }
    ]
   },
@@ -1859,8 +1979,8 @@
      "sixty": "Cortex AI functions such as AI_COMPLETE, AI_CLASSIFY, and AI_EMBED run inside Snowflake's governance boundary: data does not leave the account, RBAC and masking still apply, and I call them in SQL over tables, billed as serverless credits driven by model choice and token volume. An external LLM API gives model choice and ecosystem tooling, but needs an external access integration, secret management, egress review, and moving data outside the boundary. Cost drivers either way are tokens in plus tokens out, rows processed, and retries — so I filter, sample, and cache before calling per row. Failure mode: an unfiltered AI_COMPLETE over a billion-row table with no credit cap.",
      "proof": {
       "label": "Classify in SQL, filtered first",
-      "code": "SELECT ticket_id,\n  AI_CLASSIFY(body, ['billing','technical','other']) AS category\nFROM silver.tickets\nWHERE created_date = CURRENT_DATE() - 1   -- bound the token bill\n  AND category IS NULL;                    -- never re-pay for done rows",
-      "note": "Input: yesterday's unclassified tickets only. Output: labels in place, with the WHERE clause acting as the cost control."
+      "code": "SELECT ticket_id,\n  AI_CLASSIFY(body, ['billing','technical','other']):labels[0]::STRING AS category\nFROM silver.tickets\nWHERE created_date = CURRENT_DATE() - 1   -- bound the token bill\n  AND category IS NULL;                    -- never re-pay for done rows",
+      "note": "AI_CLASSIFY returns an object; :labels[0]::STRING extracts the label. The WHERE clause is the cost control: yesterday's unclassified rows only."
      },
      "wrongAnswer": "\"Cortex is free because it is inside Snowflake.\" It bills credits per token by model; an unbounded per-row call is a warehouse bill by another name.",
      "trap": "Legal says ticket text cannot leave the Snowflake account, but the team wants a model Cortex does not offer. What are your options?",
@@ -1871,7 +1991,7 @@
       },
       {
        "q": "What governance applies to Cortex calls?",
-       "a": "The calling role needs the relevant Cortex privileges, data stays within Snowflake's boundary, and masking or row access on source columns still shapes what the function sees. I still treat prompts as data processing: minimize PII in input columns, log model and prompt version, and keep outputs in governed tables."
+       "a": "The calling role needs the relevant Cortex privileges, data stays within Snowflake's boundary, and masking or row access on source columns still shapes what the function sees. I still treat prompts as data processing: minimize PII in input columns, log model and prompt version, and keep outputs in governed tables. The calling role needs the SNOWFLAKE.CORTEX_USER database role (and account-level AI-functions privilege where applicable), granted through the functional role, not per user."
       }
      ],
      "drillPattern": "cortex-cost-governance",
@@ -1890,9 +2010,12 @@
       }
      ],
      "drill": {
-      "label": "ai governance masking policies",
-      "href": "/practice/snowpro-genai/q/ai-governance-masking-policies/"
-     }
+      "label": "Related drill (different topic): ai governance masking policies",
+      "href": "/practice/snowpro-genai/q/ai-governance-masking-policies/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Stay inside the boundary with a Cortex-offered model, redact/tokenise before any external call if legal allows it, or self-host inside your cloud — sending raw text out is not an option."
     },
     {
      "id": "snowflake-rag-shape",
@@ -1935,9 +2058,12 @@
       }
      ],
      "drill": {
-      "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "label": "rag in snowflake",
+      "href": "/practice/snowpro-genai/q/rag-in-snowflake/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Retrieval filtering failed: access control must filter chunks by the user's role before generation, proven by testing retrieval results per role, not by inspecting final answers."
     },
     {
      "id": "snowflake-cortex-analyst-search-evals",
@@ -1980,9 +2106,12 @@
       }
      ],
      "drill": {
-      "label": "cortex search multi tenant filters",
-      "href": "/practice/snowpro-genai/q/cortex-search-multi-tenant-filters/"
-     }
+      "label": "cortex analyst semantic view",
+      "href": "/practice/snowpro-genai/q/cortex-analyst-semantic-view/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The semantic view first — metric definitions, joins and filters there decide the numbers; the model only phrases the query, and data is checked after definitions match finance."
     },
     {
      "id": "snowflake-iceberg-managed-vs-external",
@@ -2026,8 +2155,11 @@
      ],
      "drill": {
       "label": "iceberg catalog ownership managed vs external",
-      "href": "/practice/snowpro-core/q/iceberg-catalog-ownership-managed-vs-external/"
-     }
+      "href": "/practice/snowpro-core/q/iceberg-catalog-ownership-managed-vs-external/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "One catalog must be the single source of truth both engines commit through, with compatible table format/spec version — two writers with separate catalogs corrupt metadata."
     },
     {
      "id": "snowflake-iceberg-maintenance",
@@ -2071,8 +2203,11 @@
      ],
      "drill": {
       "label": "iceberg external catalog maintenance owner",
-      "href": "/practice/snowpro-core/q/iceberg-external-catalog-maintenance-owner/"
-     }
+      "href": "/practice/snowpro-core/q/iceberg-external-catalog-maintenance-owner/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "One owner only — usually the writing engine's platform; if both compact, they race on snapshots and can resurrect deleted files or bloat metadata."
     },
     {
      "id": "snowflake-snowpark-decision",
@@ -2115,9 +2250,12 @@
       }
      ],
      "drill": {
-      "label": "tasks serverless vs warehouse",
-      "href": "/practice/snowpro-core/q/tasks-serverless-vs-warehouse/"
-     }
+      "label": "Related drill (different topic): tasks serverless vs warehouse",
+      "href": "/practice/snowpro-core/q/tasks-serverless-vs-warehouse/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "It is pulling data to the client (collect/to_pandas in a loop) or running row-by-row Python instead of pushing computation into Snowflake as SQL/DataFrame operations."
     },
     {
      "id": "snowflake-replication-failover",
@@ -2160,9 +2298,12 @@
       }
      ],
      "drill": {
-      "label": "functional role hierarchy design",
-      "href": "/practice/snowpro-core/q/functional-role-hierarchy-design/"
-     }
+      "label": "cross region dr replication rpo",
+      "href": "/practice/snowpro-core/q/cross-region-dr-replication-rpo/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Connection routing and task ownership: clients need the failover connection URL/redirect, and tasks must be suspended on the old primary so only one side runs them."
     },
     {
      "id": "snowflake-migration-approach",
@@ -2205,11 +2346,15 @@
       }
      ],
      "drill": {
-      "label": "remote spill remediation",
-      "href": "/practice/snowpro-core/q/remote-spill-remediation/"
-     }
+      "label": "Related drill (different topic): remote spill remediation",
+      "href": "/practice/snowpro-core/q/remote-spill-remediation/",
+      "relevance": "related"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Type and rounding semantics: decimal scale, float versus number, timezone truncation and NULL handling in aggregates — counts match while money quietly shifts."
     }
    ]
   }
- ]
+ ],
+ "checked": "Checked against vendor docs 23 Dec 2026 · Snowflake Cortex AI functions and edition gating as documented then · Code is illustrative unless labelled lab-verified."
 }

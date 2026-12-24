@@ -24,6 +24,13 @@ const NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'
 function ScenarioBody({ scenario }) {
   return (
     <>
+      {scenario.sayFirst && (
+        <blockquote className="ac-pull">
+          <span className="ac-kicker">Say this first</span>
+          <p>“{scenario.sayFirst}”</p>
+        </blockquote>
+      )}
+      {scenario.formatNote && <p className="ac-proof-note">{scenario.formatNote}</p>}
       <blockquote className="ac-pull">
         <span className="ac-kicker">The prompt</span>
         <p>“{scenario.prompt}”</p>
@@ -162,6 +169,7 @@ export default function InterviewTrackPage() {
                       : 'decision-level — enough to reason out loud and not fail a screen, not a claim of production ownership'}.
                   </p>
                 )}
+                {track.checked && <p className="ac-checked">{track.checked}</p>}
                 {(track.jdLines || []).length > 0 && (
                   <div className="ac-jd" aria-label="JD lines this track answers">
                     {track.jdLines.map((j) => <span key={j} className="ac-chip">{j}</span>)}
