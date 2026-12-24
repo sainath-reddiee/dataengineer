@@ -1,5 +1,13 @@
-// src/components/ReadingProgressBar.jsx - Lightweight CSS-driven progress bar (no framer-motion)
+// Drop-in replacement for src/components/ReadingProgressBar.jsx (Agent A).
+// Same props ({ readTime }), same rAF scroll loop, same fixed 2px bar —
+// pipeline variant: gradient run fill, checkpoint ticks 25/50/75/100%,
+// pill reads "Run: N% · queued|running|checkpoint ✓ · M min left".
+// NO haptics here, ever: scrolling/reading is not a tap outcome.
+// Requires motion.css (.deh-runbar*). Tailwind classes removed from this
+// component so the SSG shell can render identical markup without Tailwind.
 import { useState, useEffect } from 'react';
+
+const TICKS = [0.25, 0.5, 0.75, 1];
 
 const ReadingProgressBar = ({ readTime }) => {
   const [progress, setProgress] = useState(0);
@@ -7,22 +15,17 @@ const ReadingProgressBar = ({ readTime }) => {
 
   useEffect(() => {
     let rafId = null;
-
     const updateProgress = () => {
       rafId = null;
       const doc = document.documentElement;
       const total = doc.scrollHeight - window.innerHeight;
       const ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
       setProgress(ratio);
-      setIsVisible(ratio > 0.02 && ratio < 0.98);
+      setIsVisible(ratio > 0.02 && ratio < 0.995);
     };
-
     const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
+      if (rafId === null) rafId = window.requestAnimationFrame(updateProgress);
     };
-
     window.addEventListener('scroll', onScroll, { passive: true });
     updateProgress();
     return () => {
@@ -33,25 +36,23 @@ const ReadingProgressBar = ({ readTime }) => {
 
   const totalMinutes = readTime ? parseInt(readTime, 10) || 0 : 0;
   const minutesLeft = Math.max(1, Math.ceil(totalMinutes * (1 - progress)));
+  const pct = Math.round(progress * 100);
+  const stage = pct >= 98 ? 'checkpoint ✓' : 'running';
 
   return (
     <>
-      <div
-        className="fixed left-0 right-0 top-0 z-[9998] h-0.5 bg-paper-400"
-        aria-hidden="true"
-      >
-        <div
-          className="h-full origin-left bg-rust-600 transition-transform duration-75 ease-out"
-          style={{ transform: `scaleX(${progress})` }}
-        />
+      <div className="deh-runbar" aria-hidden="true">
+        <div className="deh-runbar-fill" style={{ transform: `scaleX(${progress})` }} />
+        {TICKS.map((t) => (
+          <span key={t}
+            className={`deh-runbar-tick${progress >= t - 0.005 ? ' is-passed' : ''}`}
+            style={{ left: `${t * 100}%` }} />
+        ))}
       </div>
-
       {totalMinutes > 0 && isVisible && (
-        <div
-          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[9997] rounded-full border border-paper-500 bg-paper-50/95 px-3 py-1.5 font-mono text-[11px] text-ink-muted shadow-[0_6px_20px_rgba(80,55,20,0.16)]"
-          aria-live="off"
-        >
-          {progress >= 0.95 ? 'Done reading' : `${minutesLeft} min left`}
+        <div className="deh-runbar-pill" aria-live="off">
+          Run: <b>{pct}%</b> · {stage}
+          {pct < 98 ? ` · ${minutesLeft} min left` : ''}
         </div>
       )}
     </>

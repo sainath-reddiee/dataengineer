@@ -19,6 +19,8 @@ import ReadingProgressBar from '@/components/ReadingProgressBar';
 import TableOfContents, { extractHeadings, injectHeadingIds } from '@/components/TableOfContents';
 import KeyTakeaways from '@/components/KeyTakeaways';
 import useCopyCodeButtons from '@/hooks/useCopyCodeButtons';
+import { initQueryMotion } from '@/motion/queryMotion';
+import { vtName } from '@/motion/ambient';
 import usePopularity from '@/hooks/usePopularity';
 import { markSponsoredLinks, tidyBareUrlLinkText, firstOutboundLink, hasAffiliateLink, linkHostname } from '@/utils/sponsoredLinks';
 import { isBlogOwner, OWNER_AVATAR_URL, OWNER_DISPLAY_NAME, OWNER_ROLE, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
@@ -373,6 +375,11 @@ const ArticlePage = () => {
 
   // Inject copy buttons on code blocks after content renders
   useCopyCodeButtons(post?.content);
+  // Query/data motion: SQL typing clone, table rows, schema lines.
+  useEffect(
+    () => initQueryMotion(document.querySelector('.article-content') || document),
+    [post?.content],
+  );
 
   // Popularity is recorded for the archive. Reactions stay off the page so the
   // close of an article is not a second toolbar.
@@ -695,7 +702,7 @@ const ArticlePage = () => {
               )}
 
               {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}
-              <figure className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
+              <figure style={{ viewTransitionName: vtName(slug) }} className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
                 <LazyImage
                   src={safePost.image}
                   alt={safePost.title}

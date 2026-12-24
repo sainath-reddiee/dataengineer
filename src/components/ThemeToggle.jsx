@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { eclipseToggle } from '@/motion/ambient';
 import { Moon, Sun } from 'lucide-react';
 import { applyTheme, getStoredTheme, setStoredTheme } from '@/hooks/useTheme';
 
@@ -34,10 +35,12 @@ const ThemeToggle = ({ className = '' }) => {
     return () => window.removeEventListener('deh-theme', onTheme);
   }, []);
 
+  const btnRef = useRef(null);
   const dark = theme === 'dark';
 
   return (
     <button
+      ref={btnRef}
       type="button"
       data-deh-theme-toggle-react=""
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-paper-300/60 hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 dark:hover:text-rust-300 ${className}`}
@@ -46,8 +49,9 @@ const ThemeToggle = ({ className = '' }) => {
       title={dark ? 'Light mode' : 'Dark mode'}
       onClick={() => {
         const next = dark ? 'light' : 'dark';
-        setTheme(next);
-        setStoredTheme(next);
+        // Eclipse circle-expand + theme haptic (10ms); instant under
+        // reduced/manual-off or no View Transitions support.
+        eclipseToggle(btnRef.current, () => { setTheme(next); setStoredTheme(next); });
       }}
     >
       {dark ? (

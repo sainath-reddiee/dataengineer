@@ -1,0 +1,135 @@
+/* Agent A — Pipeline Flow motion additions (DataEngineer Hub, cream/rust).
+   Destination: append to src/index.css OR new src/motion.css imported in
+   src/main.jsx AFTER '@/u2t3.css'. No floating header. CLS 0: every box is
+   sized by markup/aspect-ratio; animation touches transform, opacity and
+   stroke-dashoffset ONLY (no width/left/top/layout properties).
+   SSG final-state-first: default (no-JS / prerender) = completed pipeline.
+   JS adds .is-armed only to below-fold instances it is about to animate,
+   then .is-running; .is-done (or removing .is-armed) = final state. */
+
+:root{
+  --deh-pipe-rust:#b4441f; --deh-pipe-rust-soft:#e8936f;
+  --deh-pipe-green:#2e7d4f; --deh-pipe-amber:#b7791f;
+  --deh-pipe-line:var(--deh-paper-500,#e4ded3);
+  --deh-pipe-surface:var(--deh-paper-50,#fff);
+  --deh-pipe-ink:var(--deh-ink,#1b1a17);
+  --deh-pipe-muted:var(--deh-ink-muted,#5e584f);
+  --deh-pipe-ease:cubic-bezier(.22,1,.36,1);
+  --deh-pipe-spring:cubic-bezier(.34,1.56,.64,1);
+}
+.dark{ --deh-pipe-rust:#e8936f; --deh-pipe-green:#5cb887; }
+
+/* ---------- PipelineFlow DAG ---------- */
+.deh-pipe{position:relative;width:100%;max-width:680px;margin-inline:auto}
+.deh-pipe svg{display:block;width:100%;height:auto;overflow:visible}
+.deh-pipe-edge{fill:none;stroke:var(--deh-pipe-line);stroke-width:3;stroke-linecap:round}
+.deh-pipe-edge-fill{fill:none;stroke:var(--deh-pipe-rust);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:100;stroke-dashoffset:0}              /* final state */
+.deh-pipe-node rect{fill:var(--deh-pipe-surface);stroke:var(--deh-pipe-green);stroke-width:2}
+.deh-pipe-node text{fill:var(--deh-pipe-ink);font:600 13px system-ui,sans-serif;text-anchor:middle}
+.deh-pipe-node .deh-pipe-glyph{fill:var(--deh-pipe-green);font-size:17px}
+.deh-pipe-node{transform-origin:center;transform-box:fill-box}
+.deh-pipe-packet{fill:var(--deh-pipe-rust);opacity:0}    /* final: packet delivered, hidden */
+.deh-pipe-halo{fill:var(--deh-pipe-rust);opacity:0}
+.deh-pipe-caption{margin-top:.35rem;text-align:center;color:var(--deh-pipe-muted);
+  font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+
+/* Armed = JS rewound a below-fold instance; invisible states only here. */
+.deh-pipe.is-armed .deh-pipe-edge-fill{stroke-dashoffset:100}
+.deh-pipe.is-armed .deh-pipe-node{opacity:.45;transform:scale(.92)}
+.deh-pipe.is-armed .deh-pipe-node rect{stroke:var(--deh-pipe-line)}
+.deh-pipe.is-armed .deh-pipe-node .deh-pipe-glyph{fill:var(--deh-pipe-muted)}
+
+/* Running: edges draw 900ms staggered, packet travels 2.4s, ticks pop 450ms.
+   Delays come from inline --d (ms) set per node/edge in markup. */
+.deh-pipe.is-running .deh-pipe-edge-fill{
+  transition:stroke-dashoffset 900ms var(--deh-pipe-ease) calc(var(--d,0)*1ms);
+  stroke-dashoffset:0}
+.deh-pipe.is-running .deh-pipe-node{
+  transition:opacity 300ms ease calc(var(--d,0)*1ms),
+             transform 450ms var(--deh-pipe-spring) calc(var(--d,0)*1ms);
+  opacity:1;transform:scale(1)}
+.deh-pipe.is-running .deh-pipe-packet{opacity:1;
+  animation:deh-pipe-travel 2.4s cubic-bezier(.45,0,.2,1) forwards}
+.deh-pipe.is-running .deh-pipe-halo{opacity:.18;
+  animation:deh-pipe-travel 2.4s cubic-bezier(.45,0,.2,1) forwards}
+/* Packet x positions match PipelineFlow viewBox nodes 70/240/410/570 (of 640),
+   expressed as translateX in SVG units via CSS transform on the circle. */
+@keyframes deh-pipe-travel{
+  0%{transform:translateX(70px);opacity:1}
+  33%{transform:translateX(240px);opacity:1}
+  66%{transform:translateX(410px);opacity:1}
+  92%{transform:translateX(570px);opacity:1}
+  100%{transform:translateX(570px);opacity:0}}
+/* Pause offscreen / tab hidden (JS toggles .is-paused; transitions freeze
+   by removing .is-running is NOT used — that would snap. Animation only.) */
+.deh-pipe.is-paused .deh-pipe-packet,
+.deh-pipe.is-paused .deh-pipe-halo{animation-play-state:paused}
+
+/* Vertical spine variant (interview track): same classes, rotate via markup
+   (viewBox tall) — no extra CSS needed except caption alignment. */
+.u2-cover .deh-pipe{margin-top:2rem;max-width:640px}   /* ink hero */
+.u2-cover .deh-pipe-caption{color:#c4bdb0}
+.u2-cover .deh-pipe-edge{stroke:#5a5348}
+.deh-pipe--spine{max-width:220px}
+.deh-pipe--spine .deh-pipe-caption{text-align:left}
+
+/* ---------- Reading progress: pipeline run bar ---------- */
+/* Keeps existing fixed 2px bar + scaleX fill. Adds checkpoint ticks at
+   25/50/75/100% (transform-positioned, pointer-events none) that light
+   when passed (.is-passed toggled by ratio in ReadingProgressBar). */
+.deh-runbar{position:fixed;left:0;right:0;top:0;z-index:9998;height:2px;
+  background:var(--deh-pipe-line);pointer-events:none}
+.deh-runbar-fill{height:100%;transform-origin:left;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--deh-pipe-rust),var(--deh-pipe-amber),var(--deh-pipe-green));
+  transition:transform 75ms ease-out}
+.deh-runbar-tick{position:absolute;top:50%;width:7px;height:7px;border-radius:2px;
+  background:var(--deh-pipe-surface);border:1.5px solid var(--deh-pipe-line);
+  transform:translate(-50%,-50%) rotate(45deg) scale(.8);opacity:.9;
+  transition:transform 450ms var(--deh-pipe-spring),opacity 200ms ease}
+.deh-runbar-tick.is-passed{border-color:var(--deh-pipe-green);
+  background:var(--deh-pipe-green);transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}
+.deh-runbar-pill{pointer-events:none;position:fixed;right:1rem;z-index:9997;
+  bottom:max(1rem,env(safe-area-inset-bottom));border-radius:999px;
+  border:1px solid var(--deh-pipe-line);background:var(--deh-pipe-surface);
+  color:var(--deh-pipe-muted);padding:.375rem .75rem;
+  font:11px ui-monospace,monospace;box-shadow:0 6px 20px rgb(80 55 20/.16)}
+.deh-runbar-pill b{color:var(--deh-pipe-rust);font-weight:700}
+
+/* ---------- Haptics visual fallback (iOS: no navigator.vibrate) ---------- */
+/* Re-trigger by removing/adding .deh-haptic-pop (see haptics.js). Transform
+   + opacity only; element keeps its box, so CLS 0. */
+@keyframes deh-haptic-pop{40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.deh-haptic-pop{animation:deh-haptic-pop 450ms var(--deh-pipe-spring)}
+@keyframes deh-haptic-ring{from{opacity:.55;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+.deh-haptic-ring{position:relative}
+.deh-haptic-ring::after{content:"";position:absolute;inset:-4px;border-radius:inherit;
+  border:2px solid var(--deh-pipe-green);opacity:0;pointer-events:none;
+  animation:deh-haptic-ring 700ms ease-out}
+
+/* ---------- Reduced motion: instant final state, always ---------- */
+@media (prefers-reduced-motion:reduce){
+  .deh-pipe *, .deh-runbar *, .deh-haptic-pop, .deh-haptic-ring::after{
+    animation:none!important;transition:none!important}
+  .deh-pipe.is-armed .deh-pipe-edge-fill{stroke-dashoffset:0}
+  .deh-pipe.is-armed .deh-pipe-node{opacity:1;transform:none}
+  .deh-pipe .deh-pipe-packet,.deh-pipe .deh-pipe-halo{display:none}
+}
+
+/* Manual reduce (html.deh-motion-off) = same instant final state as OS. */
+html.deh-motion-off .deh-pipe *,html.deh-motion-off .deh-runbar *,
+html.deh-motion-off .deh-haptic-pop,html.deh-motion-off .deh-haptic-ring::after{
+  animation:none!important;transition:none!important}
+html.deh-motion-off .deh-pipe.is-armed .deh-pipe-edge-fill{stroke-dashoffset:0}
+html.deh-motion-off .deh-pipe.is-armed .deh-pipe-node{opacity:1;transform:none}
+html.deh-motion-off .deh-pipe .deh-pipe-packet,
+html.deh-motion-off .deh-pipe .deh-pipe-halo{display:none}
+/* 320-480px: SVG labels scale with the 640 viewBox (~6px at 320) — bump
+   the unit size so they render ~8.5px+; caption still carries meaning. */
+@media (max-width:480px){
+  .deh-pipe-node text{font-size:19px}
+  .deh-pipe-node .deh-pipe-glyph{font-size:24px}
+}
+/* Ink cover: node labels must read on dark (screenshot-caught). */
+.u2-cover .deh-pipe-node text{fill:#F6F1E8}
+.u2-cover .deh-pipe-node .deh-pipe-glyph{fill:#2E7D4F}

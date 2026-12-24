@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { delayedSkeleton } from '@/motion/ambient';
 import {
   AlertTriangle,
   ArrowRight,
@@ -86,6 +87,20 @@ const Highlight = ({ text, query }) => (
     )}
   </>
 );
+
+// Pipeline-row skeleton: reserved height, visible only after 150ms of
+// real async (delayedSkeleton) so fast searches never flash it.
+const SearchSkeleton = () => {
+  const ref = useRef(null);
+  useEffect(() => delayedSkeleton(ref.current), []);
+  return (
+    <div ref={ref} className="deh-skel px-4 py-4" style={{ '--deh-skel-h': '220px' }} role="status" aria-label="Loading search index">
+      {[72, 88, 64, 80, 56].map((w) => (
+        <span key={w} className="deh-skel-row" style={{ '--w': `${w}%` }} />
+      ))}
+    </div>
+  );
+};
 
 const SearchModal = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
@@ -289,7 +304,8 @@ const SearchModal = ({ isOpen, onClose }) => {
         }}
         className={`flex cursor-pointer items-start gap-3 border-l-2 px-3 py-2.5 sm:px-4 ${
           active ? 'border-rust-500 bg-paper-300' : 'border-transparent'
-        }`}
+        }${index < 8 ? ' qm-row qm-row--fast' : ''}`}
+        style={index < 8 ? { '--qm-i': index } : undefined}
       >
         <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-rust-500" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -432,16 +448,7 @@ const SearchModal = ({ isOpen, onClose }) => {
               </div>
             )}
 
-            {showLoading && (
-              <div className="px-4 py-4" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <div key={i} className="animate-pulse py-2.5">
-                    <div className="h-4 w-3/5 rounded bg-paper-400" />
-                    <div className="mt-2 h-3 w-4/5 rounded bg-paper-300" />
-                  </div>
-                ))}
-              </div>
-            )}
+            {showLoading && <SearchSkeleton />}
 
             {showEmpty && (
               <div className="px-4 py-10 text-center">
@@ -481,7 +488,7 @@ const SearchModal = ({ isOpen, onClose }) => {
             )}
 
             {searching && result && result.flat.length > 0 && (
-              <div id="deh-search-listbox" role="listbox" aria-label="Search results" className="py-1.5">
+              <div key={`${result.total}-${result.flat[0]?.href || ''}`} id="deh-search-listbox" role="listbox" aria-label="Search results" className="py-1.5">
                 {result.groups.map((group) => (
                   <div key={group.section} role="group" aria-label={SECTION_LABEL[group.section]}>
                     {section === 'all' && (

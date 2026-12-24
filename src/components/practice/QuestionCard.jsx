@@ -1,5 +1,7 @@
 // src/components/practice/QuestionCard.jsx
+import { useEffect, useRef } from 'react';
 import { Check, X, Circle, CheckSquare, Square } from 'lucide-react';
+import { answerFeedback } from '@/motion/queryMotion';
 import BookmarkButton from './BookmarkButton';
 
 /**
@@ -15,6 +17,30 @@ const QuestionCard = ({
   quizSlug,
   hideSubmit = false, // mock exams submit once at the end
 }) => {
+  const listRef = useRef(null);
+  const bannerRef = useRef(null);
+  const prevSubmitted = useRef(!!answerState?.submitted);
+  const submittedNow = !!answerState?.submitted;
+  useEffect(() => {
+    // Animate only the submitted false->true transition: review list and
+    // mock exams (showFeedback=false) never pop/shake/buzz.
+    if (submittedNow && !prevSubmitted.current && showFeedback && question) {
+      const btns = listRef.current?.querySelectorAll('button') || [];
+      let buzzed = false; // one haptic per answer, however many options
+      question.options.forEach((opt, i) => {
+        const isSel = (answerState?.selectedIds || []).includes(opt.id);
+        const isCorr = question.correctIds.includes(opt.id);
+        if (isSel && !isCorr) { answerFeedback(btns[i], false, buzzed); buzzed = true; }
+        else if (isCorr) {
+          answerFeedback(btns[i], true, buzzed || !answerState.correct);
+          if (answerState.correct) buzzed = true;
+        }
+      });
+      bannerRef.current?.classList.add('qm-feedback');
+    }
+    prevSubmitted.current = submittedNow;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submittedNow]);
   if (!question) return null;
 
   const isMulti = question.type === 'multi';
@@ -69,7 +95,7 @@ const QuestionCard = ({
         {question.stem}
       </h2>
 
-      <ul className="space-y-3">
+      <ul ref={listRef} className="space-y-3">
         {question.options.map((opt) => {
           const state = getOptionState(opt);
           const Icon =
@@ -105,6 +131,7 @@ const QuestionCard = ({
 
       {submitted && showFeedback && (
         <div
+          ref={bannerRef}
           className={`mt-6 rounded-lg border p-4 ${answerState.correct ? 'border-emerald-600/50 bg-emerald-900/20' : 'border-rose-600/50 bg-rose-900/20'}`}
         >
           <div className={`text-sm font-semibold mb-2 ${answerState.correct ? 'text-emerald-300' : 'text-rose-300'}`}>

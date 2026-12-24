@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Coffee } from 'lucide-react';
+import CoffeeIcon from '@/components/Support/CoffeeIcon';
 import { trackEvent } from '@/utils/analytics';
 
 const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
@@ -57,7 +57,7 @@ const SupportButton = ({
         className={`${VARIANTS[variant] || VARIANTS.navPill} ${className}`}
         title="Support DataEngineer Hub"
       >
-        {showIcon && <Coffee className="w-4 h-4 2xl:w-5 2xl:h-5 shrink-0" />}
+        {showIcon && <CoffeeIcon className="w-4 h-4 2xl:w-5 2xl:h-5 shrink-0" />}
         <span>{label}</span>
       </button>
       {isOpen && (

@@ -169,6 +169,21 @@ function toIsoSchemaDate(value) {
 // plus the static header toggle button (React header carries its own).
 // Mirrors index.html and src/hooks/useTheme.js — keep all three in sync.
 const THEME_BOOTSTRAP_HTML = `    <script>(function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();</script>`;
+const MOTION_BOOTSTRAP_HTML = `    <script>(function(){try{if(localStorage.getItem('deh-motion')==='off')document.documentElement.classList.add('deh-motion-off');}catch(e){}
+function hap(){try{return localStorage.getItem('deh-haptics')!=='0';}catch(e){return true;}}
+function sync(){var h=hap(),m=document.documentElement.classList.contains('deh-motion-off');
+document.querySelectorAll('[data-deh-haptics-toggle]').forEach(function(b){if(!b.closest('[data-deh-motion-settings]'))b.setAttribute('aria-checked',h?'true':'false');});
+document.querySelectorAll('[data-deh-motion-toggle]').forEach(function(b){if(!b.closest('[data-deh-motion-settings]'))b.setAttribute('aria-checked',m?'true':'false');});}
+document.addEventListener('DOMContentLoaded',sync);
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+if(t.closest('[data-deh-theme-toggle]')){if(hap()&&navigator.vibrate)try{navigator.vibrate(10);}catch(err){}return;}
+var hb=t.closest('[data-deh-haptics-toggle]'),mb=t.closest('[data-deh-motion-toggle]');
+if((hb||mb)&&t.closest('[data-deh-motion-settings]'))return; // React owns its switches
+try{
+if(hb){var on=!hap();localStorage.setItem('deh-haptics',on?'1':'0');if(on&&navigator.vibrate)navigator.vibrate(12);}
+if(mb){var off=document.documentElement.classList.toggle('deh-motion-off');localStorage.setItem('deh-motion',off?'off':'auto');}
+}catch(err){}
+if(hb||mb){sync();try{window.dispatchEvent(new CustomEvent('deh-motion-settings',{detail:{haptics:hap(),motionOff:document.documentElement.classList.contains('deh-motion-off')||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches),motionManual:document.documentElement.classList.contains('deh-motion-off')}}));}catch(err){}}});})();</script>`;
 const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
 const COFFEE_LINK_HTML = `<a class="deh-coffee-link deh-coffee-shell" href="/support/" aria-label="Buy me a coffee — support DataEngineer Hub" title="Support DataEngineer Hub"><svg class="deh-coffee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="deh-coffee-steam deh-coffee-steam-a" d="M8 2.5c0 1-1 1.4-1 2.5"/><path class="deh-coffee-steam deh-coffee-steam-b" d="M12 2.5c0 1-1 1.4-1 2.5"/><g class="deh-coffee-cup"><path d="M4 9h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 21h14"/></g></svg></a>`;
 const COFFEE_CSS = `.deh-coffee-shell{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;margin-left:4px;border-radius:8px;color:#B4441F;text-decoration:none}.deh-coffee-shell:hover{color:#9C3A1A}.deh-coffee-shell:focus-visible{outline:2px solid #B4441F;outline-offset:2px}.deh-coffee-shell svg{width:20px;height:20px}.deh-coffee-steam{opacity:0;animation:deh-coffee-steam 1.6s ease-out 3}.deh-coffee-steam-b{animation-delay:.35s}.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:focus-visible .deh-coffee-steam{animation:deh-coffee-steam 1.6s ease-out 2}.deh-coffee-link:hover .deh-coffee-cup{animation:deh-coffee-wiggle .5s ease-in-out 1;transform-origin:50% 80%}@keyframes deh-coffee-steam{0%{opacity:0;transform:translateY(1.5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-2.5px)}}@keyframes deh-coffee-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}@media (prefers-reduced-motion:reduce){.deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-cup{animation:none!important;opacity:0}}`;
@@ -269,6 +284,22 @@ const SHELL_UX_CSS = `
       html.dark #deh-cookie-banner [data-consent="decline"] { color: #F1EBE2; border-color: #5A5348; }
       html.dark #deh-cookie-banner [data-consent="accept"] { background: #F6F1E8; border-color: #F6F1E8; color: #161411; }
       @media (max-width: 1023px) { .site-nav-links { display: none; } }
+      /* Motion system shell subset (A+B+C): final state is the static
+         state; React CSS (motion/query-motion/ambient) enhances. */
+      .deh-pipe{position:relative;width:100%;max-width:640px;margin:2rem auto 0}
+      .deh-pipe svg{display:block;width:100%;height:auto;overflow:visible}
+      .deh-pipe-edge{fill:none;stroke:#5A5348;stroke-width:3;stroke-linecap:round}
+      .deh-pipe-edge-fill{fill:none;stroke:#E8936F;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
+      .deh-pipe-node rect{fill:#FAF8F4;stroke:#2E7D4F;stroke-width:2}
+      .deh-pipe-node text{fill:#F6F1E8;font:600 13px system-ui,sans-serif;text-anchor:middle}
+      .deh-pipe-node .deh-pipe-glyph{fill:#2E7D4F;font-size:17px}
+      .deh-pipe-packet,.deh-pipe-halo{opacity:0}
+      .deh-pipe-caption{margin-top:.35rem;text-align:center;color:#C4BDB0;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+      @media (max-width:480px){.deh-pipe-node text{font-size:19px}.deh-pipe-node .deh-pipe-glyph{font-size:24px}}
+      .deh-skel{display:grid;gap:12px;min-height:180px;visibility:hidden}
+      .deh-skel.is-long{visibility:visible}
+      html.deh-motion-off .deh-coffee-steam{animation:none!important;opacity:0}
+      @media (prefers-reduced-motion:reduce){.deh-pipe *{animation:none!important;transition:none!important}}
 `;
 const MOBILE_NAV_HTML = `<span class="deh-mobile-nav"><a class="deh-mobile-weekly" href="https://dataengineerhub.blog/weekly/" aria-label="Data Stack Weekly digest" title="Data Stack Weekly">Weekly</a><a class="deh-mobile-sections" href="https://dataengineerhub.blog/#sections">Sections</a></span>`;
 
@@ -304,7 +335,7 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
         'wait_for_update': 500,
         'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','GB','IS','LI','NO','CH']
       });
-    </script>` + '\n' + THEME_BOOTSTRAP_HTML + '\n    <script>(function(){try{if(!localStorage.getItem(\'cookie_consent\'))document.documentElement.classList.add(\'deh-need-consent\');}catch(e){document.documentElement.classList.add(\'deh-need-consent\');}})();</script>';
+    </script>` + '\n' + THEME_BOOTSTRAP_HTML + '\n' + MOTION_BOOTSTRAP_HTML + '\n    <script>(function(){try{if(!localStorage.getItem(\'cookie_consent\'))document.documentElement.classList.add(\'deh-need-consent\');}catch(e){document.documentElement.classList.add(\'deh-need-consent\');}})();</script>';
 
 // Shared <head> assets every SSG shell must carry: consent mode, the
 // AdSense loader, favicon/apple icon, web-app manifest and theme colour.
@@ -5059,7 +5090,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 31; // 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 32; // 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs

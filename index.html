@@ -456,6 +456,23 @@ html.dark {
       html.dark #deh-cookie-banner a { color: #E8936F; }
       html.dark #deh-cookie-banner [data-consent="decline"] { color: #F1EBE2; border-color: #5A5348; }
       html.dark #deh-cookie-banner [data-consent="accept"] { background: #F6F1E8; border-color: #F6F1E8; color: #161411; }
+
+      /* Motion system shell subset (A+B+C): final state is the static
+         state; React CSS (motion/query-motion/ambient) enhances. */
+      .deh-pipe{position:relative;width:100%;max-width:640px;margin:2rem auto 0}
+      .deh-pipe svg{display:block;width:100%;height:auto;overflow:visible}
+      .deh-pipe-edge{fill:none;stroke:#5A5348;stroke-width:3;stroke-linecap:round}
+      .deh-pipe-edge-fill{fill:none;stroke:#E8936F;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
+      .deh-pipe-node rect{fill:#FAF8F4;stroke:#2E7D4F;stroke-width:2}
+      .deh-pipe-node text{fill:#F6F1E8;font:600 13px system-ui,sans-serif;text-anchor:middle}
+      .deh-pipe-node .deh-pipe-glyph{fill:#2E7D4F;font-size:17px}
+      .deh-pipe-packet,.deh-pipe-halo{opacity:0}
+      .deh-pipe-caption{margin-top:.35rem;text-align:center;color:#C4BDB0;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+      @media (max-width:480px){.deh-pipe-node text{font-size:19px}.deh-pipe-node .deh-pipe-glyph{font-size:24px}}
+      .deh-skel{display:grid;gap:12px;min-height:180px;visibility:hidden}
+      .deh-skel.is-long{visibility:visible}
+      html.deh-motion-off .deh-coffee-steam{animation:none!important;opacity:0}
+      @media (prefers-reduced-motion:reduce){.deh-pipe *{animation:none!important;transition:none!important}}
     </style>
     
     
@@ -483,6 +500,22 @@ html.dark {
       // pre-paint so there is no flash. Mirrors the SSG bootstrap in
       // scripts/generateStaticPagesIncremental.js and src/hooks/useTheme.js.
       (function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');var bs=document.querySelectorAll('[data-deh-theme-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',d?'true':'false');bs[i].setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');bs[i].title=d?'Light mode':'Dark mode';}}var s=stored();apply(s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.addEventListener('DOMContentLoaded',function(){apply(document.documentElement.classList.contains('dark')?'dark':'light');});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-deh-theme-toggle]'):null;if(!b)return;var next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem(K,next);}catch(err){}apply(next);try{window.dispatchEvent(new CustomEvent('deh-theme',{detail:next}));}catch(err){}});})();
+      // Motion/haptics: pre-paint manual-off + SSG toggle wiring.
+      (function(){try{if(localStorage.getItem('deh-motion')==='off')document.documentElement.classList.add('deh-motion-off');}catch(e){}
+function hap(){try{return localStorage.getItem('deh-haptics')!=='0';}catch(e){return true;}}
+function sync(){var h=hap(),m=document.documentElement.classList.contains('deh-motion-off');
+document.querySelectorAll('[data-deh-haptics-toggle]').forEach(function(b){if(!b.closest('[data-deh-motion-settings]'))b.setAttribute('aria-checked',h?'true':'false');});
+document.querySelectorAll('[data-deh-motion-toggle]').forEach(function(b){if(!b.closest('[data-deh-motion-settings]'))b.setAttribute('aria-checked',m?'true':'false');});}
+document.addEventListener('DOMContentLoaded',sync);
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+if(t.closest('[data-deh-theme-toggle]')){if(hap()&&navigator.vibrate)try{navigator.vibrate(10);}catch(err){}return;}
+var hb=t.closest('[data-deh-haptics-toggle]'),mb=t.closest('[data-deh-motion-toggle]');
+if((hb||mb)&&t.closest('[data-deh-motion-settings]'))return; // React owns its switches
+try{
+if(hb){var on=!hap();localStorage.setItem('deh-haptics',on?'1':'0');if(on&&navigator.vibrate)navigator.vibrate(12);}
+if(mb){var off=document.documentElement.classList.toggle('deh-motion-off');localStorage.setItem('deh-motion',off?'off':'auto');}
+}catch(err){}
+if(hb||mb){sync();try{window.dispatchEvent(new CustomEvent('deh-motion-settings',{detail:{haptics:hap(),motionOff:document.documentElement.classList.contains('deh-motion-off')||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches),motionManual:document.documentElement.classList.contains('deh-motion-off')}}));}catch(err){}}});})();
       // Performance mark
       if (typeof performance !== 'undefined' && performance.mark) {
         performance.mark('nav-start');
@@ -523,6 +556,7 @@ html.dark {
             Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
           </p>
           <p class="deh-meta">By <a class="deh-inline-link" href="/about">Sainath Reddy</a> · Data engineer</p>
+          <figure data-deh-pipe class="deh-pipe" aria-hidden="true"><svg viewBox="0 0 640 96" focusable="false"><path class="deh-pipe-edge" d="M92 44 H218"/><path class="deh-pipe-edge-fill" d="M92 44 H218" pathLength="100"/><path class="deh-pipe-edge" d="M262 44 H388"/><path class="deh-pipe-edge-fill" d="M262 44 H388" pathLength="100"/><path class="deh-pipe-edge" d="M432 44 H548"/><path class="deh-pipe-edge-fill" d="M432 44 H548" pathLength="100"/><circle class="deh-pipe-halo" cx="0" cy="44" r="13"/><circle class="deh-pipe-packet" cx="0" cy="44" r="7"/><g class="deh-pipe-node"><rect x="48" y="22" width="44" height="44" rx="12"/><text class="deh-pipe-glyph" x="70" y="52">◉</text><text x="70" y="86">Source</text></g><g class="deh-pipe-node"><rect x="218" y="22" width="44" height="44" rx="12"/><text class="deh-pipe-glyph" x="240" y="52">ƒ</text><text x="240" y="86">Transform</text></g><g class="deh-pipe-node"><rect x="388" y="22" width="44" height="44" rx="12"/><text class="deh-pipe-glyph" x="410" y="52">▦</text><text x="410" y="86">Warehouse</text></g><g class="deh-pipe-node"><rect x="548" y="22" width="44" height="44" rx="12"/><text class="deh-pipe-glyph" x="570" y="52">✓</text><text x="570" y="86">Checkpoint</text></g></svg><figcaption class="deh-pipe-caption">Source → Transform → Warehouse → Checkpoint</figcaption></figure>
         </div>
       </section>
 

@@ -7,6 +7,10 @@ import { HelmetProvider } from 'react-helmet-async';
 import App from '@/App';
 import '@/index.css';
 import '@/u2t3.css';
+import '@/motion.css';
+import '@/query-motion.css';
+import '@/ambient.css';
+import { initAmbient } from '@/motion/ambient';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';
 import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';
 import { parkSsgArticleFromRoot } from '@/utils/ssgArticle';
@@ -116,6 +120,7 @@ const initApp = async () => {
 
   // Initialize third-party scripts after app loads
   setTimeout(() => {
+    initAmbient();
     initThirdPartyScripts();
   }, 1000);
 };

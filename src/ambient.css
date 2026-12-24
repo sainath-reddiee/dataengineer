@@ -1,0 +1,138 @@
+/* DataEngineer Hub — Concept C: Ambient Systems (Agent C draft, no deps)
+   Cream/rust tokens alias the live --deh-* vars (src/index.css); fallbacks
+   match light values so SSG shells render identically before index.css.
+   Rules: transform/opacity/clip-path only, CLS 0, no floating header,
+   final state is the static state (JS only enhances). Append to
+   src/index.css (after coffee block) + mirror critical subset into
+   index.html shell CSS and SHELL_UX_CSS (see REPORT.md). */
+:root{
+  --deh-amb-rust:#B4441F; --deh-amb-rust-soft:#E8936F;
+  --deh-amb-line:var(--deh-paper-500,#E4DED3);
+  --deh-amb-dot:rgba(180,68,31,.16); --deh-amb-grain-op:.035;
+  --deh-amb-ease:cubic-bezier(.22,1,.36,1);
+}
+html.dark{ --deh-amb-rust:#E8936F; --deh-amb-dot:rgba(232,147,111,.14); --deh-amb-grain-op:.05; }
+
+/* ---------- 1. Dot-grid schema canvas, masked off the reading column ----
+   Opt-in on hero/hub/empty surfaces only — NEVER on article prose.
+   Dots live in the gutters: the mask cuts a 760px centre column (the
+   reading measure) and fades top/bottom. On <=820px the column covers
+   the viewport, so dots vanish instead of sitting under text. */
+.deh-ambient{position:relative;isolation:isolate}
+.deh-ambient::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(var(--deh-amb-dot) 1px,transparent 1.4px);
+  background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,transparent calc(50% - 380px),transparent calc(50% + 380px),#000 100%),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,#000 0,transparent calc(50% - 380px),transparent calc(50% + 380px),#000 100%),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);
+  mask-composite:intersect;
+}
+/* Wide hero variant where copy is left-aligned, not centred: fade right. */
+.deh-ambient--hero::before{
+  -webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 78%),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
+  mask-image:linear-gradient(90deg,transparent 38%,#000 78%),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
+}
+
+/* ---------- 2. Grain: paint-only, static, no animation, no blend ------- */
+.deh-grain::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  opacity:var(--deh-amb-grain-op);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:140px 140px;
+}
+.deh-grain>*{position:relative;z-index:1}
+
+/* ---------- 3. Magnetic cards: <=4px, pointer-fine only, rust sheen ----
+   Opt-in via [data-magnetic] (hub/tool cards). Do NOT blanket-apply to
+   PostCard — its header comment bans hover lifts; integrator opts in
+   per surface. JS writes --mx/--my (clamped +-4px) + --px/--py (%). */
+[data-magnetic]{position:relative;transition:transform .35s var(--deh-amb-ease)}
+@media (hover:hover) and (pointer:fine){
+  [data-magnetic]{transform:translate(var(--mx,0px),var(--my,0px))}
+  [data-magnetic]:hover{will-change:transform}
+  [data-magnetic]::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+    transition:opacity .35s var(--deh-amb-ease);
+    background:radial-gradient(240px circle at var(--px,50%) var(--py,50%),rgba(180,68,31,.10),transparent 65%);
+  }
+  html.dark [data-magnetic]::after{background:radial-gradient(240px circle at var(--px,50%) var(--py,50%),rgba(232,147,111,.12),transparent 65%)}
+  [data-magnetic]:hover::after{opacity:1}
+}
+
+/* ---------- 4. View transitions: card -> hero, slug-named, 300ms -------
+   JS sets view-transition-name:deh-<slug> on the clicked card media and
+   on the destination hero (same name, one at a time). Root cross-fade
+   stays subtle; the named element does the travelling. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:300ms;animation-timing-function:var(--deh-amb-ease)}
+::view-transition-group(*){animation-duration:300ms;animation-timing-function:var(--deh-amb-ease)}
+.deh-vt-media{view-transition-class:deh-card}
+::view-transition-old(.deh-card),::view-transition-new(.deh-card){animation-duration:300ms;object-fit:cover}
+/* Cross-document (SSG full-page loads / reloadDocument) opt-in: */
+@view-transition{navigation:auto}
+
+/* ---------- 5. Skeleton = pipeline rows, real async >150ms only --------
+   Markup contract (reserve exact final size => CLS 0):
+   <div class="deh-skel" role="status" aria-label="Loading">
+     <span class="deh-skel-node"></span><span class="deh-skel-row" style="--w:72%"></span>...
+   Hidden until JS adds .is-long after 150ms (ambient.js delayedSkeleton);
+   shimmer is a transform sweep, paused offscreen via .is-offscreen (IO). */
+.deh-skel{display:grid;gap:12px;min-height:var(--deh-skel-h,180px);align-content:start;visibility:hidden}
+.deh-skel.is-long{visibility:visible}
+.deh-skel-row{position:relative;overflow:hidden;height:14px;width:var(--w,100%);border-radius:99px;background:var(--deh-amb-line)}
+.deh-skel-row--title{height:22px;border-radius:6px}
+.deh-skel-row--media{height:auto;aspect-ratio:16/9;border-radius:4px;width:100%}
+.deh-skel-row::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(232,147,111,.45),transparent);
+  animation:deh-skel-sweep 1.4s linear infinite}
+.deh-skel-node{width:14px;height:14px;border-radius:4px;border:2px solid var(--deh-amb-rust);background:transparent}
+.deh-skel.is-offscreen .deh-skel-row::after{animation-play-state:paused}
+@keyframes deh-skel-sweep{to{transform:translateX(100%)}}
+
+/* ---------- 6. Eclipse dark toggle: 450ms clip-path circle expand ------
+   JS (ambient.js eclipseToggle) sets --eclipse-x/y to the button centre,
+   adds html.deh-eclipse, then startViewTransition(applyTheme). Without
+   VT support or under reduced motion the theme just swaps (final state).
+   Icon: existing Sun/Moon swap gains a sliding shadow disc. */
+html.deh-eclipse::view-transition-old(root){animation:none}
+html.deh-eclipse::view-transition-new(root){
+  animation:deh-eclipse-in 450ms var(--deh-amb-ease) both;
+  clip-path:circle(0 at var(--eclipse-x,50%) var(--eclipse-y,50%));
+}
+@keyframes deh-eclipse-in{to{clip-path:circle(150vmax at var(--eclipse-x,50%) var(--eclipse-y,50%))}}
+.deh-eclipse-icon{position:relative;overflow:hidden;border-radius:50%}
+.deh-eclipse-icon::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:var(--deh-ink,#1B1A17);transform:translateX(125%);
+  transition:transform 450ms var(--deh-amb-ease);pointer-events:none}
+html.dark .deh-eclipse-icon::after{transform:translateX(38%)}
+
+/* ---------- 7. Coffee steam: doubles speed while loading ---------------
+   Existing: .deh-coffee-steam 1.6s x3 then rests (index.css ~L3566).
+   Loading state (search/support/modal fetch): 0.8s, infinite, until
+   data-loading is removed. Fixed icon box already => zero CLS. */
+[data-loading="true"] .deh-coffee-steam,
+.deh-coffee-loading .deh-coffee-steam{animation:deh-coffee-steam .8s ease-out infinite}
+[data-loading="true"] .deh-coffee-steam-b,
+.deh-coffee-loading .deh-coffee-steam-b{animation-delay:.18s}
+.is-offscreen .deh-coffee-steam{animation-play-state:paused}
+
+/* ---------- Reduced motion: OS setting OR manual html.deh-motion-off ---
+   Everything ambient off, instant final state. A/B agents must honour
+   the same two signals (verifyMotionSystem.js enforces). */
+@media (prefers-reduced-motion:reduce){
+  [data-magnetic]{transform:none!important;transition:none}
+  [data-magnetic]::after{display:none}
+  .deh-skel-row::after{animation:none}
+  .deh-eclipse-icon::after{transition:none}
+  [data-loading="true"] .deh-coffee-steam,.deh-coffee-loading .deh-coffee-steam{animation:none!important;opacity:0}
+  ::view-transition-old(root),::view-transition-new(root),::view-transition-group(*){animation:none!important}
+}
+html.deh-motion-off [data-magnetic]{transform:none!important;transition:none}
+html.deh-motion-off [data-magnetic]::after{display:none}
+html.deh-motion-off .deh-skel-row::after{animation:none}
+html.deh-motion-off .deh-eclipse-icon::after{transition:none}
+html.deh-motion-off [data-loading="true"] .deh-coffee-steam,
+html.deh-motion-off .deh-coffee-loading .deh-coffee-steam{animation:none!important;opacity:0}
+html.deh-motion-off::view-transition-old(root),
+html.deh-motion-off::view-transition-new(root),
+html.deh-motion-off::view-transition-group(*){animation:none!important}

@@ -1,6 +1,7 @@
 // src/hooks/useCopyCodeButtons.js
 import { useEffect } from 'react';
 import { looksLikeSql, playgroundSqlHref } from '@/utils/looksLikeSql';
+import { copyFeedback } from '@/motion/queryMotion';
 
 function styleChip(el, extra = {}) {
   Object.assign(el.style, {
@@ -18,7 +19,7 @@ function styleChip(el, extra = {}) {
     transition: 'all 0.15s ease',
     lineHeight: '1.4',
     minHeight: '28px',
-    minWidth: 'auto',
+    minWidth: '4.9rem',
     ...extra,
   });
 }
@@ -65,6 +66,7 @@ function bindCopy(button, code) {
         return;
       }
     }
+    copyFeedback(button); // ripple + check-draw + copy haptic, success only
     setTimeout(() => {
       button.textContent = previous;
       button.classList.remove('is-copied');
@@ -142,7 +144,7 @@ const useCopyCodeButtons = (dependency) => {
             actions.appendChild(run);
           } else {
             styleChip(run, {
-              right: '72px',
+              right: '88px',
               color: '#F0C6B2',
               textDecoration: 'none',
               display: 'inline-flex',

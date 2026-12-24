@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { Linkedin, Mail, ArrowUpRight } from 'lucide-react';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
 import SupportButton from '@/components/Support/SupportButton';
+import MotionSettings from '@/components/MotionSettings';
 
 const SECTIONS = [
   { name: 'Articles', href: '/articles' },
@@ -197,6 +198,12 @@ const Footer = () => (
               ))}
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="border-t border-paper-500">
+        <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+          <MotionSettings className="max-w-md" />
         </div>
       </div>
 

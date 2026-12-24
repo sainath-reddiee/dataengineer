@@ -7,6 +7,7 @@ import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
 import SupportButton from '@/components/Support/SupportButton';
+import MotionSettings from '@/components/MotionSettings';
 
 // Header B — reference tiles / mega-menu (19 Dec 2026, owner add-ons same
 // evening) + smart sticky reveal (20 Dec 2026, owner request): the bar
@@ -567,6 +568,7 @@ const Header = () => {
 
             {/* Coffee at the end of the menu (not pinned/sticky). The theme
                 toggle lives in the bar beside search, not in here. */}
+            <MotionSettings className="mt-4 border-t border-paper-500 pt-2" />
             <div className="mt-4 flex gap-2.5">
               <SupportButton
                 variant="menuCta"

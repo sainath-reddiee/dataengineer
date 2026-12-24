@@ -191,7 +191,7 @@ function ToolCard({ tool }) {
   // real worked example that is prefilled when the tool opens.
   const preview = tool.popularityRank ? examplesForTool(tool.slug)[0] : null;
   return (
-    <Link to={toolHref(tool)} className={CARD_CLASS}>
+    <Link to={toolHref(tool)} className={CARD_CLASS} data-magnetic>
       <div className="mb-4 flex items-start justify-between gap-3">
         <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-rust-100 bg-rust-50">
           <Icon className="h-[21px] w-[21px] text-rust-500" aria-hidden="true" />

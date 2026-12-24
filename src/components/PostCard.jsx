@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import LazyImage from './LazyImage';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import { formatStoryDate, plainExcerpt, storyKicker } from './editorial/storyMeta';
+import { armViewTransition } from '@/motion/ambient';
 
 /**
  * A plain, magazine-style card: image, topic line, serif headline, short
@@ -16,10 +17,11 @@ const PostCard = ({ post }) => {
     <Link
       to={`/articles/${post.slug}`}
       reloadDocument={ADSENSE_REVIEW_MODE}
+      onClick={(e) => armViewTransition(e.currentTarget.querySelector('[data-vt-media]'), post.slug)}
       className="group flex h-full flex-col"
     >
       {post.image && (
-        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-sm border border-paper-500 bg-paper-300">
+        <div data-vt-media className="mb-4 aspect-[16/9] overflow-hidden rounded-sm border border-paper-500 bg-paper-300">
           <LazyImage
             src={post.image}
             alt={post.title || 'Article illustration'}

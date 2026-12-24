@@ -1,0 +1,150 @@
+/* query-motion.css — Agent B: Query/Data moments (DataEngineer Hub, cream/rust).
+   Import once in src/main.jsx AFTER index.css + u2t3.css.
+   Rules: transform/opacity only (+ stroke-dashoffset for check/schema draw,
+   which never triggers layout), CLS 0, reduced-motion = instant final state.
+   Colours are the repo's own: rust #B4441F, code bg #181715, code ink #ECE6DB,
+   copied-green #234233/#4D8B6E (index.css .article-code block). */
+
+/* ---------- SQL typing: decorative aria-hidden clone over the real code.
+   The highlighted original stays in the DOM untouched (SEO/copy/AT); the
+   clone is absolutely positioned, so it can never shift layout. ---------- */
+.article-code.qm-host { position: relative; }
+.qm-type {
+  /* Start at the gutter edge (2.85rem basis + .85rem margin) so line
+     numbers stay visible; padding/type match .article-code-pre/-src. */
+  position: absolute; left: 3.7rem; right: 0; z-index: 5;
+  overflow: hidden; pointer-events: none;
+  padding: .75rem 1.15rem .85rem 0;
+  background: #181715; color: #ECE6DB;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: .83rem; line-height: 1.55; white-space: pre;
+  transition: opacity 300ms ease;
+}
+.qm-type.qm-done { opacity: 0; } /* fades to reveal syntax highlighting */
+.qm-cursor {
+  display: inline-block; width: .55em; height: 1.05em; margin-left: 1px;
+  vertical-align: -.18em; background: #E2A487;
+  animation: qm-blink 1s steps(1) infinite;
+}
+.qm-paused .qm-cursor { animation-play-state: paused; opacity: .35; }
+@keyframes qm-blink { 50% { opacity: 0; } }
+
+/* ---------- Result rows materialize (tables, search, compare).
+   Only the first 8 rows ever get .qm-row / --qm-i (JS + SearchModal cap). -- */
+.qm-row {
+  animation: qm-row 420ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(var(--qm-i, 0) * 60ms);
+}
+.qm-row--fast { /* search: snappier, results must never feel laggy */
+  animation-duration: 260ms;
+  animation-delay: calc(var(--qm-i, 0) * 35ms);
+}
+@keyframes qm-row {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* Tables already in the DOM: JS arms only below-fold tables, then IO reveals.
+   Above-fold tables are never armed, so there is no visible flash. */
+tr.qm-armed { opacity: 0; }
+table.qm-armed.qm-in tr.qm-armed {
+  animation: qm-row 420ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(var(--qm-i, 0) * 60ms);
+}
+
+/* ---------- Schema connector lines draw.
+   JS sets pathLength="1" on paths/lines inside [data-qm-schema] when arming;
+   set --qm-i inline per path for stagger. HTML variant: .qm-schema-line. -- */
+[data-qm-schema].qm-armed path,
+[data-qm-schema].qm-armed line {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--qm-i, 0) * 70ms);
+}
+[data-qm-schema].qm-armed.qm-in path,
+[data-qm-schema].qm-armed.qm-in line { stroke-dashoffset: 0; }
+.qm-schema-line { transform-origin: left center; }
+.qm-armed .qm-schema-line {
+  transform: scaleX(0);
+  transition: transform 700ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--qm-i, 0) * 70ms);
+}
+.qm-armed.qm-in .qm-schema-line { transform: scaleX(1); }
+
+/* ---------- Copy: green ripple + check draw.
+   min-width reserves room for "Copied ✓" up front, so Copy→Copied shifts
+   nothing (fixes the existing label-swap shift too). Ripple is absolute. -- */
+.article-code .copy-code-btn, .copy-code-btn {
+  position: relative; overflow: hidden; min-width: 4.9rem;
+}
+.qm-ripple {
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+  margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+  background: rgba(120,220,160,.45);
+  animation: qm-rip 550ms ease-out forwards;
+}
+@keyframes qm-rip {
+  from { transform: scale(.3); opacity: .9; }
+  to   { transform: scale(9);  opacity: 0; }
+}
+.qm-check {
+  display: inline-block; width: 13px; height: 13px; margin-left: 5px;
+  vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.qm-check path {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: qm-draw 300ms 80ms ease-out forwards;
+}
+@keyframes qm-draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- Practice feedback (QuestionCard options).
+   Correct: gentle pop + the existing lucide Check icon draws itself.
+   Wrong: shake capped at 4px + lucide X draws. Colour/label already in the
+   component carry the meaning; motion is reinforcement, never the signal. - */
+.qm-correct { animation: qm-pop 450ms cubic-bezier(.34,1.56,.64,1); }
+@keyframes qm-pop { 40% { transform: scale(1.015); } }
+.qm-wrong { animation: qm-shake 380ms ease-in-out; }
+@keyframes qm-shake {
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-3px); }
+  90% { transform: translateX(2px); }
+}
+.qm-correct svg path, .qm-wrong svg path {
+  stroke-dasharray: 24; stroke-dashoffset: 24;
+  animation: qm-draw 350ms 50ms ease-out forwards;
+}
+.qm-feedback { animation: qm-row 400ms cubic-bezier(.22,1,.36,1) both; }
+
+/* ---------- Reduced motion: everything instant, final state only.
+   JS also checks matchMedia and skips typing/arming entirely; this block is
+   the belt-and-braces for classes added by JSX (search rows, feedback). ---- */
+@media (prefers-reduced-motion: reduce) {
+  .qm-row, .qm-row--fast, table.qm-armed.qm-in tr.qm-armed, .qm-correct, .qm-wrong,
+  .qm-feedback, .qm-ripple, .qm-check path,
+  .qm-correct svg path, .qm-wrong svg path, .qm-cursor {
+    animation: none !important;
+  }
+  .qm-type { display: none; }
+  tr.qm-armed { opacity: 1; }
+  .qm-correct svg path, .qm-wrong svg path, .qm-check path {
+    stroke-dashoffset: 0;
+  }
+  [data-qm-schema].qm-armed path, [data-qm-schema].qm-armed line {
+    stroke-dashoffset: 0; transition: none;
+  }
+  .qm-armed .qm-schema-line { transform: none; transition: none; }
+}
+
+/* Manual reduce (html.deh-motion-off) mirrors the OS block above. */
+html.deh-motion-off .qm-row,html.deh-motion-off .qm-row--fast,
+html.deh-motion-off table.qm-armed.qm-in tr.qm-armed,
+html.deh-motion-off .qm-correct,html.deh-motion-off .qm-wrong,
+html.deh-motion-off .qm-feedback,html.deh-motion-off .qm-ripple,
+html.deh-motion-off .qm-check path,html.deh-motion-off .qm-correct svg path,
+html.deh-motion-off .qm-wrong svg path,html.deh-motion-off .qm-cursor{
+  animation:none!important}
+html.deh-motion-off .qm-type{display:none}
+html.deh-motion-off tr.qm-armed{opacity:1}
+html.deh-motion-off [data-qm-schema].qm-armed path,
+html.deh-motion-off [data-qm-schema].qm-armed line{stroke-dashoffset:0;transition:none}
+html.deh-motion-off .qm-armed .qm-schema-line{transform:none;transition:none}

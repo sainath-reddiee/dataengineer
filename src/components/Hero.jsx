@@ -5,6 +5,7 @@
 // shell in index.html renders the same cover before hydration.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import PipelineFlow from '@/components/PipelineFlow';
 
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale
@@ -22,7 +23,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section data-home-option-a="react" className="u2-cover">
+    <section data-home-option-a="react" className="u2-cover deh-ambient deh-ambient--hero deh-grain">
       <div className="mx-auto max-w-6xl">
         <div className="u2-mast">
           <span className="hidden sm:inline">Snowflake · dbt · Airflow · Spark · Kafka · AWS</span>
@@ -43,6 +44,7 @@ const Hero = () => {
         <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]">
           By <Link to="/about" className="font-semibold text-[#F6F1E8] underline decoration-[#5A5348] underline-offset-2 hover:text-[#E8936F]">Sainath Reddy</Link> · Data engineer
         </p>
+        <PipelineFlow />
       </div>
     </section>
   );
