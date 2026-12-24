@@ -4750,7 +4750,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 16; // 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 17; // 17: U2 AC3-lite shell parity (pull-quote TL;DR, numbered H2 ledger); 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5061,9 +5061,9 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const articleFaqHtml = renderArticleFaqHtml(articleFaqs);
   const takeawaysTitle = takeawaysAnalysis.label || 'TL;DR';
   const keyTakeawaysHtml = elevateTakeaways && takeawaysAnalysis.items.length > 0
-    ? `<aside class="key-takeaways article-tldr" aria-label="${escapeHtml(takeawaysTitle)}">
+    ? `<aside class="key-takeaways article-tldr u2-pullquote" aria-label="${escapeHtml(takeawaysTitle)}">
         <p class="article-tldr-kicker">${escapeHtml(takeawaysTitle)}</p>
-        <ul>
+        <ul${takeawaysAnalysis.items.length >= 3 ? ' class="u2-takeaways-grid"' : ''}>
           ${takeawaysAnalysis.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n          ')}
         </ul>
       </aside>`
@@ -5989,14 +5989,14 @@ ${wasUpdated ? `            <span>·</span>
           ${tagNames.some((t) => String(t).toLowerCase() === 'sponsored') ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> This guide was written in partnership with a sponsor. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply, and links to the sponsor are marked as sponsored.</p>` : ''}
           ${guestPromo && !isSponsoredTagged ? `<p class="guest-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Guest post</strong> Written by ${escapeHtml(authorName || '')}. It links to ${escapeHtml(guestPromo)}, the author's own site, and those links are marked as sponsored. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : ''}
           ${heroHtml}
-          <p class="excerpt article-description">${description}</p>
+          <p class="excerpt article-description u2-standfirst">${description}</p>
 
           ${tocHtml}
 
           ${keyTakeawaysHtml}
 
           <!-- 🔥 THIS IS THE KEY: FULL HTML CONTENT WITH IMAGES -->
-          <div class="article-body">
+          <div class="article-body${slug === '101-data-engineering-concepts-production-edition' ? '' : ' u2-ledger-body'}">
             ${crawlerBody}
             ${articleFaqHtml}
           </div>

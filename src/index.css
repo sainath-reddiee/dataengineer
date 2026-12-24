@@ -2919,3 +2919,210 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
   .ac-page .ac-drillcard h2 { font-size: 23px; }
   .ac-page pre.ac-code { white-space: pre; overflow-x: auto; }
 }
+
+/* ================================================================
+   U2 AC3-lite editorial system (T0, owner pick 24 Dec 2026).
+   One vocabulary sitewide, AC3 weight only where it earns it:
+   ink cover on hubs/fronts, editorial head + TL;DR pull-quote +
+   numbered H2 ledger on reading pages, next-step ladder
+   (Articles -> Concept -> Interview/Practice -> Tool) at the end
+   of every content page. Tokens alias the existing --deh-* set
+   (dark is a token swap, html.dark) and match the AC3 .ac-*
+   interview layer above, which is unchanged. Semantic classes
+   only, so the SSG shell (scripts/generateStaticPagesIncremental.js)
+   renders identical markup and first paint matches hydration.
+   Four callouts only: TL;DR / pitfall / decision / say-first.
+   ================================================================ */
+:root {
+  --u2-paper: var(--deh-paper);
+  --u2-card: var(--deh-paper-50);
+  --u2-tint: var(--deh-paper-300);
+  --u2-line: var(--deh-paper-500);
+  --u2-line2: var(--deh-paper-600);
+  --u2-ink: var(--deh-ink);
+  --u2-body: var(--deh-ink-body);
+  --u2-muted: var(--deh-ink-muted);
+  --u2-faint: #6B655C;
+  --u2-rust: #B4441F;
+  --u2-rust-text: #9C3A1A;
+  --u2-rust-tint: #FCF4EF;
+  --u2-cover: #1B1A17;
+  --u2-cover-ink: #F6F1E8;
+  --u2-cover-body: #D8D1C4;
+  --u2-cover-faint: #C4BDB0;
+  --u2-cover-rust: #E8936F;
+  --u2-cover-line: #3A352E;
+}
+html.dark {
+  --u2-faint: #C4BDB0;
+  --u2-rust: #E07850;
+  --u2-rust-text: #E8936F;
+  --u2-rust-tint: #2A1D16;
+  --u2-cover: #100E0C;
+}
+.u2-kicker {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--u2-rust-text);
+}
+.u2-standfirst {
+  font-family: var(--font-sans); font-size: 18.5px; line-height: 1.65;
+  color: var(--u2-muted); max-width: 700px;
+}
+/* Ink cover — hubs, section fronts, homepage only. Never reading pages. */
+.u2-cover {
+  background: var(--u2-cover); color: var(--u2-cover-ink);
+  padding: 40px 42px 44px; overflow: hidden;
+}
+html.dark .u2-cover { border: 1px solid var(--u2-line); }
+.u2-cover .u2-mast {
+  border-top: 3px solid var(--u2-cover-ink); padding-top: 13px; display: flex;
+  justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--u2-cover-faint);
+}
+.u2-cover h1 {
+  font-family: var(--font-serif); font-size: 54px; line-height: 1.04;
+  font-weight: 600; letter-spacing: -.015em; color: var(--u2-cover-ink);
+  margin: 34px 0 0; background: none; -webkit-text-fill-color: currentColor;
+}
+.u2-cover h1 em { color: var(--u2-cover-rust); font-style: italic; }
+.u2-cover .u2-standfirst { color: var(--u2-cover-body); margin-top: 18px; }
+.u2-cover .u2-kicker { color: var(--u2-cover-rust); }
+.u2-cover a { color: var(--u2-cover-ink); }
+.u2-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 20px; border-radius: 9px; font-size: 14.5px;
+  font-weight: 600; border: 1px solid transparent; cursor: pointer;
+  font-family: var(--font-sans); text-align: center; text-decoration: none;
+}
+.u2-btn-primary { background: #B4441F; color: #FAF8F4; }
+.u2-btn-primary:hover { background: #9C3A1A; color: #FAF8F4; text-decoration: none; }
+.u2-btn-plain { border-color: var(--u2-line2); color: var(--u2-ink); background: var(--u2-card); }
+.u2-cover .u2-btn-plain {
+  border-color: var(--u2-cover-line); color: var(--u2-cover-ink); background: transparent;
+}
+/* Editorial head — reading pages. */
+.u2-head h1 {
+  font-family: var(--font-serif); font-size: 46px; line-height: 1.08;
+  font-weight: 600; letter-spacing: -.015em; color: var(--u2-ink); margin: 0;
+}
+.u2-head h1 em { color: var(--u2-rust-text); font-style: italic; }
+.u2-meta-line {
+  border-top: 1px solid var(--u2-line); border-bottom: 1px solid var(--u2-line);
+  padding: 14px 0; font-size: 13.5px; color: var(--u2-muted);
+}
+/* TL;DR pull-quote: standalone, never merged with the intro. The
+   takeaways list becomes a 2x2 grid when there are 3+ items. */
+.u2-pullquote, .article-tldr.u2-pullquote {
+  border: 0; border-left: 3px solid var(--u2-rust); background: transparent;
+  padding: 4px 0 4px 22px; margin: 0 0 2.25rem;
+}
+.u2-pullquote .article-tldr-kicker, .u2-pullquote .u2-kicker { margin: 0 0 .7rem; }
+.u2-pullquote ul { list-style: none; margin: 0; padding: 0; }
+.u2-pullquote li {
+  position: relative; margin: .55rem 0; padding-left: 1.15rem;
+  font-family: var(--font-serif); font-size: 19px; line-height: 1.5; color: var(--u2-ink);
+}
+.u2-pullquote li::before {
+  content: ""; position: absolute; left: 0; top: .58em;
+  width: 6px; height: 6px; background: var(--u2-rust);
+}
+@media (min-width: 768px) {
+  .u2-pullquote ul.u2-takeaways-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 2rem;
+  }
+}
+/* Remaining three callouts. Labelled in words, never colour alone. */
+.u2-callout { padding: 18px 20px; margin: 2rem 0; border: 1px solid var(--u2-line); }
+.u2-callout .u2-kicker { display: block; margin-bottom: .5rem; }
+.u2-callout-pitfall { background: var(--u2-rust-tint); border-color: var(--u2-rust); }
+.u2-callout-decision { border: 0; border-top: 3px solid var(--u2-ink); padding-left: 0; padding-right: 0; }
+.u2-callout-sayfirst { border: 0; border-left: 3px solid var(--u2-rust); padding: 4px 0 4px 22px; }
+.u2-callout-sayfirst p {
+  font-family: var(--font-serif); font-size: 22px; line-height: 1.45; color: var(--u2-ink);
+}
+/* Numbered H2 ledger: reading only the H2s gives the argument.
+   Applied to the article body container (React .article-content,
+   SSG .article-body). FAQ/tool/reference end-blocks are excluded
+   so their headings never consume a ledger number. */
+.u2-ledger-body { counter-reset: u2-h2; }
+.u2-ledger-body > h2, .u2-ledger-body > div > h2 {
+  counter-increment: u2-h2; border-top: 3px solid var(--u2-ink);
+  padding-top: 1.1rem;
+}
+.u2-ledger-body > h2::before, .u2-ledger-body > div > h2::before {
+  content: counter(u2-h2, decimal-leading-zero) "  ";
+  font-family: var(--font-serif); font-style: italic; font-weight: 400;
+  color: var(--u2-rust-text);
+}
+.u2-ledger-body .article-faq h2, .u2-ledger-body .deh-tool-deep-links h2,
+.u2-ledger-body .deh-cheatsheet-links h2 { counter-increment: none; border-top: 0; }
+.u2-ledger-body .article-faq h2::before, .u2-ledger-body .deh-tool-deep-links h2::before,
+.u2-ledger-body .deh-cheatsheet-links h2::before { content: none; }
+/* Next-step ladder: Articles first, then Concept, Interview/Practice, Tool. */
+.u2-ladder { border-top: 3px solid var(--u2-ink); padding-top: 14px; margin-top: 3rem; }
+.u2-ladder > h2 {
+  font-family: var(--font-serif); font-size: 26px; font-weight: 600;
+  color: var(--u2-ink); margin: 0 0 6px;
+}
+.u2-ladder ol { list-style: none; margin: 0; padding: 0; counter-reset: u2-rung; }
+.u2-ladder li { border-bottom: 1px solid var(--u2-line); }
+.u2-ladder a {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px;
+  align-items: baseline; padding: 16px 2px; min-height: 44px; text-decoration: none;
+}
+.u2-ladder a::before {
+  counter-increment: u2-rung; content: counter(u2-rung, decimal-leading-zero);
+  font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--u2-rust-text);
+}
+.u2-ladder .u2-rung-title {
+  font-family: var(--font-serif); font-size: 20px; font-weight: 600;
+  line-height: 1.3; color: var(--u2-ink);
+}
+.u2-ladder a:hover .u2-rung-title { color: var(--u2-rust-text); }
+.u2-ladder .u2-rung-why { display: block; font-size: 14.5px; line-height: 1.55; color: var(--u2-muted); margin-top: 3px; }
+.u2-chip {
+  display: inline-block; border: 1px solid var(--u2-line2); border-radius: 999px;
+  padding: 2px 10px; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--u2-muted);
+  background: var(--u2-card); white-space: nowrap;
+}
+/* Hub cards: one card system for section fronts, Articles first. */
+.u2-hub-card {
+  display: flex; flex-direction: column; border: 1px solid var(--u2-line);
+  border-top: 3px solid var(--u2-ink); background: var(--u2-card);
+  padding: 20px; text-decoration: none; min-height: 44px;
+}
+.u2-hub-card:hover { border-top-color: var(--u2-rust); }
+.u2-hub-card h3 {
+  font-family: var(--font-serif); font-size: 21px; font-weight: 600;
+  line-height: 1.3; color: var(--u2-ink); margin: 8px 0;
+}
+.u2-hub-card p { font-size: 14.5px; line-height: 1.6; color: var(--u2-muted); margin: 0; }
+.u2-hub-card .u2-hub-verb { margin-top: auto; padding-top: 14px; font-size: 13.5px; font-weight: 700; color: var(--u2-rust-text); }
+/* Tables/code scroll inside their frame; the page never scrolls sideways. */
+.u2-table-frame { overflow-x: auto; }
+.u2-table-frame table { border-collapse: collapse; width: 100%; }
+.u2-table-frame th {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; text-align: left; color: var(--u2-muted);
+  border-bottom: 2px solid var(--u2-ink); padding: 8px 10px;
+}
+.u2-table-frame td { border-bottom: 1px solid var(--u2-line); padding: 8px 10px; font-variant-numeric: tabular-nums; }
+.u2-cover a:focus-visible, .u2-ladder a:focus-visible, .u2-hub-card:focus-visible,
+.u2-btn:focus-visible {
+  outline: 3px solid var(--u2-rust); outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .u2-cover { padding: 28px 20px 32px; }
+  .u2-cover h1 { font-size: 36px; margin-top: 24px; }
+  .u2-head h1 { font-size: 34px; }
+  .u2-standfirst { font-size: 17px; }
+  .u2-pullquote { padding-left: 16px; }
+  .u2-pullquote li { font-size: 17.5px; }
+  .u2-ladder a { grid-template-columns: 36px minmax(0, 1fr); }
+  .u2-ladder .u2-chip { grid-column: 2; justify-self: start; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u2-cover *, .u2-ladder *, .u2-hub-card { transition: none !important; animation: none !important; }
+}

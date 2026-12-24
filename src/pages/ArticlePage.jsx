@@ -704,7 +704,7 @@ const ArticlePage = () => {
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
                 ) : diagramSplit ? (
-                  <div className="article-content">
+                  <div className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}>
                     <div dangerouslySetInnerHTML={{ __html: diagramSplit.before }} />
                     <Suspense fallback={null}>
                       <InteractiveDiagram spec={diagramSpec} />
@@ -714,7 +714,7 @@ const ArticlePage = () => {
                 ) : (
                   <div
                     dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : processedHtml) : processedHtml }}
-                    className="article-content"
+                    className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}
                   />
                 )}
               </div>
