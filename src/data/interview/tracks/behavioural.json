@@ -213,6 +213,398 @@
      "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
      "proofKind": "Illustrative",
      "trapAnswer": "Offer the alternative you actually proposed, with its time/scope cost, so pushback reads as trade-off management, not refusal."
+    },
+    {
+     "id": "behavioural-escalating-bad-data-before-launch",
+     "concept": "Escalating bad data before launch",
+     "question": "Tell me about a time you found a data problem close to a launch. Did you stop the launch?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I quantified the error, showed who would decide on wrong numbers, and let that impact, not my discomfort, drive the launch call.",
+     "sixty": "Structure: state the defect, how you found it, its measured size, and the decision it would have corrupted. Distinguish stopping everything from containing the blast radius: partial launch, labelled caveat, or delayed metric. Show who made the final call and what evidence you put in front of them. Interviewers want judgement under pressure, not reflexive blocking or reflexive shipping. Worked proof: S: [n days] before [launch], found [defect] affecting [x%] of [rows/metric]\nT: I owned the recommendation on launch, delay, or partial release\nA: Measured impact on [decision]; proposed [containment]; briefed [owner] with [evidence]; added [gate] to catch recurrence\nR: [Launch outcome]; wrong decisions avoided: [example]; gate still running: [check name]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [n days] before [launch], found [defect] affecting [x%] of [rows/metric]\nT: I owned the recommendation on launch, delay, or partial release\nA: Measured impact on [decision]; proposed [containment]; briefed [owner] with [evidence]; added [gate] to catch recurrence\nR: [Launch outcome]; wrong decisions avoided: [example]; gate still running: [check name]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Saying you would always stop any launch for any defect, regardless of size or impact.",
+     "trap": "What if leadership had shipped anyway?",
+     "trapAnswer": "I would record the known defect, the caveat shown to consumers, and the fix date in writing, then ship the containment. Disagreeing with evidence and then executing cleanly is different from silent compliance or sabotage by delay.",
+     "followUps": [
+      {
+       "q": "How did you measure the impact so fast?",
+       "a": "By bounding it: affected rows, affected segment, and the direction of bias. A defensible bound in an hour beats an exact figure after the decision has been made on wrong numbers."
+      },
+      {
+       "q": "What gate did you leave behind?",
+       "a": "A check at the layer where the defect entered, with an alert routed to an owner, plus a launch checklist item. A postmortem promise without an automated check is just a hope."
+      }
+     ],
+     "drillPattern": "escalating-bad-data-before-launch",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-03",
+     "questionType": "experienced",
+     "drill": {
+      "label": "escalating bad data before launch",
+      "href": "/practice/behavioural-situational/q/escalating-bad-data-before-launch/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'escalating bad data before launch' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-communicating-an-incident-to-executives",
+     "concept": "Communicating an incident to executives",
+     "question": "Tell me about communicating a serious data incident to senior leadership. How did you structure it?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Impact first, then what we know, what we do not know, the next update time, and what decisions I needed from them.",
+     "sixty": "Structure: state the incident, the audience, and the decision leadership faced. Show your message anatomy: customer or revenue impact in their units, current state, unknowns stated plainly, mitigation underway, and a committed update cadence. Avoid both minimising and catastrophising. End with what changed in your incident communication afterwards, such as a template or a single incident commander role. Worked proof: S: [Incident] affected [consumers/metric] for [duration]; leadership needed [decision]\nT: I owned updates to [audience] every [interval]\nA: Led with [impact in business units]; separated known/unknown; stated mitigation [action] and next update [time]; requested [decision]\nR: Decision made: [outcome]; trust signal: [feedback]; template adopted: [artifact]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Incident] affected [consumers/metric] for [duration]; leadership needed [decision]\nT: I owned updates to [audience] every [interval]\nA: Led with [impact in business units]; separated known/unknown; stated mitigation [action] and next update [time]; requested [decision]\nR: Decision made: [outcome]; trust signal: [feedback]; template adopted: [artifact]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "A minute-by-minute technical log with no statement of business impact or decision needed.",
+     "trap": "What if you did not know the root cause yet?",
+     "trapAnswer": "Say so explicitly, with what is ruled out and when the next evidence arrives. Executives tolerate unknowns stated early; they lose trust when confident statements get retracted twice.",
+     "followUps": [
+      {
+       "q": "How often do you update?",
+       "a": "On a committed cadence matched to severity, even if the update is no change. Silence during an incident gets filled with speculation, and speculation escalates worse than facts."
+      },
+      {
+       "q": "Who should talk to customers?",
+       "a": "One named owner with approved facts, while engineering feeds that owner verified updates. Multiple voices with partial facts create contradictory commitments that outlive the incident itself."
+      }
+     ],
+     "drillPattern": "communicating-an-incident-to-executives",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-07",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "communicating an incident to executives",
+      "href": "/practice/behavioural-situational/q/communicating-an-incident-to-executives/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'communicating an incident to executives' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-inheriting-an-undocumented-legacy-pipeline",
+     "concept": "Inheriting an undocumented legacy pipeline",
+     "question": "Tell me about inheriting a critical pipeline nobody understood. How did you make it safe?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I treated it as a black box first: characterised inputs, outputs, and consumers, added guardrails, and only then changed internals.",
+     "sixty": "Structure: describe the risk, what documentation was missing, and your characterisation approach: lineage from consumers backwards, reconciliation of outputs, and tests that pin current behaviour before refactoring. Show how you prioritised by blast radius rather than curiosity. The ending should be a system a new joiner can operate: runbook, alerts, owner, and known-unknowns list. Worked proof: S: Inherited [pipeline] feeding [consumers]; author gone; docs: [state]\nT: I owned making it operable without breaking consumers\nA: Mapped consumers and [grain/keys]; added reconciliation [checks]; pinned behaviour with [tests]; wrote runbook covering [failure modes]\nR: Incidents handled via runbook: [n]; safe changes shipped: [examples]; known-unknowns reduced to [list]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Inherited [pipeline] feeding [consumers]; author gone; docs: [state]\nT: I owned making it operable without breaking consumers\nA: Mapped consumers and [grain/keys]; added reconciliation [checks]; pinned behaviour with [tests]; wrote runbook covering [failure modes]\nR: Incidents handled via runbook: [n]; safe changes shipped: [examples]; known-unknowns reduced to [list]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Rewriting it from scratch immediately because the old code offended you.",
+     "trap": "How do you test behaviour you do not understand?",
+     "trapAnswer": "Characterisation tests: capture current outputs for known inputs and assert they do not change unintentionally. They pin behaviour, including quirks, so refactoring becomes safe before it becomes correct.",
+     "followUps": [
+      {
+       "q": "What did you deliberately not touch?",
+       "a": "Logic whose consumers depended on its quirks, until those consumers agreed the quirk was a bug. Correcting data nobody asked to correct breaks reconciliations downstream in surprising places."
+      },
+      {
+       "q": "How did you find the real consumers?",
+       "a": "From query history, dashboard lineage, and asking who screams when it is late, not from documentation. Actual consumption beats intended consumption when judging blast radius."
+      }
+     ],
+     "drillPattern": "inheriting-an-undocumented-legacy-pipeline",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-09",
+     "questionType": "experienced",
+     "drill": {
+      "label": "inheriting an undocumented legacy pipeline",
+      "href": "/practice/behavioural-situational/q/inheriting-an-undocumented-legacy-pipeline/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'inheriting an undocumented legacy pipeline' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-ownership-across-regions-and-time-zones",
+     "concept": "Ownership across regions and time zones",
+     "question": "Tell me about delivering work that depended on teams in other time zones. How did you keep it moving?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I designed for asynchrony: written decisions, explicit handoffs with state, and overlap hours reserved for genuine blockers.",
+     "sixty": "Structure: describe the dependency, the time-zone gap, and where work used to stall overnight. Show your operating system: decision logs, handoff notes with current state and next action, and agreed response expectations. Include a failure the system prevented or caught. Interviewers probe whether you create clarity that travels, or rely on meetings and presence. Worked proof: S: [Project] depended on [teams/regions]; stalls cost [days] per handoff cycle\nT: I owned the coordination design\nA: Introduced decision log [artifact]; handoff template with state/next action/owner; reserved overlap for [blockers]; async review norms [rules]\nR: Cycle time [before to after]; overnight stalls: [evidence]; adopted by [other teams]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Project] depended on [teams/regions]; stalls cost [days] per handoff cycle\nT: I owned the coordination design\nA: Introduced decision log [artifact]; handoff template with state/next action/owner; reserved overlap for [blockers]; async review norms [rules]\nR: Cycle time [before to after]; overnight stalls: [evidence]; adopted by [other teams]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Scheduling recurring meetings at painful hours and calling that collaboration.",
+     "trap": "How do you handle an urgent blocker across zones?",
+     "trapAnswer": "Escalation path agreed in advance: who can decide in each region, and what severity justifies waking someone. Urgency without pre-agreed authority becomes either delay or resentment.",
+     "followUps": [
+      {
+       "q": "What makes a good handoff note?",
+       "a": "Current state, what changed, what is blocked, the next action with an owner, and links to evidence. A handoff that requires a meeting to interpret has failed."
+      },
+      {
+       "q": "How do you build trust without presence?",
+       "a": "Predictability: doing what the log says by when it says, and surfacing slips early in writing. Remote trust is reliability made visible, not social performance."
+      }
+     ],
+     "drillPattern": "ownership-across-regions-and-time-zones",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-18",
+     "questionType": "experienced",
+     "drill": {
+      "label": "ownership across regions and time zones",
+      "href": "/practice/behavioural-situational/q/ownership-across-regions-and-time-zones/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'ownership across regions and time zones' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-pii-near-miss",
+     "concept": "A PII near miss",
+     "question": "Tell me about a time sensitive data was nearly exposed. What did you do?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I contained first, reported through the proper channel immediately, and treated the near miss as a free lesson with a guardrail attached.",
+     "sixty": "Structure: describe how the exposure nearly happened, how it was caught, and your containment and reporting steps in order. Show you did not quietly fix and hide it. Then the systemic fix: masking defaults, access review, or a check in the pipeline. Interviewers test integrity under embarrassment; near misses reported honestly are a strong positive signal. Worked proof: S: [Dataset/report] nearly exposed [sensitive fields] to [audience]; caught by [check/person]\nT: I owned containment and reporting\nA: Revoked/held [access/artifact]; reported to [channel] within [time]; audited [similar artifacts]; added [guardrail]\nR: Exposure: [none/bounded]; audit found [n] similar risks fixed; guardrail: [check] now blocking",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Dataset/report] nearly exposed [sensitive fields] to [audience]; caught by [check/person]\nT: I owned containment and reporting\nA: Revoked/held [access/artifact]; reported to [channel] within [time]; audited [similar artifacts]; added [guardrail]\nR: Exposure: [none/bounded]; audit found [n] similar risks fixed; guardrail: [check] now blocking",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Fixing it quietly and telling nobody because no harm was done.",
+     "trap": "What if reporting creates trouble for your team?",
+     "trapAnswer": "Report anyway, with facts and containment already done. Organisations punish concealment far harder than near misses, and the next exposure may not be a near miss.",
+     "followUps": [
+      {
+       "q": "How do you prevent recurrence technically?",
+       "a": "Defaults that fail safe: masking applied at the layer everyone inherits, access granted by role with expiry, and automated scans for sensitive fields in shared outputs."
+      },
+      {
+       "q": "Who decides if it was a breach?",
+       "a": "The privacy or security function, not the engineer who found it. My job is fast facts and containment; classification belongs to the accountable team."
+      }
+     ],
+     "drillPattern": "a-pii-near-miss",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-19",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "a pii near miss",
+      "href": "/practice/behavioural-situational/q/a-pii-near-miss/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a pii near miss' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-forecasting-a-deadline-you-would-miss",
+     "concept": "Forecasting a deadline you would miss",
+     "question": "Tell me about realising you would miss a deadline. How early did you say so, and what happened?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I said so when the forecast first turned, with options, while there was still time for the stakeholder to choose a different outcome.",
+     "sixty": "Structure: state the commitment, the moment evidence showed it slipping, and the gap between knowing and telling, which is what interviewers measure. Show the options you brought: descope, delay, or add help with its real cost. End with the chosen option and the forecasting habit you adopted, such as weekly remaining-work reviews against burn rate. Worked proof: S: Committed [deliverable] by [date]; by [checkpoint] remaining work was [x] vs capacity [y]\nT: I owned the forecast and the conversation\nA: Flagged at [date] with evidence; offered descope/delay/help options with costs; stakeholder chose [option]; tracked remaining work weekly after\nR: Outcome: [shipped scope/date]; surprise avoided: [stakeholder evidence]; forecasting change: [habit]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Committed [deliverable] by [date]; by [checkpoint] remaining work was [x] vs capacity [y]\nT: I owned the forecast and the conversation\nA: Flagged at [date] with evidence; offered descope/delay/help options with costs; stakeholder chose [option]; tracked remaining work weekly after\nR: Outcome: [shipped scope/date]; surprise avoided: [stakeholder evidence]; forecasting change: [habit]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Hoping to catch up and announcing the miss in the final week.",
+     "trap": "How do you forecast remaining work honestly?",
+     "trapAnswer": "Bottom-up on the unknowns, not percentage-complete on the whole. The last twenty percent of data work hides reconciliation, access, and consumer testing, so I estimate those explicitly.",
+     "followUps": [
+      {
+       "q": "What if adding people is proposed?",
+       "a": "Price the ramp honestly: new hands help parallelisable work and slow coupled work. Sometimes the right answer is fewer people and less scope, said plainly."
+      },
+      {
+       "q": "How do you rebuild trust after a miss?",
+       "a": "By forecasting the next commitment conservatively and hitting it visibly. Trust returns through a run of accurate forecasts, not through apology quality."
+      }
+     ],
+     "drillPattern": "forecasting-a-deadline-you-would-miss",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-21",
+     "questionType": "experienced",
+     "drill": {
+      "label": "forecasting a deadline you would miss",
+      "href": "/practice/behavioural-situational/q/forecasting-a-deadline-you-would-miss/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'forecasting a deadline you would miss' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-blameless-postmortem-you-led",
+     "concept": "A blameless postmortem you led",
+     "question": "Tell me about a postmortem you led after a serious incident. How did you keep it blameless and useful?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I reconstructed the timeline from evidence, asked why actions made sense at the time, and left with owned, dated system fixes.",
+     "sixty": "Structure: state the incident and your facilitator role, especially if your own decisions were involved. Show mechanics: timeline from logs, contributing factors rather than a single root cause, and action items with owners and dates tracked to completion. Interviewers watch for blame disguised as analysis and for action items that are wishes. End with completion evidence. Worked proof: S: [Incident] impact [scope/duration]; I facilitated postmortem with [participants]\nT: I owned timeline accuracy and action follow-through\nA: Built timeline from [logs/alerts]; mapped contributing factors [list]; agreed fixes with owners/dates; reviewed completion at [cadence]\nR: Actions completed [n of m] by [date]; recurrence: [evidence]; process adopted by [team]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Incident] impact [scope/duration]; I facilitated postmortem with [participants]\nT: I owned timeline accuracy and action follow-through\nA: Built timeline from [logs/alerts]; mapped contributing factors [list]; agreed fixes with owners/dates; reviewed completion at [cadence]\nR: Actions completed [n of m] by [date]; recurrence: [evidence]; process adopted by [team]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Naming the person who made the error as the root cause and closing with be more careful.",
+     "trap": "What if someone's negligence really contributed?",
+     "trapAnswer": "Address it through management channels separately, while the postmortem fixes the system that let one person's bad day become an outage. Mixing the two poisons both.",
+     "followUps": [
+      {
+       "q": "How do you get honest timelines?",
+       "a": "Evidence first, memory second: logs, alerts, and deploy records anchor the sequence, so discussion is about interpretation rather than competing recollections."
+      },
+      {
+       "q": "What makes an action item real?",
+       "a": "An owner, a date, and a verifiable change to the system. Raise awareness and be careful are not actions; they are sentiments with deadlines."
+      }
+     ],
+     "drillPattern": "a-blameless-postmortem-you-led",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-27",
+     "questionType": "experienced",
+     "drill": {
+      "label": "a blameless postmortem you led",
+      "href": "/practice/behavioural-situational/q/a-blameless-postmortem-you-led/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a blameless postmortem you led' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-an-upstream-contract-break",
+     "concept": "An upstream contract break",
+     "question": "Tell me about an upstream team breaking your pipeline with an unannounced change. How did you respond?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I contained the impact, showed the upstream team the consumer cost with evidence, and left with a contract and a check, not just an apology.",
+     "sixty": "Structure: describe the break, detection, and consumer impact. Show the conversation: evidence over blame, and the durable agreement you reached, such as schema contract, versioning, or pre-change notification with tests. Interviewers test whether you build systems that survive other teams' changes. End with recurrence evidence since the contract. Worked proof: S: Upstream [team/system] changed [schema/format] without notice; impact: [consumers/hours]\nT: I owned containment and the upstream agreement\nA: Quarantined bad data via [check]; shared impact evidence [metric]; agreed contract: [schema/versioning/notice]; added consumer-side validation [test]\nR: Recurrence since: [evidence]; detection time now [minutes]; contract honoured in [later change]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Upstream [team/system] changed [schema/format] without notice; impact: [consumers/hours]\nT: I owned containment and the upstream agreement\nA: Quarantined bad data via [check]; shared impact evidence [metric]; agreed contract: [schema/versioning/notice]; added consumer-side validation [test]\nR: Recurrence since: [evidence]; detection time now [minutes]; contract honoured in [later change]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Complaining about the upstream team and adding no protection on your side.",
+     "trap": "What protection do you own regardless of contracts?",
+     "trapAnswer": "Validation at ingestion: schema checks, volume and distribution monitors, quarantine for failures. Contracts reduce breaks; consumer-side checks bound the damage when they happen anyway.",
+     "followUps": [
+      {
+       "q": "How do you negotiate a contract with a busy team?",
+       "a": "Make compliance cheap: automated schema registry checks in their pipeline, not manual approval meetings. Contracts that cost effort get bypassed under deadline pressure."
+      },
+      {
+       "q": "What if they break it again?",
+       "a": "Escalate with the recurrence evidence and the agreement record, focusing on the system fix. A second break after a contract is a process failure, not bad luck."
+      }
+     ],
+     "drillPattern": "an-upstream-contract-break",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-36",
+     "questionType": "experienced",
+     "drill": {
+      "label": "an upstream contract break",
+      "href": "/practice/behavioural-situational/q/an-upstream-contract-break/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'an upstream contract break' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
     }
    ]
   },
@@ -420,6 +812,545 @@
      "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
      "proofKind": "Illustrative",
      "trapAnswer": "Reconciliation: row counts, checksums/control totals and sampled outputs identical before and after, over a representative window."
+    },
+    {
+     "id": "behavioural-scope-creep-you-contained",
+     "concept": "Scope creep you contained",
+     "question": "Tell me about a project where scope kept growing. How did you contain it without damaging the relationship?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I made every addition trade against something visible, so scope grew only by explicit exchange, never by silent absorption.",
+     "sixty": "Structure: describe the original agreement, the pattern of additions, and the mechanism you introduced, such as a change log with costed options and a swap rule. The point is not refusing work; it is pricing it. Show one concrete swap, how the stakeholder reacted, and the outcome for the original commitment. Avoid framing the stakeholder as unreasonable; creep usually signals unmet needs. Worked proof: S: [project] agreed at [scope]; [n] additions arrived in [period] from [stakeholders]\nT: I owned protecting the committed date without blocking real needs\nA: Logged each request with [cost/impact]; applied swap rule: [addition] traded for [deferred item]; reviewed weekly with [owner]\nR: Core scope shipped [date]; [n] additions deferred to [phase 2] with owners and dates",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [project] agreed at [scope]; [n] additions arrived in [period] from [stakeholders]\nT: I owned protecting the committed date without blocking real needs\nA: Logged each request with [cost/impact]; applied swap rule: [addition] traded for [deferred item]; reviewed weekly with [owner]\nR: Core scope shipped [date]; [n] additions deferred to [phase 2] with owners and dates",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Saying you worked harder and absorbed everything, then resenting the stakeholder for it.",
+     "trap": "What if the added scope was genuinely more valuable than the original?",
+     "trapAnswer": "Then the swap rule still works: we re-baseline openly, the original commitment moves with stakeholder sign-off, and nobody discovers the trade at the deadline. Value arguments deserve explicit decisions, not silent drift.",
+     "followUps": [
+      {
+       "q": "How did you price an addition quickly?",
+       "a": "With a rough range and its risk drivers, not false precision: days of build, plus testing, plus what it displaced. A range in the meeting beats a precise number next week."
+      },
+      {
+       "q": "Did anyone bypass the process?",
+       "a": "Yes, through side requests to individual engineers. I redirected those into the same log without blame, and once stakeholders saw swaps honoured, the side channel dried up on its own."
+      }
+     ],
+     "drillPattern": "scope-creep-you-contained",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-02",
+     "questionType": "practical",
+     "drill": {
+      "label": "scope creep you contained",
+      "href": "/practice/behavioural-situational/q/scope-creep-you-contained/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'scope creep you contained' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-disagreeing-with-your-manager-s-roadmap",
+     "concept": "Disagreeing with your manager's roadmap",
+     "question": "Tell me about disagreeing with your manager on technical direction. How did you handle it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I argued with evidence in private, asked what would change their mind, and committed fully once the decision was made.",
+     "sixty": "Structure: state the decision, your objection in terms of cost or risk rather than taste, and the evidence you brought. Show you understood the constraints your manager saw that you did not. Then show commitment after the decision: no slow-walking, no relitigating in corridors. If you were proven right or wrong, say what you learned either way; both endings can score well. Worked proof: S: Manager chose [direction A]; I believed [direction B] due to [cost/risk evidence]\nT: I owned raising the concern without undermining the decision\nA: Presented [prototype/data] privately; asked about [constraints]; agreed decision criteria: [metric/date to revisit]\nR: Decision: [outcome]; my delivery after: [result]; revisit trigger: [what we monitored]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Manager chose [direction A]; I believed [direction B] due to [cost/risk evidence]\nT: I owned raising the concern without undermining the decision\nA: Presented [prototype/data] privately; asked about [constraints]; agreed decision criteria: [metric/date to revisit]\nR: Decision: [outcome]; my delivery after: [result]; revisit trigger: [what we monitored]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Describing your manager as political or clueless and yourself as the only technical voice.",
+     "trap": "What if you were right and it failed?",
+     "trapAnswer": "I would help fix it without score-settling, then revisit the decision criteria we agreed. Being right early is worth little if the team cannot recover together, and I would examine why my evidence did not persuade.",
+     "followUps": [
+      {
+       "q": "How do you decide when to push versus accept?",
+       "a": "By reversibility and blast radius. Reversible choices get a brief objection and fast commitment; irreversible ones with large cost earn a written case and a request for explicit criteria."
+      },
+      {
+       "q": "Did you ever escalate above your manager?",
+       "a": "Only for safety, compliance, or integrity issues, never for a technical preference. Escalating a design disagreement over a manager's head destroys the trust every future disagreement needs."
+      }
+     ],
+     "drillPattern": "disagreeing-with-your-manager-s-roadmap",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-04",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "disagreeing with your manager's roadmap",
+      "href": "/practice/behavioural-situational/q/disagreeing-with-your-manager-s-roadmap/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'disagreeing with your manager's roadmap' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-code-review-that-got-heated",
+     "concept": "A code review that got heated",
+     "question": "Tell me about a code review disagreement that became personal or heated. How did you resolve it?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I moved the argument from taste to consequences: what breaks, what it costs, and what our standards already say.",
+     "sixty": "Structure: describe the technical disagreement, how it escalated, and the reset you performed, such as moving to a call, restating the other position fairly, or appealing to an agreed standard. Show the resolution mechanism, not just who won. End with a process change, like review guidelines or smaller changes, that made the next disagreement cheaper for everyone. Worked proof: S: Review of [change] stalled over [design choice]; comments turned [sharp/personal]\nT: I owned unblocking the change and the relationship\nA: Moved to [call]; restated both positions; tested against [standard/evidence]; agreed [decision] and documented [rationale]\nR: Change merged [when]; review norm adopted: [guideline]; later reviews: [evidence]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Review of [change] stalled over [design choice]; comments turned [sharp/personal]\nT: I owned unblocking the change and the relationship\nA: Moved to [call]; restated both positions; tested against [standard/evidence]; agreed [decision] and documented [rationale]\nR: Change merged [when]; review norm adopted: [guideline]; later reviews: [evidence]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Winning by seniority or by getting a manager to overrule without discussion.",
+     "trap": "What if you were the one who got heated?",
+     "trapAnswer": "Own it directly and early, apologise for tone without surrendering the technical point, and reset. Candidates who cannot admit their part in escalation rarely de-escalate anything.",
+     "followUps": [
+      {
+       "q": "How do you review without nitpicking?",
+       "a": "Separate blocking issues, correctness and safety, from preferences, and label preferences as optional. Authors fix blockers fast when every comment is not equally absolute."
+      },
+      {
+       "q": "When do you take review offline?",
+       "a": "After two rounds without convergence, or when tone shifts. Text strips intent, and a fifteen-minute call resolves what three days of comments entrench."
+      }
+     ],
+     "drillPattern": "a-code-review-that-got-heated",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-12",
+     "questionType": "experienced",
+     "drill": {
+      "label": "a code review that got heated",
+      "href": "/practice/behavioural-situational/q/a-code-review-that-got-heated/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a code review that got heated' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-renegotiating-a-small-ask-with-big-cost",
+     "concept": "Renegotiating a small ask with big cost",
+     "question": "Tell me about a request that sounded small but was expensive. How did you renegotiate it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I showed the hidden cost drivers, then offered a cheaper version that answered the underlying decision just as well.",
+     "sixty": "Structure: state the ask, why it was expensive in non-obvious ways such as grain changes, history restatement, or new PII handling, and the alternative you proposed. Show you understood the decision behind the ask, because the cheaper version must serve that decision. End with the outcome and whether the expensive version was ever actually needed. Worked proof: S: Stakeholder asked for [small-sounding change]; true cost drivers: [grain/history/compliance]\nT: I owned the estimate and the alternative\nA: Walked through cost drivers with [evidence]; proposed [cheaper version] serving [decision]; agreed review point [date]\nR: Delivered [version] in [time]; expensive version needed later: [yes/no and why]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Stakeholder asked for [small-sounding change]; true cost drivers: [grain/history/compliance]\nT: I owned the estimate and the alternative\nA: Walked through cost drivers with [evidence]; proposed [cheaper version] serving [decision]; agreed review point [date]\nR: Delivered [version] in [time]; expensive version needed later: [yes/no and why]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Just quoting a large estimate with no explanation, so it sounded like obstruction.",
+     "trap": "How do you explain hidden cost without jargon?",
+     "trapAnswer": "In consequences: this changes what each row means, so history must be rebuilt and every consumer retested. Concrete consequences persuade where architecture vocabulary does not.",
+     "followUps": [
+      {
+       "q": "What if they insist on the expensive version?",
+       "a": "Then it gets scheduled honestly with its real cost and trade-offs visible. Renegotiation is offering choices, not vetoing; the stakeholder owns the value call once costs are clear."
+      },
+      {
+       "q": "How do you find the underlying decision?",
+       "a": "Ask what they will do differently with the answer. If nothing changes, the request is curiosity and can be priced as such; if a decision hinges on it, design for that decision."
+      }
+     ],
+     "drillPattern": "renegotiating-a-small-ask-with-big-cost",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-14",
+     "questionType": "practical",
+     "drill": {
+      "label": "renegotiating a small ask with big cost",
+      "href": "/practice/behavioural-situational/q/renegotiating-a-small-ask-with-big-cost/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'renegotiating a small ask with big cost' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-presenting-data-work-to-non-technical-leaders",
+     "concept": "Presenting data work to non-technical leaders",
+     "question": "Tell me about presenting technical data work to a non-technical audience. How did you make it land?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "I led with the decision and the money, kept one idea per visual, and saved architecture for the appendix nobody needed.",
+     "sixty": "Structure: name the audience, the decision, and what they cared about in their units. Show your translation choices: revenue, risk, or time instead of rows and jobs; uncertainty stated as ranges; and the ask made explicit. Include a moment where you adapted live to confusion or challenge. End with the decision taken and what you would cut next time. Worked proof: S: Presented [project] to [audience] to decide [decision]; stakes: [money/risk/time]\nT: I owned making technical trade-offs legible\nA: Led with [impact]; one visual per claim; stated uncertainty as [range]; explicit ask: [decision/date]; appendix held [architecture]\nR: Decision: [outcome]; questions focused on [business topic]; follow-up: [action]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Presented [project] to [audience] to decide [decision]; stakes: [money/risk/time]\nT: I owned making technical trade-offs legible\nA: Led with [impact]; one visual per claim; stated uncertainty as [range]; explicit ask: [decision/date]; appendix held [architecture]\nR: Decision: [outcome]; questions focused on [business topic]; follow-up: [action]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "A tour of the architecture diagram with every tool named and no decision requested.",
+     "trap": "How do you handle a leader who wants false precision?",
+     "trapAnswer": "Give the range and what would narrow it, with cost and time. A precise number built on shaky inputs is a liability the first time reality disagrees with it.",
+     "followUps": [
+      {
+       "q": "What do you do when challenged on data quality live?",
+       "a": "Acknowledge the specific weakness, bound its effect on the decision, and commit to a check with a date. Bluffing through a quality challenge destroys the whole presentation's credibility."
+      },
+      {
+       "q": "How much detail is too much?",
+       "a": "Detail that does not change the decision. If removing a slide cannot change what they choose, it belongs in the appendix or the pre-read."
+      }
+     ],
+     "drillPattern": "presenting-data-work-to-non-technical-leaders",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-17",
+     "questionType": "practical",
+     "drill": {
+      "label": "presenting data work to non-technical leaders",
+      "href": "/practice/behavioural-situational/q/presenting-data-work-to-non-technical-leaders/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'presenting data work to non-technical leaders' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-stakeholder-asking-for-raw-personal-data",
+     "concept": "A stakeholder asking for raw personal data",
+     "question": "Tell me about a stakeholder asking for data they should not have. How did you handle it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I refused the raw extract, explained the risk in their terms, and delivered an aggregated version that answered their actual question.",
+     "sixty": "Structure: state the request, why it was impermissible or unwise, and how you established the underlying question. Show the alternative you built and whether it satisfied the need. Interviewers test whether compliance is a wall you hide behind or a design constraint you work within. End with any process change, such as an approved aggregated dataset, that prevented repeat asks. Worked proof: S: [Stakeholder] requested [raw sensitive extract] for [stated purpose]\nT: I owned the refusal and the alternative\nA: Clarified decision behind request; explained risk as [consequence]; built [aggregated/masked version]; routed formal access via [approval path] if truly needed\nR: Decision made with [alternative]; raw extract never sent; approved dataset reused by [teams]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Stakeholder] requested [raw sensitive extract] for [stated purpose]\nT: I owned the refusal and the alternative\nA: Clarified decision behind request; explained risk as [consequence]; built [aggregated/masked version]; routed formal access via [approval path] if truly needed\nR: Decision made with [alternative]; raw extract never sent; approved dataset reused by [teams]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Sending the extract because the stakeholder was senior, or refusing with only policy citations.",
+     "trap": "What if they escalate to your manager?",
+     "trapAnswer": "Welcome the escalation with the same facts and alternative. A refusal that survives daylight is defensible; I would rather be overruled formally than bypassed quietly.",
+     "followUps": [
+      {
+       "q": "How do you explain risk without legal jargon?",
+       "a": "In consequences they own: if this file leaks, these customers and this headline. People respect concrete harm to people they serve more than regulation numbers."
+      },
+      {
+       "q": "When is raw access legitimate?",
+       "a": "With a defined purpose, minimum fields, time-boxed access, and approval from the data owner. Legitimate need has a path; it just is not an email attachment."
+      }
+     ],
+     "drillPattern": "a-stakeholder-asking-for-raw-personal-data",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-23",
+     "questionType": "practical",
+     "drill": {
+      "label": "a stakeholder asking for raw personal data",
+      "href": "/practice/behavioural-situational/q/a-stakeholder-asking-for-raw-personal-data/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a stakeholder asking for raw personal data' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-blocked-by-another-team-s-dependency",
+     "concept": "Blocked by another team's dependency",
+     "question": "Tell me about being blocked by another team. How did you get unblocked without escalation theatre?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I made the dependency concrete with a minimal ask, offered to do the verification work, and agreed a date tied to a real downstream need.",
+     "sixty": "Structure: name the dependency, why the other team deprioritised it, and your approach: smallest possible ask, evidence of impact, and help offered rather than pressure applied. Show the escalation you avoided or used proportionately. Interviewers test influence without authority, a core senior skill. End with the relationship state afterwards, not just the delivery. Worked proof: S: [Deliverable] blocked on [team] for [dependency]; their priority queue put us at [position]\nT: I owned unblocking without damaging the relationship\nA: Reduced ask to [minimal change]; shared impact evidence [metric]; offered [verification/pairing help]; agreed date tied to [downstream need]\nR: Delivered [when]; relationship: [later collaboration]; dependency documented in [contract/plan]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Deliverable] blocked on [team] for [dependency]; their priority queue put us at [position]\nT: I owned unblocking without damaging the relationship\nA: Reduced ask to [minimal change]; shared impact evidence [metric]; offered [verification/pairing help]; agreed date tied to [downstream need]\nR: Delivered [when]; relationship: [later collaboration]; dependency documented in [contract/plan]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Escalating to leadership immediately or complaining that the other team never helps.",
+     "trap": "When is escalation right?",
+     "trapAnswer": "When the trade-off genuinely exceeds both teams' authority, after direct attempts with evidence. Escalation should present a decision, not a complaint about another team.",
+     "followUps": [
+      {
+       "q": "How do you make your ask small?",
+       "a": "Split it: the minimum that unblocks me now, the fuller version later. Teams say yes to an afternoon of work with clear value far faster than to a quarter of commitment."
+      },
+      {
+       "q": "What if they still cannot help?",
+       "a": "Build a workaround with a stated expiry, or re-sequence my work, and keep the dependency visible in planning. Pretending the block does not exist helps nobody forecast."
+      }
+     ],
+     "drillPattern": "blocked-by-another-team-s-dependency",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-28",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "blocked by another team's dependency",
+      "href": "/practice/behavioural-situational/q/blocked-by-another-team-s-dependency/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'blocked by another team's dependency' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-stakeholder-bypassing-process",
+     "concept": "A stakeholder bypassing process",
+     "question": "Tell me about a stakeholder who bypassed agreed process to get data work done. How did you respond?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I addressed the need that drove the bypass, brought the work into the open safely, and fixed the process friction that invited it.",
+     "sixty": "Structure: describe the bypass, the risk it created, and your diagnosis of why process failed them: too slow, too opaque, or genuinely obstructive. Show you neither punished nor silently blessed it. End with the process change and whether bypassing stopped. Interviewers test whether you defend process as control or improve it as a service. Worked proof: S: [Stakeholder] obtained [data/change] via [bypass], creating [risk: unreviewed logic/access]\nT: I owned the response and the process fix\nA: Understood driving need [deadline/frustration]; validated the bypassed work for [correctness/access]; brought it under [ownership]; removed friction [specific change]\nR: Risk closed: [evidence]; legitimate path now takes [time]; bypasses since: [evidence]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Stakeholder] obtained [data/change] via [bypass], creating [risk: unreviewed logic/access]\nT: I owned the response and the process fix\nA: Understood driving need [deadline/frustration]; validated the bypassed work for [correctness/access]; brought it under [ownership]; removed friction [specific change]\nR: Risk closed: [evidence]; legitimate path now takes [time]; bypasses since: [evidence]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Reporting the stakeholder for punishment, or ignoring the bypass because the result looked fine.",
+     "trap": "What if the bypass exposed sensitive data?",
+     "trapAnswer": "Then containment and reporting come first, as with any exposure, before process improvement. Sympathy for the motive never delays closing a real risk.",
+     "followUps": [
+      {
+       "q": "How do you make the legitimate path faster?",
+       "a": "Remove steps that add no safety, publish queue position and expected dates, and offer a fast lane for small safe requests. Most bypasses are queue-jumping against opacity."
+      },
+      {
+       "q": "When is process itself the problem?",
+       "a": "When compliant people consistently route around it to do legitimate work. That pattern indicts the process design, not the people, and owning that is the senior move."
+      }
+     ],
+     "drillPattern": "a-stakeholder-bypassing-process",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-31",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "a stakeholder bypassing process",
+      "href": "/practice/behavioural-situational/q/a-stakeholder-bypassing-process/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a stakeholder bypassing process' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-working-with-a-difficult-product-manager",
+     "concept": "Working with a difficult product manager",
+     "question": "Tell me about working with a product manager whose style clashed with yours. How did you make it work?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I separated style from substance, agreed how decisions and disagreements would work, and judged the partnership by outcomes we shipped.",
+     "sixty": "Structure: describe the clash concretely without character attacks: changing priorities, detail level, or decision speed. Show the working agreement you negotiated and a decision it improved. Interviewers probe whether you need ideal partners to function. End with what you adapted in yourself, not only what they changed, and the delivery evidence. Worked proof: S: PM partnership strained by [specific pattern]; impact on [delivery/morale metric]\nT: I owned my half of the working relationship\nA: Agreed decision rights and change protocol [details]; weekly [cadence] for priorities; adapted my [communication habit]\nR: Shipped [outcome]; priority churn [before to after]; partnership state: [evidence]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: PM partnership strained by [specific pattern]; impact on [delivery/morale metric]\nT: I owned my half of the working relationship\nA: Agreed decision rights and change protocol [details]; weekly [cadence] for priorities; adapted my [communication habit]\nR: Shipped [outcome]; priority churn [before to after]; partnership state: [evidence]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Describing the PM as incompetent and yourself as the adult in the room.",
+     "trap": "What if priorities genuinely kept changing?",
+     "trapAnswer": "Then make change cost visible: every reprioritisation names what stops. Churn with visible cost becomes a business choice; churn without it becomes engineering whiplash.",
+     "followUps": [
+      {
+       "q": "How do you disagree in front of the team?",
+       "a": "On substance, briefly, without undermining. Alignment theatre where disagreements hide until corridors helps nobody; public contempt helps even less."
+      },
+      {
+       "q": "When do you escalate a partnership problem?",
+       "a": "After direct attempts with specific examples, when delivery or team health is measurably harmed. Escalation brings a proposed working model, not a personality verdict."
+      }
+     ],
+     "drillPattern": "working-with-a-difficult-product-manager",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-33",
+     "questionType": "experienced",
+     "drill": {
+      "label": "working with a difficult product manager",
+      "href": "/practice/behavioural-situational/q/working-with-a-difficult-product-manager/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'working with a difficult product manager' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-pressure-to-make-numbers-look-better",
+     "concept": "Pressure to make numbers look better",
+     "question": "Tell me about pressure to present data in a way that flattered results. How did you respond?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I refused the flattering cut, showed the honest number with its context, and offered every legitimate way to explain performance.",
+     "sixty": "Structure: describe the pressure, its source and stakes, and the specific manipulation requested: cherry-picked window, excluded segment, redefined denominator. Show your refusal mechanics and the honest alternative you provided. Interviewers test integrity directly here; there is no clever middle where numbers bend. End with consequences, including uncomfortable ones, stated plainly. Worked proof: S: [Stakeholder/event] pressure to present [metric] using [flattering cut]; honest figure was [value vs presented]\nT: I owned the integrity of the reported number\nA: Refused [manipulation]; provided honest figure with [context/bridge]; documented request and response [where]; offered legitimate explanations [drivers]\nR: Reported figure: [outcome]; relationship consequence: [evidence]; precedent set: [practice]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Stakeholder/event] pressure to present [metric] using [flattering cut]; honest figure was [value vs presented]\nT: I owned the integrity of the reported number\nA: Refused [manipulation]; provided honest figure with [context/bridge]; documented request and response [where]; offered legitimate explanations [drivers]\nR: Reported figure: [outcome]; relationship consequence: [evidence]; precedent set: [practice]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Complying because everyone does it, or refusing so aggressively you made an enemy unnecessarily.",
+     "trap": "What if the pressure comes from your manager?",
+     "trapAnswer": "Same line, with documentation and escalation paths if needed. Integrity that bends for hierarchy is not integrity, and managers respect a clear, calm refusal more than compliance they cannot trust.",
+     "followUps": [
+      {
+       "q": "How do you refuse without accusing?",
+       "a": "Focus on the number, not motives: this cut excludes the segment that drove the decline, so the trend misleads; here is the honest version with the story it tells. Facts accuse less than labels."
+      },
+      {
+       "q": "What legitimate help can you offer instead?",
+       "a": "Driver analysis, cohort context, and a credible improvement plan. Explaining weak performance well is valuable; disguising it is the line."
+      }
+     ],
+     "drillPattern": "pressure-to-make-numbers-look-better",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-39",
+     "questionType": "experienced",
+     "drill": {
+      "label": "pressure to make numbers look better",
+      "href": "/practice/behavioural-situational/q/pressure-to-make-numbers-look-better/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'pressure to make numbers look better' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-an-async-decision-that-stalled",
+     "concept": "An async decision that stalled",
+     "question": "Tell me about a decision that stalled in async discussion. How did you get it made?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I summarised positions, named a decision owner and a deadline, and made silence after the deadline mean consent to the recommendation.",
+     "sixty": "Structure: describe the decision, why async discussion looped, and your closure mechanics: options with trade-offs, a named decider, a comment deadline, and a default if nobody objected. Show respect for dissent by recording it in the decision log. Interviewers probe whether you can create closure without meetings for everything or steamrolling quieter voices. End with decision speed afterwards and whether the decision held. Worked proof: S: Decision on [topic] looped in [thread/doc] for [weeks]; stakeholders: [roles]; cost of delay: [impact]\nT: I owned getting a durable decision\nA: Wrote options summary with trade-offs; named decider [role] and deadline [date]; silence-equals-consent rule; recorded dissent [point] in decision log\nR: Decision made [date]; implementation started [when]; decision revisited only on [trigger]; template reused by [teams]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Decision on [topic] looped in [thread/doc] for [weeks]; stakeholders: [roles]; cost of delay: [impact]\nT: I owned getting a durable decision\nA: Wrote options summary with trade-offs; named decider [role] and deadline [date]; silence-equals-consent rule; recorded dissent [point] in decision log\nR: Decision made [date]; implementation started [when]; decision revisited only on [trigger]; template reused by [teams]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Scheduling a large meeting with everyone and hoping consensus emerges in the room.",
+     "trap": "How do you protect quieter voices in async decisions?",
+     "trapAnswer": "Explicitly invite input from affected roles before the deadline and record dissent faithfully. Silence-equals-consent is fair only when everyone genuinely had the chance and context to object.",
+     "followUps": [
+      {
+       "q": "When is async the wrong medium?",
+       "a": "High-conflict, high-ambiguity decisions where tone and rapid iteration matter. Async excels at considered input; it fails at repairing trust or exploring undefined problem spaces."
+      },
+      {
+       "q": "What if the decider misses the deadline?",
+       "a": "The default recommendation proceeds, as agreed in advance, or the delay cost gets escalated with the decision record. Deadlines without defaults are suggestions."
+      }
+     ],
+     "drillPattern": "an-async-decision-that-stalled",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-40",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "an async decision that stalled",
+      "href": "/practice/behavioural-situational/q/an-async-decision-that-stalled/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'an async decision that stalled' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
     }
    ]
   },
@@ -627,6 +1558,545 @@
      "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
      "proofKind": "Illustrative",
      "trapAnswer": "Pick that stack's classic first failure (for example silent partial loads) and the check you would add on day one — labelled as lab learning if not yet production."
+    },
+    {
+     "id": "behavioural-an-estimate-you-missed-badly",
+     "concept": "An estimate you missed badly",
+     "question": "Tell me about a time your estimate was badly wrong. What did you do when you realised?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I flagged the miss as soon as evidence contradicted my estimate, re-forecast with ranges, and cut scope before the deadline cut it for us.",
+     "sixty": "Structure: name the original estimate and its hidden assumption, the first signal it was wrong, and how early you escalated. Interviewers probe whether you protect the plan or the outcome. Show a re-forecast built from remaining unknowns, options with trade-offs for the stakeholder, and the estimating habit you changed afterwards, such as spiking unknowns or quoting ranges instead of dates. Worked proof: S: [project] estimated at [X weeks] assuming [source/API/schema] behaved as documented\nT: I owned delivery and the revised forecast\nA: Found [contradicting evidence] in week [n]; re-estimated as [range]; offered [cut A] vs [delay B]; stakeholder chose [option]\nR: Shipped [scope] on [date]; estimating change: [spike/range rule] adopted by [team]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [project] estimated at [X weeks] assuming [source/API/schema] behaved as documented\nT: I owned delivery and the revised forecast\nA: Found [contradicting evidence] in week [n]; re-estimated as [range]; offered [cut A] vs [delay B]; stakeholder chose [option]\nR: Shipped [scope] on [date]; estimating change: [spike/range rule] adopted by [team]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Blaming unclear requirements and saying the estimate was fine given what you knew.",
+     "trap": "Why should we trust your next estimate after that miss?",
+     "trapAnswer": "Because the miss changed the method, not just the number: unknowns now get a time-boxed spike, estimates are ranges with stated assumptions, and the first contradicting signal triggers a re-forecast the same week.",
+     "followUps": [
+      {
+       "q": "When did you tell the stakeholder?",
+       "a": "As soon as I had evidence, not certainty: I shared the signal, the likely impact range, and when I would confirm, so they could plan around a range instead of being surprised by a date."
+      },
+      {
+       "q": "What would you cut first if it happened again?",
+       "a": "The scope with the least decision value per week of work, agreed with the stakeholder in advance as the descope ladder, rather than whatever is technically easiest to drop at the end."
+      }
+     ],
+     "drillPattern": "an-estimate-you-missed-badly",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-01",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "an estimate you missed badly",
+      "href": "/practice/behavioural-situational/q/an-estimate-you-missed-badly/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'an estimate you missed badly' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-metric-definition-changed-mid-quarter",
+     "concept": "A metric definition changed mid-quarter",
+     "question": "Tell me about a time a key metric definition changed mid-flight. How did you handle the fallout?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I versioned the definition, restated history transparently, and made old and new numbers reconcilable instead of quietly rewriting the past.",
+     "sixty": "Structure: state the old and new definitions, why the change was legitimate or not, and who depended on continuity. Show the mechanics: versioned metric, backfilled restatement, dual reporting during transition, and a changelog consumers could find. Interviewers probe integrity here: whether numbers bend to whoever asks loudest, and whether trend lines remain honest after a redefinition. Worked proof: S: [Metric] redefined from [old] to [new] mid-[quarter]; [consumers] tracked trend vs [target]\nT: I owned implementation and communication of the change\nA: Versioned definition as [v2]; restated [history window]; dual-reported for [period]; published [changelog/reconciliation]\nR: Trend break explained: [delta]; no silent restatement; consumers migrated by [date]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Metric] redefined from [old] to [new] mid-[quarter]; [consumers] tracked trend vs [target]\nT: I owned implementation and communication of the change\nA: Versioned definition as [v2]; restated [history window]; dual-reported for [period]; published [changelog/reconciliation]\nR: Trend break explained: [delta]; no silent restatement; consumers migrated by [date]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Quietly changing the SQL so the dashboard shows the new definition as if it always had.",
+     "trap": "What if the change flattered performance?",
+     "trapAnswer": "Then scrutiny doubles: I would show the bridge from old to new, keep the old series visible during transition, and let the business owner sign the redefinition publicly. Flattering changes need more transparency, not less.",
+     "followUps": [
+      {
+       "q": "How far back do you restate?",
+       "a": "As far as decisions compare: at least the trend window consumers actually use, with a clear marker where restatement stops. Partial restatement without a marker manufactures a fake trend break."
+      },
+      {
+       "q": "Who owns metric definitions?",
+       "a": "A named business owner for meaning, engineering for implementation and versioning. When nobody owns meaning, every dashboard becomes its own definition and reconciliation meetings multiply."
+      }
+     ],
+     "drillPattern": "a-metric-definition-changed-mid-quarter",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-06",
+     "questionType": "experienced",
+     "drill": {
+      "label": "a metric definition changed mid-quarter",
+      "href": "/practice/behavioural-situational/q/a-metric-definition-changed-mid-quarter/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a metric definition changed mid-quarter' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-technical-debt-versus-a-feature-deadline",
+     "concept": "Technical debt versus a feature deadline",
+     "question": "Tell me about choosing between paying down technical debt and shipping a feature. How did you decide?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "I priced the debt in incident risk and delivery drag, then negotiated a slice of repayment inside the feature work itself.",
+     "sixty": "Structure: name the debt concretely, not as tidiness but as measured drag: failure rate, change lead time, or onboarding cost. Show the negotiation: what shipped, what debt slice rode along, and what was explicitly deferred with a trigger to revisit. Interviewers want commercial judgement; both always-refactor and never-refactor answers fail. End with evidence the trade was right or wrong. Worked proof: S: [Feature] due [date]; underlying [debt] caused [failures/drag metric]\nT: I owned the recommendation on sequencing\nA: Quantified drag as [metric]; proposed [debt slice] inside feature scope; deferred [remainder] with revisit trigger [event/date]\nR: Feature shipped [date]; drag metric moved [before to after]; deferred item revisited [when]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Feature] due [date]; underlying [debt] caused [failures/drag metric]\nT: I owned the recommendation on sequencing\nA: Quantified drag as [metric]; proposed [debt slice] inside feature scope; deferred [remainder] with revisit trigger [event/date]\nR: Feature shipped [date]; drag metric moved [before to after]; deferred item revisited [when]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Calling all refactoring essential and treating the feature deadline as someone else's problem.",
+     "trap": "How do you sell debt work to product?",
+     "trapAnswer": "In their units: incidents avoided, lead time recovered, or features unblocked, with a small slice and a measurable payoff. Abstract code quality arguments lose to roadmap pressure every time.",
+     "followUps": [
+      {
+       "q": "What debt do you never defer?",
+       "a": "Debt that risks data correctness, security, or irreversible loss. Cosmetic debt can wait; a pipeline that silently corrupts numbers is not debt, it is an ongoing incident."
+      },
+      {
+       "q": "What if the deferred debt never gets scheduled?",
+       "a": "Then the revisit trigger matters: tie it to an event product cares about, and keep reporting the drag metric so deferral stays a visible choice rather than quiet forgetting."
+      }
+     ],
+     "drillPattern": "technical-debt-versus-a-feature-deadline",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-08",
+     "questionType": "practical",
+     "drill": {
+      "label": "technical debt versus a feature deadline",
+      "href": "/practice/behavioural-situational/q/technical-debt-versus-a-feature-deadline/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'technical debt versus a feature deadline' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-evaluating-a-tool-the-team-wanted",
+     "concept": "Evaluating a tool the team wanted",
+     "question": "Tell me about evaluating a tool or platform your team was excited about. How did you run the decision?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I defined the decision criteria and exit costs before the pilot, then let a time-boxed trial on real workloads argue with the hype.",
+     "sixty": "Structure: name the tool category, the enthusiasm or pressure, and your evaluation design: criteria weighted in advance, representative workload, total cost including migration and exit, and a pre-agreed kill threshold. Show the outcome whichever way it went. Interviewers probe whether you can resist both hype and reflexive not-invented-here, and whether pilots in your hands ever actually fail. Worked proof: S: Team wanted [tool] for [problem]; pressure from [source]; current cost: [metric]\nT: I owned the evaluation and recommendation\nA: Set criteria [list] and kill threshold [metric]; piloted on [real workload] for [period]; priced licence plus migration plus exit\nR: Decision: [adopt/reject]; evidence: [results]; if adopted, rollout guardrails: [limits]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Team wanted [tool] for [problem]; pressure from [source]; current cost: [metric]\nT: I owned the evaluation and recommendation\nA: Set criteria [list] and kill threshold [metric]; piloted on [real workload] for [period]; priced licence plus migration plus exit\nR: Decision: [adopt/reject]; evidence: [results]; if adopted, rollout guardrails: [limits]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "A feature checklist copied from the vendor site with no workload test or exit cost.",
+     "trap": "What if the pilot succeeded but adoption still worried you?",
+     "trapAnswer": "Then I would stage adoption with a blast-radius limit and a review date, rather than blocking outright. Pilots prove function; staged rollout tests operability, support, and cost at scale.",
+     "followUps": [
+      {
+       "q": "How do you handle a vendor deadline discount?",
+       "a": "As a negotiating fact, not a decision input. A discount expiring is cheaper than a three-year contract for the wrong tool, and vendors extend deadlines for serious buyers routinely."
+      },
+      {
+       "q": "Who else did you involve?",
+       "a": "The people who would operate it at 3 a.m. and the people who would pay for it, early. Evaluations run only by enthusiasts discover operational cost after signature."
+      }
+     ],
+     "drillPattern": "evaluating-a-tool-the-team-wanted",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-10",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "evaluating a tool the team wanted",
+      "href": "/practice/behavioural-situational/q/evaluating-a-tool-the-team-wanted/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'evaluating a tool the team wanted' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-triage-of-a-data-request-queue",
+     "concept": "Triage of a data request queue",
+     "question": "Tell me about managing a queue of data requests that exceeded your capacity. How did you prioritise?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I made the queue visible with decision value and effort, so prioritisation became a shared business choice, not my private burden.",
+     "sixty": "Structure: describe request volume, requesters, and the cost of first-come-first-served. Show your triage mechanics: intake form, value and effort sizing, a visible board, and a cadence where stakeholders trade requests against each other. Include how you handled executive queue-jumping and how self-service deflected repeat asks. End with cycle-time or satisfaction evidence. Worked proof: S: [n] requests/month from [teams]; capacity [x]; queue age [metric]; urgent asks bypassed process\nT: I owned triage and stakeholder communication\nA: Introduced intake with [decision/effort fields]; published board; weekly trade-off review with [owners]; built self-service for [repeat ask]\nR: Cycle time [before to after]; bypasses dropped; deflected requests: [n/month]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [n] requests/month from [teams]; capacity [x]; queue age [metric]; urgent asks bypassed process\nT: I owned triage and stakeholder communication\nA: Introduced intake with [decision/effort fields]; published board; weekly trade-off review with [owners]; built self-service for [repeat ask]\nR: Cycle time [before to after]; bypasses dropped; deflected requests: [n/month]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Working the queue in arrival order and letting the loudest requester win.",
+     "trap": "How do you say no to a senior leader's request?",
+     "trapAnswer": "With the visible trade: yes, and here is what moves, decided with the owners of what moves. Leaders accept trade-offs they can see; they reject unexplained refusal.",
+     "followUps": [
+      {
+       "q": "What requests do you fast-track?",
+       "a": "Ones blocking revenue, compliance, or an incident, with the fast-track visible on the board. Hidden expedites destroy trust in the queue for everyone else."
+      },
+      {
+       "q": "How do you stop repeat requests?",
+       "a": "By treating the third identical ask as a product gap: a self-service table, a scheduled extract, or documentation, owned and announced, instead of another manual favour."
+      }
+     ],
+     "drillPattern": "triage-of-a-data-request-queue",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-13",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "triage of a data request queue",
+      "href": "/practice/behavioural-situational/q/triage-of-a-data-request-queue/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'triage of a data request queue' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-warehouse-cost-surprise",
+     "concept": "A warehouse cost surprise",
+     "question": "Tell me about a time cloud or warehouse cost surprised you. How did you respond?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I found the driver by query and owner, stopped the bleed, and left budgets and alerts so the next spike announces itself early.",
+     "sixty": "Structure: state the surprise size, how it was detected, and your attribution method: top queries, warehouses, and owners. Separate waste from legitimate growth. Show immediate containment, the fix, and the guardrails: budgets, alerts at thresholds, and chargeback or showback. Interviewers want cost treated as an engineering signal, not a finance department problem discovered monthly. Worked proof: S: [Warehouse/cloud] cost rose [x%] in [period]; detected by [alert/bill]\nT: I owned attribution and containment\nA: Ranked drivers by [query/owner]; found [cause]; contained via [limit/fix]; added budget alerts at [thresholds] and owner tagging\nR: Cost returned to [level]; waste removed [amount/month]; next spike caught in [hours] by alert",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Warehouse/cloud] cost rose [x%] in [period]; detected by [alert/bill]\nT: I owned attribution and containment\nA: Ranked drivers by [query/owner]; found [cause]; contained via [limit/fix]; added budget alerts at [thresholds] and owner tagging\nR: Cost returned to [level]; waste removed [amount/month]; next spike caught in [hours] by alert",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Blaming the platform pricing and waiting for finance to negotiate a discount.",
+     "trap": "How do you separate waste from growth?",
+     "trapAnswer": "Cost per unit of business output: per order, per active customer, per report. Absolute cost rising with volume is fine; unit cost rising is the signal to chase.",
+     "followUps": [
+      {
+       "q": "What guardrail matters most?",
+       "a": "An alert routed to an owner who can act, at a threshold early enough to matter. Dashboards nobody watches are archaeology, not guardrails."
+      },
+      {
+       "q": "How do you handle a team that ignores cost alerts?",
+       "a": "Showback first, then budgets with consequences agreed with their leadership. Cost discipline imposed purely by engineering breeds workarounds; shared visibility usually fixes behaviour."
+      }
+     ],
+     "drillPattern": "a-warehouse-cost-surprise",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-20",
+     "questionType": "practical",
+     "drill": {
+      "label": "a warehouse cost surprise",
+      "href": "/practice/behavioural-situational/q/a-warehouse-cost-surprise/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a warehouse cost surprise' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-quality-versus-speed-at-launch",
+     "concept": "Quality versus speed at launch",
+     "question": "Tell me about a launch where quality and speed genuinely conflicted. How did you decide what shipped?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I separated reversible imperfections from irreversible data harm, shipped the former with labels, and refused the latter at any speed.",
+     "sixty": "Structure: name the launch pressure, the quality gaps, and your classification: cosmetic, confusing, or corrupting. Show what shipped, what was held, and how consumers were told. Interviewers probe whether quality is a slogan or a triage discipline. End with the debt repayment that actually happened after launch, because promised cleanups that never occur are the tell. Worked proof: S: [Launch] date fixed by [event]; gaps: [list] across cosmetic/confusing/corrupting classes\nT: I owned the ship/hold recommendation per gap\nA: Shipped [items] with [labels/caveats]; held [corrupting item]; scheduled repayment [dates/owners] before launch pressure faded\nR: Launch outcome: [result]; debt repaid by [date]; consumer incidents: [n]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Launch] date fixed by [event]; gaps: [list] across cosmetic/confusing/corrupting classes\nT: I owned the ship/hold recommendation per gap\nA: Shipped [items] with [labels/caveats]; held [corrupting item]; scheduled repayment [dates/owners] before launch pressure faded\nR: Launch outcome: [result]; debt repaid by [date]; consumer incidents: [n]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Insisting everything must be perfect, or shipping corrupting defects to hit the date.",
+     "trap": "What quality gap do you never ship?",
+     "trapAnswer": "Silent data corruption: wrong numbers presented as right. Visible imperfection can be labelled and lived with; invisible wrongness poisons decisions and trust together.",
+     "followUps": [
+      {
+       "q": "How do you ensure post-launch cleanup happens?",
+       "a": "Book it before launch, with owners and dates, while leverage exists. After launch, roadmap pressure returns and unbooked cleanup evaporates."
+      },
+      {
+       "q": "Who makes the final call?",
+       "a": "The accountable business owner, informed by my classification and consequences. I recommend and I refuse corrupting defects; I do not unilaterally own their launch."
+      }
+     ],
+     "drillPattern": "quality-versus-speed-at-launch",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-22",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "quality versus speed at launch",
+      "href": "/practice/behavioural-situational/q/quality-versus-speed-at-launch/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'quality versus speed at launch' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-advocating-for-tests-nobody-wanted",
+     "concept": "Advocating for tests nobody wanted",
+     "question": "Tell me about convincing a team to invest in testing or quality work they resisted. How did you win?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I tied tests to incidents they remembered, started with the failures that hurt most, and showed prevented breakage within weeks.",
+     "sixty": "Structure: describe the resistance and its logic, usually speed. Show your wedge: tests for the highest-cost failure modes first, measured by incidents or escaped defects, not coverage percentages. Include the first catch that changed minds. Interviewers want persuasion grounded in the team's pain, not testing dogma. End with the norm that persisted after your push. Worked proof: S: Team resisted [testing investment] citing [speed pressure]; escaped defects cost [metric]\nT: I owned making the case and the first implementation\nA: Targeted [top failure modes]; added tests to [critical paths]; reported catches weekly; kept runtime under [budget]\nR: Escaped defects [before to after]; first notable catch: [example]; norm adopted: [practice]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Team resisted [testing investment] citing [speed pressure]; escaped defects cost [metric]\nT: I owned making the case and the first implementation\nA: Targeted [top failure modes]; added tests to [critical paths]; reported catches weekly; kept runtime under [budget]\nR: Escaped defects [before to after]; first notable catch: [example]; norm adopted: [practice]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Demanding a coverage percentage target and shaming teams below it.",
+     "trap": "How do you keep tests from slowing delivery?",
+     "trapAnswer": "Fast tests on critical paths, slow suites in parallel or nightly, and deleting flaky tests ruthlessly. A suite people distrust or wait on gets bypassed.",
+     "followUps": [
+      {
+       "q": "What do you test first in a legacy system?",
+       "a": "The seams where money, correctness, or consumers break: reconciliation totals, key uniqueness, and contract boundaries. Coverage follows risk, not file order."
+      },
+      {
+       "q": "How do you handle flaky tests?",
+       "a": "Quarantine with an owner and a fix date, or delete. Flaky tests train teams to ignore red builds, which is worse than having no test at all."
+      }
+     ],
+     "drillPattern": "advocating-for-tests-nobody-wanted",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-30",
+     "questionType": "experienced",
+     "drill": {
+      "label": "advocating for tests nobody wanted",
+      "href": "/practice/behavioural-situational/q/advocating-for-tests-nobody-wanted/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'advocating for tests nobody wanted' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-estimating-an-unknown-migration",
+     "concept": "Estimating an unknown migration",
+     "question": "Tell me about estimating work with deep unknowns, such as a migration. How did you approach it?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "I estimated in ranges by unknown, bought information with spikes first, and committed to dates only as uncertainty burned down.",
+     "sixty": "Structure: name the unknowns that dominated the estimate, how you sequenced learning, and how the forecast tightened over time. Show stakeholder communication: ranges with assumptions, decision points, and what would move the date. Interviewers test whether you manufacture precision under pressure. End with forecast accuracy and the estimating practice you kept. Worked proof: S: [Migration] scope known, unknowns: [data quality/access/logic list]; stakeholder wanted a date\nT: I owned the forecast method\nA: Ranged estimate by unknown; ran spikes on [top unknowns] in [timebox]; committed in stages with decision points [dates]\nR: Final delivery vs range: [result]; surprises remaining: [examples]; practice adopted: [rule]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Migration] scope known, unknowns: [data quality/access/logic list]; stakeholder wanted a date\nT: I owned the forecast method\nA: Ranged estimate by unknown; ran spikes on [top unknowns] in [timebox]; committed in stages with decision points [dates]\nR: Final delivery vs range: [result]; surprises remaining: [examples]; practice adopted: [rule]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Giving a single confident date to sound senior, then defending it as reality diverged.",
+     "trap": "How do you present ranges without sounding evasive?",
+     "trapAnswer": "Range plus what narrows it and when: after the access spike on Friday, this becomes a date. Uncertainty with a burn-down plan reads as competence.",
+     "followUps": [
+      {
+       "q": "What spike do you run first?",
+       "a": "The unknown with the largest variance contribution, usually data quality or undocumented logic, not the easiest technical piece. Learning order should follow risk, not comfort."
+      },
+      {
+       "q": "When do you commit to a hard date?",
+       "a": "When remaining unknowns are small enough that contingency covers them honestly, and the descope ladder is agreed if they do not."
+      }
+     ],
+     "drillPattern": "estimating-an-unknown-migration",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-34",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "estimating an unknown migration",
+      "href": "/practice/behavioural-situational/q/estimating-an-unknown-migration/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'estimating an unknown migration' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-change-freeze-exception",
+     "concept": "A change freeze exception",
+     "question": "Tell me about needing an exception to a change freeze or process gate. How did you handle it?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "I treated the freeze as risk control, not bureaucracy: proved the change was safer than waiting, with rollback ready and approvers informed.",
+     "sixty": "Structure: state the freeze purpose, the change urgency, and your risk comparison: shipping versus waiting, each with consequences. Show preparation: testing evidence, rollback plan, monitoring, and who approved. Interviewers probe respect for guardrails under pressure and whether exceptions in your hands are disciplined or habitual. End with outcome and whether the exception revealed a process gap. Worked proof: S: Change freeze for [event/period]; needed [change] because [consequence of waiting]\nT: I owned the exception case and execution safety\nA: Compared ship vs wait risk [evidence]; prepared rollback [plan] and monitoring [checks]; obtained approval from [owner]; executed in [window]\nR: Outcome: [result]; incidents: [n]; process improvement from exception: [change]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Change freeze for [event/period]; needed [change] because [consequence of waiting]\nT: I owned the exception case and execution safety\nA: Compared ship vs wait risk [evidence]; prepared rollback [plan] and monitoring [checks]; obtained approval from [owner]; executed in [window]\nR: Outcome: [result]; incidents: [n]; process improvement from exception: [change]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Slipping the change through a side channel because the freeze was inconvenient.",
+     "trap": "How often should exceptions happen?",
+     "trapAnswer": "Rarely enough that each gets scrutiny. If exceptions are weekly, the freeze design or the planning upstream is broken, and that is the real fix.",
+     "followUps": [
+      {
+       "q": "What evidence do approvers need?",
+       "a": "Blast radius, test evidence, rollback steps with timing, and who watches dashboards afterwards. Approvers approve prepared risk, not urgency alone."
+      },
+      {
+       "q": "What if approval is refused?",
+       "a": "Accept it and mitigate the waiting risk openly: communicate impact, prepare the change for freeze end, and record the decision. Lobbying through side channels destroys the gate's meaning."
+      }
+     ],
+     "drillPattern": "a-change-freeze-exception",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-35",
+     "questionType": "practical",
+     "drill": {
+      "label": "a change freeze exception",
+      "href": "/practice/behavioural-situational/q/a-change-freeze-exception/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a change freeze exception' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-resisting-a-vanity-metric",
+     "concept": "Resisting a vanity metric",
+     "question": "Tell me about pushing back on a metric that looked good but meant little. How did you handle it?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I showed how the metric could rise while the business got worse, and proposed the harder number that tracked real outcomes.",
+     "sixty": "Structure: name the vanity metric, who loved it and why, and your demonstration of its failure mode, ideally a period where it rose while outcomes fell. Show the replacement metric and the transition politics. Interviewers probe whether you serve truth or dashboard comfort. End with decisions the better metric changed. Worked proof: S: Team tracked [vanity metric] as headline; it rose while [real outcome] fell in [period]\nT: I owned proposing and validating a replacement\nA: Demonstrated divergence with [evidence]; defined [outcome metric] with owner; dual-reported during [transition]; retired vanity metric from [surface]\nR: Decisions changed: [examples]; headline now [metric]; stakeholder reaction: [evidence]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Team tracked [vanity metric] as headline; it rose while [real outcome] fell in [period]\nT: I owned proposing and validating a replacement\nA: Demonstrated divergence with [evidence]; defined [outcome metric] with owner; dual-reported during [transition]; retired vanity metric from [surface]\nR: Decisions changed: [examples]; headline now [metric]; stakeholder reaction: [evidence]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Building the vanity dashboard beautifully because that was the request.",
+     "trap": "How do you handle a leader attached to the metric?",
+     "trapAnswer": "Keep their metric visible during transition while the outcome metric earns trust, and let divergence episodes make the argument. Publicly killing a leader's favourite number rarely persuades.",
+     "followUps": [
+      {
+       "q": "What makes a metric vanity?",
+       "a": "It can improve through activity that harms outcomes, and nobody can state what decision changes when it moves. If no decision hangs on it, it is decoration."
+      },
+      {
+       "q": "How do you validate a replacement metric?",
+       "a": "Check it against known good and bad periods, and confirm teams can influence it through real work rather than gaming. A metric nobody can move is weather reporting."
+      }
+     ],
+     "drillPattern": "resisting-a-vanity-metric",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-37",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "resisting a vanity metric",
+      "href": "/practice/behavioural-situational/q/resisting-a-vanity-metric/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'resisting a vanity metric' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
     }
    ]
   },
@@ -834,9 +2304,499 @@
      "proveIt": "Prove it: record a 90-second version aloud; if the metric is not in the first 20 seconds, rewrite. (No practice drill for this track by design — the drill is speaking it.)",
      "proofKind": "Illustrative",
      "trapAnswer": "Name the JD gap honestly, your adjacent evidence, and a concrete 30-60-90 learning plan — never claim production depth you do not have."
+    },
+    {
+     "id": "behavioural-reviewing-a-junior-s-costly-mistake",
+     "concept": "Reviewing a junior's costly mistake",
+     "question": "Tell me about a time a junior engineer on your team made a costly mistake. What did you do?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I fixed the blast radius first, protected the person from blame, and turned the mistake into a guardrail the whole team uses.",
+     "sixty": "Structure: describe the mistake and its cost without naming or shaming, your immediate containment, and the conversation afterwards. Show you examined the system that allowed the mistake: missing review, missing test, unclear runbook. The strongest answers end with a guardrail, such as a required check or safer default, and evidence the junior kept growing rather than shrinking from ownership. Worked proof: S: [Junior, anonymised] shipped [change]; impact: [rows/cost/downtime]\nT: I owned containment and the follow-up conversation\nA: Rolled back/contained via [action]; reviewed how [process gap] allowed it; added [guardrail]; paired on [next similar task]\nR: Impact limited to [bound]; guardrail caught [later case]; junior later owned [project] independently",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Junior, anonymised] shipped [change]; impact: [rows/cost/downtime]\nT: I owned containment and the follow-up conversation\nA: Rolled back/contained via [action]; reviewed how [process gap] allowed it; added [guardrail]; paired on [next similar task]\nR: Impact limited to [bound]; guardrail caught [later case]; junior later owned [project] independently",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Telling the story so the junior sounds careless and you sound like the rescuer.",
+     "trap": "How did you handle the performance conversation?",
+     "trapAnswer": "Separately from the incident, and about patterns rather than one event. One mistake with a system gap is coaching material; repeated carelessness after guardrails exist is a performance topic for their manager.",
+     "followUps": [
+      {
+       "q": "What if the mistake reached customers?",
+       "a": "Then disclosure and remediation come before internal learning: affected consumers get told what was wrong, for how long, and what changed. Protecting a teammate never means hiding impact from customers."
+      },
+      {
+       "q": "How do you review juniors' work without bottlenecking?",
+       "a": "Risk-tiered review: schema changes, deletes, and backfills get deep review; routine models get fast review with automated checks carrying the load. The guardrails scale better than my attention."
+      }
+     ],
+     "drillPattern": "reviewing-a-junior-s-costly-mistake",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-05",
+     "questionType": "practical",
+     "drill": {
+      "label": "reviewing a junior's costly mistake",
+      "href": "/practice/behavioural-situational/q/reviewing-a-junior-s-costly-mistake/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'reviewing a junior's costly mistake' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-pilot-that-failed-honestly",
+     "concept": "A pilot that failed honestly",
+     "question": "Tell me about an experiment or pilot you ran that failed. How did you handle the result?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I defined success and kill criteria before starting, so when the pilot missed, stopping was executing the plan, not admitting defeat.",
+     "sixty": "Structure: state the hypothesis, the metric and threshold agreed upfront, and the result against it. Show how you communicated the miss to sponsors who wanted success, what was salvaged, and what the organisation learned cheaply. Interviewers test intellectual honesty: whether your pilots can fail, whether you move goalposts, and whether sunk cost drives your recommendations. Worked proof: S: Piloted [approach] for [problem]; hypothesis: [metric] improves by [threshold] in [period]\nT: I owned the pilot and the go/no-go recommendation\nA: Measured [metric] on [scope]; result [actual vs threshold]; presented [evidence] to [sponsors]; salvaged [component/learning]\nR: Stopped/redirected at [cost] instead of [full rollout cost]; learning reused in [later decision]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Piloted [approach] for [problem]; hypothesis: [metric] improves by [threshold] in [period]\nT: I owned the pilot and the go/no-go recommendation\nA: Measured [metric] on [scope]; result [actual vs threshold]; presented [evidence] to [sponsors]; salvaged [component/learning]\nR: Stopped/redirected at [cost] instead of [full rollout cost]; learning reused in [later decision]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Redefining success after the results so the pilot could be declared a win.",
+     "trap": "How did sponsors react to stopping?",
+     "trapAnswer": "Better than expected, because the kill criteria were theirs too, agreed before results existed. Pre-commitment turns a painful reversal into a shared decision executed as planned.",
+     "followUps": [
+      {
+       "q": "What did you salvage?",
+       "a": "The instrumentation and the negative knowledge: which segment did not respond and why. A failed pilot that leaves measurement behind makes the next hypothesis cheaper to test."
+      },
+      {
+       "q": "When would you extend a failing pilot?",
+       "a": "Only if the failure is in measurement or scope rather than the hypothesis itself, with a new threshold and date. Extending to hope harder is sunk cost wearing a lab coat."
+      }
+     ],
+     "drillPattern": "a-pilot-that-failed-honestly",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-11",
+     "questionType": "practical",
+     "drill": {
+      "label": "a pilot that failed honestly",
+      "href": "/practice/behavioural-situational/q/a-pilot-that-failed-honestly/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a pilot that failed honestly' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-peer-who-was-struggling",
+     "concept": "A peer who was struggling",
+     "question": "Tell me about helping a peer whose work was slipping. What did you do, and where did you stop?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I offered concrete help and honest feedback privately, shared load temporarily, and left performance judgement to their manager.",
+     "sixty": "Structure: describe the signals, your relationship, and the help you offered: pairing, review support, or workload cover with an end date. Show the boundary: you are a peer, not their manager, and covering indefinitely hides the problem from the person who can act. End with the outcome, including if it did not improve, and what you learned about helping without rescuing. Worked proof: S: Peer on [team] missed [deliverables]; signals: [examples]; impact on [shared work]\nT: I owned supporting without overstepping into management\nA: Spoke privately; paired on [task]; covered [load] until [date]; encouraged them to raise [blocker] with manager; shared factual input when asked\nR: Outcome: [improved/escalated]; shared work protected: [result]; boundary kept: [example]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Peer on [team] missed [deliverables]; signals: [examples]; impact on [shared work]\nT: I owned supporting without overstepping into management\nA: Spoke privately; paired on [task]; covered [load] until [date]; encouraged them to raise [blocker] with manager; shared factual input when asked\nR: Outcome: [improved/escalated]; shared work protected: [result]; boundary kept: [example]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Quietly doing their work for months and resenting them, or gossiping about their performance.",
+     "trap": "When do you involve their manager?",
+     "trapAnswer": "When shared work is at risk despite support, or when they ask me to. I share facts about impact, not character judgements, and ideally they know the conversation is happening.",
+     "followUps": [
+      {
+       "q": "What if the cause was personal?",
+       "a": "Then flexibility and privacy matter more than output for a while, and the manager and HR own the formal side. My role shrinks to covering agreed load and not speculating."
+      },
+      {
+       "q": "How do you give hard feedback to a peer?",
+       "a": "Privately, specifically, and about observable work: this review missed these cases, here is the impact, here is what would help. Vague concern helps nobody change anything."
+      }
+     ],
+     "drillPattern": "a-peer-who-was-struggling",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-15",
+     "questionType": "experienced",
+     "drill": {
+      "label": "a peer who was struggling",
+      "href": "/practice/behavioural-situational/q/a-peer-who-was-struggling/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a peer who was struggling' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-receiving-hard-feedback",
+     "concept": "Receiving hard feedback",
+     "question": "Tell me about critical feedback you received that stung. What did you change?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "I separated the delivery from the content, tested the content against evidence, and changed the behaviour that was actually costing the team.",
+     "sixty": "Structure: state the feedback plainly without softening it, your first reaction honestly, and how you verified whether it was true. Show a concrete behaviour change and how you checked it stuck, such as asking the same person later. Interviewers listen for defensiveness disguised as context. The strongest answers include feedback that was partly unfair and what you still extracted from it. Worked proof: S: Received feedback from [role]: [specific criticism] after [event]\nT: I owned deciding what was true and what to change\nA: Asked for examples; checked against [evidence]; changed [behaviour/practice]; followed up with [person] after [period]\nR: Observable change: [result]; feedback since: [evidence]; part I still dispute and why: [point]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Received feedback from [role]: [specific criticism] after [event]\nT: I owned deciding what was true and what to change\nA: Asked for examples; checked against [evidence]; changed [behaviour/practice]; followed up with [person] after [period]\nR: Observable change: [result]; feedback since: [evidence]; part I still dispute and why: [point]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Explaining at length why the feedback was wrong and the giver misunderstood you.",
+     "trap": "How do you solicit feedback you might not like?",
+     "trapAnswer": "Ask specific questions after specific events: what would have made that review easier to act on? General requests for feedback produce general politeness.",
+     "followUps": [
+      {
+       "q": "What if feedback conflicts between people?",
+       "a": "Treat it as data about contexts, not a vote. Different audiences may need different things from me, and the skill is adapting deliberately rather than averaging into blandness."
+      },
+      {
+       "q": "How do you know the change stuck?",
+       "a": "By checking with the original source and watching for the old pattern under pressure. Behaviour change that only survives calm weeks is performance, not change."
+      }
+     ],
+     "drillPattern": "receiving-hard-feedback",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-16",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "receiving hard feedback",
+      "href": "/practice/behavioural-situational/q/receiving-hard-feedback/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'receiving hard feedback' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-automating-a-manual-report",
+     "concept": "Automating a manual report",
+     "question": "Tell me about automating a manual process. How did you decide it was worth it?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I measured the recurring cost and error rate first, automated the stable core, and kept a human check where judgement actually mattered.",
+     "sixty": "Structure: describe the manual process, its frequency, cost, and failure modes. Show your automation boundary: what you automated, what you deliberately left manual, and how consumers validated the replacement. Include adoption: manual processes often persist because someone trusts their spreadsheet more than your pipeline. End with measured time or error reduction. Worked proof: S: [Report/process] done manually every [period], costing [hours] with [error pattern]\nT: I owned deciding scope and building the replacement\nA: Measured cost/errors; automated [stable steps]; kept human review at [judgement point]; ran parallel with manual version for [cycles]\nR: Time saved [hours/period]; errors [before to after]; manual version retired [date] with owner agreement",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Report/process] done manually every [period], costing [hours] with [error pattern]\nT: I owned deciding scope and building the replacement\nA: Measured cost/errors; automated [stable steps]; kept human review at [judgement point]; ran parallel with manual version for [cycles]\nR: Time saved [hours/period]; errors [before to after]; manual version retired [date] with owner agreement",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Automating everything including the judgement calls, then watching nobody trust the output.",
+     "trap": "How do you get the owner to let go of their spreadsheet?",
+     "trapAnswer": "Parallel running and reconciliation: prove the automated version matches or explain every difference, for enough cycles that trust is earned rather than demanded.",
+     "followUps": [
+      {
+       "q": "What do you not automate?",
+       "a": "Low-frequency, high-judgement, or rapidly changing steps where automation cost exceeds lifetime savings. Automating chaos just produces wrong answers faster."
+      },
+      {
+       "q": "How do you measure success?",
+       "a": "Hours returned, error rate, and whether the manual process actually stopped. Automation that runs alongside the spreadsheet forever saved nothing."
+      }
+     ],
+     "drillPattern": "automating-a-manual-report",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-24",
+     "questionType": "experienced",
+     "drill": {
+      "label": "automating a manual report",
+      "href": "/practice/behavioural-situational/q/automating-a-manual-report/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'automating a manual report' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-onboarding-a-new-engineer",
+     "concept": "Onboarding a new engineer",
+     "question": "Tell me about onboarding a new engineer to your team or system. What did you set up?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "I gave them a real, bounded first task with a map of the system, a named buddy, and early wins that touched production safely.",
+     "sixty": "Structure: describe the system complexity, what onboarding looked like before, and your design: environment setup, architecture walkthrough tied to a real change, and graduated responsibility. Show how you measured readiness rather than assuming it. Interviewers look for whether your knowledge is transferable or hoarded, and whether new joiners become productive or dependent on you. Worked proof: S: New engineer joined [team/system] with complexity: [areas]; prior onboarding took [time] to first change\nT: I owned their ramp plan\nA: Prepared [setup/map]; first task [bounded real change] with buddy [role]; graduated to [ownership area]; weekly check-ins on [blockers]\nR: First production change in [days]; independent on-call readiness [when]; onboarding doc improved by their questions",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: New engineer joined [team/system] with complexity: [areas]; prior onboarding took [time] to first change\nT: I owned their ramp plan\nA: Prepared [setup/map]; first task [bounded real change] with buddy [role]; graduated to [ownership area]; weekly check-ins on [blockers]\nR: First production change in [days]; independent on-call readiness [when]; onboarding doc improved by their questions",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Dumping documentation links and expecting questions, or giving only trivial tickets for months.",
+     "trap": "How do you choose the first task?",
+     "trapAnswer": "Real but bounded: touches the main path, small blast radius, reviewable in one sitting. Toy tasks teach nothing about the system; critical-path tasks teach fear.",
+     "followUps": [
+      {
+       "q": "What do you do when they struggle?",
+       "a": "Diagnose whether it is knowledge, access, or confidence, because each has a different fix. Struggle in week two is usually missing context, not missing ability."
+      },
+      {
+       "q": "How does onboarding improve the system?",
+       "a": "Every new joiner question marks a documentation or design gap. I have them fix the doc they stumbled on, so onboarding debt shrinks with each hire."
+      }
+     ],
+     "drillPattern": "onboarding-a-new-engineer",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-25",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "onboarding a new engineer",
+      "href": "/practice/behavioural-situational/q/onboarding-a-new-engineer/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'onboarding a new engineer' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-documentation-nobody-read",
+     "concept": "Documentation nobody read",
+     "question": "Tell me about documentation you wrote that nobody used. What did you change?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "I stopped writing documents people should read and put the answer where the question occurs: runbooks linked from alerts, decisions beside code.",
+     "sixty": "Structure: admit the unused artifact, diagnose why: wrong place, wrong moment, or wrong audience. Show the redesign: just-in-time placement, ownership, and freshness mechanics. Interviewers test whether you measure documentation by pages produced or by incidents shortened and questions deflected. End with evidence of use, such as runbook hits during incidents or onboarding time saved. Worked proof: S: Wrote [guide/wiki] for [system]; usage: [evidence of neglect]; questions kept arriving via [channel]\nT: I owned fixing discoverability, not blaming readers\nA: Moved critical answers into [alert-linked runbooks/code comments]; cut stale sections; added owner and review date; linked from [error messages]\nR: Incident resolution using runbooks: [examples]; repeat questions dropped [evidence]; doc maintained by [owners]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Wrote [guide/wiki] for [system]; usage: [evidence of neglect]; questions kept arriving via [channel]\nT: I owned fixing discoverability, not blaming readers\nA: Moved critical answers into [alert-linked runbooks/code comments]; cut stale sections; added owner and review date; linked from [error messages]\nR: Incident resolution using runbooks: [examples]; repeat questions dropped [evidence]; doc maintained by [owners]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Blaming the team for not reading, and writing an even longer document.",
+     "trap": "How do you keep docs fresh?",
+     "trapAnswer": "Owner plus review trigger tied to system change, and deleting aggressively. A short current runbook beats a comprehensive stale wiki that nobody trusts.",
+     "followUps": [
+      {
+       "q": "What belongs in code versus docs?",
+       "a": "Why and trade-offs near the code; operational response in runbooks; architecture decisions in a decision log. Duplicating the same fact in three places guarantees two are stale."
+      },
+      {
+       "q": "How do you prove documentation value?",
+       "a": "Time-to-resolution in incidents, onboarding speed, and deflected repeat questions. Page views measure curiosity, not usefulness."
+      }
+     ],
+     "drillPattern": "documentation-nobody-read",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-26",
+     "questionType": "practical",
+     "drill": {
+      "label": "documentation nobody read",
+      "href": "/practice/behavioural-situational/q/documentation-nobody-read/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'documentation nobody read' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-changing-your-mind-with-data",
+     "concept": "Changing your mind with data",
+     "question": "Tell me about a time data changed your mind on something you had advocated. What happened?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I published the evidence against my own proposal, credited the people who raised it, and redirected the work without sulking.",
+     "sixty": "Structure: state your original position and why you held it, the evidence that contradicted it, and how you verified it before conceding. Show the public mechanics: updating the proposal, telling stakeholders, and salvaging useful parts. Interviewers test intellectual honesty and ego management; candidates who have never changed their mind are either inexperienced or not listening. Worked proof: S: I advocated [approach] for [problem] based on [reasoning]; [evidence] contradicted [key assumption]\nT: I owned verifying and, if needed, reversing publicly\nA: Reproduced analysis [method]; shared findings with [stakeholders]; credited [contributors]; redirected plan to [alternative]\nR: Decision reversed before [cost incurred]; team trust signal: [evidence]; salvaged [component]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: I advocated [approach] for [problem] based on [reasoning]; [evidence] contradicted [key assumption]\nT: I owned verifying and, if needed, reversing publicly\nA: Reproduced analysis [method]; shared findings with [stakeholders]; credited [contributors]; redirected plan to [alternative]\nR: Decision reversed before [cost incurred]; team trust signal: [evidence]; salvaged [component]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Quietly dropping the proposal and hoping nobody remembered you championed it.",
+     "trap": "How do you distinguish strong evidence from noise?",
+     "trapAnswer": "Effect size versus measurement error, and whether the result survives a second cut of the data. I concede to replicated evidence, not to the loudest chart in the room.",
+     "followUps": [
+      {
+       "q": "What if you had already spent political capital?",
+       "a": "Spend a little more reversing visibly. Credibility compounds when people see evidence move you; it evaporates when they see ego defend a dead position."
+      },
+      {
+       "q": "How do you encourage others to challenge you?",
+       "a": "Reward it publicly when it happens, especially when the challenge is right. One credited correction teaches the team more than any open-door speech."
+      }
+     ],
+     "drillPattern": "changing-your-mind-with-data",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-29",
+     "questionType": "practical",
+     "drill": {
+      "label": "changing your mind with data",
+      "href": "/practice/behavioural-situational/q/changing-your-mind-with-data/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'changing your mind with data' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-career-setback",
+     "concept": "A career setback",
+     "question": "Tell me about a professional setback, such as a missed promotion or rejected proposal. How did you respond?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I extracted the specific gaps from the decision, built evidence against them over the next cycle, and kept delivering visibly meanwhile.",
+     "sixty": "Structure: state the setback plainly, the reasons given, and which parts you accepted or disputed with evidence. Show your response plan and its timeline, plus how you avoided both bitterness and performative overwork. Interviewers assess resilience and self-awareness. End with the outcome, including if you ultimately left, framed by what you learned about fit. Worked proof: S: [Setback: promotion/proposal/role] decided against me; stated reasons: [feedback]\nT: I owned deciding what was true and what to do next\nA: Mapped gaps to evidence; took on [scope/projects] addressing them; sought feedback at [cadence]; kept delivery commitments [examples]\nR: Next cycle outcome: [result]; capability built: [evidence]; perspective now: [lesson]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Setback: promotion/proposal/role] decided against me; stated reasons: [feedback]\nT: I owned deciding what was true and what to do next\nA: Mapped gaps to evidence; took on [scope/projects] addressing them; sought feedback at [cadence]; kept delivery commitments [examples]\nR: Next cycle outcome: [result]; capability built: [evidence]; perspective now: [lesson]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Blaming politics entirely, or claiming the setback did not affect you at all.",
+     "trap": "How do you separate fair feedback from politics?",
+     "trapAnswer": "By checking whether the stated gaps match observable evidence and whether the same bar applied to peers. Both can be partly true; I act on the part I control.",
+     "followUps": [
+      {
+       "q": "When is leaving the right response?",
+       "a": "When the gap is structural: no scope, no sponsorship, or values mismatch that effort cannot fix. Leaving after honest attempts is a decision, not a sulk."
+      },
+      {
+       "q": "How did you avoid resentment affecting work?",
+       "a": "By making the plan concrete and time-boxed. Resentment thrives in vagueness; a dated plan with checkpoints gives frustration somewhere useful to go."
+      }
+     ],
+     "drillPattern": "a-career-setback",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-32",
+     "questionType": "practical",
+     "drill": {
+      "label": "a career setback",
+      "href": "/practice/behavioural-situational/q/a-career-setback/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a career setback' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
+    },
+    {
+     "id": "behavioural-a-knowledge-silo-including-your-own",
+     "concept": "A knowledge silo, including your own",
+     "question": "Tell me about a knowledge silo on your team. What did you do, especially if the silo was you?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I treated single-person knowledge as an operational risk: paired ownership, runbooks tested by others, and rotation through the scary parts.",
+     "sixty": "Structure: identify the silo, its risk, and your intervention. If you were the silo, admit the comfort of being indispensable and what changed your mind. Show mechanisms: secondary owner, game days, documentation validated by a non-author executing it. End with evidence the system survived an absence. Interviewers probe whether you scale yourself or hoard relevance. Worked proof: S: [System/area] understood by [one person, possibly me]; absence risk shown by [incident/leave]\nT: I owned reducing single-person dependency\nA: Named secondary owner; paired on [changes/incidents]; runbooks executed by non-author in [exercise]; rotated on-call for [area]\nR: Absence covered without escalation: [evidence]; bus factor now [n]; my time freed for [work]",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [System/area] understood by [one person, possibly me]; absence risk shown by [incident/leave]\nT: I owned reducing single-person dependency\nA: Named secondary owner; paired on [changes/incidents]; runbooks executed by non-author in [exercise]; rotated on-call for [area]\nR: Absence covered without escalation: [evidence]; bus factor now [n]; my time freed for [work]",
+      "note": "Replace every bracket with your own numbers; the skeleton proves scope, decision and a leftover control."
+     },
+     "wrongAnswer": "Enjoying being the only person who could fix it and calling that job security.",
+     "trap": "How do you test a runbook?",
+     "trapAnswer": "Have a non-author execute it in a drill while the author stays silent. Every question they ask is a documentation defect found cheaply.",
+     "followUps": [
+      {
+       "q": "What if the silo resists sharing?",
+       "a": "Frame it as relief, not threat: fewer pages, real holidays, more interesting work. Most silos are exhausted, not territorial, once sharing is made easy."
+      },
+      {
+       "q": "How much redundancy is enough?",
+       "a": "Two people who have actually operated the system, not merely read about it. Read-only familiarity evaporates during a 3 a.m. incident."
+      }
+     ],
+     "drillPattern": "a-knowledge-silo-including-your-own",
+     "links": [
+      {
+       "label": "Behavioural",
+       "href": "/interview-prep/behavioural/"
+      },
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "BH-T3-38",
+     "questionType": "practical",
+     "drill": {
+      "label": "a knowledge silo, including your own",
+      "href": "/practice/behavioural-situational/q/a-knowledge-silo-including-your-own/",
+      "relevance": "on-topic"
+     },
+     "example": "Example (illustrative, invent your own numbers): walk the STAR skeleton above for 'a knowledge silo, including your own' with your own pipeline, team and metric in every bracket — never borrow a story that is not yours.",
+     "proveIt": "Prove it: record a 90-second version aloud, then rehearse the judgement call in the linked situational practice. Spoken STAR stories remain the real preparation."
     }
    ]
   }
  ],
- "checked": "Reviewed 23 Dec 2026 · STAR skeletons plus clearly-labelled illustrative examples — invent your own numbers · No practice drill by design; prove it aloud."
+ "checked": "Reviewed 23 Dec 2026 · STAR skeletons plus clearly-labelled illustrative examples — invent your own numbers · Situational-judgement practice rehearses judgement calls; spoken STAR stories remain the real preparation. · New 24 Dec 2026 units are AI-assisted · pending human review."
 }

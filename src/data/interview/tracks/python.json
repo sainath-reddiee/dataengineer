@@ -1024,6 +1024,102 @@
      "slotId": "PY-T2-13",
      "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-asyncio-taskgroup-structured-concurrency",
+     "concept": "asyncio TaskGroup structured concurrency",
+     "question": "In my lab build, how do I run concurrent API fetches so one failure cancels siblings instead of orphaning them?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "TaskGroup runs child tasks as a unit: first failure cancels siblings and propagates together.",
+     "sixty": "asyncio.TaskGroup, from Python 3.11, scopes concurrent tasks to a block. Exiting the block waits for all children; if one raises, siblings are cancelled and errors surface as an exception group. This structured shape prevents orphaned tasks outliving the operation that spawned them, the classic gather-without-handling leak. Worked proof: Code: async with TaskGroup() as tg: tg.create_task(fetch_first()); tg.create_task(fetch_second()). Input second fetch raises -> first fetch cancelled, block raises ExceptionGroup naming the failure. No task outlives the block.",
+     "proof": {
+      "label": "asyncio TaskGroup structured concurrency",
+      "code": "Code: async with TaskGroup() as tg: tg.create_task(fetch_first()); tg.create_task(fetch_second()). Input second fetch raises -> first fetch cancelled, block raises ExceptionGroup naming the failure. No task outlives the block.",
+      "note": "Code: async with TaskGroup() as tg: tg.create_task(fetch_first()); tg.create_task(fetch_second()). Input second fetch raises -> first fetch cancelled, block raises ExceptionGroup naming the failure. No task outlives the block."
+     },
+     "wrongAnswer": "gather alone guarantees no task outlives its caller when exceptions occur.",
+     "trap": "TaskGroup versus gather?",
+     "trapAnswer": "Gather collects results simply; TaskGroup adds scoping, cancellation and grouped errors.",
+     "followUps": [
+      {
+       "q": "How do I get results?",
+       "a": "Keep task references and read .result() after the block completes."
+      },
+      {
+       "q": "Timeouts?",
+       "a": "Wrap the block in asyncio.timeout to bound the whole group."
+      }
+     ],
+     "drillPattern": "asyncio-taskgroup-structured-concurrency",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-28",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "asyncio taskgroup structured concurrency",
+      "href": "/practice/python-de/q/asyncio-taskgroup-structured-concurrency/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-async-semaphore-rate-limiting",
+     "concept": "Async semaphore rate limiting",
+     "question": "In my lab build, my lab async fetcher opened five hundred connections and the vendor throttled the whole account. How do I bound concurrency?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "An asyncio Semaphore admits a fixed number of holders; others wait asynchronously.",
+     "sixty": "Creating tasks is cheap, so unbounded fan-out becomes unbounded connections. Wrapping the request in async with semaphore limits simultaneous holders to the chosen number while waiting tasks consume no threads. The bound should reflect vendor limits and downstream capacity, and pair with retry backoff for throttling responses. Worked proof: Code: sem=Semaphore(10); 500 fetch tasks each async with sem: await get(url). Input peak concurrent requests -> at most 10, versus 500 unbounded. Total work identical, pressure bounded.",
+     "proof": {
+      "label": "Async semaphore rate limiting",
+      "code": "Code: sem=Semaphore(10); 500 fetch tasks each async with sem: await get(url). Input peak concurrent requests -> at most 10, versus 500 unbounded. Total work identical, pressure bounded.",
+      "note": "Code: sem=Semaphore(10); 500 fetch tasks each async with sem: await get(url). Input peak concurrent requests -> at most 10, versus 500 unbounded. Total work identical, pressure bounded."
+     },
+     "wrongAnswer": "Limiting task creation count is the only way; semaphores block the event loop.",
+     "trap": "Semaphore versus rate limiter?",
+     "trapAnswer": "Semaphore bounds concurrency; a token bucket bounds requests per time window.",
+     "followUps": [
+      {
+       "q": "Choosing the bound?",
+       "a": "Start from vendor documentation, then tune by observed latency and throttling."
+      },
+      {
+       "q": "Fairness among waiters?",
+       "a": "Waiters wake roughly in order, but do not rely on strict fairness for correctness."
+      }
+     ],
+     "drillPattern": "async-semaphore-rate-limiting",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-29",
+     "questionType": "practical",
+     "drill": {
+      "label": "async semaphore rate limiting",
+      "href": "/practice/python-de/q/async-semaphore-rate-limiting/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -2778,6 +2874,390 @@
      "slotId": "PY-T2-22",
      "questionType": "theoretical",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-partition-and-rsplit-for-filename-parsing",
+     "concept": "Partition and rsplit for filename parsing",
+     "question": "In my lab build, vendor filenames contain underscores inside the source name. How do I split off date and extension reliably?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Split from the right with rsplit and a maxsplit, so separators inside names survive intact.",
+     "sixty": "str.split cuts at every separator, shredding names that legitimately contain underscores. rsplit with maxsplit limits cuts to the rightmost separators, which is where structured suffixes like dates and extensions live. partition and rpartition split once and always return three parts, making missing-separator handling explicit instead of an index error. Worked proof: Code: name='my_feed_v2_20261224.csv'; input name.rsplit('_',1) -> ['my_feed_v2','20261224.csv']; then rpartition('.') -> ('20261224','.','csv').",
+     "proof": {
+      "label": "Partition and rsplit for filename parsing",
+      "code": "Code: name='my_feed_v2_20261224.csv'; input name.rsplit('_',1) -> ['my_feed_v2','20261224.csv']; then rpartition('.') -> ('20261224','.','csv').",
+      "note": "Code: name='my_feed_v2_20261224.csv'; input name.rsplit('_',1) -> ['my_feed_v2','20261224.csv']; then rpartition('.') -> ('20261224','.','csv')."
+     },
+     "wrongAnswer": "Split on every underscore and take fixed positions; vendor names never change shape.",
+     "trap": "What if the date itself contains underscores?",
+     "trapAnswer": "Then anchor on a regex for the date pattern instead of counting separators.",
+     "followUps": [
+      {
+       "q": "Why prefer rpartition over rsplit for extension?",
+       "a": "It returns empty separator when absent, so extensionless files fail visibly, not silently."
+      },
+      {
+       "q": "Should parsing live in one helper?",
+       "a": "Yes, filename grammar is a contract; one tested helper beats scattered splits."
+      }
+     ],
+     "drillPattern": "partition-and-rsplit-for-filename-parsing",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-08",
+     "questionType": "practical",
+     "drill": {
+      "label": "partition and rsplit for filename parsing",
+      "href": "/practice/python-de/q/partition-and-rsplit-for-filename-parsing/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pathlib-glob-stem-and-suffix-handling",
+     "concept": "pathlib glob, stem and suffix handling",
+     "question": "In my lab build, how do I find partition files and read their dates from names without string slicing paths?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "pathlib models paths as objects: glob finds files, stem and suffix split names safely.",
+     "sixty": "Path.glob matches within one directory level and rglob recurses, both returning Path objects rather than strings. The stem attribute gives the filename without its final suffix, suffix gives that extension, and suffixes lists compound extensions like .csv.gz. Joining with the slash operator avoids separator bugs across platforms. Worked proof: Code: p=Path('in/feed_20261224.csv.gz'); input p.suffixes, p.stem -> output ['.csv','.gz'] and 'feed_20261224.csv'. Input Path('in').glob('*.csv') yields matching Path objects.",
+     "proof": {
+      "label": "pathlib glob, stem and suffix handling",
+      "code": "Code: p=Path('in/feed_20261224.csv.gz'); input p.suffixes, p.stem -> output ['.csv','.gz'] and 'feed_20261224.csv'. Input Path('in').glob('*.csv') yields matching Path objects.",
+      "note": "Code: p=Path('in/feed_20261224.csv.gz'); input p.suffixes, p.stem -> output ['.csv','.gz'] and 'feed_20261224.csv'. Input Path('in').glob('*.csv') yields matching Path objects."
+     },
+     "wrongAnswer": "String slicing on the full path is equivalent and handles compound extensions fine.",
+     "trap": "Why does stem keep .csv here?",
+     "trapAnswer": "Stem removes only the final suffix; strip twice or parse suffixes for compound names.",
+     "followUps": [
+      {
+       "q": "Glob or os.listdir plus filtering?",
+       "a": "Glob expresses the pattern declaratively and returns paths ready to open."
+      },
+      {
+       "q": "How do I sort partitions chronologically?",
+       "a": "Sort by the parsed date from the stem, not raw name, when formats vary."
+      }
+     ],
+     "drillPattern": "pathlib-glob-stem-and-suffix-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-10",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "pathlib glob, stem and suffix handling",
+      "href": "/practice/python-de/q/pathlib-glob-stem-and-suffix-handling/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-bom-handling-with-utf-8-sig",
+     "concept": "BOM handling with utf-8-sig",
+     "question": "In my lab build, the first CSV column name arrived with invisible characters and broke my header mapping. What encoding fixes it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Opening with utf-8-sig strips a byte-order mark when present and reads plain UTF-8 unchanged.",
+     "sixty": "Some Windows tools prefix UTF-8 files with a byte-order mark. Decoded as plain utf-8, it becomes an invisible character glued to the first header name, so lookups for that column fail while printing looks normal. The utf-8-sig codec consumes the mark if present and behaves identically otherwise, making it a safe default for vendor CSVs. Worked proof: Code: raw=b'\\xef\\xbb\\xbfid,amt'; input raw.decode('utf-8') -> '\\ufeffid,amt'; input raw.decode('utf-8-sig') -> 'id,amt'. Header lookup then succeeds.",
+     "proof": {
+      "label": "BOM handling with utf-8-sig",
+      "code": "Code: raw=b'\\xef\\xbb\\xbfid,amt'; input raw.decode('utf-8') -> '\\ufeffid,amt'; input raw.decode('utf-8-sig') -> 'id,amt'. Header lookup then succeeds.",
+      "note": "Code: raw=b'\\xef\\xbb\\xbfid,amt'; input raw.decode('utf-8') -> '\\ufeffid,amt'; input raw.decode('utf-8-sig') -> 'id,amt'. Header lookup then succeeds."
+     },
+     "wrongAnswer": "Strip whitespace from headers; the invisible character is just a space variant.",
+     "trap": "Should I write files with utf-8-sig too?",
+     "trapAnswer": "Only when a downstream Windows consumer needs the mark; otherwise plain utf-8 is cleaner.",
+     "followUps": [
+      {
+       "q": "How do I diagnose invisible characters?",
+       "a": "Print repr of the header; escapes reveal exactly which code points arrived."
+      },
+      {
+       "q": "What about errors='replace'?",
+       "a": "It hides corruption by inserting replacement characters; prefer strict plus quarantine."
+      }
+     ],
+     "drillPattern": "bom-handling-with-utf-8-sig",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-11",
+     "questionType": "practical",
+     "drill": {
+      "label": "bom handling with utf-8-sig",
+      "href": "/practice/python-de/q/bom-handling-with-utf-8-sig/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-csv-newline-handling-on-write",
+     "concept": "csv newline handling on write",
+     "question": "Lab incident: my lab CSV export gained blank lines between rows on Windows-style handling. Which open argument prevents it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Open CSV files with newline='' so the csv module controls line endings itself.",
+     "sixty": "The csv writer terminates rows with its dialect's line terminator, typically carriage return plus newline. If the file object also translates newlines, endings double up and blank lines appear. Passing newline='' disables translation on both reading and writing, which is the documented contract for the csv module regardless of platform. Worked proof: Code: open('out.csv','w',newline='') with writer rows [['a',1],['b',2]] -> file bytes 'a,1\\r\\nb,2\\r\\n'. Without it on translating platforms, output gains extra blank lines between rows.",
+     "proof": {
+      "label": "csv newline handling on write",
+      "code": "Code: open('out.csv','w',newline='') with writer rows [['a',1],['b',2]] -> file bytes 'a,1\\r\\nb,2\\r\\n'. Without it on translating platforms, output gains extra blank lines between rows.",
+      "note": "Code: open('out.csv','w',newline='') with writer rows [['a',1],['b',2]] -> file bytes 'a,1\\r\\nb,2\\r\\n'. Without it on translating platforms, output gains extra blank lines between rows."
+     },
+     "wrongAnswer": "Blank lines mean the writer inserted empty rows from trailing commas.",
+     "trap": "Does newline='' matter when reading?",
+     "trapAnswer": "Yes, it lets the parser handle quoted fields containing embedded newlines correctly.",
+     "followUps": [
+      {
+       "q": "Can I force Unix endings?",
+       "a": "Set lineterminator='\\n' on the writer while keeping newline='' on the file."
+      },
+      {
+       "q": "Why did Linux tests pass?",
+       "a": "No translation happens there, so the bug only appears where translation is active."
+      }
+     ],
+     "drillPattern": "csv-newline-handling-on-write",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-12",
+     "questionType": "experienced",
+     "drill": {
+      "label": "csv newline handling on write",
+      "href": "/practice/python-de/q/csv-newline-handling-on-write/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-streaming-gzip-text-without-full-decompression",
+     "concept": "Streaming gzip text without full decompression",
+     "question": "In my lab build, how do I read a large .csv.gz extract row by row without extracting it to disk first?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "gzip.open in text mode decompresses as a stream, feeding the csv reader line by line.",
+     "sixty": "gzip.open wraps decompression in a file-like object; with mode 'rt' and an encoding it yields decoded lines on demand. Feeding that stream to csv.DictReader keeps memory proportional to one row, not the uncompressed size. The same pattern works for writing compressed output incrementally. Worked proof: Code: with gzip.open('feed.csv.gz','rt',encoding='utf-8') as f: rows=sum(1 for _ in csv.DictReader(f)) -> counts rows while peak memory stays near one row plus buffers, input file 900 MB compressed.",
+     "proof": {
+      "label": "Streaming gzip text without full decompression",
+      "code": "Code: with gzip.open('feed.csv.gz','rt',encoding='utf-8') as f: rows=sum(1 for _ in csv.DictReader(f)) -> counts rows while peak memory stays near one row plus buffers, input file 900 MB compressed.",
+      "note": "Code: with gzip.open('feed.csv.gz','rt',encoding='utf-8') as f: rows=sum(1 for _ in csv.DictReader(f)) -> counts rows while peak memory stays near one row plus buffers, input file 900 MB compressed."
+     },
+     "wrongAnswer": "Compressed files must be fully extracted before any row can be parsed.",
+     "trap": "How do I know the gzip stream is corrupt?",
+     "trapAnswer": "Decompression raises during iteration, possibly late; reconcile counts before publishing.",
+     "followUps": [
+      {
+       "q": "Can I seek inside a gzip stream?",
+       "a": "Seeking rewinds by re-decompressing from the start, so treat it as forward-only."
+      },
+      {
+       "q": "What compression level for writing?",
+       "a": "Level 6 balances size and CPU; level 9 rarely pays for intermediate files."
+      }
+     ],
+     "drillPattern": "streaming-gzip-text-without-full-decompression",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-13",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "streaming gzip text without full decompression",
+      "href": "/practice/python-de/q/streaming-gzip-text-without-full-decompression/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-canonical-json-with-sort-keys",
+     "concept": "Canonical JSON with sort_keys",
+     "question": "In my lab build, how do I make JSON payloads comparable byte-for-byte for change detection?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Dump with sort_keys and fixed separators so equal data always serialises identically.",
+     "sixty": "Dict equality ignores order, but byte comparison does not. json.dumps with sort_keys=True orders keys recursively, and explicit separators remove whitespace variation. The result is a canonical string suitable for hashing and diffing. Beware default=str, which silently stringifies unknown types and can make different values collide; explicit conversion keeps failures loud. Worked proof: Code: a={'b':1,'a':2}; b={'a':2,'b':1}; input dumps each with sort_keys=True, separators=(',',':') -> both '{\"a\":2,\"b\":1}'. Without sorting, byte strings differ.",
+     "proof": {
+      "label": "Canonical JSON with sort_keys",
+      "code": "Code: a={'b':1,'a':2}; b={'a':2,'b':1}; input dumps each with sort_keys=True, separators=(',',':') -> both '{\"a\":2,\"b\":1}'. Without sorting, byte strings differ.",
+      "note": "Code: a={'b':1,'a':2}; b={'a':2,'b':1}; input dumps each with sort_keys=True, separators=(',',':') -> both '{\"a\":2,\"b\":1}'. Without sorting, byte strings differ."
+     },
+     "wrongAnswer": "Equal dicts always dump to identical bytes because Python preserves insertion order.",
+     "trap": "Does sort_keys sort nested dicts?",
+     "trapAnswer": "Yes, ordering applies recursively at every level of the structure.",
+     "followUps": [
+      {
+       "q": "What about float formatting drift?",
+       "a": "Repr-based float output is deterministic in one version; round money via Decimal strings."
+      },
+      {
+       "q": "Why avoid default=str?",
+       "a": "It masks type bugs and can equate a date object with its string form."
+      }
+     ],
+     "drillPattern": "canonical-json-with-sort-keys",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-14",
+     "questionType": "practical",
+     "drill": {
+      "label": "canonical json with sort_keys",
+      "href": "/practice/python-de/q/canonical-json-with-sort-keys/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-fromisoformat-and-z-suffix-handling",
+     "concept": "fromisoformat and Z suffix handling",
+     "question": "Lab incident: in my lab build, API timestamps end in Z and my parser rejects them on older Python. What is the robust parse?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Replace a trailing Z with +00:00, or use fromisoformat on 3.11+ which accepts Z directly.",
+     "sixty": "ISO 8601 allows Z for UTC, but datetime.fromisoformat only learned to parse it in Python 3.11. On earlier versions, normalising a trailing Z to +00:00 before parsing yields an aware datetime. Either way, assert the result is timezone-aware; a naive datetime silently discards offset information the vendor sent. Worked proof: Code: s='2026-12-24T10:00:00Z'; input datetime.fromisoformat(s.replace('Z','+00:00')) -> 2026-12-24 10:00+00:00. Input raw s on Python 3.10 -> ValueError.",
+     "proof": {
+      "label": "fromisoformat and Z suffix handling",
+      "code": "Code: s='2026-12-24T10:00:00Z'; input datetime.fromisoformat(s.replace('Z','+00:00')) -> 2026-12-24 10:00+00:00. Input raw s on Python 3.10 -> ValueError.",
+      "note": "Code: s='2026-12-24T10:00:00Z'; input datetime.fromisoformat(s.replace('Z','+00:00')) -> 2026-12-24 10:00+00:00. Input raw s on Python 3.10 -> ValueError."
+     },
+     "wrongAnswer": "Strip the Z and treat the value as local time; offsets rarely matter.",
+     "trap": "Should I store aware or naive datetimes?",
+     "trapAnswer": "Store aware UTC internally and convert only for display in a named zone.",
+     "followUps": [
+      {
+       "q": "How do I catch naive results?",
+       "a": "Check tzinfo is not None and utcoffset() is not None right after parsing."
+      },
+      {
+       "q": "What about fractional seconds?",
+       "a": "fromisoformat handles them when present; absence is equally valid ISO format."
+      }
+     ],
+     "drillPattern": "fromisoformat-and-z-suffix-handling",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-15",
+     "questionType": "experienced",
+     "drill": {
+      "label": "fromisoformat and z suffix handling",
+      "href": "/practice/python-de/q/fromisoformat-and-z-suffix-handling/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-month-arithmetic-with-calendar-monthrange",
+     "concept": "Month arithmetic with calendar monthrange",
+     "question": "In my lab build, my lab monthly partition job added thirty days and skipped February boundaries. How do I step months correctly?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Step year and month explicitly, clamping the day using calendar.monthrange for short months.",
+     "sixty": "Months have variable lengths, so adding a fixed timedelta drifts across boundaries and can skip or repeat partitions. Correct month stepping increments the month field, rolls the year at December, and clamps the day to the target month's length. monthrange supplies that length including leap-year Februaries. Worked proof: Code: start=date(2026,1,31); input add one month with clamping -> date(2026,2,28). Input start+timedelta(days=30) -> date(2026,3,2), skipping February partition naming entirely.",
+     "proof": {
+      "label": "Month arithmetic with calendar monthrange",
+      "code": "Code: start=date(2026,1,31); input add one month with clamping -> date(2026,2,28). Input start+timedelta(days=30) -> date(2026,3,2), skipping February partition naming entirely.",
+      "note": "Code: start=date(2026,1,31); input add one month with clamping -> date(2026,2,28). Input start+timedelta(days=30) -> date(2026,3,2), skipping February partition naming entirely."
+     },
+     "wrongAnswer": "Adding thirty days approximates a month closely enough for partitioning.",
+     "trap": "Why clamp instead of overflowing?",
+     "trapAnswer": "Overflow lands in the next month, silently merging two partitions into one name.",
+     "followUps": [
+      {
+       "q": "How do I iterate a month range?",
+       "a": "Loop on year-month pairs and build first-of-month dates, avoiding day arithmetic entirely."
+      },
+      {
+       "q": "Leap years?",
+       "a": "monthrange returns 29 for February in leap years, so clamping stays correct."
+      }
+     ],
+     "drillPattern": "month-arithmetic-with-calendar-monthrange",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-16",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "month arithmetic with calendar monthrange",
+      "href": "/practice/python-de/q/month-arithmetic-with-calendar-monthrange/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -3900,9 +4380,1456 @@
      "slotId": "PY-W2-24",
      "questionType": "experienced",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "python-subprocess-run-with-check-and-timeout",
+     "concept": "subprocess run with check and timeout",
+     "question": "Lab incident: in my lab build, how do I call an external converter safely and fail loudly on errors or hangs?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "subprocess.run with check, capture and timeout turns external calls into checked operations.",
+     "sixty": "run executes a command list without a shell, avoiding injection from filenames. check=True raises CalledProcessError on non-zero exit, capture_output collects stdout and stderr for logging, text decodes them, and timeout kills a hung child instead of hanging the pipeline. The return code and stderr belong in the failure log. Worked proof: Code: run(['convert','in.csv','out.parquet'],check=True,capture_output=True,text=True,timeout=120). Input converter exits 2 -> CalledProcessError with stderr captured. Input hangs -> TimeoutExpired after 120s.",
+     "proof": {
+      "label": "subprocess run with check and timeout",
+      "code": "Code: run(['convert','in.csv','out.parquet'],check=True,capture_output=True,text=True,timeout=120). Input converter exits 2 -> CalledProcessError with stderr captured. Input hangs -> TimeoutExpired after 120s.",
+      "note": "Code: run(['convert','in.csv','out.parquet'],check=True,capture_output=True,text=True,timeout=120). Input converter exits 2 -> CalledProcessError with stderr captured. Input hangs -> TimeoutExpired after 120s."
+     },
+     "wrongAnswer": "Shell strings with formatted filenames are fine because filenames are trusted.",
+     "trap": "When is a shell actually needed?",
+     "trapAnswer": "Pipelines and globbing; even then, prefer composing in Python where possible.",
+     "followUps": [
+      {
+       "q": "How do I stream large output?",
+       "a": "Use Popen and iterate stdout lines instead of capturing everything."
+      },
+      {
+       "q": "Environment for the child?",
+       "a": "Pass env explicitly rather than inheriting secrets the child does not need."
+      }
+     ],
+     "drillPattern": "subprocess-run-with-check-and-timeout",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-30",
+     "questionType": "experienced",
+     "drill": {
+      "label": "subprocess run with check and timeout",
+      "href": "/practice/python-de/q/subprocess-run-with-check-and-timeout/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-argparse-type-validation-and-choices",
+     "concept": "argparse type validation and choices",
+     "question": "In my lab build, how do I reject bad CLI values before the pipeline starts rather than mid-run?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "argparse type callables and choices validate arguments at parse time with clear errors.",
+     "sixty": "Declaring type=int or a custom validator converts and checks values during parsing; choices restricts to an enumerated set. Invalid input exits with usage text and code 2 before any work begins. Custom type functions raising ArgumentTypeError give domain messages, such as dates that must parse or paths that must exist. Worked proof: Code: parser.add_argument('--mode',choices=['full','delta']); input --mode ful -> error listing valid choices, exit 2. Input --batch-size -5 with positive validator -> rejected before connecting anywhere.",
+     "proof": {
+      "label": "argparse type validation and choices",
+      "code": "Code: parser.add_argument('--mode',choices=['full','delta']); input --mode ful -> error listing valid choices, exit 2. Input --batch-size -5 with positive validator -> rejected before connecting anywhere.",
+      "note": "Code: parser.add_argument('--mode',choices=['full','delta']); input --mode ful -> error listing valid choices, exit 2. Input --batch-size -5 with positive validator -> rejected before connecting anywhere."
+     },
+     "wrongAnswer": "Validate inside the run after connecting; earlier validation wastes startup time.",
+     "trap": "Defaults from environment?",
+     "trapAnswer": "Use environment values as defaults, keeping CLI override precedence explicit.",
+     "followUps": [
+      {
+       "q": "Subcommands for modes?",
+       "a": "Subparsers suit distinct operations; choices suit one operation with variants."
+      },
+      {
+       "q": "Testing CLI parsing?",
+       "a": "Parse argument lists in unit tests without invoking main or the pipeline."
+      }
+     ],
+     "drillPattern": "argparse-type-validation-and-choices",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-31",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "argparse type validation and choices",
+      "href": "/practice/python-de/q/argparse-type-validation-and-choices/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-logger-hierarchy-and-propagation",
+     "concept": "Logger hierarchy and propagation",
+     "question": "In my lab build, my lab library module configured handlers and every log line printed twice. Who should configure logging?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Libraries get named loggers and stay silent; the application configures handlers once.",
+     "sixty": "Loggers form a hierarchy by dotted name, and records propagate to parent handlers. When both a module logger and the root have handlers, lines duplicate. The convention: modules call getLogger(__name__) and never add handlers; the entry point configures level, format and destinations once via basicConfig or dictConfig. Worked proof: Code: module adds StreamHandler and root also configured -> each record prints twice. Input removing module handler, keeping getLogger(__name__) -> output single line with module name preserved for filtering.",
+     "proof": {
+      "label": "Logger hierarchy and propagation",
+      "code": "Code: module adds StreamHandler and root also configured -> each record prints twice. Input removing module handler, keeping getLogger(__name__) -> output single line with module name preserved for filtering.",
+      "note": "Code: module adds StreamHandler and root also configured -> each record prints twice. Input removing module handler, keeping getLogger(__name__) -> output single line with module name preserved for filtering."
+     },
+     "wrongAnswer": "Every module should configure its own handler to guarantee its logs appear.",
+     "trap": "Why name loggers by module?",
+     "trapAnswer": "Hierarchy enables per-module level control without code changes.",
+     "followUps": [
+      {
+       "q": "What is a NullHandler for?",
+       "a": "Libraries add one to silence 'no handler' warnings when unconfigured."
+      },
+      {
+       "q": "Propagation off when?",
+       "a": "Rarely, for isolated audit loggers that must not reach general handlers."
+      }
+     ],
+     "drillPattern": "logger-hierarchy-and-propagation",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-32",
+     "questionType": "practical",
+     "drill": {
+      "label": "logger hierarchy and propagation",
+      "href": "/practice/python-de/q/logger-hierarchy-and-propagation/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-unittest-mock-patch-target-lookup",
+     "concept": "unittest.mock patch target lookup",
+     "question": "Lab incident: in my lab build, my mock of requests.get never intercepted calls. Where must patch point?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Patch where the name is looked up, in the module under test, not where it is defined.",
+     "sixty": "When module code does from requests import get, it holds its own reference; patching requests.get afterwards does not change that reference. Patching mymodule.get replaces the name the code actually resolves. The same rule governs classes and functions imported into the tested module. Patching the definition site only works when callers access it through the module. Worked proof: Code: ingest.py has from requests import get; input patch('requests.get') -> real call still happens. Input patch('ingest.get') -> mock intercepts, call count 1. Same mock, different namespace.",
+     "proof": {
+      "label": "unittest.mock patch target lookup",
+      "code": "Code: ingest.py has from requests import get; input patch('requests.get') -> real call still happens. Input patch('ingest.get') -> mock intercepts, call count 1. Same mock, different namespace.",
+      "note": "Code: ingest.py has from requests import get; input patch('requests.get') -> real call still happens. Input patch('ingest.get') -> mock intercepts, call count 1. Same mock, different namespace."
+     },
+     "wrongAnswer": "Patching the original library always works because imports are live links.",
+     "trap": "How do I avoid patch fragility?",
+     "trapAnswer": "Inject dependencies as parameters so tests pass fakes without patching.",
+     "followUps": [
+      {
+       "q": "autospec benefit?",
+       "a": "Mocks enforce real signatures, catching calls the real function would reject."
+      },
+      {
+       "q": "Context manager or decorator?",
+       "a": "Either; ensure patch scope covers the call and restores afterwards."
+      }
+     ],
+     "drillPattern": "unittest-mock-patch-target-lookup",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-33",
+     "questionType": "experienced",
+     "drill": {
+      "label": "unittest.mock patch target lookup",
+      "href": "/practice/python-de/q/unittest-mock-patch-target-lookup/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pytest-tmp-path-and-fixture-scope",
+     "concept": "pytest tmp_path and fixture scope",
+     "question": "In my lab build, how do tests get isolated files without leaking state between test cases?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "tmp_path gives each test a fresh directory; fixture scope controls sharing deliberately.",
+     "sixty": "pytest's tmp_path fixture creates a unique temporary directory per test and cleans up afterwards, so file-writing tests cannot collide or depend on order. Fixture scope widens sharing: function scope isolates, module or session scope shares expensive setup like a seeded database. Sharing mutable state across tests trades speed for coupling; choose consciously. Worked proof: Code: def test_write(tmp_path): p=tmp_path/'out.csv'; write(p); assert p.read_text()... Input two tests writing out.csv -> separate directories, no interference, output both pass in any order.",
+     "proof": {
+      "label": "pytest tmp_path and fixture scope",
+      "code": "Code: def test_write(tmp_path): p=tmp_path/'out.csv'; write(p); assert p.read_text()... Input two tests writing out.csv -> separate directories, no interference, output both pass in any order.",
+      "note": "Code: def test_write(tmp_path): p=tmp_path/'out.csv'; write(p); assert p.read_text()... Input two tests writing out.csv -> separate directories, no interference, output both pass in any order."
+     },
+     "wrongAnswer": "Writing to a shared fixtures folder is fine if tests clean up after themselves.",
+     "trap": "When is session scope right?",
+     "trapAnswer": "Read-only expensive resources, such as a downloaded reference dataset.",
+     "followUps": [
+      {
+       "q": "tmp_path versus tmpdir?",
+       "a": "tmp_path is the pathlib-native fixture; prefer it in new tests."
+      },
+      {
+       "q": "How do I inspect failures?",
+       "a": "pytest keeps recent tmp directories and prints paths with -vv."
+      }
+     ],
+     "drillPattern": "pytest-tmp-path-and-fixture-scope",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-34",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "pytest tmp_path and fixture scope",
+      "href": "/practice/python-de/q/pytest-tmp-path-and-fixture-scope/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-property-based-testing-invariants",
+     "concept": "Property-based testing invariants",
+     "question": "In my lab build, my lab parser passed example tests but crashed on an empty field combination nobody wrote. What testing style finds those?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Property-based tests generate many inputs and assert invariants that must always hold.",
+     "sixty": "Example tests check cases the author imagined. Property-based testing, such as Hypothesis, generates varied inputs including edge combinations and checks invariants: parsing then serialising round-trips, counts reconcile, output is always sorted. Failures shrink to minimal reproducing examples. Invariants must be genuine truths, not restatements of the implementation. Worked proof: Code: given lists of rows, assert parse(serialise(rows))==rows. Input generated rows including empty strings and unicode -> failure shrinks to one row with empty field, exposing the crash examples missed.",
+     "proof": {
+      "label": "Property-based testing invariants",
+      "code": "Code: given lists of rows, assert parse(serialise(rows))==rows. Input generated rows including empty strings and unicode -> failure shrinks to one row with empty field, exposing the crash examples missed.",
+      "note": "Code: given lists of rows, assert parse(serialise(rows))==rows. Input generated rows including empty strings and unicode -> failure shrinks to one row with empty field, exposing the crash examples missed."
+     },
+     "wrongAnswer": "More hand-written examples eventually cover the same space as generation.",
+     "trap": "What invariants suit ingestion?",
+     "trapAnswer": "Round-trip fidelity, row-count preservation, no silent drops, idempotent reprocessing.",
+     "followUps": [
+      {
+       "q": "Shrinking value?",
+       "a": "Minimal examples pinpoint causes faster than raw generated monsters."
+      },
+      {
+       "q": "Determinism in CI?",
+       "a": "Seeded generation with a stored example database replays past failures."
+      }
+     ],
+     "drillPattern": "property-based-testing-invariants",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-35",
+     "questionType": "practical",
+     "drill": {
+      "label": "property-based testing invariants",
+      "href": "/practice/python-de/q/property-based-testing-invariants/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pyproject-dependencies-and-requires-python",
+     "concept": "pyproject dependencies and requires-python",
+     "question": "Lab incident: in my lab build, how do I declare dependencies and Python version so a fresh environment reproduces my setup?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "pyproject.toml declares project metadata, dependencies and the supported Python range in one place.",
+     "sixty": "Modern packaging centralises metadata in pyproject.toml: name, version, dependencies with version bounds, and requires-python stating supported interpreters. Tools resolve and install from that declaration, and lock files pin exact versions for reproducibility. Declaring the Python floor prevents using newer syntax on older runtimes unknowingly. Worked proof: Code: [project] requires-python='>=3.11'; dependencies=['requests>=2.32']. Input pip install . on Python 3.10 -> refused with version message. Input on 3.12 -> installs with declared dependency.",
+     "proof": {
+      "label": "pyproject dependencies and requires-python",
+      "code": "Code: [project] requires-python='>=3.11'; dependencies=['requests>=2.32']. Input pip install . on Python 3.10 -> refused with version message. Input on 3.12 -> installs with declared dependency.",
+      "note": "Code: [project] requires-python='>=3.11'; dependencies=['requests>=2.32']. Input pip install . on Python 3.10 -> refused with version message. Input on 3.12 -> installs with declared dependency."
+     },
+     "wrongAnswer": "A requirements file alone also declares the supported Python version range.",
+     "trap": "Bounds versus pins?",
+     "trapAnswer": "Libraries declare compatible ranges; applications lock exact versions.",
+     "followUps": [
+      {
+       "q": "Optional dependencies?",
+       "a": "Extras groups separate test or docs tooling from runtime needs."
+      },
+      {
+       "q": "Why declare requires-python honestly?",
+       "a": "Installers and type checkers use it to prevent unsupported combinations."
+      }
+     ],
+     "drillPattern": "pyproject-dependencies-and-requires-python",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-36",
+     "questionType": "experienced",
+     "drill": {
+      "label": "pyproject dependencies and requires-python",
+      "href": "/practice/python-de/q/pyproject-dependencies-and-requires-python/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-import-side-effects-and-main-guard",
+     "concept": "Import side effects and main guard",
+     "question": "In my lab build, importing my lab module in a test triggered a full pipeline run. How do I prevent that?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Guard executable code under if __name__ == '__main__' so imports only define, never run.",
+     "sixty": "Importing a module executes its top-level statements. Pipeline calls at top level therefore run on import, in tests, tooling and REPL alike. Wrapping execution in a main function called only under the main guard keeps import side-effect free, which is the precondition for unit testing and reuse. Worked proof: Code: module with run_pipeline() at top level: input import ingest in test -> pipeline executes. Input same code under main guard -> import defines functions only, output no run.",
+     "proof": {
+      "label": "Import side effects and main guard",
+      "code": "Code: module with run_pipeline() at top level: input import ingest in test -> pipeline executes. Input same code under main guard -> import defines functions only, output no run.",
+      "note": "Code: module with run_pipeline() at top level: input import ingest in test -> pipeline executes. Input same code under main guard -> import defines functions only, output no run."
+     },
+     "wrongAnswer": "Tests should mock the pipeline before import; top-level execution is normal.",
+     "trap": "What belongs at top level?",
+     "trapAnswer": "Imports, constants, class and function definitions; not work.",
+     "followUps": [
+      {
+       "q": "Entry points beyond scripts?",
+       "a": "Console script entry points call main without the guard pattern."
+      },
+      {
+       "q": "Why is import purity tested?",
+       "a": "Importing in CI catches side effects and missing dependencies early."
+      }
+     ],
+     "drillPattern": "import-side-effects-and-main-guard",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-37",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "import side effects and main guard",
+      "href": "/practice/python-de/q/import-side-effects-and-main-guard/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-package-layout-and-absolute-imports",
+     "concept": "Package layout and absolute imports",
+     "question": "In my lab build, imports work when I run a script directly but fail under pytest. What layout fixes both?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Use a package with absolute imports and run modules with python -m, not file paths.",
+     "sixty": "Running a file directly puts its directory on sys.path, so sibling imports resolve accidentally. Under pytest or as an installed package, that path differs and imports break. A src or package layout with absolute imports, executed via python -m package.module, gives one consistent resolution story everywhere. Worked proof: Code: python ingest/run.py works; pytest import fails with ModuleNotFoundError. Input python -m ingest.run after packaging -> imports resolve identically in tests, CLI and deployment.",
+     "proof": {
+      "label": "Package layout and absolute imports",
+      "code": "Code: python ingest/run.py works; pytest import fails with ModuleNotFoundError. Input python -m ingest.run after packaging -> imports resolve identically in tests, CLI and deployment.",
+      "note": "Code: python ingest/run.py works; pytest import fails with ModuleNotFoundError. Input python -m ingest.run after packaging -> imports resolve identically in tests, CLI and deployment."
+     },
+     "wrongAnswer": "Adding sys.path manipulation at the top of each file is the portable fix.",
+     "trap": "Relative imports role?",
+     "trapAnswer": "Within a package, relative imports express internal structure clearly.",
+     "followUps": [
+      {
+       "q": "Why src layout?",
+       "a": "It prevents importing the working tree accidentally instead of installed code."
+      },
+      {
+       "q": "Editable installs?",
+       "a": "pip install -e . makes the package importable while developing."
+      }
+     ],
+     "drillPattern": "package-layout-and-absolute-imports",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-38",
+     "questionType": "practical",
+     "drill": {
+      "label": "package layout and absolute imports",
+      "href": "/practice/python-de/q/package-layout-and-absolute-imports/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-type-hints-are-not-runtime-checks",
+     "concept": "Type hints are not runtime checks",
+     "question": "Lab incident: in my lab build, a function annotated to take int received a string without complaint. Are hints enforced?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Annotations document intent for tools and readers; the interpreter does not enforce them.",
+     "sixty": "Python evaluates annotations but never checks argument types against them at call time. Static checkers like mypy catch mismatches before runtime, and frameworks may use hints for validation, but plain functions accept anything. Boundary code receiving external data must validate explicitly or use a validation library. Worked proof: Code: def f(n:int): return n+1; input f('2') -> TypeError only at addition, not at call. Input f(2.5) -> 3.5 despite int annotation. Hints informed tools, runtime stayed dynamic.",
+     "proof": {
+      "label": "Type hints are not runtime checks",
+      "code": "Code: def f(n:int): return n+1; input f('2') -> TypeError only at addition, not at call. Input f(2.5) -> 3.5 despite int annotation. Hints informed tools, runtime stayed dynamic.",
+      "note": "Code: def f(n:int): return n+1; input f('2') -> TypeError only at addition, not at call. Input f(2.5) -> 3.5 despite int annotation. Hints informed tools, runtime stayed dynamic."
+     },
+     "wrongAnswer": "Annotations raise TypeError automatically when callers pass wrong types.",
+     "trap": "Why annotate then?",
+     "trapAnswer": "Checkers, editors and readers gain contracts; refactoring becomes safer.",
+     "followUps": [
+      {
+       "q": "Runtime validation options?",
+       "a": "Explicit checks, dataclass post-init, or validation libraries at boundaries."
+      },
+      {
+       "q": "Optional and Union meaning?",
+       "a": "They declare allowed alternatives for checkers, still unenforced at runtime."
+      }
+     ],
+     "drillPattern": "type-hints-are-not-runtime-checks",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-39",
+     "questionType": "experienced",
+     "drill": {
+      "label": "type hints are not runtime checks",
+      "href": "/practice/python-de/q/type-hints-are-not-runtime-checks/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    }
+   ]
+  },
+  {
+   "id": "core-language-craft",
+   "title": "Core language craft: traps, iteration and records",
+   "intro": "The Python semantics underneath pipeline code — mutability, closures, copying, iteration and record types — lab-labelled, with the trap named before it bites.",
+   "units": [
+    {
+     "id": "python-mutable-default-arguments",
+     "concept": "Mutable default arguments",
+     "question": "In my lab build, why did rows from a previous call leak into the next batch when I used a list default?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Default objects are created once at function definition, so mutable defaults are shared across calls.",
+     "sixty": "Python evaluates default expressions once, when the def statement executes, and stores them on the function object. Appending to a list default therefore mutates state every later call inherits. The safe pattern is a None sentinel: create a fresh list inside the body when the argument is None, which makes each call own its accumulator. Worked proof: Code: def add(x, acc=[]): acc.append(x); return acc. Input add(1) then add(2) -> output [1] then [1, 2], not [2]. With acc=None and a fresh list inside, the second call returns [2].",
+     "proof": {
+      "label": "Mutable default arguments",
+      "code": "Code: def add(x, acc=[]): acc.append(x); return acc. Input add(1) then add(2) -> output [1] then [1, 2], not [2]. With acc=None and a fresh list inside, the second call returns [2].",
+      "note": "Code: def add(x, acc=[]): acc.append(x); return acc. Input add(1) then add(2) -> output [1] then [1, 2], not [2]. With acc=None and a fresh list inside, the second call returns [2]."
+     },
+     "wrongAnswer": "Python copies default arguments on every call, so a list default starts empty each time.",
+     "trap": "Is a tuple default safe?",
+     "trapAnswer": "Yes, because it cannot be mutated in place; rebinding a local name never touches the shared object.",
+     "followUps": [
+      {
+       "q": "What about a dict default used as a cache on purpose?",
+       "a": "That works but hides state; make the cache an explicit module-level or class-level object so its lifetime is visible."
+      },
+      {
+       "q": "How do I detect this in review?",
+       "a": "Search signatures for list, dict or set defaults and ask whether sharing is intended and documented."
+      }
+     ],
+     "drillPattern": "mutable-default-arguments",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-01",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "mutable default arguments",
+      "href": "/practice/python-de/q/mutable-default-arguments/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-late-binding-closures-in-loops",
+     "concept": "Late-binding closures in loops",
+     "question": "In my lab build, I built per-source validator functions in a loop and every one checked the last source. Why?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Closures capture variables, not values, so loop-built functions all see the final loop value.",
+     "sixty": "A nested function looks up free variables when it is called, not when it is defined. If the loop rebinds the same name each iteration, every closure reads the last binding. Binding the current value as a default argument, or building each function in a factory call with its own scope, freezes the intended value per function. Worked proof: Code: fs=[lambda: s for s in ['a','b','c']]; [f() for f in fs] -> ['c','c','c']. Input with lambda s=s: s -> output ['a','b','c']. Same loop, different capture moment.",
+     "proof": {
+      "label": "Late-binding closures in loops",
+      "code": "Code: fs=[lambda: s for s in ['a','b','c']]; [f() for f in fs] -> ['c','c','c']. Input with lambda s=s: s -> output ['a','b','c']. Same loop, different capture moment.",
+      "note": "Code: fs=[lambda: s for s in ['a','b','c']]; [f() for f in fs] -> ['c','c','c']. Input with lambda s=s: s -> output ['a','b','c']. Same loop, different capture moment."
+     },
+     "wrongAnswer": "Each lambda copies the loop variable at creation, so the bug must be in the data.",
+     "trap": "Does this affect comprehensions the same way?",
+     "trapAnswer": "Yes, a lambda created inside a comprehension still captures the iteration variable by reference.",
+     "followUps": [
+      {
+       "q": "When is late binding actually wanted?",
+       "a": "When the function should observe later updates, such as a callback reading current configuration."
+      },
+      {
+       "q": "How do I test for it?",
+       "a": "Build two functions with different inputs and assert both results, not just the last one created."
+      }
+     ],
+     "drillPattern": "late-binding-closures-in-loops",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-02",
+     "questionType": "practical",
+     "drill": {
+      "label": "late-binding closures in loops",
+      "href": "/practice/python-de/q/late-binding-closures-in-loops/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-identity-versus-equality",
+     "concept": "Identity versus equality",
+     "question": "Lab incident: my lab dedupe used identity checks and identical customer ids from two files were treated as different people. Explain.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Equality compares values; identity compares objects, and equal values need not be one object.",
+     "sixty": "The == operator asks whether two values are equal, honouring the type's comparison logic. The is operator asks whether two names point at the very same object in memory. Small integers and some strings may be interned or cached, which makes identity appear to work in toy tests, then fail on values parsed from files. Identity is correct only for singletons such as None. Worked proof: Code: a=int('1000'); b=int('1000'); input pair (a==b, a is b) -> output (True, False). Meanwhile x is None -> True, because None is a singleton.",
+     "proof": {
+      "label": "Identity versus equality",
+      "code": "Code: a=int('1000'); b=int('1000'); input pair (a==b, a is b) -> output (True, False). Meanwhile x is None -> True, because None is a singleton.",
+      "note": "Code: a=int('1000'); b=int('1000'); input pair (a==b, a is b) -> output (True, False). Meanwhile x is None -> True, because None is a singleton."
+     },
+     "wrongAnswer": "If two ids print the same, identity and equality must agree.",
+     "trap": "When is identity the right check?",
+     "trapAnswer": "For None, True and False singletons, and when you truly mean the same object, such as a sentinel.",
+     "followUps": [
+      {
+       "q": "Why did small test ids pass?",
+       "a": "CPython caches small integers, so equal small values often are the same object by accident."
+      },
+      {
+       "q": "What about comparing floats with equality?",
+       "a": "Values parsed identically compare equal, but computed floats need tolerance checks such as math.isclose."
+      }
+     ],
+     "drillPattern": "identity-versus-equality",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-03",
+     "questionType": "experienced",
+     "drill": {
+      "label": "identity versus equality",
+      "href": "/practice/python-de/q/identity-versus-equality/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-copy-versus-deepcopy-of-nested-records",
+     "concept": "Copy versus deepcopy of nested records",
+     "question": "In my lab build, I copied a parsed record, edited its nested address, and the original changed too. What copy depth do I need?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "A shallow copy duplicates the outer container but shares nested objects; deepcopy duplicates the whole graph.",
+     "sixty": "dict.copy and list slicing create a new outer container whose elements still reference the same nested dicts and lists. Mutating a nested structure through the copy is visible through the original. copy.deepcopy walks the object graph and duplicates nested containers, at a cost proportional to graph size. Often the better design is rebuilding only the branch you change, or treating records as immutable. Worked proof: Code: orig={'addr':{'city':'Hyd'}}; shallow=dict(orig); shallow['addr']['city']='Blr' -> orig city becomes 'Blr'. Input deepcopy then edit -> output original stays 'Hyd'.",
+     "proof": {
+      "label": "Copy versus deepcopy of nested records",
+      "code": "Code: orig={'addr':{'city':'Hyd'}}; shallow=dict(orig); shallow['addr']['city']='Blr' -> orig city becomes 'Blr'. Input deepcopy then edit -> output original stays 'Hyd'.",
+      "note": "Code: orig={'addr':{'city':'Hyd'}}; shallow=dict(orig); shallow['addr']['city']='Blr' -> orig city becomes 'Blr'. Input deepcopy then edit -> output original stays 'Hyd'."
+     },
+     "wrongAnswer": "Assignment and copy are identical, so the original changing proves a parser bug.",
+     "trap": "Is deepcopy always the safe default?",
+     "trapAnswer": "No, it is slow on large graphs and can fail on objects holding locks or connections.",
+     "followUps": [
+      {
+       "q": "How do I copy just one nested branch?",
+       "a": "Rebuild that branch explicitly, for example with a dict merge creating a new nested dict."
+      },
+      {
+       "q": "What about tuples containing lists?",
+       "a": "The tuple is immutable but the list inside it is still shared and mutable."
+      }
+     ],
+     "drillPattern": "copy-versus-deepcopy-of-nested-records",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-04",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "copy versus deepcopy of nested records",
+      "href": "/practice/python-de/q/copy-versus-deepcopy-of-nested-records/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-dict-insertion-order-and-updates",
+     "concept": "Dict insertion order and updates",
+     "question": "In my lab build, does updating an existing key move it to the end of a dict I use as an ordered column map?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Dicts preserve insertion order; updating an existing key keeps its original position.",
+     "sixty": "Since Python 3.7, dict iteration order is guaranteed to be insertion order. Assigning to an existing key replaces the value without moving the key, while deleting and re-inserting moves it to the end. This makes dict a reliable ordered map for column ordering, and also means order-sensitive output must be built deliberately rather than sorted by accident. Worked proof: Code: d={'a':1,'b':2}; d['a']=9; keys of d -> ['a','b']. Input del d['a']; d['a']=9 -> output ['b','a'].",
+     "proof": {
+      "label": "Dict insertion order and updates",
+      "code": "Code: d={'a':1,'b':2}; d['a']=9; keys of d -> ['a','b']. Input del d['a']; d['a']=9 -> output ['b','a'].",
+      "note": "Code: d={'a':1,'b':2}; d['a']=9; keys of d -> ['a','b']. Input del d['a']; d['a']=9 -> output ['b','a']."
+     },
+     "wrongAnswer": "Dict order is hash order, so column order in output files is effectively random.",
+     "trap": "Can I rely on order across Python versions?",
+     "trapAnswer": "Yes, it is a language guarantee from 3.7 onward, not an implementation accident.",
+     "followUps": [
+      {
+       "q": "How do I move a key to the end?",
+       "a": "Delete and re-insert it, or use OrderedDict.move_to_end when that operation is frequent."
+      },
+      {
+       "q": "Does equality consider order?",
+       "a": "No, two dicts with same pairs in different order compare equal."
+      }
+     ],
+     "drillPattern": "dict-insertion-order-and-updates",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-05",
+     "questionType": "practical",
+     "drill": {
+      "label": "dict insertion order and updates",
+      "href": "/practice/python-de/q/dict-insertion-order-and-updates/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-set-reconciliation-between-extracts",
+     "concept": "Set reconciliation between extracts",
+     "question": "Lab incident: my lab reconciliation compared row counts only and missed swapped ids. How do set operations expose the truth?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Difference and intersection on id sets show exactly which ids are missing, extra, or shared.",
+     "sixty": "Equal counts can hide completely different membership. Converting id columns to sets enables direct questions: source minus target lists missing ids, target minus source lists unexpected ids, and intersection size measures true overlap. Sets also collapse duplicates, so compare counts before and after set construction to detect duplicate ids separately. Worked proof: Code: src={1,2,3,4}; tgt={1,2,5,6}; input src-tgt, tgt-src -> output {3,4} and {5,6}, although both counts equal four.",
+     "proof": {
+      "label": "Set reconciliation between extracts",
+      "code": "Code: src={1,2,3,4}; tgt={1,2,5,6}; input src-tgt, tgt-src -> output {3,4} and {5,6}, although both counts equal four.",
+      "note": "Code: src={1,2,3,4}; tgt={1,2,5,6}; input src-tgt, tgt-src -> output {3,4} and {5,6}, although both counts equal four."
+     },
+     "wrongAnswer": "Equal row counts prove the same ids arrived.",
+     "trap": "What if ids repeat legitimately?",
+     "trapAnswer": "Use Counter subtraction instead, which preserves multiplicity while still naming differences.",
+     "followUps": [
+      {
+       "q": "How large can id sets grow safely?",
+       "a": "Millions of ids fit comfortably; beyond that, hash-partition both sides and reconcile per bucket."
+      },
+      {
+       "q": "Should I reconcile on ids alone?",
+       "a": "Ids prove membership; add a row-hash comparison for shared ids to prove content too."
+      }
+     ],
+     "drillPattern": "set-reconciliation-between-extracts",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-06",
+     "questionType": "experienced",
+     "drill": {
+      "label": "set reconciliation between extracts",
+      "href": "/practice/python-de/q/set-reconciliation-between-extracts/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-multi-key-sorting-with-tuples-and-stability",
+     "concept": "Multi-key sorting with tuples and stability",
+     "question": "In my lab build, how do I sort events by account ascending and timestamp descending without a comparator?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Sort keys as tuples handle mixed directions by negating numeric fields or sorting in stable passes.",
+     "sixty": "Python sorts are stable: equal elements keep their previous order. That enables multi-pass sorting from least to most significant key, each pass using its own reverse flag. For numeric fields, negating the value inside a tuple key achieves descending order in one pass. Strings cannot be negated, so stable passes are the general tool for mixed directions. Worked proof: Code: rows=[('a',2),('b',1),('a',5)]; sorted(rows, key=lambda r:(r[0],-r[1])) -> [('a',5),('a',2),('b',1)]. Input order within equal keys is preserved.",
+     "proof": {
+      "label": "Multi-key sorting with tuples and stability",
+      "code": "Code: rows=[('a',2),('b',1),('a',5)]; sorted(rows, key=lambda r:(r[0],-r[1])) -> [('a',5),('a',2),('b',1)]. Input order within equal keys is preserved.",
+      "note": "Code: rows=[('a',2),('b',1),('a',5)]; sorted(rows, key=lambda r:(r[0],-r[1])) -> [('a',5),('a',2),('b',1)]. Input order within equal keys is preserved."
+     },
+     "wrongAnswer": "Reverse=True on a tuple key reverses only the last element.",
+     "trap": "Why does stability matter beyond sorting?",
+     "trapAnswer": "It lets earlier passes act as tie-breakers and preserves arrival order for equal keys.",
+     "followUps": [
+      {
+       "q": "Can I sort datetimes descending in a tuple?",
+       "a": "Use the timestamp epoch negated, or a stable pre-sort by time descending then sort by account."
+      },
+      {
+       "q": "What does key compute cost look like?",
+       "a": "The key function runs once per element, not once per comparison."
+      }
+     ],
+     "drillPattern": "multi-key-sorting-with-tuples-and-stability",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-07",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "multi-key sorting with tuples and stability",
+      "href": "/practice/python-de/q/multi-key-sorting-with-tuples-and-stability/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-f-string-format-specs-and-debug-equals",
+     "concept": "f-string format specs and debug equals",
+     "question": "Lab incident: in my lab build, how do I format counts with thousands separators and log variable names without repeating them?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Format specs control padding, grouping and precision; the debug equals form prints name and value together.",
+     "sixty": "Inside an f-string, a colon introduces a format spec: comma groups thousands, .2f fixes decimals, width pads columns, and percent scales fractions. The debug form f'{count=}' emits the expression text plus its value, which removes a whole class of log lines where label and variable drift apart during refactoring. Worked proof: Code: count=1234567; ratio=0.873; input f'{count:,} {ratio:.1%}' -> '1,234,567 87.3%'. Input f'{count=}' -> \"count=1234567\".",
+     "proof": {
+      "label": "f-string format specs and debug equals",
+      "code": "Code: count=1234567; ratio=0.873; input f'{count:,} {ratio:.1%}' -> '1,234,567 87.3%'. Input f'{count=}' -> \"count=1234567\".",
+      "note": "Code: count=1234567; ratio=0.873; input f'{count:,} {ratio:.1%}' -> '1,234,567 87.3%'. Input f'{count=}' -> \"count=1234567\"."
+     },
+     "wrongAnswer": "Percent formatting multiplies by one hundred manually, so pre-scale the ratio first.",
+     "trap": "Can format specs use variables?",
+     "trapAnswer": "Yes, nested replacement fields allow dynamic width and precision from config.",
+     "followUps": [
+      {
+       "q": "When is logging percent-style better?",
+       "a": "In logging calls, lazy argument formatting avoids cost when the level is disabled."
+      },
+      {
+       "q": "How do I align a text column?",
+       "a": "Use left-align spec with width, for example f'{name:<12}'."
+      }
+     ],
+     "drillPattern": "f-string-format-specs-and-debug-equals",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-09",
+     "questionType": "experienced",
+     "drill": {
+      "label": "f-string format specs and debug equals",
+      "href": "/practice/python-de/q/f-string-format-specs-and-debug-equals/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-chainmap-for-layered-configuration",
+     "concept": "ChainMap for layered configuration",
+     "question": "In my lab build, how do I layer CLI overrides over environment over defaults without mutating any source?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "ChainMap looks keys up across layered mappings in order, leaving each source untouched.",
+     "sixty": "ChainMap searches its maps left to right and returns the first hit, so precedence is expressed by ordering: overrides, environment, defaults. Writes go to the first map only, which keeps defaults pristine. It is a view, not a merge, so later changes to underlying maps are visible, useful for live environment reads. Worked proof: Code: cfg=ChainMap({'limit':5},{'limit':50,'env':'lab'},{'limit':500}); input cfg['limit'], cfg['env'] -> output 5 and 'lab'. Defaults dict remains unchanged after cfg['limit']=7 writes to first map.",
+     "proof": {
+      "label": "ChainMap for layered configuration",
+      "code": "Code: cfg=ChainMap({'limit':5},{'limit':50,'env':'lab'},{'limit':500}); input cfg['limit'], cfg['env'] -> output 5 and 'lab'. Defaults dict remains unchanged after cfg['limit']=7 writes to first map.",
+      "note": "Code: cfg=ChainMap({'limit':5},{'limit':50,'env':'lab'},{'limit':500}); input cfg['limit'], cfg['env'] -> output 5 and 'lab'. Defaults dict remains unchanged after cfg['limit']=7 writes to first map."
+     },
+     "wrongAnswer": "Merging dicts with update order reversed gives the same layering with no downside.",
+     "trap": "When is a real merge better?",
+     "trapAnswer": "When you need a snapshot immune to later environment changes, or must serialise config.",
+     "followUps": [
+      {
+       "q": "How do I see which layer supplied a value?",
+       "a": "Inspect cfg.maps in order; the first map containing the key is the source."
+      },
+      {
+       "q": "Can ChainMap nest?",
+       "a": "Yes, new_child prepends a layer, handy for per-run overrides."
+      }
+     ],
+     "drillPattern": "chainmap-for-layered-configuration",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-17",
+     "questionType": "practical",
+     "drill": {
+      "label": "chainmap for layered configuration",
+      "href": "/practice/python-de/q/chainmap-for-layered-configuration/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-itertools-groupby-requires-sorted-input",
+     "concept": "itertools groupby requires sorted input",
+     "question": "Lab incident: in my lab build, groupby produced the same account in several groups. What precondition did I miss?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "groupby groups consecutive equal keys only, so input must be sorted by the grouping key first.",
+     "sixty": "itertools.groupby is a streaming run-length grouper, not a SQL GROUP BY. It starts a new group whenever the key changes, so unsorted input fragments one logical group into many. Sorting by the key first, or accumulating into a dict of lists, gives true grouping. Consume each group before advancing, because groups share the underlying iterator. Worked proof: Code: rows=[('a',1),('b',2),('a',3)]; input [(k,list(g)) for k,g in groupby(rows,itemgetter(0))] -> three groups a,b,a. Input after sorting by key -> two groups a with both rows, b.",
+     "proof": {
+      "label": "itertools groupby requires sorted input",
+      "code": "Code: rows=[('a',1),('b',2),('a',3)]; input [(k,list(g)) for k,g in groupby(rows,itemgetter(0))] -> three groups a,b,a. Input after sorting by key -> two groups a with both rows, b.",
+      "note": "Code: rows=[('a',1),('b',2),('a',3)]; input [(k,list(g)) for k,g in groupby(rows,itemgetter(0))] -> three groups a,b,a. Input after sorting by key -> two groups a with both rows, b."
+     },
+     "wrongAnswer": "groupby collects all matching keys regardless of position, like SQL.",
+     "trap": "When is dict accumulation better?",
+     "trapAnswer": "When input is unsorted or groups must be revisited after later groups are read.",
+     "followUps": [
+      {
+       "q": "Why must groups be consumed promptly?",
+       "a": "Advancing the outer iterator discards unread items from the previous group."
+      },
+      {
+       "q": "Memory profile of sorted groupby?",
+       "a": "Streaming after the sort; only one group is materialised at a time if consumed lazily."
+      }
+     ],
+     "drillPattern": "itertools-groupby-requires-sorted-input",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-18",
+     "questionType": "experienced",
+     "drill": {
+      "label": "itertools groupby requires sorted input",
+      "href": "/practice/python-de/q/itertools-groupby-requires-sorted-input/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-batched-iteration-for-bulk-writes",
+     "concept": "Batched iteration for bulk writes",
+     "question": "In my lab build, how do I chunk a row stream into fixed-size batches for executemany without loading everything?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "itertools.batched yields tuples of the requested size from any iterable, streaming.",
+     "sixty": "batched pulls items lazily and emits tuples of at most n, with a short final batch. That matches bulk-write APIs that want sequences of parameter rows, while memory stays proportional to batch size. On older versions, an islice loop achieves the same. Batch size trades round trips against transaction size and retry cost. Worked proof: Code: input list(batched(range(7),3)) -> [(0,1,2),(3,4,5),(6,)]. Feeding a generator of rows, each tuple goes straight to executemany; input stream length never materialises.",
+     "proof": {
+      "label": "Batched iteration for bulk writes",
+      "code": "Code: input list(batched(range(7),3)) -> [(0,1,2),(3,4,5),(6,)]. Feeding a generator of rows, each tuple goes straight to executemany; input stream length never materialises.",
+      "note": "Code: input list(batched(range(7),3)) -> [(0,1,2),(3,4,5),(6,)]. Feeding a generator of rows, each tuple goes straight to executemany; input stream length never materialises."
+     },
+     "wrongAnswer": "Slicing a list is the only way to batch, so rows must be loaded first.",
+     "trap": "What batch size is right?",
+     "trapAnswer": "Measure: larger cuts round trips but enlarges rollback and retry blast radius.",
+     "followUps": [
+      {
+       "q": "Why tuples not lists?",
+       "a": "batched returns tuples; executemany accepts any sequence of sequences."
+      },
+      {
+       "q": "How do I handle a failed batch?",
+       "a": "Log batch boundaries and row keys so the failing slice can be replayed alone."
+      }
+     ],
+     "drillPattern": "batched-iteration-for-bulk-writes",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-19",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "batched iteration for bulk writes",
+      "href": "/practice/python-de/q/batched-iteration-for-bulk-writes/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-accumulate-for-running-totals",
+     "concept": "accumulate for running totals",
+     "question": "In my lab build, how do I compute running balances without a manual loop variable?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "itertools.accumulate yields cumulative results of a binary function, defaulting to addition.",
+     "sixty": "accumulate applies a two-argument function cumulatively: each output combines the previous total with the next item. With addition it gives running sums; with max it gives running peaks; with a custom function it can carry running state. It is lazy, so it composes with streaming rows, and initial= seeds the starting value explicitly. Worked proof: Code: input list(accumulate([10,-3,5])) -> [10,7,12]. Input list(accumulate([3,9,4],max)) -> [3,9,9], the running maximum per position.",
+     "proof": {
+      "label": "accumulate for running totals",
+      "code": "Code: input list(accumulate([10,-3,5])) -> [10,7,12]. Input list(accumulate([3,9,4],max)) -> [3,9,9], the running maximum per position.",
+      "note": "Code: input list(accumulate([10,-3,5])) -> [10,7,12]. Input list(accumulate([3,9,4],max)) -> [3,9,9], the running maximum per position."
+     },
+     "wrongAnswer": "Running totals require a mutable loop variable; functional tools cannot carry state.",
+     "trap": "How does accumulate differ from reduce?",
+     "trapAnswer": "Reduce returns only the final value; accumulate yields every intermediate step.",
+     "followUps": [
+      {
+       "q": "Can the function carry tuples?",
+       "a": "Yes, state can be a tuple of sum and count, yielding running averages."
+      },
+      {
+       "q": "Floating point drift?",
+       "a": "Long accumulations accumulate rounding; use Decimal or math.fsum for final totals."
+      }
+     ],
+     "drillPattern": "accumulate-for-running-totals",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-20",
+     "questionType": "practical",
+     "drill": {
+      "label": "accumulate for running totals",
+      "href": "/practice/python-de/q/accumulate-for-running-totals/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-walrus-operator-in-chunked-reads",
+     "concept": "Walrus operator in chunked reads",
+     "question": "Lab incident: in my lab build, how do I read a stream in chunks and stop cleanly at end of file?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "The walrus operator binds the chunk inside the while condition, testing and keeping it in one place.",
+     "sixty": "Assignment expressions assign and yield a value, so while chunk := stream.read(n) reads, binds and truth-tests in one expression. Empty bytes signal end of stream and exit the loop. This removes the duplicated read before and inside the loop that classic patterns need, and the classic bug of forgetting one of them. Worked proof: Code: data=b'abcdef'; reading 2-byte chunks with while chunk := f.read(2) -> chunks [b'ab',b'cd',b'ef'], then b'' ends loop. Output length 3 chunks, no empty chunk processed.",
+     "proof": {
+      "label": "Walrus operator in chunked reads",
+      "code": "Code: data=b'abcdef'; reading 2-byte chunks with while chunk := f.read(2) -> chunks [b'ab',b'cd',b'ef'], then b'' ends loop. Output length 3 chunks, no empty chunk processed.",
+      "note": "Code: data=b'abcdef'; reading 2-byte chunks with while chunk := f.read(2) -> chunks [b'ab',b'cd',b'ef'], then b'' ends loop. Output length 3 chunks, no empty chunk processed."
+     },
+     "wrongAnswer": "Read once before the loop and again at its end; duplication is unavoidable.",
+     "trap": "Where else does walrus help?",
+     "trapAnswer": "Comprehension filters that compute a value and test it, avoiding double computation.",
+     "followUps": [
+      {
+       "q": "Readability risk?",
+       "a": "Overuse obscures flow; reserve it for read-test-use and compute-test-use shapes."
+      },
+      {
+       "q": "Does walrus work in if conditions?",
+       "a": "Yes, binding a match or lookup result while testing its truthiness."
+      }
+     ],
+     "drillPattern": "walrus-operator-in-chunked-reads",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-21",
+     "questionType": "experienced",
+     "drill": {
+      "label": "walrus operator in chunked reads",
+      "href": "/practice/python-de/q/walrus-operator-in-chunked-reads/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-match-statement-for-status-routing",
+     "concept": "match statement for status routing",
+     "question": "In my lab build, my lab router treated a new vendor status as success because my if-chain had a permissive else. How does match help?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Structural pattern matching routes on shape and value, with a wildcard case that can fail loudly.",
+     "sixty": "A match statement compares a subject against patterns: literals, captures, sequences and mappings. Routing status strings through literal cases makes the handled set explicit, and a wildcard case can quarantine unknown values instead of defaulting to success. Guards add conditions when shape alone is insufficient. Worked proof: Code: status='partial'; match status: case 'ok': load(); case 'partial': quarantine(); case _: raise. Input 'partial' -> quarantine path. Input 'new_state' -> wildcard raises instead of loading.",
+     "proof": {
+      "label": "match statement for status routing",
+      "code": "Code: status='partial'; match status: case 'ok': load(); case 'partial': quarantine(); case _: raise. Input 'partial' -> quarantine path. Input 'new_state' -> wildcard raises instead of loading.",
+      "note": "Code: status='partial'; match status: case 'ok': load(); case 'partial': quarantine(); case _: raise. Input 'partial' -> quarantine path. Input 'new_state' -> wildcard raises instead of loading."
+     },
+     "wrongAnswer": "A final else that loads is safe because vendors only add statuses rarely.",
+     "trap": "Match versus dict dispatch?",
+     "trapAnswer": "Dict dispatch suits pure value-to-function maps; match suits shape-based routing.",
+     "followUps": [
+      {
+       "q": "Can patterns match nested payloads?",
+       "a": "Yes, mapping and sequence patterns destructure while they match."
+      },
+      {
+       "q": "Performance concerns?",
+       "a": "Negligible at routing scale; clarity dominates."
+      }
+     ],
+     "drillPattern": "match-statement-for-status-routing",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-22",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "match statement for status routing",
+      "href": "/practice/python-de/q/match-statement-for-status-routing/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-enum-for-pipeline-states",
+     "concept": "Enum for pipeline states",
+     "question": "In my lab build, why model run states as an Enum instead of plain strings everywhere?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Enum members are named singletons; typos become attribute errors instead of silent new states.",
+     "sixty": "String states accept any spelling, so 'sucess' quietly becomes a distinct state no branch handles. An Enum defines the closed set once; referencing a misspelled member raises immediately, and iteration lists every state for reporting. Members can carry values for storage while code compares identity, and StrEnum keeps string compatibility where needed. Worked proof: Code: class State(Enum): OK='ok'; FAILED='failed'. Input State('ok') -> State.OK. Input State('sucess') -> ValueError, catching the typo at the boundary.",
+     "proof": {
+      "label": "Enum for pipeline states",
+      "code": "Code: class State(Enum): OK='ok'; FAILED='failed'. Input State('ok') -> State.OK. Input State('sucess') -> ValueError, catching the typo at the boundary.",
+      "note": "Code: class State(Enum): OK='ok'; FAILED='failed'. Input State('ok') -> State.OK. Input State('sucess') -> ValueError, catching the typo at the boundary."
+     },
+     "wrongAnswer": "Strings are self-documenting, so a closed set adds ceremony without safety.",
+     "trap": "How do I persist enum states?",
+     "trapAnswer": "Store member.value in the database and reconstruct with State(value) on read.",
+     "followUps": [
+      {
+       "q": "Can members carry behaviour?",
+       "a": "Yes, methods and properties on the enum class keep state logic beside definitions."
+      },
+      {
+       "q": "Flag versus Enum?",
+       "a": "Flag suits combinable options; Enum suits exactly-one states like run status."
+      }
+     ],
+     "drillPattern": "enum-for-pipeline-states",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-23",
+     "questionType": "practical",
+     "drill": {
+      "label": "enum for pipeline states",
+      "href": "/practice/python-de/q/enum-for-pipeline-states/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-namedtuple-versus-dataclass-records",
+     "concept": "NamedTuple versus dataclass records",
+     "question": "Lab incident: in my lab build, when is a NamedTuple the right row record instead of a dataclass?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "NamedTuple gives immutable, tuple-compatible records; dataclass gives mutable, richer objects.",
+     "sixty": "NamedTuple fields are accessed by name but the record is still a tuple: unpackable, comparable, hashable when fields are, and immutable. That suits parsed rows flowing through transforms. Dataclasses add mutability, defaults with factories, post-init validation and methods, suiting entities that evolve. Choosing is choosing whether a record is a value or an object with a lifecycle. Worked proof: Code: class Row(NamedTuple): id:int; amt:float. Input Row(1,2.5) unpacks to (1,2.5); input row.amt=9 -> AttributeError. Hash works for set membership dedupe.",
+     "proof": {
+      "label": "NamedTuple versus dataclass records",
+      "code": "Code: class Row(NamedTuple): id:int; amt:float. Input Row(1,2.5) unpacks to (1,2.5); input row.amt=9 -> AttributeError. Hash works for set membership dedupe.",
+      "note": "Code: class Row(NamedTuple): id:int; amt:float. Input Row(1,2.5) unpacks to (1,2.5); input row.amt=9 -> AttributeError. Hash works for set membership dedupe."
+     },
+     "wrongAnswer": "NamedTuple and dataclass are interchangeable; pick by whichever import is shorter.",
+     "trap": "Can NamedTuple have defaults?",
+     "trapAnswer": "Yes, field defaults are supported, including per-field default values.",
+     "followUps": [
+      {
+       "q": "Validation in NamedTuple?",
+       "a": "Override __new__ for checks, though dataclass post-init is more ergonomic."
+      },
+      {
+       "q": "Memory difference?",
+       "a": "NamedTuple is tuple-sized; slotted dataclass is close, plain dataclass larger."
+      }
+     ],
+     "drillPattern": "namedtuple-versus-dataclass-records",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-24",
+     "questionType": "experienced",
+     "drill": {
+      "label": "namedtuple versus dataclass records",
+      "href": "/practice/python-de/q/namedtuple-versus-dataclass-records/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-property-validation-for-config-objects",
+     "concept": "Property validation for config objects",
+     "question": "In my lab build, my lab config accepted a negative batch size and failed hours later. How do properties guard assignment?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "A property setter validates every assignment, so invalid values cannot enter the object.",
+     "sixty": "Properties intercept attribute access: the setter runs on each assignment, including construction if __init__ assigns through the property. Validation there means no code path can install a negative batch size, and failure occurs at the assignment site with context, not deep inside a later write. The getter can also compute derived values without storing them. Worked proof: Code: cfg.batch_size=-5 with a validating setter -> ValueError immediately. Input cfg.batch_size=500 -> stored. Failure moves from hour-later write to the line that set it.",
+     "proof": {
+      "label": "Property validation for config objects",
+      "code": "Code: cfg.batch_size=-5 with a validating setter -> ValueError immediately. Input cfg.batch_size=500 -> stored. Failure moves from hour-later write to the line that set it.",
+      "note": "Code: cfg.batch_size=-5 with a validating setter -> ValueError immediately. Input cfg.batch_size=500 -> stored. Failure moves from hour-later write to the line that set it."
+     },
+     "wrongAnswer": "Validate once in __init__; later assignments are trusted because code is reviewed.",
+     "trap": "Property versus dataclass field checks?",
+     "trapAnswer": "Dataclass post-init validates construction; properties also guard later assignment.",
+     "followUps": [
+      {
+       "q": "Performance cost?",
+       "a": "A function call per access; irrelevant for config, noticeable in hot loops."
+      },
+      {
+       "q": "Can setters transform values?",
+       "a": "Yes, normalising case or units centrally beats scattering conversions."
+      }
+     ],
+     "drillPattern": "property-validation-for-config-objects",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-25",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "property validation for config objects",
+      "href": "/practice/python-de/q/property-validation-for-config-objects/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-decorators-with-functools-wraps",
+     "concept": "Decorators with functools.wraps",
+     "question": "In my lab build, my timing decorator broke help text and function names in logs. What preserves identity?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "functools.wraps copies name, docstring and metadata from the wrapped function to the wrapper.",
+     "sixty": "A decorator replaces a function with a wrapper; without wraps, introspection sees the wrapper's name and docstring, confusing logs, help and frameworks that route by name. wraps copies __name__, __doc__, __module__ and updates __dict__, and sets __wrapped__ so inspect can unwrap. It costs one line and should be reflexive. Worked proof: Code: @timed def load(): ...; input load.__name__ without wraps -> 'wrapper'; with @wraps(func) inside timed -> 'load'. Help text likewise survives.",
+     "proof": {
+      "label": "Decorators with functools.wraps",
+      "code": "Code: @timed def load(): ...; input load.__name__ without wraps -> 'wrapper'; with @wraps(func) inside timed -> 'load'. Help text likewise survives.",
+      "note": "Code: @timed def load(): ...; input load.__name__ without wraps -> 'wrapper'; with @wraps(func) inside timed -> 'load'. Help text likewise survives."
+     },
+     "wrongAnswer": "Renaming the wrapper manually after decoration is equivalent and clearer.",
+     "trap": "Does wraps preserve signatures?",
+     "trapAnswer": "inspect.signature follows __wrapped__, so parameter display stays accurate.",
+     "followUps": [
+      {
+       "q": "Decorators with arguments?",
+       "a": "They add a factory layer: decorator(args) returns the actual decorator."
+      },
+      {
+       "q": "Stacking order?",
+       "a": "Decorators apply bottom-up; the closest to the function wraps first."
+      }
+     ],
+     "drillPattern": "decorators-with-functools-wraps",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-26",
+     "questionType": "practical",
+     "drill": {
+      "label": "decorators with functools.wraps",
+      "href": "/practice/python-de/q/decorators-with-functools-wraps/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-yield-from-delegation",
+     "concept": "yield from delegation",
+     "question": "Lab incident: in my lab build, how do I compose generators for nested partitions without manual forwarding loops?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "yield from delegates iteration to a sub-generator, forwarding values and completion automatically.",
+     "sixty": "yield from iterable emits each item of the sub-iterable as if the outer generator produced it. For sub-generators it also forwards send, throw and close, and captures the sub-generator's return value. Flattening nested partition streams becomes one line per level instead of a nested loop with manual yields. Worked proof: Code: def all_rows(parts): for p in parts: yield from p. Input parts=[[1,2],[3]] -> output list [1,2,3]. Manual equivalent needs inner loop plus yield per item.",
+     "proof": {
+      "label": "yield from delegation",
+      "code": "Code: def all_rows(parts): for p in parts: yield from p. Input parts=[[1,2],[3]] -> output list [1,2,3]. Manual equivalent needs inner loop plus yield per item.",
+      "note": "Code: def all_rows(parts): for p in parts: yield from p. Input parts=[[1,2],[3]] -> output list [1,2,3]. Manual equivalent needs inner loop plus yield per item."
+     },
+     "wrongAnswer": "A list comprehension flattening everything first is equivalent for streaming inputs.",
+     "trap": "Does yield from work on lists?",
+     "trapAnswer": "Yes, any iterable; delegation extras apply when it is a generator.",
+     "followUps": [
+      {
+       "q": "Return value capture?",
+       "a": "result = yield from sub() receives the sub-generator's return value."
+      },
+      {
+       "q": "Exception propagation?",
+       "a": "Exceptions in the sub-generator surface at the yield from point in the caller."
+      }
+     ],
+     "drillPattern": "yield-from-delegation",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-27",
+     "questionType": "experienced",
+     "drill": {
+      "label": "yield from delegation",
+      "href": "/practice/python-de/q/yield-from-delegation/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-dataclass-field-default-factory",
+     "concept": "dataclass field default_factory",
+     "question": "In my lab build, my lab dataclass shared one list across instances and edits bled between records. Which field option fixes it?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "default_factory builds a fresh mutable default per instance instead of sharing one.",
+     "sixty": "Dataclasses forbid mutable defaults directly, raising at class definition, because sharing is almost never intended. field(default_factory=list) calls the factory for each new instance, giving private lists or dicts. The factory can be any zero-argument callable, including a lambda returning a prefilled structure. Worked proof: Code: @dataclass class Batch: rows:list=field(default_factory=list). Input a=Batch(); a.rows.append(1); b=Batch() -> b.rows is []. Shared-default version would show [1] in both, and plain =[] raises ValueError.",
+     "proof": {
+      "label": "dataclass field default_factory",
+      "code": "Code: @dataclass class Batch: rows:list=field(default_factory=list). Input a=Batch(); a.rows.append(1); b=Batch() -> b.rows is []. Shared-default version would show [1] in both, and plain =[] raises ValueError.",
+      "note": "Code: @dataclass class Batch: rows:list=field(default_factory=list). Input a=Batch(); a.rows.append(1); b=Batch() -> b.rows is []. Shared-default version would show [1] in both, and plain =[] raises ValueError."
+     },
+     "wrongAnswer": "Dataclasses copy mutable defaults automatically, so sharing cannot happen.",
+     "trap": "Factory for dict defaults?",
+     "trapAnswer": "default_factory=dict, or a function returning the desired initial mapping.",
+     "followUps": [
+      {
+       "q": "Frozen dataclass with list field?",
+       "a": "Frozen blocks reassignment, but the list contents remain mutable."
+      },
+      {
+       "q": "Init=False fields?",
+       "a": "Derived fields excluded from constructor, set in post-init instead."
+      }
+     ],
+     "drillPattern": "dataclass-field-default-factory",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-T3-40",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "dataclass field default_factory",
+      "href": "/practice/python-de/q/dataclass-field-default-factory/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   }
  ],
- "checked": "Checked against vendor docs 23 Dec 2026 · Lab-labelled patterns, not production war stories · Code is illustrative unless labelled lab-verified."
+ "checked": "Checked against vendor docs 23 Dec 2026 · Lab-labelled patterns, not production war stories · Code is illustrative unless labelled lab-verified. · New 24 Dec 2026 units are AI-assisted · pending human review."
 }

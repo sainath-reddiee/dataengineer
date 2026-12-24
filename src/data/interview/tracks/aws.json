@@ -1556,6 +1556,494 @@
      "slotId": "AWS-W2-25",
      "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-s3-batch-operations-manifests-and-completion-reports",
+     "concept": "S3 Batch Operations manifests and completion reports",
+     "question": "In my lab build, millions of existing objects need a tag added. How do I run and prove that safely?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Use Batch Operations with a manifest, a dry-run style check, and the completion report as proof.",
+     "sixty": "S3 Batch Operations performs operations such as copy, tag, restore or Lambda invocation over a manifest of objects, which can come from an Inventory report or a CSV or JSON list. The job runs asynchronously with progress tracking, retries for failed tasks, and a completion report listing per-object success or failure. A confirmation step and IAM role scoping limit blast radius. It suits one-off remediation over existing objects, unlike lifecycle rules that act continuously. Worked proof: Lab manifest lists 2,000,000 objects. The job tags 1,999,940, reports 60 failures with reasons, and a follow-up job over only the failed keys succeeds. Counts reconcile: manifest equals succeeded plus failed, with the report stored beside the change record.",
+     "proof": {
+      "label": "S3 Batch Operations manifests and completion reports",
+      "code": "Lab manifest lists 2,000,000 objects. The job tags 1,999,940, reports 60 failures with reasons, and a follow-up job over only the failed keys succeeds. Counts reconcile: manifest equals succeeded plus failed, with the report stored beside the change record.",
+      "note": "Lab manifest lists 2,000,000 objects. The job tags 1,999,940, reports 60 failures with reasons, and a follow-up job over only the failed keys succeeds. Counts reconcile: manifest equals succeeded plus failed, with the report stored beside the change record."
+     },
+     "wrongAnswer": "List the bucket and tag objects in a script loop; it is simpler and equally auditable at scale.",
+     "trap": "Batch Operations versus lifecycle rules?",
+     "trapAnswer": "Lifecycle rules are continuous policy for transitions and expiry; Batch Operations is a one-time job over a defined object set.",
+     "followUps": [
+      {
+       "q": "Manifest from Inventory freshness?",
+       "a": "Inventory is a periodic snapshot, so very recent objects may be missing; the manifest timestamp bounds what the job covers."
+      },
+      {
+       "q": "Lambda operation per object?",
+       "a": "Possible, but per-object invocation cost and timeouts must be modelled; built-in operations are cheaper when they fit."
+      }
+     ],
+     "drillPattern": "s3-batch-operations-manifests-and-completion-reports",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-03",
+     "questionType": "practical",
+     "drill": {
+      "label": "s3 batch operations manifests and completion reports",
+      "href": "/practice/aws-de-associate/q/s3-batch-operations-manifests-and-completion-reports/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-redshift-data-sharing-across-clusters",
+     "concept": "Redshift data sharing across clusters",
+     "question": "In my lab build, a second team needs live read access to warehouse tables without copying them. What fits?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Data sharing gives live, read-only access to shared objects without copying or moving the data.",
+     "sixty": "Amazon Redshift data sharing lets a producer cluster or serverless namespace share databases, schemas, tables and views with consumer clusters or accounts. Consumers query live data with their own compute, so heavy consumer queries do not consume producer resources. Sharing is read-only for consumers, and access is granted and revoked centrally. It suits cross-team or cross-account read access where copies would go stale. Views can restrict shared columns and rows before exposure. Worked proof: Lab producer shares a curated schema; the consumer runs a heavy aggregation on its own compute while producer query latency stays flat. Revoking the share makes consumer queries fail immediately in the test, proving access is live-controlled rather than copied.",
+     "proof": {
+      "label": "Redshift data sharing across clusters",
+      "code": "Lab producer shares a curated schema; the consumer runs a heavy aggregation on its own compute while producer query latency stays flat. Revoking the share makes consumer queries fail immediately in the test, proving access is live-controlled rather than copied.",
+      "note": "Lab producer shares a curated schema; the consumer runs a heavy aggregation on its own compute while producer query latency stays flat. Revoking the share makes consumer queries fail immediately in the test, proving access is live-controlled rather than copied."
+     },
+     "wrongAnswer": "Unload to S3 nightly and reload into the consumer; copies are the only way to isolate compute.",
+     "trap": "Producer paused or resizing?",
+     "trapAnswer": "Consumers depend on producer availability for the shared data, so maintenance windows must be coordinated across teams.",
+     "followUps": [
+      {
+       "q": "Row-level restriction?",
+       "a": "Share views that filter rows and columns instead of base tables when consumers should see only a slice."
+      },
+      {
+       "q": "Cost attribution?",
+       "a": "Consumers pay for their own compute; the producer pays storage, which makes chargeback conversations explicit."
+      }
+     ],
+     "drillPattern": "redshift-data-sharing-across-clusters",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-06",
+     "questionType": "practical",
+     "drill": {
+      "label": "redshift data sharing across clusters",
+      "href": "/practice/aws-de-associate/q/redshift-data-sharing-across-clusters/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-dynamodb-ttl-expiry-behaviour",
+     "concept": "DynamoDB TTL expiry behaviour",
+     "question": "In my lab build, session items should disappear after expiry. What does DynamoDB TTL actually guarantee?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "TTL deletes expired items eventually, not at the exact expiry second, so readers must filter expired items.",
+     "sixty": "Time to Live marks an attribute holding epoch seconds; DynamoDB background processes delete items after that time, typically within a few days, without consuming write capacity. Because deletion is eventual, expired items can still appear in reads and indexes until removed, so applications should filter on the expiry attribute. TTL deletions appear in Streams as system deletes if streams are enabled. TTL suits session and cache-like data, not precise legal deletion deadlines. Worked proof: Lab table with 100,000 items expiring at noon: reads at 12:05 still return some expired items, so the reader filters expiry greater than now and returns zero stale sessions. Background deletion later removes the items at no write cost, verified by item count falling over the following day.",
+     "proof": {
+      "label": "DynamoDB TTL expiry behaviour",
+      "code": "Lab table with 100,000 items expiring at noon: reads at 12:05 still return some expired items, so the reader filters expiry greater than now and returns zero stale sessions. Background deletion later removes the items at no write cost, verified by item count falling over the following day.",
+      "note": "Lab table with 100,000 items expiring at noon: reads at 12:05 still return some expired items, so the reader filters expiry greater than now and returns zero stale sessions. Background deletion later removes the items at no write cost, verified by item count falling over the following day."
+     },
+     "wrongAnswer": "TTL deletes each item at the exact second stored, so no read-side filtering is ever needed.",
+     "trap": "TTL and global secondary indexes?",
+     "trapAnswer": "Expired items remain in indexes until background deletion removes them, so index queries need the same expiry filter.",
+     "followUps": [
+      {
+       "q": "Legal erasure deadline?",
+       "a": "Eventual TTL deletion is too imprecise; explicit deletes with audit proof fit regulated erasure better."
+      },
+      {
+       "q": "TTL attribute format?",
+       "a": "It must be a number in epoch seconds; strings or millisecond values silently fail to expire as intended."
+      }
+     ],
+     "drillPattern": "dynamodb-ttl-expiry-behaviour",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-07",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "dynamodb ttl expiry behaviour",
+      "href": "/practice/aws-de-associate/q/dynamodb-ttl-expiry-behaviour/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-s3-inventory-manifests-for-bucket-audit",
+     "concept": "S3 Inventory manifests for bucket audit",
+     "question": "In my lab build, auditing a huge bucket by listing it is slow and incomplete. What does S3 Inventory give me?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Inventory delivers scheduled CSV, ORC or Parquet manifests of objects and metadata without listing calls.",
+     "sixty": "S3 Inventory produces daily or weekly reports listing objects with metadata such as size, storage class, encryption and replication status, delivered to a destination bucket. Reports can cover all versions or current versions only, and can be queried with Athena. This replaces expensive recursive listing for audit, cost analysis and as input manifests for Batch Operations. Inventory is a snapshot at generation time, not a live view, so very recent changes appear in later reports. Worked proof: Lab bucket with 8 million objects: the Inventory Parquet report answers storage-class and encryption questions through Athena in seconds, and a filtered extract becomes the manifest for a remediation job. A listing script in the same lab takes over an hour and still races with concurrent writes.",
+     "proof": {
+      "label": "S3 Inventory manifests for bucket audit",
+      "code": "Lab bucket with 8 million objects: the Inventory Parquet report answers storage-class and encryption questions through Athena in seconds, and a filtered extract becomes the manifest for a remediation job. A listing script in the same lab takes over an hour and still races with concurrent writes.",
+      "note": "Lab bucket with 8 million objects: the Inventory Parquet report answers storage-class and encryption questions through Athena in seconds, and a filtered extract becomes the manifest for a remediation job. A listing script in the same lab takes over an hour and still races with concurrent writes."
+     },
+     "wrongAnswer": "Inventory is a live query API, so results always reflect writes from the last second.",
+     "trap": "Inventory versus Storage Lens?",
+     "trapAnswer": "Inventory is object-level detail for action; Storage Lens is aggregated usage and activity metrics for trends.",
+     "followUps": [
+      {
+       "q": "Report destination security?",
+       "a": "The destination bucket holds a full object map, so it needs strict access control and encryption."
+      },
+      {
+       "q": "Version coverage choice?",
+       "a": "All-versions reports expose delete markers and old versions, which audits need but simple counts may not."
+      }
+     ],
+     "drillPattern": "s3-inventory-manifests-for-bucket-audit",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-01",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-s3-express-one-zone-directory-buckets",
+     "concept": "S3 Express One Zone directory buckets",
+     "question": "In my lab build, a latency-sensitive workload hammers one prefix. When does Express One Zone fit, and what is the risk?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Express One Zone trades single-AZ durability for much lower latency; use it only where data is reproducible.",
+     "sixty": "S3 Express One Zone stores data in a single Availability Zone in directory buckets, delivering single-digit millisecond latency and high request rates for hot data. The trade-off is resilience: data is not replicated across zones, so an AZ event can make it unavailable or lost. It suits caches, intermediate analytics data and reproducible working sets, with the authoritative copy in standard S3. Session-based authentication reduces request overhead. Cost per request and storage differ from standard classes and must be modelled. Worked proof: Lab feature-store cache on Express One Zone serves reads at a few milliseconds versus tens from standard storage, and a rebuild job can regenerate the whole cache from the lake in 20 minutes. That reproducibility, proven by drill, is what makes single-AZ risk acceptable in the design.",
+     "proof": {
+      "label": "S3 Express One Zone directory buckets",
+      "code": "Lab feature-store cache on Express One Zone serves reads at a few milliseconds versus tens from standard storage, and a rebuild job can regenerate the whole cache from the lake in 20 minutes. That reproducibility, proven by drill, is what makes single-AZ risk acceptable in the design.",
+      "note": "Lab feature-store cache on Express One Zone serves reads at a few milliseconds versus tens from standard storage, and a rebuild job can regenerate the whole cache from the lake in 20 minutes. That reproducibility, proven by drill, is what makes single-AZ risk acceptable in the design."
+     },
+     "wrongAnswer": "Express One Zone is strictly better storage, so authoritative data should move there for speed.",
+     "trap": "What data must never live only there?",
+     "trapAnswer": "Anything irreplaceable or compliance-bound; the authoritative copy belongs in multi-AZ storage with versioning.",
+     "followUps": [
+      {
+       "q": "Directory bucket naming?",
+       "a": "Directory buckets have their own naming and are tied to one AZ; applications must handle that placement explicitly."
+      },
+      {
+       "q": "Cost shape?",
+       "a": "Lower latency comes with different request and storage pricing, so hot small-object workloads need real modelling."
+      }
+     ],
+     "drillPattern": "s3-express-one-zone-directory-buckets",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-03",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-snowball-edge-offline-transfer-decision",
+     "concept": "Snowball Edge offline transfer decision",
+     "question": "In my lab build, a site with poor bandwidth holds 80 TB to move once. When does Snowball Edge beat network transfer?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Compare transfer time honestly: if the network needs weeks, shipped devices win despite logistics overhead.",
+     "sixty": "AWS Snowball Edge devices ship to the site, load data locally at LAN speed, and return to AWS for ingestion into S3, with encryption and chain-of-custody tracking. The decision is arithmetic: dataset size divided by sustained bandwidth versus device logistics time, plus cost per device and data-transfer charges avoided. Ongoing replication still needs network or DataSync. Devices suit one-off bulk migration from poorly connected sites, not continuous feeds. Worked proof: Lab calculation: 80 TB over a sustained 100 Mbps link needs roughly 74 days of perfect utilisation, which never happens. Two Snowball Edge devices load in days and ingest within the project window. The same maths at 2 TB would favour network transfer, which is why size and bandwidth decide.",
+     "proof": {
+      "label": "Snowball Edge offline transfer decision",
+      "code": "Lab calculation: 80 TB over a sustained 100 Mbps link needs roughly 74 days of perfect utilisation, which never happens. Two Snowball Edge devices load in days and ingest within the project window. The same maths at 2 TB would favour network transfer, which is why size and bandwidth decide.",
+      "note": "Lab calculation: 80 TB over a sustained 100 Mbps link needs roughly 74 days of perfect utilisation, which never happens. Two Snowball Edge devices load in days and ingest within the project window. The same maths at 2 TB would favour network transfer, which is why size and bandwidth decide."
+     },
+     "wrongAnswer": "Physical transfer is always faster, so network options need no calculation for bulk data.",
+     "trap": "Encryption and custody?",
+     "trapAnswer": "Devices encrypt data and track custody; keys and unlock credentials must be managed as secrets.",
+     "followUps": [
+      {
+       "q": "Data validation after ingest?",
+       "a": "Checksums and object counts reconcile device manifests against S3 after ingestion completes."
+      },
+      {
+       "q": "Continuous feed from the site?",
+       "a": "Snowball is one-off; ongoing change needs network replication or scheduled incremental transfers afterwards."
+      }
+     ],
+     "drillPattern": "snowball-edge-offline-transfer-decision",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-09",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-storage-gateway-file-gateway-cache-design",
+     "concept": "Storage Gateway File Gateway cache design",
+     "question": "In my lab build, on-premises applications write files that must land in S3 with local-speed access. What does File Gateway do?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "File Gateway presents NFS or SMB shares backed by S3, caching hot data locally for low-latency access.",
+     "sixty": "AWS Storage Gateway File Gateway exposes file shares whose files are stored as S3 objects, with a local cache for frequently accessed data and asynchronous upload to S3. It suits hybrid workloads where applications expect a filesystem but data should durably land in S3 for analytics. Cache sizing, upload bandwidth and refresh behaviour determine consistency: files written directly to S3 appear in the share only after cache refresh. Versioning and lifecycle on the bucket apply as usual. Worked proof: Lab ingest share receives 500 GB daily from instruments; local cache absorbs writes at LAN speed while uploads drain to S3 over the WAN. Analytics query the landed objects next morning. A direct-to-S3 file appears in the share after a scheduled cache refresh, which the runbook documents so nobody calls it data loss.",
+     "proof": {
+      "label": "Storage Gateway File Gateway cache design",
+      "code": "Lab ingest share receives 500 GB daily from instruments; local cache absorbs writes at LAN speed while uploads drain to S3 over the WAN. Analytics query the landed objects next morning. A direct-to-S3 file appears in the share after a scheduled cache refresh, which the runbook documents so nobody calls it data loss.",
+      "note": "Lab ingest share receives 500 GB daily from instruments; local cache absorbs writes at LAN speed while uploads drain to S3 over the WAN. Analytics query the landed objects next morning. A direct-to-S3 file appears in the share after a scheduled cache refresh, which the runbook documents so nobody calls it data loss."
+     },
+     "wrongAnswer": "File Gateway is a synchronous mirror, so every write is instantly durable in S3 before acknowledgement.",
+     "trap": "Cache eviction behaviour?",
+     "trapAnswer": "Least-recently-used data leaves cache but remains in S3; reads then fetch over the WAN with higher latency.",
+     "followUps": [
+      {
+       "q": "SMB versus NFS choice?",
+       "a": "Match the client estate: Windows applications use SMB with Active Directory integration, Linux uses NFS."
+      },
+      {
+       "q": "Bandwidth throttling?",
+       "a": "Upload bandwidth can be scheduled and throttled so replication does not saturate the site link during business hours."
+      }
+     ],
+     "drillPattern": "storage-gateway-file-gateway-cache-design",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-10",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-documentdb-change-streams-resume-tokens",
+     "concept": "DocumentDB change streams resume tokens",
+     "question": "In my lab build, changes from a document database must feed analytics without full scans. How do change streams resume safely?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Persist the resume token after processing so restarts continue from the last acknowledged change.",
+     "sixty": "Amazon DocumentDB change streams emit insert, update and delete events for a collection, database or cluster, each with a resume token. Consumers store the token durably after successfully processing events; on restart they resume from that token instead of rescanning or missing changes. Retention of change events is time-bounded, so a consumer down longer than retention must resnapshot. Ordering and duplicate handling still belong to the consumer design. Worked proof: Lab consumer processes 50,000 change events, crashes, and resumes from the stored token with zero missed updates and a handful of duplicates deduped by document id and version. A second drill pauses the consumer beyond retention, forcing the documented resnapshot path instead of silent gaps.",
+     "proof": {
+      "label": "DocumentDB change streams resume tokens",
+      "code": "Lab consumer processes 50,000 change events, crashes, and resumes from the stored token with zero missed updates and a handful of duplicates deduped by document id and version. A second drill pauses the consumer beyond retention, forcing the documented resnapshot path instead of silent gaps.",
+      "note": "Lab consumer processes 50,000 change events, crashes, and resumes from the stored token with zero missed updates and a handful of duplicates deduped by document id and version. A second drill pauses the consumer beyond retention, forcing the documented resnapshot path instead of silent gaps."
+     },
+     "wrongAnswer": "Change streams replay from the beginning automatically, so token storage is unnecessary bookkeeping.",
+     "trap": "Token storage timing?",
+     "trapAnswer": "Store the token only after the event is durably processed; storing earlier risks skipping events on crash.",
+     "followUps": [
+      {
+       "q": "Retention window planning?",
+       "a": "Consumer downtime budget must stay inside change-event retention, with alarms well before expiry."
+      },
+      {
+       "q": "Full document on update?",
+       "a": "Update events may carry only changed fields unless full-document lookup is configured, affecting downstream design."
+      }
+     ],
+     "drillPattern": "documentdb-change-streams-resume-tokens",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-20",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-aurora-serverless-v2-capacity-scaling",
+     "concept": "Aurora Serverless v2 capacity scaling",
+     "question": "In my lab build, a database workload is idle at night and busy by day. How does Aurora Serverless v2 scaling behave?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Capacity scales in fine ACU increments with load, between configured minimum and maximum bounds.",
+     "sixty": "Aurora Serverless v2 adjusts database capacity in Aurora Capacity Units, scaling up and down in small increments as load changes, within minimum and maximum ACU settings. It suits variable workloads that would waste provisioned instances at idle or throttle at peak. Scaling is fast but not magic: sudden spikes, connection storms and minimum-capacity floors affect behaviour and cost. Readers can scale independently. Billing follows consumed ACUs, so idle minimums still cost money. Worked proof: Lab workload ranges from near-idle overnight to heavy daytime queries: capacity tracks between 2 and 32 ACUs, and cost falls versus a fixed instance sized for peak. A load test spike shows brief latency while scaling catches up, so the minimum is raised before the known morning ramp.",
+     "proof": {
+      "label": "Aurora Serverless v2 capacity scaling",
+      "code": "Lab workload ranges from near-idle overnight to heavy daytime queries: capacity tracks between 2 and 32 ACUs, and cost falls versus a fixed instance sized for peak. A load test spike shows brief latency while scaling catches up, so the minimum is raised before the known morning ramp.",
+      "note": "Lab workload ranges from near-idle overnight to heavy daytime queries: capacity tracks between 2 and 32 ACUs, and cost falls versus a fixed instance sized for peak. A load test spike shows brief latency while scaling catches up, so the minimum is raised before the known morning ramp."
+     },
+     "wrongAnswer": "Serverless capacity is infinite and instant, so minimum and maximum settings never matter.",
+     "trap": "Minimum ACU trade?",
+     "trapAnswer": "Higher minimums cost more at idle but absorb ramps faster; lower minimums save money with slower response to spikes.",
+     "followUps": [
+      {
+       "q": "Connection management?",
+       "a": "Scaling compute does not fix connection storms; pooling still matters for many-client workloads."
+      },
+      {
+       "q": "Reader scaling?",
+       "a": "Readers scale separately, letting read-heavy reporting grow without enlarging the writer."
+      }
+     ],
+     "drillPattern": "aurora-serverless-v2-capacity-scaling",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-21",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-rds-proxy-connection-pooling",
+     "concept": "RDS Proxy connection pooling",
+     "question": "In my lab build, hundreds of Lambda functions exhaust database connections during bursts. What does RDS Proxy fix?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "RDS Proxy pools and multiplexes connections so many clients share fewer database connections safely.",
+     "sixty": "Amazon RDS Proxy sits between applications and RDS or Aurora databases, pooling connections so bursty serverless clients do not overwhelm the database with connection churn. It handles failover by redirecting connections to the new writer with less disruption, enforces IAM authentication options, and can pin sessions when features require it. Pooling trades some session-state flexibility: prepared statements, temporary tables and session variables can force pinning and reduce multiplexing benefits. Worked proof: Lab burst of 500 concurrent Lambda invocations previously opened hundreds of database connections and caused failures. Behind RDS Proxy the database sees a bounded pool of about 50 connections, queries succeed, and a failover drill reconnects clients without the error storm seen in direct mode.",
+     "proof": {
+      "label": "RDS Proxy connection pooling",
+      "code": "Lab burst of 500 concurrent Lambda invocations previously opened hundreds of database connections and caused failures. Behind RDS Proxy the database sees a bounded pool of about 50 connections, queries succeed, and a failover drill reconnects clients without the error storm seen in direct mode.",
+      "note": "Lab burst of 500 concurrent Lambda invocations previously opened hundreds of database connections and caused failures. Behind RDS Proxy the database sees a bounded pool of about 50 connections, queries succeed, and a failover drill reconnects clients without the error storm seen in direct mode."
+     },
+     "wrongAnswer": "Raising the database connection limit indefinitely is equivalent, because connections cost no memory.",
+     "trap": "Session pinning cause?",
+     "trapAnswer": "Session-level state such as temporary tables pins a client connection, reducing pool sharing until release.",
+     "followUps": [
+      {
+       "q": "IAM authentication benefit?",
+       "a": "Clients authenticate to the proxy with IAM, removing static database passwords from application configuration."
+      },
+      {
+       "q": "Proxy latency cost?",
+       "a": "A small hop latency is traded for connection stability; measure it rather than assuming either way."
+      }
+     ],
+     "drillPattern": "rds-proxy-connection-pooling",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-22",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-cost-and-usage-report-data-exports-to-s3",
+     "concept": "Cost and Usage Report Data Exports to S3",
+     "question": "In my lab build, finance wants queryable cost data by team and service. How do Data Exports help?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Data Exports deliver cost and usage data to S3 in queryable formats for Athena analysis by tags and service.",
+     "sixty": "AWS Billing and Cost Management Data Exports deliver Cost and Usage Report data and related datasets to S3 on a schedule, in formats suited to Athena queries, with column selection and SQL-based filtering at export definition. FinOps analysis joins cost lines to resource tags for team chargeback, tracks unit costs per pipeline, and detects anomalies. Tagging discipline determines attribution quality; untagged spend needs an explicit allocation rule rather than silent omission. Worked proof: Lab export lands daily cost data to S3; Athena queries show cost per pipeline run by tag, revealing a weekend job costing more than weekday production. Untagged spend is reported as its own line at 6 percent, driving a tagging fix instead of being spread invisibly across teams.",
+     "proof": {
+      "label": "Cost and Usage Report Data Exports to S3",
+      "code": "Lab export lands daily cost data to S3; Athena queries show cost per pipeline run by tag, revealing a weekend job costing more than weekday production. Untagged spend is reported as its own line at 6 percent, driving a tagging fix instead of being spread invisibly across teams.",
+      "note": "Lab export lands daily cost data to S3; Athena queries show cost per pipeline run by tag, revealing a weekend job costing more than weekday production. Untagged spend is reported as its own line at 6 percent, driving a tagging fix instead of being spread invisibly across teams."
+     },
+     "wrongAnswer": "The console bill total is sufficient, because per-resource cost analysis adds no decisions.",
+     "trap": "Export freshness?",
+     "trapAnswer": "Exports refresh through the day and finalise after billing close; intraday numbers are estimates, not invoice truth.",
+     "followUps": [
+      {
+       "q": "Tag activation requirement?",
+       "a": "Cost allocation tags must be activated before they appear in exports, and history does not backfill automatically."
+      },
+      {
+       "q": "Unit cost metric design?",
+       "a": "Divide pipeline cost by records or runs processed so efficiency trends survive volume growth."
+      }
+     ],
+     "drillPattern": "cost-and-usage-report-data-exports-to-s3",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-25",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -2275,6 +2763,317 @@
      "proofKind": "Lab pattern",
      "provenance": "ai-muse-pending-review",
      "slotId": "AWS-W2-20",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-athena-federated-queries-and-connectors",
+     "concept": "Athena federated queries and connectors",
+     "question": "In my lab build, analysts need to join S3 data with a DynamoDB table occasionally. Federated query or copy everything first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Federated queries suit occasional joins via connectors; repeated heavy joins justify copying data into the lake.",
+     "sixty": "Athena federated queries use data source connectors, often Lambda-based, to query sources such as DynamoDB, RDS, Redshift or other stores in place and join them with S3 data in one SQL statement. The connector pushes down what it can and spills results to S3 when needed. Costs include Athena scanning plus connector Lambda execution, and performance depends on pushdown quality. For frequent, large joins, landing the data in Parquet in the lake is usually faster and cheaper. Worked proof: Lab join of 50 GB of S3 Parquet to a 200,000-item DynamoDB table runs in minutes through the connector for a weekly check. When the same join becomes hourly, the lab copies the table to Parquet and query time and cost both fall, which is the decision threshold recorded.",
+     "proof": {
+      "label": "Athena federated queries and connectors",
+      "code": "Lab join of 50 GB of S3 Parquet to a 200,000-item DynamoDB table runs in minutes through the connector for a weekly check. When the same join becomes hourly, the lab copies the table to Parquet and query time and cost both fall, which is the decision threshold recorded.",
+      "note": "Lab join of 50 GB of S3 Parquet to a 200,000-item DynamoDB table runs in minutes through the connector for a weekly check. When the same join becomes hourly, the lab copies the table to Parquet and query time and cost both fall, which is the decision threshold recorded."
+     },
+     "wrongAnswer": "Federated queries make data copying obsolete, because connectors push down every operation perfectly.",
+     "trap": "Connector spill location?",
+     "trapAnswer": "Large intermediate results spill to a configured S3 bucket, which needs lifecycle cleanup and access control.",
+     "followUps": [
+      {
+       "q": "Pushdown limits?",
+       "a": "Filters and projections may push down; complex expressions often do not, so the connector can return far more rows than expected."
+      },
+      {
+       "q": "Governance of the source?",
+       "a": "Querying in place still needs IAM and Lake Formation style control over who may read the source through Athena."
+      }
+     ],
+     "drillPattern": "athena-federated-queries-and-connectors",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-04",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "athena federated queries and connectors",
+      "href": "/practice/aws-de-associate/q/athena-federated-queries-and-connectors/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-glue-iceberg-table-optimizer-compaction",
+     "concept": "Glue Iceberg table optimizer compaction",
+     "question": "In my lab build, streaming writes leave thousands of small Iceberg files and queries slow down. What maintains the table?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Enable the Glue table optimizer for compaction and snapshot cleanup instead of hand-rolling maintenance jobs.",
+     "sixty": "AWS Glue Data Catalog table optimizers automate Iceberg table maintenance: compaction rewrites small data files into larger ones, snapshot retention expires old snapshots, and orphan-file deletion removes unreferenced files. Each optimizer runs on a schedule with its own IAM role and reports metrics and failures. This replaces custom Spark maintenance jobs for standard cases. Compaction improves scan efficiency; snapshot expiry bounds metadata and storage growth while preserving time-travel windows the business actually needs. Worked proof: Lab table ingesting micro-batches accumulates 12,000 small files; after optimizer compaction the file count falls below 300 and a benchmark Athena query drops from 48 seconds to 9. Snapshot retention of seven days keeps the agreed time-travel window while storage stops growing unboundedly.",
+     "proof": {
+      "label": "Glue Iceberg table optimizer compaction",
+      "code": "Lab table ingesting micro-batches accumulates 12,000 small files; after optimizer compaction the file count falls below 300 and a benchmark Athena query drops from 48 seconds to 9. Snapshot retention of seven days keeps the agreed time-travel window while storage stops growing unboundedly.",
+      "note": "Lab table ingesting micro-batches accumulates 12,000 small files; after optimizer compaction the file count falls below 300 and a benchmark Athena query drops from 48 seconds to 9. Snapshot retention of seven days keeps the agreed time-travel window while storage stops growing unboundedly."
+     },
+     "wrongAnswer": "Small files only affect storage billing, so query performance needs no maintenance at all.",
+     "trap": "Compaction versus partitioning?",
+     "trapAnswer": "Partitioning decides data layout by key; compaction fixes file sizes within that layout. Both may be needed.",
+     "followUps": [
+      {
+       "q": "Snapshot retention too aggressive?",
+       "a": "Expiring snapshots removes time-travel and rollback ability, so retention must match recovery requirements."
+      },
+      {
+       "q": "Optimizer failure visibility?",
+       "a": "Optimizer runs report status and metrics; failures should alarm like any pipeline failure, not sit unnoticed."
+      }
+     ],
+     "drillPattern": "glue-iceberg-table-optimizer-compaction",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-10",
+     "questionType": "experienced",
+     "drill": {
+      "label": "glue iceberg table optimizer compaction",
+      "href": "/practice/aws-de-associate/q/glue-iceberg-table-optimizer-compaction/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-glue-crawler-custom-classifiers",
+     "concept": "Glue crawler custom classifiers",
+     "question": "In my lab build, source files use a pipe delimiter and quoted fields the crawler misreads. How do I fix classification?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Define a custom classifier with the delimiter and quoting rules so the crawler infers the true schema.",
+     "sixty": "Glue crawlers use classifiers to determine file format and schema; built-in classifiers cover common formats, and custom classifiers handle CSV variants, JSON paths, XML tags or Grok patterns for logs. A custom CSV classifier specifies delimiter, quote character and header handling. Classifier order matters because the first matching classifier wins. Schema change policies control whether crawler reruns update tables, add partitions only, or log changes without applying them. Worked proof: Lab pipe-delimited files with quoted commas crawl into one mangled column under defaults. A custom classifier with pipe delimiter and double-quote handling produces the correct 14 columns, and partition detection still works. A rerun after a new column appears updates the table under the chosen schema-change policy and the diff is reviewed.",
+     "proof": {
+      "label": "Glue crawler custom classifiers",
+      "code": "Lab pipe-delimited files with quoted commas crawl into one mangled column under defaults. A custom classifier with pipe delimiter and double-quote handling produces the correct 14 columns, and partition detection still works. A rerun after a new column appears updates the table under the chosen schema-change policy and the diff is reviewed.",
+      "note": "Lab pipe-delimited files with quoted commas crawl into one mangled column under defaults. A custom classifier with pipe delimiter and double-quote handling produces the correct 14 columns, and partition detection still works. A rerun after a new column appears updates the table under the chosen schema-change policy and the diff is reviewed."
+     },
+     "wrongAnswer": "Rename files to .csv and the crawler will guess delimiters correctly every time.",
+     "trap": "Crawler versus explicit table definition?",
+     "trapAnswer": "Explicit DDL or IaC tables give control for stable contracts; crawlers suit discovery and evolving sources.",
+     "followUps": [
+      {
+       "q": "Grok classifier use?",
+       "a": "Log formats without structure can be parsed with Grok patterns into named fields during crawling."
+      },
+      {
+       "q": "Schema change policy risk?",
+       "a": "Automatic updates can break downstream queries when a source drops or renames columns unexpectedly."
+      }
+     ],
+     "drillPattern": "glue-crawler-custom-classifiers",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-04",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-glue-interactive-sessions-for-prototyping",
+     "concept": "Glue interactive sessions for prototyping",
+     "question": "In my lab build, developing a Glue job by full runs is slow. How do interactive sessions change the loop?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Interactive sessions give a live Spark environment for notebook-style iteration before committing to a job.",
+     "sixty": "Glue interactive sessions provide an on-demand Spark runtime accessed from notebooks or IDEs, with magic commands to set worker type, count and job parameters. Code developed interactively converts into a Glue job with the same APIs. Sessions bill while running, so idle timeouts matter. They suit prototyping transformations against real catalogue tables and sample data, shortening the feedback loop versus deploy-and-run cycles. Production jobs still need versioned code, parameters and scheduling outside the notebook. Worked proof: Lab transformation developed in a session against a sampled table: ten iterations in an afternoon versus ten full job runs. The final code moves into a versioned job script, runs on the full dataset, and row counts match the notebook prototype scaled by the sample ratio.",
+     "proof": {
+      "label": "Glue interactive sessions for prototyping",
+      "code": "Lab transformation developed in a session against a sampled table: ten iterations in an afternoon versus ten full job runs. The final code moves into a versioned job script, runs on the full dataset, and row counts match the notebook prototype scaled by the sample ratio.",
+      "note": "Lab transformation developed in a session against a sampled table: ten iterations in an afternoon versus ten full job runs. The final code moves into a versioned job script, runs on the full dataset, and row counts match the notebook prototype scaled by the sample ratio."
+     },
+     "wrongAnswer": "Notebooks are the production scheduler, so interactive code should run the daily load directly.",
+     "trap": "Session cost control?",
+     "trapAnswer": "Sessions bill while alive; idle timeouts and stopping sessions after prototyping prevent silent spend.",
+     "followUps": [
+      {
+       "q": "Catalogue access in sessions?",
+       "a": "Sessions use an IAM role, so catalogue and S3 permissions match what the eventual job will need."
+      },
+      {
+       "q": "Notebook to job promotion?",
+       "a": "Export code to a script in version control with parameters externalised; notebook state must not hide dependencies."
+      }
+     ],
+     "drillPattern": "glue-interactive-sessions-for-prototyping",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-05",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-glue-databrew-recipes-and-data-profiles",
+     "concept": "Glue DataBrew recipes and data profiles",
+     "question": "In my lab build, analysts need repeatable cleaning without writing Spark. Where does DataBrew fit?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "DataBrew gives visual recipes for cleaning and profiling, published as scheduled jobs over lake data.",
+     "sixty": "AWS Glue DataBrew is a visual data preparation tool: datasets from S3 or the catalogue are profiled for quality and distributions, and transformation recipes are built interactively from steps such as filtering, pivoting, masking and type conversion. Recipes publish as jobs that run on schedule and write cleaned output. It suits analyst-led preparation and quick profiling. Complex logic, code review and unit testing remain stronger in code-based Glue or dbt style pipelines. Worked proof: Lab analyst profiles a messy supplier feed, finds 4 percent null keys and mixed date formats, and builds a recipe normalising both. The published job cleans daily files, and profile reruns show null keys quarantined rather than silently dropped, with counts in the job report.",
+     "proof": {
+      "label": "Glue DataBrew recipes and data profiles",
+      "code": "Lab analyst profiles a messy supplier feed, finds 4 percent null keys and mixed date formats, and builds a recipe normalising both. The published job cleans daily files, and profile reruns show null keys quarantined rather than silently dropped, with counts in the job report.",
+      "note": "Lab analyst profiles a messy supplier feed, finds 4 percent null keys and mixed date formats, and builds a recipe normalising both. The published job cleans daily files, and profile reruns show null keys quarantined rather than silently dropped, with counts in the job report."
+     },
+     "wrongAnswer": "Visual recipes cannot be scheduled, so DataBrew output is always a one-off manual export.",
+     "trap": "DataBrew versus Glue Studio?",
+     "trapAnswer": "DataBrew targets analyst preparation and profiling; Glue Studio targets developer ETL job authoring.",
+     "followUps": [
+      {
+       "q": "PII masking in recipes?",
+       "a": "Masking and hashing steps exist, but governance must verify outputs rather than trusting recipe intent."
+      },
+      {
+       "q": "Recipe versioning?",
+       "a": "Recipes are versioned artefacts; changes should be reviewed like code before publishing new job versions."
+      }
+     ],
+     "drillPattern": "glue-databrew-recipes-and-data-profiles",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-06",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-sagemaker-feature-store-offline-store",
+     "concept": "SageMaker Feature Store offline store",
+     "question": "In my lab build, training features must be point-in-time correct and reusable. What does the offline store provide?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "The offline store keeps historical feature values in S3 for training datasets with time-travel joins.",
+     "sixty": "SageMaker Feature Store has an online store for low-latency inference lookups and an offline store in S3 holding historical feature values with event timestamps. Training dataset creation performs point-in-time joins so features reflect what was known at each label time, preventing leakage. Feature groups define schema and ingestion from pipelines or streaming sources. The offline store suits reproducible training data; governance must still define feature ownership, freshness and deprecation. Worked proof: Lab churn model training joins labels to feature values as of each label date; a feature updated after the label date is correctly excluded, removing leakage that inflated offline accuracy. The same feature group serves online inference, so training and serving definitions match by construction.",
+     "proof": {
+      "label": "SageMaker Feature Store offline store",
+      "code": "Lab churn model training joins labels to feature values as of each label date; a feature updated after the label date is correctly excluded, removing leakage that inflated offline accuracy. The same feature group serves online inference, so training and serving definitions match by construction.",
+      "note": "Lab churn model training joins labels to feature values as of each label date; a feature updated after the label date is correctly excluded, removing leakage that inflated offline accuracy. The same feature group serves online inference, so training and serving definitions match by construction."
+     },
+     "wrongAnswer": "Offline store is just a backup of the online store, so timestamps do not matter for training.",
+     "trap": "Point-in-time join failure mode?",
+     "trapAnswer": "Using latest feature values for historical labels leaks future information and overstates model quality.",
+     "followUps": [
+      {
+       "q": "Feature freshness monitoring?",
+       "a": "Stale feature ingestion silently degrades predictions; freshness alarms belong beside model monitoring."
+      },
+      {
+       "q": "Online versus offline consistency?",
+       "a": "Shared feature definitions reduce training-serving skew, but ingestion paths still need reconciliation checks."
+      }
+     ],
+     "drillPattern": "sagemaker-feature-store-offline-store",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-17",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-bedrock-knowledge-bases-data-source-sync",
+     "concept": "Bedrock Knowledge Bases data source sync",
+     "question": "In my lab build, a retrieval assistant must answer from documents that change weekly. How do Knowledge Bases stay current?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Sync the data source on change so documents are re-chunked, re-embedded and indexed incrementally.",
+     "sixty": "Amazon Bedrock Knowledge Bases ingest documents from sources such as S3, chunk and embed them into a vector store, and serve retrieval for generation. When source documents change, a sync job processes added, modified and deleted files so the index reflects current content. Chunking strategy, embedding model choice and metadata filters shape retrieval quality. Deletions must sync too, or the assistant keeps citing removed documents. Evaluation with known questions measures whether retrieval actually improved. Worked proof: Lab policy documents update weekly: sync processes 40 changed files out of 5,000, and a deleted policy stops appearing in answers after sync completes. A fixed evaluation set of 50 questions tracks citation accuracy before and after a chunking change, so tuning is measured rather than vibes-based.",
+     "proof": {
+      "label": "Bedrock Knowledge Bases data source sync",
+      "code": "Lab policy documents update weekly: sync processes 40 changed files out of 5,000, and a deleted policy stops appearing in answers after sync completes. A fixed evaluation set of 50 questions tracks citation accuracy before and after a chunking change, so tuning is measured rather than vibes-based.",
+      "note": "Lab policy documents update weekly: sync processes 40 changed files out of 5,000, and a deleted policy stops appearing in answers after sync completes. A fixed evaluation set of 50 questions tracks citation accuracy before and after a chunking change, so tuning is measured rather than vibes-based."
+     },
+     "wrongAnswer": "Embeddings update themselves when source files change, so sync jobs are optional ceremony.",
+     "trap": "Chunking strategy impact?",
+     "trapAnswer": "Oversized chunks dilute relevance; tiny chunks lose context. Document structure should drive chunk boundaries.",
+     "followUps": [
+      {
+       "q": "Metadata filtering use?",
+       "a": "Filters by department or date scope retrieval so answers do not mix superseded or restricted documents."
+      },
+      {
+       "q": "Deleted document risk?",
+       "a": "Without sync, removed content remains retrievable and citable, which is a compliance failure mode."
+      }
+     ],
+     "drillPattern": "bedrock-knowledge-bases-data-source-sync",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-18",
      "questionType": "practical",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
@@ -3054,6 +3853,537 @@
      "slotId": "AWS-W2-23",
      "questionType": "theoretical",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-eventbridge-pipes-filtering-and-enrichment",
+     "concept": "EventBridge Pipes filtering and enrichment",
+     "question": "In my lab build, only some queue messages should reach a target after a lookup. Where do filtering and enrichment belong?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Filter in the pipe before enrichment, so discarded events never pay lookup cost or reach the target.",
+     "sixty": "EventBridge Pipes connects a source such as SQS, Kinesis, DynamoDB Streams or MSK to a target, with optional filtering, enrichment and transformation stages in between. Filter patterns drop non-matching events early. Enrichment calls Lambda, Step Functions or an API destination to add data, and input transformation reshapes the payload. Batching and concurrency settings control how the source is polled, which matters for ordering and for not overwhelming the enrichment step. Worked proof: Lab queue receives 10,000 messages; a filter keeps 2,500 order-created events, so enrichment runs 2,500 times instead of 10,000. Target receives 2,500 enriched records and the filtered 7,500 are counted, not silently lost.",
+     "proof": {
+      "label": "EventBridge Pipes filtering and enrichment",
+      "code": "Lab queue receives 10,000 messages; a filter keeps 2,500 order-created events, so enrichment runs 2,500 times instead of 10,000. Target receives 2,500 enriched records and the filtered 7,500 are counted, not silently lost.",
+      "note": "Lab queue receives 10,000 messages; a filter keeps 2,500 order-created events, so enrichment runs 2,500 times instead of 10,000. Target receives 2,500 enriched records and the filtered 7,500 are counted, not silently lost."
+     },
+     "wrongAnswer": "Enrich every message first and filter at the target, because filtering earlier loses audit detail.",
+     "trap": "Pipe versus a Lambda consumer you write yourself?",
+     "trapAnswer": "A pipe removes polling and scaling code; custom Lambda wins when logic is complex, stateful or needs unusual error handling.",
+     "followUps": [
+      {
+       "q": "What happens when enrichment fails?",
+       "a": "The batch handling and retry behaviour must be tested; failed records need a dead-letter path or they can block progress."
+      },
+      {
+       "q": "Ordering with a FIFO source?",
+       "a": "Concurrency settings must respect message-group ordering, otherwise parallel batches can process later messages first."
+      }
+     ],
+     "drillPattern": "eventbridge-pipes-filtering-and-enrichment",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-01",
+     "questionType": "practical",
+     "drill": {
+      "label": "eventbridge pipes filtering and enrichment",
+      "href": "/practice/aws-de-associate/q/eventbridge-pipes-filtering-and-enrichment/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-managed-apache-flink-checkpoints-and-savepoints",
+     "concept": "Managed Apache Flink checkpoints and savepoints",
+     "question": "In my lab build, a streaming job must recover without losing or double-counting events. Checkpoints or savepoints?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Checkpoints are automatic recovery snapshots; savepoints are operator-triggered snapshots for upgrades and restarts.",
+     "sixty": "Managed Service for Apache Flink periodically checkpoints operator state to durable storage so a failure restarts from the last completed checkpoint and replays source data from recorded offsets. Savepoints are explicitly triggered, portable snapshots used before code changes, scaling changes or migrations. Exactly-once behaviour depends on the source replayability and the sink transaction support, not on checkpointing alone. Checkpoint interval trades recovery time and replay volume against steady overhead. Worked proof: Lab stream at 5,000 events per second with a 60-second checkpoint interval: a failure replays at most about 300,000 events from the last checkpoint. A savepoint taken before a code deploy lets the new version restart from identical state, and window totals match the pre-deploy run.",
+     "proof": {
+      "label": "Managed Apache Flink checkpoints and savepoints",
+      "code": "Lab stream at 5,000 events per second with a 60-second checkpoint interval: a failure replays at most about 300,000 events from the last checkpoint. A savepoint taken before a code deploy lets the new version restart from identical state, and window totals match the pre-deploy run.",
+      "note": "Lab stream at 5,000 events per second with a 60-second checkpoint interval: a failure replays at most about 300,000 events from the last checkpoint. A savepoint taken before a code deploy lets the new version restart from identical state, and window totals match the pre-deploy run."
+     },
+     "wrongAnswer": "Savepoints replace checkpoints, so disabling automatic checkpointing is safe once savepoints exist.",
+     "trap": "Does checkpointing alone guarantee exactly-once output?",
+     "trapAnswer": "No. The sink must commit transactionally or dedupe; otherwise replay after recovery can write duplicates downstream.",
+     "followUps": [
+      {
+       "q": "Checkpoint interval too short?",
+       "a": "Overhead and storage churn rise, and backpressure can make checkpoints time out precisely when the job is struggling."
+      },
+      {
+       "q": "State backend growth?",
+       "a": "Large keyed state lengthens checkpoint and restore time, so state TTL and cleanup belong in the design review."
+      }
+     ],
+     "drillPattern": "managed-apache-flink-checkpoints-and-savepoints",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-02",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "managed apache flink checkpoints and savepoints",
+      "href": "/practice/aws-de-associate/q/managed-apache-flink-checkpoints-and-savepoints/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-step-functions-callback-task-tokens",
+     "concept": "Step Functions callback task tokens",
+     "question": "In my lab build, a workflow must pause for an external approval that may take days. How should it wait?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Use a callback task token: the workflow pauses until the external system returns success or failure with the token.",
+     "sixty": "Step Functions callback patterns pass a task token to an integrated service or external system and pause execution without polling. The external process later calls SendTaskSuccess or SendTaskFailure with the token, resuming the workflow with the supplied output. Heartbeat and timeout settings bound how long the pause may last and detect a dead external process. Tokens are sensitive capabilities and must be stored and transmitted securely. This fits human approval, long external jobs and cross-system handoffs. Worked proof: Lab approval flow pauses for three simulated days at no compute cost, then resumes on token success and completes. A second run with a heartbeat timeout fails cleanly when the approver never responds, and the failure path notifies the requester instead of hanging forever.",
+     "proof": {
+      "label": "Step Functions callback task tokens",
+      "code": "Lab approval flow pauses for three simulated days at no compute cost, then resumes on token success and completes. A second run with a heartbeat timeout fails cleanly when the approver never responds, and the failure path notifies the requester instead of hanging forever.",
+      "note": "Lab approval flow pauses for three simulated days at no compute cost, then resumes on token success and completes. A second run with a heartbeat timeout fails cleanly when the approver never responds, and the failure path notifies the requester instead of hanging forever."
+     },
+     "wrongAnswer": "Poll the approval table every minute from a Lambda loop inside the workflow until approved.",
+     "trap": "Token leakage risk?",
+     "trapAnswer": "Anyone holding the token can complete the task, so it needs secret handling, short exposure and audit logging.",
+     "followUps": [
+      {
+       "q": "Duplicate callback?",
+       "a": "Only the first completion counts; later calls with the same token error, which the external system must handle idempotently."
+      },
+      {
+       "q": "Timeout versus heartbeat?",
+       "a": "Timeout bounds total wait; heartbeat expects periodic proof the external work is alive within that bound."
+      }
+     ],
+     "drillPattern": "step-functions-callback-task-tokens",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-08",
+     "questionType": "experienced",
+     "drill": {
+      "label": "step functions callback task tokens",
+      "href": "/practice/aws-de-associate/q/step-functions-callback-task-tokens/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-amazon-appflow-saas-ingestion-flows",
+     "concept": "Amazon AppFlow SaaS ingestion flows",
+     "question": "In my lab build, Salesforce data must land in S3 hourly without custom API code. What does AppFlow provide?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "AppFlow offers managed SaaS connectors with scheduled or event-driven flows into S3 and other targets.",
+     "sixty": "Amazon AppFlow connects SaaS applications such as Salesforce, SAP, Slack and ServiceNow to AWS targets including S3, Redshift and EventBridge, with field mapping, filtering, masking and validation in the flow. Flows run on schedule, on demand or on SaaS events where supported, and can transfer incrementally using timestamp fields. PrivateLink options keep traffic off the public internet for supported sources. Custom API ingestion remains necessary when connectors lack needed objects, fields or rate-limit behaviour. Worked proof: Lab Salesforce flow lands opportunity records to S3 hourly, incrementally by last-modified timestamp, with email fields masked in the flow mapping. A day of runs reconciles record counts against a Salesforce report, and a failed run retries without duplicating the landed partition because output naming is deterministic.",
+     "proof": {
+      "label": "Amazon AppFlow SaaS ingestion flows",
+      "code": "Lab Salesforce flow lands opportunity records to S3 hourly, incrementally by last-modified timestamp, with email fields masked in the flow mapping. A day of runs reconciles record counts against a Salesforce report, and a failed run retries without duplicating the landed partition because output naming is deterministic.",
+      "note": "Lab Salesforce flow lands opportunity records to S3 hourly, incrementally by last-modified timestamp, with email fields masked in the flow mapping. A day of runs reconciles record counts against a Salesforce report, and a failed run retries without duplicating the landed partition because output naming is deterministic."
+     },
+     "wrongAnswer": "AppFlow replaces all API ingestion work, including sources with no connector and custom pagination logic.",
+     "trap": "Incremental transfer key?",
+     "trapAnswer": "A reliable last-modified timestamp drives incremental pulls; clock skew and updates during the window need overlap handling.",
+     "followUps": [
+      {
+       "q": "Masking in flow versus after landing?",
+       "a": "Masking in the flow keeps raw sensitive values out of the lake entirely, which governance usually prefers."
+      },
+      {
+       "q": "Private connectivity?",
+       "a": "Supported sources can use PrivateLink so SaaS traffic avoids the public internet where required."
+      }
+     ],
+     "drillPattern": "amazon-appflow-saas-ingestion-flows",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-07",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-dms-ongoing-replication-validation",
+     "concept": "DMS ongoing replication validation",
+     "question": "In my lab build, a database migration replicates continuously but nobody trusts completeness. How is DMS validation used?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Enable DMS data validation to compare source and target rows and surface mismatches as reports.",
+     "sixty": "AWS Database Migration Service supports full load plus ongoing change data capture, and its data validation feature compares source and target data at row level for supported endpoints, reporting mismatches, missing rows and suspended tables. Validation adds load to both databases and needs primary keys for efficient comparison. It complements row-count and checksum reconciliation jobs. LOB handling, unsupported data types and transformation rules are common mismatch causes that validation exposes early. Worked proof: Lab migration of 120 tables: validation flags 3 tables with mismatches traced to a LOB truncation setting and one table lacking a primary key. After fixes, validation passes and independent count checks agree. Cutover criteria in the runbook require a clean validation window, not just a running replication task.",
+     "proof": {
+      "label": "DMS ongoing replication validation",
+      "code": "Lab migration of 120 tables: validation flags 3 tables with mismatches traced to a LOB truncation setting and one table lacking a primary key. After fixes, validation passes and independent count checks agree. Cutover criteria in the runbook require a clean validation window, not just a running replication task.",
+      "note": "Lab migration of 120 tables: validation flags 3 tables with mismatches traced to a LOB truncation setting and one table lacking a primary key. After fixes, validation passes and independent count checks agree. Cutover criteria in the runbook require a clean validation window, not just a running replication task."
+     },
+     "wrongAnswer": "A running replication task with low lag proves source and target data are identical.",
+     "trap": "Validation load impact?",
+     "trapAnswer": "Row comparisons read both databases; schedule and parallelism settings must protect source performance.",
+     "followUps": [
+      {
+       "q": "Tables without primary keys?",
+       "a": "Validation and CDC updates struggle without keys; adding keys or accepting full comparisons is a design decision."
+      },
+      {
+       "q": "Validation versus counts alone?",
+       "a": "Counts miss value-level corruption; validation compares content, counts only prove volume agreement."
+      }
+     ],
+     "drillPattern": "dms-ongoing-replication-validation",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-08",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-lambda-provisioned-concurrency-for-ingestion-bursts",
+     "concept": "Lambda provisioned concurrency for ingestion bursts",
+     "question": "In my lab build, an ingestion API suffers cold-start latency spikes each morning. What does provisioned concurrency buy?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Provisioned concurrency keeps initialised execution environments warm, removing cold starts for that capacity.",
+     "sixty": "Lambda provisioned concurrency pre-initialises a set number of execution environments so requests within that capacity skip cold-start initialisation. It suits latency-sensitive, predictable bursts such as morning ingestion peaks, and can be scheduled with Application Auto Scaling. Requests beyond provisioned capacity still cold-start under normal scaling. Cost is charged for provisioned capacity whether used or not, so sizing follows measured concurrency, not hope. Reserved concurrency separately caps maximum concurrency to protect downstream systems. Worked proof: Lab ingestion endpoint peaks at 40 concurrent requests each morning; provisioning 40 environments removes the multi-second first-request latency in load tests. Provisioning 200 would triple idle cost with no measured benefit, so the lab schedules capacity up before the peak and down after.",
+     "proof": {
+      "label": "Lambda provisioned concurrency for ingestion bursts",
+      "code": "Lab ingestion endpoint peaks at 40 concurrent requests each morning; provisioning 40 environments removes the multi-second first-request latency in load tests. Provisioning 200 would triple idle cost with no measured benefit, so the lab schedules capacity up before the peak and down after.",
+      "note": "Lab ingestion endpoint peaks at 40 concurrent requests each morning; provisioning 40 environments removes the multi-second first-request latency in load tests. Provisioning 200 would triple idle cost with no measured benefit, so the lab schedules capacity up before the peak and down after."
+     },
+     "wrongAnswer": "Provisioned concurrency raises the account concurrency limit, so throttling disappears entirely.",
+     "trap": "Provisioned versus reserved concurrency?",
+     "trapAnswer": "Provisioned keeps environments warm; reserved caps the maximum to protect downstreams and guarantee allocation.",
+     "followUps": [
+      {
+       "q": "Scheduled scaling?",
+       "a": "Capacity can scale on schedule for known peaks, avoiding paying for warm environments overnight."
+      },
+      {
+       "q": "Cold start still possible?",
+       "a": "Yes, beyond provisioned capacity or after deployments, so clients still need sane timeouts and retries."
+      }
+     ],
+     "drillPattern": "lambda-provisioned-concurrency-for-ingestion-bursts",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-11",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-ecs-fargate-scheduled-batch-ingestion-tasks",
+     "concept": "ECS Fargate scheduled batch ingestion tasks",
+     "question": "In my lab build, a containerised extractor runs for 25 minutes hourly and needs more memory than Lambda allows. Where should it run?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Run it as a scheduled Fargate task: container control without managing servers, sized to the job.",
+     "sixty": "Amazon ECS on Fargate runs containers without EC2 management; EventBridge Scheduler can start tasks on a cron schedule. Task definitions set CPU and memory beyond Lambda limits, image versioning gives reproducible deploys, and logs flow to CloudWatch. The design must handle task failure retries, overlap prevention when a run exceeds its interval, and IAM task roles scoped to source and target. Fargate suits batch jobs measured in minutes to hours with custom runtimes. Worked proof: Lab extractor needs 12 GB memory and runs 25 minutes hourly: a Fargate task sized accordingly completes with headroom, writes partitioned output, and a lock check prevents overlap when one run stretches to 70 minutes. Cost is per task runtime, roughly 10 task-hours daily, versus an always-on instance.",
+     "proof": {
+      "label": "ECS Fargate scheduled batch ingestion tasks",
+      "code": "Lab extractor needs 12 GB memory and runs 25 minutes hourly: a Fargate task sized accordingly completes with headroom, writes partitioned output, and a lock check prevents overlap when one run stretches to 70 minutes. Cost is per task runtime, roughly 10 task-hours daily, versus an always-on instance.",
+      "note": "Lab extractor needs 12 GB memory and runs 25 minutes hourly: a Fargate task sized accordingly completes with headroom, writes partitioned output, and a lock check prevents overlap when one run stretches to 70 minutes. Cost is per task runtime, roughly 10 task-hours daily, versus an always-on instance."
+     },
+     "wrongAnswer": "Lambda limits are soft suggestions, so a 25-minute 12 GB job fits with the right settings.",
+     "trap": "Overlap prevention?",
+     "trapAnswer": "Check for a running task or use a lock record before starting; overlapping extractors can duplicate output.",
+     "followUps": [
+      {
+       "q": "Image deployment safety?",
+       "a": "Pin image tags or digests in task definitions so scheduled runs never silently pick up untested code."
+      },
+      {
+       "q": "Failure alerting?",
+       "a": "Task exit codes and stopped-task events should alarm; a scheduler starting tasks is not proof they succeed."
+      }
+     ],
+     "drillPattern": "ecs-fargate-scheduled-batch-ingestion-tasks",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-12",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-emr-on-eks-virtual-clusters",
+     "concept": "EMR on EKS virtual clusters",
+     "question": "In my lab build, the platform team already runs EKS and wants Spark jobs there. What does EMR on EKS add?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "EMR on EKS runs EMR Spark jobs on existing EKS clusters via virtual clusters, sharing platform operations.",
+     "sixty": "Amazon EMR on EKS lets teams submit Spark jobs to virtual clusters mapped to EKS namespaces, using EMR runtime optimisations while the underlying Kubernetes platform is shared with other workloads. Job execution roles scope S3 and catalogue access per job. It suits organisations standardised on Kubernetes who want EMR Spark performance without separate EMR clusters. The trade-off is owning EKS capacity, scaling and version compatibility that EMR Serverless or EC2 clusters abstract differently. Worked proof: Lab platform runs one EKS cluster for services; a virtual cluster in a data namespace runs nightly Spark jobs with node capacity scaling to zero between runs. Job roles limit each pipeline to its own buckets, and platform observability stays in the existing Kubernetes tooling.",
+     "proof": {
+      "label": "EMR on EKS virtual clusters",
+      "code": "Lab platform runs one EKS cluster for services; a virtual cluster in a data namespace runs nightly Spark jobs with node capacity scaling to zero between runs. Job roles limit each pipeline to its own buckets, and platform observability stays in the existing Kubernetes tooling.",
+      "note": "Lab platform runs one EKS cluster for services; a virtual cluster in a data namespace runs nightly Spark jobs with node capacity scaling to zero between runs. Job roles limit each pipeline to its own buckets, and platform observability stays in the existing Kubernetes tooling."
+     },
+     "wrongAnswer": "EMR on EKS removes all Kubernetes operations, because EMR manages the underlying cluster completely.",
+     "trap": "Virtual cluster isolation?",
+     "trapAnswer": "Namespaces plus job execution roles isolate teams; node capacity can still contend without quotas and priorities.",
+     "followUps": [
+      {
+       "q": "Versus EMR Serverless?",
+       "a": "Serverless removes capacity management; EMR on EKS wins when Kubernetes standardisation and shared platform matter more."
+      },
+      {
+       "q": "Spot capacity for executors?",
+       "a": "Executor pods can run on Spot nodes with driver resilience planned, since executor loss is recoverable in Spark."
+      }
+     ],
+     "drillPattern": "emr-on-eks-virtual-clusters",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-13",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-opensearch-ingestion-pipeline-dead-letter-handling",
+     "concept": "OpenSearch Ingestion pipeline dead-letter handling",
+     "question": "In my lab build, log ingestion into OpenSearch drops malformed events silently. How should the pipeline handle failures?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Route failed events to a dead-letter queue with reasons, alarm on volume, and replay after fixing parsers.",
+     "sixty": "Amazon OpenSearch Ingestion is a managed Data Prepper pipeline service: sources such as S3, Kinesis or Kafka feed processors that parse, enrich and route events to OpenSearch indexes or S3. Pipeline configuration defines processors and sinks, and failed events can go to a dead-letter queue for inspection and replay. Buffering and scaling are managed, but schema discipline remains the owner job: malformed events, mapping conflicts and oversized documents need explicit handling and alarms. Worked proof: Lab log pipeline processes 2 million events daily; a new application version emits a field as string instead of number, and 8,000 events land in the dead-letter queue with mapping errors instead of vanishing. After a processor fix, replay indexes them and counts reconcile against source totals.",
+     "proof": {
+      "label": "OpenSearch Ingestion pipeline dead-letter handling",
+      "code": "Lab log pipeline processes 2 million events daily; a new application version emits a field as string instead of number, and 8,000 events land in the dead-letter queue with mapping errors instead of vanishing. After a processor fix, replay indexes them and counts reconcile against source totals.",
+      "note": "Lab log pipeline processes 2 million events daily; a new application version emits a field as string instead of number, and 8,000 events land in the dead-letter queue with mapping errors instead of vanishing. After a processor fix, replay indexes them and counts reconcile against source totals."
+     },
+     "wrongAnswer": "Dropping malformed events is correct, because logs are inherently lossy and need no reconciliation.",
+     "trap": "Mapping conflict prevention?",
+     "trapAnswer": "Index templates with explicit mappings catch type conflicts early instead of letting dynamic mapping guess wrongly.",
+     "followUps": [
+      {
+       "q": "Replay safety?",
+       "a": "Deterministic document ids make replay idempotent, so reprocessed events overwrite rather than duplicate."
+      },
+      {
+       "q": "Pipeline cost shape?",
+       "a": "Ingestion capacity units bill by throughput; buffering behaviour and scaling limits need load testing."
+      }
+     ],
+     "drillPattern": "opensearch-ingestion-pipeline-dead-letter-handling",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-19",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-cloudwatch-logs-subscription-filters",
+     "concept": "CloudWatch Logs subscription filters",
+     "question": "In my lab build, application logs must stream to analytics in near real time. How do subscription filters help?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Subscription filters stream matching log events to destinations such as Kinesis, Lambda or Firehose as they arrive.",
+     "sixty": "CloudWatch Logs subscription filters match log events by pattern and deliver them in near real time to destinations including Kinesis Data Streams, Lambda, Firehose or cross-account destinations. This enables streaming analytics, alerting pipelines and centralised log archives without polling. Filter patterns select relevant events to control volume and cost. Delivery is at-least-once in effect, so consumers dedupe. Log group retention and subscription throughput limits need design attention at scale. Worked proof: Lab application logs stream error events through a subscription filter to a stream feeding analytics; alerting latency falls from a five-minute poll to under a minute. Volume drops 90 percent versus shipping all logs because the pattern selects errors and warnings only, and duplicate deliveries are deduped by event id.",
+     "proof": {
+      "label": "CloudWatch Logs subscription filters",
+      "code": "Lab application logs stream error events through a subscription filter to a stream feeding analytics; alerting latency falls from a five-minute poll to under a minute. Volume drops 90 percent versus shipping all logs because the pattern selects errors and warnings only, and duplicate deliveries are deduped by event id.",
+      "note": "Lab application logs stream error events through a subscription filter to a stream feeding analytics; alerting latency falls from a five-minute poll to under a minute. Volume drops 90 percent versus shipping all logs because the pattern selects errors and warnings only, and duplicate deliveries are deduped by event id."
+     },
+     "wrongAnswer": "Polling log groups with search queries every minute is equivalent and cheaper at any scale.",
+     "trap": "Cross-account log centralisation?",
+     "trapAnswer": "Subscription filters can deliver to a central logging account, separating log ownership from application accounts.",
+     "followUps": [
+      {
+       "q": "Filter pattern design?",
+       "a": "Patterns should select signal early; shipping everything and filtering downstream wastes bandwidth and processing cost."
+      },
+      {
+       "q": "Destination backpressure?",
+       "a": "A slow destination can throttle delivery; stream capacity and consumer scaling must match log burst rates."
+      }
+     ],
+     "drillPattern": "cloudwatch-logs-subscription-filters",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-23",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-distributed-tracing-sampling-for-data-pipelines",
+     "concept": "Distributed tracing sampling for data pipelines",
+     "question": "In my lab build, tracing every pipeline request is too costly but blind spots hurt debugging. How should sampling work?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Sample a representative fraction plus always capture errors, so cost is bounded and failures stay visible.",
+     "sixty": "AWS X-Ray and OpenTelemetry based tracing record segments across services to show where latency and errors occur. Sampling rules decide which requests are traced: a reservoir guarantees a minimum rate, fixed-rate sampling captures a percentage, and rules can target specific services or error paths. Head-based sampling decides at trace start; tail-based approaches keep interesting traces after seeing outcomes. For data pipelines, tracing batch stages and API calls beats tracing every record. Worked proof: Lab ingestion API traces 5 percent of requests plus all error responses: trace volume falls 95 percent versus full capture, while a slow downstream dependency still appears clearly in service maps. A debugging session temporarily raises sampling for one service, then returns it to baseline with the change logged.",
+     "proof": {
+      "label": "Distributed tracing sampling for data pipelines",
+      "code": "Lab ingestion API traces 5 percent of requests plus all error responses: trace volume falls 95 percent versus full capture, while a slow downstream dependency still appears clearly in service maps. A debugging session temporarily raises sampling for one service, then returns it to baseline with the change logged.",
+      "note": "Lab ingestion API traces 5 percent of requests plus all error responses: trace volume falls 95 percent versus full capture, while a slow downstream dependency still appears clearly in service maps. A debugging session temporarily raises sampling for one service, then returns it to baseline with the change logged."
+     },
+     "wrongAnswer": "Trace everything forever; storage and performance costs of tracing are negligible at scale.",
+     "trap": "Sampling bias risk?",
+     "trapAnswer": "Pure percentage sampling can miss rare paths; reservoir and error-focused rules protect visibility of the unusual.",
+     "followUps": [
+      {
+       "q": "Trace context propagation?",
+       "a": "Context must propagate across queues and async hops or traces fragment into disconnected pieces."
+      },
+      {
+       "q": "Metrics versus traces?",
+       "a": "Metrics show that something is wrong in aggregate; traces show where a specific request spent time."
+      }
+     ],
+     "drillPattern": "distributed-tracing-sampling-for-data-pipelines",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-24",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-codepipeline-approval-gates-for-data-deployments",
+     "concept": "CodePipeline approval gates for data deployments",
+     "question": "In my lab build, pipeline code deploys automatically but schema changes need human review. How do approval gates fit?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Insert manual approval actions before risky stages, with notifications and recorded approver identity.",
+     "sixty": "AWS CodePipeline orchestrates source, build, test and deploy stages; manual approval actions pause execution until an authorised person approves or rejects, optionally with comments, and notifications go through SNS. For data platforms, gates belong before production schema migrations, backfills or permission changes, while routine code deploys flow automatically with tests. Approval history forms part of the change audit trail. Gates without clear criteria become rubber stamps, so the approval request should link test evidence and diffs. Worked proof: Lab pipeline auto-deploys transformation code after tests, but a schema-change stage waits for approval with the migration diff and dry-run row counts attached. An approver rejects one change that would drop a column still used downstream, and the rejection reason is recorded in pipeline history.",
+     "proof": {
+      "label": "CodePipeline approval gates for data deployments",
+      "code": "Lab pipeline auto-deploys transformation code after tests, but a schema-change stage waits for approval with the migration diff and dry-run row counts attached. An approver rejects one change that would drop a column still used downstream, and the rejection reason is recorded in pipeline history.",
+      "note": "Lab pipeline auto-deploys transformation code after tests, but a schema-change stage waits for approval with the migration diff and dry-run row counts attached. An approver rejects one change that would drop a column still used downstream, and the rejection reason is recorded in pipeline history."
+     },
+     "wrongAnswer": "Manual approval on every stage is safest, because automation without humans is inherently reckless.",
+     "trap": "Approval timeout behaviour?",
+     "trapAnswer": "Approvals can expire, failing the stage; expiry windows should match team response patterns and urgency.",
+     "followUps": [
+      {
+       "q": "Who may approve?",
+       "a": "IAM controls approval permission; separation of duties may bar authors approving their own risky changes."
+      },
+      {
+       "q": "Evidence attached to approval?",
+       "a": "Test results, diffs and impact estimates linked in the notification turn approval into review rather than theatre."
+      }
+     ],
+     "drillPattern": "codepipeline-approval-gates-for-data-deployments",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-29",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -3595,9 +4925,449 @@
      "slotId": "AWS-W2-22",
      "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-lake-formation-tag-based-access-control",
+     "concept": "Lake Formation tag-based access control",
+     "question": "In my lab build, hundreds of tables share sensitivity levels and per-table grants are unmanageable. How do LF-tags help?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Tag resources once, grant on tag expressions, and new tables inherit access by their tags.",
+     "sixty": "Lake Formation tag-based access control assigns LF-tags, such as sensitivity equals confidential, to databases, tables and columns. Permissions are granted to principals on tag expressions rather than individual resources, so a table created with the right tags immediately falls under existing grants. This scales governance across many tables and accounts, but tag assignment itself becomes a privileged, audited act. Named-resource grants remain for exceptions. Tag keys and values must be governed centrally or the model collapses into free text. Worked proof: Lab catalogue of 400 tables: three sensitivity tags replace roughly 1,200 individual grants. A new confidential table tagged at creation is readable by the analytics role and denied to the intern role in the same test run, with no new grant issued.",
+     "proof": {
+      "label": "Lake Formation tag-based access control",
+      "code": "Lab catalogue of 400 tables: three sensitivity tags replace roughly 1,200 individual grants. A new confidential table tagged at creation is readable by the analytics role and denied to the intern role in the same test run, with no new grant issued.",
+      "note": "Lab catalogue of 400 tables: three sensitivity tags replace roughly 1,200 individual grants. A new confidential table tagged at creation is readable by the analytics role and denied to the intern role in the same test run, with no new grant issued."
+     },
+     "wrongAnswer": "Tags are documentation labels, so access still needs a separate grant per table to take effect.",
+     "trap": "Who may assign tags?",
+     "trapAnswer": "Tag assignment needs its own permission and audit, because retagging a table effectively changes who can read it.",
+     "followUps": [
+      {
+       "q": "Column-level tags?",
+       "a": "Tags can apply at column level, letting sensitive columns carry stricter expressions than the rest of the table."
+      },
+      {
+       "q": "Cross-account sharing?",
+       "a": "Tag-based grants can extend to shared catalogues, but both accounts must agree the tag vocabulary and meaning."
+      }
+     ],
+     "drillPattern": "lake-formation-tag-based-access-control",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-05",
+     "questionType": "experienced",
+     "drill": {
+      "label": "lake formation tag-based access control",
+      "href": "/practice/aws-de-associate/q/lake-formation-tag-based-access-control/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-amazon-macie-sensitive-data-discovery",
+     "concept": "Amazon Macie sensitive data discovery",
+     "question": "In my lab build, nobody knows which buckets contain personal data. How do I find out systematically?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Run Macie discovery jobs over buckets to classify sensitive data and report findings by bucket and type.",
+     "sixty": "Amazon Macie uses machine learning and pattern matching to discover sensitive data such as personal identifiers and credentials in S3 objects, producing findings with bucket, object and data type detail. Discovery jobs can sample or scan fully, run once or on schedule, and results feed Security Hub and EventBridge for response workflows. Macie complements preventive controls: it finds exposure that already exists. Cost scales with data scanned, so sampling and scoping matter in large estates. Worked proof: Lab estate of 40 buckets: a sampled discovery job flags 3 buckets containing email addresses and card-like numbers, including one believed to hold only logs. Findings drive reclassification, access tightening and a rescan that returns clean for the remediated buckets.",
+     "proof": {
+      "label": "Amazon Macie sensitive data discovery",
+      "code": "Lab estate of 40 buckets: a sampled discovery job flags 3 buckets containing email addresses and card-like numbers, including one believed to hold only logs. Findings drive reclassification, access tightening and a rescan that returns clean for the remediated buckets.",
+      "note": "Lab estate of 40 buckets: a sampled discovery job flags 3 buckets containing email addresses and card-like numbers, including one believed to hold only logs. Findings drive reclassification, access tightening and a rescan that returns clean for the remediated buckets."
+     },
+     "wrongAnswer": "Ask bucket owners to self-certify contents; automated discovery adds nothing beyond questionnaires.",
+     "trap": "Macie versus GuardDuty?",
+     "trapAnswer": "Macie classifies data content; GuardDuty detects threats and suspicious activity. They answer different questions.",
+     "followUps": [
+      {
+       "q": "Custom data identifiers?",
+       "a": "Regex-based custom identifiers catch organisation-specific formats such as internal account numbers."
+      },
+      {
+       "q": "Scan cost control?",
+       "a": "Sampling percentage, bucket scoping and scheduling keep discovery affordable while covering the estate over time."
+      }
+     ],
+     "drillPattern": "amazon-macie-sensitive-data-discovery",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-T3-09",
+     "questionType": "practical",
+     "drill": {
+      "label": "amazon macie sensitive data discovery",
+      "href": "/practice/aws-de-associate/q/amazon-macie-sensitive-data-discovery/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-s3-access-points-per-application-policies",
+     "concept": "S3 Access Points per-application policies",
+     "question": "In my lab build, many applications share one bucket and the bucket policy is unreadable. How do Access Points help?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Give each application its own access point with a scoped policy, instead of one giant shared bucket policy.",
+     "sixty": "S3 Access Points are named network endpoints attached to a bucket, each with its own access policy controlling which principals may reach which prefixes or operations. Applications use their access point alias or ARN, so policy changes for one application do not risk others. Access points can restrict to a VPC for network isolation. The bucket policy delegates to access points, and both layers must allow a request. This decomposes a monolithic policy into auditable per-application pieces. Worked proof: Lab bucket shared by five applications: each receives an access point scoped to its prefix. A policy change for the reporting application is tested without touching ingestion access, and a VPC-restricted access point rejects a request from outside the network in the negative test.",
+     "proof": {
+      "label": "S3 Access Points per-application policies",
+      "code": "Lab bucket shared by five applications: each receives an access point scoped to its prefix. A policy change for the reporting application is tested without touching ingestion access, and a VPC-restricted access point rejects a request from outside the network in the negative test.",
+      "note": "Lab bucket shared by five applications: each receives an access point scoped to its prefix. A policy change for the reporting application is tested without touching ingestion access, and a VPC-restricted access point rejects a request from outside the network in the negative test."
+     },
+     "wrongAnswer": "Access points bypass the bucket policy, so bucket-level controls no longer matter once they exist.",
+     "trap": "Access point versus bucket policy alone?",
+     "trapAnswer": "Bucket policy suits few consumers; access points scale policy management when many applications share a bucket.",
+     "followUps": [
+      {
+       "q": "Multi-region access points?",
+       "a": "They route requests across replicated buckets in several regions behind one endpoint for resilience and latency."
+      },
+      {
+       "q": "Cross-account access points?",
+       "a": "An access point can be owned by a different account than the bucket, which needs careful delegation on both sides."
+      }
+     ],
+     "drillPattern": "s3-access-points-per-application-policies",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-02",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-quicksight-spice-refresh-and-row-level-security",
+     "concept": "QuickSight SPICE refresh and row-level security",
+     "question": "In my lab build, dashboards are slow on direct query and regions must not see each other data. What do SPICE and RLS do?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "SPICE caches data in memory for fast dashboards; row-level security filters rows per user or group.",
+     "sixty": "Amazon QuickSight SPICE is an in-memory engine that imports dataset copies for fast, predictable dashboard performance, refreshed on schedule or incrementally. Direct query remains for near-real-time needs. Row-level security uses a rules dataset mapping users or groups to allowed values, filtering rows at query time. Column-level security can hide sensitive fields. Refresh failures must be monitored or dashboards silently serve stale data with confident formatting. Worked proof: Lab sales dashboard on direct query takes 20 seconds; SPICE import refreshed hourly renders in under a second. A rules dataset restricts regional managers to their region, verified by test users in two regions seeing disjoint totals that sum to the national figure.",
+     "proof": {
+      "label": "QuickSight SPICE refresh and row-level security",
+      "code": "Lab sales dashboard on direct query takes 20 seconds; SPICE import refreshed hourly renders in under a second. A rules dataset restricts regional managers to their region, verified by test users in two regions seeing disjoint totals that sum to the national figure.",
+      "note": "Lab sales dashboard on direct query takes 20 seconds; SPICE import refreshed hourly renders in under a second. A rules dataset restricts regional managers to their region, verified by test users in two regions seeing disjoint totals that sum to the national figure."
+     },
+     "wrongAnswer": "SPICE is a live mirror, so refresh scheduling and staleness need no thought at all.",
+     "trap": "Incremental refresh requirements?",
+     "trapAnswer": "Incremental SPICE refresh needs a reliable date or timestamp column to identify new and changed rows.",
+     "followUps": [
+      {
+       "q": "RLS rules dataset risk?",
+       "a": "If the rules dataset is wrong or empty for a user, access breaks or widens; test users per group are essential."
+      },
+      {
+       "q": "Direct query still right when?",
+       "a": "Near-real-time operational dashboards accept slower queries for freshness SPICE refresh cannot match."
+      }
+     ],
+     "drillPattern": "quicksight-spice-refresh-and-row-level-security",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Medallion Architecture Reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-14",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-amazon-datazone-domains-and-projects",
+     "concept": "Amazon DataZone domains and projects",
+     "question": "In my lab build, data sharing across teams needs business context and approval workflows. What does DataZone organise?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "DataZone organises data into domains and projects with a business catalogue, subscriptions and approval workflows.",
+     "sixty": "Amazon DataZone provides data management across accounts and services: domains group related data and people, projects are workspaces where members publish and subscribe to data assets, and the business data catalogue adds descriptions, glossary terms and ownership metadata. Subscription requests route to asset owners for approval, and fulfilment grants underlying Lake Formation or Redshift access. It layers governance and discovery over existing storage rather than replacing it. Worked proof: Lab domain for retail data holds projects for supply chain and marketing. A marketing analyst discovers a curated inventory asset with glossary definitions, requests subscription, and the owning project approves; access appears in the catalogue without manual IAM edits. Denied requests record a reason, closing the governance loop.",
+     "proof": {
+      "label": "Amazon DataZone domains and projects",
+      "code": "Lab domain for retail data holds projects for supply chain and marketing. A marketing analyst discovers a curated inventory asset with glossary definitions, requests subscription, and the owning project approves; access appears in the catalogue without manual IAM edits. Denied requests record a reason, closing the governance loop.",
+      "note": "Lab domain for retail data holds projects for supply chain and marketing. A marketing analyst discovers a curated inventory asset with glossary definitions, requests subscription, and the owning project approves; access appears in the catalogue without manual IAM edits. Denied requests record a reason, closing the governance loop."
+     },
+     "wrongAnswer": "DataZone is a storage engine, so data must migrate into it before governance applies.",
+     "trap": "DataZone versus Lake Formation alone?",
+     "trapAnswer": "Lake Formation enforces permissions; DataZone adds business catalogue, ownership and subscription workflow above enforcement.",
+     "followUps": [
+      {
+       "q": "Glossary value?",
+       "a": "Shared business definitions stop teams arguing over metric meaning during discovery and subscription review."
+      },
+      {
+       "q": "Cross-account domains?",
+       "a": "Domains can span accounts, letting central governance coexist with account-level data ownership."
+      }
+     ],
+     "drillPattern": "amazon-datazone-domains-and-projects",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-15",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-aws-clean-rooms-collaboration-analysis",
+     "concept": "AWS Clean Rooms collaboration analysis",
+     "question": "In my lab build, two companies want joint analysis without sharing raw customer data. What does Clean Rooms enforce?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Clean Rooms lets parties run approved queries over combined data without either side seeing raw records.",
+     "sixty": "AWS Clean Rooms creates a collaboration where members associate datasets and define analysis rules controlling which queries may run, such as aggregation-only with minimum thresholds. Members query through the collaboration without copying or exposing underlying raw data to each other. Differential privacy options add noise to protect individuals in outputs. It suits advertising measurement and partner analytics where raw sharing is contractually or legally barred. Query review and output controls remain essential governance. Worked proof: Lab retailer and media partner measure campaign overlap: each associates hashed audience data, aggregation rules require minimum group sizes, and results show overlap counts without either party downloading the other customer list. A query attempting row-level output is rejected by the analysis rules in testing.",
+     "proof": {
+      "label": "AWS Clean Rooms collaboration analysis",
+      "code": "Lab retailer and media partner measure campaign overlap: each associates hashed audience data, aggregation rules require minimum group sizes, and results show overlap counts without either party downloading the other customer list. A query attempting row-level output is rejected by the analysis rules in testing.",
+      "note": "Lab retailer and media partner measure campaign overlap: each associates hashed audience data, aggregation rules require minimum group sizes, and results show overlap counts without either party downloading the other customer list. A query attempting row-level output is rejected by the analysis rules in testing."
+     },
+     "wrongAnswer": "Clean Rooms works by copying both datasets into a shared bucket both parties can browse.",
+     "trap": "Aggregation thresholds purpose?",
+     "trapAnswer": "Minimum group sizes prevent singling out individuals through small-result queries and differencing attacks.",
+     "followUps": [
+      {
+       "q": "Differential privacy trade?",
+       "a": "Noise protects individuals but reduces precision; the privacy budget must match the decision the analysis supports."
+      },
+      {
+       "q": "Who controls analysis rules?",
+       "a": "Dataset owners set rules for their data; collaborators cannot widen access to another party dataset unilaterally."
+      }
+     ],
+     "drillPattern": "aws-clean-rooms-collaboration-analysis",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-16",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-aws-config-rules-for-data-resource-compliance",
+     "concept": "AWS Config rules for data resource compliance",
+     "question": "In my lab build, buckets and databases must stay encrypted and private, continuously. How does AWS Config enforce visibility?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Config records resource configurations and evaluates rules, flagging non-compliant resources with history.",
+     "sixty": "AWS Config continuously records configuration changes for supported resources and evaluates them against Config rules, managed or custom, such as requiring S3 encryption, blocking public access or enforcing backup settings. Non-compliant resources appear in dashboards and can trigger remediation through Systems Manager Automation or EventBridge. Conformance packs bundle rules for frameworks. Config is detective by default; preventive control still comes from SCPs, IAM and bucket policies, with Config proving the state over time. Worked proof: Lab account enables rules for bucket encryption and public access: a test bucket created without encryption is flagged non-compliant within minutes, auto-remediation applies default encryption, and the configuration timeline shows who changed what and when for the audit record.",
+     "proof": {
+      "label": "AWS Config rules for data resource compliance",
+      "code": "Lab account enables rules for bucket encryption and public access: a test bucket created without encryption is flagged non-compliant within minutes, auto-remediation applies default encryption, and the configuration timeline shows who changed what and when for the audit record.",
+      "note": "Lab account enables rules for bucket encryption and public access: a test bucket created without encryption is flagged non-compliant within minutes, auto-remediation applies default encryption, and the configuration timeline shows who changed what and when for the audit record."
+     },
+     "wrongAnswer": "Config rules prevent every bad configuration, so preventive policies are unnecessary duplication.",
+     "trap": "Config versus Security Hub?",
+     "trapAnswer": "Config evaluates resource configuration; Security Hub aggregates findings across services into one view.",
+     "followUps": [
+      {
+       "q": "Custom rules when?",
+       "a": "Organisation-specific requirements, such as mandatory tags with approved values, need custom Lambda or Guard rules."
+      },
+      {
+       "q": "Recorder cost scope?",
+       "a": "Recording all resource types in all regions costs more; scope follows compliance needs and risk."
+      }
+     ],
+     "drillPattern": "aws-config-rules-for-data-resource-compliance",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-26",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-iam-access-analyzer-external-access-findings",
+     "concept": "IAM Access Analyzer external access findings",
+     "question": "In my lab build, nobody knows which resources are shared outside the account. How does Access Analyzer answer that?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Access Analyzer evaluates resource policies and reports external access findings with the granting policy detail.",
+     "sixty": "IAM Access Analyzer analyses resource-based policies for S3 buckets, IAM roles, KMS keys and other resources to identify access granted to external principals, including public access and cross-account sharing. Findings show the resource, external principal and policy conditions, letting owners confirm intended sharing or revoke it. Archive rules suppress known-intended findings. Policy checks and unused-access findings extend the same idea to overly broad or stale permissions. Worked proof: Lab account scan finds 14 external-access findings: 11 are intended partner shares archived with justification, 3 are forgotten test buckets shared publicly and immediately closed. A weekly review of new findings becomes part of the lab runbook, so external exposure is a monitored queue rather than a surprise.",
+     "proof": {
+      "label": "IAM Access Analyzer external access findings",
+      "code": "Lab account scan finds 14 external-access findings: 11 are intended partner shares archived with justification, 3 are forgotten test buckets shared publicly and immediately closed. A weekly review of new findings becomes part of the lab runbook, so external exposure is a monitored queue rather than a surprise.",
+      "note": "Lab account scan finds 14 external-access findings: 11 are intended partner shares archived with justification, 3 are forgotten test buckets shared publicly and immediately closed. A weekly review of new findings becomes part of the lab runbook, so external exposure is a monitored queue rather than a surprise."
+     },
+     "wrongAnswer": "External sharing is visible from resource names, so policy analysis adds little beyond naming discipline.",
+     "trap": "Access Analyzer versus Macie?",
+     "trapAnswer": "Analyzer finds who can reach resources; Macie finds what sensitive data sits inside them. Both matter.",
+     "followUps": [
+      {
+       "q": "Archive rule governance?",
+       "a": "Archived findings need justification and expiry review, or archiving becomes a way to hide exposure."
+      },
+      {
+       "q": "Unused access findings?",
+       "a": "Permissions unused for a period are flagged for removal, shrinking blast radius before credentials leak."
+      }
+     ],
+     "drillPattern": "iam-access-analyzer-external-access-findings",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-27",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-resource-access-manager-sharing-design",
+     "concept": "Resource Access Manager sharing design",
+     "question": "In my lab build, several accounts need the same subnet and catalogue resources. How does RAM sharing work safely?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "RAM shares supported resources across accounts or an organisation, with owners retaining control and visibility.",
+     "sixty": "AWS Resource Access Manager lets an owner account share supported resources, such as subnets, Transit Gateways, Route 53 Resolver rules and some catalogue resources, with other accounts or an AWS Organization. Consumers use the resource without owning it, and the owner can revoke sharing. Sharing within an organisation can avoid invitation acceptance. RAM reduces duplicated network infrastructure across accounts. Not every resource type is shareable, and consumer permissions still need IAM control inside each account. Worked proof: Lab organisation shares central subnets and resolver rules from a network account to five workload accounts. A new account joins and consumes shared networking in an hour instead of rebuilding VPC plumbing, while the network team retains ownership and can audit every consumer of the share.",
+     "proof": {
+      "label": "Resource Access Manager sharing design",
+      "code": "Lab organisation shares central subnets and resolver rules from a network account to five workload accounts. A new account joins and consumes shared networking in an hour instead of rebuilding VPC plumbing, while the network team retains ownership and can audit every consumer of the share.",
+      "note": "Lab organisation shares central subnets and resolver rules from a network account to five workload accounts. A new account joins and consumes shared networking in an hour instead of rebuilding VPC plumbing, while the network team retains ownership and can audit every consumer of the share."
+     },
+     "wrongAnswer": "Sharing a resource transfers ownership, so the original account loses control immediately.",
+     "trap": "RAM versus cross-account IAM roles?",
+     "trapAnswer": "Roles grant API access to act in another account; RAM shares specific resources for use in consumer accounts.",
+     "followUps": [
+      {
+       "q": "Organisation sharing risk?",
+       "a": "Sharing to the whole organisation is convenient but broad; OU-scoped shares limit blast radius better."
+      },
+      {
+       "q": "Revocation impact?",
+       "a": "Revoking a share can break consumers using the resource, so dependency checks precede removal."
+      }
+     ],
+     "drillPattern": "resource-access-manager-sharing-design",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-28",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "aws-systems-manager-parameter-store-hierarchy",
+     "concept": "Systems Manager Parameter Store hierarchy",
+     "question": "In my lab build, pipeline configuration values are scattered in code and consoles. How does Parameter Store organise them?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Use hierarchical parameter paths per environment and application, with IAM-scoped access and version history.",
+     "sixty": "AWS Systems Manager Parameter Store holds configuration values and secrets as parameters organised by hierarchical paths such as environment, application and key, with types including SecureString encrypted by KMS. IAM policies scope access by path prefix, versions track changes, and applications read parameters at runtime or deploy time. It suits configuration and simple secrets; automatic rotation and database credential management belong to Secrets Manager. Parameter policies can notify on expiry or no-change. Worked proof: Lab pipelines read paths like /prod/ingestion/batch-size and /dev/ingestion/batch-size, so environment promotion changes values without code edits. An incorrect production value is rolled back to the previous parameter version in minutes, and IAM denies the dev role reading production paths in negative tests.",
+     "proof": {
+      "label": "Systems Manager Parameter Store hierarchy",
+      "code": "Lab pipelines read paths like /prod/ingestion/batch-size and /dev/ingestion/batch-size, so environment promotion changes values without code edits. An incorrect production value is rolled back to the previous parameter version in minutes, and IAM denies the dev role reading production paths in negative tests.",
+      "note": "Lab pipelines read paths like /prod/ingestion/batch-size and /dev/ingestion/batch-size, so environment promotion changes values without code edits. An incorrect production value is rolled back to the previous parameter version in minutes, and IAM denies the dev role reading production paths in negative tests."
+     },
+     "wrongAnswer": "Hardcoding configuration per environment in code is equivalent, because values rarely change.",
+     "trap": "Parameter Store versus Secrets Manager?",
+     "trapAnswer": "Parameter Store fits configuration and basic secrets; Secrets Manager adds rotation and managed credential lifecycle.",
+     "followUps": [
+      {
+       "q": "SecureString encryption?",
+       "a": "SecureString values encrypt with KMS keys, and key policy plus IAM together govern decryption access."
+      },
+      {
+       "q": "Runtime read caching?",
+       "a": "Applications should cache parameters briefly; reading on every record adds latency and throttling risk."
+      }
+     ],
+     "drillPattern": "systems-manager-parameter-store-hierarchy",
+     "links": [
+      {
+       "label": "Aws",
+       "href": "/interview-prep/aws/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "AWS-U3-30",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   }
  ],
- "checked": "Checked against vendor docs 23 Dec 2026 · AWS S3/Glue/Athena behaviour as documented then · Lab-labelled patterns; code is illustrative unless labelled lab-verified."
+ "checked": "Checked against vendor docs 23 Dec 2026 · AWS S3/Glue/Athena behaviour as documented then · Lab-labelled patterns; code is illustrative unless labelled lab-verified. · New 24 Dec 2026 units are AI-assisted · pending human review."
 }

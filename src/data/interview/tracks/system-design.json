@@ -1,7 +1,7 @@
 {
  "track": "system-design",
  "title": "System design",
- "tagline": "Twelve worked scenarios: clarify, grain and contracts, ingestion, modelling, quality gates, serving, cost, failure and replay.",
+ "tagline": "Worked scenarios plus typed design prompts, trade-offs, estimation and failure drills: clarify, grain and contracts, ingestion, modelling, quality gates, serving, cost, failure and replay.",
  "jdLines": [
   "Design and build scalable data pipelines on Snowflake with dbt and Airflow",
   "Own data quality, reconciliation, and reliability of Gold-layer datasets",
@@ -10,6 +10,1916 @@
   "Enforce RBAC, masking, and PII governance including DPDP erasure",
   "Evaluate lakehouse formats such as Apache Iceberg against native tables",
   "Build Cortex AI features with evaluation and cost controls"
+ ],
+ "blocks": [
+  {
+   "id": "design-prompts",
+   "title": "Design prompts: clarify, grain, contracts first",
+   "intro": "Typed prompt units beside the worked scenarios: the first moves on a fresh design prompt, before any technology choice.",
+   "units": [
+    {
+     "id": "system-design-clickstream-ingestion-at-scale",
+     "concept": "Clickstream ingestion at scale",
+     "question": "Design ingestion for 200 million clickstream events a day, queryable within five minutes, with replay for any of the last 90 days.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Append-only raw events in object storage, partitioned by event time, with a streaming path for freshness and batch replay from the same raw layer.",
+     "sixty": "Clarify event size, peak multiplier, and which consumers need five minutes versus hourly. Land raw events immutably with event time, ingestion time, and a producer-generated event id for deduplication. A stream processor or micro-batch loader writes curated tables partitioned by event date and type; late events land in their event-time partition and trigger bounded restatement. Replay reads raw, never the curated layer, so logic fixes can rebuild history. Schema evolution is additive-only with a registry; breaking changes get a new event version. Worked proof: 200M events/day at 1 KB average is 200 GB/day raw, about 2.3 MB/s average and roughly 10 MB/s at a 4x peak. Ninety days is 18 TB before compression, near 3-4 TB columnar compressed. Five-minute freshness needs micro-batches of 1-2 minutes, each about 140k events, trivial for one modest warehouse or stream task.",
+     "proof": {
+      "label": "Clickstream ingestion at scale",
+      "code": "200M events/day at 1 KB average is 200 GB/day raw, about 2.3 MB/s average and roughly 10 MB/s at a 4x peak. Ninety days is 18 TB before compression, near 3-4 TB columnar compressed. Five-minute freshness needs micro-batches of 1-2 minutes, each about 140k events, trivial for one modest warehouse or stream task.",
+      "note": "200M events/day at 1 KB average is 200 GB/day raw, about 2.3 MB/s average and roughly 10 MB/s at a 4x peak. Ninety days is 18 TB before compression, near 3-4 TB columnar compressed. Five-minute freshness needs micro-batches of 1-2 minutes, each about 140k events, trivial for one modest warehouse or stream task."
+     },
+     "wrongAnswer": "Loading events straight into curated tables and deleting raw to save storage, which makes replay and logic fixes impossible.",
+     "trap": "Events arrive up to two days late from mobile clients. How does the design absorb them?",
+     "trapAnswer": "Late events write to their event-time partition and mark affected aggregates for restatement within a bounded window. Consumers read a freshness watermark so they know which partitions are still settling.",
+     "followUps": [
+      {
+       "q": "How do you deduplicate retried producer sends?",
+       "a": "Producer-generated event ids with a deduplication window in the streaming layer, plus a merge on event id in curated tables for anything that slips through. Exactly-once is approximated by idempotent writes, not promised by transport."
+      },
+      {
+       "q": "What breaks first at ten times the volume?",
+       "a": "Partition count and small-file overhead, then shuffle cost in sessionisation. The fix is compaction, coarser partitions for cold data, and pre-aggregation for the hottest queries."
+      }
+     ],
+     "drillPattern": "clickstream-ingestion-at-scale",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-01",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "clickstream ingestion at scale",
+      "href": "/practice/system-design-decisions/q/clickstream-ingestion-at-scale/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-payments-ledger-analytics",
+     "concept": "Payments ledger analytics",
+     "question": "Design analytics for a payments platform where finance must reconcile every transaction to the ledger, and product wants near-real-time success rates.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "One immutable transaction event log as the source of truth, finance reconciliation on settled state, product metrics on a clearly labelled provisional stream.",
+     "sixty": "Separate the two truths. The ledger is append-only with double-entry integrity; analytics never writes back. Ingest transaction state changes as events with idempotency keys, build current-state tables by deterministic merge, and reconcile counts and sums to ledger control totals daily with breaks quarantined, not adjusted. Product success rates read a provisional stream labelled with its watermark, because authorisation outcomes change. Currency, fees, and refunds each get explicit grain; mixing them in one fact row is where reconciliation dies. Worked proof: At 5 million transactions a day averaging 3 state events each, the event log is 15 million rows daily, about 15 GB raw. Daily reconciliation compares ledger control totals to analytics sums per currency and status; a break tolerance of zero for settled money, with breaks aged and owned until cleared.",
+     "proof": {
+      "label": "Payments ledger analytics",
+      "code": "At 5 million transactions a day averaging 3 state events each, the event log is 15 million rows daily, about 15 GB raw. Daily reconciliation compares ledger control totals to analytics sums per currency and status; a break tolerance of zero for settled money, with breaks aged and owned until cleared.",
+      "note": "At 5 million transactions a day averaging 3 state events each, the event log is 15 million rows daily, about 15 GB raw. Daily reconciliation compares ledger control totals to analytics sums per currency and status; a break tolerance of zero for settled money, with breaks aged and owned until cleared."
+     },
+     "wrongAnswer": "Building finance reports directly on the provisional stream because it is fresher, then explaining differences as timing forever.",
+     "trap": "A refund arrives 40 days after settlement. Where does it land?",
+     "trapAnswer": "As its own event and fact row linked to the original transaction, restating the settlement date view only in a clearly versioned restatement, never by editing the original row.",
+     "followUps": [
+      {
+       "q": "How do you prove analytics matches the ledger?",
+       "a": "Independent control totals from the ledger compared per currency, status, and day, with break reports aged by owner. Reconciliation that uses the same pipeline's numbers proves nothing."
+      },
+      {
+       "q": "What does product get during an incident?",
+       "a": "A staleness banner driven by the stream watermark and last reconciled timestamp, so provisional numbers are never mistaken for settled truth."
+      }
+     ],
+     "drillPattern": "payments-ledger-analytics",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-02",
+     "questionType": "practical",
+     "drill": {
+      "label": "payments ledger analytics",
+      "href": "/practice/system-design-decisions/q/payments-ledger-analytics/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-feature-store-for-ml-models",
+     "concept": "Feature store for ML models",
+     "question": "Design a feature store serving the same features to model training and online inference, with point-in-time correctness.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "One feature definition compiled to both offline training joins and online serving, with event-time joins that never leak future data.",
+     "sixty": "The hard problem is training-serving skew and label leakage. Define each feature once with its entity, event-time semantics, and freshness SLA. Offline, point-in-time joins take the feature value as of the label timestamp, never the latest. Online, a low-latency store serves precomputed values updated by streaming or frequent batch, with staleness monitored per feature. Backfills recompute history from raw events so training data can be rebuilt after definition changes, versioned so models pin the feature version they trained on. Worked proof: Serving 50 features for 20 million entities at 8 bytes average plus overhead is roughly 15-25 GB in a key-value store. Training joins over 100 million labelled rows need partition pruning by entity and time; point-in-time correctness typically costs 2-3x a naive latest-value join, which is the price of honest evaluation.",
+     "proof": {
+      "label": "Feature store for ML models",
+      "code": "Serving 50 features for 20 million entities at 8 bytes average plus overhead is roughly 15-25 GB in a key-value store. Training joins over 100 million labelled rows need partition pruning by entity and time; point-in-time correctness typically costs 2-3x a naive latest-value join, which is the price of honest evaluation.",
+      "note": "Serving 50 features for 20 million entities at 8 bytes average plus overhead is roughly 15-25 GB in a key-value store. Training joins over 100 million labelled rows need partition pruning by entity and time; point-in-time correctness typically costs 2-3x a naive latest-value join, which is the price of honest evaluation."
+     },
+     "wrongAnswer": "Training on latest feature values joined at extraction time, which leaks future information and inflates offline metrics.",
+     "trap": "A feature definition changes. What happens to trained models?",
+     "trapAnswer": "The new definition gets a new version; existing models keep serving the pinned version until retrained and evaluated. Silent definition drift under a live model is an incident, not an improvement.",
+     "followUps": [
+      {
+       "q": "How do you detect training-serving skew?",
+       "a": "Log served feature values with predictions, then compare distributions and exact values against offline recomputation for sampled entities. Skew found in production logs is evidence; skew assumed absent is hope."
+      },
+      {
+       "q": "What freshness do features actually need?",
+       "a": "Per feature, from model sensitivity: fraud signals in seconds, demographic attributes daily. Uniform real-time everything burns cost and complexity where the model cannot tell the difference."
+      }
+     ],
+     "drillPattern": "feature-store-for-ml-models",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-03",
+     "questionType": "experienced",
+     "drill": {
+      "label": "feature store for ml models",
+      "href": "/practice/system-design-decisions/q/feature-store-for-ml-models/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-multi-tenant-saas-reporting",
+     "concept": "Multi-tenant SaaS reporting",
+     "question": "Design reporting for a SaaS product with 5,000 tenants, where a few large tenants dominate volume and every tenant must see only its own data.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Tenant as a first-class partition and security boundary, with isolation enforced in the serving layer and noisy-neighbour controls on compute.",
+     "sixty": "Clarify tenant size distribution, isolation requirements, and freshness per tier. Model facts with tenant id in the grain and partition or cluster by it so tenant queries prune. Enforce row-level security in the serving layer with tenant context from authentication, never from a client-supplied filter. Separate compute pools or quotas by tier so one tenant's heavy dashboard cannot starve others. Pre-aggregate for small tenants, serve large tenants from dedicated or better-clustered structures, and test isolation with adversarial queries in CI. Worked proof: If the top 50 tenants produce 80 percent of 1 billion monthly rows, uniform partitioning wastes scan on small tenants and hot-spots large ones. Clustering by tenant and date keeps a typical tenant-month query to its own slice, often under 1 percent of table scan, while row-level policies add negligible overhead when tenant context is session-bound.",
+     "proof": {
+      "label": "Multi-tenant SaaS reporting",
+      "code": "If the top 50 tenants produce 80 percent of 1 billion monthly rows, uniform partitioning wastes scan on small tenants and hot-spots large ones. Clustering by tenant and date keeps a typical tenant-month query to its own slice, often under 1 percent of table scan, while row-level policies add negligible overhead when tenant context is session-bound.",
+      "note": "If the top 50 tenants produce 80 percent of 1 billion monthly rows, uniform partitioning wastes scan on small tenants and hot-spots large ones. Clustering by tenant and date keeps a typical tenant-month query to its own slice, often under 1 percent of table scan, while row-level policies add negligible overhead when tenant context is session-bound."
+     },
+     "wrongAnswer": "Filtering by tenant id in dashboard SQL and trusting every report author to remember it forever.",
+     "trap": "A tenant demands data residency in one region. What changes?",
+     "trapAnswer": "Their raw and curated data pin to that region with region-scoped serving, and cross-region aggregates exclude or anonymise them. Residency is an architecture constraint, not a filter added later.",
+     "followUps": [
+      {
+       "q": "How do you test isolation?",
+       "a": "Automated adversarial tests: authenticate as tenant A, attempt to read tenant B through every surface including exports and APIs, and fail the build on any leak."
+      },
+      {
+       "q": "What about tenant offboarding and deletion?",
+       "a": "Delete by tenant partition across raw, curated, and backups per retention policy, with a deletion record. Tenant-keyed layout makes this feasible; commingled storage makes it archaeology."
+      }
+     ],
+     "drillPattern": "multi-tenant-saas-reporting",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-04",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "multi-tenant saas reporting",
+      "href": "/practice/system-design-decisions/q/multi-tenant-saas-reporting/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-iot-telemetry-platform",
+     "concept": "IoT telemetry platform",
+     "question": "Design ingestion and storage for 1 million devices sending telemetry every minute, with dashboards on recent data and years of history for analysis.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Tiered storage by age: hot recent data for dashboards, compressed columnar history for analysis, and downsampling that preserves the signals engineers actually query.",
+     "sixty": "Clarify payload size, burst behaviour on reconnect, and which signals need raw fidelity. Devices buffer and burst after outages, so ingestion must absorb multiples of steady rate with backpressure and per-device ordering where it matters. Land raw compressed, serve recent windows from a hot store, and roll older data into downsampled aggregates with min, max, and count preserved, not just averages. Retention tiers price the design: raw for weeks, aggregates for years. Worked proof: One million devices per minute is about 16,700 messages a second; at 200 bytes each that is 3.3 MB/s, roughly 290 GB a day raw. Columnar compression at 8-10x brings a year of raw near 10-13 TB, while hourly downsamples cut that by about 60x for long-range analysis.",
+     "proof": {
+      "label": "IoT telemetry platform",
+      "code": "One million devices per minute is about 16,700 messages a second; at 200 bytes each that is 3.3 MB/s, roughly 290 GB a day raw. Columnar compression at 8-10x brings a year of raw near 10-13 TB, while hourly downsamples cut that by about 60x for long-range analysis.",
+      "note": "One million devices per minute is about 16,700 messages a second; at 200 bytes each that is 3.3 MB/s, roughly 290 GB a day raw. Columnar compression at 8-10x brings a year of raw near 10-13 TB, while hourly downsamples cut that by about 60x for long-range analysis."
+     },
+     "wrongAnswer": "Storing every raw reading forever in the hot store because storage is cheap, until query performance and bills prove otherwise.",
+     "trap": "Devices reconnect after an outage and flood buffered data. What happens?",
+     "trapAnswer": "Ingestion applies backpressure with per-device quotas, accepts data into raw storage first, and processes curation in event-time order behind the live stream so dashboards stay current.",
+     "followUps": [
+      {
+       "q": "Which aggregates survive downsampling?",
+       "a": "Count, sum, min, max, and ideally percentiles per device per hour. Averages alone destroy the spikes that reliability analysis exists to find."
+      },
+      {
+       "q": "How do you handle device clock skew?",
+       "a": "Record ingestion time alongside device time, bound acceptable skew, and flag devices drifting beyond it. Ordering by untrusted device clocks corrupts sequence analysis silently."
+      }
+     ],
+     "drillPattern": "iot-telemetry-platform",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-05",
+     "questionType": "practical",
+     "drill": {
+      "label": "iot telemetry platform",
+      "href": "/practice/system-design-decisions/q/iot-telemetry-platform/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-fraud-signal-pipeline",
+     "concept": "Fraud signal pipeline",
+     "question": "Design a pipeline that scores transactions for fraud within two seconds, while keeping every decision auditable and replayable.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Streaming features and scoring in the transaction path, with every input, feature value, and decision logged immutably for audit and retraining.",
+     "sixty": "Clarify latency budget, decision actions, and label delay, since confirmed fraud arrives weeks later. Compute streaming features such as velocity counts in the event path with state stores keyed by account and device; enrich with batch features from a serving store. Log the exact feature vector, model version, score, and action for every transaction, because audit and dispute handling need the decision as made, not as recomputed. Fallback behaviour on timeout must be explicit: allow, challenge, or decline by risk tier. Worked proof: At 2,000 transactions a second peak with a 2-second budget, feature retrieval must complete in tens of milliseconds, so state lives in memory-backed stores, not warehouse queries. Logging 500 bytes per decision at average 800 transactions a second is about 35 GB a day, cheap insurance for auditability.",
+     "proof": {
+      "label": "Fraud signal pipeline",
+      "code": "At 2,000 transactions a second peak with a 2-second budget, feature retrieval must complete in tens of milliseconds, so state lives in memory-backed stores, not warehouse queries. Logging 500 bytes per decision at average 800 transactions a second is about 35 GB a day, cheap insurance for auditability.",
+      "note": "At 2,000 transactions a second peak with a 2-second budget, feature retrieval must complete in tens of milliseconds, so state lives in memory-backed stores, not warehouse queries. Logging 500 bytes per decision at average 800 transactions a second is about 35 GB a day, cheap insurance for auditability."
+     },
+     "wrongAnswer": "Scoring from warehouse tables refreshed hourly and calling it real-time fraud detection.",
+     "trap": "The feature store is down. What does checkout do?",
+     "trapAnswer": "Degrade by tier: low-risk transactions proceed with velocity-only checks, high-value ones step up to additional verification. A single fail-open or fail-closed rule for everything is the wrong granularity.",
+     "followUps": [
+      {
+       "q": "How do labels arrive for retraining?",
+       "a": "Chargebacks and confirmed fraud join back to logged decisions by transaction id weeks later, which is why decision logging must be immutable and complete from day one."
+      },
+      {
+       "q": "How do you test a new model safely?",
+       "a": "Shadow scoring on live traffic without actions, comparing decisions and would-be outcomes, then gradual rollout by traffic slice with automatic rollback on approval-rate anomalies."
+      }
+     ],
+     "drillPattern": "fraud-signal-pipeline",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-06",
+     "questionType": "experienced",
+     "drill": {
+      "label": "fraud signal pipeline",
+      "href": "/practice/system-design-decisions/q/fraud-signal-pipeline/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-inventory-cdc-with-deletes",
+     "concept": "Inventory CDC with deletes",
+     "question": "Design near-real-time inventory availability from an operational database, where deletes and stock adjustments must be honoured within minutes.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Change data capture into an append-only change log, current state by guarded merge, and availability computed from state plus reservations with explicit freshness.",
+     "sixty": "Clarify source database, change volume, and whether availability must be exact or eventually consistent. Capture inserts, updates, and deletes via log-based CDC with ordering keys; land changes append-only before merging. Current state merges only newer versions, deletes become tombstones, and availability subtracts reservations with their own expiry logic. Reconcile against source snapshots on a schedule, because CDC streams silently drift when schemas or filters change. Publish a freshness watermark consumers can display. Worked proof: At 200,000 stock changes a day across 50 warehouses, CDC volume is trivial; the difficulty is correctness, not scale. A five-minute merge cadence with reconciliation hourly keeps availability within minutes while bounding warehouse cost to small incremental merges.",
+     "proof": {
+      "label": "Inventory CDC with deletes",
+      "code": "At 200,000 stock changes a day across 50 warehouses, CDC volume is trivial; the difficulty is correctness, not scale. A five-minute merge cadence with reconciliation hourly keeps availability within minutes while bounding warehouse cost to small incremental merges.",
+      "note": "At 200,000 stock changes a day across 50 warehouses, CDC volume is trivial; the difficulty is correctness, not scale. A five-minute merge cadence with reconciliation hourly keeps availability within minutes while bounding warehouse cost to small incremental merges."
+     },
+     "wrongAnswer": "Polling the inventory table hourly and diffing snapshots, missing deletes and intermediate states entirely.",
+     "trap": "The CDC connector dies overnight. How do you recover?",
+     "trapAnswer": "Resume from the last committed log position if retention allows; otherwise take a fresh snapshot pinned to a log position and stream from there, reconciling counts before reopening availability.",
+     "followUps": [
+      {
+       "q": "How are reservations handled?",
+       "a": "As their own event stream with expiry, subtracted from on-hand in the availability calculation, so expired reservations release stock without manual cleanup."
+      },
+      {
+       "q": "What if the source has no primary key on a stock table?",
+       "a": "Push for a key or a stable composite; without identity, deletes and updates cannot be applied safely, and the honest answer is snapshot-based reconciliation with stated limits."
+      }
+     ],
+     "drillPattern": "inventory-cdc-with-deletes",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-07",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "inventory cdc with deletes",
+      "href": "/practice/system-design-decisions/q/inventory-cdc-with-deletes/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-ad-impression-measurement",
+     "concept": "Ad impression measurement",
+     "question": "Design measurement for advertising impressions and clicks where advertisers dispute counts and bots inflate traffic.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Immutable impression and click events with deduplication keys, bot filtering as a versioned layer, and advertiser-facing counts reproducible from raw events.",
+     "sixty": "Clarify event volume, attribution window, and dispute process. Land impressions and clicks as immutable events with unique ids, deduplicate on id within a window, and apply bot and invalid-traffic filtering as a versioned, re-runnable layer rather than deleting events, so filter improvements can restate history transparently. Attribution joins clicks to impressions within the agreed window with deterministic tie-breaking. Advertiser reports must be reproducible from raw plus filter version, because disputes are settled by reproduction, not assertion. Worked proof: At 500 million impressions a day with a 2 percent click rate, clicks are 10 million daily; the attribution join is the expensive step and needs partitioning by campaign and time bucket. Deduplication state for a 24-hour window at 100 bytes per id is about 50 GB, feasible in a streaming state store with expiry.",
+     "proof": {
+      "label": "Ad impression measurement",
+      "code": "At 500 million impressions a day with a 2 percent click rate, clicks are 10 million daily; the attribution join is the expensive step and needs partitioning by campaign and time bucket. Deduplication state for a 24-hour window at 100 bytes per id is about 50 GB, feasible in a streaming state store with expiry.",
+      "note": "At 500 million impressions a day with a 2 percent click rate, clicks are 10 million daily; the attribution join is the expensive step and needs partitioning by campaign and time bucket. Deduplication state for a 24-hour window at 100 bytes per id is about 50 GB, feasible in a streaming state store with expiry."
+     },
+     "wrongAnswer": "Deleting bot traffic at ingestion so nobody can audit what was removed or restate counts when filters improve.",
+     "trap": "An advertiser disputes last month's counts. What do you show them?",
+     "trapAnswer": "Reproduction: raw events, deduplication rules, filter version applied, and the resulting counts, with a bridge explaining any restatement since the original report.",
+     "followUps": [
+      {
+       "q": "How do you handle click fraud that mimics humans?",
+       "a": "Layered signals, velocity, device and network patterns, scored probabilistically with thresholds tuned per campaign value, and invalid rates reported transparently rather than hidden."
+      },
+      {
+       "q": "What attribution window and why?",
+       "a": "Agreed contractually and implemented deterministically; the engineering sin is not the window length but silent changes to it between reporting periods."
+      }
+     ],
+     "drillPattern": "ad-impression-measurement",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-08",
+     "questionType": "practical",
+     "drill": {
+      "label": "ad impression measurement",
+      "href": "/practice/system-design-decisions/q/ad-impression-measurement/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-experimentation-platform-data",
+     "concept": "Experimentation platform data",
+     "question": "Design the data layer for A/B experiments: assignment, exposure logging, and results that product teams can trust.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Deterministic assignment, exposure logged at first sight, and analysis on exposed users with pre-registered metrics and guardrails.",
+     "sixty": "Clarify assignment unit, identity resolution, and metric definitions. Assignment must be deterministic and stable per unit, typically hashed with experiment salt, so users do not flip variants. Log exposure when the variant is actually seen, not when assigned, and analyse on exposed units to avoid dilution bias. Pre-register primary and guardrail metrics before launch; compute results with correct variance for the randomisation unit, and monitor sample ratio mismatch as a data quality alarm. Identity stitching between anonymous and known users needs explicit rules, because it silently breaks randomisation. Worked proof: With 10 million daily users and 50 concurrent experiments, exposure logging is about 500 million rows a day if logged naively per experiment per day; logging first exposure per user per experiment cuts this by orders of magnitude while preserving analysis validity.",
+     "proof": {
+      "label": "Experimentation platform data",
+      "code": "With 10 million daily users and 50 concurrent experiments, exposure logging is about 500 million rows a day if logged naively per experiment per day; logging first exposure per user per experiment cuts this by orders of magnitude while preserving analysis validity.",
+      "note": "With 10 million daily users and 50 concurrent experiments, exposure logging is about 500 million rows a day if logged naively per experiment per day; logging first exposure per user per experiment cuts this by orders of magnitude while preserving analysis validity."
+     },
+     "wrongAnswer": "Analysing by assigned users including those who never saw the variant, then wondering why effects look diluted.",
+     "trap": "Sample ratio mismatch appears. What do you do?",
+     "trapAnswer": "Stop trusting results and debug assignment, logging, or identity stitching before reading any metric. A broken randomisation invalidates every downstream number, however significant it looks.",
+     "followUps": [
+      {
+       "q": "How do you handle users in multiple experiments?",
+       "a": "Independent hashing per experiment with interaction checks for overlapping surfaces; mutually exclusive layers where interactions are likely and costly."
+      },
+      {
+       "q": "When can a team peek at results?",
+       "a": "With sequential testing methods that control false positives, or not at all until the planned horizon. Unadjusted peeking manufactures wins that vanish at full sample."
+      }
+     ],
+     "drillPattern": "experimentation-platform-data",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-09",
+     "questionType": "experienced",
+     "drill": {
+      "label": "experimentation platform data",
+      "href": "/practice/system-design-decisions/q/experimentation-platform-data/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-reverse-etl-to-operational-tools",
+     "concept": "Reverse ETL to operational tools",
+     "question": "Design syncing warehouse customer segments back into CRM and ad platforms, where bad syncs cause real-world spam and spend.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Versioned segment definitions, diff-based syncs with dry runs, and guardrails on audience size change before anything reaches external tools.",
+     "sixty": "Clarify destinations, sync frequency, and failure consequences. Segments are defined once in the warehouse with versioned logic; sync computes membership diffs, additions and removals, rather than full reloads that flicker. Guardrails block syncs when audience size moves beyond an agreed percentage, because a broken join should not email a million people. Every sync logs definition version, counts, and destination acknowledgement, with a kill switch per destination. Consent and suppression lists apply at sync time, not definition time, so opt-outs are honoured promptly. Worked proof: Syncing 2 million segment members hourly as full reloads is 48 million row writes a day per destination; diff-based sync at 1 percent hourly churn is about 20,000 changes an hour, kinder to destination rate limits and far easier to audit.",
+     "proof": {
+      "label": "Reverse ETL to operational tools",
+      "code": "Syncing 2 million segment members hourly as full reloads is 48 million row writes a day per destination; diff-based sync at 1 percent hourly churn is about 20,000 changes an hour, kinder to destination rate limits and far easier to audit.",
+      "note": "Syncing 2 million segment members hourly as full reloads is 48 million row writes a day per destination; diff-based sync at 1 percent hourly churn is about 20,000 changes an hour, kinder to destination rate limits and far easier to audit."
+     },
+     "wrongAnswer": "Full-reload syncs with no size guardrail, so one broken upstream join empties or explodes every audience at once.",
+     "trap": "A segment suddenly doubles overnight. What happens?",
+     "trapAnswer": "The guardrail holds the sync and alerts the owner with the diff summary. Legitimate doublings get approved in minutes; broken joins get caught before spend or spam.",
+     "followUps": [
+      {
+       "q": "How are deletions and opt-outs handled?",
+       "a": "Removals sync with the same priority as additions, and suppression checks run at send time in the destination as a second line. An opt-out honoured next week is a complaint or a regulator."
+      },
+      {
+       "q": "What if a destination API is down?",
+       "a": "Queue diffs with ordering preserved per member, retry with backoff, and alert on lag beyond the freshness promise. Partial syncs must never leave audiences in a half-updated state silently."
+      }
+     ],
+     "drillPattern": "reverse-etl-to-operational-tools",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-10",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "reverse etl to operational tools",
+      "href": "/practice/system-design-decisions/q/reverse-etl-to-operational-tools/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-api-ingestion-under-rate-limits",
+     "concept": "API ingestion under rate limits",
+     "question": "Design ingestion from a third-party API with strict rate limits, pagination, and occasional downtime, feeding daily reporting.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Incremental extraction with checkpointed cursors, rate-limit-aware scheduling, and raw landing so reprocessing never re-hits the API.",
+     "sixty": "Clarify rate limits, pagination style, update semantics, and freshness needs. Extract incrementally by updated-at cursor with overlap windows to catch late updates, checkpoint after each page so failures resume rather than restart. Respect rate limits with token-bucket pacing and exponential backoff on throttling responses, scheduling within quota across endpoints by priority. Land raw responses immutably; transformation replays from raw, because API quota is too precious to spend twice on the same data. Reconcile record counts against API totals where available. Worked proof: At 100 requests a minute with 200 records per page, ceiling throughput is 1.2 million records an hour; a 10 million record backfill needs over eight hours of quota, so backfills must be scheduled against reporting freshness explicitly.",
+     "proof": {
+      "label": "API ingestion under rate limits",
+      "code": "At 100 requests a minute with 200 records per page, ceiling throughput is 1.2 million records an hour; a 10 million record backfill needs over eight hours of quota, so backfills must be scheduled against reporting freshness explicitly.",
+      "note": "At 100 requests a minute with 200 records per page, ceiling throughput is 1.2 million records an hour; a 10 million record backfill needs over eight hours of quota, so backfills must be scheduled against reporting freshness explicitly."
+     },
+     "wrongAnswer": "Full extraction every run until the rate limit bans the API key during the morning reporting window.",
+     "trap": "The API has no updated-at filter. What then?",
+     "trapAnswer": "Snapshot diffing on stable ids and hashes, accepting higher quota cost, or negotiate a change feed. Pretending full scans are incremental does not survive quota arithmetic.",
+     "followUps": [
+      {
+       "q": "How do you handle mid-pagination failures?",
+       "a": "Checkpoint the cursor per page and resume; page tokens may expire, so design extraction windows small enough to restart cheaply when they do."
+      },
+      {
+       "q": "What if the vendor changes the API schema?",
+       "a": "Raw landing preserves what was received; contract tests on response shape alert before transformation breaks silently, and versioned parsers handle old and new payloads."
+      }
+     ],
+     "drillPattern": "api-ingestion-under-rate-limits",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-11",
+     "questionType": "practical",
+     "drill": {
+      "label": "api ingestion under rate limits",
+      "href": "/practice/system-design-decisions/q/api-ingestion-under-rate-limits/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-metrics-layer-for-self-service-bi",
+     "concept": "Metrics layer for self-service BI",
+     "question": "Design a metrics layer so business users self-serve without every dashboard inventing its own revenue definition.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Metrics defined once in code with owners and tests, compiled to each BI tool, with certified datasets for the questions that matter most.",
+     "sixty": "Clarify the metric catalogue, grain, and which dimensions are conformed. Define metrics in version-controlled code: numerator, denominator, filters, and time semantics, compiled to SQL for each consumer so definitions cannot drift by tool. Certified datasets cover the top questions with tested joins; ad-hoc exploration happens on governed tables with row security inherited. Metric changes are versioned with changelogs and restatement policy, because a definition change without communication reads as data being wrong. Worked proof: If 200 dashboards each embed revenue logic and a definition changes, reconciliation touches 200 places; with a metrics layer it touches one definition plus regression tests. The build cost is real, roughly a quarter for a core catalogue, repaid at the first definition change or audit.",
+     "proof": {
+      "label": "Metrics layer for self-service BI",
+      "code": "If 200 dashboards each embed revenue logic and a definition changes, reconciliation touches 200 places; with a metrics layer it touches one definition plus regression tests. The build cost is real, roughly a quarter for a core catalogue, repaid at the first definition change or audit.",
+      "note": "If 200 dashboards each embed revenue logic and a definition changes, reconciliation touches 200 places; with a metrics layer it touches one definition plus regression tests. The build cost is real, roughly a quarter for a core catalogue, repaid at the first definition change or audit."
+     },
+     "wrongAnswer": "Publishing raw tables to BI tools and calling the resulting definition sprawl self-service empowerment.",
+     "trap": "A team needs a metric variant for one analysis. What happens?",
+     "trapAnswer": "They define a clearly named variant in the layer or analyse in a sandbox labelled uncertified. Variants are legitimate; silent redefinition of the shared name is not.",
+     "followUps": [
+      {
+       "q": "How do you test metric definitions?",
+       "a": "Golden-dataset tests with known expected values, reconciliation to finance totals, and change review by the metric owner. Definitions are code and deserve the same discipline."
+      },
+      {
+       "q": "What about performance?",
+       "a": "Pre-aggregation for certified metrics on hot dimensions, with the layer routing queries to aggregates transparently and falling back to detail when dimensions exceed the aggregate."
+      }
+     ],
+     "drillPattern": "metrics-layer-for-self-service-bi",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-12",
+     "questionType": "experienced",
+     "drill": {
+      "label": "metrics layer for self-service bi",
+      "href": "/practice/system-design-decisions/q/metrics-layer-for-self-service-bi/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-data-quality-platform",
+     "concept": "Data quality platform",
+     "question": "Design a data quality system for 300 pipelines where failures must block bad data reaching executives but not halt the whole platform.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Tiered checks by consumer criticality: blocking gates on executive paths, warnings elsewhere, with quarantine and ownership on every failure.",
+     "sixty": "Clarify which datasets are executive-facing, failure consequences, and check types. Checks run at ingestion, transformation, and serving layers: schema, volume, freshness, distribution, and reconciliation. Critical paths block publication and serve last-good data with a staleness label; non-critical paths warn and ticket. Failed rows quarantine with reasons for replay after fixes. Every check has an owner, a runbook, and alert routing; unowned alerts become ignored alerts within a month. Quality scores trend per dataset so degradation is visible before it is an incident. Worked proof: Three hundred pipelines with five checks each is 1,500 daily check executions; at a 1 percent false-positive rate that is fifteen false alarms a day, enough to train everyone to ignore alerts. Threshold tuning and tiering are therefore core design, not polish.",
+     "proof": {
+      "label": "Data quality platform",
+      "code": "Three hundred pipelines with five checks each is 1,500 daily check executions; at a 1 percent false-positive rate that is fifteen false alarms a day, enough to train everyone to ignore alerts. Threshold tuning and tiering are therefore core design, not polish.",
+      "note": "Three hundred pipelines with five checks each is 1,500 daily check executions; at a 1 percent false-positive rate that is fifteen false alarms a day, enough to train everyone to ignore alerts. Threshold tuning and tiering are therefore core design, not polish."
+     },
+     "wrongAnswer": "Blocking every pipeline on every check failure, so one team's late file freezes executive reporting company-wide.",
+     "trap": "How do you set anomaly thresholds?",
+     "trapAnswer": "From historical distributions with seasonal awareness, reviewed when they fire. Static thresholds on growing data guarantee either silence or alarm floods within a quarter.",
+     "followUps": [
+      {
+       "q": "What happens to quarantined rows?",
+       "a": "They wait with failure reasons, replay after the fix, and age on a dashboard with an owner. Quarantine without replay is slow deletion."
+      },
+      {
+       "q": "How do you prove the system works?",
+       "a": "Inject faults in a test environment and measure detection and blocking; track escaped defects that reached consumers despite checks, and review each escape as a design gap."
+      }
+     ],
+     "drillPattern": "data-quality-platform",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-13",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "data quality platform",
+      "href": "/practice/system-design-decisions/q/data-quality-platform/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-lineage-and-impact-analysis",
+     "concept": "Lineage and impact analysis",
+     "question": "Design lineage so that when a source column changes, you know every dashboard, model, and ML feature affected before it breaks.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Column-level lineage captured automatically from query parsing and pipeline metadata, with impact analysis wired into change review.",
+     "sixty": "Clarify surfaces to cover: warehouse models, BI dashboards, ML features, exports. Capture lineage automatically by parsing executed SQL and reading orchestrator and dbt-style manifests, because hand-maintained lineage rots immediately. Column-level matters: table-level lineage overstates impact and gets ignored. Store lineage as a queryable graph with freshness timestamps, and surface impact in pull requests and schema-change proposals, where it can still change decisions. Cover the last mile into BI tools via their APIs or usage logs, or dashboards remain blind spots. Worked proof: Parsing 50,000 daily queries for column lineage is a modest batch job; the hard cost is identity resolution across tools where the same table wears different names. Budget effort there, not on graph storage, which is small.",
+     "proof": {
+      "label": "Lineage and impact analysis",
+      "code": "Parsing 50,000 daily queries for column lineage is a modest batch job; the hard cost is identity resolution across tools where the same table wears different names. Budget effort there, not on graph storage, which is small.",
+      "note": "Parsing 50,000 daily queries for column lineage is a modest batch job; the hard cost is identity resolution across tools where the same table wears different names. Budget effort there, not on graph storage, which is small."
+     },
+     "wrongAnswer": "A manually maintained spreadsheet of dependencies that was accurate the week it was written.",
+     "trap": "Lineage shows impact but owners ignore it. What then?",
+     "trapAnswer": "Wire it into gates: schema changes with downstream consumers require acknowledgement from affected owners in the change process. Information without workflow consequence is decoration.",
+     "followUps": [
+      {
+       "q": "How do you handle dynamic SQL and notebooks?",
+       "a": "Parse what executed, not what was written: query logs capture generated SQL. Notebooks and ad-hoc analysis get best-effort lineage labelled as such, rather than false completeness."
+      },
+      {
+       "q": "What freshness does lineage need?",
+       "a": "Daily for planning, near-real-time for incident response. State the lineage timestamp wherever impact is shown, so stale graphs are not trusted as current truth."
+      }
+     ],
+     "drillPattern": "lineage-and-impact-analysis",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-14",
+     "questionType": "practical",
+     "drill": {
+      "label": "lineage and impact analysis",
+      "href": "/practice/system-design-decisions/q/lineage-and-impact-analysis/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-search-analytics-pipeline",
+     "concept": "Search analytics pipeline",
+     "question": "Design analytics for a search product: query logs, zero-result searches, and ranking experiments, without logging sensitive query text carelessly.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Search events with privacy-aware query handling, sessionised analysis, and experiment assignment joined at exposure for ranking decisions.",
+     "sixty": "Clarify query volume, privacy constraints, and ranking metrics. Log search events with result counts, clicked positions, and latency; treat raw query text as sensitive, hashing or tokenising for analysis with restricted access to samples for debugging. Sessionise searches to measure reformulation and abandonment, since single-query metrics mislead. Zero-result and low-click queries feed a relevance backlog ranked by volume. Ranking experiments join assignment at exposure with guardrails on latency and abandonment, not just click-through, which position bias corrupts. Worked proof: At 50 million searches a day, storing full result lists per query is prohibitive; log top positions and counts, sample full payloads at 1 percent for debugging. Click-through by position needs bias correction before it can rank anything honestly.",
+     "proof": {
+      "label": "Search analytics pipeline",
+      "code": "At 50 million searches a day, storing full result lists per query is prohibitive; log top positions and counts, sample full payloads at 1 percent for debugging. Click-through by position needs bias correction before it can rank anything honestly.",
+      "note": "At 50 million searches a day, storing full result lists per query is prohibitive; log top positions and counts, sample full payloads at 1 percent for debugging. Click-through by position needs bias correction before it can rank anything honestly."
+     },
+     "wrongAnswer": "Optimising ranking purely on click-through rate, which rewards position and clickbait over relevance.",
+     "trap": "How do you measure search quality without clicks?",
+     "trapAnswer": "Human relevance judgements on sampled queries, zero-result rate, reformulation rate, and time-to-successful-click. Clicks alone cannot distinguish satisfaction from desperation.",
+     "followUps": [
+      {
+       "q": "What about personalisation data?",
+       "a": "Features join at serving time under the same privacy rules as logging; analysis uses aggregated cohorts, not individual query histories, wherever the question allows."
+      },
+      {
+       "q": "How are ranking changes rolled out?",
+       "a": "Offline evaluation on judged sets, then online experiments with guardrails, then gradual rollout. Shipping ranking changes on intuition is how search quality silently rots."
+      }
+     ],
+     "drillPattern": "search-analytics-pipeline",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-15",
+     "questionType": "experienced",
+     "drill": {
+      "label": "search analytics pipeline",
+      "href": "/practice/system-design-decisions/q/search-analytics-pipeline/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-sessionisation-of-user-activity",
+     "concept": "Sessionisation of user activity",
+     "question": "Design sessionisation of user activity events where sessions drive funnel analysis and late events can merge previously separate sessions.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Deterministic session rules on event time with a bounded restatement window, so late events merge sessions transparently instead of corrupting funnels.",
+     "sixty": "Clarify session definition, inactivity gap, identity across devices, and how late events arrive. Sessionise on event time with a stated inactivity threshold, deterministic tie-breaking, and session ids derived from user and session start so recomputation is stable. Late events within the restatement window trigger recomputation of affected user-days; beyond it, they land in a late-arriving report rather than silently rewriting history. Funnel analysis reads versioned session tables with the rule version recorded, because changing the gap threshold changes every funnel number. Worked proof: At 100 million events a day from 10 million users, sessionisation is a window function over user-partitioned events, feasible in batch within an hour; streaming sessionisation with state per active user is heavier and justified only if live session features are consumed.",
+     "proof": {
+      "label": "Sessionisation of user activity",
+      "code": "At 100 million events a day from 10 million users, sessionisation is a window function over user-partitioned events, feasible in batch within an hour; streaming sessionisation with state per active user is heavier and justified only if live session features are consumed.",
+      "note": "At 100 million events a day from 10 million users, sessionisation is a window function over user-partitioned events, feasible in batch within an hour; streaming sessionisation with state per active user is heavier and justified only if live session features are consumed."
+     },
+     "wrongAnswer": "Assigning session ids at ingestion from arrival order, so retries and late events permanently fragment sessions.",
+     "trap": "What inactivity gap do you choose?",
+     "trapAnswer": "From the product's usage pattern and sensitivity analysis, documented as a versioned rule. Thirty minutes is a convention, not a law; the sin is changing it silently between reporting periods.",
+     "followUps": [
+      {
+       "q": "How are cross-device sessions handled?",
+       "a": "Identity resolution joins devices to a user where authenticated, with anonymous sessions kept separate and labelled. Merging on weak signals invents journeys that never happened."
+      },
+      {
+       "q": "What happens when late events merge two sessions?",
+       "a": "Affected user-days recompute within the restatement window and funnel reports restate with a bridge; beyond the window, the merge is reported as late data rather than rewriting closed periods."
+      }
+     ],
+     "drillPattern": "sessionisation-of-user-activity",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-40",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "sessionisation of user activity",
+      "href": "/practice/system-design-decisions/q/sessionisation-of-user-activity/",
+      "relevance": "on-topic"
+     }
+    }
+   ]
+  },
+  {
+   "id": "design-trade-offs",
+   "title": "Trade-offs: platform, modelling, performance, processing",
+   "intro": "One decision at a time, with the cost of each side stated — the slice of system design interviewers probe after the sketch.",
+   "units": [
+    {
+     "id": "system-design-streaming-versus-micro-batch",
+     "concept": "Streaming versus micro-batch",
+     "question": "When would you choose true streaming over micro-batch for a data pipeline, and what does each choice cost you?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Streaming buys seconds-level latency at operational complexity cost; micro-batch buys simplicity and replay ease at minutes-level latency.",
+     "sixty": "Frame by latency requirement actually consumed, not imagined. True streaming suits fraud, live operations, and user-facing freshness where seconds change decisions; it costs state management, exactly-once reasoning, and harder debugging. Micro-batch every few minutes suits most dashboards, reuses batch tooling, and replays trivially. The expensive mistake is streaming infrastructure serving hourly consumers. State the decision rule: if no consumer acts within the latency saved, micro-batch wins. Worked proof: A streaming platform for 10,000 events a second runs continuously whether traffic exists or not; micro-batch every five minutes on the same volume processes 3 million events per run in a short burst and idles between. Cost difference is often 3-5x for latency nobody consumes.",
+     "proof": {
+      "label": "Streaming versus micro-batch",
+      "code": "A streaming platform for 10,000 events a second runs continuously whether traffic exists or not; micro-batch every five minutes on the same volume processes 3 million events per run in a short burst and idles between. Cost difference is often 3-5x for latency nobody consumes.",
+      "note": "A streaming platform for 10,000 events a second runs continuously whether traffic exists or not; micro-batch every five minutes on the same volume processes 3 million events per run in a short burst and idles between. Cost difference is often 3-5x for latency nobody consumes."
+     },
+     "wrongAnswer": "Choosing streaming because it sounds modern, then discovering every consumer refreshes hourly.",
+     "trap": "What latency do executives actually need?",
+     "trapAnswer": "Usually minutes with honesty about staleness, not seconds. Ask what decision changes between one minute and fifteen; often none, which settles the architecture.",
+     "followUps": [
+      {
+       "q": "How does replay differ?",
+       "a": "Micro-batch replays by rerunning a window from raw. Streaming replay needs state rebuild and offset management, which teams underestimate until the first serious bug."
+      },
+      {
+       "q": "When is streaming clearly right?",
+       "a": "When an automated decision acts within seconds: fraud blocks, live pricing, operational alerts. Human dashboards rarely justify it alone."
+      }
+     ],
+     "drillPattern": "streaming-versus-micro-batch",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-16",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "streaming versus micro-batch",
+      "href": "/practice/system-design-decisions/q/streaming-versus-micro-batch/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-lakehouse-versus-warehouse",
+     "concept": "Lakehouse versus warehouse",
+     "question": "How do you decide between a lakehouse table format and a native warehouse for a new analytics platform?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Decide by workload mix, openness needs, and team skills: lakehouse for multi-engine and ML-heavy estates, warehouse for governed SQL analytics simplicity.",
+     "sixty": "Compare on the axes that matter: query performance for your patterns, concurrency, governance maturity, ML and streaming integration, exit cost, and operational burden. Lakehouse formats keep data in open files readable by many engines, easing ML and avoiding lock-in, at the cost of more moving parts to tune. Warehouses integrate storage, compute, and governance with less assembly. Benchmark on representative queries and data volumes, not vendor slides, and price three-year total cost including people. Worked proof: A fair benchmark runs your top 50 queries by cost, concurrency at peak, and ingestion patterns on both, measuring price per query and operational hours. Vendor benchmarks on generic schemas predict almost nothing about your joins and filters.",
+     "proof": {
+      "label": "Lakehouse versus warehouse",
+      "code": "A fair benchmark runs your top 50 queries by cost, concurrency at peak, and ingestion patterns on both, measuring price per query and operational hours. Vendor benchmarks on generic schemas predict almost nothing about your joins and filters.",
+      "note": "A fair benchmark runs your top 50 queries by cost, concurrency at peak, and ingestion patterns on both, measuring price per query and operational hours. Vendor benchmarks on generic schemas predict almost nothing about your joins and filters."
+     },
+     "wrongAnswer": "Choosing by licence price alone while ignoring the engineering time each option consumes for years.",
+     "trap": "What pushes strongly toward lakehouse?",
+     "trapAnswer": "Multiple engines needing the same data, heavy ML training on raw files, or strict exit and portability requirements. Open formats pay when openness is actually exercised.",
+     "followUps": [
+      {
+       "q": "What pushes toward warehouse?",
+       "a": "SQL-centric analytics, strong governance needs, small platform team. Integrated platforms convert operational burden into subscription cost, often wisely."
+      },
+      {
+       "q": "Can you run both?",
+       "a": "Yes, with a clear system of record per dataset and synchronisation treated as a product. Running both accidentally, with unclear ownership, is the failure mode."
+      }
+     ],
+     "drillPattern": "lakehouse-versus-warehouse",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-17",
+     "questionType": "practical",
+     "drill": {
+      "label": "lakehouse versus warehouse",
+      "href": "/practice/system-design-decisions/q/lakehouse-versus-warehouse/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-normalised-versus-denormalised-gold",
+     "concept": "Normalised versus denormalised Gold",
+     "question": "In the Gold layer, when do you normalise and when do you denormalise into wide tables?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Denormalise for stable, high-volume consumption patterns; normalise where dimensions change often or many consumers slice differently.",
+     "sixty": "Gold design follows consumption. Wide denormalised tables serve dashboards fast and simply when the join pattern is stable and dimensions are slowly changing. Normalised star schemas keep dimension updates cheap and support varied slicing without duplicating facts. The failure modes mirror: wide tables explode when a dimension attribute changes history-wide; over-normalised Gold forces every consumer to reimplement joins and drift apart. Decide per dataset from query patterns and change rates, and document the grain either way. Worked proof: Updating a corrected customer segment in a denormalised fact of 2 billion rows rewrites partitions at real cost; in a star schema it updates one dimension row. Conversely, a dashboard joining five dimensions at 500 concurrent users may need the wide table's simplicity to meet latency.",
+     "proof": {
+      "label": "Normalised versus denormalised Gold",
+      "code": "Updating a corrected customer segment in a denormalised fact of 2 billion rows rewrites partitions at real cost; in a star schema it updates one dimension row. Conversely, a dashboard joining five dimensions at 500 concurrent users may need the wide table's simplicity to meet latency.",
+      "note": "Updating a corrected customer segment in a denormalised fact of 2 billion rows rewrites partitions at real cost; in a star schema it updates one dimension row. Conversely, a dashboard joining five dimensions at 500 concurrent users may need the wide table's simplicity to meet latency."
+     },
+     "wrongAnswer": "One wide table for everything because joins are slow, or full normalisation because textbooks say so.",
+     "trap": "How do slowly changing dimensions interact?",
+     "trapAnswer": "Type 2 history in a dimension is clean; denormalising historical attributes into facts freezes them at event time, which is sometimes exactly right for reporting as-was.",
+     "followUps": [
+      {
+       "q": "What about storage cost?",
+       "a": "Usually secondary to query cost and correctness. Compression makes wide tables cheaper than intuition suggests; update and restatement cost is the real denormalisation tax."
+      },
+      {
+       "q": "Who decides per dataset?",
+       "a": "The dataset owner with consumer evidence: query logs showing actual patterns beat theoretical flexibility or theoretical performance."
+      }
+     ],
+     "drillPattern": "normalised-versus-denormalised-gold",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-18",
+     "questionType": "experienced",
+     "drill": {
+      "label": "normalised versus denormalised gold",
+      "href": "/practice/system-design-decisions/q/normalised-versus-denormalised-gold/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-partitioning-and-clustering-strategy",
+     "concept": "Partitioning and clustering strategy",
+     "question": "How do you choose partitioning and clustering keys for a large fact table, and how do you know the choice is working?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Partition by the filter almost every query uses, usually date; cluster by the next most selective dimensions; verify with bytes scanned per query.",
+     "sixty": "Start from query logs, not intuition: which filters appear, with what selectivity, at what concurrency. Partitioning prunes whole chunks and suits low-cardinality, high-frequency filters like event date. Clustering or sorting within partitions serves secondary filters. Over-partitioning creates small-file and metadata overhead; under-partitioning scans everything. Measure bytes scanned and query cost before and after, and revisit as patterns shift. Ingestion-time versus event-time partitioning is a correctness choice for late data, not just performance. Worked proof: A 10 TB fact table queried by day scans about 30 GB per day-partition instead of 10 TB, a 300x reduction, if queries filter on the partition key. If they filter on customer instead, date partitioning saves nothing, which is why query logs decide.",
+     "proof": {
+      "label": "Partitioning and clustering strategy",
+      "code": "A 10 TB fact table queried by day scans about 30 GB per day-partition instead of 10 TB, a 300x reduction, if queries filter on the partition key. If they filter on customer instead, date partitioning saves nothing, which is why query logs decide.",
+      "note": "A 10 TB fact table queried by day scans about 30 GB per day-partition instead of 10 TB, a 300x reduction, if queries filter on the partition key. If they filter on customer instead, date partitioning saves nothing, which is why query logs decide."
+     },
+     "wrongAnswer": "Partitioning by a high-cardinality id because it feels precise, creating millions of tiny partitions.",
+     "trap": "How do late-arriving events affect partitioning?",
+     "trapAnswer": "Event-time partitions need bounded restatement when late data lands; ingestion-time partitions avoid restatement but scatter one event day across many partitions for queries.",
+     "followUps": [
+      {
+       "q": "When do you recluster or repartition?",
+       "a": "When query patterns shift measurably or scan costs creep. Layout is a living decision reviewed against cost reports, not a one-time design ceremony."
+      },
+      {
+       "q": "What about multi-column clustering?",
+       "a": "Order by selectivity in real queries and stop at two or three columns; each added key dilutes benefit and raises maintenance cost during loads."
+      }
+     ],
+     "drillPattern": "partitioning-and-clustering-strategy",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-19",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "partitioning and clustering strategy",
+      "href": "/practice/system-design-decisions/q/partitioning-and-clustering-strategy/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-scd-type-2-versus-snapshots",
+     "concept": "SCD Type 2 versus snapshots",
+     "question": "When do you model a changing dimension as SCD Type 2, and when as periodic snapshots?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Type 2 when history questions ask what was true at event time; snapshots when questions ask what the whole base looked like on a date.",
+     "sixty": "Both preserve history differently. Type 2 stores validity intervals per entity, joining facts to the version effective at event time; it is compact and precise but joins are fiddly and late corrections complicate intervals. Periodic snapshots copy state at regular cadence, making as-of analysis trivial and storage heavier, with granularity limited to snapshot frequency. Choose by question shape: event-time attribution favours Type 2, portfolio-as-of reporting favours snapshots. Many estates need both for different dimensions. Worked proof: Snapshotting 10 million customers daily at 200 bytes is 2 GB a day, 730 GB a year before compression; Type 2 with 5 percent monthly change adds about 500,000 rows a month. Storage rarely decides; query correctness does.",
+     "proof": {
+      "label": "SCD Type 2 versus snapshots",
+      "code": "Snapshotting 10 million customers daily at 200 bytes is 2 GB a day, 730 GB a year before compression; Type 2 with 5 percent monthly change adds about 500,000 rows a month. Storage rarely decides; query correctness does.",
+      "note": "Snapshotting 10 million customers daily at 200 bytes is 2 GB a day, 730 GB a year before compression; Type 2 with 5 percent monthly change adds about 500,000 rows a month. Storage rarely decides; query correctness does."
+     },
+     "wrongAnswer": "Type 1 overwrites everywhere, then being unable to explain why last quarter's segment report changed.",
+     "trap": "How do late corrections affect Type 2?",
+     "trapAnswer": "They split intervals retroactively and restate affected facts' attribution. Without a restatement policy, two runs of the same report disagree and nobody knows why.",
+     "followUps": [
+      {
+       "q": "When are snapshots clearly better?",
+       "a": "Regulatory or finance as-of reporting where the whole base at month-end must reproduce exactly, and auditors care about the snapshot, not event-time joins."
+      },
+      {
+       "q": "Can snapshots be derived from Type 2?",
+       "a": "Yes, by materialising state at chosen dates from intervals, which gives both models from one history if intervals are trustworthy."
+      }
+     ],
+     "drillPattern": "scd-type-2-versus-snapshots",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-20",
+     "questionType": "practical",
+     "drill": {
+      "label": "scd type 2 versus snapshots",
+      "href": "/practice/system-design-decisions/q/scd-type-2-versus-snapshots/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-central-platform-versus-domain-ownership",
+     "concept": "Central platform versus domain ownership",
+     "question": "How do you decide between a central data platform team owning pipelines and domain teams owning their own data products?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Centralise the platform and standards, federate domain modelling and ownership where domain knowledge decides correctness.",
+     "sixty": "The trade-off is consistency versus context. Central teams build reusable ingestion, quality, and governance, but become bottlenecks and lack domain semantics. Domain ownership puts modelling near the knowledge, at the cost of duplicated tooling and uneven quality. The working middle is a platform team providing paved roads, templates, checks, contracts, with domain teams owning datasets and their quality within those guardrails. Decide by team maturity: federating to teams without data skills produces chaos with better branding. Worked proof: A central team of five serving forty domain teams queues every change; a platform team of five enabling forty teams with templates and automated checks scales if adoption is real. Measure lead time for a new dataset under each model before reorganising around slogans.",
+     "proof": {
+      "label": "Central platform versus domain ownership",
+      "code": "A central team of five serving forty domain teams queues every change; a platform team of five enabling forty teams with templates and automated checks scales if adoption is real. Measure lead time for a new dataset under each model before reorganising around slogans.",
+      "note": "A central team of five serving forty domain teams queues every change; a platform team of five enabling forty teams with templates and automated checks scales if adoption is real. Measure lead time for a new dataset under each model before reorganising around slogans."
+     },
+     "wrongAnswer": "Declaring a data mesh while providing no platform, standards, or skills, then blaming domains for inconsistency.",
+     "trap": "What must stay central regardless?",
+     "trapAnswer": "Identity, access control, privacy enforcement, and cost visibility. Federating accountability for compliance produces gaps exactly where regulators look.",
+     "followUps": [
+      {
+       "q": "How do you prevent domain silos?",
+       "a": "Shared contracts, a common catalogue, and conformed dimensions for cross-domain metrics. Ownership can federate; definitions of shared entities cannot."
+      },
+      {
+       "q": "When is fully central right?",
+       "a": "Small organisations or highly regulated reporting where consistency outweighs speed and domain count is low. Architecture should fit the org that exists."
+      }
+     ],
+     "drillPattern": "central-platform-versus-domain-ownership",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-21",
+     "questionType": "experienced",
+     "drill": {
+      "label": "central platform versus domain ownership",
+      "href": "/practice/system-design-decisions/q/central-platform-versus-domain-ownership/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-masking-versus-tokenisation",
+     "concept": "Masking versus tokenisation",
+     "question": "For sensitive fields in analytics, when do you mask, when do you tokenise, and when do you exclude the field entirely?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Exclude what analysis does not need, tokenise what must join consistently, mask what humans occasionally view but never analyse raw.",
+     "sixty": "Start from purpose. Fields with no analytical use should not land in analytics at all. Tokenisation replaces values with consistent surrogates, preserving joins and grouping without exposing raw data, with the vault separately secured. Masking serves display contexts where partial visibility helps support work. Dynamic masking by role adds flexibility and audit complexity. The failure mode is collecting everything raw and debating protection afterwards; minimisation at ingestion is the strongest control and the cheapest. Worked proof: Tokenising 100 million customer identifiers adds a vault lookup or deterministic hash cost per join; deterministic tokenisation with proper key management preserves join performance while removing raw values from every analyst's reach.",
+     "proof": {
+      "label": "Masking versus tokenisation",
+      "code": "Tokenising 100 million customer identifiers adds a vault lookup or deterministic hash cost per join; deterministic tokenisation with proper key management preserves join performance while removing raw values from every analyst's reach.",
+      "note": "Tokenising 100 million customer identifiers adds a vault lookup or deterministic hash cost per join; deterministic tokenisation with proper key management preserves join performance while removing raw values from every analyst's reach."
+     },
+     "wrongAnswer": "Landing raw sensitive data everywhere and relying on access policies alone to protect it forever.",
+     "trap": "What breaks with tokenisation?",
+     "trapAnswer": "Range queries and fuzzy matching on the raw value, and any analysis needing the actual content. If the business truly needs those, the design conversation changes to restricted enclaves.",
+     "followUps": [
+      {
+       "q": "How do you handle support needing real values?",
+       "a": "Break-glass access with approval, logging, and time limits, rather than standing raw access for a whole team. Rare need deserves a rare path."
+      },
+      {
+       "q": "What about test data?",
+       "a": "Synthetic or tokenised copies, never raw production extracts on laptops. Test environments are where sensitive data goes to be forgotten."
+      }
+     ],
+     "drillPattern": "masking-versus-tokenisation",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-22",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "masking versus tokenisation",
+      "href": "/practice/system-design-decisions/q/masking-versus-tokenisation/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-precompute-versus-on-demand",
+     "concept": "Precompute versus on-demand",
+     "question": "When do you precompute aggregates for dashboards, and when do you serve queries on demand from detail?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Precompute stable, high-traffic query patterns with known dimensions; serve on demand where exploration is varied or freshness dominates.",
+     "sixty": "Precomputation trades storage and pipeline complexity for latency and predictable cost. It wins when the same aggregations run constantly over large detail. On-demand wins when questions vary, data is modest, or freshness requirements make aggregates perpetually stale. Hybrid routing, aggregates for known patterns with fallback to detail, gets most of both at the cost of routing logic that must be tested. The trap is precomputing for imagined patterns and maintaining cubes nobody queries. Worked proof: A dashboard running 10,000 queries a day each scanning 5 TB costs 50 PB of scan daily; a pre-aggregate of 50 GB serving the same patterns cuts scan by orders of magnitude. One analyst exploring weekly justifies no aggregate at all.",
+     "proof": {
+      "label": "Precompute versus on-demand",
+      "code": "A dashboard running 10,000 queries a day each scanning 5 TB costs 50 PB of scan daily; a pre-aggregate of 50 GB serving the same patterns cuts scan by orders of magnitude. One analyst exploring weekly justifies no aggregate at all.",
+      "note": "A dashboard running 10,000 queries a day each scanning 5 TB costs 50 PB of scan daily; a pre-aggregate of 50 GB serving the same patterns cuts scan by orders of magnitude. One analyst exploring weekly justifies no aggregate at all."
+     },
+     "wrongAnswer": "Building aggregate cubes for every dimension combination before knowing which questions anyone asks.",
+     "trap": "How do you discover patterns worth precomputing?",
+     "trapAnswer": "Query logs ranked by cost and frequency, reviewed monthly. Precompute the expensive repetition that exists, not the repetition imagined in design meetings.",
+     "followUps": [
+      {
+       "q": "What freshness do aggregates need?",
+       "a": "Matched to consumer decisions, with staleness labelled. An hourly aggregate serving a real-time operations board is a correctness bug wearing a performance costume."
+      },
+      {
+       "q": "How do you validate aggregate correctness?",
+       "a": "Reconcile aggregate totals to detail on a schedule and after every logic change. Aggregates that drift from detail destroy trust in both."
+      }
+     ],
+     "drillPattern": "precompute-versus-on-demand",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-23",
+     "questionType": "practical",
+     "drill": {
+      "label": "precompute versus on-demand",
+      "href": "/practice/system-design-decisions/q/precompute-versus-on-demand/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-raw-retention-period",
+     "concept": "Raw retention period",
+     "question": "How long should raw ingested data be retained, and how do you decide?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Retain raw for the replay and audit window the business actually needs, tiered to cheap storage, with deletion enforced by policy not memory.",
+     "sixty": "Raw retention buys replay after logic fixes, audit evidence, and reprocessing for new use cases. It costs storage, privacy exposure, and deletion obligations. Decide from concrete needs: how far back have restatements actually gone, what regulators require, and what reprocessing scenarios are plausible. Tier raw to cold storage after the hot window, compress, and enforce expiry automatically. Indefinite retention by default is a privacy liability accumulating silently. Worked proof: Raw at 1 TB a day compressed to 150 GB costs little in cold storage even for years; the binding constraints are usually privacy law, deletion requests, and breach exposure, not the storage bill. Price all three, not just gigabytes.",
+     "proof": {
+      "label": "Raw retention period",
+      "code": "Raw at 1 TB a day compressed to 150 GB costs little in cold storage even for years; the binding constraints are usually privacy law, deletion requests, and breach exposure, not the storage bill. Price all three, not just gigabytes.",
+      "note": "Raw at 1 TB a day compressed to 150 GB costs little in cold storage even for years; the binding constraints are usually privacy law, deletion requests, and breach exposure, not the storage bill. Price all three, not just gigabytes."
+     },
+     "wrongAnswer": "Keeping everything forever because storage is cheap, ignoring erasure obligations and breach blast radius.",
+     "trap": "What drives a long retention requirement legitimately?",
+     "trapAnswer": "Regulated audit windows, contractual dispute periods, and demonstrated restatement history. Each should name a duration and an owner, not a feeling.",
+     "followUps": [
+      {
+       "q": "How do erasure requests interact with raw?",
+       "a": "Deletion must reach raw, curated, and backups per policy, which requires knowing where personal data lives. Retention design and erasure design are the same conversation."
+      },
+      {
+       "q": "What do you do before shortening retention?",
+       "a": "Confirm no consumer, audit, or replay process depends on the tail, and announce the change with a date. Surprise deletion of raw data is how restatement capability vanishes."
+      }
+     ],
+     "drillPattern": "raw-retention-period",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-24",
+     "questionType": "experienced",
+     "drill": {
+      "label": "raw retention period",
+      "href": "/practice/system-design-decisions/q/raw-retention-period/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-build-versus-buy-ingestion",
+     "concept": "Build versus buy ingestion",
+     "question": "When should a team build its own ingestion connectors, and when buy a managed ingestion platform?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Buy commodity connectors for standard sources; build where the source is bespoke, strategic, or the connector's behaviour must be controlled precisely.",
+     "sixty": "Compare total cost: licence versus engineering time to build, maintain against API changes, handle failures, and meet freshness needs. Managed platforms win on breadth of standard sources and handled edge cases. Building wins for proprietary sources, strict data residency, or when connector opacity hides exactly the behaviour you must audit. The hidden cost of building is maintenance forever; the hidden cost of buying is lock-in and per-row pricing at scale. Pilot on the hardest source, not the easiest. Worked proof: Fifty standard SaaS sources via a managed platform might cost less than one engineer-year; one bespoke source with strict audit needs might justify building in a month. Per-row pricing at billions of rows reverses the maths again, so model volume growth explicitly.",
+     "proof": {
+      "label": "Build versus buy ingestion",
+      "code": "Fifty standard SaaS sources via a managed platform might cost less than one engineer-year; one bespoke source with strict audit needs might justify building in a month. Per-row pricing at billions of rows reverses the maths again, so model volume growth explicitly.",
+      "note": "Fifty standard SaaS sources via a managed platform might cost less than one engineer-year; one bespoke source with strict audit needs might justify building in a month. Per-row pricing at billions of rows reverses the maths again, so model volume growth explicitly."
+     },
+     "wrongAnswer": "Building fifty commodity connectors because licences look expensive next to salaries already being paid.",
+     "trap": "What maintenance do built connectors need?",
+     "trapAnswer": "API version changes, auth rotation, schema drift, and failure handling, indefinitely. The build cost is the down payment; maintenance is the mortgage.",
+     "followUps": [
+      {
+       "q": "When does buying hurt?",
+       "a": "Per-row pricing at high volume, residency constraints, or needing transparency into exactly what was extracted and when for audit."
+      },
+      {
+       "q": "How do you pilot fairly?",
+       "a": "On the source with the nastiest pagination, deletes, and rate limits. Connectors all work on the easy source in the demo."
+      }
+     ],
+     "drillPattern": "build-versus-buy-ingestion",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-25",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "build versus buy ingestion",
+      "href": "/practice/system-design-decisions/q/build-versus-buy-ingestion/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-batch-window-versus-freshness-sla",
+     "concept": "Batch window versus freshness SLA",
+     "question": "A business asks for hourly data. How do you decide the processing cadence and SLA you actually commit to?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Commit to the cadence decisions require, with freshness measured end to end and headroom for one failed run inside the SLA.",
+     "sixty": "Clarify what decision hourly data enables and what staleness costs. Cadence, processing duration, and SLA are different numbers: hourly runs taking forty minutes leave no recovery headroom. Design so one failed run still meets the SLA, publish freshness watermarks, and alert on predicted breach rather than actual breach. Negotiate tiered freshness: critical tables hourly, the rest daily, instead of uniform cadence that multiplies cost. The SLA is a product with a price; quote both. Worked proof: Hourly processing of a 2 TB table scanning full history each run costs 48 TB of scan daily; incremental processing of the changed hour scans gigabytes. Cadence without incrementality is where freshness budgets die.",
+     "proof": {
+      "label": "Batch window versus freshness SLA",
+      "code": "Hourly processing of a 2 TB table scanning full history each run costs 48 TB of scan daily; incremental processing of the changed hour scans gigabytes. Cadence without incrementality is where freshness budgets die.",
+      "note": "Hourly processing of a 2 TB table scanning full history each run costs 48 TB of scan daily; incremental processing of the changed hour scans gigabytes. Cadence without incrementality is where freshness budgets die."
+     },
+     "wrongAnswer": "Promising hourly freshness on a pipeline whose single run takes fifty-five minutes on a good day.",
+     "trap": "How do you measure freshness honestly?",
+     "trapAnswer": "From event time to queryable time at the consumer surface, reported as a percentile, not from job start to job end inside the pipeline.",
+     "followUps": [
+      {
+       "q": "What headroom rule do you use?",
+       "a": "Run duration plus one retry must fit inside the SLA window. Pipelines without retry headroom breach on the first ordinary failure."
+      },
+      {
+       "q": "How do you handle upstream lateness?",
+       "a": "The SLA clock and the watermark must show it: consumers see data as of a timestamp, and alerts distinguish our delay from upstream delay for honest accountability."
+      }
+     ],
+     "drillPattern": "batch-window-versus-freshness-sla",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-26",
+     "questionType": "practical",
+     "drill": {
+      "label": "batch window versus freshness sla",
+      "href": "/practice/system-design-decisions/q/batch-window-versus-freshness-sla/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-strong-consistency-versus-availability-in-serving",
+     "concept": "Strong consistency versus availability in serving",
+     "question": "For a data serving layer, when do you favour consistency over availability, and how do you communicate the choice?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Consistency where wrong numbers cause irreversible action, availability with labelled staleness where decisions tolerate it.",
+     "sixty": "Classify consumers by consequence. Billing, regulatory, and automated actions need consistent, reconciled data even at the cost of delay or refusal. Dashboards and exploration tolerate labelled staleness. Implement through serving tiers: certified tables published atomically after checks, exploratory surfaces reading fresher unvalidated data with watermarks. Communicate with freshness and validation labels consumers can see, not documentation they must remember. The worst design is one surface silently mixing both guarantees. Worked proof: Atomic publication by swapping a view to a validated snapshot costs a metadata operation; the expensive part is validation time inside the freshness budget, which must be planned rather than skipped under pressure.",
+     "proof": {
+      "label": "Strong consistency versus availability in serving",
+      "code": "Atomic publication by swapping a view to a validated snapshot costs a metadata operation; the expensive part is validation time inside the freshness budget, which must be planned rather than skipped under pressure.",
+      "note": "Atomic publication by swapping a view to a validated snapshot costs a metadata operation; the expensive part is validation time inside the freshness budget, which must be planned rather than skipped under pressure."
+     },
+     "wrongAnswer": "Serving unvalidated fresh data to finance because freshness was requested louder than correctness.",
+     "trap": "How do consumers know which guarantee they got?",
+     "trapAnswer": "Labels at the surface: validated as of timestamp, or provisional with watermark. Guarantees hidden in wikis do not survive contact with a deadline.",
+     "followUps": [
+      {
+       "q": "What happens when validation fails?",
+       "a": "Certified surfaces keep serving last-good with staleness visible; provisional surfaces show the failure state. Refusing to publish bad data is a feature consumers must be sold in advance."
+      },
+      {
+       "q": "Can one dataset serve both tiers?",
+       "a": "Yes, with two published states, validated and provisional, clearly named. One name with shifting guarantees is how trust dies."
+      }
+     ],
+     "drillPattern": "strong-consistency-versus-availability-in-serving",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-27",
+     "questionType": "experienced",
+     "drill": {
+      "label": "strong consistency versus availability in serving",
+      "href": "/practice/system-design-decisions/q/strong-consistency-versus-availability-in-serving/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-schema-evolution-strategy",
+     "concept": "Schema evolution strategy",
+     "question": "How do you evolve schemas across producers and consumers without breaking downstream pipelines every quarter?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Additive changes flow freely, breaking changes are versioned with dual-publish periods, and contracts are enforced in producer pipelines.",
+     "sixty": "Classify changes: adding nullable columns is safe; renaming, retyping, or changing semantics is breaking. Contracts declare schema and semantics, enforced by checks in producer CI, with a registry consumers subscribe to. Breaking changes publish a new version alongside the old for an agreed migration window, with consumer acknowledgement tracked. Semantic changes under the same column name are the most dangerous because nothing technically breaks while meaning shifts. Deprecation needs dates and owners, or old versions live forever. Worked proof: Dual-publishing two schema versions for a quarter costs double write on affected tables, trivial beside one broken finance close. The expensive resource is consumer migration attention, so windows must be realistic and tracked.",
+     "proof": {
+      "label": "Schema evolution strategy",
+      "code": "Dual-publishing two schema versions for a quarter costs double write on affected tables, trivial beside one broken finance close. The expensive resource is consumer migration attention, so windows must be realistic and tracked.",
+      "note": "Dual-publishing two schema versions for a quarter costs double write on affected tables, trivial beside one broken finance close. The expensive resource is consumer migration attention, so windows must be realistic and tracked."
+     },
+     "wrongAnswer": "Renaming columns in place and letting downstream failures announce the change to consumers.",
+     "trap": "What about semantic changes with no schema change?",
+     "trapAnswer": "Treat them as breaking: version the definition, communicate the bridge between old and new meaning, and restate or dual-report where trends matter.",
+     "followUps": [
+      {
+       "q": "How do you enforce contracts without slowing producers?",
+       "a": "Automated checks in their pipeline with fast feedback, and a paved path for versioning. Manual approval boards become bottlenecks that producers route around."
+      },
+      {
+       "q": "When can an old version be retired?",
+       "a": "When consumer tracking shows zero reads for an agreed period, announced in advance. Retiring by hope breaks the consumer nobody remembered."
+      }
+     ],
+     "drillPattern": "schema-evolution-strategy",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-28",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "schema evolution strategy",
+      "href": "/practice/system-design-decisions/q/schema-evolution-strategy/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-cost-versus-performance-in-query-serving",
+     "concept": "Cost versus performance in query serving",
+     "question": "Dashboards are slow and the warehouse bill is high. How do you improve both instead of trading one for the other?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Attack waste first: prune scans, fix the worst queries, right-size compute, and cache repetition before buying bigger warehouses.",
+     "sixty": "Slow and expensive together usually signal waste, not insufficient spend. Profile top queries by cost and latency: full scans from missing filters, joins exploding rows, dashboards refreshing faster than data changes. Fix layout, incremental models, and refresh cadence; right-size warehouses per workload with auto-suspend; cache or precompute repeated patterns. Bigger compute on wasteful queries buys speed at linear cost and teaches nothing. Measure cost per dashboard view and latency percentile together after each change. Worked proof: A dashboard refreshing every minute against data updated hourly runs sixty queries for one data change; aligning refresh to data cadence cuts that cost by up to 98 percent with zero information loss.",
+     "proof": {
+      "label": "Cost versus performance in query serving",
+      "code": "A dashboard refreshing every minute against data updated hourly runs sixty queries for one data change; aligning refresh to data cadence cuts that cost by up to 98 percent with zero information loss.",
+      "note": "A dashboard refreshing every minute against data updated hourly runs sixty queries for one data change; aligning refresh to data cadence cuts that cost by up to 98 percent with zero information loss."
+     },
+     "wrongAnswer": "Doubling warehouse size to fix latency while the same wasteful queries burn twice the credits faster.",
+     "trap": "Which queries do you fix first?",
+     "trapAnswer": "Ranked by total cost, not individual slowness: a medium query running ten thousand times a day outweighs one slow monthly report.",
+     "followUps": [
+      {
+       "q": "How do you stop regression?",
+       "a": "Query cost budgets and review for new dashboards, plus alerts on cost per workload. Optimisation without guardrails decays within a quarter."
+      },
+      {
+       "q": "When is bigger compute the right answer?",
+       "a": "For genuinely large, well-pruned workloads with latency requirements, after waste is removed. Compute is the last lever, not the first."
+      }
+     ],
+     "drillPattern": "cost-versus-performance-in-query-serving",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-29",
+     "questionType": "practical",
+     "drill": {
+      "label": "cost versus performance in query serving",
+      "href": "/practice/system-design-decisions/q/cost-versus-performance-in-query-serving/",
+      "relevance": "on-topic"
+     }
+    }
+   ]
+  },
+  {
+   "id": "design-estimation",
+   "title": "Estimation: capacity, volume and cost arithmetic",
+   "intro": "Numbers stated out loud with assumptions, so a design can be sized instead of hand-waved.",
+   "units": [
+    {
+     "id": "system-design-estimating-ingestion-throughput",
+     "concept": "Estimating ingestion throughput",
+     "question": "Estimate the ingestion capacity needed for 300 million events a day with a peak hour carrying 15 percent of daily volume.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Average rate is the wrong number; size for peak hour with headroom, then check burst and replay do not share the same bottleneck.",
+     "sixty": "Work the arithmetic aloud: daily volume to average rate, peak factor from the stated distribution, event size to bandwidth, then headroom for bursts, retries, and replay. State assumptions and sensitivity: which input, if wrong by 3x, breaks the design. Estimation questions grade structured reasoning and unit discipline, not the final digit. Finish by naming the first bottleneck and the monitoring that would prove the estimate wrong in production. Worked proof: 300 million events a day averages about 3,500 per second. Peak hour at 15 percent is 45 million events, about 12,500 per second. At 1 KB per event that is 12.5 MB/s peak bandwidth, modest; with 3x headroom for bursts and replay, design ingestion for roughly 40,000 events a second.",
+     "proof": {
+      "label": "Estimating ingestion throughput",
+      "code": "300 million events a day averages about 3,500 per second. Peak hour at 15 percent is 45 million events, about 12,500 per second. At 1 KB per event that is 12.5 MB/s peak bandwidth, modest; with 3x headroom for bursts and replay, design ingestion for roughly 40,000 events a second.",
+      "note": "300 million events a day averages about 3,500 per second. Peak hour at 15 percent is 45 million events, about 12,500 per second. At 1 KB per event that is 12.5 MB/s peak bandwidth, modest; with 3x headroom for bursts and replay, design ingestion for roughly 40,000 events a second."
+     },
+     "wrongAnswer": "Sizing for the daily average and discovering the peak hour every single day.",
+     "trap": "What if events are 10 KB, not 1 KB?",
+     "trapAnswer": "Bandwidth and storage scale linearly to 125 MB/s peak and 3 TB a day raw; compute for parsing may become the bottleneck before network does. Sensitivity analysis shows which resource breaks first.",
+     "followUps": [
+      {
+       "q": "How do retries affect capacity?",
+       "a": "Producer retries during incidents can double offered load exactly when the system is weakest; headroom and backpressure exist for this correlation, not for average days."
+      },
+      {
+       "q": "What would you monitor to validate?",
+       "a": "Offered versus accepted rate, consumer lag at peak, and saturation of the predicted bottleneck. Estimates are hypotheses production tests daily."
+      }
+     ],
+     "drillPattern": "estimating-ingestion-throughput",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-30",
+     "questionType": "experienced",
+     "drill": {
+      "label": "estimating ingestion throughput",
+      "href": "/practice/system-design-decisions/q/estimating-ingestion-throughput/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-estimating-storage-for-history",
+     "concept": "Estimating storage for history",
+     "question": "Estimate storage for five years of transaction history: 20 million rows a day, 500 bytes a row, with compression and replicas.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Multiply rows by size by days, apply compression honestly, then add indexes, replicas, and growth before quoting a number.",
+     "sixty": "Structure the estimate: raw volume, compression ratio for columnar storage, replication or durability overhead, indexes and aggregates, and annual growth. State each factor so the interviewer can challenge assumptions rather than the arithmetic. Distinguish hot storage from cold archive pricing. Finish with the design consequence: partitioning, tiering, and retention decisions the number forces. Worked proof: 20 million rows a day at 500 bytes is 10 GB daily, 3.65 TB a year raw, about 18 TB over five years before growth. Columnar compression at 6x brings analytic storage near 3 TB; with replicas and aggregates, plan roughly 6-9 TB managed, trivial for object storage, significant for hot replicated disks.",
+     "proof": {
+      "label": "Estimating storage for history",
+      "code": "20 million rows a day at 500 bytes is 10 GB daily, 3.65 TB a year raw, about 18 TB over five years before growth. Columnar compression at 6x brings analytic storage near 3 TB; with replicas and aggregates, plan roughly 6-9 TB managed, trivial for object storage, significant for hot replicated disks.",
+      "note": "20 million rows a day at 500 bytes is 10 GB daily, 3.65 TB a year raw, about 18 TB over five years before growth. Columnar compression at 6x brings analytic storage near 3 TB; with replicas and aggregates, plan roughly 6-9 TB managed, trivial for object storage, significant for hot replicated disks."
+     },
+     "wrongAnswer": "Quoting raw uncompressed size as the storage bill, or forgetting growth and replicas entirely.",
+     "trap": "What growth rate do you assume?",
+     "trapAnswer": "State it explicitly, for example 30 percent yearly, and show the five-year total under that compounding; growth assumptions dominate long-horizon storage more than row size precision.",
+     "followUps": [
+      {
+       "q": "How does format choice change the estimate?",
+       "a": "Columnar formats compress analytic data 5-10x and prune scans; row formats with indexes suit point lookups. Format follows access pattern, then storage follows format."
+      },
+      {
+       "q": "What belongs in cold tier?",
+       "a": "History beyond the hot query window, still queryable at higher latency. Tiering by access age usually cuts storage cost more than any compression tuning."
+      }
+     ],
+     "drillPattern": "estimating-storage-for-history",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-31",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "estimating storage for history",
+      "href": "/practice/system-design-decisions/q/estimating-storage-for-history/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-estimating-backfill-duration",
+     "concept": "Estimating backfill duration",
+     "question": "Estimate how long backfilling two years of daily data will take, and how you would parallelise it safely.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Backfill time is total work divided by safe parallelism, bounded by source limits, warehouse cost, and downstream restatement.",
+     "sixty": "Estimate from one day's processing time and data volume, then reason about parallelism limits: source extraction rate, warehouse concurrency and cost, partition independence, and idempotency so reruns are safe. Sequence backfill to avoid overwhelming production workloads, often oldest-first in chunks with validation per chunk. Include verification time, reconciliation per period, because an unverified backfill is a rumour. State the cost ceiling and the kill criteria if source data quality collapses mid-backfill. Worked proof: Two years is 730 daily partitions. If one day processes in 4 minutes single-threaded, serial backfill is about 49 hours. Ten-way parallelism brings it near 5 hours if source and warehouse sustain it, at roughly ten times the concurrent cost, which must be budgeted explicitly.",
+     "proof": {
+      "label": "Estimating backfill duration",
+      "code": "Two years is 730 daily partitions. If one day processes in 4 minutes single-threaded, serial backfill is about 49 hours. Ten-way parallelism brings it near 5 hours if source and warehouse sustain it, at roughly ten times the concurrent cost, which must be budgeted explicitly.",
+      "note": "Two years is 730 daily partitions. If one day processes in 4 minutes single-threaded, serial backfill is about 49 hours. Ten-way parallelism brings it near 5 hours if source and warehouse sustain it, at roughly ten times the concurrent cost, which must be budgeted explicitly."
+     },
+     "wrongAnswer": "Running the backfill at maximum parallelism against production and discovering the cost and contention together.",
+     "trap": "How do you make backfill idempotent?",
+     "trapAnswer": "Deterministic partition overwrite or merge on keys, so rerunning a day produces identical results. Backfills always partially fail; idempotency makes resume boring.",
+     "followUps": [
+      {
+       "q": "What validation per chunk?",
+       "a": "Row counts, sums, and key uniqueness reconciled to source or control totals before the next chunk proceeds. Discovering corruption after 730 days is the expensive path."
+      },
+      {
+       "q": "How do you protect production workloads?",
+       "a": "Separate compute pool, concurrency caps, and off-peak scheduling, with the backfill pausable. Historical repair must not create a fresh incident."
+      }
+     ],
+     "drillPattern": "estimating-backfill-duration",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-32",
+     "questionType": "practical",
+     "drill": {
+      "label": "estimating backfill duration",
+      "href": "/practice/system-design-decisions/q/estimating-backfill-duration/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-estimating-query-concurrency-cost",
+     "concept": "Estimating query concurrency cost",
+     "question": "Estimate the compute needed for 500 analysts and dashboards querying a warehouse at morning peak.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Concurrency cost is queries per second times scan per query; reduce scan and repetition before sizing compute for the peak.",
+     "sixty": "Reason from workload: active users at peak, queries per user per minute, average scan after pruning, and latency target. Dashboards usually dominate through refresh repetition, not human analysts. Size compute pools by workload class so dashboard storms cannot starve ad-hoc analysis. Include caching and pre-aggregation effects honestly, and state what happens at month-end peak versus ordinary mornings. The estimate should end in a cost per day with sensitivity, not just a warehouse size. Worked proof: If 500 dashboards refresh every 5 minutes, that is 100 queries a minute; at 2 GB scanned each after pruning, scan throughput is about 3.3 GB a second. Cutting refresh to data cadence or pre-aggregating the top patterns reduces required compute more than any warehouse resize.",
+     "proof": {
+      "label": "Estimating query concurrency cost",
+      "code": "If 500 dashboards refresh every 5 minutes, that is 100 queries a minute; at 2 GB scanned each after pruning, scan throughput is about 3.3 GB a second. Cutting refresh to data cadence or pre-aggregating the top patterns reduces required compute more than any warehouse resize.",
+      "note": "If 500 dashboards refresh every 5 minutes, that is 100 queries a minute; at 2 GB scanned each after pruning, scan throughput is about 3.3 GB a second. Cutting refresh to data cadence or pre-aggregating the top patterns reduces required compute more than any warehouse resize."
+     },
+     "wrongAnswer": "Sizing one giant warehouse for the worst minute of the month and paying for it all month.",
+     "trap": "How do you separate workload classes?",
+     "trapAnswer": "Dedicated compute pools for dashboards, ad-hoc analysis, and pipelines, each with queueing and timeout policy. Mixed pools let the noisiest class set everyone else's latency.",
+     "followUps": [
+      {
+       "q": "What does caching change?",
+       "a": "Repeated identical queries within the data freshness window should not rescan; result caching and aggregate routing often halve peak compute honestly."
+      },
+      {
+       "q": "How do you validate the estimate?",
+       "a": "Load-test with production-like query mix at peak concurrency, measuring latency percentiles and cost per query, before committing the budget."
+      }
+     ],
+     "drillPattern": "estimating-query-concurrency-cost",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-33",
+     "questionType": "experienced",
+     "drill": {
+      "label": "estimating query concurrency cost",
+      "href": "/practice/system-design-decisions/q/estimating-query-concurrency-cost/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-estimating-pipeline-cost-per-month",
+     "concept": "Estimating pipeline cost per month",
+     "question": "Estimate the monthly cost of a pipeline processing 5 TB a day, and identify the levers that move the number most.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Cost follows bytes scanned and compute hours; incrementality and cadence are the biggest levers, storage rarely is.",
+     "sixty": "Build the estimate from processing model: full scan versus incremental, run frequency, compute size and duration, storage and retention, and data transfer. Show sensitivity to the dominant lever, usually scan volume per run. Compare design alternatives in cost terms: hourly full scans versus incremental merges, streaming always-on versus micro-batch. Finish with cost monitoring: per-pipeline attribution and budget alerts, because estimates without measurement decay. Worked proof: Processing 5 TB daily with full scans hourly scans 120 TB a day; incremental processing of changed data at 2 percent churn scans about 100 GB per run. At typical warehouse pricing the difference is orders of magnitude monthly, dwarfing storage cost for the same data.",
+     "proof": {
+      "label": "Estimating pipeline cost per month",
+      "code": "Processing 5 TB daily with full scans hourly scans 120 TB a day; incremental processing of changed data at 2 percent churn scans about 100 GB per run. At typical warehouse pricing the difference is orders of magnitude monthly, dwarfing storage cost for the same data.",
+      "note": "Processing 5 TB daily with full scans hourly scans 120 TB a day; incremental processing of changed data at 2 percent churn scans about 100 GB per run. At typical warehouse pricing the difference is orders of magnitude monthly, dwarfing storage cost for the same data."
+     },
+     "wrongAnswer": "Estimating storage cost carefully while ignoring that hourly full scans dominate the bill.",
+     "trap": "Which lever matters most usually?",
+     "trapAnswer": "Bytes scanned per run, driven by incrementality and partition pruning, followed by cadence. Storage is visible and small; scan waste is invisible and large.",
+     "followUps": [
+      {
+       "q": "How do you attribute cost to pipelines?",
+       "a": "Tag compute by pipeline and report cost per run and per gigabyte processed, so regressions surface as unit-cost changes, not month-end surprises."
+      },
+      {
+       "q": "When is streaming cheaper than batch?",
+       "a": "Rarely on pure cost; streaming buys latency. If latency has no consumer, batch or micro-batch wins the estimate almost every time."
+      }
+     ],
+     "drillPattern": "estimating-pipeline-cost-per-month",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-34",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "estimating pipeline cost per month",
+      "href": "/practice/system-design-decisions/q/estimating-pipeline-cost-per-month/",
+      "relevance": "on-topic"
+     }
+    }
+   ]
+  },
+  {
+   "id": "design-failure-modes",
+   "title": "Failure modes: detection, quarantine and replay",
+   "intro": "What breaks in the design, how you would know, and how replay recovers without corrupting Gold.",
+   "units": [
+    {
+     "id": "system-design-failure-poison-message-in-a-stream",
+     "concept": "Failure: poison message in a stream",
+     "question": "A malformed event repeatedly crashes your streaming consumer. How do you design so one bad record cannot halt the pipeline?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Validate at ingestion, quarantine poison records with reasons, and make consumers idempotent so replay after fixes is safe.",
+     "sixty": "Describe defence in depth: schema validation at the edge rejects or quarantines malformed events before they reach stateful processing; consumers handle per-record errors without dying, routing failures to a dead-letter store with the raw payload and error. Alert on quarantine rate, not single records. Replay tooling reprocesses quarantined records after producer fixes, with idempotent writes preventing duplicates. The design goal is blast radius of one record, not zero bad records, which producers will always eventually send. Worked proof: If quarantine holds 0.01 percent of 100 million daily events, that is 10,000 records a day needing triage automation, not manual review. Rate-based alerts and producer feedback loops keep the queue from becoming a landfill.",
+     "proof": {
+      "label": "Failure: poison message in a stream",
+      "code": "If quarantine holds 0.01 percent of 100 million daily events, that is 10,000 records a day needing triage automation, not manual review. Rate-based alerts and producer feedback loops keep the queue from becoming a landfill.",
+      "note": "If quarantine holds 0.01 percent of 100 million daily events, that is 10,000 records a day needing triage automation, not manual review. Rate-based alerts and producer feedback loops keep the queue from becoming a landfill."
+     },
+     "wrongAnswer": "Letting the consumer crash and restart on the same offset forever while lag grows and dashboards stale.",
+     "trap": "How do you distinguish poison from transient failure?",
+     "trapAnswer": "Deterministic errors, schema or parse failures, quarantine immediately; transient errors, downstream timeouts, retry with backoff. Retrying poison records is how pipelines halt politely forever.",
+     "followUps": [
+      {
+       "q": "Who owns quarantined data?",
+       "a": "A named owner per stream with ageing alerts and producer feedback. Unowned dead-letter queues are where data goes to be forgotten until an audit asks."
+      },
+      {
+       "q": "What about ordering after quarantine?",
+       "a": "Per-key ordering may need the quarantined record resolved before later same-key events apply; design state handling to park affected keys rather than the whole stream."
+      }
+     ],
+     "drillPattern": "failure-poison-message-in-a-stream",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-35",
+     "questionType": "practical",
+     "drill": {
+      "label": "failure: poison message in a stream",
+      "href": "/practice/system-design-decisions/q/failure-poison-message-in-a-stream/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-failure-schema-break-upstream",
+     "concept": "Failure: schema break upstream",
+     "question": "An upstream system changes a column type overnight and ingestion starts failing. Walk through your response and the design that limits damage.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Fail closed at ingestion with quarantine and last-good serving, then contract enforcement so the next break is caught in producer CI.",
+     "sixty": "Response order: detect via ingestion validation, stop bad data reaching curated tables, serve last-good with staleness labels, and communicate impact with affected consumers. Diagnose whether the change is breaking or adaptable, coordinate the fix or version migration with producers, backfill the gap from raw or source, and reconcile. Design lessons: schema registry with compatibility checks, contract tests in producer pipelines, and ingestion validation that fails closed rather than coercing silently. Worked proof: If ingestion fails closed for six hours, consumers see labelled stale data and no corruption; if it coerces types silently, six hours of subtly wrong values enter history and restatement costs days. Fail-closed trades freshness for correctness deliberately.",
+     "proof": {
+      "label": "Failure: schema break upstream",
+      "code": "If ingestion fails closed for six hours, consumers see labelled stale data and no corruption; if it coerces types silently, six hours of subtly wrong values enter history and restatement costs days. Fail-closed trades freshness for correctness deliberately.",
+      "note": "If ingestion fails closed for six hours, consumers see labelled stale data and no corruption; if it coerces types silently, six hours of subtly wrong values enter history and restatement costs days. Fail-closed trades freshness for correctness deliberately."
+     },
+     "wrongAnswer": "Coercing the new type silently so pipelines stay green while values quietly change meaning.",
+     "trap": "How do you backfill the gap?",
+     "trapAnswer": "From raw landing if events were captured, or re-extract from source for the window, then reconcile counts and sums before reopening publication.",
+     "followUps": [
+      {
+       "q": "What contract check catches this earlier?",
+       "a": "Compatibility validation in the producer's deployment pipeline against the registered schema, failing their build before production consumers meet the change."
+      },
+      {
+       "q": "How do consumers know data is stale?",
+       "a": "Freshness watermark and staleness labels at the surface, updated by the failure itself. Silent staleness during incidents destroys trust faster than the incident."
+      }
+     ],
+     "drillPattern": "failure-schema-break-upstream",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-36",
+     "questionType": "experienced",
+     "drill": {
+      "label": "failure: schema break upstream",
+      "href": "/practice/system-design-decisions/q/failure-schema-break-upstream/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-failure-duplicate-delivery-everywhere",
+     "concept": "Failure: duplicate delivery everywhere",
+     "question": "Your pipeline receives every event at least once and sometimes three times. How do you guarantee correct results?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Design for at-least-once delivery with idempotent processing: deduplication keys, merge semantics, and exactly-once effects rather than transport promises.",
+     "sixty": "Accept at-least-once as the transport reality and engineer effects to be idempotent. Events carry stable ids; ingestion deduplicates within a window; curated writes merge on natural keys so reprocessing a batch yields identical state. Aggregates recompute from deduplicated detail or use mergeable state, never blind increments that double-count on replay. Test by replaying production windows and diffing outputs. Exactly-once is a property of the whole system design, not a checkbox on a connector. Worked proof: Deduplication state for 100 million events a day with a 48-hour window at 50 bytes per id is about 10 GB, manageable in a state store; beyond the window, merge-on-key in curated tables catches late duplicates.",
+     "proof": {
+      "label": "Failure: duplicate delivery everywhere",
+      "code": "Deduplication state for 100 million events a day with a 48-hour window at 50 bytes per id is about 10 GB, manageable in a state store; beyond the window, merge-on-key in curated tables catches late duplicates.",
+      "note": "Deduplication state for 100 million events a day with a 48-hour window at 50 bytes per id is about 10 GB, manageable in a state store; beyond the window, merge-on-key in curated tables catches late duplicates."
+     },
+     "wrongAnswer": "Incrementing counters per event received, so every retry inflates the metrics it was meant to protect.",
+     "trap": "How long must deduplication remember ids?",
+     "trapAnswer": "Longer than the maximum redelivery delay, with merge semantics as the second line for anything older. State expiry without a backstop reopens double-counting.",
+     "followUps": [
+      {
+       "q": "What if events lack stable ids?",
+       "a": "Derive ids from content hashes where safe, or push producers to add ids as a contract requirement. Without identity, deduplication is guesswork with false positives."
+      },
+      {
+       "q": "How do you test idempotency?",
+       "a": "Replay a production day twice into a shadow environment and diff every output table. Idempotency claimed without replay evidence is a hope."
+      }
+     ],
+     "drillPattern": "failure-duplicate-delivery-everywhere",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-37",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "failure: duplicate delivery everywhere",
+      "href": "/practice/system-design-decisions/q/failure-duplicate-delivery-everywhere/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-failure-region-outage",
+     "concept": "Failure: region outage",
+     "question": "Your primary cloud region fails during the morning reporting window. What does your data platform do, and what did you design in advance?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Serve last-good data from a secondary region with honest staleness, protect in-flight ingestion, and recover by replay rather than restore heroics.",
+     "sixty": "Decisions made in advance decide outcomes: which datasets are critical, replication lag tolerated, and whether serving fails over automatically or by human call. Raw data replicated cross-region enables replay into a rebuilt environment; curated snapshots replicated enable immediate last-good serving. Ingestion buffers at producers or in a secondary landing zone so events are not lost. Communicate staleness and expected recovery from pre-written runbooks. Test failover in game days, because untested failover is a hypothesis with a runbook attached. Worked proof: Replicating 10 TB of curated data cross-region continuously costs egress and storage; replicating only critical datasets, often 10 percent of volume, buys most of the resilience. Tier criticality before pricing the design.",
+     "proof": {
+      "label": "Failure: region outage",
+      "code": "Replicating 10 TB of curated data cross-region continuously costs egress and storage; replicating only critical datasets, often 10 percent of volume, buys most of the resilience. Tier criticality before pricing the design.",
+      "note": "Replicating 10 TB of curated data cross-region continuously costs egress and storage; replicating only critical datasets, often 10 percent of volume, buys most of the resilience. Tier criticality before pricing the design."
+     },
+     "wrongAnswer": "Discovering during the outage that backups exist but have never been restored or timed.",
+     "trap": "What fails over automatically versus manually?",
+     "trapAnswer": "Serving last-good can automate; resuming writes and ingestion usually needs a human decision to avoid split-brain when the primary region returns.",
+     "followUps": [
+      {
+       "q": "How do you avoid split-brain on recovery?",
+       "a": "Single-writer discipline with fencing: the secondary becomes writer explicitly, and the returning primary rejoins as replica until a planned failback."
+      },
+      {
+       "q": "How often do you test this?",
+       "a": "Game days at least twice a year for critical paths, measuring actual recovery time against the promise. Untested recovery objectives are marketing numbers."
+      }
+     ],
+     "drillPattern": "failure-region-outage",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-38",
+     "questionType": "practical",
+     "drill": {
+      "label": "failure: region outage",
+      "href": "/practice/system-design-decisions/q/failure-region-outage/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "system-design-failure-silent-data-drift",
+     "concept": "Failure: silent data drift",
+     "question": "A source system gradually changes how a field is populated. No errors fire, but metrics drift for weeks. How do you detect and respond?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Distribution and reconciliation monitoring catches drift that schema checks cannot; response restates affected history with a visible bridge.",
+     "sixty": "Silent drift defeats structural checks, so monitor semantics: null rates, value distributions, category shares, and reconciliation to independent totals. Alert on distribution shifts with seasonal awareness. On detection, bound the affected window and metrics, work with producers to confirm the change and its start date, then restate or dual-report with a bridge explaining old versus new. Contract discussions follow: semantic changes are breaking changes requiring versioning and notice. Worked proof: A category share moving from 20 to 26 percent over three weeks fires no volume or schema alert; distribution monitoring with weekly comparison catches it within days. Detection lag is the difference between restating a week and restating a quarter.",
+     "proof": {
+      "label": "Failure: silent data drift",
+      "code": "A category share moving from 20 to 26 percent over three weeks fires no volume or schema alert; distribution monitoring with weekly comparison catches it within days. Detection lag is the difference between restating a week and restating a quarter.",
+      "note": "A category share moving from 20 to 26 percent over three weeks fires no volume or schema alert; distribution monitoring with weekly comparison catches it within days. Detection lag is the difference between restating a week and restating a quarter."
+     },
+     "wrongAnswer": "Trusting green pipeline status as proof the data still means what it meant last month.",
+     "trap": "Which monitors catch semantic drift?",
+     "trapAnswer": "Null and distinct rates, category mix, numeric percentiles, and reconciliation to independent control totals, each trended rather than thresholded once.",
+     "followUps": [
+      {
+       "q": "How do you bound the damage window?",
+       "a": "Change-point analysis on the drifting metric plus producer deployment history, confirmed with the source team before restating anything."
+      },
+      {
+       "q": "What do consumers get told?",
+       "a": "Which metrics moved, from when, by how much, and whether history was restated or bridged. Quiet correction of drifted history repeats the original sin of silence."
+      }
+     ],
+     "drillPattern": "failure-silent-data-drift",
+     "links": [
+      {
+       "label": "System Design",
+       "href": "/interview-prep/system-design/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SD-T3-39",
+     "questionType": "experienced",
+     "drill": {
+      "label": "failure: silent data drift",
+      "href": "/practice/system-design-decisions/q/failure-silent-data-drift/",
+      "relevance": "on-topic"
+     }
+    }
+   ]
+  }
  ],
  "scenarios": [
   {
@@ -541,5 +2451,5 @@
    "formatNote": "Scenario format by design: say the first line, clarify, then design out loud. Related units are linked below; there is no per-scenario practice drill."
   }
  ],
- "checked": "Checked against vendor docs 23 Dec 2026 · Scenario format by design: clarify, design, traps, follow-ups · Numbers are worked-example assumptions, stated in each scenario."
+ "checked": "Checked against vendor docs 23 Dec 2026 · Worked scenarios plus typed prompt, trade-off, estimation and failure units · Numbers are worked-example assumptions, stated in each unit · Design-decision practice checks design judgement; it does not measure end-to-end design ability. · New 24 Dec 2026 units are AI-assisted · pending human review."
 }
