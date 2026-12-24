@@ -32,6 +32,7 @@ const COMPANY = [
   { name: 'How to cite', href: '/how-to-cite' },
   { name: 'Contact', href: '/contact' },
   { name: 'Advertise', href: '/advertise' },
+  { name: 'Support', href: '/support' },
   { name: 'Sponsored announcements', href: '/announcements' },
   { name: 'Certification prep', href: '/certification' },
   { name: 'Reading List', href: '/reading-list' },
