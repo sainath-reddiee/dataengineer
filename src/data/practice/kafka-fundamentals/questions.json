@@ -4410,5 +4410,2004 @@
       "denies"
     ],
     "source": "ai-muse"
+  },
+  {
+    "id": "kfk-111",
+    "slug": "next-generation-consumer-group-protocol-versus-classic",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Rebalances are slow and client leader failures stall assignment. On Kafka 4.x, which protocol change addresses this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Next-generation group protocol, moving assignment computation to the broker coordinator"
+      },
+      {
+        "id": "b",
+        "text": "Cooperative rebalancing alone, which already moved assignment computation onto the broker coordinator"
+      },
+      {
+        "id": "c",
+        "text": "Static membership for every consumer, which removes the need for partition assignment entirely"
+      },
+      {
+        "id": "d",
+        "text": "Increasing session timeout, which gives the client leader more time to compute assignments"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "In the classic consumer group protocol, a group member acts as leader and computes partition assignment, with join and sync phases coordinated through the broker. The next-generation protocol, production-ready in Kafka 4.0, moves assignment computation to the group coordinator on the broker, simplifying clients, speeding rebalances and removing the client leader. Consumers opt in with group.protocol set to consumer, and assignor choice becomes a server-side configuration. Migration needs client and broker version checks, since mixed fleets behave differently during transition. Protocol migration is a version and behaviour change, not a tuning knob: verify client support, assignor implications and rebalance timing in staging. The gain is simpler clients and faster, coordinator-driven assignment, earned only when the fleet actually supports it.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs"
+    ],
+    "tags": [
+      "next",
+      "generation",
+      "consumer",
+      "group"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-112",
+    "slug": "max-in-flight-ordering-with-retries",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Keyed records arrive out of order after retries, following a producer throughput change. Most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compression reordered records inside batches while the broker recompressed them for storage efficiency"
+      },
+      {
+        "id": "b",
+        "text": "Multiple in-flight requests without idempotence let later batches overtake retried ones"
+      },
+      {
+        "id": "c",
+        "text": "The partitioner changed key hashing mid-stream, scattering one key across several partitions"
+      },
+      {
+        "id": "d",
+        "text": "Consumer fetch sizing returned records from different partitions in an interleaved order"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A producer may have several batches in flight to a partition at once, set by max.in.flight.requests.per.connection. If one batch fails and retries while later batches succeed, records arrive out of order. Enabling idempotence gives batches sequence numbers so the broker can reorder and deduplicate, preserving order with up to five in-flight requests. Without idempotence, strict ordering requires limiting in-flight requests to one, at a throughput cost. Ordering scope remains the partition in all cases. Ordering is a producer configuration contract: idempotence plus bounded in-flight requests, verified under injected failure rather than assumed. Throughput tuning that touches concurrency must re-prove ordering, because the failure only appears when retries happen.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs"
+    ],
+    "tags": [
+      "flight",
+      "ordering",
+      "with",
+      "retries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-113",
+    "slug": "producer-retry-backoff-and-jitter",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After a broker restart, thousands of producers retry simultaneously and keep it saturated. Client-side fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorter fixed backoff so producers recover sooner once the broker accepts requests again"
+      },
+      {
+        "id": "b",
+        "text": "Larger producer buffers so retries queue locally instead of reaching the recovering broker"
+      },
+      {
+        "id": "c",
+        "text": "Jittered retry backoff so producers spread their attempts across time"
+      },
+      {
+        "id": "d",
+        "text": "More in-flight requests so each producer can retry several batches in parallel at once"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "When a produce request fails retriably, the producer waits retry.backoff.ms before retrying, and jitter randomises that wait so many producers do not retry in lockstep after a broker restart or leader election. Without jitter, thousands of clients hammer the recovering broker simultaneously, prolonging the outage they are retrying through. Backoff interacts with delivery timeout: total retry time is bounded, so aggressive backoff can exhaust the budget before recovery. Client libraries differ in jitter defaults, which must be checked per language. Retry policy is load policy: backoff shape decides what a recovering system faces. Jitter, caps and delivery budgets must be designed together and tested against restart scenarios, not tuned one producer at a time.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs"
+    ],
+    "tags": [
+      "producer",
+      "retry",
+      "backoff",
+      "jitter"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-114",
+    "slug": "murmur2-partitioner-compatibility-across-clients",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The same customer key lands on different partitions depending on which service produced it. Root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Brokers rebalance keys across partitions when load becomes uneven between partition leaders"
+      },
+      {
+        "id": "b",
+        "text": "Compaction moves records between partitions when it rewrites segments during log cleaning"
+      },
+      {
+        "id": "c",
+        "text": "Consumers report partition numbers differently depending on which client library they use"
+      },
+      {
+        "id": "d",
+        "text": "Producer clients in different languages hash keys differently by default"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The default Java producer partitioner hashes record keys with murmur2 and takes the result modulo partition count, so a key consistently maps to one partition. Clients in other languages historically used different hash functions, meaning the same key produced from Java and from another language could land on different partitions, breaking per-key ordering and compaction assumptions across a mixed fleet. Compatibility options exist in several clients to match murmur2. The lesson is that partitioning is a cross-language contract, not a client detail. Key placement is a fleet-wide contract covering hash function and partition count. Any new producer language joining a topic must prove identical placement for shared keys before it writes production data.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "murmur2",
+      "partitioner",
+      "compatibility",
+      "across"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-115",
+    "slug": "sendoffsetstotransaction-for-consume-transform-produce",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A consume-transform-produce job duplicates output whenever it crashes mid-batch. Mechanism that closes the gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Commit consumer offsets inside the producer transaction so both effects are atomic as one unit"
+      },
+      {
+        "id": "b",
+        "text": "Commit offsets before producing output so crashes never cause the batch to be reprocessed"
+      },
+      {
+        "id": "c",
+        "text": "Increase producer retries so output writes eventually succeed before the offset commit happens"
+      },
+      {
+        "id": "d",
+        "text": "Use acks all on output writes, which makes offset commits atomic with the records produced"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "In consume-transform-produce, the dangerous gap is between writing output and committing input offsets: crash between them duplicates or loses work. sendOffsetsToTransaction includes the consumer offsets in the producer transaction, so output records and offset commit succeed or abort together, and read_committed consumers see only committed output. This is the mechanism under Kafka Streams exactly-once processing. It requires transactional producer configuration, stable transactional ids, and consumers reading committed data to close the loop. Atomicity across input and output is the whole design point; partial measures move the duplicate window rather than closing it. Verify by aborting transactions in a lab and observing both output visibility and offset state.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs"
+    ],
+    "tags": [
+      "sendoffsetstotransaction",
+      "consume",
+      "transform",
+      "produce"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-116",
+    "slug": "producer-metrics-that-predict-buffer-exhaustion",
+    "topicSlug": "partitions",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Producers block at peak with no prior alert, although broker latency rose gradually. Observability gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Broker disk metrics were missing, which is where producer blocking always appears first"
+      },
+      {
+        "id": "b",
+        "text": "No alerting on buffer headroom and queue time, the leading indicators of exhaustion, leaving it unannounced"
+      },
+      {
+        "id": "c",
+        "text": "Consumer lag dashboards lacked producer panels, hiding the records waiting to be written"
+      },
+      {
+        "id": "d",
+        "text": "Producer error metrics were sampled too rarely to catch the exceptions when they occurred"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Producer health shows in metrics before it shows in errors: buffer-available-bytes falling toward zero predicts blocking sends, record-queue-time rising shows batches waiting for broker responses, and request latency percentiles expose broker or network trouble. Alerting on these leading indicators, per producer and aggregated by application, catches downstream slowness while there is still headroom to act. Error-rate metrics alone fire after damage. Metric names vary by client, so dashboards must map the concepts per library. Instrument the queue, not just the failure: headroom and waiting time convert surprises into forecasts. Every producer fleet should know its time-to-exhaustion at current drain rate during peak, before users discover it.",
+    "references": [
+      "https://kafka.apache.org/documentation/#monitoring"
+    ],
+    "tags": [
+      "producer",
+      "metrics",
+      "that",
+      "predict"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-117",
+    "slug": "send-callback-error-classes-retriable-versus-fatal",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Records vanish silently during broker incidents although producers use asynchronous send. Most likely gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Asynchronous send drops records whenever the producer buffer fills beyond half its capacity"
+      },
+      {
+        "id": "b",
+        "text": "Callbacks only fire for successful sends, so failures cannot be observed by applications at all"
+      },
+      {
+        "id": "c",
+        "text": "Send callbacks and futures are ignored, so final delivery failures go unobserved"
+      },
+      {
+        "id": "d",
+        "text": "Broker incidents delete in-flight batches, and no producer setting can detect the loss afterwards"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Asynchronous send returns a future and callback reporting the final outcome after the producer's internal retries. Errors reaching the callback are therefore decisions for the application: record too large, authorisation failures and serialisation errors will never succeed unchanged, while timeouts after exhausted retries may justify resending with a new attempt and dedup awareness. Ignoring callbacks, or treating every failure as retryable in a tight loop, either loses data silently or creates duplicate storms. Callback handling is part of the delivery contract. Asynchronous APIs move error handling, they do not remove it. The delivery contract must name who observes every outcome and where failures go, with metrics proving the counts reconcile against records submitted.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs"
+    ],
+    "tags": [
+      "send",
+      "callback",
+      "error",
+      "classes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-118",
+    "slug": "consumer-seek-positioning-and-its-limits",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An operator seeks a consumer back for replay, it restarts, and replay starts over from the old offset. Explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Seek only works once per consumer group, so the restart restored the original position"
+      },
+      {
+        "id": "b",
+        "text": "The broker rejected the seek because replay requires resetting the whole consumer group first"
+      },
+      {
+        "id": "c",
+        "text": "Checkpointed offsets in the application overrode the seek position during the restart process"
+      },
+      {
+        "id": "d",
+        "text": "Seek changed local position only; committed offsets never moved without a commit"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "seek moves a consumer's fetch position for an assigned partition to a chosen offset, enabling replay from a point, skipping poison records, or aligning to a timestamp via offsetsForTimes. Seek affects only the local position: committed offsets change only when the application commits, so a crash before commit returns to the old position. Seeking requires assignment first, typically after poll or via assignment listeners, and seeking beyond retention or past the log end triggers the reset policy. It is a scalpel for recovery, not a routing tool. Position, committed offset and replay intent are three separate states that recovery procedures must name explicitly. Testing restart behaviour mid-replay is what separates a controlled reprocessing from an accidental loop.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs"
+    ],
+    "tags": [
+      "consumer",
+      "seek",
+      "positioning",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-119",
+    "slug": "rebalance-listener-offset-handling-on-revoke",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Every deployment rebalance duplicates tens of thousands of records. Most likely missing behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Committing processed offsets synchronously when partitions are revoked"
+      },
+      {
+        "id": "b",
+        "text": "Increasing auto-commit frequency so offsets are never more than a second behind processing"
+      },
+      {
+        "id": "c",
+        "text": "Using static membership so deployments never trigger partition revocation in the group at all"
+      },
+      {
+        "id": "d",
+        "text": "Raising session timeout so rebalances happen less often during rolling deployments of consumers"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "When partitions are revoked during rebalance, the consumer should commit offsets for records already processed before losing ownership, using the rebalance listener callback. Skipping this means the new owner resumes from the last committed offset and reprocesses the gap, creating duplicates proportional to commit interval. Committing in the revoked callback must be synchronous and bounded, since slow commits delay the rebalance. Cooperative rebalancing narrows revocation to moving partitions, reducing but not eliminating this duty. Duplicate volume at rebalance is arithmetic: processing rate times commit lag. Listener commits shrink that window to in-flight work, and the remaining duplicates define the idempotence requirement downstream must honestly meet.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs"
+    ],
+    "tags": [
+      "rebalance",
+      "listener",
+      "offset",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-120",
+    "slug": "incremental-fetch-sessions",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Brokers burn CPU processing fetch requests from consumers with thousands of partitions each. Which mechanism reduces this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger fetch sizes so consumers request less often and brokers process fewer fetch calls overall"
+      },
+      {
+        "id": "b",
+        "text": "Incremental fetch sessions caching partition state broker-side between requests"
+      },
+      {
+        "id": "c",
+        "text": "Follower fetching so consumers spread fetch load across replica brokers instead of leaders only"
+      },
+      {
+        "id": "d",
+        "text": "Compression of fetch requests, which brokers decompress before reading partition metadata from them"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A consumer assigned many partitions traditionally sends the full partition list with offsets in every fetch request, which becomes large and expensive for brokers to process. Incremental fetch sessions cache that state broker-side: the consumer establishes a session, then sends only partitions whose state changed, with the broker remembering the rest. Sessions expire or reset when state diverges, falling back to full fetches. The benefit scales with partitions per consumer and fetch frequency, and is invisible to application semantics. Request metadata is real load at partition scale, and session state is the designed answer. Capacity reviews should count partitions per consumer and fetch frequency alongside record throughput, or broker CPU surprises follow.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "incremental",
+      "fetch",
+      "sessions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-121",
+    "slug": "read-committed-interaction-with-log-compaction",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "State restored from a compacted transactional changelog contains an aborted update. What interaction needs investigation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether the changelog topic had enough partitions for the state store restore to parallelise"
+      },
+      {
+        "id": "b",
+        "text": "Whether tombstones were retained long enough for deleted keys to disappear from restored state"
+      },
+      {
+        "id": "c",
+        "text": "How compaction, transaction markers and read_committed filtering compose on that version, proven by a restore test"
+      },
+      {
+        "id": "d",
+        "text": "Whether the producer used acks all, which decides if aborted records reach the compacted log"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "On a compacted topic, the cleaner keeps the latest record per key, while transactional producers add commit and abort markers and read_committed consumers skip aborted records. The interaction matters for changelog-style topics: an aborted update must not become the surviving value for a key, and markers themselves occupy the log until cleaned. Applications mixing transactions with compaction need to verify behaviour on their Kafka version and test restore from the compacted topic, since state rebuild reads exactly what compaction kept. Feature interactions, not features alone, define correctness for state restore. Any design combining transactions, compaction and rebuild must prove the composition in a lab with forced compaction and aborted writes before production trust.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "read",
+      "committed",
+      "interaction",
+      "with"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-122",
+    "slug": "consumer-offset-expiry-and-group-cleanup",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A consumer group paused for a month resumes at the topic end, skipping everything. Most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Data retention deleted the month of records, so the consumer had nothing left to read"
+      },
+      {
+        "id": "b",
+        "text": "The group was deleted by an administrator during maintenance and recreated without its offsets"
+      },
+      {
+        "id": "c",
+        "text": "Compaction removed the records the group had not yet consumed during its long pause period"
+      },
+      {
+        "id": "d",
+        "text": "Committed offsets expired while the group was idle and reset policy chose latest"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka retains committed offsets for a consumer group only while the group is active or within offsets.retention.minutes after it empties. A group idle beyond that window loses its offsets, and when it returns, auto.offset.reset decides whether it replays from earliest or skips to latest, both potentially disastrous if unplanned. Long maintenance windows, seasonal jobs and paused pipelines are the classic victims. Offset expiry is separate from data retention; both clocks must exceed the longest planned pause. Pause runbooks must compare pause length against both data retention and offset retention, with resume behaviour tested. Silent skipping is the worst outcome because nothing errors; the gap is discovered by reconciliation, if at all.",
+    "references": [
+      "https://kafka.apache.org/documentation/#brokerconfigs"
+    ],
+    "tags": [
+      "consumer",
+      "offset",
+      "expiry",
+      "group"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-123",
+    "slug": "assignor-subscription-user-data",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Heterogeneous consumers need capacity-weighted partition assignment under the classic protocol. Mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Subscription user data carrying capacity, interpreted by a custom assignor"
+      },
+      {
+        "id": "b",
+        "text": "Consumer group metadata stored in the offsets topic, read by producers before writing records"
+      },
+      {
+        "id": "c",
+        "text": "Partition leader preferences expressing which consumer should own each partition in the group"
+      },
+      {
+        "id": "d",
+        "text": "Quota configuration per client id, which the coordinator uses to weight partition assignment"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Partition assignors receive each member's subscription, and clients can attach user data bytes describing capabilities, location or capacity. Custom assignors use this to place partitions with awareness the broker lacks, such as rack locality or heterogeneous consumer sizes. The data is opaque to Kafka and versioned by the application, so mixed client versions must interpret it compatibly. With the next-generation protocol moving assignment server-side, client assignor customisation narrows, making user-data designs a migration consideration. [thin-slot: niche assignor depth] Flagged as a thin, niche slot: user data is real but rarely the interview centre, and its value shrinks as assignment moves server-side. Designs using it must plan migration and payload versioning explicitly.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "assignor",
+      "subscription",
+      "user",
+      "data"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-124",
+    "slug": "consumer-lag-metrics-and-records-lag-max",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Average lag looks healthy but one partition is half a million records behind. Alerting correction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sample lag more frequently so the average reflects the hot partition sooner during incidents"
+      },
+      {
+        "id": "b",
+        "text": "Alert on maximum per-partition lag and its growth rate, not the average"
+      },
+      {
+        "id": "c",
+        "text": "Alert on total group lag summed across partitions, which weights every partition equally overall"
+      },
+      {
+        "id": "d",
+        "text": "Track broker disk usage instead, since lag problems always appear there before consumers notice"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Consumer clients expose fetch and lag metrics, including records-lag-max, the largest backlog among assigned partitions. Averages hide the one hot partition that decides user-visible freshness, so alerting belongs on max lag and lag growth rate, complemented by time-based lag estimates. Client metrics also reveal fetch rate and records consumed per poll, separating slow processing from slow fetching. External lag exporters measure committed offsets against log end, which lags reality by commit interval; both views together diagnose honestly. Freshness is decided by the worst partition a user waits on, so observability must surface maxima and trends. Averages are for capacity reports; alerts belong on the tail that users actually experience.",
+    "references": [
+      "https://kafka.apache.org/documentation/#monitoring"
+    ],
+    "tags": [
+      "consumer",
+      "metrics",
+      "records"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-125",
+    "slug": "share-groups-and-queue-semantics-maturity",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A work-queue pattern needs many workers cooperating on the same partitions with per-record acknowledgement. Candidate feature and caution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumer groups with more members than partitions, which already share partitions cooperatively today"
+      },
+      {
+        "id": "b",
+        "text": "Static membership, which lets several consumers own the same partition simultaneously in a group"
+      },
+      {
+        "id": "c",
+        "text": "Share groups, after verifying maturity and client support on the exact Kafka version"
+      },
+      {
+        "id": "d",
+        "text": "Kafka Streams standby replicas, which process the same partitions cooperatively for queue workloads"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Share groups, introduced as preview in Kafka 4.0, let multiple consumers cooperatively consume from the same partitions with per-record acknowledgement, closer to queue semantics than consumer groups where each partition has one owner. This suits work-queue patterns where record-level retry and many workers per partition matter. Because the feature matured across releases, production designs must verify general-availability status, client support and acknowledgement semantics on the exact version in use, rather than assuming documentation from another release. [maturity-flag: verify version status] Flagged for maturity: share groups answer a real pattern, but designing on preview semantics without version verification repeats the classic platform trap. Lab proof on the target version precedes any production commitment.",
+    "references": [
+      "https://kafka.apache.org/documentation/#intro_concepts_and_terms"
+    ],
+    "tags": [
+      "share",
+      "groups",
+      "queue",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-126",
+    "slug": "diagnosing-isr-shrink-causes",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "ISR shrinks only for partitions whose follower sits on one particular broker. Diagnostic direction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise replica lag tolerance cluster-wide so the follower stops dropping out of the ISR"
+      },
+      {
+        "id": "b",
+        "text": "Move leadership away from the broker, since leaders cause their followers to fall behind"
+      },
+      {
+        "id": "c",
+        "text": "Increase partition count so replication load spreads more thinly across the whole cluster"
+      },
+      {
+        "id": "d",
+        "text": "Investigate that broker's disk, network and GC health as the local cause"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The in-sync replica set shrinks when a follower cannot keep up with the leader within replica.lag.time.max.ms. Causes include follower disk saturation, network limits, broker CPU or GC pauses, and a leader overwhelmed by produce load. Diagnosis correlates shrink timing with broker metrics on both leader and follower, checks under-replicated partition counts, and distinguishes one sick broker from cluster-wide overload. Raising lag tolerance without fixing cause trades durability visibility for silence, since acks-all producers depend on ISR size. ISR events are symptoms with locality: one broker, one rack or everywhere each imply different fixes. Correlate before configuring, because widening lag tolerance converts a durability signal into silent risk for acks-all producers.",
+    "references": [
+      "https://kafka.apache.org/documentation/#brokerconfigs"
+    ],
+    "tags": [
+      "diagnosing",
+      "shrink",
+      "causes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-127",
+    "slug": "log-segment-rolling-segment-bytes-and-time",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A low-volume topic retains months of data despite seven-day retention. Mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The active segment never rolls, so retention has no closed segment to delete"
+      },
+      {
+        "id": "b",
+        "text": "Retention only applies to compacted topics, so delete-policy topics keep data indefinitely always"
+      },
+      {
+        "id": "c",
+        "text": "Consumers holding offsets prevent retention from deleting records they have not yet read"
+      },
+      {
+        "id": "d",
+        "text": "Replication keeps extra copies that retention settings do not count toward topic disk usage"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A partition log is a sequence of segment files. The active segment rolls to a new file when it reaches segment.bytes or segment.ms age, and only closed segments are eligible for retention deletion or compaction. Large segments on slow topics delay cleanup, so data lives longer than retention suggests and disk forecasts miss. Small segments create many files, index overhead and metadata load. Segment sizing therefore interacts with retention promises, compaction lag and broker file-handle budgets. Retention is segment-granular, so segment rolling settings are part of the retention contract, especially for quiet topics. Disk forecasting must model segment size against write rate, not just retention days.",
+    "references": [
+      "https://kafka.apache.org/documentation/#topicconfigs"
+    ],
+    "tags": [
+      "segment",
+      "rolling",
+      "segment",
+      "bytes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-128",
+    "slug": "jbod-log-directories-and-disk-failure-behaviour",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "One disk fails in a JBOD broker and a third of its replicas need rebuilding. What should capacity planning have assumed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Broker loss only, since JBOD disks fail together whenever one device in the set fails"
+      },
+      {
+        "id": "b",
+        "text": "Disk-loss re-replication load on top of peak traffic, with headroom reserved"
+      },
+      {
+        "id": "c",
+        "text": "No rebuild load, because surviving replicas serve reads until the disk is replaced eventually"
+      },
+      {
+        "id": "d",
+        "text": "Consumer lag growth only, since replication rebuilds use idle capacity without affecting clients"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Brokers can use several log directories, typically one per disk in JBOD layout, spreading partition replicas across devices for throughput. When a disk fails, partitions stored there become unavailable on that broker; leadership moves to in-sync replicas elsewhere and the broker continues with remaining directories if configured to tolerate it. Capacity planning must assume losing one disk's worth of replicas and the re-replication load that follows. RAID underneath changes failure behaviour and performance trade-offs and must be chosen deliberately. Storage failure is a load event, not just an availability event. Rebuild bandwidth, throttling and headroom belong in the capacity model alongside steady-state throughput, rehearsed before hardware forces the lesson.",
+    "references": [
+      "https://kafka.apache.org/documentation/#brokerconfigs"
+    ],
+    "tags": [
+      "jbod",
+      "directories",
+      "disk",
+      "failure"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-129",
+    "slug": "kraft-controller-failover-drills",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "During a controller failure, producing continues but topic creation hangs briefly. Correct interpretation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Producers are writing to a stale metadata cache and those records will be lost on recovery"
+      },
+      {
+        "id": "b",
+        "text": "The cluster has entered read-only mode until an administrator promotes a controller manually"
+      },
+      {
+        "id": "c",
+        "text": "Data plane runs on existing leaders while the KRaft quorum elects a new controller, pausing only metadata work"
+      },
+      {
+        "id": "d",
+        "text": "Topic creation hangs because new topics need ZooKeeper, which KRaft clusters no longer run"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "In KRaft mode, controller nodes form a Raft quorum holding cluster metadata; one is the active controller leader handling topic creation, partition leadership changes and configuration updates. Losing the leader triggers election among remaining quorum members, briefly pausing metadata operations while data-plane produce and consume continue for existing leaders. Quorum sizing tolerates failures by majority arithmetic: three controllers tolerate one loss, five tolerate two. Drills should kill the active controller and verify election time and metadata recovery, not just broker restarts. Separating control-plane from data-plane impact is the core KRaft operational skill. Drills that kill the active controller and time metadata recovery prove the quorum design; broker restart tests alone do not.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "kraft",
+      "controller",
+      "failover",
+      "drills"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-130",
+    "slug": "quota-throttling-and-client-handling-of-throttle-delay",
+    "topicSlug": "operations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A producer slows at peak with rising latency but no errors, after quotas were introduced. Explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Quota enforcement drops excess records silently, forcing producers to resend them repeatedly"
+      },
+      {
+        "id": "b",
+        "text": "The broker deprioritised the client's partitions, so leaders respond after other topics finish"
+      },
+      {
+        "id": "c",
+        "text": "Compression ratios worsened at peak, making batches larger and slower for brokers to accept"
+      },
+      {
+        "id": "d",
+        "text": "Quota throttling delays broker responses, presenting as latency rather than rejection, which clients read as slowness"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka quotas limit produce and fetch byte rates per client id or user, enforced by delaying broker responses rather than rejecting requests. Clients experience rising latency and reduced throughput, which can trigger timeouts and retries that worsen load if applications misread throttling as failure. Quota identity matters: many application instances sharing one client id share one bucket, while per-instance ids multiply the effective limit. Quota design is therefore identity design plus client timeout alignment. Throttling is a latency signal that clients and dashboards must be taught to read. Quota identity, timeout alignment and throttle metrics together decide whether quotas protect the cluster or merely confuse its users.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "quota",
+      "throttling",
+      "client",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-131",
+    "slug": "authorizer-audit-logging-for-access-decisions",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After a suspected unauthorised read, the team cannot say which principal accessed a topic. Missing capability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Authorizer audit logging shipped and retained beyond broker local logs"
+      },
+      {
+        "id": "b",
+        "text": "Consumer group offset history, which records every principal that fetched from the topic"
+      },
+      {
+        "id": "c",
+        "text": "Schema Registry access logs, which track reads of topic data by authenticated principals"
+      },
+      {
+        "id": "d",
+        "text": "Broker disk metrics, which show read volume per topic for the period under investigation"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Kafka authorizers can log each authorisation decision with principal, operation and resource, producing the audit trail security teams need after an incident. Logging every allow decision is voluminous, so configurations often log denies always and allows selectively, shipping logs to a system with retention beyond broker disks. Audit design balances volume, privacy and evidentiary value, and must cover admin operations as well as data access. Absent audit logs, questions about who accessed a topic are unanswerable. Auditability must be designed before incidents: decision logging, shipping, retention and volume management. Retrofitting evidence after the fact is impossible, so the audit trail is part of the security architecture, not an operational extra.",
+    "references": [
+      "https://kafka.apache.org/documentation/#security"
+    ],
+    "tags": [
+      "authorizer",
+      "audit",
+      "logging",
+      "access"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-132",
+    "slug": "rolling-restart-order-for-brokers-and-controllers",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A rolling upgrade made partitions unavailable when restarts overlapped replica recovery. Correct gating?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restart controllers and brokers together so the whole cluster returns to service sooner overall"
+      },
+      {
+        "id": "b",
+        "text": "Wait for under-replicated partitions to reach zero before restarting the next node"
+      },
+      {
+        "id": "c",
+        "text": "Increase min in-sync replicas during the upgrade so partitions tolerate overlapping restarts safely"
+      },
+      {
+        "id": "d",
+        "text": "Disable leader election during restarts so partitions keep their original leaders throughout"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Rolling restarts upgrade or reconfigure nodes one at a time, waiting for under-replicated partitions to return to zero before proceeding, so replication factor is never doubly reduced. Controller nodes additionally obey quorum majority: never restart so many controllers that quorum is lost, and expect a controller election when the active leader restarts. Preferred leader election or leadership rebalancing afterwards restores balance. Automation must gate each step on health signals, not timers. Rolling operations are health-gated state machines, not schedules. ISR recovery and quorum majority are the gates, and automation that cannot observe them should not be trusted with upgrades. Rehearse the sequence on a staging cluster with the same health gates before trusting it in production.",
+    "references": [
+      "https://kafka.apache.org/documentation/#basic_ops_modify_topic"
+    ],
+    "tags": [
+      "rolling",
+      "restart",
+      "order",
+      "brokers"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-133",
+    "slug": "metadata-version-and-downgrade-limits-in-kraft",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Why do KRaft upgrade guides separate binary rollout from metadata version finalisation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Metadata finalisation restarts every broker, so it is scheduled separately from binary rollout"
+      },
+      {
+        "id": "b",
+        "text": "Binaries cannot read old metadata, so metadata must upgrade before any broker binary changes"
+      },
+      {
+        "id": "c",
+        "text": "Finalising metadata can block downgrade, so binaries prove out first with rollback open before finalisation closes it"
+      },
+      {
+        "id": "d",
+        "text": "Finalisation is a licensing step that enables enterprise features on the upgraded cluster nodes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "KRaft clusters carry a metadata version defining which metadata features are active. Upgrades raise it deliberately after brokers run new binaries, enabling new capabilities. Downgrading binaries after metadata version finalisation may be unsupported because older code cannot interpret newer metadata records. Upgrade planning therefore separates binary rollout from metadata finalisation, keeping a rollback window until the new version is proven. This replaces older inter-broker protocol version thinking with explicit feature finalisation steps. Upgrade safety is about reversibility windows: each step should state what rollback remains possible afterwards. Metadata finalisation is the point of no return and deserves explicit sign-off, not inclusion in a routine rollout script.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "metadata",
+      "version",
+      "downgrade",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-134",
+    "slug": "replica-lag-time-max-ms-tuning-trade-offs",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Raising replica lag tolerance silenced ISR alerts. What risk did it introduce?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Followers stop fetching from leaders once lag tolerance exceeds their catch-up capability entirely"
+      },
+      {
+        "id": "b",
+        "text": "Producers switch to acks one automatically when lag tolerance is raised beyond the default"
+      },
+      {
+        "id": "c",
+        "text": "Compaction pauses on partitions whose followers remain in the ISR while lagging behind leaders"
+      },
+      {
+        "id": "d",
+        "text": "Lagging followers count as in-sync, weakening the durability acks-all appears to give"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A follower leaves the ISR when it has not caught up within replica.lag.time.max.ms. Short tolerance detects sick followers quickly but causes ISR churn during GC pauses or load spikes. Long tolerance stabilises ISR membership while masking genuinely lagging replicas, weakening what acks-all guarantees in practice because an in-sync follower may be far behind. Tuning must start from observed follower lag distributions and pause behaviour, not from a desire to silence under-replicated alerts. Tolerance settings trade detection speed against false confidence. The honest value comes from measured lag distributions and an explicit durability window, with alerts treated as information rather than noise to configure away.",
+    "references": [
+      "https://kafka.apache.org/documentation/#brokerconfigs"
+    ],
+    "tags": [
+      "replica",
+      "time",
+      "tuning",
+      "trade"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-135",
+    "slug": "preferred-leader-election-and-leadership-imbalance",
+    "topicSlug": "partitions",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After a broker incident, one broker carries most partition leadership and runs hot. Remedy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Trigger preferred leader election, throttled, to restore leadership balance"
+      },
+      {
+        "id": "b",
+        "text": "Reassign all partitions away from the hot broker so leadership moves to cooler brokers permanently"
+      },
+      {
+        "id": "c",
+        "text": "Increase replication factor so leadership spreads across more replicas on every broker in the cluster"
+      },
+      {
+        "id": "d",
+        "text": "Restart the hot broker so its leadership redistributes evenly across the surviving cluster members"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Each partition has a preferred replica, normally the first in its assignment, designed to spread leadership evenly across brokers. Failures move leadership to surviving replicas, and when brokers return, leadership does not automatically flow back unless auto leader rebalance runs or preferred leader election is triggered. Imbalanced leadership concentrates produce and fetch load on few brokers while others idle, presenting as mysterious hot brokers. Leader balance is an operational metric, not an aesthetic preference. Post-incident recovery includes leadership balance, verified by counts per broker rather than assumed. Election throttling keeps the cure from becoming a second disruption while load returns to design intent.",
+    "references": [
+      "https://kafka.apache.org/documentation/#basic_ops_modify_topic"
+    ],
+    "tags": [
+      "preferred",
+      "leader",
+      "election",
+      "leadership"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-136",
+    "slug": "partition-reassignment-verification-and-throttled-replicas",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Months after a partition reassignment, replica rebuilds crawl. Forgotten operational step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Preferred leader election was never run, so rebuilt replicas cannot join the ISR at all"
+      },
+      {
+        "id": "b",
+        "text": "Replication throttles from the reassignment were never removed after completion"
+      },
+      {
+        "id": "c",
+        "text": "The reassignment plan file was left on brokers, forcing them to re-copy partitions repeatedly"
+      },
+      {
+        "id": "d",
+        "text": "Compaction was paused during reassignment and never resumed, blocking replica catch-up progress"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Partition reassignment moves replicas between brokers, copying data under replication throttles that protect production traffic. The operation completes only when new replicas catch up and join the ISR, which must be verified explicitly; throttles left in place afterwards silently cap future replication and recovery speed. Abandoned reassignments leave extra replicas consuming disk. Operational discipline is submit, monitor progress per partition, verify completion, then remove throttles and confirm ISR health. Reassignment is a lifecycle with a cleanup phase, and throttles are temporary protection that become permanent damage when forgotten. Runbooks must end with verification and throttle removal, evidenced in metrics. Completion evidence, not elapsed time, is what closes a reassignment operation safely.",
+    "references": [
+      "https://kafka.apache.org/documentation/#basic_ops_modify_topic"
+    ],
+    "tags": [
+      "partition",
+      "reassignment",
+      "verification",
+      "throttled"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-137",
+    "slug": "combined-versus-dedicated-kraft-controller-mode",
+    "topicSlug": "operations",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A production cluster runs combined broker-controller nodes and metadata operations slow at peak. Architectural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add more combined nodes so controller duties spread across additional broker processes at peak"
+      },
+      {
+        "id": "b",
+        "text": "Raise controller heap on combined nodes so metadata operations outrun broker workload pressure"
+      },
+      {
+        "id": "c",
+        "text": "Migrate to dedicated controllers isolating quorum work from broker load"
+      },
+      {
+        "id": "d",
+        "text": "Move topic creation to off-peak hours so metadata slowness never affects production operations"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "KRaft nodes can run as dedicated controllers, dedicated brokers, or combined mode where one process does both. Combined mode simplifies small clusters and development, but couples metadata quorum health to broker load and failure, and limits independent scaling. Production clusters generally dedicate controllers so metadata operations survive broker pressure and quorum sizing is explicit. Migration from combined to dedicated requires planning quorum membership changes, not just configuration edits on running nodes. Topology choices couple failure domains whether intended or not. Combined mode is a small-cluster convenience; production isolation of the control plane is bought deliberately and migrated with rehearsed quorum changes.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "combined",
+      "versus",
+      "dedicated",
+      "kraft"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-138",
+    "slug": "listener-security-protocol-map-and-inter-broker-listener",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Enabling SASL for clients broke replication between brokers. Most likely configuration gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clients consumed the replication quota, leaving brokers unable to authenticate to each other"
+      },
+      {
+        "id": "b",
+        "text": "Advertised listeners pointed clients at controller nodes, which reject replication traffic entirely"
+      },
+      {
+        "id": "c",
+        "text": "SASL mechanisms require larger message sizes than replication batches are configured to allow"
+      },
+      {
+        "id": "d",
+        "text": "Inter-broker listener and its credentials were not aligned with the new protocol map"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Brokers expose named listeners, each mapped through listener.security.protocol.map to PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL. The inter-broker listener name designates which one replication and controller communication use, with its own authentication settings. Misalignment, such as clients offered a SASL listener while inter-broker traffic expects plaintext, breaks replication or exposes internal traffic insecurely. Listener design separates client, replication and admin traffic deliberately, with advertised addresses matching each audience. Listener architecture is a security boundary design: audiences, protocols and credentials per listener, changed as one reviewed unit. Partial changes break replication or silently leave internal traffic exposed. Document the listener matrix so future security changes start from the intended design.",
+    "references": [
+      "https://kafka.apache.org/documentation/#security"
+    ],
+    "tags": [
+      "listener",
+      "security",
+      "protocol",
+      "inter"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-139",
+    "slug": "connect-single-message-transform-chain-ordering",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Adding a masking transform broke topic routing in a Connect sink. Most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Transform order: masking ran before routing and destroyed the routing field"
+      },
+      {
+        "id": "b",
+        "text": "Masking transforms disable routing transforms whenever both appear in one connector configuration"
+      },
+      {
+        "id": "c",
+        "text": "The converter serialised records before transforms ran, hiding fields from the routing transform"
+      },
+      {
+        "id": "d",
+        "text": "Connect applied transforms in parallel and routing raced masking for the same record fields"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Kafka Connect single message transforms run in the order listed in configuration, each receiving the previous transform's output. Ordering decides correctness: masking a field before routing on it breaks routing, extracting a nested field before renaming differs from the reverse, and timestamp conversion before filtering changes comparisons. Chains also interact with converters, which serialise after transforms on sinks and before them on sources in effect. Transform chains deserve unit tests with representative records, not just successful connector startup. Chain order is program logic and must be reviewed and tested as code. Representative-record tests through the exact configuration catch ordering bugs that connector health checks never will.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "connect",
+      "single",
+      "message",
+      "transform"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-140",
+    "slug": "regexrouter-transform-for-topic-renaming",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Replicated topics need an environment prefix added by Connect. Appropriate transform and caution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "RegexRouter alone, since it provisions target topics with matching partitions and retention settings"
+      },
+      {
+        "id": "b",
+        "text": "RegexRouter with anchored pattern, plus pre-provisioned target topics and ACL review"
+      },
+      {
+        "id": "c",
+        "text": "A custom partitioner on the source producer, which renames topics as records are written"
+      },
+      {
+        "id": "d",
+        "text": "MirrorMaker topic renaming by consumer group, which prefixes topics per consuming application"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The RegexRouter single message transform rewrites record topic names using a regular expression and replacement, commonly adding environment prefixes, stripping source prefixes, or mapping replicated topics into a naming convention. Patterns must anchor correctly or partial matches mangle names, and replacement references must match capture groups. Routing changes are contract changes: consumers, ACLs and schema subjects keyed by topic name all feel them, so renames need coordination beyond the connector configuration. Renaming is a contract change wearing a configuration costume: topics, ACLs, subjects and consumers move together or break separately. Anchor patterns, provision targets, and test partial-match names before rollout.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "regexrouter",
+      "transform",
+      "topic",
+      "renaming"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-141",
+    "slug": "connector-and-task-restart-behaviour-on-failure",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A Connect pipeline stopped days ago while the connector status looked healthy. Monitoring gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Connector status only updates weekly, so the failure had not yet appeared in the dashboard"
+      },
+      {
+        "id": "b",
+        "text": "Tasks restart automatically but silently skip records, so data stopped without any status change"
+      },
+      {
+        "id": "c",
+        "text": "Task-level state was not alerted; failed tasks persist until restarted"
+      },
+      {
+        "id": "d",
+        "text": "The worker rebalanced tasks to another cluster where monitoring was not configured to watch them"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "When a Connect task throws, it enters failed state and stays there until restarted manually or by configured restart policies with backoff, depending on Connect version and configuration. Connector-level failure differs from task-level failure, and restarting a connector does not always restart failed tasks the way operators expect. Blind auto-restart loops on poison records or bad credentials, while no restart leaves pipelines dead until noticed. Alerting on task state plus bounded restart with backoff is the operational pattern. Health must be observed at the level that moves data: tasks, with bounded restart and escalation. Connector-level green status is a classic false assurance in Connect operations.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "connector",
+      "task",
+      "restart",
+      "behaviour"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-142",
+    "slug": "connect-exactly-once-support-for-source-connectors",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A source connector duplicates records after worker crashes despite exactly-once settings. First verification?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether the topic has enough partitions for transactional producers to write without contention"
+      },
+      {
+        "id": "b",
+        "text": "Whether consumers use static membership, which exactly-once source support requires to function"
+      },
+      {
+        "id": "c",
+        "text": "Whether the worker heap is large enough to hold transactions until offsets commit successfully"
+      },
+      {
+        "id": "d",
+        "text": "Whether that connector implements exactly-once source support and config is complete, verified by crash testing"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka Connect exactly-once support for source connectors uses transactions to commit produced records and source offsets atomically, so a worker crash does not duplicate records on restart. It requires broker and Connect configuration enabling transactional producers, and connector implementation support for the required interfaces; not every source connector qualifies. Sink exactly-once remains a property of sink design, such as idempotent upserts, rather than a Connect switch. Delivery semantics must be verified per connector, not assumed from the framework. Framework features compose with connector implementation and downstream isolation; all three must align before exactly-once is claimed. Crash testing with duplicate counting is the only convincing evidence.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "connect",
+      "exactly",
+      "once",
+      "support"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-143",
+    "slug": "debezium-signalling-and-incremental-snapshots",
+    "topicSlug": "sinks",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A new table needs backfilling into CDC without stopping capture for existing tables. Debezium mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Incremental snapshot triggered through signalling while streaming continues"
+      },
+      {
+        "id": "b",
+        "text": "Restart the connector with snapshot mode always, recapturing every table from the beginning"
+      },
+      {
+        "id": "c",
+        "text": "Pause the connector, copy the table manually, then resume streaming from the latest offset"
+      },
+      {
+        "id": "d",
+        "text": "Add the table to the include list and wait for updates to gradually populate downstream state"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Debezium signalling uses a signal table or topic to instruct a connector at runtime, for example to execute an incremental snapshot of a table while streaming continues, interleaving snapshot rows with change events using watermarks. This avoids full connector restarts and long initial snapshots blocking capture. Signals require correct permissions, signal table design and understanding of deduplication between snapshot and streamed changes. [thin-slot: Debezium-specific depth beyond core Kafka] Flagged as Debezium-specific depth: valuable for CDC operations, but beyond core Kafka interview surface. The transferable principle is runtime control channels with watermark-based deduplication for online backfill. Consumer merge behaviour during the snapshot window deserves its own explicit test.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "debezium",
+      "signalling",
+      "incremental",
+      "snapshots"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-144",
+    "slug": "connect-plugin-loading-isolation-and-versioning",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Upgraded connector jars were copied to workers but behaviour did not change. Missing step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Recreating every connector so tasks reload classes from the updated jar files on disk"
+      },
+      {
+        "id": "b",
+        "text": "Rolling worker restart so plugins are rediscovered, then verify loaded versions through the Connect API"
+      },
+      {
+        "id": "c",
+        "text": "Clearing the Connect offset topic so workers forget the previous connector version state"
+      },
+      {
+        "id": "d",
+        "text": "Increasing tasks.max so new tasks start on workers that have loaded the upgraded plugin"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Connect loads connector plugins from the plugin path with classloader isolation so different connectors can carry conflicting dependency versions. Plugin discovery happens at worker startup, so installing or upgrading a connector requires rolling worker restarts, and version reporting through the REST API verifies what actually loaded. Dropping jars into a shared classpath instead invites dependency conflicts that surface as obscure linkage errors. Plugin inventory is part of platform configuration management. Plugin lifecycle is deployment lifecycle: versioned artifacts, rolling restarts and loaded-version verification. Treating workers as mutable file shares produces silent version drift across a cluster. A plugin inventory with versions belongs in platform configuration management alongside worker settings.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "connect",
+      "plugin",
+      "loading",
+      "isolation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-145",
+    "slug": "source-connector-offset-flush-interval-trade-offs",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A source connector duplicates over a million records after a worker crash. Which setting sized that window?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Task count, since each task replays its full assigned source partition after any worker crash"
+      },
+      {
+        "id": "b",
+        "text": "Producer linger, which delayed records in buffers until the worker crashed and resent them all"
+      },
+      {
+        "id": "c",
+        "text": "Offset flush interval multiplied by throughput since the last committed offset"
+      },
+      {
+        "id": "d",
+        "text": "Topic retention, which kept duplicate records available for consumers to read a second time"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Source connectors periodically flush offsets for records already produced, governed by offset.flush.interval.ms. Longer intervals reduce commit overhead but increase duplicates after a crash, because records produced since the last flush are re-read from the source. Shorter intervals narrow the duplicate window at coordination cost. The setting is a duplicate-budget decision tied to downstream idempotence, not a performance tweak in isolation. Exactly-once source support changes this calculus where available. Duplicate windows are arithmetic products of rate and interval, and should be budgeted explicitly against downstream dedup capacity. Settings that look like performance knobs often encode correctness budgets. Downstream deduplication capacity should be sized from that same duplicate-window arithmetic.",
+    "references": [
+      "https://docs.confluent.io/platform/current/connect/index.html"
+    ],
+    "tags": [
+      "source",
+      "connector",
+      "offset",
+      "flush"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-146",
+    "slug": "streams-stream-stream-join-window-and-retention",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Stream-stream join state is far larger than expected and matches span an hour. Sizing driver?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Changelog topics retaining every joined result indefinitely until retention deletes old segments"
+      },
+      {
+        "id": "b",
+        "text": "Standby replicas duplicating join state on every Streams instance in the application cluster"
+      },
+      {
+        "id": "c",
+        "text": "Window stores keeping records until compaction runs, regardless of the configured join window"
+      },
+      {
+        "id": "d",
+        "text": "Both streams buffered for the full join window, proportional to throughput"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka Streams stream-stream joins match records from two streams within a join window, buffering both sides in window stores. Retention of those stores must cover the window plus grace period, or late records find their counterparts already expired. Window size is a state and memory decision proportional to throughput on both sides. Outer joins emit nulls only after the window and grace pass, so result latency is designed, not incidental. Join windows are state budgets: throughput times window on both sides, plus grace. Business match distance and infrastructure cost are the same conversation, held before implementation. State store metrics should confirm the predicted buffering under real throughput.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "streams",
+      "stream",
+      "stream",
+      "join"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-147",
+    "slug": "foreign-key-joins-between-ktables",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Orders must reflect customer updates continuously, joined by customer id inside the order value. Streams construct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Foreign-key table join with subscription-based update propagation, re-emitting referencing rows on update"
+      },
+      {
+        "id": "b",
+        "text": "Stream-table join on order id, which enriches each order once when it first arrives"
+      },
+      {
+        "id": "c",
+        "text": "GlobalKTable join, which replicates customers and propagates updates to referencing orders automatically"
+      },
+      {
+        "id": "d",
+        "text": "Windowed stream-stream join between orders and customer updates within a one-hour window"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A KTable-KTable join normally requires the same key on both sides. Foreign-key joins extract a key from the left table's value and join to the right table by that key, maintaining subscriptions so right-side updates re-emit joined results for all referencing left rows. Internally this uses repartitioning and subscription state, costing storage and processing proportional to reference fan-out. It models relational foreign keys in stream processing, with update propagation semantics that must be understood before use. Update propagation is the deciding requirement: foreign-key joins buy continuous reflection at fan-out cost. If event-time enrichment suffices, simpler joins avoid subscription state and re-emission floods.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "foreign",
+      "joins",
+      "between",
+      "ktables"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-148",
+    "slug": "punctuators-stream-time-versus-wall-clock",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A Streams processor must flush metrics every minute even when input is idle. Punctuator choice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stream-time punctuation, which fires every minute of event time even without incoming records"
+      },
+      {
+        "id": "b",
+        "text": "Wall-clock punctuation, firing on elapsed real time independent of records"
+      },
+      {
+        "id": "c",
+        "text": "Window grace period expiry, which triggers processor callbacks when windows close for output"
+      },
+      {
+        "id": "d",
+        "text": "Standby replica promotion, which runs housekeeping whenever an instance becomes active again"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Kafka Streams punctuators schedule periodic callbacks in processor logic. Stream-time punctuation fires when stream time, driven by record timestamps, advances past the interval, so it pauses when data pauses and replays deterministically. Wall-clock punctuation fires on real elapsed time, suiting housekeeping and external interactions but breaking replay determinism. Choosing wrongly causes either silent stalls during idle periods or non-reproducible behaviour during reprocessing. Clock choice is semantics: data time for deterministic processing, wall time for operational housekeeping. Naming which clock each periodic action follows prevents idle-period stalls and replay surprises. Document which clock each periodic action follows so reviewers can spot mismatches.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "punctuators",
+      "stream",
+      "time",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-149",
+    "slug": "interactive-queries-over-streams-state-stores",
+    "topicSlug": "sinks",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "State store lookups return not-found for keys that exist, depending on which instance receives the query. Cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "State stores only index keys written since the last changelog compaction completed successfully"
+      },
+      {
+        "id": "b",
+        "text": "Interactive queries read from changelog topics, which lag behind state stores during peak load"
+      },
+      {
+        "id": "c",
+        "text": "State is partitioned across instances; queries must route to the key's owner"
+      },
+      {
+        "id": "d",
+        "text": "Keys were serialised differently by the query layer, so lookups hash to the wrong partition"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Kafka Streams interactive queries let applications query state stores directly, but each instance holds only the partitions assigned to it. Serving a key lookup therefore requires discovering which instance owns the key, via streams metadata, and routing the request there, typically through an RPC layer the application builds. Rebalances move ownership, so routing must tolerate stale metadata and retry. This turns a Streams app into a distributed serving system with availability implications during rebalancing. Interactive queries make ownership and routing application responsibilities. Availability during rebalance, metadata staleness and retry policy are serving-system design, not library defaults. Load testing should include rebalance periods, when routing and ownership are both in flux.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "interactive",
+      "queries",
+      "over",
+      "streams"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-150",
+    "slug": "topology-optimisation-and-repartition-elimination",
+    "topicSlug": "sinks",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A Streams topology has repartition topics that appear redundant. Which setting addresses this and how is it proven?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Processing guarantee exactly-once, which removes repartitions as part of transactional processing"
+      },
+      {
+        "id": "b",
+        "text": "Standby replicas, which absorb repartition traffic so internal topics become unnecessary over time"
+      },
+      {
+        "id": "c",
+        "text": "Larger state store caches, which hide repartition cost without changing the topology structure"
+      },
+      {
+        "id": "d",
+        "text": "Topology optimisation, verified by describing the topology before and after"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka Streams topology optimisation, enabled by configuration, analyses the processor graph to eliminate unnecessary repartition topics when data is already partitioned compatibly, and to reuse source topics as changelogs for tables where possible. This cuts internal topics, network traffic and latency. Optimisation changes internal topic layout, so enabling it on an existing application requires care with state and internal topic compatibility. The described topology should be inspected before and after to verify what changed. Optimisation flags change physical layout, so proof is a topology diff and a migration plan for existing state. Internal topics are part of the application's durable footprint, not invisible plumbing.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "topology",
+      "optimisation",
+      "repartition",
+      "elimination"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-151",
+    "slug": "state-store-types-rocksdb-versus-in-memory",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Streams state will reach tens of gigabytes and failover time matters. Store and availability design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "RocksDB state stores with standby replicas keeping warm copies for failover"
+      },
+      {
+        "id": "b",
+        "text": "In-memory stores with larger heap, since heap state survives instance restarts without restore"
+      },
+      {
+        "id": "c",
+        "text": "Window stores with longer retention, which keep state warm on every instance in the cluster"
+      },
+      {
+        "id": "d",
+        "text": "GlobalKTable replication, which copies all state to every instance for instant failover always"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Kafka Streams state stores default to RocksDB, keeping large state on local disk with block cache, backed by changelog topics for restore. In-memory stores keep state in heap, suiting small state with low latency, but heap pressure, GC and full restore from changelog on restart bound their size. Store choice interacts with standby replicas, which keep warm copies to cut failover time. State size estimation drives the decision, not preference. State sizing arithmetic decides store type, and standby replicas decide failover time. Both numbers belong in design documents with restore throughput measured, not estimated from hope. Restore drills convert those estimates into measured recovery objectives the team can commit to.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "state",
+      "store",
+      "types",
+      "rocksdb"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-152",
+    "slug": "internal-repartition-topics-and-their-retention",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Operators find large unfamiliar topics prefixed with a Streams application id. Correct handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete them during cleanup, since internal topics regenerate automatically without data loss risk"
+      },
+      {
+        "id": "b",
+        "text": "Recognise them as internal repartition and changelog topics under capacity planning"
+      },
+      {
+        "id": "c",
+        "text": "Compact them manually to reclaim space, as internal topics tolerate operator reconfiguration safely"
+      },
+      {
+        "id": "d",
+        "text": "Reduce their retention to one hour so broker storage is reclaimed quickly after each deployment"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "When Streams repartitions data by a new key, it writes through an internal repartition topic whose partition count follows the downstream task parallelism and whose retention is managed for the application's needs. These topics consume broker storage and throughput like any topic, appear in capacity planning, and must not be deleted or reconfigured casually by operators who do not recognise them. Application id prefixes internal topic names, so renaming an application orphans its internal topics and state. Internal topics are production infrastructure with owners and budgets. Naming conventions, capacity accounting and cleanup protection prevent operators from deleting the plumbing an application depends on.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "internal",
+      "repartition",
+      "topics",
+      "their"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-153",
+    "slug": "ksqldb-push-versus-pull-queries",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An API needs occasional point lookups of current customer state from ksqlDB. Query type?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Push queries held open per API request, streaming every customer update to each caller"
+      },
+      {
+        "id": "b",
+        "text": "Persistent queries writing to a topic that the API polls for the latest customer record"
+      },
+      {
+        "id": "c",
+        "text": "Pull queries against the materialised table, with freshness lag understood"
+      },
+      {
+        "id": "d",
+        "text": "Windowed aggregations over the customer stream, recomputed for every API lookup request"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "ksqlDB push queries subscribe to a stream or table and emit results continuously as data changes, suiting dashboards and alerting. Pull queries perform point lookups against materialised table state, answering once like a database query, with consistency tied to how current the materialisation is. Choosing wrongly produces either polling architectures that miss updates or streaming subscriptions held open for occasional lookups. ksqlDB is a Confluent layer over Kafka Streams, so its budget overlaps platform tooling. [overlap-flag: Confluent platform layer] Flagged as Confluent-layer overlap rather than core Kafka. The transferable principle is matching continuous versus point query semantics to consumption patterns, with staleness stated for materialised reads.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "ksqldb",
+      "push",
+      "versus",
+      "pull"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-154",
+    "slug": "exactly-once-v2-processing-guarantee-cost",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A Streams job needs duplicate-free Kafka output and can pay some latency. Configuration direction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At-least-once with larger state stores, which prevents duplicates during instance failover events"
+      },
+      {
+        "id": "b",
+        "text": "Exactly-once v2 plus external database writes inside processors for atomic side effects overall"
+      },
+      {
+        "id": "c",
+        "text": "Idempotent producer alone, which makes offset commits atomic with output records in Streams"
+      },
+      {
+        "id": "d",
+        "text": "exactly_once_v2 with read_committed downstream and commit interval tuned by benchmark, proven under instance kills"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Kafka Streams processing guarantee exactly_once_v2 wraps each task's produce and offset commits in transactions, so output and progress commit atomically and downstream read_committed consumers see no duplicates from reprocessing. The cost is transaction coordination overhead, commit interval tuning, and latency added before results become visible. At-least-once remains appropriate where downstream dedup is cheap. The guarantee covers Kafka-to-Kafka processing; external side effects inside processors are outside the transaction. Guarantees have boundaries and prices: exactly-once covers Kafka output, costs latency and throughput, and requires committed reads downstream. Benchmarking both modes under failure injection turns the choice into evidence. The benchmark must include failure injection, since duplicates only appear when instances die.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "exactly",
+      "once",
+      "processing",
+      "guarantee"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-155",
+    "slug": "session-windows-and-inactivity-gap-semantics",
+    "topicSlug": "partitions",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "User activity must group into sessions separated by thirty idle minutes. Window type and caution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Session windows with thirty-minute gap, designing for late records merging sessions"
+      },
+      {
+        "id": "b",
+        "text": "Tumbling windows of thirty minutes, which align sessions to clock boundaries for every user"
+      },
+      {
+        "id": "c",
+        "text": "Hopping windows advancing every minute, which approximate sessions with fixed overlapping intervals"
+      },
+      {
+        "id": "d",
+        "text": "Sliding windows over event timestamps, which group records by proximity without session merging"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Session windows aggregate records per key into sessions where consecutive records are separated by no more than the inactivity gap; a longer silence starts a new session. Unlike fixed tumbling windows, session boundaries depend on data arrival patterns, and a late record landing between two sessions can merge them into one, changing previously emitted results unless grace and suppression are designed. Sessionisation is the natural model for user activity, with gap choice as a business definition. Session semantics are business definitions implemented as gap arithmetic, with late-data merging as the designed edge case. Emitted-result handling for merges belongs in the design, not in downstream surprise.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "session",
+      "windows",
+      "inactivity",
+      "semantics"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-156",
+    "slug": "globalktable-broadcast-state-and-its-limits",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Enrichment reference data is small and slowly changing, and co-partitioning is impractical. Streams construct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Foreign-key join, which replicates the full reference table to every Streams instance automatically"
+      },
+      {
+        "id": "b",
+        "text": "GlobalKTable replicating the reference data to every instance for local joins"
+      },
+      {
+        "id": "c",
+        "text": "Standby replicas, which broadcast table state to all instances for join enrichment purposes"
+      },
+      {
+        "id": "d",
+        "text": "Repartitioning the stream by reference key, which avoids storing reference data on instances"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "A GlobalKTable materialises an entire topic on every Streams instance, so stream-table joins need no co-partitioning and any instance can enrich any key. The cost is full replication: table size times instance count in storage and restore load, plus update traffic to all instances. It suits small, slowly changing reference data. Large or fast-changing tables belong in partitioned KTables with co-partitioned joins, where state distributes across instances. Broadcast state trades storage multiplication for join freedom, justified only by small size and slow change. The arithmetic, table size times instances, belongs in the design review. Update rate matters as much as size, because every change reaches every instance.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "globalktable",
+      "broadcast",
+      "state",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-157",
+    "slug": "deserialization-exception-handling-in-streams",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "One malformed record halted a Streams application. Production-grade handling design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Skip handler with no logging, so processing continues and bad records disappear without trace"
+      },
+      {
+        "id": "b",
+        "text": "Larger state stores so malformed records buffer until a fixed deserialiser is deployed later"
+      },
+      {
+        "id": "c",
+        "text": "Exception handler routing bad records to a dead letter topic with alerting on rate"
+      },
+      {
+        "id": "d",
+        "text": "Producer-side validation only, since consumers should never need deserialization error handling"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "When a Streams application cannot deserialise a record, the configured deserialization exception handler decides whether to fail the task, skip the record, or route it for later inspection. Default fail-fast protects correctness but lets one poison record halt processing; skipping silently loses data unless logged and counted. Production design pairs a handler with dead-letter routing, metrics and alerting on skip rate, so poison records are quarantined with evidence rather than halting or vanishing. Error policy is a correctness decision: halt, skip or quarantine, each with observability duties. Quarantine with counting preserves both availability and evidence, which is why it is the production default shape.",
+    "references": [
+      "https://kafka.apache.org/documentation/#streamsconfigs"
+    ],
+    "tags": [
+      "deserialization",
+      "exception",
+      "handling",
+      "streams"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-158",
+    "slug": "schema-references-for-shared-nested-types",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Many event schemas copy the same nested money type and definitions drift. Registry mechanism and caution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Subject naming strategies, which keep copied type definitions synchronised across event schemas"
+      },
+      {
+        "id": "b",
+        "text": "Transitive compatibility checks, which rewrite copied definitions to match the latest version"
+      },
+      {
+        "id": "c",
+        "text": "Schema contexts, which share nested types between subjects registered in the same context"
+      },
+      {
+        "id": "d",
+        "text": "Schema references defining the type once, with pinned versions and change governance, tested across referencing schemas"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Schema Registry references allow one schema to import types from another registered schema, so shared nested structures such as money or address are defined once and reused. Compatibility checking then spans referenced schemas, and evolving a shared type affects every referencing schema, which is both the benefit and the governance risk. Reference versions must be pinned and change-managed like library releases. Without references, copied definitions drift silently across topics. Reuse through references trades drift for coupling; both need governance, but coupling is visible and testable. Shared schemas deserve library-style versioning, CI checks across referencers, and explicit ownership. Ownership of shared schemas should be named, with a review path for proposed changes.",
+    "references": [
+      "https://docs.confluent.io/platform/current/schema-registry/index.html"
+    ],
+    "tags": [
+      "schema",
+      "references",
+      "shared",
+      "nested"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-159",
+    "slug": "oauthbearer-authentication-for-kafka-clients",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An organisation standardising on OAuth service identity wants Kafka client authentication to match. Mechanism and caution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SASL OAUTHBEARER with broker token validation, treating the identity provider as a dependency, plus ACL design"
+      },
+      {
+        "id": "b",
+        "text": "SASL PLAIN with passwords stored in the identity provider, synchronised to brokers nightly"
+      },
+      {
+        "id": "c",
+        "text": "TLS client certificates issued per token request, which brokers validate as OAuth credentials"
+      },
+      {
+        "id": "d",
+        "text": "ACLs keyed by token values, so presenting a valid token directly grants topic permissions"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "SASL OAUTHBEARER allows Kafka clients to authenticate with OAuth 2.0 access tokens obtained from an identity provider, instead of static passwords or certificates. Brokers validate tokens through configured handlers, checking signature, expiry and claims, and map token identity to a principal for authorisation. Token lifetime, refresh behaviour in clients, clock skew and identity provider availability become operational dependencies. It suits organisations standardising on OAuth for service identity, with ACLs still deciding permissions after authentication. Authentication mechanism choice imports its operational dependencies: token lifetimes, provider availability and key rotation join the Kafka runbook. Authorisation remains a separate ACL design after identity is proven.",
+    "references": [
+      "https://kafka.apache.org/documentation/#security"
+    ],
+    "tags": [
+      "oauthbearer",
+      "authentication",
+      "kafka",
+      "clients"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-160",
+    "slug": "acl-deny-precedence-and-allow-if-no-acl",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "New topics are readable by all authenticated clients despite an ACL programme. Most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deny ACLs were missing, so Kafka defaulted to allowing every authenticated principal access"
+      },
+      {
+        "id": "b",
+        "text": "allow.everyone.if.no.acl.found is true, opening resources that have no ACLs"
+      },
+      {
+        "id": "c",
+        "text": "Super users were configured for all client principals during the ACL programme rollout phase"
+      },
+      {
+        "id": "d",
+        "text": "Topic auto-creation bypasses authorisation, granting read access to whoever triggers creation"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Kafka ACL evaluation gives explicit deny entries precedence over allows for the same principal, operation and resource, enabling guardrail denies that broad allows cannot override. Separately, allow.everyone.if.no.acl.found controls resources with no ACLs at all: when true, any authenticated principal may access unprotected resources, which quietly undermines an ACL rollout where new topics start open. Secure posture sets it false and provisions ACLs with topic creation, accepting onboarding friction over silent exposure. Default-open settings defeat authorisation programmes silently, because nothing errors. Secure defaults, ACL provisioning bundled with resource creation, and periodic access audits are the controls that make ACLs real. Treat that boundary as part of the design contract, and rehearse the failure case before trusting it in a real pipeline.",
+    "references": [
+      "https://kafka.apache.org/documentation/#security"
+    ],
+    "tags": [
+      "deny",
+      "precedence",
+      "allow"
+    ],
+    "source": "ai-muse"
   }
 ]

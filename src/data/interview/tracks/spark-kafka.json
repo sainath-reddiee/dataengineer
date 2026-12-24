@@ -1713,6 +1713,58 @@
       "relevance": "on-topic"
      },
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-executor-cores-and-memory-per-concurrent-task",
+     "concept": "Executor cores and memory per concurrent task",
+     "question": "How many cores per executor do you choose before concurrent tasks starve each other of memory and shuffle bandwidth?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Executor memory is shared by its concurrent tasks, so cores per executor decide memory per task and failure blast radius.",
+     "sixty": "An executor is one JVM running several task slots at once, set by executor cores. Its heap and overhead are shared across those concurrent tasks, so doubling cores on the same memory halves the headroom each task sees for shuffle buffers, aggregation state and Python workers. Very fat executors also widen the blast radius: one executor loss discards more in-flight tasks and shuffle output, and garbage collection pauses stall every slot in that JVM together. Worked proof: Lab: 16 GB executors at 2, 4 and 8 cores on the same shuffle-heavy job; record spill, GC time and task duration spread. Memory per task falls 8, 4, then 2 GB before overhead, and the 8-core run should spill first despite identical total cluster memory.",
+     "proof": {
+      "label": "Executor cores and memory per concurrent task",
+      "code": "Lab: 16 GB executors at 2, 4 and 8 cores on the same shuffle-heavy job; record spill, GC time and task duration spread. Memory per task falls 8, 4, then 2 GB before overhead, and the 8-core run should spill first despite identical total cluster memory.",
+      "note": "Lab: 16 GB executors at 2, 4 and 8 cores on the same shuffle-heavy job; record spill, GC time and task duration spread. Memory per task falls 8, 4, then 2 GB before overhead, and the 8-core run should spill first despite identical total cluster memory."
+     },
+     "wrongAnswer": "More cores per executor is always better because fewer JVMs means less overhead.",
+     "trap": "A team doubles cores per executor to cut JVM count and the job starts spilling. Why?",
+     "trapAnswer": "Total memory did not change but concurrency per JVM did, so each task's share shrank. Either raise executor memory with cores or keep cores moderate, commonly around four or five, and verify with spill and GC evidence.",
+     "followUps": [
+      {
+       "q": "What does one executor loss cost at 8 cores versus 2?",
+       "a": "More concurrent tasks restart and more shuffle blocks may need recomputation, so recovery work and stage delay grow with executor size."
+      },
+      {
+       "q": "How do Python workers change the maths?",
+       "a": "Each Python task also needs off-heap worker memory inside the container, so overhead must cover workers as well as JVM needs."
+      }
+     ],
+     "drillPattern": "executor-cores-and-memory-per-concurrent-task",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Execution",
+       "href": "/practice/pyspark-de/topics/execution/"
+      },
+      {
+       "label": "Apache Spark",
+       "href": "/glossary/apache-spark/"
+      }
+     ],
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SP-T4-01",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "executor cores and memory per concurrent task",
+      "href": "/practice/pyspark-de/q/executor-cores-and-memory-per-concurrent-task/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
     }
    ]
   },
@@ -6048,6 +6100,58 @@
      "drill": {
       "label": "compatibility direction: backward versus forward upgrade order",
       "href": "/practice/kafka-fundamentals/q/compatibility-direction-backward-versus-forward-upgrade-order/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
+    },
+    {
+     "id": "spark-kafka-next-generation-consumer-group-protocol-versus-classic",
+     "concept": "Next-generation consumer group protocol versus classic",
+     "question": "What changes operationally when a consumer group moves from the classic client-side assignor to the broker-coordinated protocol?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "The next-generation protocol moves assignment to the broker-side group coordinator; classic protocol assigns client-side.",
+     "sixty": "In the classic consumer group protocol, a group member acts as leader and computes partition assignment, with join and sync phases coordinated through the broker. The next-generation protocol, production-ready in Kafka 4.0, moves assignment computation to the group coordinator on the broker, simplifying clients, speeding rebalances and removing the client leader. Consumers opt in with group.protocol set to consumer, and assignor choice becomes a server-side configuration. Migration needs client and broker version checks, since mixed fleets behave differently during transition. Worked proof: Lab: run a consumer group under classic protocol, kill a member and time reassignment; switch the group to the consumer protocol on a Kafka 4.x test cluster and repeat, comparing rebalance duration and assignment stability in coordinator logs.",
+     "proof": {
+      "label": "Next-generation consumer group protocol versus classic",
+      "code": "Lab: run a consumer group under classic protocol, kill a member and time reassignment; switch the group to the consumer protocol on a Kafka 4.x test cluster and repeat, comparing rebalance duration and assignment stability in coordinator logs.",
+      "note": "Lab: run a consumer group under classic protocol, kill a member and time reassignment; switch the group to the consumer protocol on a Kafka 4.x test cluster and repeat, comparing rebalance duration and assignment stability in coordinator logs."
+     },
+     "wrongAnswer": "The next-generation protocol is just cooperative rebalancing renamed for Kafka 4.0.",
+     "trap": "A team enables group.protocol consumer on old clients. Expectation?",
+     "trapAnswer": "Unsupported clients cannot use it; protocol support is a client and broker version matrix. Verify versions, test rebalance behaviour in staging, and migrate groups deliberately rather than by config flip.",
+     "followUps": [
+      {
+       "q": "Who computes assignment in each protocol?",
+       "a": "Classic: the client group leader. Next-generation: the broker-side group coordinator."
+      },
+      {
+       "q": "What happens to custom assignors?",
+       "a": "Client-side custom assignors do not carry over; assignment strategy becomes server-side configuration."
+      }
+     ],
+     "drillPattern": "next-generation-consumer-group-protocol-versus-classic",
+     "links": [
+      {
+       "label": "Spark Kafka",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Delivery",
+       "href": "/practice/kafka-fundamentals/topics/delivery/"
+      },
+      {
+       "label": "Apache Kafka",
+       "href": "/glossary/apache-kafka/"
+      }
+     ],
+     "proofKind": "Decision/lab",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "KF-T4-01",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "next-generation consumer group protocol versus classic",
+      "href": "/practice/kafka-fundamentals/q/next-generation-consumer-group-protocol-versus-classic/",
       "relevance": "on-topic"
      },
      "voiceTag": "Decision/lab — I haven't run this in production; my production stack is Snowflake/dbt/Airflow. Decision, lab proof, and labelled transfer only."
