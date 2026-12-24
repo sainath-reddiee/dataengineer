@@ -1,0 +1,389 @@
+/* src/components/scrolly/scrolly.css — Phase 3 scrollytelling.
+   Single source for BOTH the SSG static stacked story (the generator inlines
+   this file into flagship pages only) and the React engine (imported by
+   ScrollyStory.jsx, so it ships in the lazy scrolly chunk elsewhere).
+   Default layout = static stacked figures: complete for no-JS, SEO, print
+   and prefers-reduced-motion. .ds-anim (added by JS only when motion is
+   welcome) upgrades to the sticky morphing panel. Transform/opacity only;
+   nothing loops; no scroll-jacking, snapping or locking anywhere. */
+
+.deh-scrolly {
+  --ds-rust: #a63d14;
+  --ds-rust-tint: rgba(166, 61, 20, 0.1);
+  --ds-true: #2e6b34;
+  --ds-true-tint: rgba(46, 107, 52, 0.1);
+  --ds-panel: var(--deh-paper-50, #fff);
+  --ds-band: var(--deh-paper-300, #f4f0e8);
+  --ds-border: var(--deh-paper-500, #e4ded3);
+  --ds-ink: var(--deh-ink, #1b1a17);
+  --ds-muted: var(--deh-ink-muted, #5e584f);
+  --ds-faint: var(--deh-ink-faint, #77705f);
+  /* Sticky offsets: site header is h-14 (56px), lg:h-[66px]; the dots bar
+     adds 44px. Mobile sheet + dots together stay within 52svh. */
+  --ds-header: 56px;
+  --ds-dots: 44px;
+  box-sizing: border-box;
+  margin: 2.5rem 0;
+  padding: 1.75rem 1.25rem 1.25rem;
+  background: var(--ds-band);
+  border-top: 2px solid var(--ds-ink);
+  border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+html.dark .deh-scrolly {
+  --ds-rust: #e2a487;
+  --ds-rust-tint: rgba(226, 164, 135, 0.14);
+  --ds-true: #8fcb9b;
+  --ds-true-tint: rgba(143, 203, 155, 0.14);
+}
+@media (min-width: 1024px) {
+  .deh-scrolly { --ds-header: 66px; }
+  /* Break out of the 42rem prose column to the 784px code breakout,
+     centred on the column (same geometry as .article-code). */
+  .article-content .deh-scrolly {
+    --ds-bo: min(784px, calc(100% + 96px));
+    width: var(--ds-bo);
+    max-width: none;
+    margin-left: calc((100% - var(--ds-bo)) / 2);
+    margin-right: calc((100% - var(--ds-bo)) / 2);
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+.deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after { box-sizing: border-box; }
+
+/* ---- Story head (chapter headings are styled <p>, never h2/h3: TOC) ---- */
+.deh-scrolly .ds-kicker {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-rust);
+}
+.deh-scrolly .ds-title {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(26px, 4.5vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.deh-scrolly .ds-standfirst {
+  margin: 0.75rem 0 0;
+  max-width: 36rem;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ds-muted);
+}
+
+/* ---- Progress dots (anchors in static HTML, buttons in React) ---- */
+.deh-scrolly .ds-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--ds-dots);
+  margin-top: 1rem;
+  border-top: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-band);
+}
+.deh-scrolly .ds-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.deh-scrolly .ds-dot i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ds-faint);
+  background: transparent;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+}
+.deh-scrolly .ds-dot[aria-current="true"] i {
+  background: var(--ds-rust);
+  border-color: var(--ds-rust);
+  transform: scale(1.35);
+}
+.deh-scrolly .ds-dot:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
+.deh-scrolly .ds-progress-label {
+  margin-left: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--ds-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Chapters + stages, static stacked (the default, always complete) ---- */
+.deh-scrolly .ds-chapter { scroll-margin-top: calc(var(--ds-header) + var(--ds-dots) + 12px); }
+.deh-scrolly .ds-chapter-kicker {
+  margin: 2rem 0 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-faint);
+}
+.deh-scrolly .ds-chapter-heading {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.deh-scrolly .ds-chapter p.ds-body {
+  margin: 0 0 0.8rem;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--deh-ink-body, #33302b);
+}
+.deh-scrolly .ds-stage {
+  /* Reserved geometry: the static figure already occupies panel-sized
+     space, so enhancing to the sticky layout shifts nothing the reader
+     is looking at (enhancement is also gated 600px before the viewport). */
+  min-height: 300px;
+  margin: 1rem 0 0.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--ds-panel);
+  border: 1px solid var(--ds-border);
+  border-radius: 6px;
+}
+.deh-scrolly .ds-stage-title {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ds-ink);
+}
+.deh-scrolly .ds-stage-caption {
+  margin: 0.85rem 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ds-muted);
+}
+.deh-scrolly .ds-stage-footer {
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--ds-border);
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+/* Stage vocabulary: table */
+.deh-scrolly .ds-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono, monospace); font-size: 13.5px; }
+.deh-scrolly .ds-table th {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ds-faint);
+  border-bottom: 1.5px solid var(--ds-border);
+  white-space: nowrap;
+}
+.deh-scrolly .ds-table td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--ds-border);
+  white-space: nowrap;
+}
+.deh-scrolly .ds-table tr.ds-row-dup td { background: var(--ds-rust-tint); }
+.deh-scrolly .ds-table tr.ds-row-null td { color: var(--ds-faint); }
+.deh-scrolly .ds-flag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+.deh-scrolly .ds-flag-dup { background: var(--ds-rust); color: var(--ds-panel); }
+.deh-scrolly .ds-flag-null { border: 1px solid var(--ds-border); color: var(--ds-faint); }
+.deh-scrolly .ds-flag-ok { background: var(--ds-true-tint); color: var(--ds-true); }
+
+/* Stage vocabulary: kpi */
+.deh-scrolly .ds-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.deh-scrolly .ds-kpi {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 6px;
+}
+.deh-scrolly .ds-kpi-label {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: var(--ds-muted);
+  overflow-wrap: anywhere;
+}
+.deh-scrolly .ds-kpi-value {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.deh-scrolly .ds-kpi-wrong .ds-kpi-value { color: var(--ds-rust); }
+.deh-scrolly .ds-kpi-true .ds-kpi-value { color: var(--ds-true); }
+.deh-scrolly .ds-kpi-truth { margin: 0.2rem 0 0; font-size: 12.5px; color: var(--ds-faint); }
+.deh-scrolly .ds-kpi-wrong .ds-kpi-truth s { text-decoration-color: var(--ds-rust); }
+
+/* Stage vocabulary: bars */
+.deh-scrolly .ds-bar-row { margin: 0 0 1.1rem; }
+.deh-scrolly .ds-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  font-size: 13.5px;
+  color: var(--ds-muted);
+}
+.deh-scrolly .ds-bar-value {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+.deh-scrolly .ds-bar-wrong .ds-bar-value { color: var(--ds-rust); }
+.deh-scrolly .ds-bar-true .ds-bar-value { color: var(--ds-true); }
+.deh-scrolly .ds-bar-track { height: 18px; background: var(--ds-band); border-radius: 3px; overflow: hidden; }
+.deh-scrolly .ds-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ds-faint);
+  transform-origin: left center;
+}
+.deh-scrolly .ds-bar-wrong .ds-bar-fill { background: var(--ds-rust); }
+.deh-scrolly .ds-bar-true .ds-bar-fill { background: var(--ds-true); }
+
+/* ---- Animated mode (JS + motion welcome only) ---- */
+.deh-scrolly.ds-anim .ds-dots {
+  position: sticky;
+  top: var(--ds-header);
+  z-index: 30;
+}
+.deh-scrolly.ds-anim .ds-stage {
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deh-scrolly.ds-anim .ds-chapter {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.deh-scrolly.ds-anim .ds-chapter:not(.ds-active) { opacity: 0.45; }
+.deh-scrolly.ds-anim .ds-stage:not(.ds-active) { opacity: 0; pointer-events: none; }
+.deh-scrolly.ds-anim .ds-stage.ds-next { transform: translateY(14px); }
+.deh-scrolly.ds-anim .ds-stage.ds-was { transform: translateY(-14px); }
+/* Rows/bars settle in when their stage activates; delays via --i. */
+.deh-scrolly.ds-anim .ds-stage .ds-table tbody tr,
+.deh-scrolly.ds-anim .ds-stage .ds-kpi,
+.deh-scrolly.ds-anim .ds-stage .ds-bar-fill {
+  transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-table tbody tr,
+.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-kpi {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-bar-fill { transform: scaleX(0); }
+
+@media (min-width: 900px) {
+  .deh-scrolly.ds-anim .ds-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .deh-scrolly.ds-anim .ds-chapter {
+    grid-column: 1;
+    min-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+  .deh-scrolly.ds-anim .ds-stage {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--ds-header) + var(--ds-dots) + 16px);
+    height: min(540px, calc(100svh - var(--ds-header) - var(--ds-dots) - 32px));
+    overflow-y: auto;
+    margin: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Sticky top-sheet under the header + dots: sheet and dots together
+     occupy at most 52svh, prose scrolls beneath and stays readable in
+     the lower half. svh keeps iOS Safari's collapsing chrome honest. */
+  .deh-scrolly.ds-anim .ds-chapter {
+    min-height: 58svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 0;
+    scroll-margin-top: calc(var(--ds-header) + 52svh + 8px);
+  }
+  .deh-scrolly.ds-anim .ds-stage {
+    position: sticky;
+    top: calc(var(--ds-header) + var(--ds-dots));
+    z-index: 20;
+    max-height: calc(52svh - var(--ds-dots));
+    overflow-y: auto;
+    margin: 0 0 1rem;
+    box-shadow: 0 10px 24px rgba(27, 26, 23, 0.14);
+  }
+  .deh-scrolly .ds-stage { min-height: 260px; }
+  .deh-scrolly .ds-kpi-value { font-size: 26px; }
+  .deh-scrolly .ds-table { font-size: 12.5px; }
+}
+
+/* Reduced motion: static stacked instantly and silently. JS also refuses
+   to add .ds-anim; this is the belt to that braces. */
+@media (prefers-reduced-motion: reduce) {
+  .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .deh-scrolly.ds-anim .ds-chapter,
+  .deh-scrolly.ds-anim .ds-stage { opacity: 1 !important; transform: none !important; }
+}
+
+/* Print: the complete static story, figures in order, no chrome. */
+@media print {
+  .deh-scrolly { background: none; border-top: 1px solid #999; }
+  .deh-scrolly .ds-dots { display: none; }
+  .deh-scrolly.ds-anim .ds-grid { display: block; }
+  .deh-scrolly.ds-anim .ds-chapter { min-height: 0; opacity: 1; padding: 0; }
+  .deh-scrolly.ds-anim .ds-stage {
+    position: static;
+    height: auto;
+    max-height: none;
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .deh-scrolly.ds-anim .ds-stage .ds-table tbody tr,
+  .deh-scrolly.ds-anim .ds-stage .ds-kpi,
+  .deh-scrolly.ds-anim .ds-stage .ds-bar-fill { opacity: 1; transform: none; }
+}

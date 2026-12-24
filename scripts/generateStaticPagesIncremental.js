@@ -18,6 +18,9 @@ import { TOOLS as TOOL_CATALOG } from '../src/data/toolsCatalog.js';
 import { applyContentPatches, reportPatches } from '../src/utils/contentPatches.js';
 import { getArticleDiagram } from '../src/data/articleDiagrams.js';
 import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
+// Phase 3 scrollytelling registry (metadata + kill switch only; story JSON
+// is read from disk below, at build time, for flagship slugs only).
+import { getScrollyMeta } from '../src/data/scrolly/index.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
@@ -5128,7 +5131,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 37; // 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 38; // 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5443,6 +5446,167 @@ function markPaidAndGuestLinks(html, { sponsored, guestHost }) {
   });
 }
 
+// ============================================================================
+// Phase 3 scrollytelling — static stacked story (owner non-blocking
+// contract). Full chapters + stage data ship in SSG HTML as static figures
+// in reading order: SEO, no-JS, reader mode and print get the complete
+// story; the React engine only enhances it. Chapter headings are styled
+// <p>, never h2/h3, so the TOC stays clean. Stage vocabulary is closed
+// (table | kpi | bars) and every field is escaped. Missing/malformed
+// story data or a missing anchor heading degrades to the plain article
+// with a build WARNING — it never breaks the deploy.
+// ============================================================================
+const SCROLLY_STAGE_TYPES = new Set(['table', 'kpi', 'bars']);
+
+function loadScrollyStory(slug) {
+  const meta = getScrollyMeta(slug);
+  if (!meta) return null;
+  try {
+    const raw = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'data', 'scrolly', `${slug}.json`),
+      'utf-8'
+    );
+    const story = JSON.parse(raw);
+    const valid =
+      story &&
+      Array.isArray(story.chapters) &&
+      story.chapters.length >= 2 &&
+      story.chapters.every(
+        (chapter) =>
+          chapter &&
+          typeof chapter.heading === 'string' &&
+          Array.isArray(chapter.body) &&
+          chapter.stage &&
+          SCROLLY_STAGE_TYPES.has(chapter.stage.type)
+      );
+    if (!valid) {
+      console.warn(`⚠️ [scrolly] malformed story data for ${slug}; publishing plain article`);
+      return null;
+    }
+    return story;
+  } catch (err) {
+    console.warn(`⚠️ [scrolly] story data unreadable for ${slug} (${err.message}); publishing plain article`);
+    return null;
+  }
+}
+
+function renderScrollyStageStatic(stage) {
+  const esc = (value) => escapeHtml(String(value ?? ''));
+  let inner = '';
+  if (stage.title) inner += `<p class="ds-stage-title">${esc(stage.title)}</p>`;
+  if (stage.type === 'table') {
+    const columns = Array.isArray(stage.columns) ? stage.columns : [];
+    const rows = Array.isArray(stage.rows) ? stage.rows : [];
+    inner += '<table class="ds-table"><thead><tr>'
+      + columns.map((column) => `<th scope="col">${esc(column)}</th>`).join('')
+      + '</tr></thead><tbody>'
+      + rows.map((row) => {
+          const cells = Array.isArray(row.cells) ? row.cells : [];
+          return `<tr${row.flag ? ` class="ds-row-${esc(row.flag)}"` : ''}>`
+            + cells.map((cell, j) => `<td>${esc(cell)}${j === 0 && row.flag && row.note
+                ? `<span class="ds-flag ds-flag-${esc(row.flag)}">${esc(row.note)}</span>`
+                : ''}</td>`).join('')
+            + '</tr>';
+        }).join('')
+      + '</tbody></table>';
+    if (stage.footer) inner += `<p class="ds-stage-footer">${esc(stage.footer)}</p>`;
+  } else if (stage.type === 'kpi') {
+    const items = Array.isArray(stage.items) ? stage.items : [];
+    inner += '<div class="ds-kpis">'
+      + items.map((item) => `<div class="ds-kpi ds-kpi-${esc(item.verdict || 'neutral')}">`
+          + `<p class="ds-kpi-label">${esc(item.label)}</p>`
+          + `<p class="ds-kpi-value">${esc(item.display ?? item.value)}</p>`
+          + (item.truth != null
+            ? `<p class="ds-kpi-truth">truth: ${esc(item.truth)}${item.verdict === 'wrong' ? '' : ' ✓'}</p>`
+            : '')
+          + '</div>').join('')
+      + '</div>';
+  } else if (stage.type === 'bars') {
+    const items = Array.isArray(stage.items) ? stage.items : [];
+    const max = typeof stage.max === 'number' && stage.max > 0
+      ? stage.max
+      : Math.max(...items.map((item) => Number(item.value) || 0), 1);
+    inner += '<div class="ds-bars">'
+      + items.map((item) => {
+          const pct = Math.max(0, Math.min(100, ((Number(item.value) || 0) / max) * 100));
+          return `<div class="ds-bar-row ds-bar-${esc(item.verdict || 'neutral')}">`
+            + `<div class="ds-bar-head"><span>${esc(item.label)}</span>`
+            + `<span class="ds-bar-value">${esc(item.display ?? item.value)}</span></div>`
+            + `<div class="ds-bar-track" aria-hidden="true"><div class="ds-bar-fill" style="width:${pct}%"></div></div>`
+            + '</div>';
+        }).join('')
+      + '</div>';
+  }
+  if (stage.caption) inner += `<figcaption class="ds-stage-caption">${esc(stage.caption)}</figcaption>`;
+  return inner;
+}
+
+function renderStaticScrolly(story) {
+  const esc = (value) => escapeHtml(String(value ?? ''));
+  const chapters = story.chapters;
+  const dots = chapters.map((chapter, i) =>
+    `<a class="ds-dot" href="#ds-${esc(story.slug)}-ch-${i + 1}" aria-label="Chapter ${i + 1}: ${esc(chapter.heading)}"><i aria-hidden="true"></i></a>`
+  ).join('');
+  const body = chapters.map((chapter, i) =>
+    `<div class="ds-chapter" id="ds-${esc(story.slug)}-ch-${i + 1}" data-ds-index="${i}" style="grid-row:${i + 1}">`
+    + `<p class="ds-chapter-kicker">Chapter ${i + 1} of ${chapters.length}</p>`
+    + `<p class="ds-chapter-heading">${esc(chapter.heading)}</p>`
+    + chapter.body.map((paragraph) => `<p class="ds-body">${esc(paragraph)}</p>`).join('')
+    + '</div>'
+    + `<figure class="ds-stage" data-ds-index="${i}" style="grid-row:${i + 1};z-index:${20 + i}">`
+    + renderScrollyStageStatic(chapter.stage)
+    + '</figure>'
+  ).join('');
+  // Inline the engine stylesheet (flagship page only) so the static story
+  // is styled and geometry-reserved at first paint, before any JS. The
+  // React chunk carries the same file; one source, no drift.
+  let styleTag = '';
+  try {
+    const css = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'components', 'scrolly', 'scrolly.css'),
+      'utf-8'
+    );
+    styleTag = `<style data-scrolly-css>${css}</style>`;
+  } catch (err) {
+    console.warn(`⚠️ [scrolly] scrolly.css unreadable (${err.message}); static story ships unstyled`);
+  }
+  return styleTag
+    + `<section class="deh-scrolly" data-scrolly-story="${esc(story.slug)}" aria-label="${esc(story.title || 'Scrollytelling story')}">`
+    + '<header class="ds-head">'
+    + (story.kicker ? `<p class="ds-kicker">${esc(story.kicker)}</p>` : '')
+    + (story.title ? `<p class="ds-title">${esc(story.title)}</p>` : '')
+    + (story.standfirst ? `<p class="ds-standfirst">${esc(story.standfirst)}</p>` : '')
+    + '</header>'
+    + `<nav class="ds-dots" aria-label="Story chapters">${dots}<span class="ds-progress-label">${chapters.length} chapters</span></nav>`
+    + `<div class="ds-grid">${body}</div>`
+    + '</section>';
+}
+
+function injectStaticScrolly(html, slug, story) {
+  try {
+    if (!html || !story) return html;
+    if (html.includes('data-scrolly-story')) return html;
+    const meta = getScrollyMeta(slug);
+    if (!meta) return html;
+    const headingPattern = /<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/gi;
+    let match;
+    while ((match = headingPattern.exec(html)) !== null) {
+      const text = decodeHtmlEntities(match[1].replace(/<[^>]+>/g, ''))
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (text === meta.anchorHeading) {
+        const cut = match.index + match[0].length;
+        return html.slice(0, cut) + renderStaticScrolly(story) + html.slice(cut);
+      }
+    }
+    console.warn(`⚠️ [scrolly] anchor heading "${meta.anchorHeading}" not found in ${slug}; publishing plain article`);
+    return html;
+  } catch (err) {
+    console.warn(`⚠️ [scrolly] inject failed for ${slug} (${err.message}); publishing plain article`);
+    return html;
+  }
+}
+
 function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null, seedOnly = false, isAnnouncement = false } = pageData;
   const { jsFile, cssFile, modulePreloadHtml = '' } = bundleFiles;
@@ -5661,6 +5825,13 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const diagramSpec = isAnnouncement ? null : getArticleDiagram(slug);
   if (diagramSpec) {
     crawlerBody = injectStaticDiagram(crawlerBody, diagramSpec);
+  }
+  // Phase 3 scrollytelling static story (registry opt-in, flagship only).
+  // pageData.scrollyStory carries the parsed JSON so the incremental cache
+  // hash covers story edits; inject is try/catch-wrapped and degrades to
+  // the plain article on any failure. Kill switch off = meta null = no-op.
+  if (!isAnnouncement && pageData.scrollyStory) {
+    crawlerBody = injectStaticScrolly(crawlerBody, slug, pageData.scrollyStory);
   }
   const isSiteOwner = (authorName || 'Sainath Reddy') === 'Sainath Reddy';
   let guestHost = '';
@@ -10166,6 +10337,11 @@ async function buildIncremental(options = {}) {
         authorData: resolvedAuthorData,
         isAnnouncement,
         contentPatches: CONTENT_PATCHES[post.slug] || null,
+        // Phase 3 scrollytelling: parsed story JSON (flagship slugs only,
+        // null otherwise / kill switch off / malformed). Included in
+        // pageData so hashContent below invalidates the cached page when
+        // the story changes — SSG never serves a stale story.
+        scrollyStory: isAnnouncement ? null : loadScrollyStory(post.slug),
       };
 
       const contentHash = hashContent({ pageData, templateVersion: PSEO_TEMPLATE_VERSION });

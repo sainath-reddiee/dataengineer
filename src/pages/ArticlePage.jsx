@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- exports helpers/hooks alongside components on purpose */
 // src/pages/ArticlePage.jsx - ENHANCED WITH BREADCRUMBS, SEO, AND PHASE 4 READER POLISH
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, AlertCircle, RefreshCw } from 'lucide-react';
@@ -38,6 +38,11 @@ import { WEEKLY_ISSUES } from '@/data/sectionsRevamp/batch4Facets';
 import { applyContentPatches } from '@/utils/contentPatches';
 import { getArticleDiagram } from '@/data/articleDiagrams';
 import { splitArticleHtmlAtDiagram } from '@/utils/articleDiagramHtml';
+// Phase 3 scrollytelling: registry is metadata-only (slug/title/anchor/
+// chapter count) + kill switch. The engine and story JSON are dynamic
+// imports inside ScrollyGate below, so non-flagship articles never load
+// a byte of scrolly JS. See src/data/scrolly/index.js.
+import { getScrollyMeta } from '@/data/scrolly';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
@@ -334,6 +339,164 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
   );
 };
 
+// ============================================================================
+// Phase 3 scrollytelling gate (owner non-blocking contract, 24 Dec 2026).
+// Opt-in per article via src/data/scrolly/index.js. On a cold load the SSG
+// static stacked story is already inside processedHtml; the split cuts it
+// out and ScrollyGate re-renders it verbatim until the engine chunk loads,
+// so hydration shifts nothing and no-JS/SEO/print stay complete. On the
+// live WordPress path there is no static section, so the split falls back
+// to the registry anchor heading and a reserved-geometry placeholder holds
+// the space until the story loads. Missing anchor = plain article.
+// ============================================================================
+const scrollyStoryLoaders = import.meta.glob('../data/scrolly/*.json');
+
+function splitArticleHtmlAtScrolly(html, meta) {
+  if (!html || !meta) return null;
+  const sectionStart = html.search(
+    new RegExp(`<section\\b[^>]*data-scrolly-story=["']${meta.slug}["']`, 'i')
+  );
+  if (sectionStart >= 0) {
+    const sectionEnd = html.indexOf('</section>', sectionStart);
+    if (sectionEnd > sectionStart) {
+      // Include the SSG-inlined scrolly <style> that precedes the section.
+      let start = sectionStart;
+      const styleStart = html.lastIndexOf('<style data-scrolly-css', sectionStart);
+      if (styleStart >= 0 && html.slice(styleStart, sectionStart).includes('</style>')) {
+        start = styleStart;
+      }
+      const end = sectionEnd + '</section>'.length;
+      return {
+        before: html.slice(0, start),
+        staticHtml: html.slice(start, end),
+        after: html.slice(end),
+      };
+    }
+  }
+  // Live path: insert after the named anchor heading.
+  const headingPattern = /<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/gi;
+  let match;
+  while ((match = headingPattern.exec(html)) !== null) {
+    const text = match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (text === meta.anchorHeading) {
+      const cut = match.index + match[0].length;
+      return { before: html.slice(0, cut), staticHtml: null, after: html.slice(cut) };
+    }
+  }
+  return null;
+}
+
+const ScrollyGate = ({ meta, staticHtml }) => {
+  const hostRef = useRef(null);
+  const [loaded, setLoaded] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || loaded || failed) return undefined;
+    // Reduced motion + static HTML already on screen: never load the
+    // engine at all. The stacked figures are the finished experience.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced && staticHtml) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+
+    let cancelled = false;
+    let idleId = 0;
+    const load = async () => {
+      // A scrolly chunk failure must degrade to the static stack, NOT
+      // trigger the stale-chunk reload in main.jsx (vite:preloadError /
+      // unhandledrejection). reloadForStaleChunk() reloads once per
+      // session keyed on sessionStorage 'chunk_reload_at'; holding that
+      // flag for the duration of this import makes its handler stand
+      // down, the rejection reaches our catch below, and the flag is
+      // restored afterwards so genuine stale chunks still recover.
+      let priorFlag = null;
+      let flagHeld = false;
+      try {
+        priorFlag = window.sessionStorage.getItem('chunk_reload_at');
+        if (!priorFlag) {
+          window.sessionStorage.setItem('chunk_reload_at', String(Date.now()));
+          flagHeld = true;
+        }
+      } catch {
+        // Storage unavailable: proceed; worst case is the normal reload.
+      }
+      try {
+        const loader = scrollyStoryLoaders[`../data/scrolly/${meta.slug}.json`];
+        if (!loader) throw new Error(`No scrolly story data for ${meta.slug}`);
+        const [engine, storyModule] = await Promise.all([
+          import('@/components/scrolly/ScrollyStory'),
+          loader(),
+        ]);
+        const story = storyModule?.default || storyModule;
+        if (!engine?.default || !story?.chapters?.length) {
+          throw new Error(`Malformed scrolly story for ${meta.slug}`);
+        }
+        if (!cancelled) setLoaded({ Component: engine.default, story });
+      } catch (err) {
+        // Static stack (or plain article) stays. Never rethrow: an
+        // unhandled rejection would trip the stale-chunk reload.
+        console.warn('[scrolly] story failed to load, keeping static article', err);
+        if (!cancelled) setFailed(true);
+      } finally {
+        if (flagHeld) {
+          try {
+            if (!priorFlag) window.sessionStorage.removeItem('chunk_reload_at');
+          } catch {
+            // ignore
+          }
+        }
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        // Defer to idle so the engine never competes with content paint.
+        if ('requestIdleCallback' in window) {
+          idleId = window.requestIdleCallback(load, { timeout: 1500 });
+        } else {
+          idleId = window.setTimeout(load, 200);
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(host);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      if (idleId) {
+        if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+        window.clearTimeout(idleId);
+      }
+    };
+  }, [meta, staticHtml, loaded, failed]);
+
+  if (loaded) {
+    const { Component, story } = loaded;
+    return (
+      <div ref={hostRef}>
+        <Component story={story} />
+      </div>
+    );
+  }
+  if (staticHtml) {
+    return <div ref={hostRef} dangerouslySetInnerHTML={{ __html: staticHtml }} />;
+  }
+  if (failed) return <div ref={hostRef} />;
+  // Live path only: reserve approximate static-story geometry so the
+  // enhancement (gated 600px before the viewport) shifts nothing visible.
+  return (
+    <div
+      ref={hostRef}
+      aria-hidden="true"
+      data-scrolly-placeholder={meta.slug}
+      style={{ minHeight: 'min(2200px, 300vh)' }}
+    />
+  );
+};
+
 const ArticlePage = () => {
   const { slug } = useParams();
   // /announcements/:slug renders paid press releases with this same view.
@@ -511,6 +674,15 @@ const ArticlePage = () => {
   const diagramSplit = useMemo(
     () => (diagramSpec ? splitArticleHtmlAtDiagram(processedHtml, diagramSpec) : null),
     [processedHtml, diagramSpec]
+  );
+
+  // Phase 3 scrollytelling flagship (registry opt-in only). Takes
+  // precedence over the interactive diagram if a slug ever appears in
+  // both registries — one spectacle per article (verifyScrolly warns).
+  const scrollyMeta = isAnnouncement ? null : getScrollyMeta(slug);
+  const scrollySplit = useMemo(
+    () => (scrollyMeta ? splitArticleHtmlAtScrolly(processedHtml, scrollyMeta) : null),
+    [processedHtml, scrollyMeta]
   );
 
   useEffect(() => {
@@ -736,6 +908,12 @@ const ArticlePage = () => {
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
+                ) : scrollySplit ? (
+                  <div className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}>
+                    <div dangerouslySetInnerHTML={{ __html: scrollySplit.before }} />
+                    <ScrollyGate meta={scrollyMeta} staticHtml={scrollySplit.staticHtml} />
+                    <div dangerouslySetInnerHTML={{ __html: scrollySplit.after }} />
+                  </div>
                 ) : diagramSplit ? (
                   <div className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}>
                     <div dangerouslySetInnerHTML={{ __html: diagramSplit.before }} />

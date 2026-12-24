@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../hero-motion.css';
 import { initHeroMotion } from '../motion/heroMotion.js';
+import TerminalIde from './TerminalIde.jsx';
 
 // Layout effect on the client (arm/sync before paint), plain effect
 // anywhere window is absent.
@@ -124,9 +125,12 @@ const Hero = () => {
           <Link to="/articles" className="u2-btn u2-btn-primary">Start with the articles →</Link>
           <Link to="/interview-prep" className="u2-btn u2-btn-plain">Interview prep tracks</Link>
         </p>
+        {/* Terminal IDE slot: after the CTAs, before the byline.
+            Final-state-first; shell mirrors it in index.html. */}
+        <TerminalIde />
         <p
-          className="deh-hc-fade mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]"
-          style={{ '--deh-hc-delay': '940ms' }}
+          className="deh-hc-fade font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]"
+          style={{ '--deh-hc-delay': '1080ms' }}
         >
           By <Link to="/about" className="font-semibold text-[#F6F1E8] underline decoration-[#5A5348] underline-offset-2 hover:text-[#E8936F]">Sainath Reddy</Link> · Data engineer
         </p>

@@ -265,7 +265,11 @@ export default defineConfig({
           !dep.includes('dompurify') &&
           !dep.includes('/ads-') &&
           !dep.includes('article-extras') &&
-          !dep.includes('article-data')
+          !dep.includes('article-data') &&
+          // Phase 3 scrollytelling: flagship-only lazy chunk, gated by
+          // IntersectionObserver in ArticlePage — never preload it.
+          !dep.includes('ScrollyStory') &&
+          !dep.includes('scrolly')
         );
       },
     },
