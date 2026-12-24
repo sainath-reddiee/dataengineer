@@ -217,7 +217,7 @@ const ErrorDisplay = ({ error, onRetry, slug }) => {
       <Helmet>
         <meta name="robots" content="noindex, follow" />
       </Helmet>
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="container mx-auto deh-frame deh-frame--7xl px-6">
         <div className="mb-4">
           <Link
             to="/articles"
@@ -373,8 +373,6 @@ const ArticlePage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [post]);
 
-  // Inject copy buttons on code blocks after content renders
-  useCopyCodeButtons(post?.content);
   // Query/data motion: SQL typing clone, table rows, schema lines.
   useEffect(
     () => initQueryMotion(document.querySelector('.article-content') || document),
@@ -449,6 +447,12 @@ const ArticlePage = () => {
   const { processedHtml, keyTakeaways, takeawaysTitle, articleFaqs } = post?.htmlReady
     ? readyProcessed
     : (liveProcessed || { processedHtml: '', keyTakeaways: [], takeawaysTitle: 'TL;DR', articleFaqs: [] });
+
+  // Inject copy buttons keyed on the processed HTML actually in the
+  // DOM (not raw post.content): on the live path the sanitized body
+  // lands after content, and keying on content raced it — code
+  // blocks rendered without Copy buttons.
+  useCopyCodeButtons(processedHtml);
 
   const [seoMeta, setSeoMeta] = useState(null);
   useEffect(() => {
@@ -597,7 +601,8 @@ const ArticlePage = () => {
     date: post.date || new Date().toISOString(),
     modified: post.modified || post.date || new Date().toISOString(),
     readTime: post.readTime || '1 min read',
-    image: post.image || 'https://images.unsplash.com/photo-1595872018818-97555653a011?w=800&h=600&fit=crop'
+    // No stock-photo default: no featured image = no hero figure.
+    image: post.image && !post.image.includes('images.unsplash.com') ? post.image : ''
   };
 
   const isOwner = isBlogOwner({ name: safePost.author, id: safePost.authorData?.id, slug: safePost.authorData?.slug });
@@ -653,7 +658,7 @@ const ArticlePage = () => {
         videoSchema={extraSchema.video}
       />
 
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="container mx-auto deh-frame deh-frame--7xl px-6">
         {/* Breadcrumbs + Back Button */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
@@ -702,6 +707,7 @@ const ArticlePage = () => {
               )}
 
               {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}
+              {safePost.image && (
               <figure style={{ viewTransitionName: vtName(slug) }} className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
                 <LazyImage
                   src={safePost.image}
@@ -715,6 +721,7 @@ const ArticlePage = () => {
                   priority={true}
                 />
               </figure>
+              )}
 
               {!isAnnouncement && (
                 <Suspense fallback={null}>
@@ -844,7 +851,7 @@ const ArticlePage = () => {
             Extra promos, affiliate course grids, sticky bars, and popups are omitted. */}
         {!isAnnouncement && (
           <>
-            <div className="mx-auto mt-12 max-w-2xl">
+            <div className="mx-auto mt-12 max-w-2xl lg:max-w-[784px]">
               <Suspense fallback={null}>
                 <ArticleSeries slug={slug} category={safePost.category} />
               </Suspense>
@@ -868,7 +875,7 @@ const ArticlePage = () => {
           </>
         )}
 
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-2xl lg:max-w-[784px]">
           <Suspense fallback={null}>
             <GiscusComments />
           </Suspense>

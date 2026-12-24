@@ -415,7 +415,7 @@ export default function CheatSheetHubPage() {
 
       <div className="min-h-screen bg-paper text-ink">
         <div className="border-b border-paper-500">
-          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <div className="mx-auto deh-frame px-4 py-3 sm:px-6">
             <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link to="/" className="text-ink-muted transition-colors hover:text-rust-600">Home</Link>
               <ChevronRight className="h-4 w-4 text-ink-faint" />
@@ -424,7 +424,7 @@ export default function CheatSheetHubPage() {
           </div>
         </div>
 
-        <header className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
+        <header className="mx-auto deh-frame px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -506,7 +506,7 @@ export default function CheatSheetHubPage() {
 
         {/* Editor's picks — gate-open only; excluded from the list below. */}
         {!isFiltering && editorPicks.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-label="Editor's picks">
+          <section className="mx-auto deh-frame px-4 pb-14 sm:px-6" aria-label="Editor's picks">
             <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
               <Link
                 to={`/cheatsheets/${editorPicks[0].slug}/`}
@@ -551,7 +551,7 @@ export default function CheatSheetHubPage() {
           </section>
         )}
 
-        <main className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           {showRail ? (
             <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
               <div>
@@ -582,7 +582,7 @@ export default function CheatSheetHubPage() {
           )}
         </main>
 
-        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <section className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="max-w-3xl">
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
               About these cheat sheets
@@ -608,7 +608,7 @@ export default function CheatSheetHubPage() {
         {/* Paired tools from the audit map (phase-filtered: only
             allowlisted tools while the gate holds). */}
         {hubCrossLinks().cheatsheetsHub.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-label="Paired tools">
+          <section className="mx-auto deh-frame px-4 pb-14 sm:px-6" aria-label="Paired tools">
             <div className="max-w-3xl">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
                 Hands-on
@@ -633,7 +633,7 @@ export default function CheatSheetHubPage() {
           </section>
         )}
 
-        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-16 sm:px-6">
           <DarkNewsletterBlock source="cheatsheet_hub" />
         </div>
       </div>

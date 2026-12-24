@@ -154,8 +154,8 @@ export default function InterviewTrackPage() {
         breadcrumbs={crumbs}
         faqSchema={faqSchema}
       />
-      <div className="px-4 pb-16 pt-6 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="px-4 pb-16 pt-6 sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={crumbs} />
           <div className="ac-page">
             <section className="ac-hero">

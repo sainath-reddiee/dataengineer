@@ -307,7 +307,7 @@ class WordPressAPI {
       }
 
       // Fast path for image extraction
-      let imageUrl = 'https://images.unsplash.com/photo-1595872018818-97555653a011?w=800&h=600&fit=crop';
+      let imageUrl = ''; // no stock-photo default: no featured image = no image
 
       if (HERO_OVERRIDES[wpPost.slug]) {
         imageUrl = HERO_OVERRIDES[wpPost.slug];
@@ -453,7 +453,7 @@ class WordPressAPI {
         tags: [],
         readTime: '1 min read',
         date: new Date().toISOString(),
-        image: 'https://images.unsplash.com/photo-1595872018818-97555653a011?w=800&h=600&fit=crop',
+        image: '',
         featured: false,
         trending: false,
         author: 'DataEngineer Hub',

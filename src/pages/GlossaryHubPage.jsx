@@ -200,7 +200,7 @@ export function GlossaryHubPage() {
 
       <div className="min-h-screen bg-paper text-ink">
         <div className="border-b border-paper-500">
-          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <div className="mx-auto deh-frame px-4 py-3 sm:px-6">
             <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link to="/" className="text-ink-muted transition-colors hover:text-rust-600">Home</Link>
               <ChevronRight className="h-4 w-4 text-ink-faint" />
@@ -209,7 +209,7 @@ export function GlossaryHubPage() {
           </div>
         </div>
 
-        <header className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
+        <header className="mx-auto deh-frame px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
               The Reference Shelf
@@ -254,7 +254,7 @@ export function GlossaryHubPage() {
         </header>
 
         {!filtering && editorPicks.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-label="Editor's picks">
+          <section className="mx-auto deh-frame px-4 pb-14 sm:px-6" aria-label="Editor's picks">
             <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
               <Link to={`/glossary/${editorPicks[0].slug}`}
                 className="group rounded-2xl border border-paper-500 bg-paper-50 p-7 transition-colors hover:border-rust-400 sm:p-9">
@@ -286,7 +286,7 @@ export function GlossaryHubPage() {
           </section>
         )}
 
-        <main className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
             <FilterRail groups={groups} activeChips={chips} onClearAll={clearAll}
               sort={{ value: sort,
@@ -345,7 +345,7 @@ export function GlossaryHubPage() {
           </div>
         </main>
 
-        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <section className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="max-w-3xl">
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">About this glossary</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold">Want to go deeper?</h2>
@@ -361,7 +361,7 @@ export function GlossaryHubPage() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-16 sm:px-6">
           <DarkNewsletterBlock source="glossary_hub" />
         </div>
       </div>

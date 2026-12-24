@@ -220,7 +220,7 @@ const ContributePage = () => {
         type="website"
       />
       <div className="pt-4 pb-16 overflow-hidden">
-        <div className="container mx-auto px-6">
+        <div className="container deh-host mx-auto px-6">
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• HERO â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -370,7 +370,7 @@ const ContributePage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="mb-16 max-w-6xl mx-auto"
+            className="mb-16 deh-frame mx-auto"
           >
             <div className="text-center mb-8">
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
@@ -441,7 +441,7 @@ const ContributePage = () => {
           </motion.div>
 
           {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• GUIDELINES + FORM (2-col) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-          <div id="submit-form" className="grid lg:grid-cols-2 gap-10 max-w-6xl mx-auto">
+          <div id="submit-form" className="grid lg:grid-cols-2 gap-10 deh-frame mx-auto">
             {/* Left — Guidelines & Topics */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}

@@ -6,7 +6,11 @@
       "excerpt": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
       "date": "2026-12-24T12:30:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/dbt-mcp-server-snowflake-semantic-layer-featured.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "5 min read"
     },
     {
       "slug": "cosmos-dbt-airflow-production-pattern",
@@ -14,7 +18,11 @@
       "excerpt": "How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/cosmos-dbt-airflow-production-pattern-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "12 min read"
     },
     {
       "slug": "elementary-dbt-observability-vs-sodacl",
@@ -22,7 +30,11 @@
       "excerpt": "Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/elementary-dbt-observability-vs-sodacl-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "11 min read"
     },
     {
       "slug": "data-quarantine-pattern-runbook-snowflake-dbt",
@@ -30,7 +42,11 @@
       "excerpt": "How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/data-quarantine-pattern-runbook-snowflake-dbt-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "12 min read"
     },
     {
       "slug": "batch-scoring-snowflake-cortex-dbt",
@@ -38,7 +54,11 @@
       "excerpt": "How to design batch ML inference inside Snowflake with Cortex functions and dbt: feature tables, idempotent scoring runs, cost guardrails, and when to leave the warehouse.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/batch-scoring-snowflake-cortex-dbt-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "12 min read"
     },
     {
       "slug": "serving-model-design-gold-bi-api-reverse-etl-contracts",
@@ -46,7 +66,11 @@
       "excerpt": "Design a serving layer on Gold tables with explicit contracts for BI, APIs and reverse ETL: grain, freshness, versioning, and breaking-change rules that keep consumers safe.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/serving-model-design-gold-bi-api-reverse-etl-contracts-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "10 min read"
     },
     {
       "slug": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow",
@@ -54,7 +78,11 @@
       "excerpt": "A practical end-to-end testing strategy for a Snowflake medallion built with dbt and Airflow: test pyramid, seeded fixtures, reconciliation checks, and CI gates that catch real breaks.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/end-to-end-tests-cloud-medallion-snowflake-dbt-airflow-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
     },
     {
       "slug": "refactoring-1000-line-sql-into-dbt-models",
@@ -62,7 +90,11 @@
       "excerpt": "A behaviour-first method for splitting a legacy thousand-line SQL query into staging, intermediate, and mart dbt models, with before/after code and reconciliation proof.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/refactoring-1000-line-sql-into-dbt-models-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "12 min read"
     },
     {
       "slug": "python-in-ai-age-sql-first-data-engineers",
@@ -70,7 +102,11 @@
       "excerpt": "SQL-first engineers do not need to become software engineers. Learn the compact Python subset that matters, a test-gated AI workflow with pytest, and a qualitative India hiring lens.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/python-in-ai-age-sql-first-data-engineers-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "10 min read"
     },
     {
       "slug": "in-demand-data-engineer-ai-age-india-snowflake-cortex",
@@ -78,7 +114,11 @@
       "excerpt": "Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
-      "tags": []
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex-hero.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
     },
     {
       "slug": "dbt-unit-test-join-leading-zero-lost-identifier",
@@ -88,21 +128,30 @@
       "category": "dbt",
       "tags": [
         {
-          "slug": "dbt"
+          "slug": "dbt",
+          "name": "dbt"
         },
         {
-          "slug": "unit-tests"
+          "slug": "unit-tests",
+          "name": "unit tests"
         },
         {
-          "slug": "duckdb"
+          "slug": "duckdb",
+          "name": "duckdb"
         },
         {
-          "slug": "data-quality"
+          "slug": "data-quality",
+          "name": "data quality"
         },
         {
-          "slug": "sql-joins"
+          "slug": "sql-joins",
+          "name": "SQL joins"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg",
+      "imageAlt": "Cover: cubby code 07 routes to BIN-ALPHA and cubby code 7 routes to BIN-BRAVO, under the headline that 07 is not 7 and every total passed while one parcel went to the wrong bin.",
+      "author": "Zuch Huang",
+      "readTime": "6 min read"
     },
     {
       "slug": "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction",
@@ -112,24 +161,34 @@
       "category": "Python",
       "tags": [
         {
-          "slug": "python"
+          "slug": "python",
+          "name": "Python"
         },
         {
-          "slug": "sqlite"
+          "slug": "sqlite",
+          "name": "SQLite"
         },
         {
-          "slug": "idempotency"
+          "slug": "idempotency",
+          "name": "idempotency"
         },
         {
-          "slug": "checkpoints"
+          "slug": "checkpoints",
+          "name": "checkpoints"
         },
         {
-          "slug": "transactions"
+          "slug": "transactions",
+          "name": "transactions"
         },
         {
-          "slug": "ingestion"
+          "slug": "ingestion",
+          "name": "ingestion"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg",
+      "imageAlt": "A six-row source table passes a checkpoint and becomes eight imported rows, with two duplicates highlighted.",
+      "author": "Viorel Ciprian Brisc",
+      "readTime": "7 min read"
     },
     {
       "slug": "what-is-oltp-online-transaction-processing",
@@ -139,24 +198,34 @@
       "category": "Articles",
       "tags": [
         {
-          "slug": "oltp"
+          "slug": "oltp",
+          "name": "OLTP"
         },
         {
-          "slug": "olap"
+          "slug": "olap",
+          "name": "OLAP"
         },
         {
-          "slug": "databases"
+          "slug": "databases",
+          "name": "databases"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "cdc"
+          "slug": "cdc",
+          "name": "cdc"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/what-is-oltp-online-transaction-processing-hero.svg",
+      "imageAlt": "Diagram of an OLTP system: many application users sending small insert, update and lookup requests into a row-store database that returns each answer in milliseconds, with a separate path carrying changes out to analytics.",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
     },
     {
       "slug": "what-is-microsoft-fabric-data-platform",
@@ -166,24 +235,34 @@
       "category": "Articles",
       "tags": [
         {
-          "slug": "microsoft-fabric"
+          "slug": "microsoft-fabric",
+          "name": "Microsoft Fabric"
         },
         {
-          "slug": "onelake"
+          "slug": "onelake",
+          "name": "OneLake"
         },
         {
-          "slug": "lakehouse"
+          "slug": "lakehouse",
+          "name": "Lakehouse"
         },
         {
-          "slug": "power-bi"
+          "slug": "power-bi",
+          "name": "Power BI"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/what-is-microsoft-fabric-data-platform-hero.svg",
+      "imageAlt": "Diagram of Microsoft Fabric as one platform: OneLake storage at the centre with lakehouse, warehouse, Data Factory pipelines, notebooks, real-time analytics and Power BI arranged around it under a single capacity.",
+      "author": "Sainath Reddy",
+      "readTime": "8 min read"
     },
     {
       "slug": "what-is-mapreduce-explained",
@@ -193,24 +272,34 @@
       "category": "Articles",
       "tags": [
         {
-          "slug": "mapreduce"
+          "slug": "mapreduce",
+          "name": "MapReduce"
         },
         {
-          "slug": "hadoop"
+          "slug": "hadoop",
+          "name": "Hadoop"
         },
         {
-          "slug": "spark"
+          "slug": "spark",
+          "name": "Spark"
         },
         {
-          "slug": "big-data"
+          "slug": "big-data",
+          "name": "big data"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/what-is-mapreduce-explained-hero.svg",
+      "imageAlt": "Diagram of MapReduce: input files split across mapper tasks emitting key-value pairs, a shuffle grouping pairs by key, and reducer tasks producing the final aggregated output.",
+      "author": "Sainath Reddy",
+      "readTime": "8 min read"
     },
     {
       "slug": "what-is-hadoop-explained",
@@ -220,24 +309,34 @@
       "category": "Articles",
       "tags": [
         {
-          "slug": "hadoop"
+          "slug": "hadoop",
+          "name": "Hadoop"
         },
         {
-          "slug": "hdfs"
+          "slug": "hdfs",
+          "name": "HDFS"
         },
         {
-          "slug": "mapreduce"
+          "slug": "mapreduce",
+          "name": "MapReduce"
         },
         {
-          "slug": "big-data"
+          "slug": "big-data",
+          "name": "big data"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/what-is-hadoop-explained-hero.svg",
+      "imageAlt": "Diagram of a Hadoop cluster: a NameNode coordinating DataNodes that store replicated file blocks, with YARN scheduling processing jobs across the same machines.",
+      "author": "Sainath Reddy",
+      "readTime": "8 min read"
     },
     {
       "slug": "what-is-a-pivot-table",
@@ -247,24 +346,34 @@
       "category": "SQL",
       "tags": [
         {
-          "slug": "pivot-table"
+          "slug": "pivot-table",
+          "name": "pivot table"
         },
         {
-          "slug": "excel"
+          "slug": "excel",
+          "name": "Excel"
         },
         {
-          "slug": "sql"
+          "slug": "sql",
+          "name": "sql"
         },
         {
-          "slug": "bi"
+          "slug": "bi",
+          "name": "BI"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/what-is-a-pivot-table-hero.svg",
+      "imageAlt": "Diagram of a pivot table: a flat list of sales records on the left being reshaped into a matrix with regions as rows, quarters as columns and summed revenue in each cell.",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
     },
     {
       "slug": "three-vs-of-big-data-volume-velocity-variety",
@@ -274,21 +383,30 @@
       "category": "Articles",
       "tags": [
         {
-          "slug": "big-data"
+          "slug": "big-data",
+          "name": "big data"
         },
         {
-          "slug": "three-vs"
+          "slug": "three-vs",
+          "name": "three Vs"
         },
         {
-          "slug": "data-engineering"
+          "slug": "data-engineering",
+          "name": "data-engineering"
         },
         {
-          "slug": "concepts"
+          "slug": "concepts",
+          "name": "concepts"
         },
         {
-          "slug": "data-architecture"
+          "slug": "data-architecture",
+          "name": "data architecture"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/three-vs-of-big-data-volume-velocity-variety-hero.svg",
+      "imageAlt": "Diagram of the three Vs of big data as three overlapping circles labelled volume, velocity and variety, with a note that each V is a design pressure rather than a badge of honour.",
+      "author": "Sainath Reddy",
+      "readTime": "8 min read"
     },
     {
       "slug": "sql-query-engine-how-it-works",
@@ -298,21 +416,30 @@
       "category": "Snowflake",
       "tags": [
         {
-          "slug": "sql"
+          "slug": "sql",
+          "name": "sql"
         },
         {
-          "slug": "query-engine"
+          "slug": "query-engine",
+          "name": "query engine"
         },
         {
-          "slug": "snowflake"
+          "slug": "snowflake",
+          "name": "snowflake"
         },
         {
-          "slug": "query-optimisation"
+          "slug": "query-optimisation",
+          "name": "query optimisation"
         },
         {
-          "slug": "columnar-storage"
+          "slug": "columnar-storage",
+          "name": "columnar storage"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/sql-query-engine-how-it-works-hero.svg",
+      "imageAlt": "Flow diagram of a SQL query engine: parse the SQL, optimise the plan, execute operators, and return rows.",
+      "author": "Sainath Reddy",
+      "readTime": "10 min read"
     },
     {
       "slug": "software-defined-assets",
@@ -322,24 +449,33 @@
       "category": "Airflow",
       "tags": [
         {
-          "slug": "software-defined-assets"
+          "slug": "software-defined-assets",
+          "name": "software-defined assets"
         },
         {
-          "slug": "dagster"
+          "slug": "dagster",
+          "name": "Dagster"
         },
         {
-          "slug": "airflow"
+          "slug": "airflow",
+          "name": "airflow"
         },
         {
-          "slug": "orchestration"
+          "slug": "orchestration",
+          "name": "orchestration"
         },
         {
-          "slug": "data-lineage"
+          "slug": "data-lineage",
+          "name": "data lineage"
         }
-      ]
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/software-defined-assets-hero.svg",
+      "imageAlt": "Software-defined assets: Declare the data, derive the pipeline. Flow: Asset, Dependencies, Materialise, Observe. Original cream and rust diagram.",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
     }
   ],
-  "generatedAt": "2026-12-24T07:53:12.835Z",
+  "generatedAt": "2026-12-24T14:34:08.118Z",
   "articles": 314,
   "reference": {
     "concepts": 101,

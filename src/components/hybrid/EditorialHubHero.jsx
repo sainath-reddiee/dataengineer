@@ -39,7 +39,7 @@ const EditorialHubHero = ({
 }) => {
   const centered = align !== 'left';
   return (
-    <section className={`mx-auto w-full max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16 ${className}`}>
+    <section className={`mx-auto w-full deh-frame px-4 pb-10 pt-12 sm:px-6 sm:pt-16 ${className}`}>
       <div className={centered ? 'text-center' : 'text-left'}>
         {kicker && <Kicker>{kicker}</Kicker>}
         <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[58px]">

@@ -16,8 +16,8 @@ const AnnouncementsPage = () => {
         title="Sponsored announcements"
         description="Paid product announcements and press releases from data-engineering companies, published on DataEngineer Hub and labeled as sponsored."
       />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="px-4 pb-16 pt-10 sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <header className="border-b-2 border-ink pb-6">
             <p className="kicker mb-3">Sponsored</p>
             <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[42px]">Announcements</h1>

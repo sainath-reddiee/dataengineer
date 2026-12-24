@@ -3642,3 +3642,166 @@ html.dark .u2-tool-rung-k { color: #E2A487; }
 }
 /* UX7: eyebrow contrast on dark surfaces (was #B4441F, 3.14:1) */
 html.dark .kicker { color: #E8936F; }
+
+/* ================================================================
+   DESKTOP EDITORIAL WIDE — Option A + code breakout (24 Dec 2026,
+   owner pick 19:48 IST). Additive @media (min-width:1024px) ONLY:
+   below 1024 the frame class resolves to the exact max-width each
+   surface shipped with (72rem default, 80rem / 1280px variants),
+   so mobile/tablet layout is untouched. Container 1400 cap,
+   gutter 40 @1024-1279, 48 @1280+, 64 @1920+. Prose stays 72ch;
+   code/tables break out to 784px centred. Mirrored in index.html
+   shell CSS and scripts/generateStaticPagesIncremental.js
+   (DESKTOP_FRAME_CSS) — keep the three in sync.
+   ================================================================ */
+.deh-frame { max-width: 72rem; }
+.deh-frame--7xl { max-width: 80rem; }
+.deh-frame--1280 { max-width: 1280px; }
+/* Surfaces that kept Tailwind `container` (Category/News/Tag/Tags):
+   the unlayered .deh-frame cap above would beat container's layered
+   breakpoint caps and widen 640-1023. Restore container caps below
+   1024; the doubled-class frame rule in the >=1024 block below
+   still wins on desktop. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .container.deh-frame { max-width: 640px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .container.deh-frame { max-width: 768px; }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --deh-frame-max: 1400px;
+    --deh-gutter: 40px;
+    --deh-breakout: 784px;
+  }
+  /* Doubled class: Tailwind's layer sorting emits utilities after
+     this block, so the frame gutter needs the extra specificity to
+     beat px-4/sm:px-6/lg:px-6 on the same element. */
+  .deh-frame.deh-frame {
+    max-width: var(--deh-frame-max);
+    padding-left: var(--deh-gutter);
+    padding-right: var(--deh-gutter);
+  }
+  /* Host wrappers that only carried the old container cap/padding. */
+  .deh-host.deh-host { max-width: none; padding-left: 0; padding-right: 0; }
+
+  /* Body copy steps up on desktop, scoped (root font-size untouched,
+     so no rem blow-up). Reading prose already 19px serif. */
+  body { font-size: 18px; }
+
+  /* Hero cover: inner follows the frame; serif clamp to 80px,
+     standfirst ~760px. Cover side padding moves into the frame. */
+  .u2-cover { padding: 64px 0 72px; }
+  .u2-cover h1 {
+    font-size: clamp(60px, 5.4vw, 80px);
+    line-height: 1.06;
+    max-width: 56rem;
+  }
+  .u2-cover .u2-standfirst { max-width: 760px; font-size: 21px; line-height: 1.6; }
+
+  /* Section heads toward the 48px editorial scale (adapted: site
+     section H2s are inline Tailwind; the shared ladder/cover heads
+     scale here, HomePage SectionHead scales via lg: classes). */
+  .u2-ladder > h2, .u2t2-ladder > h2 { font-size: 34px; }
+
+  /* Lead + Latest: lead column is a flex column so meta/CTA pin to
+     the bottom (mt-auto in JSX) and the featured image fills the
+     void; ledger browse link pins likewise. */
+  .deh-lead, .deh-latest { display: flex; flex-direction: column; }
+  .deh-lead-figure { aspect-ratio: 16 / 10; }
+  .deh-lead-figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Article: prose measure retained (~72ch in the 42rem column);
+     code + tables break out to 784px, centred on the prose column,
+     extending into the gutters without clipping the rails.
+     1024-1180 the breakout is prose + 96px (48/side). */
+  .article-content figure.article-code,
+  .article-content > pre,
+  .article-content .u2-table-frame,
+  .article-content > table {
+    --deh-bo: min(var(--deh-breakout), calc(100% + 96px));
+    width: var(--deh-bo);
+    max-width: none;
+    margin-left: calc((100% - var(--deh-bo)) / 2);
+    margin-right: calc((100% - var(--deh-bo)) / 2);
+  }
+  .article-content > table { display: table; }
+  /* Code panel separation on the dark page: lifted panel + border,
+     header bar a step lighter again. */
+  .article-code, .article-content figure.article-code {
+    background: #1E1B17;
+    border-color: #464139;
+  }
+  .article-code-bar, .article-content .article-code figcaption.article-code-bar {
+    background: #26231E;
+    border-bottom-color: #464139;
+    padding: 0.6rem 1rem;
+  }
+  .article-code-gutter { background: #1E1B17; }
+  .article-content .article-code-pre code,
+  .article-content .article-code pre code { font-size: 0.875rem; }
+  /* TOC rail labels wrap instead of clipping with ellipsis. */
+  .article-toc-rail .article-toc-label {
+    overflow: visible; text-overflow: clip; white-space: normal;
+  }
+  /* Dark prose: warm off-white body, strong at 600 (not 700 glare). */
+  html.dark .article-content, html.dark .article-content p,
+  html.dark .article-content li { color: #D8D1C4; }
+  html.dark .article-content strong, html.dark .article-content b { font-weight: 600; }
+  /* Article close widens past the prose column, centred. */
+  .article-spread-close { width: min(100%, 60rem); }
+  /* AdSense side-rail is injected by Google, not the repo; only
+     guard our own ins slots from forcing horizontal overflow. */
+  ins.adsbygoogle { max-width: 100%; overflow: hidden; }
+
+  /* Detail bottom, full-frame close: ladder rungs go 2x2, rung
+     titles at editorial size; newsletter copy/form two columns. */
+  .u2-ladder ol, .u2t2-ladder ol {
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 3.5rem;
+  }
+  .u2-ladder .u2-rung-title, .u2t2-ladder .u2t2-rung-title { font-size: 24px; }
+  .u2-ladder ol a::before, .u2t2-ladder ol a::before { font-size: 30px; }
+  .deh-newsletter { border: 1px solid #464139; }
+  .deh-codeblock { background: #1E1B17; border-color: #464139; }
+  .deh-codeblock > figcaption { background: #26231E; border-bottom-color: #464139; padding: 0.75rem 1rem; }
+  .deh-codeblock pre { font-size: 0.875rem; }
+  .deh-news-grid {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem 4rem; align-items: center;
+  }
+  .deh-newsletter .deh-news-copy p { max-width: none; }
+  .deh-newsletter .deh-news-form form { max-width: none; }
+
+  /* Concepts detail: article widens to the frame, prose children
+     stay at reading measure centred, bottom blocks span wide. */
+  .deh-concept-article.deh-concept-article { max-width: var(--deh-frame-max); padding-left: var(--deh-gutter); padding-right: var(--deh-gutter); }
+  .deh-concept-article > *:not(.deh-wide) { max-width: 72ch; margin-left: auto; margin-right: auto; }
+  .deh-concept-article > .deh-wide { max-width: none; }
+  .deh-concept-article .prose-deh pre {
+    background: #1E1B17; color: #ECE6DB; border: 1px solid #464139;
+    font-size: 0.875rem;
+    --deh-bo: min(var(--deh-breakout), calc(100% + 96px));
+    width: var(--deh-bo);
+    margin-left: calc((100% - var(--deh-bo)) / 2);
+    margin-right: calc((100% - var(--deh-bo)) / 2);
+  }
+}
+@media (min-width: 1181px) {
+  .article-content figure.article-code,
+  .article-content > pre,
+  .article-content .u2-table-frame,
+  .article-content > table,
+  .deh-concept-article .prose-deh pre {
+    --deh-bo: min(var(--deh-breakout), calc(100% + 144px));
+  }
+  .deh-lead-figure { aspect-ratio: 16 / 9; }
+}
+@media (min-width: 1280px) {
+  :root { --deh-gutter: 48px; }
+  .u2-ladder .u2-rung-title, .u2t2-ladder .u2t2-rung-title { font-size: 30px; }
+  .u2-ladder ol a::before, .u2t2-ladder ol a::before { font-size: 36px; }
+}
+@media (min-width: 1920px) {
+  :root { --deh-gutter: 64px; }
+}

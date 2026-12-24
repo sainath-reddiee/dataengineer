@@ -331,7 +331,7 @@ const PracticeHubPage = () => {
       </Helmet>
 
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <div className="deh-frame mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
           </div>

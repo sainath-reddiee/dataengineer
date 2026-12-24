@@ -55,7 +55,7 @@ const useCopyCodeButtons = (dependency) => {
   useEffect(() => {
     if (!dependency) return undefined;
 
-    const rafId = window.requestAnimationFrame(() => {
+    const inject = () => {
       const container = document.querySelector('.article-content');
       if (!container) return;
 
@@ -128,10 +128,27 @@ const useCopyCodeButtons = (dependency) => {
           }
         }
       });
-    });
+    };
+
+    const rafId = window.requestAnimationFrame(inject);
+    // The processed body can land (or be swapped) after this effect
+    // runs; observe until every code block carries its Copy button
+    // (copy count == code count), then disconnect.
+    let observer = null;
+    const container = document.querySelector('.article-content');
+    if (container && 'MutationObserver' in window) {
+      observer = new MutationObserver(() => {
+        const codes = container.querySelectorAll('pre').length;
+        const copies = container.querySelectorAll('.copy-code-btn').length;
+        if (codes > 0 && copies >= codes) { observer.disconnect(); return; }
+        inject();
+      });
+      observer.observe(container, { childList: true, subtree: true });
+    }
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
       const container = document.querySelector('.article-content');
       if (container) {
         container.querySelectorAll('.copy-code-btn, .run-sql-btn, .wrap-code-btn').forEach((el) => el.remove());

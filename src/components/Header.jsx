@@ -242,7 +242,7 @@ const Header = () => {
       }`}
     >
       <nav
-        className="mx-auto flex h-14 max-w-6xl items-center gap-1 pl-3 pr-1 sm:pl-6 sm:pr-2 lg:h-[66px] lg:gap-2 lg:px-6"
+        className="mx-auto flex h-14 deh-frame items-center gap-1 pl-3 pr-1 sm:pl-6 sm:pr-2 lg:h-[66px] lg:gap-2 lg:px-6"
         aria-label="Primary"
       >
         <Link
@@ -406,7 +406,7 @@ const Header = () => {
           onMouseEnter={openSections}
           onMouseLeave={closeSections}
         >
-          <div className="mx-auto max-w-6xl px-6">
+          <div className="mx-auto deh-frame px-6">
             <div className="grid grid-cols-[320px_1fr] border border-paper-500 border-t-0 bg-paper-50 shadow-[0_24px_48px_rgba(27,26,23,0.10)]">
               <div className="bg-[#161411] p-7 text-[#F6F1E8]">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
@@ -479,7 +479,7 @@ const Header = () => {
           id="mobile-menu"
           className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper lg:hidden"
         >
-          <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 sm:px-6">
+          <div className="mx-auto deh-frame px-4 pb-5 pt-4 sm:px-6">
             <button
               type="button"
               onClick={() => {

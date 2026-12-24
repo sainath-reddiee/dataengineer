@@ -16,7 +16,7 @@ export default function BatchBRelatedLinks() {
     <aside
       data-batch-b-links
       aria-label="Keep going"
-      className="mx-auto w-full max-w-6xl px-4 pb-14 pt-2 sm:px-6"
+      className="mx-auto w-full deh-frame px-4 pb-14 pt-2 sm:px-6"
     >
       <h2 className="font-serif text-[22px] font-semibold tracking-tight text-ink">
         Keep going

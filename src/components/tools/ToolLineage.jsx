@@ -84,7 +84,7 @@ export default function ToolLineage() {
   return (
     <aside
       aria-label="Where this tool fits in the data pipeline"
-      className="mx-auto max-w-6xl px-4 pb-10 sm:px-6"
+      className="mx-auto deh-frame px-4 pb-10 sm:px-6"
     >
       <div className="border-t border-paper-400 pt-8">
         <h2 className="font-serif text-2xl font-semibold text-ink">

@@ -96,7 +96,7 @@ const POPULAR_TASKS = [
 ];
 
 const CARD_CLASS =
-  'group flex h-full flex-col rounded-[18px] border border-paper-500 bg-paper-50 p-6 shadow-[0_1px_2px_rgba(80,55,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
+  'group flex h-full flex-col rounded-[18px] border border-paper-500 bg-paper-50 p-6 lg:p-7 shadow-[0_1px_2px_rgba(80,55,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
 
 function isNewTool(tool, now = Date.now()) {
   if (!tool.addedAt) return false;
@@ -198,7 +198,7 @@ function ToolCard({ tool }) {
         </span>
         <ToolBadge tool={tool} />
       </div>
-      <h3 className="font-serif text-[1.3rem] font-semibold leading-snug text-ink transition-colors [overflow-wrap:anywhere] group-hover:text-rust-600">
+      <h3 className="font-serif text-[1.3rem] font-semibold leading-snug text-ink transition-colors [overflow-wrap:anywhere] group-hover:text-rust-600 lg:text-[23px]">
         {tool.title}
       </h3>
       <p className="mt-1.5 text-sm font-medium text-rust-600 [overflow-wrap:anywhere]">{tool.tagline}</p>
@@ -211,7 +211,7 @@ function ToolCard({ tool }) {
           <b>{facets.outputTypes.map(toolFacetLabel).join(' / ')}</b>
         </p>
       )}
-      <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
+      <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere] lg:text-[16px]">
         {tool.description}
       </p>
       {preview && (
@@ -580,7 +580,7 @@ export default function ToolsHubPage() {
 
       <div className="min-h-screen bg-paper text-ink">
         <div className="border-b border-paper-500">
-          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <div className="mx-auto deh-frame px-4 py-3 sm:px-6">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link to="/" className="text-ink-muted transition-colors hover:text-ink">
                 Home
@@ -593,7 +593,7 @@ export default function ToolsHubPage() {
 
         {/* Hero: task-first search left, the one featured surface (most-used
             rail) right. No inventory counts (U2 T4). */}
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
+        <div className="mx-auto deh-frame px-4 py-8 sm:px-6 sm:py-14">
           <div className="grid items-start gap-10 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -727,7 +727,7 @@ export default function ToolsHubPage() {
 
         {/* Pipeline spine promoted under the hero (U2 T4): where a tool
             sits in the stack, before the catalogue wall. */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto deh-frame px-4 sm:px-6">
           {/* How the tools connect: stage tiles link to filtered views
               instead of re-listing tool names. */}
           <section className="pb-12" aria-label="How the tools connect">
@@ -765,8 +765,8 @@ export default function ToolsHubPage() {
         </div>
 
         {/* Filter rail + results. Articles stays first above the rail. */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+        <div className="mx-auto deh-frame px-4 sm:px-6">
+          <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)] xl:gap-12">
             <div>
               <Link
                 to="/articles"
@@ -880,7 +880,7 @@ export default function ToolsHubPage() {
                         </button>
                       )}
                     </div>
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
                       {tools.slice(0, SECTION_CARD_LIMIT).map((tool) => (
                         <ToolCard key={tool.slug} tool={tool} />
                       ))}
@@ -890,7 +890,7 @@ export default function ToolsHubPage() {
               ) : (
                 <section className="pt-6" aria-label="Matching tools">
                   {visibleTools.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
                       {visibleTools.map((tool) => (
                         <ToolCard key={tool.slug} tool={tool} />
                       ))}

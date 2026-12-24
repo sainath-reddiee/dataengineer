@@ -8,7 +8,7 @@ const RelatedPosts = ({ currentPostId, category }) => {
   if (loading || shown.length === 0) return null;
 
   return (
-    <section className="mx-auto mt-12 max-w-2xl" aria-labelledby="keep-reading">
+    <section className="mx-auto mt-12 max-w-2xl lg:max-w-[784px]" aria-labelledby="keep-reading">
       <h2 id="keep-reading" className="mb-6 border-t-2 border-ink pt-3 font-serif text-2xl font-semibold text-ink">
         Keep reading
       </h2>

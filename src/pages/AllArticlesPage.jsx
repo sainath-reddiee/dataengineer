@@ -132,8 +132,8 @@ const AllArticlesPage = () => {
         }}
       />
       <div className="pb-10 pt-1">
-        <div className="container mx-auto px-6">
-          <header className="mx-auto max-w-6xl border-b-2 border-ink pb-6 pt-8">
+        <div className="container deh-host mx-auto px-6">
+          <header className="mx-auto deh-frame border-b-2 border-ink pb-6 pt-8">
             <p className="kicker mb-3">The archive</p>
             <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[42px]">
               {query.trim() ? `Results for "${query.trim()}"` : 'All articles'}
@@ -172,7 +172,7 @@ const AllArticlesPage = () => {
             </form>
           </header>
 
-          <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="mx-auto mt-8 grid deh-frame gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
             <FilterRail
               groups={groups} activeChips={chips} onClearAll={clearAll}
               sort={{ value: sort, options: SORTS, onChange: (v) => setParam('sort', v === 'newest' ? '' : v) }}
@@ -294,7 +294,7 @@ const AllArticlesPage = () => {
           {/* Browse by category/tag — parity with the SSG articles hub:
               every category archive is linked from here so none is a
               sitemap-only orphan. Articles stay first; no counts. */}
-          <section id="browse-by-category" className="mx-auto mt-14 max-w-6xl border-t-2 border-ink pt-8">
+          <section id="browse-by-category" className="mx-auto mt-14 deh-frame border-t-2 border-ink pt-8">
             <h2 className="font-serif text-[26px] font-semibold leading-tight text-ink">Browse by category</h2>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
               Prefer one platform or discipline at a time? Each category hub collects its tutorials newest first.
@@ -320,7 +320,7 @@ const AllArticlesPage = () => {
           </section>
           {/* The one newsletter block, after the list and pagination.
               Layout/Footer render none, so this is the page's only one. */}
-          <div className="mx-auto mt-14 max-w-6xl">
+          <div className="mx-auto mt-14 deh-frame">
             <DarkNewsletterBlock source="articles_hub" />
           </div>
         </div>

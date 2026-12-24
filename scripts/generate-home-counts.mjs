@@ -62,14 +62,24 @@ const seedPosts = fs.readdirSync(path.join(dataDir, 'wp-seed'))
   .filter((p) => p.seed_only)
   .sort((a, b) => String(b.date).localeCompare(String(a.date)))
   .slice(0, 20)
-  .map((p) => ({
-    slug: p.slug,
-    title: p.title?.rendered || p.title || '',
-    excerpt: (p.excerpt?.rendered || '').replace(/<[^>]+>/g, '').trim(),
-    date: p.date,
-    category: p._embedded?.['wp:term']?.[0]?.find((t) => t.slug !== 'data-engineer')?.name || 'Articles',
-    tags: (p._embedded?.['wp:term']?.[1] || []).map((t) => ({ slug: t.slug })),
-  }));
+  .map((p) => {
+    const media = p._embedded?.['wp:featuredmedia']?.[0];
+    const words = (p.content?.rendered || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    return {
+      slug: p.slug,
+      title: p.title?.rendered || p.title || '',
+      excerpt: (p.excerpt?.rendered || '').replace(/<[^>]+>/g, '').trim(),
+      date: p.date,
+      category: p._embedded?.['wp:term']?.[0]?.find((t) => t.slug !== 'data-engineer')?.name || 'Articles',
+      tags: (p._embedded?.['wp:term']?.[1] || []).map((t) => ({ slug: t.slug, name: t.name || t.slug })),
+      // Lead figure + byline: without these the homepage lead had no
+      // image/author until (unless) the live WP fetch landed.
+      image: p.featured_image_url || p.jetpack_featured_media_url || media?.source_url || '',
+      imageAlt: media?.alt_text || '',
+      author: p._embedded?.author?.[0]?.name || '',
+      readTime: words > 0 ? `${Math.max(1, Math.round(words / 200))} min read` : '',
+    };
+  });
 
 const manifest = {
   frontPagePosts: seedPosts,

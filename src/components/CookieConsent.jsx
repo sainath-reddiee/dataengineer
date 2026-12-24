@@ -167,7 +167,7 @@ const CookieConsent = () => {
       aria-label="Cookie consent"
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-ink bg-paper px-4 py-2"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+      <div className="mx-auto flex deh-frame flex-wrap items-center gap-3">
         <p className="min-w-[12rem] flex-1 text-[13px] leading-snug text-ink-body">
           Cookies run analytics and ads.{' '}
           <Link to="/privacy-policy#cookies" className="text-rust-600 underline decoration-rust-200 underline-offset-2 dark:text-[#E8936F] dark:decoration-[#E8936F]/50">

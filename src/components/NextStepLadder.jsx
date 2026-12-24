@@ -27,7 +27,7 @@ export default function NextStepLadder({ slug, onRungs }) {
   }, [curated, slug]);
 
   return (
-    <section aria-label="Next step, in order" className="u2-ladder mx-auto max-w-2xl">
+    <section aria-label="Next step, in order" className="u2-ladder mx-auto max-w-2xl lg:max-w-none">
       <p className="u2-kicker">Keep learning</p>
       <h2>Next step, in order</h2>
       <ol>

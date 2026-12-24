@@ -110,8 +110,8 @@ const WeeklyPage = () => {
         type="website"
         breadcrumbs={breadcrumbs}
       />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="px-4 pb-16 pt-10 sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <header className="mt-4">

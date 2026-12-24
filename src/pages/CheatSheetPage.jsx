@@ -546,9 +546,14 @@ export default function CheatSheetPage() {
       </Helmet>
 
       <div className={`u2-sheet-page min-h-screen bg-paper text-ink-body ${revision ? 'u2-revision' : ''}`}>
-        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-12">
-            <main className="min-w-0">
+        <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
+            {/* Mobile order content -> ladder -> sponsor -> aside ->
+                newsletter: main is display:contents below lg so the
+                sponsor (last in main on desktop) can order after the
+                full-frame ladder; lg:block restores the desktop cell. */}
+            <main className="contents min-w-0 lg:block lg:col-start-1 lg:row-start-1">
+              <div className="order-1 min-w-0">
                 {/* Detail v3: one breadcrumb, title immediately */}
                 <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
                   <Link to="/cheatsheets" className="hover:underline">← Cheat Sheets</Link>
@@ -777,18 +782,22 @@ export default function CheatSheetPage() {
                 )}
               </div>
 
+              </div>
+              <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="order-3 mt-10" />
+            </main>
+
+            <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">
               <U2Ladder rungs={[
                 ...railLinks.filter((l) => l.cluster === 'articles').slice(0, 2).map((l) => ({ kind: 'Article', title: l.title, href: relatedHref(l), why: 'The deep dive behind this sheet.' })),
                 ...relatedTools.slice(0, 1).map((t) => ({ kind: 'Tool', title: t.title, href: `/tools/${t.slug}`, why: t.tagline })),
                 ...(relatedBySheet[sheet.slug] ? [{ kind: 'Practice', title: `Interview questions from ${sheet.title}`, href: `/interview-prep/questions?sheet=${sheet.slug}`, why: 'Recall it under interview conditions.' }] : []),
               ]} />
-              <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="mt-10" />
-            </main>
+            </div>
 
             {/* Detail v3 rail: TOC, Articles first, siblings disclosure
                 (mobile), other clusters, tools. Static; stacks after
                 content on mobile. */}
-            <aside className="min-w-0 lg:row-span-2">
+            <aside className="order-4 mt-10 min-w-0 lg:col-start-2 lg:row-start-1 lg:mt-0">
               <div className="space-y-8">
                 <nav aria-label="On this page" className="hidden lg:block">
                   <p className={KICKER}>On this page</p>
@@ -839,7 +848,7 @@ export default function CheatSheetPage() {
             </aside>
 
             {/* The one dark Weekly block — very end, after related */}
-            <div className="lg:col-start-1">
+            <div className="order-5 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0">
               <DarkNewsletterBlock source="cheatsheet_detail" />
             </div>
           </div>

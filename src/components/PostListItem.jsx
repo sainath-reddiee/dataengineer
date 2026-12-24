@@ -112,6 +112,7 @@ const PostListItem = ({ post }) => {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6 bg-slate-900/60 group-hover:bg-slate-800/60 p-4 rounded-lg transition-colors duration-300">
+        {post.image && (
         <div className="w-full sm:w-48 flex-shrink-0 overflow-hidden rounded-lg">
           <motion.div variants={imageVariants} className="h-full" transition={{ duration: 0.4, ease: 'easeOut' }}>
             <LazyImage
@@ -123,7 +124,7 @@ const PostListItem = ({ post }) => {
             />
           </motion.div>
         </div>
-        
+        )}
         <div className="flex-1">
           <span className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-3 py-1 rounded-full text-xs font-semibold mb-3 inline-block">
             {post.category}

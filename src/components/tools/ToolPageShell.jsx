@@ -600,7 +600,7 @@ export default function ToolPageShell({
         ]}
         faqSchema={faqSchema}
       />
-      <div className="mx-auto max-w-6xl px-4 py-5 text-ink sm:px-6 sm:py-8">
+      <div className="mx-auto deh-frame px-4 py-5 text-ink sm:px-6 sm:py-8">
         <ToolBreadcrumb domain={domain} />
 
         <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink md:text-[2.6rem] md:leading-[1.1]">

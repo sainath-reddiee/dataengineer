@@ -28,7 +28,7 @@ const NewsPage = () => {
       />
 
       <div className="pt-1 pb-8">
-        <div className="container mx-auto px-6">
+        <div className="container deh-frame mx-auto px-6">
           {/* Breadcrumbs */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}

@@ -75,7 +75,7 @@ function RailGroup({ group, mobile = false }) {
           const checked = group.selected.includes(option.value);
           return (
             <li key={option.value}>
-              <label className={`flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14px] leading-snug [overflow-wrap:anywhere] hover:bg-rust-50 ${checked ? 'font-semibold text-ink' : 'text-ink-body'}`}>
+              <label className={`flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14px] leading-snug [overflow-wrap:anywhere] hover:bg-rust-50 lg:text-[15px] ${checked ? 'font-semibold text-ink' : 'text-ink-body'}`}>
                 <input type="checkbox" checked={checked}
                   onChange={() => group.onToggle(option.value)}
                   className="h-4 w-4 shrink-0 accent-[#9C3A1A]" />

@@ -89,8 +89,8 @@ const RoadmapPage = () => {
   return (
     <>
       <MetaTags title={roadmap.title} description={roadmap.tagline} url={`/roadmaps/${slug}`} breadcrumbs={crumbs} />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="px-4 pb-16 pt-10 sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={crumbs} />
           <header className="mt-4 mb-8">
             <p className="kicker mb-3">

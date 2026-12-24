@@ -86,9 +86,9 @@ function Column({ title, className = '', children }) {
 }
 
 const Footer = () => (
-  <footer className="mt-16">
+  <footer className="mt-16 lg:mt-8">
     <div className="border-t border-paper-500 bg-paper-300 text-ink">
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:py-12">
+      <div className="mx-auto deh-frame px-4 py-4 sm:px-6 lg:py-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-10">
           {/* Brand — mobile: logo left, rust coffee top-right; desktop as before */}
           <div className="order-1 col-span-2 lg:order-none lg:col-span-1">
@@ -202,7 +202,7 @@ const Footer = () => (
 
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
       <div className="border-t border-paper-500">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-4 lg:text-left">
+        <div className="mx-auto flex deh-frame flex-col items-center gap-1 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-4 lg:text-left">
           <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
           <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-0 lg:order-2 lg:justify-start">
             {LEGAL.map((l) => (

@@ -234,7 +234,7 @@ const ContributorsPage = () => {
         type="website"
       />
       <div className="pt-4 pb-16 overflow-hidden">
-        <div className="container mx-auto px-6">
+        <div className="container deh-host mx-auto px-6">
 
           {/* Hero */}
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
@@ -280,7 +280,7 @@ const ContributorsPage = () => {
 
           {/* Grid */}
           {loading ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 deh-frame mx-auto">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="bg-slate-800/40 rounded-2xl p-6 animate-pulse space-y-4">
                   <div className="flex gap-4">
@@ -308,7 +308,7 @@ const ContributorsPage = () => {
               <p className="text-gray-400">No contributors found.</p>
             </div>
           ) : (
-            <div className="max-w-6xl mx-auto">
+            <div className="deh-frame mx-auto">
               {owner && (
                 <div className="mb-10">
                   <ContributorCard user={owner} index={0} featured />

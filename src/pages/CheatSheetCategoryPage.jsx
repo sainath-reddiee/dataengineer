@@ -287,7 +287,7 @@ export default function CheatSheetCategoryPage() {
       <div className="min-h-screen bg-paper text-ink">
         {/* Breadcrumb */}
         <div className="border-b border-paper-500">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 text-sm sm:px-6">
+          <div className="mx-auto flex deh-frame flex-wrap items-center gap-2 px-4 py-3 text-sm sm:px-6">
             <Link to="/" className="text-ink-muted transition-colors hover:text-rust-600">Home</Link>
             <ChevronRight className="h-4 w-4 text-ink-faint" />
             <Link to="/cheatsheets/" className="text-ink-muted transition-colors hover:text-rust-600">Cheat Sheets</Link>
@@ -304,7 +304,7 @@ export default function CheatSheetCategoryPage() {
         </div>
 
         {/* Editorial hero */}
-        <header className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
+        <header className="mx-auto deh-frame px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -358,7 +358,7 @@ export default function CheatSheetCategoryPage() {
         </header>
 
         {/* Sheets — stacked editorial cards, first sheet featured */}
-        <main className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3">
             <h2 className="font-serif text-[28px] font-semibold leading-tight">
               All {category.name} cheat sheets
@@ -419,7 +419,7 @@ export default function CheatSheetCategoryPage() {
         </main>
 
         {/* Substantive category copy — kept, moved below the usable list */}
-        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <section className="mx-auto deh-frame px-4 pb-12 sm:px-6">
           <div className="max-w-3xl">
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
               How to use these references
@@ -441,7 +441,7 @@ export default function CheatSheetCategoryPage() {
         </section>
 
         {/* Explore other categories */}
-        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" aria-label="Explore other categories">
+        <section className="mx-auto deh-frame px-4 pb-12 sm:px-6" aria-label="Explore other categories">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3">
             <h2 className="font-serif text-[28px] font-semibold leading-tight">Explore other categories</h2>
           </div>
@@ -481,7 +481,7 @@ export default function CheatSheetCategoryPage() {
         </section>
 
         {/* The one dark Weekly block — after the full listing */}
-        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-16 sm:px-6">
           <DarkNewsletterBlock source="cheatsheet_category" />
         </div>
       </div>

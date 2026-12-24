@@ -177,6 +177,66 @@ const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-d
 const COFFEE_LINK_HTML = `<a class="deh-coffee-link deh-coffee-shell" href="/support/" aria-label="Buy me a coffee — support DataEngineer Hub" title="Support DataEngineer Hub"><svg class="deh-coffee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="deh-coffee-steam deh-coffee-steam-a" d="M8 2.5c0 1-1 1.4-1 2.5"/><path class="deh-coffee-steam deh-coffee-steam-b" d="M12 2.5c0 1-1 1.4-1 2.5"/><g class="deh-coffee-cup"><path d="M4 9h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 21h14"/></g></svg></a>`;
 const COFFEE_CSS = `.deh-coffee-shell{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;margin-left:4px;border-radius:8px;color:#B4441F;text-decoration:none}.deh-coffee-shell:hover{color:#9C3A1A}.deh-coffee-shell:focus-visible{outline:2px solid #B4441F;outline-offset:2px}.deh-coffee-shell svg{width:20px;height:20px}.deh-coffee-steam{opacity:0;animation:deh-coffee-steam 1.6s ease-out 3}.deh-coffee-steam-b{animation-delay:.35s}.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:focus-visible .deh-coffee-steam{animation:deh-coffee-steam 1.6s ease-out 2}.deh-coffee-link:hover .deh-coffee-cup{animation:deh-coffee-wiggle .5s ease-in-out 1;transform-origin:50% 80%}@keyframes deh-coffee-steam{0%{opacity:0;transform:translateY(1.5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-2.5px)}}@keyframes deh-coffee-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}@media (prefers-reduced-motion:reduce){.deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-cup{animation:none!important;opacity:0}}`;
 
+// Desktop Editorial Wide (Option A + code breakout, 24 Dec 2026): SSG
+// mirror of the React .deh-frame layer in src/index.css / index.html.
+// Additive >=1024px only; appended after nav/hybrid/interview CSS so
+// the frame wins over the old 80rem/900px/1180px/1160px/1120px caps.
+const DESKTOP_FRAME_CSS = `
+      @media (min-width: 1024px) {
+        body { font-size: 18px; }
+        .site-nav { padding: 0; }
+        .site-nav-inner { max-width: 1400px; padding-left: 40px; padding-right: 40px; }
+        .site-footer { max-width: 1400px; padding-left: 40px; padding-right: 40px; }
+        .seo-content { max-width: 1400px !important; margin-left: auto !important; margin-right: auto !important; padding-left: 40px !important; padding-right: 40px !important; }
+        .breadcrumb-nav { max-width: 1400px !important; padding-left: 40px !important; padding-right: 40px !important; }
+        .hybrid-shell { max-width: 1400px; padding-left: 40px; padding-right: 40px; grid-template-columns: minmax(0, 1fr) 280px; gap: 3.5rem; }
+        .hybrid-shell .seo-content { max-width: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+        .hybrid-newsletter { max-width: 1304px; text-align: left; padding: 3rem; }
+        .hybrid-news-title, .hybrid-news-copy { margin-left: 0; }
+        .u2-ladder ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3.5rem; }
+        .u2-rung-title { font-size: 24px; }
+        .hybrid-tool-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .hybrid-tool-card h3 { font-size: 23px; }
+        .hybrid-tool-card p { font-size: 16px !important; }
+        /* Article shell: frame wide, prose 42rem centred, code/table
+           breakout 784px centred (prose + 96 at 1024-1180). */
+        .seo-content > h1, .seo-content .excerpt, .seo-content .article-toc,
+        .seo-content .author-bio { max-width: 42rem; margin-left: auto; margin-right: auto; }
+        .seo-content .article-body .article-code,
+        .seo-content .article-body > pre,
+        .seo-content .article-body > table {
+          --deh-bo: min(784px, calc(100% + 96px));
+          width: var(--deh-bo); max-width: none;
+          margin-left: calc((100% - var(--deh-bo)) / 2);
+          margin-right: calc((100% - var(--deh-bo)) / 2);
+        }
+        .seo-content .article-body .article-code { background: #1E1B17; border-color: #464139; }
+        .seo-content .article-body .article-code-bar { background: #26231E; border-bottom: 1px solid #464139; padding: 0.6rem 1rem; }
+        .seo-content pre { background: #1E1B17 !important; border: 1px solid #464139; font-size: 0.875rem; }
+        html.dark .seo-content .article-body, html.dark .seo-content .article-body p,
+        html.dark .seo-content .article-body li { color: #D8D1C4; }
+        html.dark .seo-content .article-body strong { font-weight: 600; }
+        ins.adsbygoogle { max-width: 100%; overflow: hidden; }
+      }
+      @media (min-width: 1181px) {
+        .seo-content .article-body .article-code,
+        .seo-content .article-body > pre,
+        .seo-content .article-body > table { --deh-bo: min(784px, calc(100% + 144px)); }
+      }
+      @media (min-width: 1280px) {
+        .site-nav-inner, .site-footer, .hybrid-shell { padding-left: 48px; padding-right: 48px; }
+        .seo-content, .breadcrumb-nav { padding-left: 48px !important; padding-right: 48px !important; }
+        .hybrid-shell .seo-content { padding-left: 0 !important; padding-right: 0 !important; }
+        .hybrid-tool-grid { grid-template-columns: repeat(3, 1fr); }
+        .u2-rung-title { font-size: 30px; }
+      }
+      @media (min-width: 1920px) {
+        .site-nav-inner, .site-footer, .hybrid-shell { padding-left: 64px; padding-right: 64px; }
+        .seo-content, .breadcrumb-nav { padding-left: 64px !important; padding-right: 64px !important; }
+        .hybrid-shell .seo-content { padding-left: 0 !important; padding-right: 0 !important; }
+      }
+`;
+
 // Theme vars + shell UX CSS mirrored from src/index.css / index.html:
 // legacy/accent/status ramps flip in html.dark (practice headings readable),
 // consent banner dark contrast + body reserve, mobile-only Weekly/Sections
@@ -4647,7 +4707,7 @@ function getSiteNavCSS() {
         .site-nav { padding: 0 16px; }
         .site-nav-inner { flex-wrap: nowrap; }
         .site-nav-links { gap: 0 8px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-      }`;
+      }` + DESKTOP_FRAME_CSS;
 }
 
 function getSiteNavHTML() {
@@ -4876,7 +4936,7 @@ function getHybridSSGCSS(variant) {
       @media (max-width: 900px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr); } .hybrid-rail { display: none; } }
     `;
   }
-  return css;
+  return css + DESKTOP_FRAME_CSS;
 }
 
 
@@ -4899,7 +4959,7 @@ function getInterviewSSGCSS() {
       html.dark .site-nav-links a { color: #D8D1C4; }
       html.dark .site-footer { color: #C4BDB0; border-top-color: rgba(246, 241, 232, 0.12); }
       @media (max-width: 768px) { .seo-content { padding: 4px 16px 0 !important; } .breadcrumb-nav { padding: 0 16px !important; } .site-nav-brand { white-space: nowrap; font-size: 1.1rem; } }
-  `;
+  ` + DESKTOP_FRAME_CSS;
 }
 
 function hybridNewsletterHTML() {
@@ -5068,7 +5128,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 33; // 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 34; // 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -6748,6 +6808,8 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
           <p class="deh-kicker">${escapeHtml(catName(lead))}${lead.slug === HOME_LEAD_PIN.slug && HOME_LEAD_PIN.leadLabel ? ' &middot; ' + escapeHtml(HOME_LEAD_PIN.leadLabel) : ''}</p>
           <p class="deh-lead-title"><a href="https://dataengineerhub.blog/articles/${lead.slug}/">${escapeHtml(lead.title)}</a></p>
           ${lead.excerpt ? `<p>${escapeHtml(lead.excerpt)}</p>` : ''}
+          ${lead.image && !lead.image.includes('images.unsplash.com') && lead.slug !== 'snowflake-streams-offset-how-they-work' ? `<figure class="deh-lead-figure"><img src="${escapeHtml(lead.image.replace('https://dataengineerhub.blog', ''))}" alt="" width="1200" height="675" loading="lazy" decoding="async" /></figure>` : ''}
+          ${(lead.author || lead.tagSlugs?.length) ? `<p class="deh-lead-meta">${escapeHtml([lead.author ? 'By ' + lead.author : '', ...(lead.tagSlugs || []).slice(0, 3)].filter(Boolean).join(' · '))} · <a href="https://dataengineerhub.blog/articles/${lead.slug}/">Read article</a></p>` : ''}
           <h2>Latest articles</h2>
           <ol class="deh-ledger">${ledger.map(item).join('')}
           </ol>
@@ -9953,7 +10015,10 @@ async function buildIncremental(options = {}) {
       excerpt: truncateAtSentence(stripHTML(p.excerpt.rendered), 200),
       categories: p.categories || [],
       tags: p.tags || [],
-      tagSlugs: [...new Set((p.tags || []).map(id => tagIdToSlug[id]).filter(Boolean))]
+      tagSlugs: [...new Set((p.tags || []).map(id => tagIdToSlug[id]).filter(Boolean))],
+      date: p.date || '',
+      image: p.featured_image_url || p.jetpack_featured_media_url || '',
+      author: p.guest_author_details?.name || p._embedded?.author?.[0]?.name || ''
     }));
 
     if (posts.length === 0) {

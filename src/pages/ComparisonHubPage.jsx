@@ -130,7 +130,7 @@ export function ComparisonHubPage() {
       </Helmet>
 
       <div className="min-h-screen bg-paper text-ink">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto deh-frame px-4 sm:px-6">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 pt-6 font-mono text-[12px] text-ink-faint">
             <Link to="/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Home</Link>
             <ChevronRight className="h-3.5 w-3.5 text-paper-600" aria-hidden="true" />

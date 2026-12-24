@@ -108,7 +108,7 @@ export function useRelatedPosts({ category, tags = [], excludeId, limit = 6 }) {
                     categorySlug: post._embedded?.['wp:term']?.[0]?.[0]?.slug || 'uncategorized',
                     tags: post._embedded?.['wp:term']?.[1]?.map(t => ({ name: t.name, slug: t.slug })) || [],
                     image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
-                        'https://images.unsplash.com/photo-1595872018818-97555653a011?w=800&h=600&fit=crop',
+                        '',
                     readTime: `${Math.max(1, Math.ceil((post.content?.rendered?.length || 0) / 1000))} min read`,
                 }));
 

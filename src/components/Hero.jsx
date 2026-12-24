@@ -23,14 +23,14 @@ const Hero = () => {
 
   return (
     <section data-home-option-a="react" className="u2-cover deh-ambient deh-grain">
-      <div className="mx-auto max-w-6xl text-center">
+      <div className="mx-auto deh-frame text-center">
         <div className="u2-mast">
           <span className="hidden sm:inline">Snowflake · dbt · Airflow · Spark · Kafka · AWS</span>
           <span className="mx-auto sm:mx-0">{today || ' '}</span>
           <span className="hidden sm:inline">Written from production</span>
         </div>
         <p className="u2-kicker mt-9">For working data engineers</p>
-        <h1 className="!mx-auto max-w-3xl">
+        <h1 className="!mx-auto max-w-3xl lg:max-w-4xl">
           Data engineering, written from <em>production.</em>
         </h1>
         <p className="u2-standfirst mx-auto">

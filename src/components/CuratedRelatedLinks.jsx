@@ -30,7 +30,7 @@ export default function CuratedRelatedLinks({ sourcePath, excludeHrefs = [] }) {
   if (!groups || groups.length === 0) return null;
 
   return (
-    <section aria-label="Keep exploring" className="mx-auto mt-12 max-w-2xl">
+    <section aria-label="Keep exploring" className="mx-auto mt-12 max-w-2xl lg:max-w-[784px]">
       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
         Keep exploring
       </p>

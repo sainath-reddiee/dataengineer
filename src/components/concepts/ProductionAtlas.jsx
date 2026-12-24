@@ -293,7 +293,7 @@ export function ProductionAtlas() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-4 pt-10 sm:px-6">
+    <div className="mx-auto deh-frame px-4 pb-4 pt-10 sm:px-6">
       {/* Hero */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-paper-500 pb-4">
         <Kicker>Concepts · The production atlas</Kicker>

@@ -77,7 +77,7 @@ const difficultyOf=(g)=>{const n=(g.steps?.length||0)+(g.codeExamples?.length||0
 /* ---------------------------------- shared bits ---------------------------------- */
 
 const CodeBlock = ({ example }) => { const [copied,setCopied]=useState(false); return (
-  <figure className="my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+  <figure className="deh-codeblock my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
     <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
       <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
       <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<button type="button" aria-label="Copy code" onClick={async()=>{if(await copyText(example.code||'')){setCopied(true);setTimeout(()=>setCopied(false),1600);}}} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">{copied?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>}{copied?'Copied':'Copy'}</button></span>
@@ -205,8 +205,8 @@ export const PseoGuideHubPage = ({ kind }) => {
     <>
       <MetaTags title={title} description={guideHubDescription(kind)}
         type="website" url={canonicalFor(`/${kind}`)} breadcrumbs={breadcrumbs} />
-      <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           {/* U2 T2: ink cover on the how-to hub (section front);
@@ -534,13 +534,13 @@ export const PseoGuidePage = ({ kind }) => {
         category={guide.platform} tags={guide.keywords || []}
         optimizeDescription={false}
         breadcrumbs={breadcrumbs} faqSchema={faqSchema} />
-      <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6">
+      <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6 lg:px-0 lg:pb-8">
         {/* Content column + slim right rail (desktop). Mobile is a single
             column in DOM order: content, Articles, sibling disclosure,
             other clusters, newsletter. Rail is not sticky/floating. */}
-        <div className="mx-auto grid max-w-7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="mx-auto grid deh-frame deh-frame--7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-14">
           {/* Content */}
-          <article className="min-w-0">
+          <article className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
             {/* The one breadcrumb line — kicker merged in, never repeated.
                 (Breadcrumb schema still ships via MetaTags above.) */}
             <nav aria-label="Breadcrumb" className="text-[14px] font-semibold">
@@ -571,7 +571,7 @@ export const PseoGuidePage = ({ kind }) => {
             </div>
 {kind === 'errors' ? (<>
             {guide.errorMessage && (
-              <figure className="mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+              <figure className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
                   <button type="button" aria-label="Copy error message"
@@ -780,7 +780,7 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 
             {guide.errorMessage && (
-              <figure className="mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+              <figure className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
                   <button type="button" aria-label="Copy error message"
@@ -910,11 +910,14 @@ export const PseoGuidePage = ({ kind }) => {
             {/* One next-step ladder for every kind (how-to, reference,
                 errors) — replaces the old errors/reference-only
                 go-deeper ladder so detail pages never stack two. */}
-            <U2NextStepLadder kind={kind} links={mergedRelated} />
           </article>
 
+          <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">
+            <U2NextStepLadder kind={kind} links={mergedRelated} />
+          </div>
+
           {/* Right rail (desktop) / after-content stack (mobile) */}
-          <aside className="mt-12 min-w-0 lg:mt-0 lg:self-start">
+          <aside className="order-3 mt-12 min-w-0 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:self-start">
             {toc.length > 0 && (
               <nav aria-label="On this page" className="hidden lg:block">
                 <p className={railHeading}>On this page</p>
@@ -1015,12 +1018,12 @@ export const PseoGuidePage = ({ kind }) => {
               ? siblings.filter((g) => g.slug !== slug && facetMap?.get(g.slug)?.crossDialectKey === guideFacets.crossDialectKey)
               : [];
             return sameTopic.length > 0 && (
-              <section className="mt-12 min-w-0 lg:col-start-1" aria-label="Same topic on other platforms">
+              <section className="order-4 mt-12 min-w-0 lg:col-span-2" aria-label="Same topic on other platforms">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">Same topic, other dialects</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">{sameTopic.map((g) => <li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{facetMap?.get(g.slug)?.platformLabel || platformLabel(g.platform)}</Link></li>)}</ul>
               </section>); })()}
           {/* The one newsletter block, at the end of the content column */}
-          <div className="mt-14 min-w-0 lg:col-start-1">
+          <div className="order-5 mt-14 min-w-0 lg:col-span-2 lg:mt-2">
             <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
           </div>
         </div>

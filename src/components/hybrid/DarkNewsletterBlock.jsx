@@ -137,8 +137,10 @@ const DarkNewsletterBlock = ({
     <section
       id={id}
       aria-label="Newsletter signup"
-      className={`rounded-[20px] bg-[#1B1A17] text-[#FAF8F4] ${compact ? 'p-5' : 'p-7 sm:p-10'} ${className}`}
+      className={`deh-newsletter rounded-[20px] bg-[#1B1A17] text-[#FAF8F4] ${compact ? 'p-5' : 'p-7 sm:p-10 lg:p-12'} ${className}`}
     >
+      <div className={compact ? '' : 'deh-news-grid'}>
+      <div className="deh-news-copy">
       {kicker && <p className="kicker" style={{ color: '#E8A87C' }}>{kicker}</p>}
       <h2
         className={`mt-2 font-serif font-semibold leading-tight ${
@@ -153,7 +155,8 @@ const DarkNewsletterBlock = ({
         </p>
       )}
 
-      <div className={compact ? 'mt-4' : 'mt-6'} aria-live="polite">
+      </div>
+      <div className={`deh-news-form ${compact ? 'mt-4' : 'mt-6 lg:mt-0'}`} aria-live="polite">
         {success ? (
           statusMessage()
         ) : (
@@ -207,9 +210,8 @@ const DarkNewsletterBlock = ({
           </>
         )}
       </div>
-
       {!compact && (
-        <p className="mt-5 text-sm text-[#8A8274]">
+        <p className="mt-5 text-sm text-[#8A8274] lg:col-start-2">
           <a
             href="/rss.xml"
             target="_blank"
@@ -228,6 +230,7 @@ const DarkNewsletterBlock = ({
           </a>
         </p>
       )}
+      </div>
     </section>
   );
 };

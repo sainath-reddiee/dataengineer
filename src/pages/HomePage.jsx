@@ -43,7 +43,7 @@ const TOOL_DOMAIN_LABELS = {
 
 const SectionHead = ({ title, actionText, actionLink }) => (
   <div className="mb-6 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
-    <h2 className="font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">
+    <h2 className="font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px] lg:text-[42px]">
       {title}
     </h2>
     {actionText && actionLink && (
@@ -57,20 +57,26 @@ const SectionHead = ({ title, actionText, actionLink }) => (
   </div>
 );
 
-// Seed posts (catalog fallback while WordPress loads / on error) carry a
-// fabricated uniform read time and no excerpt or date, so metadata beyond
-// the category renders only for live posts.
-const storyMetaLine = (post, isLive) => {
+// Seed posts now carry the real excerpt/date/read time/image/author
+// from the wp-seed snapshot (generate-home-counts.mjs), and live fields
+// overlay per slug, so metadata renders the same before and after the
+// WordPress fetch lands — no void, no swap.
+const storyMetaLine = (post) => {
   const parts = [post?.category];
-  if (isLive) {
-    if (post?.date) parts.push(formatStoryDate(post.date));
-    if (post?.readTime) parts.push(post.readTime);
-  }
+  if (post?.date) parts.push(formatStoryDate(post.date));
+  if (post?.readTime) parts.push(post.readTime);
   return parts.filter(Boolean).join(' · ');
 };
 
-const storyExcerpt = (post, isLive) =>
-  isLive && post?.excerpt ? plainExcerpt(post.excerpt, 600) : '';
+const storyExcerpt = (post) =>
+  post?.excerpt ? plainExcerpt(post.excerpt, 600) : '';
+
+// Never a stock-photo default: an Unsplash URL means "no featured
+// image" (old transformPost fallback), so the lead shows no figure.
+const leadImage = (post) =>
+  post?.image && !post.image.includes('images.unsplash.com')
+    ? post.image.replace('https://dataengineerhub.blog', '')
+    : '';
 
 // In-house diagram for the current lead essay, shown only while that
 // essay is the lead so the figure can never describe a different article.
@@ -125,12 +131,30 @@ const StreamsOffsetDiagram = () => (
 );
 
 const HomePage = () => {
-  const { posts, loading, error } = usePosts({ per_page: FRONT_PAGE_COUNT });
+  const { posts } = usePosts({ per_page: FRONT_PAGE_COUNT });
   const weeklyQuery = usePostsByTag(WEEKLY_TAG_SLUG, { per_page: 1 });
 
-  const isLive = !loading && !error;
-  const mergedPosts = [...(homeCounts.frontPagePosts || []), ...(posts || [])]
-    .filter((p, i, a) => p?.slug && a.findIndex((x) => x.slug === p.slug) === i)
+  // Seed-first merge with live overlay per slug: live title/excerpt/
+  // date/readTime/author win; seed image/author fill any live gap.
+  const bySlug = new Map();
+  for (const seed of homeCounts.frontPagePosts || []) {
+    if (seed?.slug) bySlug.set(seed.slug, { ...seed });
+  }
+  for (const live of posts || []) {
+    if (!live?.slug) continue;
+    const seed = bySlug.get(live.slug) || {};
+    bySlug.set(live.slug, {
+      ...seed,
+      ...live,
+      image: leadImage(live) || seed.image || '',
+      imageAlt: live.imageAlt || seed.imageAlt || '',
+      author: live.author || seed.author || '',
+      excerpt: live.excerpt || seed.excerpt || '',
+      readTime: live.readTime || seed.readTime || '',
+      tags: live.tags?.length ? live.tags : seed.tags || [],
+    });
+  }
+  const mergedPosts = [...bySlug.values()]
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const { lead, ledger } = selectFrontPage(mergedPosts, { ledgerCount: 3, pin: HOME_LEAD_PIN });
   const sections = REFERENCE_SECTION_META;
@@ -139,7 +163,7 @@ const HomePage = () => {
     (homeCounts.latestWeekly
       ? { issue: homeCounts.latestWeekly.issue, post: homeCounts.latestWeekly }
       : null);
-  const leadExcerpt = lead ? storyExcerpt(lead, isLive) : '';
+  const leadExcerpt = lead ? storyExcerpt(lead) : '';
 
   return (
     <>
@@ -156,12 +180,12 @@ const HomePage = () => {
       <div data-home-option-a="react" className="min-h-screen overflow-x-clip bg-paper text-ink">
         <Hero />
 
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto deh-frame px-4 sm:px-6">
           {/* Three doors: entry by intent, Articles first. No counts,
               no pricing — everything behind each door is free. */}
           <section data-home-option-a="react" id="doors" aria-label="Three ways in" className="pt-10">
             <p className="u2-kicker">Three ways in</p>
-            <h2 className="mb-6 mt-2 font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">
+            <h2 className="mb-6 mt-2 font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px] lg:text-[42px]">
               Pick a door
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
@@ -218,7 +242,7 @@ const HomePage = () => {
 
           <section aria-label="Start here" className="mt-10 border border-paper-600 bg-paper-50 px-6 py-8 sm:px-10">
             <p className="kicker">Learning path</p>
-            <h2 className="mb-3 mt-2 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[36px]">
+            <h2 className="mb-3 mt-2 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[36px] lg:text-[44px]">
               <Link to="/articles/101-data-engineering-concepts-production-edition" reloadDocument={ADSENSE_REVIEW_MODE} className="hover:text-rust-600">
                 Start here: 101 Data Engineering Concepts, Production Edition
               </Link>
@@ -241,12 +265,17 @@ const HomePage = () => {
             aria-label="Latest articles"
             className="grid gap-10 pb-4 pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-0"
           >
-            <article className="lg:pr-11">
+            <article className="deh-lead lg:pr-11">
               <SectionHead title="Lead article" actionText="All articles" actionLink="/articles" />
               {lead ? (
                 <>
-                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}</p>
-                  <h3 className="mb-4 font-serif text-[32px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[44px]">
+                  <p className="kicker mb-3">
+                    {storyMetaLine(lead)}
+                    {lead.slug === HOME_LEAD_PIN.slug && HOME_LEAD_PIN.leadLabel
+                      ? ` · ${HOME_LEAD_PIN.leadLabel}`
+                      : ''}
+                  </p>
+                  <h3 className="mb-4 font-serif text-[32px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[44px] lg:text-[48px]">
                     <Link
                       to={`/articles/${lead.slug}`}
                       reloadDocument={ADSENSE_REVIEW_MODE}
@@ -256,13 +285,42 @@ const HomePage = () => {
                     </Link>
                   </h3>
                   {leadExcerpt && (
-                    <p className="max-w-2xl text-[17px] leading-relaxed text-ink-body">
+                    <p className="max-w-2xl text-[17px] leading-relaxed text-ink-body lg:text-[18px]">
                       {leadExcerpt}
                     </p>
                   )}
-                  {lead.slug === 'snowflake-streams-offset-how-they-work' && (
+                  {lead.slug === 'snowflake-streams-offset-how-they-work' ? (
                     <StreamsOffsetDiagram />
-                  )}
+                  ) : leadImage(lead) ? (
+                    <figure className="deh-lead-figure mt-7 hidden overflow-hidden border border-paper-600 bg-paper-300 lg:block">
+                      <img
+                        src={leadImage(lead)}
+                        alt={lead.imageAlt || ''}
+                        width={1200}
+                        height={675}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </figure>
+                  ) : null}
+                  <div className="mt-auto hidden flex-wrap items-center gap-x-5 gap-y-2 pt-7 lg:flex">
+                    {(lead.author || lead.readTime || lead.tags?.length > 0) && (
+                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-faint">
+                        {[
+                          lead.author ? `By ${lead.author}` : '',
+                          lead.readTime || '',
+                          ...(lead.tags || []).slice(0, 3).map((t) => t.name || t.slug),
+                        ].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                    <Link
+                      to={`/articles/${lead.slug}`}
+                      reloadDocument={ADSENSE_REVIEW_MODE}
+                      className="ml-auto inline-flex min-h-11 items-center text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
+                    >
+                      Read article →
+                    </Link>
+                  </div>
                 </>
               ) : (
                 <div className="space-y-4" aria-hidden="true">
@@ -273,11 +331,11 @@ const HomePage = () => {
               )}
             </article>
 
-            <aside aria-label="Latest articles" className="lg:border-l lg:border-paper-600 lg:pl-10">
+            <aside aria-label="Latest articles" className="deh-latest lg:border-l lg:border-paper-600 lg:pl-10">
               <SectionHead title="Latest articles" />
               <ol className="list-none">
                 {ledger.map((post, index) => {
-                  const excerpt = storyExcerpt(post, isLive);
+                  const excerpt = storyExcerpt(post);
                   return (
                     <li
                       key={post.slug}
@@ -287,8 +345,8 @@ const HomePage = () => {
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <div>
-                        <p className="kicker">{storyMetaLine(post, isLive)}</p>
-                        <h3 className="mb-2 mt-1.5 font-serif text-[22px] font-semibold leading-snug tracking-tight text-ink">
+                        <p className="kicker">{storyMetaLine(post)}</p>
+                        <h3 className="mb-2 mt-1.5 font-serif text-[22px] font-semibold leading-snug tracking-tight text-ink lg:text-[23px]">
                           <Link
                             to={`/articles/${post.slug}`}
                             reloadDocument={ADSENSE_REVIEW_MODE}
@@ -298,7 +356,7 @@ const HomePage = () => {
                           </Link>
                         </h3>
                         {excerpt && (
-                          <p className="text-[14.5px] leading-relaxed text-ink-muted">{excerpt}</p>
+                          <p className="text-[14.5px] leading-relaxed text-ink-muted lg:text-[16px]">{excerpt}</p>
                         )}
                       </div>
                     </li>
@@ -307,7 +365,7 @@ const HomePage = () => {
               </ol>
               <Link
                 to="/articles"
-                className="inline-flex min-h-11 items-center py-2 text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
+                className="mt-auto inline-flex min-h-11 items-center py-2 text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
               >
                 Browse all articles →
               </Link>

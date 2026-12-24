@@ -22,7 +22,7 @@ const EmailDigestBanner = () => {
   return (
     <section
       aria-labelledby="article-newsletter-heading"
-      className="mx-auto my-10 max-w-2xl rounded border border-paper-500 border-t-2 border-t-ink bg-paper-300 p-5 sm:p-6"
+      className="mx-auto my-10 max-w-2xl lg:max-w-none rounded border border-paper-500 border-t-2 border-t-ink bg-paper-300 p-5 sm:p-6"
     >
       {success ? (
         <div className="flex items-center gap-2 py-2 text-sm font-medium text-ink" role="status">

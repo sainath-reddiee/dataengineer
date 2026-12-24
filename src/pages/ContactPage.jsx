@@ -145,7 +145,7 @@ const ContactPage = () => {
         type="website"
       />
       <div className="pt-4 pb-12 overflow-hidden">
-        <div className="container mx-auto px-6">
+        <div className="container deh-host mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -198,7 +198,7 @@ const ContactPage = () => {
             </div>
           </motion.div>
 
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 mt-16">
+          <div className="deh-frame mx-auto grid lg:grid-cols-2 gap-12 mt-16">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}

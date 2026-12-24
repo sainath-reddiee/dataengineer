@@ -400,9 +400,9 @@ const ComparisonPage = () => {
             </Helmet>
 
             <div className="min-h-screen bg-paper text-ink-body">
-                <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 gap-10 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-12">
-                        <main className="min-w-0">
+                <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
+                        <main className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                             {/* Detail v3: one breadcrumb, title immediately */}
                             <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
@@ -559,13 +559,17 @@ const ComparisonPage = () => {
                                 </p>
                             </div>
 
-                            <U2NextStepLadder kind="compare" links={derivedData.relatedLinks} />
                         </main>
+
+                        {/* Full-frame close: ladder spans the frame below the grid */}
+                        <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">
+                            <U2NextStepLadder kind="compare" links={derivedData.relatedLinks} />
+                        </div>
 
                         {/* Detail v3 rail: TOC, Articles first, siblings
                             disclosure (mobile), other clusters. Static;
                             stacks after content on mobile. */}
-                        <aside className="min-w-0 lg:row-span-2">
+                        <aside className="order-3 mt-10 min-w-0 lg:col-start-2 lg:row-start-1 lg:mt-0">
                             <div className="space-y-8">
                                 <TocRail items={tocItems} />
                                 <ArticlesFirst links={derivedData.relatedLinks} />
@@ -580,7 +584,7 @@ const ComparisonPage = () => {
                         </aside>
 
                         {/* The one dark Weekly block — very end, after related */}
-                        <div className="lg:col-start-1">
+                        <div className="order-4 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0">
                             <DarkNewsletterBlock source="comparison_detail" />
                         </div>
                     </div>

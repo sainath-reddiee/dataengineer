@@ -82,8 +82,8 @@ const RoadmapsHubPage = () => {
         description="Learning roadmaps for data engineers, analytics engineers and data platform engineers, built from tutorials, cheat sheets, tools and practice tests."
         url="/roadmaps"
       />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="px-4 pb-16 pt-10 sm:px-6 lg:px-0">
+        <div className="mx-auto deh-frame">
           <header className="mb-10">
             <p className="kicker mb-3">Learning paths</p>
             <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">Role roadmaps</h1>
