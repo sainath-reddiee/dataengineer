@@ -3323,6 +3323,22 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
   margin-bottom: 0; padding-left: 0;
 }
 .hybrid-related-list, .article-content ul.hybrid-related-list, .article-content ol.hybrid-related-list { list-style: none; padding-left: 0; margin-left: 0; }
+/* In-body injected link blocks + SSG TOC (same leak, hydrated too):
+   these lists sit inside .article-content by construction. */
+.article-toc li, .deh-tool-deep-links li, .deh-cheatsheet-links li,
+.deh-related-compare-reference li, .deh-related-batch-b li,
+.article-content .article-toc li, .article-content .deh-tool-deep-links li,
+.article-content .deh-cheatsheet-links li,
+.article-content .deh-related-compare-reference li,
+.article-content .deh-related-batch-b li {
+  list-style: none; margin-bottom: 0.35rem; padding-left: 0;
+}
+.article-content .article-toc ul, .article-content .deh-tool-deep-links ul,
+.article-content .deh-cheatsheet-links ul,
+.article-content .deh-related-compare-reference ul,
+.article-content .deh-related-batch-b ul {
+  list-style: none; padding-left: 0; margin-left: 0;
+}
 .u2-ladder ol a {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px;
   align-items: baseline; padding: 16px 2px; min-height: 44px; text-decoration: none;
