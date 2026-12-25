@@ -33,6 +33,12 @@
 //            hand-wrote a Query Alive marker into it.
 //   - full:  data-scrolly-story="…"  (SSG-injected static story section;
 //            the React gate host's data-scrolly-placeholder is not a story)
+//   - spine: data-story-spine="chapter" (H2 story spine in-body chapter
+//            kickers, src/utils/articleStory.js). Counted SEPARATELY from
+//            lite: end-matter-only data-story (ladder/related) made
+//            articles look covered while the body carried nothing —
+//            that invisibility is what the spine fixes, so in-body
+//            coverage is its own column and zero in-body articles warn.
 //
 // Owner non-blocking contract (same as verifyScrolly.mjs): coverage is
 // opt-in and must never gate publishing. Zero coverage, a registered
@@ -72,6 +78,8 @@ const warn = (label) => {
 
 const LITE_MARKER = /\bdata-qm-(?:result|count|bar|schema)\b|\bdata-story\s*=/;
 const FULL_MARKER = /\bdata-scrolly-story\s*=\s*["']([^"']*)["']/;
+const SPINE_MARKER = /\bdata-story-spine\s*=\s*["']chapter["']/;
+const END_MATTER_MARKER = /\bdata-story\s*=\s*["'](?:ladder|related)["']/;
 const stripStyleScript = (html) =>
   html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 
@@ -79,11 +87,19 @@ const stripStyleScript = (html) =>
 // marker string at all, so skip the strip/regex work for them.
 function classify(html) {
   if (!html.includes('data-qm-') && !html.includes('data-story') && !html.includes('data-scrolly-story')) {
-    return { lite: false, fullSlug: null };
+    return { lite: false, fullSlug: null, spine: false, endMatterOnly: false };
   }
   const body = stripStyleScript(html);
   const full = body.match(FULL_MARKER);
-  return { lite: LITE_MARKER.test(body), fullSlug: full ? full[1] : null };
+  const spine = SPINE_MARKER.test(body);
+  return {
+    lite: LITE_MARKER.test(body),
+    fullSlug: full ? full[1] : null,
+    spine,
+    // Lite credit earned only at the end of the article (ladder/related)
+    // with no in-body chapter kickers — the pre-spine failure mode.
+    endMatterOnly: !spine && END_MATTER_MARKER.test(body),
+  };
 }
 
 // ---- Registry + kill-switch wiring: the only hard failures ---------------
@@ -141,6 +157,35 @@ hard(
   'SSG wired through registry (getScrollyMeta from ../src/data/scrolly/index.js)',
   /import\s*\{[^}]*getScrollyMeta[^}]*\}\s*from\s*'\.\.\/src\/data\/scrolly\/index\.js'/.test(ssg)
 );
+// H2 story spine wiring: extractor exists, kill switch is a boolean,
+// SSG + React both run the same module, flagship signpost stays deleted
+// (the Interactive story chip on the registered chapter replaces it).
+const spineSrc = read('src/utils/articleStory.js');
+hard('article story spine exists (src/utils/articleStory.js)', Boolean(spineSrc));
+let spineEnabled = null;
+try {
+  const spineMod = await import(path.join(root, 'src/utils/articleStory.js'));
+  spineEnabled = spineMod.ARTICLE_STORY_ENABLED;
+  hard(`ARTICLE_STORY_ENABLED kill switch is a boolean (=${spineEnabled})`, typeof spineEnabled === 'boolean');
+  hard('spine extractor/injector/beats exported',
+    ['extractArticleChapters', 'injectChapterKickers', 'renderStoryBeatsHtml']
+      .every((name) => typeof spineMod[name] === 'function'));
+} catch (err) {
+  hard(`article story spine imports cleanly (${err.message})`, false);
+}
+hard(
+  'SSG wired through spine extractor (../src/utils/articleStory.js)',
+  /from\s*'\.\.\/src\/utils\/articleStory\.js'/.test(ssg) && /injectChapterKickers\(crawlerBody/.test(ssg)
+);
+hard(
+  'ArticlePage wired through spine extractor (@/utils/articleStory)',
+  /from\s*'@\/utils\/articleStory'/.test(articlePage) && /injectChapterKickers\(processedHtml/.test(articlePage)
+);
+hard(
+  'flagship article-top signpost deleted (chip replaces it)',
+  !/jump straight to it/.test(articlePage)
+);
+
 const homePage = read('src/pages/HomePage.jsx') || '';
 hard(
   'HomePage strip wired through registry (selectHomepageStory from @/data/scrolly)',
@@ -185,9 +230,9 @@ function walkHtml(dir, base = dir, out = []) {
 
 const distDir = path.join(root, 'dist');
 const distPages = walkHtml(distDir);
-const rows = new Map(); // type -> { total, lite, full, any }
+const rows = new Map(); // type -> { total, lite, spine, full, any }
 const rowFor = (type) => {
-  if (!rows.has(type)) rows.set(type, { type, total: 0, lite: 0, full: 0, any: 0 });
+  if (!rows.has(type)) rows.set(type, { type, total: 0, lite: 0, spine: 0, endMatterOnly: 0, full: 0, any: 0 });
   return rows.get(type);
 };
 const distFullSlugs = new Set();
@@ -207,7 +252,9 @@ if (distPages.length) {
       warn(`dist page ${rel} unreadable (${err.message}) — counted in total, markers unknown`);
       continue;
     }
-    const { lite, fullSlug } = classify(html);
+    const { lite, fullSlug, spine, endMatterOnly } = classify(html);
+    if (spine) row.spine += 1;
+    if (endMatterOnly) row.endMatterOnly += 1;
     if (lite) {
       row.lite += 1;
       if (type === 'articles' && parts.length >= 3) distLiteArticleSlugs.add(parts[1]);
@@ -226,23 +273,27 @@ if (distPages.length) {
   const row = rowFor('articles');
   row.total = seedPosts.length;
   row.lite = seedLiteSlugs.length;
+  row.spine = 0; // spine is template-injected at SSG time, never in seed
   row.full = enabled ? [...registeredSlugs].filter((s) => seedSlugs.has(s)).length : 0;
   row.any = new Set([...seedLiteSlugs, ...(enabled ? [...registeredSlugs].filter((s) => seedSlugs.has(s)) : [])]).size;
 }
 
 const sortedRows = [...rows.values()].sort((a, b) => b.total - a.total || a.type.localeCompare(b.type));
 const totals = sortedRows.reduce(
-  (acc, r) => ({ total: acc.total + r.total, lite: acc.lite + r.lite, full: acc.full + r.full, any: acc.any + r.any }),
-  { total: 0, lite: 0, full: 0, any: 0 }
+  (acc, r) => ({
+    total: acc.total + r.total, lite: acc.lite + r.lite, spine: acc.spine + r.spine,
+    endMatterOnly: acc.endMatterOnly + r.endMatterOnly, full: acc.full + r.full, any: acc.any + r.any,
+  }),
+  { total: 0, lite: 0, spine: 0, endMatterOnly: 0, full: 0, any: 0 }
 );
 const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : '—');
 
 console.log(`\nStorytelling coverage matrix (source: ${matrixSource}, SCROLLY_ENABLED=${enabled})`);
-console.log('  lite = pages with data-qm-result/count/bar/schema or data-story="…" (Tier 1 template treatment) · full = pages with data-scrolly-story (flagship + mini)');
+console.log('  lite = pages with data-qm-result/count/bar/schema or data-story="…" (Tier 1 template treatment) · spine = pages with in-body chapter kickers (data-story-spine="chapter") · full = pages with data-scrolly-story (flagship + mini)');
 const w = Math.max('content type'.length, ...sortedRows.map((r) => r.type.length), 'TOTAL'.length);
 const line = (type, r) =>
-  `  ${type.padEnd(w)}  ${String(r.lite).padStart(6)}  ${String(r.full).padStart(6)}  ${String(r.any).padStart(6)}  ${String(r.total).padStart(6)}  ${pct(r.any, r.total).padStart(6)}`;
-console.log(`  ${'content type'.padEnd(w)}  ${'lite'.padStart(6)}  ${'full'.padStart(6)}  ${'any'.padStart(6)}  ${'total'.padStart(6)}  ${'cover'.padStart(6)}`);
+  `  ${type.padEnd(w)}  ${String(r.lite).padStart(6)}  ${String(r.spine).padStart(6)}  ${String(r.full).padStart(6)}  ${String(r.any).padStart(6)}  ${String(r.total).padStart(6)}  ${pct(r.any, r.total).padStart(6)}`;
+console.log(`  ${'content type'.padEnd(w)}  ${'lite'.padStart(6)}  ${'spine'.padStart(6)}  ${'full'.padStart(6)}  ${'any'.padStart(6)}  ${'total'.padStart(6)}  ${'cover'.padStart(6)}`);
 for (const r of sortedRows) console.log(line(r.type, r));
 console.log(line('TOTAL', totals));
 
@@ -250,6 +301,13 @@ console.log(line('TOTAL', totals));
 const zeroTypes = sortedRows.filter((r) => r.any === 0).map((r) => r.type);
 if (zeroTypes.length) {
   warn(`no storytelling coverage yet in: ${zeroTypes.join(', ')} (opt-in — add lite markers or register a story; publishing not gated)`);
+}
+const articleRow = rows.get('articles');
+if (matrixSource === 'dist' && spineEnabled && articleRow && articleRow.total > 0 && articleRow.spine === 0) {
+  warn('zero articles carry in-body story spine kickers (data-story-spine="chapter") — storytelling is end-matter only again; check SSG inject + template version (publishing not gated)');
+}
+if (matrixSource === 'dist' && articleRow && articleRow.endMatterOnly > 0) {
+  warn(`${articleRow.endMatterOnly} article(s) earn lite coverage from end-matter only (ladder/related, no in-body kickers) — likely <3 chapters, announcements, or a stale build`);
 }
 if (totals.lite === 0) {
   warn('zero pages carry lite markers (data-qm-result/count/bar/schema or data-story) — lite coverage has not started');

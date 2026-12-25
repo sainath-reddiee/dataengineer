@@ -1,18 +1,24 @@
 /* DataEngineer Hub — Terminal IDE hero (mixed-final Layer B,
-   Phase 2, 24 Dec 2026). Imported by TerminalIde.jsx, so it rides
-   the lazy HomePage chunk only. The SSG shell mirrors this block
-   inline in index.html; keep classes/geometry in sync.
+   Phase 2, 24 Dec 2026; per-tab terminal + Run replay 25 Dec
+   2026). Imported by TerminalIde.jsx, so it rides the lazy
+   HomePage chunk only. The SSG shell mirrors this block inline
+   in index.html; keep classes/geometry in sync.
 
    Final-state-first: the rested IDE is the natural state (prerender,
-   no-JS, reduced motion, save-data). JS only replays the run inside
-   the reserved box. Geometry is exact at every breakpoint so the
-   slot, the IDE and the shell are the same height (CLS 0):
+   no-JS, reduced motion, save-data). JS only replays a tab's run
+   inside the reserved box. Geometry is exact at every breakpoint so
+   the slot, the IDE and the shell are the same height (CLS 0):
    desktop 40+44+168+(32+245+1 pane border)+30 = 560px + 2px IDE
-   border = 562px; mobile 36+44+152+(30+223+1)+30 = 516 + 2 = 518px. */
+   border = 562px; mobile 36+44+152+(30+223+1)+30 = 516 + 2 = 518px.
+   The editor is the flex absorber, so any sub-pixel rounding lands
+   there instead of opening a gap above the pane. Copy overlays the
+   tab bar, Run overlays the pane head; neither takes layout space. */
 
 .deh-term-slot {
   --term-h: 562px;
   --term-title: 40px;
+  --term-editor: 168px;
+  --term-run-top: 247px;
   --term-ide: #FFFAF0;
   --term-bar: #F3EAD9;
   --term-line: #E9DDC7;
@@ -82,7 +88,9 @@ html.dark .deh-term-slot {
 /* tab bar: real <button role=tab> controls (25 Dec 2026; the SSG
    shell mirrors this with non-focusable spans). 44px tall hit
    area = the full tab bar height; Copy overlays the reserved
-   right padding. Only titlebar/pane/status are aria-hidden. */
+   right padding. Only titlebar/pane/status are aria-hidden.
+   Cursor is a button affordance only: shell span tabs keep the
+   default cursor until React replaces them. */
 .deh-term-tabbar {
   flex: none; height: 44px;
   display: flex; align-items: stretch;
@@ -100,10 +108,11 @@ html.dark .deh-term-slot {
   font-size: 12.5px; color: var(--term-muted);
   white-space: nowrap; position: relative;
   border-radius: 9px 9px 0 0;
-  cursor: pointer; touch-action: manipulation;
+  cursor: default; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background 120ms ease-out, color 120ms ease-out;
 }
+button.deh-term-tab { cursor: pointer; }
 .deh-term-tab:not(.deh-term-tab-on):hover {
   color: var(--term-ink); background: rgba(188, 75, 38, 0.08);
 }
@@ -115,16 +124,27 @@ html.dark .deh-term-slot {
 .deh-term-tab-on::after {
   content: ""; position: absolute; left: 12px; right: 12px; top: 0;
   height: 2px; border-radius: 2px; background: var(--term-rust);
+  transform-origin: 0 50%;
+}
+/* Active-tab accent sweeps in on switch (scaleX, left origin);
+   gated on data-tab-switched so first paint never animates. */
+.deh-term-slot[data-tab-switched] .deh-term-tab-on::after {
+  animation: deh-term-accent-in 180ms ease-out;
+}
+@keyframes deh-term-accent-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 /* Inset ring: the tab bar clips overflow, an outset ring would
-   be cut off on the top/sides. */
+   be cut off on the top/sides. Rust, not the pale peach, so the
+   ring reads on the cream bar. */
 .deh-term-tab:focus-visible {
-  outline: 3px solid #E8936F; outline-offset: -3px;
+  outline: 3px solid var(--term-rust); outline-offset: -3px;
 }
 .deh-term-tab-short { display: none; }
 .deh-term-copy {
   position: absolute; z-index: 2;
-  top: var(--term-title); right: 10px;
+  top: calc(var(--term-title) + 1px); right: 10px;
   min-width: 86px; min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center;
   gap: 7px; padding: 6px 11px;
@@ -135,22 +155,51 @@ html.dark .deh-term-slot {
 }
 .deh-term-copy:hover { border-color: var(--term-rust); }
 .deh-term-copy:focus-visible {
-  outline: 3px solid #E8936F; outline-offset: 2px;
+  outline: 3px solid var(--term-rust); outline-offset: 2px;
 }
 .deh-term-copy-done {
   background: var(--term-green); border-color: var(--term-green);
   color: #FFFFFF;
 }
 
+/* Run/Stop: overlays the pane head's right end from outside the
+   aria-hidden pane (44px hit area, centred on the 32px head, so
+   it straddles the editor/pane seam by 6px each way). The head
+   reserves right padding so the note never slides under it. */
+.deh-term-run {
+  position: absolute; z-index: 2;
+  top: var(--term-run-top); right: 10px;
+  min-width: 76px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 6px 12px;
+  border: 1px solid var(--term-line); border-radius: 8px;
+  background: var(--term-ide); color: var(--term-ink);
+  font-family: var(--term-mono); font-size: 12px; cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.deh-term-run:hover { border-color: var(--term-rust); }
+.deh-term-run:focus-visible {
+  outline: 3px solid var(--term-rust); outline-offset: 2px;
+}
+.deh-term-run-stop {
+  border-color: var(--term-rust); color: var(--term-rust);
+}
+
 /* editor (the tabpanel; focusable per APG since it holds no
-   interactive descendants — Copy lives outside it) */
+   interactive descendants — Copy/Run live outside it). Flex
+   absorber: basis is the reserved height, grow/shrink soak up
+   rounding so the pane and status stay pinned. pan-y keeps
+   vertical scroll native while horizontal swipes switch tabs. */
 .deh-term-editor {
-  flex: none; height: 168px;
+  flex: 1 1 var(--term-editor); min-height: 0;
   display: flex;
   font-size: 13px; line-height: 20px; color: var(--term-code);
+  touch-action: pan-y;
 }
 .deh-term-editor:focus-visible {
-  outline: 3px solid #E8936F; outline-offset: -3px;
+  outline: 3px solid var(--term-rust); outline-offset: -3px;
 }
 .deh-term-gutter {
   flex: none; width: 44px;
@@ -167,14 +216,19 @@ html.dark .deh-term-slot {
 .deh-term-code-line {
   white-space: pre; overflow: hidden; text-overflow: ellipsis;
 }
-/* File switch crossfade: 120ms opacity only, and only after the
-   first switch (data-tab-switched) so first paint and the
-   shell -> React swap never animate. Keyed remount per file in
-   TerminalIde.jsx retriggers it. */
-.deh-term-slot[data-tab-switched] .deh-term-code {
-  animation: deh-term-code-in 120ms ease-out;
+/* File switch panel fade: code and terminal body crossfade
+   together (keyed remount per file retriggers it), from a 0.35
+   opacity floor + 2px rise so the swap never blanks. Only after
+   the first switch (data-tab-switched) so first paint and the
+   shell -> React swap never animate. */
+.deh-term-slot[data-tab-switched] .deh-term-code,
+.deh-term-slot[data-tab-switched] .deh-term-body {
+  animation: deh-term-panel-in 140ms ease-out;
 }
-@keyframes deh-term-code-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes deh-term-panel-in {
+  from { opacity: 0.35; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
 .deh-term-k { color: var(--term-rust); font-weight: 600; }
 .deh-term-s { color: var(--term-teal); }
 .deh-term-n { color: var(--term-amber); }
@@ -192,16 +246,18 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
 .deh-term-head {
   height: 32px;
   display: flex; align-items: center; gap: 16px;
-  padding: 0 14px;
+  padding: 0 100px 0 14px;
   font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--term-muted);
 }
 /* Pane head is a plain label, not a tab strip (the old
    Terminal/Problems/Output spans looked clickable and did
-   nothing; Problems/Output are gone, no underline affordance). */
+   nothing; Problems/Output are gone, no underline affordance).
+   The note names the active tab's terminal target. */
 .deh-term-head-on { color: var(--term-rust); font-weight: 600; }
 .deh-term-head-note {
   margin-left: auto; letter-spacing: 0; text-transform: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .deh-term-body {
   height: 245px;
@@ -250,9 +306,21 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
 }
 @keyframes deh-term-pulse { 50% { opacity: 0.25; transform: scale(0.75); } }
 
+/* 641–700px: full paths + Copy no longer fit side by side, so
+   short labels take over before the mobile layout does. */
+@media (min-width: 641px) and (max-width: 700px) {
+  .deh-term-tab { padding: 0 10px; }
+  .deh-term-tab-full { display: none; }
+  .deh-term-tab-short { display: inline; }
+}
+
 /* mobile: same boxes, re-reserved (36+44+152+254+30 + border = 518) */
 @media (max-width: 640px) {
-  .deh-term-slot { --term-h: 518px; --term-title: 36px; margin-top: 30px; }
+  .deh-term-slot {
+    --term-h: 518px; --term-title: 36px;
+    --term-editor: 152px; --term-run-top: 226px;
+    margin-top: 30px;
+  }
   /* All three tabs stay visible: short labels, flex shares sized
      to label length (pipeline.py / orders.sql / dag.py), centred.
      Right padding reserves the 44px icon-only Copy button. */
@@ -267,23 +335,45 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
   .deh-term-tab-short { display: inline; }
   .deh-term-copy { min-width: 44px; padding: 6px 9px; }
   .deh-term-copy-lbl { display: none; }
-  .deh-term-editor { height: 152px; font-size: 12px; line-height: 18px; }
+  .deh-term-editor { font-size: 12px; line-height: 18px; }
   .deh-term-gutter { width: 36px; padding-top: 13px; }
   .deh-term-code { padding: 13px 12px 0; }
-  .deh-term-head { height: 30px; }
+  .deh-term-head { height: 30px; padding-right: 86px; }
+  /* Note + Run + Terminal cannot share a phone-width head; the
+     status bar already carries the per-tab result. */
+  .deh-term-head-note { display: none; }
+  .deh-term-run { min-width: 66px; padding: 6px 9px; }
   .deh-term-body {
     height: 223px; padding: 6px 12px;
     font-size: 11px; line-height: 17.5px;
   }
+  /* Branch + stack label + Ln/UTF-8 go; tighter gap/font so the
+     per-tab result and language never clip. */
+  .deh-term-status { gap: 10px; padding: 0 12px; font-size: 11px; }
+  .deh-term-status-branch,
   .deh-term-status-hide { display: none; }
+}
+
+/* 320px phones: smaller tab type, near-zero tab padding and
+   label-proportioned flex shares so pipeline.py / orders.sql /
+   dag.py all fit beside the icon Copy without ellipsis. */
+@media (max-width: 380px) {
+  .deh-term-tabbar { padding: 0 56px 0 4px; }
+  .deh-term-tab { padding: 0 2px; font-size: 10.5px; }
+  .deh-term-tab:nth-child(1) { flex-grow: 1.25; }
+  .deh-term-tab:nth-child(2) { flex-grow: 1.1; }
+  .deh-term-tab:nth-child(3) { flex-grow: 0.7; }
+  .deh-term-status { gap: 8px; padding: 0 10px; font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .deh-term-cursor,
   .deh-term-slot[data-playing] .deh-term-line,
   .deh-term-slot[data-playing] .deh-term-run-dot,
-  .deh-term-slot[data-tab-switched] .deh-term-code {
+  .deh-term-slot[data-tab-switched] .deh-term-code,
+  .deh-term-slot[data-tab-switched] .deh-term-body,
+  .deh-term-slot[data-tab-switched] .deh-term-tab-on::after {
     animation: none !important;
   }
-  .deh-term-copy, .deh-term-tab { transition: none; }
+  .deh-term-copy, .deh-term-run, .deh-term-tab { transition: none; }
 }

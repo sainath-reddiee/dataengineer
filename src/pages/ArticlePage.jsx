@@ -44,6 +44,9 @@ import { splitArticleHtmlAtDiagram } from '@/utils/articleDiagramHtml';
 // imports inside ScrollyGate below, so non-flagship articles never load
 // a byte of scrolly JS. See src/data/scrolly/index.js.
 import { getScrollyMeta } from '@/data/scrolly';
+// H2 story spine (visible chapters/beats on every article); same
+// extractor the SSG bakes with, so React and static HTML agree.
+import { extractArticleChapters, injectChapterKickers } from '@/utils/articleStory';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
@@ -527,6 +530,37 @@ function ScrollyStaticFallback({ story }) {
   );
 }
 
+// Engine+story loads are cached per slug so the flagship idle preload
+// and the near-viewport load share one import. A rejected load is
+// evicted so a later attempt can retry; failures still degrade to the
+// static stack in the caller, never to the stale-chunk reload.
+const scrollyLoadCache = new Map();
+function loadScrolly(meta) {
+  if (!scrollyLoadCache.has(meta.slug)) {
+    const promise = (async () => {
+      const releaseReloadHold = holdStaleChunkReload();
+      try {
+        const loader = scrollyStoryLoaders[`../data/scrolly/${meta.slug}.json`];
+        if (!loader) throw new Error(`No scrolly story data for ${meta.slug}`);
+        const [engine, storyModule] = await Promise.all([
+          import('@/components/scrolly/ScrollyStory'),
+          loader(),
+        ]);
+        const story = storyModule?.default || storyModule;
+        if (!engine?.default || !story?.chapters?.length) {
+          throw new Error(`Malformed scrolly story for ${meta.slug}`);
+        }
+        return { Component: engine.default, story };
+      } finally {
+        releaseReloadHold();
+      }
+    })();
+    promise.catch(() => scrollyLoadCache.delete(meta.slug));
+    scrollyLoadCache.set(meta.slug, promise);
+  }
+  return scrollyLoadCache.get(meta.slug);
+}
+
 const ScrollyGate = ({ meta, staticHtml }) => {
   const hostRef = useRef(null);
   const [loaded, setLoaded] = useState(null);
@@ -548,6 +582,29 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     return reduced || !('IntersectionObserver' in window);
   });
 
+  // Flagship only: preload engine + story JSON at idle so the morph is
+  // ready before the reader arrives (the static stack is already the
+  // complete story; this only removes the enhancement wait). Minis
+  // stay strictly near-viewport. Reduced-motion / no-IO readers never
+  // download the engine, preload included.
+  useEffect(() => {
+    if (meta.tier === 'mini' || staticOnly || loaded) return undefined;
+    const reduced = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) return undefined;
+    let idleId = 0;
+    const preload = () => { loadScrolly(meta).catch(() => {}); };
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(preload, { timeout: 2000 });
+    } else {
+      idleId = window.setTimeout(preload, 300);
+    }
+    return () => {
+      if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      window.clearTimeout(idleId);
+    };
+  }, [meta, staticOnly, loaded]);
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host || loaded || failed || staticOnly) return undefined;
@@ -565,26 +622,14 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     let cancelled = false;
     let idleId = 0;
     const load = async () => {
-      const releaseReloadHold = holdStaleChunkReload();
       try {
-        const loader = scrollyStoryLoaders[`../data/scrolly/${meta.slug}.json`];
-        if (!loader) throw new Error(`No scrolly story data for ${meta.slug}`);
-        const [engine, storyModule] = await Promise.all([
-          import('@/components/scrolly/ScrollyStory'),
-          loader(),
-        ]);
-        const story = storyModule?.default || storyModule;
-        if (!engine?.default || !story?.chapters?.length) {
-          throw new Error(`Malformed scrolly story for ${meta.slug}`);
-        }
-        if (!cancelled) setLoaded({ Component: engine.default, story });
+        const result = await loadScrolly(meta);
+        if (!cancelled) setLoaded(result);
       } catch (err) {
         // Static stack (or plain article) stays. Never rethrow: an
         // unhandled rejection would trip the stale-chunk reload.
         console.warn('[scrolly] story failed to load, keeping static article', err);
         if (!cancelled) setFailed(true);
-      } finally {
-        releaseReloadHold();
       }
     };
 
@@ -592,14 +637,20 @@ const ScrollyGate = ({ meta, staticHtml }) => {
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        // Defer to idle so the engine never competes with content paint.
-        if ('requestIdleCallback' in window) {
-          idleId = window.requestIdleCallback(load, { timeout: 1500 });
+        // Mobile: load immediately — requestIdleCallback can starve on
+        // a busy phone and the reader is already approaching the story.
+        // Desktop defers to idle so the engine never competes with paint.
+        const isMobile = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(max-width: 899px)').matches;
+        if (isMobile) {
+          load();
+        } else if ('requestIdleCallback' in window) {
+          idleId = window.requestIdleCallback(load, { timeout: 800 });
         } else {
           idleId = window.setTimeout(load, 200);
         }
       },
-      { rootMargin: '600px 0px' }
+      { rootMargin: '1200px 0px' }
     );
     observer.observe(host);
     return () => {
@@ -646,7 +697,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     };
   }, [meta, staticHtml, loaded, failed, staticOnly, fallbackStory, fallbackFailed]);
 
-  // Anchor target for the article-top signpost; present in every state
+  // Anchor target for the beats/kicker Interactive story chip; present in every state
   // so the link never dangles. scroll-mt clears the fixed header.
   const hostId = `ds-${meta.slug}`;
   // Reserved live-path geometry scales with tier: a Tier 2 mini
@@ -707,7 +758,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     );
   }
   // Live path only: reserve approximate static-story geometry so the
-  // enhancement (gated 600px before the viewport) shifts nothing visible.
+  // enhancement (gated 1200px before the viewport) shifts nothing visible.
   return (
     <div
       ref={hostRef}
@@ -904,25 +955,45 @@ const ArticlePage = () => {
     return () => { cancelled = true; };
   }, [post, slug]);
 
-  const headings = useMemo(() => extractHeadings(processedHtml), [processedHtml]);
 
   // Interactive diagram for flagship articles (src/data/articleDiagrams.js).
   // On a cold load the SSG static figure is inside processedHtml; the split
   // cuts it out so the interactive version takes its exact place. On the
   // live WordPress path the split falls back to the anchor heading.
   const diagramSpec = isAnnouncement ? null : getArticleDiagram(slug);
-  const diagramSplit = useMemo(
-    () => (diagramSpec ? splitArticleHtmlAtDiagram(processedHtml, diagramSpec) : null),
-    [processedHtml, diagramSpec]
-  );
 
   // Phase 3 scrollytelling flagship (registry opt-in only). Takes
   // precedence over the interactive diagram if a slug ever appears in
   // both registries — one spectacle per article (verifyScrolly warns).
   const scrollyMeta = isAnnouncement ? null : getScrollyMeta(slug);
+  // H2 story spine: chapters/beats/kickers from the same extractor the
+  // SSG bakes with. A registered story marks its anchor chapter with
+  // the Interactive story chip (beats + kicker) — that chip replaces
+  // the old flagship article-top signpost. Announcements stay plain;
+  // <3 chapters degrades inside the extractor/injector.
+  const interactiveStory = scrollyMeta
+    ? { anchorHeading: scrollyMeta.anchorHeading, href: `#ds-${scrollyMeta.slug}`, title: scrollyMeta.title }
+    : null;
+  const storyChapters = useMemo(
+    () => (isAnnouncement ? [] : extractArticleChapters(processedHtml, { interactive: interactiveStory })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- interactiveStory derives from scrollyMeta
+    [processedHtml, scrollyMeta, isAnnouncement]
+  );
+  const storyHtml = useMemo(
+    () => (isAnnouncement ? processedHtml : injectChapterKickers(processedHtml, { interactive: interactiveStory })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- interactiveStory derives from scrollyMeta
+    [processedHtml, scrollyMeta, isAnnouncement]
+  );
+  const headings = useMemo(() => extractHeadings(storyHtml), [storyHtml]);
+  // Diagram split on kickered HTML so chapter numbering stays global
+  // across both halves (the split only cuts at a figure/first h2).
+  const diagramSplit = useMemo(
+    () => (diagramSpec ? splitArticleHtmlAtDiagram(storyHtml, diagramSpec) : null),
+    [storyHtml, diagramSpec]
+  );
   const scrollySplit = useMemo(
-    () => (scrollyMeta ? splitArticleHtmlAtScrolly(processedHtml, scrollyMeta) : null),
-    [processedHtml, scrollyMeta]
+    () => (scrollyMeta ? splitArticleHtmlAtScrolly(storyHtml, scrollyMeta) : null),
+    [storyHtml, scrollyMeta]
   );
 
   useEffect(() => {
@@ -1143,26 +1214,8 @@ const ArticlePage = () => {
             </div>
 
             <div className="article-spread-body">
-              {/* Flagship signpost (Tier 3 only; a Tier 2 mini is met in
-                  place, never announced at the top): only when the split
-                  found the story's anchor, so the jump target exists. */}
-              {scrollyMeta && scrollyMeta.tier !== 'mini' && scrollySplit && (
-                <p className="mb-6 border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">
-                    Interactive story
-                  </span>{' '}
-                  This article includes a scroll-through worked example,{' '}
-                  <a
-                    href={`#ds-${scrollyMeta.slug}`}
-                    className="font-semibold text-rust-600 underline decoration-rust-200 underline-offset-2"
-                  >
-                    “{scrollyMeta.title}”
-                  </a>{' '}
-                  — jump straight to it, or read on and meet it in place.
-                </p>
-              )}
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
-              <TableOfContents headings={headings} placement="strip" />
+              <TableOfContents headings={headings} chapters={storyChapters} placement="strip" />
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
@@ -1182,7 +1235,7 @@ const ArticlePage = () => {
                   </div>
                 ) : (
                   <div
-                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : processedHtml) : processedHtml }}
+                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : storyHtml) : storyHtml }}
                     className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}
                   />
                 )}
@@ -1238,7 +1291,7 @@ const ArticlePage = () => {
             )}
 
             <aside className="article-spread-rail">
-              <TableOfContents headings={headings} placement="rail" />
+              <TableOfContents headings={headings} chapters={storyChapters} placement="rail" />
             </aside>
           </div>
 

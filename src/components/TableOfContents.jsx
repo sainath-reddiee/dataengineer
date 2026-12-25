@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- exports helpers/hooks alongside components on purpose */
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { List, ChevronDown, ChevronUp } from 'lucide-react';
+import { MIN_CHAPTERS, selectStoryBeats } from '@/utils/articleStory';
 
 /**
  * Extracts h2 and h3 headings from HTML content string.
@@ -43,16 +44,25 @@ function stageLabel(index) {
   return String(index + 1).padStart(2, '0');
 }
 
-const TableOfContents = ({ headings = [], placement = 'both' }) => {
+const TableOfContents = ({ headings = [], chapters = null, placement = 'both' }) => {
   const [activeId, setActiveId] = useState('');
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [marker, setMarker] = useState(null);
   const listRef = useRef(null);
   const markerReady = useRef(false);
+  // H2 story spine: when chapters are extracted, rail/strip follow the
+  // chapter list (utility/end-matter h2s excluded, numbers match the
+  // in-body kickers). Below MIN_CHAPTERS the spine degrades and the
+  // plain heading TOC below is the fallback.
+  const spineChapters = Array.isArray(chapters) && chapters.length >= MIN_CHAPTERS ? chapters : null;
   const sections = useMemo(
-    () => headings.filter((heading) => heading.level === 2),
-    [headings]
+    () => (spineChapters
+      ? spineChapters.map((c) => ({ id: c.id, text: c.heading, level: 2, number: c.number, total: c.total }))
+      : headings.filter((heading) => heading.level === 2)),
+    [headings, spineChapters]
   );
+  const beats = useMemo(() => (spineChapters ? selectStoryBeats(spineChapters) : []), [spineChapters]);
+  const [showAllChapters, setShowAllChapters] = useState(false);
 
   useEffect(() => {
     if (sections.length === 0) return undefined;
@@ -99,7 +109,7 @@ const TableOfContents = ({ headings = [], placement = 'both' }) => {
     return undefined;
   }, [activeId, sections, placement]);
 
-  if (sections.length < 3) return null;
+  if (!spineChapters && sections.length < 3) return null;
 
   const jumpToHeading = (event, id, closeMobile = false) => {
     event.preventDefault();
@@ -122,7 +132,7 @@ const TableOfContents = ({ headings = [], placement = 'both' }) => {
           aria-label="Table of contents"
           className="article-toc-rail sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto"
         >
-          <p className="article-toc-kicker">On this page</p>
+          <p className="article-toc-kicker">{spineChapters ? `Chapters · ${spineChapters.length}` : 'On this page'}</p>
           <div className="article-toc-track">
             {marker && (
               <span
@@ -152,7 +162,77 @@ const TableOfContents = ({ headings = [], placement = 'both' }) => {
         </nav>
       )}
 
-      {showStrip && (
+      {showStrip && spineChapters && (
+        <nav
+          aria-label={`The story in ${beats.length === 3 ? 'three' : 'four'} beats`}
+          className="article-story-beats"
+          data-story="beats"
+          data-story-spine="beats"
+        >
+          <p className="article-story-beats-kicker">
+            The story in {beats.length === 3 ? 'three' : 'four'} beats · {spineChapters.length} chapters
+          </p>
+          <ol className="article-story-beats-list">
+            {beats.map((chapter) => (
+              <li key={chapter.id}>
+                <a
+                  href={`#${chapter.id}`}
+                  onClick={(event) => jumpToHeading(event, chapter.id, false)}
+                  className="article-story-beat"
+                >
+                  <span className="article-story-beat-chapter">{chapter.label}</span>
+                  <span className="article-story-beat-heading">{chapter.heading}</span>
+                  {chapter.firstSentence && (
+                    <span className="article-story-beat-sentence">{chapter.firstSentence}</span>
+                  )}
+                  {chapter.interactive && (
+                    <span className="article-story-chip">
+                      Interactive story{chapter.interactiveTitle ? `: ${chapter.interactiveTitle}` : ''}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <div className="article-story-all">
+            <button
+              type="button"
+              aria-expanded={showAllChapters}
+              aria-controls="article-story-all-list"
+              onClick={() => setShowAllChapters(!showAllChapters)}
+              className="article-story-all-toggle"
+            >
+              All {spineChapters.length} chapters
+              {showAllChapters ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            {showAllChapters && (
+              <ul id="article-story-all-list" className="article-toc-strip-list">
+                {spineChapters.map((chapter) => (
+                  <li key={chapter.id}>
+                    <a
+                      href={`#${chapter.id}`}
+                      onClick={(event) => jumpToHeading(event, chapter.id, false)}
+                      className={activeId === chapter.id ? 'is-active' : undefined}
+                    >
+                      <span className="article-toc-index">{stageLabel(chapter.number - 1)}</span>
+                      <span className="article-toc-label">{chapter.heading}</span>
+                      {chapter.interactive && (
+                        <span className="article-story-chip">Interactive story</span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </nav>
+      )}
+
+      {showStrip && !spineChapters && (
         <nav aria-label="Table of contents" className="article-toc-strip">
           <button
             type="button"

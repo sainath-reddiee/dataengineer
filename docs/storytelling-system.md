@@ -14,7 +14,7 @@ and correct with the story deleted.
 | What | Ambient motion (magnetic cards, view transitions, eclipse theme toggle, query/hero motion, tap feedback) **plus story-lite scroll reveal**: template-applied `[data-story]` units on every content type (`src/motion/storyLite.js`, `src/hooks/useStoryLite.js`, `src/story-lite.css`, SSG mirror in `generateStaticPagesIncremental.js`) | 2–3 stage before→after worked example inside one article | 4+ chapter scrollytelling spectacle |
 | Opt-in | None — sitewide, no per-article work | Registry entry `tier: 'mini'` | Registry entry `tier: 'flagship'` |
 | Authoring cost | Zero | One small JSON, numbers lifted from the article | One JSON + homepage strip copy |
-| Placement | Everywhere | In-article only, after its anchor heading. **No** article-top signpost, **no** homepage strip | In-article + article-top signpost + homepage story strip |
+| Placement | Everywhere, **plus the H2 story spine on every article** (below) | In-article only, after its anchor heading. **No** article-top signpost, **no** homepage strip; Interactive story chip on its anchor chapter (beats + kicker) | In-article + homepage story strip; Interactive story chip on its anchor chapter (beats + kicker). **No article-top signpost** (deleted 25 Dec — the chip replaced it) |
 | Engine | `src/motion/*` | Same scrolly engine as Tier 3 (`src/components/scrolly/ScrollyStory.jsx`) | Same |
 | Live examples | — | `sql-window-frames-rows-range-groups-exclude` (3 stages) | `grain-and-join-fanout-sql-duplicate-rows-metrics` (5 chapters) |
 
@@ -24,6 +24,56 @@ a signpost, or homepage promotion, it is Tier 3 — promote it deliberately,
 don't stretch a mini. A mini declared outside 2–3 chapters is an authoring
 error: `getScrollyMeta` returns `null` and the article publishes plain
 (degrade, never block).
+
+## H2 story spine — visible storytelling on every article (25 Dec 2026)
+
+Owner correction: articles were never broken, the storytelling was
+invisible — SSG articles carried `data-story` only on end-matter
+(ladder/related), in-body count 0, and the Tier 1 fade is unlabelled.
+The spine makes the story visible in the body, derived from the
+article as written. **No authoring, no invented copy**: headings and
+sentences are verbatim from the article.
+
+- **Layer A — chapter kickers.** Before every body `h2`:
+  `Chapter NN/NN`, progress ticks (filled up to the current chapter),
+  and an artifact chip counting what the chapter contains
+  (`2 code · 1 table · 1 figure`, non-zero kinds only). The `h2`
+  gains `data-story="section"` + `data-chapter`, so in-body reveal is
+  labelled, not just end-matter. Exclusions: utility/end-matter
+  headings (TL;DR, Key Takeaways, FAQ, Try it in the tool, Keep the
+  reference open, related/keep-exploring/next-step, Cite this
+  article, references, …), `data-story-spine="off"`, headings inside
+  a scrolly section, and empty/<3-char headings. Conclusion *is* a
+  chapter.
+- **Layer B — the story in four beats**, replacing the TOC strip:
+  up to four evenly spaced chapters (first and last included), each
+  the verbatim heading + verbatim first sentence of that chapter,
+  anchored to the heading. `All N chapters` expands the full chapter
+  list (React button / SSG `<details>`). The desktop rail lists the
+  same chapters with the same numbers as the kickers.
+- **Interactive story chip.** A registered Tier 2/3 story marks its
+  anchor chapter with an `Interactive story: <title>` chip in the
+  beats, the all-chapters list, and that chapter's kicker (kicker
+  chip links to `#ds-<slug>`). This replaces the flagship
+  article-top signpost, which is deleted.
+- **One extractor, two renderers** — `src/utils/articleStory.js`
+  (`extractArticleChapters` / `injectChapterKickers` /
+  `renderStoryBeatsHtml`). SSG bakes kickers + beats into the article
+  HTML (`generateStaticPagesIncremental.js`, template v42; beats sit
+  after Key Takeaways, matching React); React runs the same functions
+  on live or SSG HTML. Injection is idempotent (existing kickers are
+  stripped first), so hydration never doubles them. CSS lives in
+  `src/story-lite.css` with an inline SSG mirror in `SHELL_UX_CSS`.
+- **Degrade + kill switch.** Fewer than 3 body chapters → plain
+  article, legacy TOC strip/rail. Announcements stay plain.
+  `ARTICLE_STORY_ENABLED = false` in `articleStory.js` reverts every
+  article (kickers stripped even from SSG-baked HTML, no beats) —
+  independent of the Tier 2/3 `SCROLLY_ENABLED` switch. Malformed
+  input returns the article untouched; publishing never waits.
+- **Coverage honesty.** `verifyStorytellingCoverage.mjs` counts
+  in-body spine (`data-story-spine="chapter"`) as its own column,
+  separate from lite/end-matter, and warns when zero articles carry
+  it or when articles earn lite credit from end-matter only.
 
 ## How a story reaches the reader (all tiers 2–3, one pipeline)
 
@@ -40,8 +90,13 @@ error: `getScrollyMeta` returns `null` and the article publishes plain
 3. **React gate** — `ScrollyGate` in `src/pages/ArticlePage.jsx` cuts the
    static section out of the article HTML and re-renders it verbatim, then
    lazily loads engine + story JSON (dynamic import + `import.meta.glob`)
-   only when the story is within 600px of the viewport and the browser is
-   idle. Non-story articles load zero scrolly JS beyond the registry.
+   when the story is within 1200px of the viewport. Flagships also
+   preload engine + JSON at idle after mount (shared cached import, so
+   the enhancement is ready before arrival; minis stay near-viewport
+   only). On mobile (≤899px) the near-viewport load fires immediately —
+   no `requestIdleCallback` delay, which can starve on a busy phone;
+   desktop defers to idle. Non-story articles load zero scrolly JS
+   beyond the registry.
 4. **Engine** — sticky morphing stage panel, chapter dots, KPI count-up.
    Reduced motion / no `IntersectionObserver` / chunk failure → static
    stack stays (live-WP path renders the JSON statically, engine never
@@ -193,8 +248,10 @@ story file. Examples live in this doc.
 - **Static first.** Full chapters + stage data in SSG HTML, reading order
   chapter→stage in the DOM (mobile animated order is CSS-only). Chapter
   headings are styled `<p>`, never `h2`/`h3`.
-- **Lazy and local.** Engine + story JSON load only on story routes, only
-  near the viewport, at idle; chunk failure is caught locally and must
+- **Lazy and local.** Engine + story JSON load only on story routes:
+  flagship preloads at idle, minis load near the viewport (1200px
+  gate; mobile loads immediately, desktop at idle); chunk failure is
+  caught locally and must
   not trip the stale-chunk reload. `ScrollyStory` stays out of Vite
   `modulePreload`.
 - **Motion is opt-out by OS.** `prefers-reduced-motion` → static stack,
@@ -203,7 +260,9 @@ story file. Examples live in this doc.
   text stays selectable, print is the stacked layout.
 - **Kill switch.** `SCROLLY_ENABLED = false` in the registry reverts
   every tier-2/3 article to plain (SSG injects nothing, React loads
-  nothing, homepage strip hides). No content is lost.
+  nothing, homepage strip hides). No content is lost. The H2 spine
+  has its own switch, `ARTICLE_STORY_ENABLED` in
+  `src/utils/articleStory.js`.
 - **Budgets.** Registry bytes ship on every article; the largest story
   JSON counts against the flagship route. `verifyMotionSystem.js` caps
   both — a mini that outgrows the flagship JSON is a flagship, price it
@@ -293,7 +352,7 @@ visible and selectable.
 
 | Case | Behaviour | Evidence |
 |---|---|---|
-| Validator coverage gaps | `verifyStorytellingCoverage.mjs` warns, never gates: lite counts `data-qm-*` **and** template `data-story="…"`; full counts `data-scrolly-story` (flagship + mini). Category/tag-archive/home rows may legitimately sit at/near zero | matrix in `build:verify` |
+| Validator coverage gaps | `verifyStorytellingCoverage.mjs` warns, never gates: lite counts `data-qm-*` **and** template `data-story="…"`; spine counts in-body `data-story-spine="chapter"` separately and warns at zero articles / end-matter-only lite; full counts `data-scrolly-story` (flagship + mini). Category/tag-archive/home rows may legitimately sit at/near zero | matrix in `build:verify` |
 | Kill switch | `SCROLLY_ENABLED=false` reverts every tier-2/3 article to plain (SSG injects nothing, React loads nothing, strip hides); mini outside 2–3 chapters and unknown slugs resolve to `null` | registry unit check |
 | Homepage strip | Flagship only; a mini never appears even with strip fields present, and a flagship already on the front page is excluded | registry unit check + I12 |
 | Fallback | Missing JSON / renamed anchor / malformed story → warning + plain article, publish never blocked | SSG code paths above |

@@ -277,7 +277,7 @@ for (const [re, m] of [
   [/\.deh-term-tab \{[^}]*min-height: 44px/, 'tab 44px hit area'],
   [/\.deh-term-tab:focus-visible/, 'tab focus-visible ring'],
   [/\.deh-term-tab:not\(\.deh-term-tab-on\):active/, 'tab active feedback'],
-  [/deh-term-code-in 120ms/, 'code crossfade 120ms'],
+  [/deh-term-panel-in 140ms/, 'panel crossfade 140ms'],
   [/prefers-reduced-motion[\s\S]*data-tab-switched\] \.deh-term-code/,
     'crossfade reduced-motion guard'],
   [/\.deh-term-tab-full \{ display: none; \}/, 'mobile short labels'],

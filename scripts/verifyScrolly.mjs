@@ -72,7 +72,7 @@ hard(
   /import\('@\/components\/scrolly\/ScrollyStory'\)/.test(articlePage)
 );
 hard('story JSON loads via lazy glob loaders', /import\.meta\.glob\('\.\.\/data\/scrolly\/\*\.json'\)/.test(articlePage));
-hard('gate observes with rootMargin 600px', /rootMargin:\s*'600px/.test(articlePage));
+hard('gate observes with rootMargin 1200px', /rootMargin:\s*'1200px/.test(articlePage));
 hard('gate defers to idle', /requestIdleCallback/.test(articlePage));
 hard(
   'chunk failure caught locally (no rethrow into stale-chunk reload)',
@@ -114,7 +114,7 @@ hard(
   /ds-chapter-heading/.test(engine) && !/<h[23][\s>]/.test(engine)
 );
 const css = read('src/components/scrolly/scrolly.css') || '';
-hard('css caps mobile sheet at 52svh incl. dots', /52svh/.test(css));
+hard('css caps mobile sheet at 46svh incl. dots', /46svh/.test(css));
 hard('css honours prefers-reduced-motion', /prefers-reduced-motion: reduce/.test(css));
 hard('css has print stacked layout', /@media print/.test(css));
 hard('css has no scroll-snap/lock', !/scroll-snap|overflow:\s*hidden[^}]*body/.test(css));
@@ -140,14 +140,14 @@ const mobileBlock = (() => {
 })();
 hard('css has a ≤899px block', mobileBlock.length > 0);
 hard(
-  'mobile .ds-anim grid is flex column',
-  /\.deh-scrolly\.ds-anim \.ds-grid\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(mobileBlock)
+  'mobile grid is flex column (static=anim geometry)',
+  /\.deh-scrolly \.ds-grid\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(mobileBlock)
 );
 const stageOrder = mobileBlock.match(
-  /\.deh-scrolly\.ds-anim \.ds-stage\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\)/
+  /\.deh-scrolly \.ds-stage\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\)/
 );
 const chapterOrder = mobileBlock.match(
-  /\.deh-scrolly\.ds-anim \.ds-chapter\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\s*\+\s*(\d+)\)/
+  /\.deh-scrolly \.ds-chapter\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\s*\+\s*(\d+)\)/
 );
 hard('mobile animated stage order = --ds-i * 2', Boolean(stageOrder) && stageOrder[1] === '2');
 hard(
@@ -178,8 +178,8 @@ hard(
     (mobileBlock.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 2
 );
 hard(
-  'no static (non-.ds-anim) stage/chapter order rule',
-  !/\.deh-scrolly \.ds-(stage|chapter)\s*\{\s*order:/.test(css)
+  'static order = anim order (in-view enhance, CLS 0)',
+  /\.deh-scrolly \.ds-stage\s*\{\s*order:/.test(css)
 );
 hard(
   'print resets order to DOM sequence',
@@ -215,9 +215,8 @@ hard(
   /loadFallback/.test(articlePage) && /setFallbackStory\(story\)/.test(articlePage)
 );
 hard(
-  'article-top signpost links to the gate host anchor',
-  /href=\{`#ds-\$\{scrollyMeta\.slug\}`\}/.test(articlePage) &&
-    /const hostId = `ds-\$\{meta\.slug\}`/.test(articlePage)
+  'story chip links to gate host anchor, no signpost section',
+  /const hostId = `ds-\$\{meta\.slug\}`/.test(articlePage)
 );
 
 // ---- Story data: warnings only, never gates --------------------------------

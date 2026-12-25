@@ -1,58 +1,12 @@
 // src/components/TerminalIde.jsx - Terminal IDE hero (mixed-final
-// Layer B, Phase 2, 24 Dec 2026; real file tabs 25 Dec 2026).
+// Layer B, Phase 2, 24 Dec 2026; real file tabs 25 Dec 2026;
+// per-tab terminal + Run replay 25 Dec 2026).
 // Cream IDE on the ink cover, below the CTAs, above the byline.
 // Imported by Hero.jsx only, so the component + terminal.css ride
 // the lazy HomePage chunk.
-//
-// Final-state-first: the default render IS the rested run, so
-// prerender, no-JS, reduced motion and save-data all show the
-// finished IDE with zero layout shift (slot height is reserved in
-// terminal.css; the SSG shell in index.html mirrors this markup
-// with non-focusable span tabs). On a real load the terminal
-// sequence replays once per session (sessionStorage
-// deh-term-played), after the hero cinema, pausing offscreen or
-// hidden; too-late mounts stay rested. Any tap or focus inside
-// snaps the terminal to the rested state.
-//
-// Tabs are real controls (APG tab pattern, automatic activation,
-// roving tabindex): role=tablist/tab/tabpanel, arrows/Home/End.
-// Only the decorative chrome is aria-hidden (titlebar, terminal
-// pane, status bar) — no focusable element sits inside an
-// aria-hidden subtree; an sr-only summary covers the terminal run.
-// Copy copies the active file. Default tab: models/orders.sql.
-//
-// Story order is the logical pipeline order: Airflow trigger ->
-// dbt run -> Snowflake query -> Airflow success. Numbers reconcile:
-// 1,240 + 980 + 760 = 2,980 orders; $184,200 + $142,600 + $109,400
-// = $436,200. No dates, no undefined helpers.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import '../terminal.css';
 
-// [kind, text]; kind: cmd (prompt + command), ok, dim, head, row,
-// rest (bare prompt + cursor). This is the rested final state.
-const FINAL_LINES = [
-  ['cmd', 'airflow dags trigger orders_pipeline'],
-  ['ok', '✓ DAG run queued · extract → dbt → check'],
-  ['cmd', 'dbt run --select orders'],
-  ['dim', '1 of 1 OK created sql table model orders [SUCCESS in 4.21s]'],
-  ['ok', 'Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1'],
-  ['cmd', 'snowsql -q "select * from orders"'],
-  ['head', 'REGION    ORDERS    REVENUE'],
-  ['row', 'AMER       1,240    $184,200'],
-  ['row', 'APAC         980    $142,600'],
-  ['row', 'EMEA         760    $109,400'],
-  ['ok', '✓ orders_pipeline succeeded · 3 rows · $436,200'],
-  ['rest', ''],
-];
-const FINAL_STATUS = '✓ orders_pipeline succeeded';
-
-// The three pipeline files, 7 lines each. A line is a list of
-// tokens: a plain string, or [class, text] for syntax colour
-// (k keyword, s string, n number, f function, c comment).
-// copyText is derived from the same tokens, so Copy can never
-// drift from what is on screen. short is the mobile tab label
-// (all three tabs stay visible at 320px; the full path is the
-// tab's aria-label and shows in the titlebar when active).
 const plainText = (lines) =>
   lines
     .map((line) =>
@@ -71,6 +25,26 @@ const FILES = [
       ['    ', ['k', 'with'], ' ', ['f', 'connect'], '(**SNOWFLAKE) ', ['k', 'as'], ' conn:'],
       ['        conn.', ['f', 'cursor'], '().', ['f', 'executemany'], '(INSERT_SQL, rows)'],
     ],
+    term: {
+      note: 'stg_orders',
+      status: '✓ 2,980 rows in staging',
+      startStatus: 'loading orders…',
+      stages: { 8: 'checking staging…' },
+      lines: [
+        ['cmd', 'python -c "import pipeline; pipeline.load_orders()"'],
+        ['dim', 'load_orders() · API → stg_orders'],
+        ['cmd', 'snowsql -q "select region, count(*) as orders from stg_orders group by region order by orders desc"'],
+        ['head', 'REGION    ORDERS'],
+        ['row', 'AMER       1,240'],
+        ['row', 'APAC         980'],
+        ['row', 'EMEA         760'],
+        ['cmd', 'snowsql -q "select status, count(*) as orders from stg_orders group by status"'],
+        ['head', 'STATUS       ORDERS'],
+        ['row', 'completed     2,980'],
+        ['ok', '✓ 2,980 in staging · ready for dbt'],
+        ['rest', ''],
+      ],
+    },
   },
   {
     id: 'orders', name: 'models/orders.sql', short: 'orders.sql', lang: 'SQL',
@@ -83,6 +57,26 @@ const FILES = [
       ['  ', ['k', 'and'], ' status = ', ['s', "'completed'"]],
       [['k', 'group by'], ' region ', ['k', 'order by'], ' revenue ', ['k', 'desc']],
     ],
+    term: {
+      note: 'orders',
+      status: '✓ orders · PASS=1 · 4.21s',
+      startStatus: 'compiling…',
+      stages: { 3: 'running dbt…', 6: 'querying Snowflake…' },
+      lines: [
+        ['cmd', 'dbt compile --select orders'],
+        ['dim', 'Compiled orders · stg_orders resolved'],
+        ['cmd', 'dbt run --select orders'],
+        ['dim', '1 of 1 OK created sql table model orders [SUCCESS in 4.21s]'],
+        ['ok', 'Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1'],
+        ['cmd', 'snowsql -q "select * from orders order by revenue desc"'],
+        ['head', 'REGION    ORDERS    REVENUE'],
+        ['row', 'AMER       1,240    $184,200'],
+        ['row', 'APAC         980    $142,600'],
+        ['row', 'EMEA         760    $109,400'],
+        ['ok', '✓ orders built · 2,980 orders · $436,200'],
+        ['rest', ''],
+      ],
+    },
   },
   {
     id: 'dag', name: 'dags/orders_pipeline.py', short: 'dag.py', lang: 'Python',
@@ -95,37 +89,109 @@ const FILES = [
       ['    extract = ', ['f', 'PythonOperator'], '(task_id=', ['s', '"extract"'], ', python_callable=load_orders)'],
       ['    extract >> ', ['f', 'BashOperator'], '(task_id=', ['s', '"dbt"'], ', bash_command=', ['s', '"dbt run --select orders"'], ')'],
     ],
+    term: {
+      note: 'orders_pipeline',
+      status: '✓ orders_pipeline succeeded',
+      startStatus: 'listing tasks…',
+      stages: { 6: 'extract running…', 9: 'dbt running…' },
+      lines: [
+        ['cmd', 'airflow tasks list orders_pipeline'],
+        ['head', 'TASK_ID    OPERATOR'],
+        ['row', 'extract    PythonOperator'],
+        ['row', 'dbt        BashOperator'],
+        ['cmd', 'airflow dags trigger orders_pipeline'],
+        ['ok', '✓ DAG run queued · extract → dbt'],
+        ['dim', 'extract · load_orders() → stg_orders'],
+        ['ok', '✓ extract succeeded · 2,980 rows'],
+        ['dim', 'dbt · dbt run --select orders'],
+        ['ok', '✓ dbt succeeded · PASS=1 · 4.21s'],
+        ['ok', '✓ orders_pipeline succeeded · $436,200'],
+        ['rest', ''],
+      ],
+    },
   },
 ].map((file) => ({ ...file, copyText: plainText(file.lines) }));
 
+const STAGGER = { cmd: 520, dim: 380, head: 260, row: 200, ok: 460 };
+
 const TerminalIde = () => {
-  // frame === null is the rested final state; during play it is
-  // { lines, status } built up beat by beat.
   const [frame, setFrame] = useState(null);
   const [copied, setCopied] = useState(false);
-  // Active file tab; orders.sql is the default, as in the shell.
-  // switched gates the 120ms code crossfade so first paint (and
-  // the shell -> React swap) never animates.
   const [activeIdx, setActiveIdx] = useState(1);
   const [switched, setSwitched] = useState(false);
   const rootRef = useRef(null);
   const tabRefs = useRef([]);
   const tokenRef = useRef(null);
   const visibleRef = useRef(true);
-  // Survives StrictMode's simulated unmount so the remount can
-  // restart a sequence whose session cap was already consumed.
+  const swipeRef = useRef(null);
   const playRef = useRef({ started: false, done: false });
   const copyTimer = useRef(0);
   const active = FILES[activeIdx];
+  const playing = Boolean(frame && frame.tabId === active.id);
 
-  const snapToRest = () => {
+  const cancelPlay = useCallback(() => {
     if (tokenRef.current) tokenRef.current.cancelled = true;
+  }, []);
+
+  const snapToRest = useCallback(() => {
+    cancelPlay();
     playRef.current.done = true;
     setFrame(null);
-  };
+  }, [cancelPlay]);
+
+  const startReplay = useCallback(
+    async (file, delayMs = 0) => {
+      cancelPlay();
+      const token = { cancelled: false };
+      tokenRef.current = token;
+      const wait = async (ms) => {
+        let left = ms;
+        while (left > 0 && !token.cancelled) {
+          if (document.hidden || !visibleRef.current) {
+            await new Promise((r) => setTimeout(r, 120));
+          } else {
+            const step = Math.min(left, 50);
+            await new Promise((r) => setTimeout(r, step));
+            left -= step;
+          }
+        }
+        return !token.cancelled;
+      };
+      if (delayMs > 0 && !(await wait(delayMs))) return;
+      const { lines: finalLines, status: finalStatus } = file.term;
+      const lines = [];
+      let status = 'typing…';
+      const show = () =>
+        setFrame({ tabId: file.id, lines: [...lines], status });
+      show();
+      const primary = finalLines[0][1];
+      lines.push(['cmd', '']);
+      for (let i = 1; i <= primary.length; i += 1) {
+        lines[lines.length - 1] = ['cmd', primary.slice(0, i)];
+        show();
+        if (!(await wait(24))) return;
+      }
+      status = file.term.startStatus;
+      show();
+      for (let i = 1; i < finalLines.length - 1; i += 1) {
+        if (!(await wait(STAGGER[finalLines[i][0]] || 300))) return;
+        if (file.term.stages[i]) status = file.term.stages[i];
+        if (i === finalLines.length - 2) status = finalStatus;
+        lines.push(finalLines[i]);
+        show();
+      }
+      if (!(await wait(400))) return;
+      playRef.current.done = true;
+      setFrame(null); // rested final state (adds the prompt line)
+    },
+    [cancelPlay]
+  );
 
   const selectFile = (idx, focus = false) => {
     if (idx !== activeIdx) {
+      cancelPlay();
+      playRef.current.done = true;
+      setFrame(null);
       setActiveIdx(idx);
       setSwitched(true);
       setCopied(false);
@@ -133,9 +199,6 @@ const TerminalIde = () => {
     if (focus && tabRefs.current[idx]) tabRefs.current[idx].focus();
   };
 
-  // APG tabs keyboard: arrows cycle, Home/End jump; selection
-  // follows focus (automatic activation), so the focused tab is
-  // always the active one and activeIdx is the right base.
   const onTabKeyDown = (e) => {
     let next = null;
     if (e.key === 'ArrowRight') next = (activeIdx + 1) % FILES.length;
@@ -148,28 +211,50 @@ const TerminalIde = () => {
     selectFile(next, true);
   };
 
+  const onEditorPointerDown = (e) => {
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onEditorPointerUp = (e) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    const next = Math.min(
+      FILES.length - 1,
+      Math.max(0, activeIdx + (dx < 0 ? 1 : -1))
+    );
+    selectFile(next);
+  };
+
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || playRef.current.done) return undefined;
+    if (!root) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visibleRef.current = entries[0].isIntersecting;
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(root);
+    return () => {
+      cancelPlay();
+      observer.disconnect();
+    };
+  }, [cancelPlay]);
+
+  useEffect(() => {
+    if (playRef.current.done) return undefined;
 
     if (!playRef.current.started) {
-      // Gates: reduced motion, save-data, once per session. Storage
-      // unavailable means final state wins (same rule as cinema).
       const reduced = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches;
       const saveData = Boolean(
         navigator.connection && navigator.connection.saveData
       );
-      // Too-late cutoff: the cinema stamp is set pre-paint on a
-      // direct landing and by Hero's layout effect on SPA arrival,
-      // both before this passive effect runs — so no stamp means
-      // the cinema already played this session (hero rested; the
-      // terminal must not replay alone), and a stamp >2.5s old
-      // means late hydration (the rested SSG terminal has been on
-      // screen; emptying it to retype is a yank). Either way stay
-      // rested. The session cap below is still consumed, so a
-      // later return this session cannot replay either.
       const stamp = window.__dehHeroCinemaAt;
       const tooLate =
         typeof stamp !== 'number' || performance.now() - stamp > 2500;
@@ -189,90 +274,24 @@ const TerminalIde = () => {
       playRef.current.started = true;
     }
 
-    const token = { cancelled: false };
-    tokenRef.current = token;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        visibleRef.current = entries[0].isIntersecting;
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(root);
-
-    // Pausable clock: time only advances while the IDE is on
-    // screen and the tab is visible.
-    const wait = async (ms) => {
-      let left = ms;
-      while (left > 0 && !token.cancelled) {
-        if (document.hidden || !visibleRef.current) {
-          await new Promise((r) => setTimeout(r, 120));
-        } else {
-          const step = Math.min(left, 50);
-          await new Promise((r) => setTimeout(r, step));
-          left -= step;
-        }
-      }
-      return !token.cancelled;
-    };
-
-    const run = async () => {
-      // Start after the cinema headline lands: +950ms from the
-      // cinema stamp (head script on direct landing, Hero layout
-      // effect on SPA arrival). The gate above guarantees a fresh
-      // stamp exists; there is no mount-relative fallback, which
-      // is what replayed the terminal alone on session-seen loads.
-      const stamp = window.__dehHeroCinemaAt;
-      if (!(await wait(Math.max(0, stamp + 950 - performance.now())))) {
-        return;
-      }
-      const lines = [];
-      let status = 'typing…';
-      const show = () => setFrame({ lines: [...lines], status });
-      // Beats: t=type FINAL_LINES[i], p=push it, w=wait ms,
-      // s=status only. Optional 3rd item sets the status bar.
-      const ops = [
-        ['t', 0], ['w', 350], ['p', 1, 'DAG run queued'], ['w', 700],
-        ['t', 2, 'typing…'], ['s', 'running dbt…'], ['w', 500],
-        ['p', 3], ['w', 260], ['p', 4, '✓ PASS=1 · 4.21s'], ['w', 900],
-        ['t', 5, 'typing…'], ['s', 'querying Snowflake…'], ['w', 450],
-        ['p', 6], ['w', 180], ['p', 7], ['w', 180], ['p', 8],
-        ['w', 180], ['p', 9], ['w', 600], ['p', 10, FINAL_STATUS],
-        ['w', 350],
-      ];
-      show();
-      for (const [op, arg, nextStatus] of ops) {
-        if (token.cancelled) return;
-        if (nextStatus) status = nextStatus;
-        if (op === 'w') {
-          if (!(await wait(arg))) return;
-        } else if (op === 's') {
-          status = arg;
-          show();
-        } else if (op === 'p') {
-          lines.push(FINAL_LINES[arg]);
-          show();
-        } else {
-          const text = FINAL_LINES[arg][1];
-          lines.push(['cmd', '']);
-          for (let i = 1; i <= text.length; i += 1) {
-            lines[lines.length - 1] = ['cmd', text.slice(0, i)];
-            show();
-            if (!(await wait(26))) return;
-          }
-        }
-      }
-      playRef.current.done = true;
-      setFrame(null); // rested final state (adds the prompt line)
-    };
-    run();
-
-    return () => {
-      token.cancelled = true;
-      observer.disconnect();
-    };
-  }, []);
+    const stamp = window.__dehHeroCinemaAt;
+    startReplay(FILES[1], Math.max(0, stamp + 950 - performance.now()));
+    return undefined;
+  }, [startReplay]);
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  const onRun = () => {
+    if (playing) {
+      snapToRest();
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      snapToRest();
+      return;
+    }
+    startReplay(active);
+  };
 
   const onCopy = async () => {
     try {
@@ -281,33 +300,31 @@ const TerminalIde = () => {
       window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard denied: never fake success.
       setCopied(false);
     }
   };
 
-  const lines = frame ? frame.lines : FINAL_LINES;
-  const status = frame ? frame.status : FINAL_STATUS;
+  const lines = playing ? frame.lines : active.term.lines;
+  const status = playing ? frame.status : active.term.status;
 
   return (
     <div
       ref={rootRef}
       className="deh-term-slot deh-hc-fade"
       style={{ '--deh-hc-delay': '940ms' }}
-      data-playing={frame ? '' : undefined}
+      data-playing={playing ? '' : undefined}
       data-tab-switched={switched ? '' : undefined}
       onPointerDown={snapToRest}
       onFocus={snapToRest}
     >
       <p className="deh-term-sr">
-        Example pipeline files: pipeline.py extracts orders,
-        models/orders.sql builds them with dbt, and
-        dags/orders_pipeline.py orchestrates the run. Terminal
-        summary: the Airflow orders_pipeline DAG is triggered, dbt
-        builds the orders model successfully (PASS=1 in 4.21
-        seconds), a Snowflake query returns orders and revenue for
-        AMER, APAC and EMEA totalling $436,200, and the pipeline
-        succeeds.
+        Example pipeline files, each with its own terminal run:
+        pipeline.py loads 2,980 completed orders from the API into
+        stg_orders, models/orders.sql compiles and builds them
+        with dbt (PASS=1 in 4.21 seconds) into orders by region
+        totalling $436,200, and dags/orders_pipeline.py runs the
+        extract and dbt tasks in Airflow and the orders_pipeline
+        DAG succeeds.
       </p>
       <div className="deh-term-ide">
         <div className="deh-term-title" aria-hidden="true">
@@ -359,6 +376,11 @@ const TerminalIde = () => {
           id="deh-term-panel"
           aria-labelledby={`deh-term-tab-${active.id}`}
           tabIndex={0}
+          onPointerDown={onEditorPointerDown}
+          onPointerUp={onEditorPointerUp}
+          onPointerCancel={() => {
+            swipeRef.current = null;
+          }}
         >
           <div className="deh-term-gutter" aria-hidden="true">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
@@ -384,9 +406,9 @@ const TerminalIde = () => {
         <div className="deh-term-pane" aria-hidden="true">
           <div className="deh-term-head">
             <span className="deh-term-head-on">Terminal</span>
-            <span className="deh-term-head-note">orders_pipeline</span>
+            <span className="deh-term-head-note">{active.term.note}</span>
           </div>
-          <div className="deh-term-body">
+          <div className="deh-term-body" key={active.id}>
             {lines.map(([kind, text], i) => (
               <div
                 key={i}
@@ -405,7 +427,7 @@ const TerminalIde = () => {
                       <span className="deh-term-cmd">{text}</span>
                     ) : null}
                     {kind === 'rest' ||
-                    (frame && i === lines.length - 1) ? (
+                    (playing && i === lines.length - 1) ? (
                       <span className="deh-term-cursor" />
                     ) : null}
                   </>
@@ -417,7 +439,7 @@ const TerminalIde = () => {
           </div>
         </div>
         <div className="deh-term-status" aria-hidden="true">
-          <span>⎇ main</span>
+          <span className="deh-term-status-branch">⎇ main</span>
           <span>
             <span className="deh-term-run-dot" />
             {status}
@@ -443,6 +465,19 @@ const TerminalIde = () => {
         <span className="deh-term-copy-lbl">
           {copied ? 'Copied' : 'Copy'}
         </span>
+      </button>
+      <button
+        type="button"
+        className={
+          playing ? 'deh-term-run deh-term-run-stop' : 'deh-term-run'
+        }
+        aria-label={playing ? `Stop ${active.name}` : `Run ${active.name}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        onFocus={(e) => e.stopPropagation()}
+        onClick={onRun}
+      >
+        <span aria-hidden="true">{playing ? '■' : '▶'}</span>
+        <span>{playing ? 'Stop' : 'Run'}</span>
       </button>
       <span className="deh-term-sr" aria-live="polite">
         {copied ? `Copied ${active.name}` : ''}
