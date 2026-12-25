@@ -57,7 +57,9 @@ assert(ambientJs.includes('const reduced=()=>motionOff();'),
   'ambient reduced() must call the imported motionOff(), not unbound getSettings()');
 assert(!ambientJs.includes('()=>getSettings()'),
   'ambient.js must not call getSettings() without importing it');
-assert(ambientJs.includes('catch{run();}'),
+// Fallback may do cleanup first (e.g. reset the busy token) before run();
+// assert the catch block invokes run(), not one exact literal spelling.
+assert(/catch\s*(?:\([^)]*\)\s*)?\{[^}]*\brun\(\)/.test(ambientJs),
   'eclipseToggle must fall back to applying the theme if animation throws');
 // Runtime (not just string) check: eclipseToggle must actually invoke
 // apply() exactly once — instant path and View-Transition path.
