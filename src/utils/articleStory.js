@@ -112,14 +112,40 @@ function countMatches(html, regex) {
 /** Artifact counts for one chapter slice — what the reader will meet. */
 export function countArtifacts(sectionHtml) {
   const html = String(sectionHtml || '');
-  const figures = countMatches(html, /<figure\b/gi);
+  // Code blocks and tables ship wrapped in <figure> (article-code /
+  // wp-block-table); those figures are the code/table already counted,
+  // not figures. Image figures + standalone images are the figures.
+  let imageFigures = 0;
+  let imgsInFigures = 0;
+  const figureRe = /<figure\b([^>]*)>/gi;
+  let m;
+  while ((m = figureRe.exec(html)) !== null) {
+    const cls = (m[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+    if (!/(^|\s)(article-code|wp-block-table|wp-block-gallery|ds-stage)(\s|$)/.test(cls)) {
+      imageFigures += 1;
+    }
+    // Images inside any figure (gallery inners included) are counted
+    // via their figure, never again as standalone images.
+    let depth = 1;
+    const scan = /<\/?figure\b[^>]*>|<img\b/gi;
+    scan.lastIndex = figureRe.lastIndex;
+    let s;
+    while ((s = scan.exec(html)) !== null && depth > 0) {
+      if (/^<img/i.test(s[0])) imgsInFigures += 1;
+      else if (/^<\//.test(s[0])) depth -= 1;
+      else depth += 1;
+    }
+    // Galleries nest image figures: let the outer scan fall through
+    // so the inners count as the figures (standalone clamps at 0).
+    if (!/(^|\s)wp-block-gallery(\s|$)/.test(cls)) {
+      figureRe.lastIndex = Math.max(figureRe.lastIndex, scan.lastIndex);
+    }
+  }
   const images = countMatches(html, /<img\b/gi);
   return {
     code: countMatches(html, /<pre\b/gi),
     tables: countMatches(html, /<table\b/gi),
-    // Standalone images count as figures too; images inside <figure>
-    // would double-count, so take the larger of the two signals.
-    figures: Math.max(figures, images),
+    figures: imageFigures + Math.max(0, images - imgsInFigures),
   };
 }
 

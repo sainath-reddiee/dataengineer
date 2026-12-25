@@ -1,4 +1,4 @@
-# Storytelling system — Tier 1 / Tier 2 mini / Tier 3 flagship
+# Storytelling system — Tier 1 / auto-panel / Tier 2 mini / Tier 3 flagship
 
 Owner contract (24 Dec 2026), unchanged at every tier: **storytelling never
 blocks reading or publishing.** Static content ships in the HTML, motion is
@@ -45,7 +45,9 @@ sentences are verbatim from the article.
   article, references, …), `data-story-spine="off"`, headings inside
   a scrolly section, and empty/<3-char headings. Conclusion *is* a
   chapter.
-- **Layer B — the story in four beats**, replacing the TOC strip:
+- **Layer B — the story in four beats**, replacing the TOC strip
+  (superseded by the auto-panel below when it renders; the beats
+  remain the fallback for panel-less articles):
   up to four evenly spaced chapters (first and last included), each
   the verbatim heading + verbatim first sentence of that chapter,
   anchored to the heading. `All N chapters` expands the full chapter
@@ -75,6 +77,69 @@ sentences are verbatim from the article.
   separate from lite/end-matter, and warns when zero articles carry
   it or when articles earn lite credit from end-matter only.
 
+## Tier auto-panel — Concept-8 companion on every article (25 Dec 2026)
+
+Owner direction: Concept-8 storytelling on **every** article, not
+only registered flagships. The auto-panel is the automatic tier
+between the spine and Tier 2: zero authoring, derived from the
+article as written, and it yields to a registered story.
+
+- **What it is.** A sticky companion panel at the start of the body:
+  chapter ticks, `Chapter NN/NN`, the full wrapping chapter title, a
+  stage-kind chip, and a stage that morphs (650ms crossfade/slide,
+  transform/opacity only) as the reader crosses chapters. Prev/next,
+  tick jumps, an all-chapters list, collapse and hide are built in.
+  At >=1180px it is the sticky side companion in the right margin
+  (TOC rail hidden — the panel carries the chapter list); below
+  that it is a full-column sticky sheet under the header
+  (<=640px capped at min(340px, 52dvh)), opaque so prose never
+  slices through it. It supersedes the beats strip when present.
+- **Stages are verbatim, never invented.** Each chapter's stage is
+  the best artifact already in that chapter — code, table, figure,
+  list, or a numbers sentence — cloned with ids/buttons/links
+  stripped; headings and sentences are copied from the article.
+  **Honest fallback:** in the 25 Dec corpus measurement, 307 of 321
+  articles earned a panel, and 56.1% of chapter stages were the
+  fallback beat (verbatim heading + one complete verbatim sentence,
+  labelled "In brief") because the chapter had no usable artifact.
+  The panel is therefore a chapter companion with real artifacts
+  where they exist — not a claim that every chapter has a visual.
+- **One extractor, two renderers** — `src/utils/articleAutoStory.js`
+  (`applyAutoStory(bodyHtml, {registeredStory, interactive})` ->
+  `{shellHtml, html, story}`; tagging `data-auto-story-heading` /
+  `data-auto-story-stage`; idempotent, so SSG -> React hydration
+  never doubles shell or tags). SSG bakes shell + tagged HTML at
+  the start of the body (template v43, critical CSS mirrored in
+  `SHELL_UX_CSS`); React runs the same function on the kickered
+  body and renders the shell as a direct grid child of
+  `.article-spread`. The extractor is static (the shell must render
+  synchronously, final geometry, CLS 0); only the morph engine
+  (`src/motion/articleStoryPanel.js`) is lazy — dynamic import
+  after paint/idle, modulePreload-excluded, cleanup on route
+  change. `src/auto-story.css` imports after `story-lite.css`.
+- **Yield + exclusions.** A registered Tier 2 mini / Tier 3
+  flagship owns the article's spectacle: the panel yields
+  (`registeredStory: !!scrollyMeta`, or a baked
+  `data-scrolly-story` section). Announcements and sponsored-tagged
+  posts stay plain. Fewer than 3 body chapters degrades to the
+  spine/beats article. Prose and story-lite dimming are untouched;
+  the cloned stage figure is never armed by story-lite.
+- **Degrade + kill switch.** No JS: the baked shell is complete
+  (chapter 1 stage, tick/prev/next anchors, all-chapters list;
+  collapse/hide stay hidden until enhanced). Engine chunk failure
+  keeps the static shell and never trips the stale-chunk reload.
+  Reduced motion: instant stage swaps, no smooth scroll, panel
+  stays a working companion. `AUTO_STORY_ENABLED = false` in
+  `articleAutoStory.js` (or the spine's `ARTICLE_STORY_ENABLED`)
+  reverts every article — shell/tags stripped even from SSG-baked
+  HTML — independent of `SCROLLY_ENABLED`.
+- **Budgets.** `verifyMotionSystem.js` counts the static extractors
+  (`articleStory.js` + `articleAutoStory.js`) on every article
+  route and the panel engine as a lazy bucket
+  (`article-auto-panel` route). Coverage:
+  `verifyStorytellingCoverage.mjs` counts `data-auto-story` as its
+  own column, separate from lite/spine/full.
+
 ## How a story reaches the reader (all tiers 2–3, one pipeline)
 
 1. **Registry** — `src/data/scrolly/index.js`, metadata only. This is the
@@ -97,7 +162,11 @@ sentences are verbatim from the article.
    no `requestIdleCallback` delay, which can starve on a busy phone;
    desktop defers to idle. Non-story articles load zero scrolly JS
    beyond the registry.
-4. **Engine** — sticky morphing stage panel, chapter dots, KPI count-up.
+4. **Engine** — Concept-8 single sticky stage container (stacked
+   layers morph in place; active chapter from chapter positions, so
+   it never freezes a chapter late), dot nav with numerals + full
+   wrapping chapter title, KPI count-up. Mobile pinned stack
+   (dots + sheet) totals <=42svh.
    Reduced motion / no `IntersectionObserver` / chunk failure → static
    stack stays (live-WP path renders the JSON statically, engine never
    downloaded for reduced-motion readers). The gate never renders an
@@ -262,11 +331,13 @@ story file. Examples live in this doc.
   every tier-2/3 article to plain (SSG injects nothing, React loads
   nothing, homepage strip hides). No content is lost. The H2 spine
   has its own switch, `ARTICLE_STORY_ENABLED` in
-  `src/utils/articleStory.js`.
+  `src/utils/articleStory.js`, and the auto-panel its own,
+  `AUTO_STORY_ENABLED` in `src/utils/articleAutoStory.js`.
 - **Budgets.** Registry bytes ship on every article; the largest story
   JSON counts against the flagship route. `verifyMotionSystem.js` caps
   both — a mini that outgrows the flagship JSON is a flagship, price it
-  as one.
+  as one. The spine + auto-story extractors are counted static on
+  article/flagship routes; the panel engine is a lazy bucket.
 - **Honest numbers.** Story figures come from the article, `checks`
   recompute them, `provenance` says where they came from. No invented
   incidents, benchmarks or counts in story copy; no counts/SLA claims in

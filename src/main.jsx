@@ -10,6 +10,7 @@ import '@/u2t3.css';
 import '@/motion.css';
 import '@/query-motion.css';
 import '@/story-lite.css';
+import '@/auto-story.css';
 import '@/ambient.css';
 import { initAmbient } from '@/motion/ambient';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';

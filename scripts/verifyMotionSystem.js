@@ -42,11 +42,22 @@ function walk(dir, out = []) {
 // that did not opt in and pays core only). ArticlePage imports
 // initStoryLite directly (no hook), and queryMotion reuses its
 // countUp, so article/flagship pay storyLite but not the hook.
-// Caps are ceilings, not targets: ~10% headroom over actuals on
-// 25 Dec 2026 (core-only 4472B, home 30211B, opted-in template
-// 16016B, article 29181B, flagship 46533B). Article/flagship caps
-// raised 20500/39500 -> 32000/51000 for story-lite + result-table
-// auto-detect; home cap raised 29000 -> 33000 for terminal tabs.
+// Caps are ceilings, not targets: ~10% headroom over actuals.
+// Concept-8 (25 Dec 2026) honesty update: the H2 spine extractor
+// (articleStory.js, statically imported by ArticlePage since the
+// spine shipped) was previously uncounted — it is counted now,
+// together with the auto-story extractor (articleAutoStory.js,
+// static so the panel shell renders synchronously at body start;
+// SSG bakes the identical shell). The panel morph engine
+// (articleStoryPanel.js) is a lazy bucket: dynamic import after
+// paint/idle, modulePreload-excluded, article routes only.
+// Flagship cap raised deliberately 51000 -> 103500: Concept-8
+// single sticky stage container + chapter-position activation +
+// dot nav with full titles/numerals grew ScrollyStory.jsx, and
+// the flagship route honestly pays the static extractors in the
+// shared ArticlePage chunk even though the panel yields to it.
+// Source bytes include comments; minified/gzip is far smaller —
+// the cap guards growth, it is not a wire-size claim.
 const BUCKETS = {
   core: ['src/motion/haptics.js', 'src/motion/ambient.js', 'src/motion/feedback.js'],
   home: ['src/motion/heroMotion.js', 'src/components/TerminalIde.jsx'],
@@ -54,14 +65,19 @@ const BUCKETS = {
   flagship: ['src/components/scrolly/ScrollyStory.jsx', 'src/data/scrolly/index.js'],
   storyLite: ['src/motion/storyLite.js'],
   storyHook: ['src/hooks/useStoryLite.js'],
+  // Static extractors every article pays (spine + auto-story).
+  articleStory: ['src/utils/articleStory.js', 'src/utils/articleAutoStory.js'],
+  // Lazy panel engine (dynamic import, never preloaded).
+  autoPanel: ['src/motion/articleStoryPanel.js'],
 };
 const ROUTES = { other: [['core'], 5000],
   tools: [['core', 'storyLite', 'storyHook'], 17500],
   practice: [['core', 'storyLite', 'storyHook'], 17500],
   template: [['core', 'storyLite', 'storyHook'], 17500],
   home: [['core', 'home'], 33000],
-  article: [['core', 'article', 'storyLite'], 32000],
-  flagship: [['core', 'article', 'storyLite', 'flagship'], 51000] };
+  article: [['core', 'article', 'storyLite', 'articleStory'], 76000],
+  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 92500],
+  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 103500] };
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {
@@ -158,7 +174,7 @@ const rpb = read(join(root, 'src/components/ReadingProgressBar.jsx'));
 if (/\b(haptic|buzz)\s*\(|navigator\.vibrate/.test(rpb)) fail('ReadingProgressBar must never haptic (scroll)');
 else ok('No haptics on scroll/hover/load/reading');
 // 4. CSS guards + ambient contracts + no layout-property keyframes.
-const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/ambient.css'];
+const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/auto-story.css', 'src/ambient.css'];
 let allCss = '';
 for (const c of cssFiles) {
   const s = read(join(root, c)); allCss += s;
@@ -298,6 +314,34 @@ for (const [label, s] of [['terminal.css', termCss], ['index.html shell', shell]
   for (const geo of ['562px', '518px'])
     if (!s.includes(geo)) fail(`${label}: reserved geometry ${geo} missing`);
 ok('Terminal tabs: real buttons, APG pattern, aria restructure, shell parity');
+// 7. Auto-story panel wiring (Concept-8): extractor static (shell
+// renders synchronously), engine lazy + preload-excluded, CSS
+// imported after story-lite (geometry instant, CLS 0), SSG mirror.
+const articlePageSrc = read(join(root, 'src/pages/ArticlePage.jsx'));
+if (!/applyAutoStory\(storyHtml, \{[^}]*registeredStory: !!scrollyMeta/.test(articlePageSrc))
+  fail('ArticlePage must applyAutoStory(storyHtml, {registeredStory: !!scrollyMeta}) — registry yield');
+if (!/import\('@\/motion\/articleStoryPanel'\)/.test(articlePageSrc))
+  fail('panel engine must be a dynamic import in ArticlePage');
+if (/^\s*import\s[^;]*articleStoryPanel/m.test(articlePageSrc))
+  fail('panel engine must NOT be statically imported (lazy bucket)');
+if (!articlePageSrc.includes('auto-story-host'))
+  fail('ArticlePage must render the shell host as a spread grid child');
+if (!/!autoStory\.story && \(/.test(articlePageSrc))
+  fail('beats strip must be superseded when the panel is present');
+const mainSrc = read(join(root, 'src/main.jsx'));
+if (!(mainSrc.indexOf("import '@/story-lite.css'") >= 0
+  && mainSrc.indexOf("import '@/auto-story.css'") > mainSrc.indexOf("import '@/story-lite.css'")))
+  fail('main.jsx must import auto-story.css after story-lite.css');
+const viteSrc = read(join(root, 'vite.config.js'));
+if (!viteSrc.includes("includes('articleStoryPanel')"))
+  fail('vite modulePreload must exclude the articleStoryPanel chunk');
+if (!gen.includes("from '../src/utils/articleAutoStory.js'") || !gen.includes('auto.shellHtml + auto.html'))
+  fail('SSG must bake auto-story shell + tagged html (applyAutoStory)');
+if (!gen.includes('.auto-story{--as-rust'))
+  fail('SHELL_UX_CSS must mirror auto-story critical CSS');
+if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 43)
+  fail('PSEO_TEMPLATE_VERSION must be >= 43 (auto-story panel bake)');
+ok('Auto-story panel: static extractor, lazy engine, CSS order, SSG mirror, template v43');
 console.log(`\nMotion system: ${failures} failure(s)`);
 if (failures) process.exit(1);
 console.log('✅ Motion system guardrails passed');

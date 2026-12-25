@@ -9,7 +9,9 @@
    (CSS-only mount reveal for click-appearing content, JS skips),
    "off" (JS skips). No timed failsafe: an armed element below the
    fold must stay armed until reached — JS sweep/cleanup, print and
-   focus-within below are the safety nets, not a 4s auto-reveal. */
+   focus-within below are the safety nets; chapter units also get
+   a JS sweep/failsafe-interval reveal (storyLite.js) so an armed
+   code artifact can never sit blank in the viewport. */
 
 /* Armed state (below fold, unseen): hidden + transition ready.
    Transition lives on .story-armed only, so settled/unarmed
@@ -32,6 +34,59 @@
 }
 /* Table containers: rows carry the motion, container only fades. */
 [data-story].story-armed:has(table) { transform: none; }
+
+/* Chapter unit (storyLite.js): kicker + h2 + first artifact arm and
+   reveal as one staggered rise — perceptible where the reader is
+   looking, with the kicker ticks drawing in as the accent and a
+   rust ring settling off the artifact. Delays are JS-assigned
+   (--story-unit-delay: 0/90/210ms). */
+.story-unit-member.story-armed {
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(.22,1,.36,1),
+    transform 700ms cubic-bezier(.22,1,.36,1),
+    box-shadow 700ms cubic-bezier(.22,1,.36,1);
+  transition-delay: var(--story-unit-delay, 0ms);
+}
+.story-unit-kicker.story-armed { transform: translateY(16px); }
+.story-unit-head.story-armed { transform: translateY(26px); }
+.story-unit-artifact.story-armed {
+  transform: translateY(34px) scale(.992);
+  box-shadow: 0 0 0 2px rgba(180, 68, 31, .55),
+    0 18px 40px rgba(27, 26, 23, .18);
+}
+.story-unit-artifact.story-armed:has(table) { transform: translateY(20px); }
+.story-unit-member.story-armed.is-in,
+.story-unit-member.story-armed.story-in {
+  opacity: 1; transform: none;
+  box-shadow: 0 0 0 0 rgba(180, 68, 31, 0);
+}
+.story-unit-kicker.story-armed .article-chapter-ticks i {
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 500ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--story-unit-delay, 0ms) + 180ms);
+}
+.story-unit-kicker.story-armed.is-in .article-chapter-ticks i,
+.story-unit-kicker.story-armed.story-in .article-chapter-ticks i {
+  transform: scaleX(1);
+}
+/* Already in view at arm time (anchor/restore): enter animation
+   instead of instant final state. Nothing was pre-hidden. */
+@keyframes story-unit-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.story-unit-member.story-enter {
+  animation: story-unit-enter 700ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: var(--story-unit-delay, 0ms);
+}
+.story-unit-artifact.story-enter { animation-name: story-unit-enter-artifact; }
+@keyframes story-unit-enter-artifact {
+  from {
+    opacity: 0; transform: translateY(34px) scale(.992);
+    box-shadow: 0 0 0 2px rgba(180, 68, 31, .55);
+  }
+  to { opacity: 1; transform: none; box-shadow: 0 0 0 0 rgba(180, 68, 31, 0); }
+}
 
 [data-story].story-armed.is-in,
 [data-story].story-armed.story-in { opacity: 1; transform: none; }
@@ -104,11 +159,14 @@ details[data-story-details][open] summary .ac-plus { transform: rotate(45deg); }
 
 /* Safety: keyboard focus or print must never meet hidden content. */
 [data-story].story-armed:focus-within,
+.story-unit-member.story-armed:focus-within,
 [data-story="stagger"].story-armed:focus-within > * {
   opacity: 1; transform: none; transition: none;
 }
 @media print {
   [data-story].story-armed,
+  .story-unit-member.story-armed,
+  .story-unit-kicker.story-armed .article-chapter-ticks i,
   [data-story="stagger"].story-armed > *,
   [data-story].story-armed tbody tr {
     opacity: 1 !important; transform: none !important;
@@ -119,7 +177,8 @@ details[data-story-details][open] summary .ac-plus { transform: rotate(45deg); }
 
 /* Reduced motion: instant final state (JS also never arms). */
 @media (prefers-reduced-motion: reduce) {
-  [data-story], [data-story="stagger"] > *, [data-story-child],
+  [data-story], .story-unit-member, [data-story="stagger"] > *,
+  [data-story-child],
   [data-story].story-armed tbody tr,
   details[data-story-details][open] > *:not(summary),
   .story-seg-fill, .story-copy-swap,

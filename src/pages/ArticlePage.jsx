@@ -47,6 +47,14 @@ import { getScrollyMeta } from '@/data/scrolly';
 // H2 story spine (visible chapters/beats on every article); same
 // extractor the SSG bakes with, so React and static HTML agree.
 import { extractArticleChapters, injectChapterKickers } from '@/utils/articleStory';
+// Concept-8 auto-story companion panel (every article): the extractor
+// is static so the shell renders synchronously at the start of the
+// body (SSG bakes the identical shell; applyAutoStory is idempotent,
+// so hydration never doubles it). Only the morph engine is lazy —
+// dynamic import after paint/idle below. A registered Tier 2/3 story
+// yields (registeredStory), announcements/sponsored stay plain.
+// See docs/storytelling-system.md (Tier auto-panel).
+import { applyAutoStory } from '@/utils/articleAutoStory';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
@@ -897,7 +905,9 @@ const ArticlePage = () => {
     article.querySelectorAll?.(
       '.article-content figure:not(.article-code):not([data-story])',
     ).forEach((figure) => {
-      if (!figure.closest('[data-scrolly-story]')) {
+      // Never arm the auto-story panel's cloned stage figure: it is a
+      // preview inside a fixed stage box, not prose to reveal.
+      if (!figure.closest('[data-scrolly-story]') && !figure.closest('[data-auto-story]')) {
         figure.setAttribute('data-story', '');
       }
     });
@@ -984,17 +994,85 @@ const ArticlePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- interactiveStory derives from scrollyMeta
     [processedHtml, scrollyMeta, isAnnouncement]
   );
-  const headings = useMemo(() => extractHeadings(storyHtml), [storyHtml]);
-  // Diagram split on kickered HTML so chapter numbering stays global
-  // across both halves (the split only cuts at a figure/first h2).
+  // Auto-story companion panel: shell + tagged artifacts from the
+  // kickered body. Yield rule — a registered mini/flagship owns the
+  // spectacle; announcements and sponsored-tagged posts stay plain.
+  // The shell renders as a direct grid child of .article-spread
+  // (side companion >=1180px, sticky sheet below; see auto-story.css)
+  // and supersedes the beats strip, whose chapters/ticks it carries.
+  const isSponsoredTagged = (post?.tags || []).some(
+    (t) => String(typeof t === 'string' ? t : (t?.slug || t?.name || '')).toLowerCase() === 'sponsored'
+  );
+  const autoStory = useMemo(
+    () => (isAnnouncement || isSponsoredTagged
+      ? { story: null, shellHtml: '', html: storyHtml }
+      : applyAutoStory(storyHtml, {
+        registeredStory: !!scrollyMeta,
+        interactive: interactiveStory,
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- interactiveStory derives from scrollyMeta
+    [storyHtml, scrollyMeta, isAnnouncement, isSponsoredTagged]
+  );
+  const bodyHtml = autoStory.html;
+  const headings = useMemo(() => extractHeadings(bodyHtml), [bodyHtml]);
+  // Diagram split on kickered/tagged HTML so chapter numbering stays
+  // global across both halves (the split only cuts at a figure/h2).
   const diagramSplit = useMemo(
-    () => (diagramSpec ? splitArticleHtmlAtDiagram(storyHtml, diagramSpec) : null),
-    [storyHtml, diagramSpec]
+    () => (diagramSpec ? splitArticleHtmlAtDiagram(bodyHtml, diagramSpec) : null),
+    [bodyHtml, diagramSpec]
   );
   const scrollySplit = useMemo(
-    () => (scrollyMeta ? splitArticleHtmlAtScrolly(storyHtml, scrollyMeta) : null),
-    [storyHtml, scrollyMeta]
+    () => (scrollyMeta ? splitArticleHtmlAtScrolly(bodyHtml, scrollyMeta) : null),
+    [bodyHtml, scrollyMeta]
   );
+
+  // Lazy auto-story engine: after paint, at idle on desktop and
+  // promptly on mobile (idle can starve on a busy phone). The shell
+  // is already the final geometry, so enhancement shifts nothing;
+  // a chunk failure keeps the static shell (ticks/prev/next anchors
+  // and the all-chapters list still work) and must not trip the
+  // stale-chunk reload. Cleanup unwires on route/content change.
+  const autoShellHtml = autoStory.shellHtml;
+  useEffect(() => {
+    if (!autoShellHtml) return undefined;
+    let cancelled = false;
+    let cleanup = null;
+    let idleId = 0;
+    let rafId = 0;
+    const load = async () => {
+      const releaseReloadHold = holdStaleChunkReload();
+      try {
+        const engine = await import('@/motion/articleStoryPanel');
+        if (cancelled) return;
+        const host = document.querySelector('.auto-story-host');
+        cleanup = engine.initArticleStoryPanel(host || document);
+      } catch (err) {
+        console.warn('[auto-story] panel engine failed to load, keeping static shell', err);
+      } finally {
+        releaseReloadHold();
+      }
+    };
+    rafId = requestAnimationFrame(() => {
+      const isMobile = typeof window.matchMedia === 'function'
+        && window.matchMedia('(max-width: 899px)').matches;
+      if (isMobile) {
+        load();
+      } else if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(load, { timeout: 1200 });
+      } else {
+        idleId = window.setTimeout(load, 200);
+      }
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (idleId) {
+        if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+        window.clearTimeout(idleId);
+      }
+      if (cleanup) cleanup();
+    };
+  }, [autoShellHtml, slug]);
 
   useEffect(() => {
     if (!slug || !processedHtml || !post?.title) return undefined;
@@ -1213,9 +1291,26 @@ const ArticlePage = () => {
               )}
             </div>
 
+            {/* Auto-story companion: direct grid child of the spread.
+                >=1180px it is the sticky side panel (rail hidden);
+                below, the host shares the body cell and the body
+                reserves the sheet height, so the sticky sheet travels
+                the whole article without overlaying the first screen.
+                Shell HTML is identical to the SSG bake. */}
+            {autoStory.shellHtml && (
+              <div
+                className="auto-story-host"
+                dangerouslySetInnerHTML={{ __html: autoStory.shellHtml }}
+              />
+            )}
+
             <div className="article-spread-body">
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
-              <TableOfContents headings={headings} chapters={storyChapters} placement="strip" />
+              {/* The panel carries ticks + all-chapters, so it
+                  supersedes the beats strip when present. */}
+              {!autoStory.story && (
+                <TableOfContents headings={headings} chapters={storyChapters} placement="strip" />
+              )}
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
@@ -1235,7 +1330,7 @@ const ArticlePage = () => {
                   </div>
                 ) : (
                   <div
-                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : storyHtml) : storyHtml }}
+                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : bodyHtml) : bodyHtml }}
                     className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}
                   />
                 )}

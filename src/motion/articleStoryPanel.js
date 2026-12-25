@@ -1,0 +1,364 @@
+// src/motion/articleStoryPanel.js — lazy engine for the auto-story
+// companion panel (extractor: src/utils/articleAutoStory.js, CSS:
+// src/auto-story.css). Vanilla, no framework: the shell HTML and the
+// tagged body artifacts are the contract, this file only clones.
+//
+//   initArticleStoryPanel(root?, opts?) -> cleanup()
+//
+// root: panel element, a container holding [data-auto-story], or
+// document (default). opts: { enabled } — enabled:false hides a
+// baked shell and wires nothing (kill-switch path for stale SSG).
+// Safe to call when no panel exists (registry-story / short /
+// announcement articles): returns a no-op cleanup. Idempotent per
+// panel; cleanup() disconnects, unwires and restores the shell, so
+// React StrictMode double-effects and route changes are clean.
+//
+// Behaviour: active chapter from IntersectionObserver + a scroll
+// sweep (IO alone misses anchor jumps past a heading — same lesson
+// as storyLite). Stage morph is a perceptible 650ms crossfade/slide
+// between two absolutely-positioned layers inside the fixed stage
+// box (transform/opacity only, CLS 0). Clones are stripped of ids,
+// buttons, links (unwrapped), handlers and story-reveal attrs.
+// Reduced motion: instant swaps, no smooth scroll — the panel stays
+// a working chapter companion, it just stops animating. Scroll is
+// never jacked/snapped/locked; prev/next/ticks are ordinary anchors
+// the engine intercepts to scroll + morph in one gesture.
+
+import { motionOff } from './haptics.js';
+import { firstSentence } from '../utils/articleStory.js';
+
+const MORPH_MS = 650;
+const KIND_LABEL = {
+  code: 'Code', table: 'Table', figure: 'Figure',
+  list: 'List', numbers: 'By the numbers', beat: 'In brief',
+};
+const pad2 = (n) => String(n).padStart(2, '0');
+const $$ = (root, sel) => [...root.querySelectorAll(sel)];
+
+function sanitizeClone(node) {
+  const clone = node.cloneNode(true);
+  const strip = (el) => {
+    for (const attr of [...el.attributes || []]) {
+      const name = attr.name.toLowerCase();
+      if (name === 'id' || name === 'name' || name === 'tabindex' || name === 'style'
+        || name.startsWith('on') || name.startsWith('data-story')
+        || name.startsWith('data-qm') || name.startsWith('data-auto-story')) {
+        el.removeAttribute(attr.name);
+      }
+    }
+    if (el.tagName === 'IMG') el.removeAttribute('loading');
+  };
+  strip(clone);
+  for (const el of $$ (clone, '*')) strip(el);
+  for (const el of $$(clone, 'script,style,iframe,object,embed,form,button,input,select,textarea,noscript,template')) {
+    el.remove();
+  }
+  // Unwrap links: preview only, the chapter keeps the real link.
+  for (const a of $$(clone, 'a')) a.replaceWith(...a.childNodes);
+  return clone;
+}
+
+function numericWrap(sentence) {
+  const frag = document.createDocumentFragment();
+  const re = /(?:₹|\$|€|£)?\d[\d,]*(?:\.\d+)?(?:\s?(?:%|×|ms|GB|MB|TB|KB|DBU|credits?|rows?|seconds?|minutes?|hours?|days?))?/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(sentence)) !== null) {
+    const bare = m[0].replace(/[₹$€£,\s]/g, '');
+    if (/^(19|20)\d{2}$/.test(bare)) continue;
+    if (m.index > last) frag.append(sentence.slice(last, m.index));
+    const strong = document.createElement('strong');
+    strong.className = 'auto-story-num';
+    strong.textContent = m[0];
+    frag.append(strong);
+    last = m.index + m[0].length;
+  }
+  if (last < sentence.length) frag.append(sentence.slice(last));
+  return frag;
+}
+
+export function initArticleStoryPanel(root, opts = {}) {
+  const scope = root || (typeof document !== 'undefined' ? document : null);
+  if (!scope?.querySelector || typeof window === 'undefined') return () => {};
+  const panel = scope.matches?.('[data-auto-story]') ? scope : scope.querySelector('[data-auto-story]');
+  if (!panel) return () => {};
+  if (opts.enabled === false) {
+    panel.classList.add('is-hidden');
+    return () => panel.classList.remove('is-hidden');
+  }
+  if (panel.dataset.autoStoryInit) return () => {};
+  const doc = panel.ownerDocument;
+  const headings = $$(doc, '[data-auto-story-heading]')
+    .sort((a, b) => Number(a.dataset.autoStoryHeading) - Number(b.dataset.autoStoryHeading));
+  const stageBox = panel.querySelector('[data-auto-story-stage-box]');
+  if (headings.length < 3 || !stageBox) return () => {};
+  panel.dataset.autoStoryInit = '1';
+  panel.classList.add('is-enhanced');
+
+  const total = headings.length;
+  const artifacts = new Map($$(doc, '[data-auto-story-stage]')
+    .map((el) => [Number(el.dataset.autoStoryStage), el]));
+  const ticks = $$(panel, '[data-auto-story-tick]');
+  const prev = panel.querySelector('[data-auto-story-prev]');
+  const next = panel.querySelector('[data-auto-story-next]');
+  const countLabel = panel.querySelector('[data-auto-story-current-label]');
+  const barTitle = panel.querySelector('[data-auto-story-bar-title]');
+  const live = panel.querySelector('[data-auto-story-live]');
+  const allDetails = panel.querySelector('.auto-story-all');
+  let current = Math.min(total, Math.max(1, Number(panel.dataset.autoStoryCurrent) || 1));
+  let morphTimer = 0;
+  let suppressUntil = 0;
+  let destroyed = false;
+
+  const headingText = (n) => (headings[n - 1]?.textContent || '').replace(/\s+/g, ' ').trim();
+
+  // Fallback/numbers sentence from the chapter itself: the tagged
+  // paragraph for numbers, else the first real paragraph before the
+  // next chapter heading. Verbatim, complete sentence only.
+  function chapterSentence(n) {
+    const tagged = artifacts.get(n);
+    if (tagged?.dataset.autoStoryKind === 'numbers') {
+      const text = (tagged.textContent || '').replace(/\s+/g, ' ').trim();
+      // The extractor chose the numbers-densest sentence; re-derive
+      // it the same way rather than trusting paragraph order.
+      let best = firstSentence(text);
+      let bestCount = (best.match(/\d/g) || []).length;
+      let rest = text;
+      while (rest) {
+        const sentence = firstSentence(rest);
+        if (!sentence) break;
+        const count = (sentence.match(/\d/g) || []).length;
+        if (sentence.length >= 40 && sentence.length <= 340 && count > bestCount) {
+          best = sentence; bestCount = count;
+        }
+        if (sentence.length >= rest.length) break;
+        rest = rest.slice(sentence.length).trim();
+      }
+      return best;
+    }
+    let node = headings[n - 1]?.nextElementSibling;
+    while (node && !node.matches?.('[data-auto-story-heading]')) {
+      if (node.tagName === 'P' && !node.classList.contains('article-chapter-kicker')) {
+        const text = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text.length >= 20) {
+          const sentence = firstSentence(text);
+          if (sentence.length <= 340) return sentence;
+        }
+      }
+      node = node.nextElementSibling;
+    }
+    return '';
+  }
+
+  function buildLayer(n) {
+    const layer = doc.createElement('div');
+    layer.className = 'auto-story-layer';
+    layer.dataset.autoStoryLayer = '';
+    layer.dataset.chapter = String(n);
+    const tagged = artifacts.get(n);
+    const kind = tagged?.dataset.autoStoryKind || 'beat';
+    const chapter = doc.createElement('p');
+    chapter.className = 'auto-story-chapter';
+    chapter.textContent = `Chapter ${pad2(n)}/${pad2(total)}`;
+    const title = doc.createElement('p');
+    title.className = 'auto-story-title';
+    title.textContent = headingText(n);
+    const chip = doc.createElement('p');
+    chip.className = 'auto-story-kind';
+    chip.textContent = KIND_LABEL[kind] || KIND_LABEL.beat;
+    layer.append(chapter, title, chip);
+    // A pathological artifact (thousands of nodes) would jank the
+    // morph; the beat sentence stands in, the chapter keeps the rest.
+    const cloneOk = tagged && kind !== 'numbers'
+      && tagged.querySelectorAll('*').length <= 4000;
+    if (cloneOk) {
+      const wrap = doc.createElement('div');
+      wrap.className = 'auto-story-artifact';
+      wrap.dataset.kind = kind;
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.append(sanitizeClone(tagged));
+      layer.append(wrap);
+    } else {
+      const sentence = doc.createElement('p');
+      sentence.className = 'auto-story-sentence';
+      const text = chapterSentence(n);
+      if (kind === 'numbers' && text) sentence.append(numericWrap(text));
+      else sentence.textContent = text;
+      layer.append(sentence);
+    }
+    return layer;
+  }
+
+  function syncChrome(n) {
+    panel.dataset.autoStoryCurrent = String(n);
+    if (countLabel) countLabel.textContent = pad2(n);
+    if (barTitle) barTitle.textContent = headingText(n);
+    for (const tick of ticks) {
+      const active = Number(tick.dataset.autoStoryTick) === n;
+      tick.classList.toggle('is-active', active);
+      tick.classList.toggle('is-done', Number(tick.dataset.autoStoryTick) < n);
+      if (active) tick.setAttribute('aria-current', 'true');
+      else tick.removeAttribute('aria-current');
+    }
+    const setNav = (el, target) => {
+      if (!el) return;
+      const disabled = target < 1 || target > total;
+      el.classList.toggle('is-disabled', disabled);
+      el.setAttribute('aria-disabled', String(disabled));
+      const heading = headings[Math.min(total, Math.max(1, target)) - 1];
+      if (heading?.id) el.setAttribute('href', `#${heading.id}`);
+      el.dataset.autoStoryTarget = String(target);
+    };
+    setNav(prev, n - 1);
+    setNav(next, n + 1);
+  }
+
+  function setActive(n, { announce = false, instant = false } = {}) {
+    n = Math.min(total, Math.max(1, n));
+    if (n === current && stageBox.querySelector('.auto-story-layer.is-active')) {
+      syncChrome(n);
+      return;
+    }
+    const direction = n > current ? 'forward' : 'back';
+    current = n;
+    syncChrome(n);
+    if (announce && live) live.textContent = `Chapter ${n} of ${total}: ${headingText(n)}`;
+    const old = stageBox.querySelector('.auto-story-layer.is-active');
+    const layer = buildLayer(n);
+    stageBox.dataset.direction = direction;
+    if (instant || motionOff() || !old) {
+      stageBox.replaceChildren(layer);
+      layer.classList.add('is-active');
+      return;
+    }
+    layer.classList.add('is-entering');
+    stageBox.append(layer);
+    // Force reflow so the entering state paints before transition.
+    void layer.offsetHeight;
+    layer.classList.remove('is-entering');
+    layer.classList.add('is-active');
+    old.classList.remove('is-active');
+    old.classList.add('is-leaving');
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(() => {
+      for (const stale of $$(stageBox, '.auto-story-layer.is-leaving')) stale.remove();
+    }, MORPH_MS + 60);
+  }
+
+  // Active chapter: last heading above the activation line. The line
+  // sits below the sticky sheet on narrow widths (panel bottom) and
+  // at 38% viewport for the desktop side panel.
+  function sweep() {
+    if (destroyed || panel.classList.contains('is-hidden')) return;
+    if (performance.now() < suppressUntil) return;
+    const panelRect = panel.getBoundingClientRect();
+    const stickySheet = window.innerWidth < 1180;
+    const line = stickySheet
+      ? Math.max(120, Math.min(window.innerHeight * 0.62, panelRect.bottom + 24))
+      : window.innerHeight * 0.38;
+    let active = 1;
+    for (let i = 0; i < headings.length; i += 1) {
+      if (headings[i].getBoundingClientRect().top <= line) active = i + 1;
+      else break;
+    }
+    if (active !== current) setActive(active);
+  }
+  let sweepQueued = false;
+  const queueSweep = () => {
+    if (sweepQueued) return;
+    sweepQueued = true;
+    requestAnimationFrame(() => { sweepQueued = false; sweep(); });
+  };
+  const io = typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver(queueSweep, { rootMargin: '-38% 0px -55% 0px', threshold: 0 })
+    : null;
+  headings.forEach((h) => io?.observe(h));
+  window.addEventListener('scroll', queueSweep, { passive: true });
+  window.addEventListener('resize', queueSweep, { passive: true });
+
+  // Anchor offset: headings need scroll-margin below header + sticky
+  // sheet. The engine owns the live value (collapse/hide change it);
+  // auto-story.css carries the static defaults for no-JS anchors.
+  function syncOffset() {
+    const sheet = window.innerWidth < 1180 && !panel.classList.contains('is-hidden');
+    const offset = sheet
+      ? panel.getBoundingClientRect().height + 72
+      : 96;
+    doc.documentElement.style.setProperty('--auto-story-scroll-offset', `${Math.round(offset)}px`);
+  }
+
+  function goTo(n, event) {
+    n = Math.min(total, Math.max(1, n));
+    const heading = headings[n - 1];
+    if (!heading) return;
+    suppressUntil = performance.now() + 800;
+    setActive(n, { announce: true });
+    heading.scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' });
+    if (heading.id) {
+      try { window.history.replaceState(null, '', `#${heading.id}`); } catch { /* file:// */ }
+    }
+    // Keyboard activation moves focus to the chapter; pointer users
+    // keep their place on the control they tapped.
+    if (event && event.detail === 0) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+    if (allDetails) allDetails.open = false;
+  }
+
+  const onPanelClick = (event) => {
+    const collapse = event.target.closest?.('[data-auto-story-collapse]');
+    if (collapse) {
+      const collapsed = panel.classList.toggle('is-collapsed');
+      collapse.setAttribute('aria-expanded', String(!collapsed));
+      collapse.setAttribute('aria-label', collapsed ? 'Expand story companion' : 'Collapse story companion');
+      syncOffset();
+      return;
+    }
+    if (event.target.closest?.('[data-auto-story-hide]')) {
+      panel.classList.add('is-hidden');
+      syncOffset();
+      return;
+    }
+    const nav = event.target.closest?.('[data-auto-story-prev],[data-auto-story-next]');
+    if (nav) {
+      event.preventDefault();
+      if (nav.getAttribute('aria-disabled') !== 'true') {
+        goTo(Number(nav.dataset.autoStoryTarget) || current, event);
+      }
+      return;
+    }
+    const jump = event.target.closest?.('[data-auto-story-tick],[data-auto-story-goto]');
+    if (jump) {
+      event.preventDefault();
+      goTo(Number(jump.dataset.autoStoryTick || jump.dataset.autoStoryGoto), event);
+    }
+  };
+  panel.addEventListener('click', onPanelClick);
+
+  syncChrome(current);
+  syncOffset();
+  queueSweep();
+
+  return () => {
+    destroyed = true;
+    io?.disconnect();
+    window.removeEventListener('scroll', queueSweep);
+    window.removeEventListener('resize', queueSweep);
+    panel.removeEventListener('click', onPanelClick);
+    clearTimeout(morphTimer);
+    panel.classList.remove('is-enhanced', 'is-collapsed', 'is-hidden');
+    delete panel.dataset.autoStoryInit;
+    doc.documentElement.style.removeProperty('--auto-story-scroll-offset');
+    // Restore the shell to chapter 1's layer if we morphed away.
+    if (current !== 1) {
+      current = 1;
+      const layer = buildLayer(1);
+      layer.classList.add('is-active');
+      stageBox.replaceChildren(layer);
+      syncChrome(1);
+    }
+  };
+}
+
+export default initArticleStoryPanel;

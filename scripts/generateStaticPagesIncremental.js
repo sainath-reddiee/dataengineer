@@ -25,6 +25,10 @@ import { getScrollyMeta, selectHomepageStory } from '../src/data/scrolly/index.j
 // story-in-four-beats replacing the TOC strip). Kill switch + degrade
 // (<3 chapters) live in the module; see docs/storytelling-system.md.
 import { ARTICLE_STORY_ENABLED, MIN_CHAPTERS, extractArticleChapters, injectChapterKickers, renderStoryBeatsHtml } from '../src/utils/articleStory.js';
+// Concept-8 auto-story companion panel: same extractor React runs.
+// Shell baked at the start of the body + artifacts tagged; a
+// registered Tier 2/3 story yields, announcements/sponsored plain.
+import { applyAutoStory } from '../src/utils/articleAutoStory.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
@@ -383,6 +387,65 @@ const SHELL_UX_CSS = `
       .article-story-all summary{cursor:pointer;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--deh-ink-soft,#4A453C);padding:.35rem 0;min-height:44px}
       .article-story-all .article-toc-strip-list{list-style:none;margin:.4rem 0 0;padding:0}
       .article-story-all .article-toc-strip-list a{display:flex;align-items:baseline;gap:.55rem;padding:.4rem 0 .4rem .75rem;color:var(--deh-ink-faint,#7A7264);text-decoration:none}
+      /* Auto-story companion critical mirror (src/auto-story.css):
+         shell geometry is final pre-hydration (CLS 0); the bundle
+         CSS carries artifact-inner detail. Panel = start of body,
+         sticky sheet <1180px, side companion >=1180px. */
+      .auto-story{--as-rust:#B4441F;box-sizing:border-box;position:sticky;top:56px;z-index:30;display:flex;flex-direction:column;height:min(340px,52dvh);margin:0 0 1.75rem;padding:.7rem .9rem .55rem;background:var(--deh-paper-50,#fff);border:1px solid var(--deh-paper-500,#E4DED3);border-top:2px solid var(--deh-ink,#1B1A17);box-shadow:0 14px 28px -18px rgba(27,26,23,.45);color:var(--deh-ink,#1B1A17);font-family:var(--font-sans,system-ui,sans-serif)}
+      .auto-story *,.auto-story *::before,.auto-story *::after{box-sizing:border-box}
+      .auto-story.is-hidden{display:none}
+      @media(min-width:1024px){.auto-story{top:66px}}
+      @media(max-width:640px){.auto-story{height:min(340px,52dvh);padding:.55rem .75rem .4rem}.auto-story-title{font-size:17px;line-height:1.22}.auto-story-layer{padding:.5rem .65rem}}
+      @media(min-width:1180px){.auto-story{top:84px;height:min(600px,calc(100dvh - 108px));margin-bottom:0}.seo-content .article-body>.auto-story{width:min(22rem,calc((100vw - 42rem)/2 - 3.5rem));margin-left:calc(100% + 2rem);margin-bottom:calc(-1 * min(600px,calc(100dvh - 108px)))}}
+      .auto-story.is-collapsed{height:auto}
+      .auto-story.is-collapsed .auto-story-ticks,.auto-story.is-collapsed .auto-story-stage,.auto-story.is-collapsed .auto-story-foot{display:none}
+      .auto-story-bar-title{display:none}
+      .auto-story.is-collapsed .auto-story-bar-title{display:block;flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-serif,Georgia,serif);font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+      .auto-story.is-collapsed .auto-story-kicker{display:none}
+      .auto-story-head{display:flex;align-items:center;gap:.5rem;min-height:44px}
+      .auto-story-kicker{flex:1 1 auto;min-width:0;margin:0;font-family:monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--as-rust)}
+      .auto-story-count{margin:0;font-family:monospace;font-size:12px;color:var(--deh-ink-muted,#5E584F)}
+      .auto-story-collapse,.auto-story-hide{flex:none;width:44px;height:44px;margin:-.4rem -.35rem -.4rem 0;border:0;background:transparent;color:var(--deh-ink-muted,#5E584F);font-size:18px;line-height:1;cursor:pointer}
+      .auto-story:not(.is-enhanced) .auto-story-collapse,.auto-story:not(.is-enhanced) .auto-story-hide{visibility:hidden}
+      .auto-story-ticks{display:flex;gap:3px;margin:.15rem 0 .35rem}
+      .auto-story-tick{flex:1 1 0;min-width:0;height:44px;margin:-.65rem 0;display:flex;align-items:center;text-decoration:none}
+      .auto-story-tick i{display:block;width:100%;height:3px;background:var(--deh-paper-500,#E4DED3)}
+      .auto-story-tick.is-done i{background:var(--deh-ink-faint,#77705F)}
+      .auto-story-tick.is-active i{background:var(--as-rust);transform:scaleY(1.8)}
+      .auto-story-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-top:1px solid var(--deh-paper-500,#E4DED3);border-bottom:1px solid var(--deh-paper-500,#E4DED3);background:var(--deh-paper-300,#F4F0E8)}
+      .auto-story-layer{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);align-items:center;padding:.65rem .8rem;opacity:1;transform:none}
+      .auto-story-chapter{grid-column:1;grid-row:1;margin:0;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--as-rust)}
+      .auto-story-title{grid-column:1/-1;grid-row:2;margin:.2rem 0 0;font-family:var(--font-serif,Georgia,serif);font-size:19px;font-weight:600;line-height:1.28;overflow-wrap:anywhere}
+      @media(min-width:1180px){.auto-story-title{font-size:22px}}
+      .auto-story-kind{grid-column:2;grid-row:1;justify-self:end;margin:0;border:1px solid var(--deh-paper-500,#E4DED3);border-radius:999px;padding:.1rem .55rem;background:var(--deh-paper-50,#fff);font-family:monospace;font-size:11px;color:var(--deh-ink-muted,#5E584F)}
+      .auto-story-sentence{grid-column:1/-1;grid-row:3;align-self:center;margin:auto 0;font-size:15.5px;line-height:1.6;overflow:hidden}
+      .auto-story-num{color:var(--as-rust)}
+      .auto-story-artifact{grid-column:1/-1;grid-row:3;align-self:stretch;min-height:0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-top:.55rem;overflow:hidden;font-size:13px;line-height:1.5}
+      .auto-story-artifact>*{margin:auto 0!important;max-width:100%;width:100%}
+      .auto-story-artifact img,.auto-story-artifact video,.auto-story-artifact svg{display:block;max-width:100%;max-height:100%;height:auto;object-fit:contain;margin:0 auto}
+      .auto-story-artifact pre{margin:0;padding:.6rem .7rem;overflow:hidden;background:#181715;color:#E8E2D4;font-family:monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+      .auto-story-artifact table{width:100%;border-collapse:collapse;font-size:12.5px}
+      .auto-story-artifact th,.auto-story-artifact td{border:1px solid var(--deh-paper-500,#E4DED3);padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere}
+      .auto-story-foot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
+      .auto-story-prev,.auto-story-next{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:0 .4rem;font-family:monospace;font-size:12px;color:var(--deh-ink,#1B1A17);text-decoration:none}
+      .auto-story-prev.is-disabled,.auto-story-next.is-disabled{color:var(--deh-ink-faint,#77705F);pointer-events:none}
+      .auto-story-all summary{display:inline-flex;align-items:center;min-height:44px;padding:0 .4rem;cursor:pointer;list-style:none;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--deh-ink-muted,#5E584F)}
+      .auto-story-all ol{position:absolute;left:-.9rem;right:-.9rem;bottom:calc(100% + .55rem);max-height:min(46dvh,380px);overflow-y:auto;margin:0;padding:.4rem 0;list-style:none;background:var(--deh-paper-50,#fff);border:1px solid var(--deh-paper-500,#E4DED3);border-top:2px solid var(--deh-ink,#1B1A17);z-index:5}
+      .auto-story-all a{display:flex;align-items:baseline;gap:.55rem;min-height:44px;padding:.45rem .9rem;color:var(--deh-ink-muted,#5E584F);text-decoration:none}
+      .auto-story-all-index{flex:none;font-family:monospace;font-size:11px;color:var(--as-rust)}
+      .auto-story-all-label{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+      .auto-story-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      [data-auto-story-heading]{scroll-margin-top:var(--auto-story-scroll-offset,412px)}
+      @media(max-width:640px){[data-auto-story-heading]{scroll-margin-top:var(--auto-story-scroll-offset,372px)}}
+      @media(min-width:1180px){[data-auto-story-heading]{scroll-margin-top:var(--auto-story-scroll-offset,96px)}}
+      /* SSG article-body typography must not inflate the panel. */
+      .seo-content .article-body .auto-story p{margin-bottom:0}
+      .seo-content .article-body .auto-story ul,.seo-content .article-body .auto-story ol{margin-left:0;margin-bottom:0}
+      .seo-content .article-body .auto-story a{color:inherit;border-bottom:0}
+      .seo-content .article-body .auto-story img{margin:0 auto;box-shadow:none;border-radius:0}
+      .seo-content .article-body .auto-story figure{margin:0}
+      @media(prefers-reduced-motion:reduce){.auto-story-layer,.auto-story-tick i{transition:none!important}}
+      @media print{.auto-story{display:none!important}}
 `;
 const MOBILE_NAV_HTML = `<span class="deh-mobile-nav"><a class="deh-mobile-weekly" href="https://dataengineerhub.blog/weekly/" aria-label="Data Stack Weekly digest" title="Data Stack Weekly">Weekly</a><a class="deh-mobile-sections" href="https://dataengineerhub.blog/#sections">Sections</a></span>`;
 
@@ -5190,7 +5253,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 42; // 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive story chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 43; // 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive story chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5933,6 +5996,23 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
       if (chapters.length >= MIN_CHAPTERS) {
         crawlerBody = injectChapterKickers(crawlerBody, { interactive });
         tocHtml = renderStoryBeatsHtml(chapters) || tocHtml;
+        // Auto-story companion panel (Concept-8, every article):
+        // shell at the start of the body + tagged artifacts, same
+        // extractor/order as React so hydration re-derives the
+        // identical shell (idempotent, never doubled). Registered
+        // mini/flagship yields; sponsored-tagged posts stay plain
+        // (announcements never enter this block). The panel carries
+        // ticks + all-chapters, so it supersedes the beats strip.
+        if (!isSponsoredTagged) {
+          const auto = applyAutoStory(crawlerBody, {
+            registeredStory: !!scrollyMeta,
+            interactive,
+          });
+          if (auto.story) {
+            crawlerBody = auto.shellHtml + auto.html;
+            tocHtml = '';
+          }
+        }
       }
     } catch (err) {
       console.warn(`⚠️ [story-spine] inject failed for ${slug} (${err.message}); publishing plain article`);

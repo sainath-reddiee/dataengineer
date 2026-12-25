@@ -1,0 +1,509 @@
+/* auto-story.css — auto-story companion panel (extractor
+   src/utils/articleAutoStory.js, engine src/motion/articleStoryPanel.js).
+   Import once after story-lite.css; SSG shells need the same rules
+   inlined (SHELL_UX_CSS mirror) or the baked shell shifts on enhance.
+
+   Geometry contract (CLS 0): the shell IS the final geometry at every
+   width — fixed panel height, fixed stage box, controls pre-rendered.
+   Enhancement only swaps layers inside the stage (transform/opacity,
+   650ms) and unhides collapse/hide (visibility, space reserved).
+   Placement: panel sits at the start of the body. >=1180px it is the
+   sticky side companion (coordinator puts it in the right track /
+   .auto-story-layout column; width 100% of its slot). <1180px it is
+   a sticky top sheet under the header; on mobile the sheet is fully
+   opaque so prose never slices through it. */
+
+.auto-story {
+  --as-rust: #b4441f;
+  --as-panel: var(--deh-paper-50, #fff);
+  --as-band: var(--deh-paper-300, #f4f0e8);
+  --as-border: var(--deh-paper-500, #e4ded3);
+  --as-ink: var(--deh-ink, #1b1a17);
+  --as-muted: var(--deh-ink-muted, #5e584f);
+  --as-faint: var(--deh-ink-faint, #77705f);
+  box-sizing: border-box;
+  position: sticky;
+  top: 56px; /* site header h-14; 66px from lg (below) */
+  z-index: 30; /* under header z-40, above prose */
+  display: flex;
+  flex-direction: column;
+  height: min(340px, 52dvh);
+  margin: 0 0 1.75rem;
+  padding: 0.7rem 0.9rem 0.55rem;
+  background: var(--as-panel);
+  border: 1px solid var(--as-border);
+  border-top: 2px solid var(--as-ink);
+  box-shadow: 0 14px 28px -18px rgba(27, 26, 23, 0.45);
+  color: var(--as-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+html.dark .auto-story { --as-rust: #e2a487; }
+.auto-story *, .auto-story *::before, .auto-story *::after { box-sizing: border-box; }
+.auto-story.is-hidden { display: none; }
+@media (min-width: 1024px) { .auto-story { top: 66px; } }
+
+/* React host: the shell string renders inside .auto-story-host, a
+   direct grid child of .article-spread. Below 1180px the host shares
+   the body cell (grid-row 2, column 2) so the sticky sheet can travel
+   the full body height; the body reserves the sheet height at its top
+   so the first screen never overlaps prose. The host itself must not
+   block prose clicks/selection — only the panel takes pointer events. */
+.auto-story-host {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  align-self: stretch;
+  position: relative;
+  z-index: 30;
+  pointer-events: none;
+}
+.auto-story-host > .auto-story { margin: 0; pointer-events: auto; }
+@media (max-width: 1179px) {
+  .article-spread:has(> .auto-story-host) > .article-spread-body {
+    padding-top: calc(min(340px, 52dvh) + 1.75rem);
+  }
+}
+@media (max-width: 640px) {
+  .article-spread:has(> .auto-story-host) > .article-spread-body {
+    padding-top: calc(min(340px, 52dvh) + 1.75rem);
+  }
+}
+/* User-initiated collapse/hide releases the reserved sheet space
+   (input-excluded shift, same as an in-flow panel shrinking). */
+@media (max-width: 1179px) {
+  .article-spread:has(> .auto-story-host .auto-story.is-collapsed) > .article-spread-body {
+    padding-top: calc(4.5rem + 1.75rem);
+  }
+  .article-spread:has(> .auto-story-host .auto-story.is-hidden) > .article-spread-body {
+    padding-top: 0;
+  }
+}
+
+/* Side companion: taller stage, same fixed-geometry contract. */
+@media (min-width: 1180px) {
+  .auto-story {
+    top: 84px;
+    height: min(600px, calc(100dvh - 108px));
+    margin-bottom: 0;
+  }
+  .article-spread > .auto-story,
+  .article-spread > .auto-story-host {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: start;
+    width: min(22rem, calc(100% - 2rem));
+    margin-left: 2rem;
+  }
+  .auto-story-host > .auto-story { width: 100%; }
+  /* The companion carries ticks + all-chapters; the TOC rail would
+     duplicate it in the same margin. */
+  .article-spread:has(> .auto-story) .article-spread-rail,
+  .article-spread:has(> .auto-story-host) .article-spread-rail { display: none; }
+  /* SSG shell (no spread grid pre-hydration): the shell sits at the
+     start of .article-body; pull it into the right margin at the
+     same geometry React will use, negative margin-bottom lets the
+     prose start beside it instead of below a 600px block. */
+  .seo-content .article-body > .auto-story {
+    width: min(22rem, calc((100vw - 42rem) / 2 - 3.5rem));
+    margin-left: calc(100% + 2rem);
+    margin-bottom: calc(-1 * min(600px, calc(100dvh - 108px)));
+  }
+  .auto-story-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) minmax(300px, 360px);
+    gap: 3rem;
+    align-items: start;
+    justify-content: center;
+  }
+}
+/* Mobile sticky sheet: opaque, capped so prose keeps the majority
+   of the viewport; collapse shrinks it to the bar below. */
+@media (max-width: 640px) {
+  /* 340px/52dvh: at 300px the stage artifact clipped to a sliver
+     under a two-line title (final screenshot audit, 25 Dec). */
+  .auto-story { height: min(340px, 52dvh); padding: 0.55rem 0.75rem 0.4rem; }
+}
+
+/* Collapsed: slim bar (kicker + full wrapping chapter title + count).
+   User-initiated, instant — no height transition to chase. */
+.auto-story.is-collapsed { height: auto; }
+.auto-story.is-collapsed .auto-story-ticks,
+.auto-story.is-collapsed .auto-story-stage,
+.auto-story.is-collapsed .auto-story-foot { display: none; }
+.auto-story-bar-title { display: none; }
+.auto-story.is-collapsed .auto-story-bar-title {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.auto-story.is-collapsed .auto-story-kicker { display: none; }
+
+/* ---- Head ---- */
+.auto-story-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.auto-story-kicker {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--as-rust);
+}
+.auto-story-count {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--as-muted);
+  font-variant-numeric: tabular-nums;
+}
+.auto-story-collapse, .auto-story-hide {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -0.4rem -0.35rem -0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--as-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.auto-story-hide { margin-right: -0.55rem; }
+/* No dead controls without JS, and no shift when the engine lands. */
+.auto-story:not(.is-enhanced) .auto-story-collapse,
+.auto-story:not(.is-enhanced) .auto-story-hide { visibility: hidden; }
+.auto-story-collapse:focus-visible, .auto-story-hide:focus-visible,
+.auto-story-tick:focus-visible, .auto-story-prev:focus-visible,
+.auto-story-next:focus-visible, .auto-story-all summary:focus-visible,
+.auto-story-all a:focus-visible {
+  outline: 2px solid var(--as-rust);
+  outline-offset: -2px;
+}
+
+/* ---- Ticks (chapter segments, 44px tap targets) ---- */
+.auto-story-ticks {
+  display: flex;
+  gap: 3px;
+  margin: 0.15rem 0 0.35rem;
+}
+.auto-story-tick {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  margin: -0.65rem 0;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.auto-story-tick i {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--as-border);
+  transition: background 300ms ease, transform 300ms ease;
+}
+.auto-story-tick.is-done i { background: var(--as-faint); }
+.auto-story-tick.is-active i { background: var(--as-rust); transform: scaleY(1.8); }
+
+/* ---- Stage (fixed box, morphing layers) ---- */
+.auto-story-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--as-border);
+  border-bottom: 1px solid var(--as-border);
+  background: var(--as-band);
+}
+.auto-story-layer {
+  position: absolute;
+  inset: 0;
+  /* Chapter label + kind chip share the first row, full title
+     below, stage takes the rest — a stacked header clipped the
+     mobile artifact to a sliver (final screenshot audit). */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0.65rem 0.8rem;
+  opacity: 1;
+  transform: none;
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auto-story-layer.is-entering { opacity: 0; transform: translateY(18px); }
+.auto-story-stage[data-direction="back"] .auto-story-layer.is-entering { transform: translateY(-18px); }
+.auto-story-layer.is-leaving { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+.auto-story-stage[data-direction="back"] .auto-story-layer.is-leaving { transform: translateY(14px); }
+.auto-story-chapter {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--as-rust);
+}
+/* Full wrapping titles — never ellipsised, at any width. */
+.auto-story-title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1180px) { .auto-story-title { font-size: 22px; } }
+@media (max-width: 640px) {
+  .auto-story-title { font-size: 17px; line-height: 1.22; }
+  .auto-story-layer { padding: 0.5rem 0.65rem; }
+  .auto-story-artifact { margin-top: 0.35rem; }
+  .auto-story-sentence { margin-top: 0.4rem; font-size: 14.5px; }
+}
+.auto-story-kind {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+  border: 1px solid var(--as-border);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  background: var(--as-panel);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--as-muted);
+}
+.auto-story-sentence {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: center;
+  margin: auto 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--deh-ink-body, #33302b);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+.auto-story-num { color: var(--as-rust); font-variant-numeric: tabular-nums; }
+
+/* Verbatim artifact clone: compacted to the stage, clipped with a
+   fade (the full artifact lives in its chapter — no nested scroll
+   capture, no horizontal page overflow). */
+.auto-story-artifact {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: stretch;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+}
+.auto-story-artifact > * { margin: auto 0 !important; max-width: 100%; width: 100%; }
+.auto-story-artifact figure { margin: 0; }
+.auto-story-artifact img, .auto-story-artifact video, .auto-story-artifact svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.auto-story-artifact figcaption {
+  margin-top: 0.45rem;
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--as-muted);
+}
+.auto-story-artifact .article-code {
+  background: #181715;
+  border: 1px solid #2e2b26;
+  border-top: 2px solid #b4441f;
+  border-radius: 6px;
+  overflow: hidden;
+  color: #e8e2d4;
+}
+.auto-story-artifact .article-code-bar {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  background: #22201c;
+  border-bottom: 1px solid #302d28;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: #b8b0a2;
+}
+.auto-story-artifact .article-code-lede { display: none; }
+.auto-story-artifact pre {
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  overflow: hidden;
+  background: #181715;
+  color: #e8e2d4;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.auto-story-artifact pre code { font: inherit; background: none; }
+.auto-story-artifact .article-code-gutter { display: none; }
+.auto-story-artifact table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: var(--as-panel);
+}
+.auto-story-artifact th, .auto-story-artifact td {
+  border: 1px solid var(--as-border);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.auto-story-artifact th { background: var(--as-band); font-weight: 600; }
+.auto-story-artifact ul, .auto-story-artifact ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.auto-story-artifact li { margin: 0.3rem 0; }
+.auto-story-artifact p { margin: 0.4rem 0; }
+
+/* ---- Foot: prev / all chapters / next ---- */
+.auto-story-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.auto-story-prev, .auto-story-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--as-ink);
+  text-decoration: none;
+}
+.auto-story-prev.is-disabled, .auto-story-next.is-disabled {
+  color: var(--as-faint);
+  pointer-events: none;
+}
+.auto-story-all { position: static; }
+.auto-story-all summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--as-muted);
+}
+.auto-story-all summary::-webkit-details-marker { display: none; }
+/* All-chapters overlays the stage instead of growing the panel:
+   opening it shifts nothing. */
+.auto-story-all ol {
+  position: absolute;
+  left: -0.9rem;
+  right: -0.9rem;
+  bottom: calc(100% + 0.55rem);
+  max-height: min(46dvh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0.4rem 0;
+  list-style: none;
+  background: var(--as-panel);
+  border: 1px solid var(--as-border);
+  border-top: 2px solid var(--as-ink);
+  box-shadow: 0 -14px 28px -18px rgba(27, 26, 23, 0.45);
+  z-index: 5;
+}
+.auto-story-all a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  color: var(--as-muted);
+  text-decoration: none;
+}
+.auto-story-all a:hover { color: var(--as-ink); background: var(--as-band); }
+.auto-story-all-index {
+  flex: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--as-rust);
+}
+.auto-story-all-label { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+
+.auto-story-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Anchored chapters land below header + sticky sheet. Engine keeps
+   --auto-story-scroll-offset live; these are the no-JS defaults. */
+[data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 412px); }
+@media (max-width: 640px) {
+  [data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 372px); }
+}
+@media (min-width: 1180px) {
+  [data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 96px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-story-layer, .auto-story-tick i { transition: none !important; }
+  .auto-story-layer.is-entering, .auto-story-layer.is-leaving {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media print {
+  /* The article is complete without its companion. */
+  .auto-story { display: none !important; }
+}

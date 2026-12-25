@@ -29,6 +29,36 @@
 .qm-paused .qm-cursor { animation-play-state: paused; opacity: .35; }
 @keyframes qm-blink { 50% { opacity: 0; } }
 
+/* ---------- Long code blocks: never blank.
+   index.css fades a clipped is-long <pre> with mask-image. A mask
+   on a tall, horizontally scrolling, sticky-gutter <pre> is a
+   compositing hazard on mobile browsers — the whole panel can
+   paint empty (black figure, no text) while short unmasked
+   blocks render fine. Remove the mask (same selector, this file
+   loads after index.css) and fade with a pointer-events-none
+   gradient overlay instead: identical affordance, no mask layer
+   over the code text. Code text itself is forced visible; the
+   only opacity gate left is a story-unit arm, which storyLite
+   reveals via IO + scroll sweep + failsafe interval. */
+html.js .article-code.is-long:not(.is-expanded) .article-code-pre {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.article-code { position: relative; }
+html.js .article-code.is-long:not(.is-expanded)::after {
+  content: ""; position: absolute; left: 1px; right: 1px;
+  bottom: 3.1rem; height: 2.2rem; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(24, 23, 21, 0), #181715);
+}
+html.dark .article-code.is-long:not(.is-expanded)::after {
+  background: linear-gradient(180deg, rgba(30, 27, 23, 0), #1E1B17);
+}
+.article-code .article-code-pre,
+.article-code .article-code-pre code,
+.article-code .article-code-src {
+  opacity: 1; visibility: visible;
+}
+
 /* ---------- Schema chips (SSG markup from articleCodeBlocks).
    Final geometry from first paint; JS arms only the animated block when it
    starts below the fold, then .qm-seq pops chips 0/400/800ms and draws the

@@ -19,6 +19,12 @@ const fmtIN = (v, dec) => v.toLocaleString('en-IN', {
 });
 
 export function initQueryMotion(root = document) {
+  // Reset restored horizontal scroll on long code (empty-looking panel).
+  $$(root, '.article-code.is-long pre').forEach((pre) => {
+    if (pre.scrollLeft && pre.getBoundingClientRect().top > 0) {
+      pre.scrollLeft = 0;
+    }
+  });
   const undo = [];
   const timers = new Set();
   const later = (fn, ms) => {
@@ -274,6 +280,9 @@ export function initQueryMotion(root = document) {
     if (state !== 'playing') return;
     const pre = fig.querySelector('pre');
     const text = textOf(fig);
+    // Never type over long code (clone is short-SQL only; re-check).
+    if (has(fig, 'is-long') || Number(fig.dataset.lines || 0) > 14
+      || text.length > 700) { later(running, 60); return; }
     setPill('writing', 'Writing…');
     if (!pre || has(fig, 'is-wrap') || pre.scrollWidth > pre.clientWidth + 1) {
       later(running, 60);

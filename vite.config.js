@@ -269,7 +269,10 @@ export default defineConfig({
           // Phase 3 scrollytelling: flagship-only lazy chunk, gated by
           // IntersectionObserver in ArticlePage — never preload it.
           !dep.includes('ScrollyStory') &&
-          !dep.includes('scrolly')
+          !dep.includes('scrolly') &&
+          // Auto-story panel engine: lazy after paint/idle on
+          // articles only — never preload it.
+          !dep.includes('articleStoryPanel')
         );
       },
     },

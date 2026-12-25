@@ -97,7 +97,7 @@ hard(
 // ---- SSG wiring ------------------------------------------------------------
 const ssg = read('scripts/generateStaticPagesIncremental.js') || '';
 const templateVersion = Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1] || 0);
-hard(`SSG template version >= 40 (found ${templateVersion || 'none'})`, templateVersion >= 40);
+hard(`SSG template version >= 43 (found ${templateVersion || 'none'})`, templateVersion >= 43);
 hard('SSG imports registry meta', /from '\.\.\/src\/data\/scrolly\/index\.js'/.test(ssg));
 hard('SSG inject is try/catch-wrapped', /function injectStaticScrolly[\s\S]{0,200}try \{/.test(ssg));
 hard('SSG story JSON rides pageData into cache hash', /scrollyStory:/.test(ssg));
@@ -218,6 +218,71 @@ hard(
   'story chip links to gate host anchor, no signpost section',
   /const hostId = `ds-\$\{meta\.slug\}`/.test(articlePage)
 );
+
+// ---- Concept-8 flagship architecture (single sticky container) -----------
+// One sticky stage container with stacked layers; active chapter from
+// chapter positions; dot nav activates + scrolls the chapter (never a
+// sticky element); full wrapping titles + numerals; mobile pinned
+// stack <=42svh. Static stack remains the no-JS/reduced-motion form.
+hard('engine renders single sticky stage container (ds-stagewrap)', /ds-stagewrap/.test(engine));
+hard('engine layers carry ds-stage-layer + active/was/next states',
+  /ds-stage-layer/.test(engine) && /ds-active/.test(engine) && /ds-was/.test(engine));
+hard('dot nav buttons carry numerals + full chapter title label',
+  /ds-dot-num/.test(engine) && /ds-progress-title/.test(engine) && /aria-label=\{`Chapter \$\{i \+ 1\}/.test(engine));
+hard('css mobile pinned stack budgeted at 42svh', /42svh/.test(css));
+hard('css stagewrap is sticky in animated mode',
+  /\.deh-scrolly\.ds-anim \.ds-stagewrap\s*\{[^}]*position:\s*sticky/.test(css));
+
+// ---- Auto-story companion panel (every non-registry article) -------------
+const autoExtractor = read('src/utils/articleAutoStory.js') || '';
+const autoEngine = read('src/motion/articleStoryPanel.js') || '';
+const autoCss = read('src/auto-story.css') || '';
+hard('auto-story extractor exists with kill switch', /export const AUTO_STORY_ENABLED\s*=/.test(autoExtractor));
+hard('auto-story extractor yields to registered story + announcements',
+  /registeredStory/.test(autoExtractor) && /opts\.announcement/.test(autoExtractor));
+hard('auto-story shell is a labelled aside with ticks/prev/next/all-chapters',
+  /data-auto-story/.test(autoExtractor) && /auto-story-tick/.test(autoExtractor)
+  && /auto-story-prev/.test(autoExtractor) && /auto-story-all/.test(autoExtractor));
+hard('panel engine exports initArticleStoryPanel with cleanup',
+  /export function initArticleStoryPanel/.test(autoEngine));
+hard('ArticlePage applies auto-story with registry yield',
+  /applyAutoStory\(storyHtml, \{[^}]*registeredStory: !!scrollyMeta/.test(articlePage));
+hard('ArticlePage excludes announcements/sponsored from the panel',
+  /isAnnouncement \|\| isSponsoredTagged/.test(articlePage));
+hard('panel engine is lazy (dynamic import, no static import)',
+  /import\('@\/motion\/articleStoryPanel'\)/.test(articlePage)
+  && !/^\s*import\s[^;]*articleStoryPanel/m.test(articlePage));
+hard('beats strip superseded when panel present', /!autoStory\.story && \(/.test(articlePage));
+hard('vite modulePreload excludes articleStoryPanel chunk',
+  /includes\('articleStoryPanel'\)/.test(viteConfig));
+hard('SSG bakes shell + tagged html and supersedes beats',
+  /applyAutoStory\(crawlerBody/.test(ssg) && /auto\.shellHtml \+ auto\.html/.test(ssg)
+  && /tocHtml = '';/.test(ssg));
+hard('SSG SHELL_UX_CSS mirrors auto-story critical CSS', /\.auto-story\{--as-rust/.test(ssg));
+hard('auto-story css: sticky sheet + >=1180 side companion + host reserve',
+  /position:\s*sticky/.test(autoCss) && /min-width: 1180px/.test(autoCss)
+  && /auto-story-host/.test(autoCss) && /pointer-events: none/.test(autoCss));
+hard('auto-story css honours reduced motion + print',
+  /prefers-reduced-motion: reduce/.test(autoCss) && /@media print/.test(autoCss));
+// Extractor behaviour, synthetic article: panel derives, registry
+// yields, re-apply is idempotent (no duplicate shell/tags).
+try {
+  const autoMod = await import(path.join(root, 'src/utils/articleAutoStory.js'));
+  const sample = [1, 2, 3].map((n) =>
+    `<h2 id="ch-${n}">Chapter heading ${n}</h2><p>Sentence ${n} explains the step clearly for the reader.</p><pre><code>select ${n} from t;</code></pre>`
+  ).join('');
+  const once = autoMod.applyAutoStory(sample, {});
+  const twice = autoMod.applyAutoStory(once.shellHtml + once.html, {});
+  hard('extractor derives a panel from a 3-chapter article',
+    Boolean(once.story) && once.shellHtml.includes('data-auto-story'));
+  hard('extractor yields to a registered story',
+    autoMod.applyAutoStory(sample, { registeredStory: true }).story === null);
+  hard('extractor is idempotent (one shell, tags not doubled)',
+    (twice.shellHtml.match(/data-auto-story(?![-\w])/g) || []).length === 1
+    && (twice.html.match(/data-auto-story-heading=/g) || []).length === 3);
+} catch (err) {
+  hard(`auto-story extractor imports/runs (${err.message})`, false);
+}
 
 // ---- Story data: warnings only, never gates --------------------------------
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);

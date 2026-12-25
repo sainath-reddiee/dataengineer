@@ -33,6 +33,9 @@
 //            hand-wrote a Query Alive marker into it.
 //   - full:  data-scrolly-story="…"  (SSG-injected static story section;
 //            the React gate host's data-scrolly-placeholder is not a story)
+//   - auto:  data-auto-story (Concept-8 companion panel shell baked at
+//            body start; registered mini/flagship articles yield and
+//            carry full instead, announcements/sponsored stay plain)
 //   - spine: data-story-spine="chapter" (H2 story spine in-body chapter
 //            kickers, src/utils/articleStory.js). Counted SEPARATELY from
 //            lite: end-matter-only data-story (ladder/related) made
@@ -79,6 +82,7 @@ const warn = (label) => {
 const LITE_MARKER = /\bdata-qm-(?:result|count|bar|schema)\b|\bdata-story\s*=/;
 const FULL_MARKER = /\bdata-scrolly-story\s*=\s*["']([^"']*)["']/;
 const SPINE_MARKER = /\bdata-story-spine\s*=\s*["']chapter["']/;
+const AUTO_MARKER = /\bdata-auto-story(?![-\w])/;
 const END_MATTER_MARKER = /\bdata-story\s*=\s*["'](?:ladder|related)["']/;
 const stripStyleScript = (html) =>
   html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -86,8 +90,8 @@ const stripStyleScript = (html) =>
 // Classify one HTML document. Fast path: most pages carry neither
 // marker string at all, so skip the strip/regex work for them.
 function classify(html) {
-  if (!html.includes('data-qm-') && !html.includes('data-story') && !html.includes('data-scrolly-story')) {
-    return { lite: false, fullSlug: null, spine: false, endMatterOnly: false };
+  if (!html.includes('data-qm-') && !html.includes('data-story') && !html.includes('data-scrolly-story') && !html.includes('data-auto-story')) {
+    return { lite: false, fullSlug: null, spine: false, auto: false, endMatterOnly: false };
   }
   const body = stripStyleScript(html);
   const full = body.match(FULL_MARKER);
@@ -96,6 +100,7 @@ function classify(html) {
     lite: LITE_MARKER.test(body),
     fullSlug: full ? full[1] : null,
     spine,
+    auto: AUTO_MARKER.test(body),
     // Lite credit earned only at the end of the article (ladder/related)
     // with no in-body chapter kickers — the pre-spine failure mode.
     endMatterOnly: !spine && END_MATTER_MARKER.test(body),
@@ -185,6 +190,28 @@ hard(
   'flagship article-top signpost deleted (chip replaces it)',
   !/jump straight to it/.test(articlePage)
 );
+// Auto-story panel wiring: extractor + kill switch, SSG bake, React
+// apply with registry yield, lazy engine.
+const autoSrc = read('src/utils/articleAutoStory.js');
+hard('auto-story extractor exists (src/utils/articleAutoStory.js)', Boolean(autoSrc));
+try {
+  const autoMod = await import(path.join(root, 'src/utils/articleAutoStory.js'));
+  hard(`AUTO_STORY_ENABLED kill switch is a boolean (=${autoMod.AUTO_STORY_ENABLED})`,
+    typeof autoMod.AUTO_STORY_ENABLED === 'boolean');
+  hard('applyAutoStory exported', typeof autoMod.applyAutoStory === 'function');
+} catch (err) {
+  hard(`auto-story extractor imports cleanly (${err.message})`, false);
+}
+hard(
+  'SSG wired through auto-story extractor (shell bake + tagged html)',
+  /from\s*'\.\.\/src\/utils\/articleAutoStory\.js'/.test(ssg) && /auto\.shellHtml \+ auto\.html/.test(ssg)
+);
+hard(
+  'ArticlePage wired through auto-story extractor with registry yield',
+  /from\s*'@\/utils\/articleAutoStory'/.test(articlePage)
+    && /registeredStory: !!scrollyMeta/.test(articlePage)
+    && /import\('@\/motion\/articleStoryPanel'\)/.test(articlePage)
+);
 
 const homePage = read('src/pages/HomePage.jsx') || '';
 hard(
@@ -232,7 +259,7 @@ const distDir = path.join(root, 'dist');
 const distPages = walkHtml(distDir);
 const rows = new Map(); // type -> { total, lite, spine, full, any }
 const rowFor = (type) => {
-  if (!rows.has(type)) rows.set(type, { type, total: 0, lite: 0, spine: 0, endMatterOnly: 0, full: 0, any: 0 });
+  if (!rows.has(type)) rows.set(type, { type, total: 0, lite: 0, spine: 0, auto: 0, endMatterOnly: 0, full: 0, any: 0 });
   return rows.get(type);
 };
 const distFullSlugs = new Set();
@@ -252,8 +279,9 @@ if (distPages.length) {
       warn(`dist page ${rel} unreadable (${err.message}) — counted in total, markers unknown`);
       continue;
     }
-    const { lite, fullSlug, spine, endMatterOnly } = classify(html);
+    const { lite, fullSlug, spine, auto, endMatterOnly } = classify(html);
     if (spine) row.spine += 1;
+    if (auto) row.auto += 1;
     if (endMatterOnly) row.endMatterOnly += 1;
     if (lite) {
       row.lite += 1;
@@ -263,7 +291,7 @@ if (distPages.length) {
       row.full += 1;
       if (fullSlug) distFullSlugs.add(fullSlug);
     }
-    if (lite || fullSlug !== null) row.any += 1;
+    if (lite || fullSlug !== null || auto) row.any += 1;
   }
 } else {
   // No build output (e.g. build:verify run standalone): regenerate what
@@ -274,6 +302,7 @@ if (distPages.length) {
   row.total = seedPosts.length;
   row.lite = seedLiteSlugs.length;
   row.spine = 0; // spine is template-injected at SSG time, never in seed
+  row.auto = 0; // auto panel likewise SSG-baked, never in seed
   row.full = enabled ? [...registeredSlugs].filter((s) => seedSlugs.has(s)).length : 0;
   row.any = new Set([...seedLiteSlugs, ...(enabled ? [...registeredSlugs].filter((s) => seedSlugs.has(s)) : [])]).size;
 }
@@ -281,19 +310,19 @@ if (distPages.length) {
 const sortedRows = [...rows.values()].sort((a, b) => b.total - a.total || a.type.localeCompare(b.type));
 const totals = sortedRows.reduce(
   (acc, r) => ({
-    total: acc.total + r.total, lite: acc.lite + r.lite, spine: acc.spine + r.spine,
+    total: acc.total + r.total, lite: acc.lite + r.lite, spine: acc.spine + r.spine, auto: acc.auto + r.auto,
     endMatterOnly: acc.endMatterOnly + r.endMatterOnly, full: acc.full + r.full, any: acc.any + r.any,
   }),
-  { total: 0, lite: 0, spine: 0, endMatterOnly: 0, full: 0, any: 0 }
+  { total: 0, lite: 0, spine: 0, auto: 0, endMatterOnly: 0, full: 0, any: 0 }
 );
 const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : '—');
 
 console.log(`\nStorytelling coverage matrix (source: ${matrixSource}, SCROLLY_ENABLED=${enabled})`);
-console.log('  lite = pages with data-qm-result/count/bar/schema or data-story="…" (Tier 1 template treatment) · spine = pages with in-body chapter kickers (data-story-spine="chapter") · full = pages with data-scrolly-story (flagship + mini)');
+console.log('  lite = pages with data-qm-result/count/bar/schema or data-story="…" (Tier 1 template treatment) · spine = pages with in-body chapter kickers (data-story-spine="chapter") · auto = pages with data-auto-story companion panel · full = pages with data-scrolly-story (flagship + mini)');
 const w = Math.max('content type'.length, ...sortedRows.map((r) => r.type.length), 'TOTAL'.length);
 const line = (type, r) =>
-  `  ${type.padEnd(w)}  ${String(r.lite).padStart(6)}  ${String(r.spine).padStart(6)}  ${String(r.full).padStart(6)}  ${String(r.any).padStart(6)}  ${String(r.total).padStart(6)}  ${pct(r.any, r.total).padStart(6)}`;
-console.log(`  ${'content type'.padEnd(w)}  ${'lite'.padStart(6)}  ${'spine'.padStart(6)}  ${'full'.padStart(6)}  ${'any'.padStart(6)}  ${'total'.padStart(6)}  ${'cover'.padStart(6)}`);
+  `  ${type.padEnd(w)}  ${String(r.lite).padStart(6)}  ${String(r.spine).padStart(6)}  ${String(r.auto).padStart(6)}  ${String(r.full).padStart(6)}  ${String(r.any).padStart(6)}  ${String(r.total).padStart(6)}  ${pct(r.any, r.total).padStart(6)}`;
+console.log(`  ${'content type'.padEnd(w)}  ${'lite'.padStart(6)}  ${'spine'.padStart(6)}  ${'auto'.padStart(6)}  ${'full'.padStart(6)}  ${'any'.padStart(6)}  ${'total'.padStart(6)}  ${'cover'.padStart(6)}`);
 for (const r of sortedRows) console.log(line(r.type, r));
 console.log(line('TOTAL', totals));
 
@@ -303,6 +332,9 @@ if (zeroTypes.length) {
   warn(`no storytelling coverage yet in: ${zeroTypes.join(', ')} (opt-in — add lite markers or register a story; publishing not gated)`);
 }
 const articleRow = rows.get('articles');
+if (matrixSource === 'dist' && articleRow && articleRow.total > 0 && articleRow.auto === 0) {
+  warn('zero articles carry the auto-story companion panel (data-auto-story) — check SSG bake + template version v43 (publishing not gated)');
+}
 if (matrixSource === 'dist' && spineEnabled && articleRow && articleRow.total > 0 && articleRow.spine === 0) {
   warn('zero articles carry in-body story spine kickers (data-story-spine="chapter") — storytelling is end-matter only again; check SSG inject + template version (publishing not gated)');
 }

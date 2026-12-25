@@ -2,6 +2,20 @@
 //
 // Loaded ONLY on flagship routes, only when the story is about to enter the
 // viewport (gate in ArticlePage.jsx). Until this chunk arrives the SSG
+// static stack is the complete story (no-JS / SEO / print / reduced
+// motion), and this component's first render reproduces that same static
+// stack, so mounting shifts nothing.
+//
+// Enhanced mode (JS + motion welcome) is ONE sticky stage container whose
+// layers crossfade/morph in place — there are no per-chapter in-flow stage
+// slots, so there are no transparent gaps to scroll through and the panel
+// cannot freeze on chapter 1 while the text moves on (the device-verified
+// defect of the per-row sticky design: on mobile a stage only activated
+// once its own slot reached the pin line, a full chapter late, and dot
+// taps scrollIntoView'd an already-stuck sticky element, which went
+// nowhere). The active chapter is derived from chapter positions (IO
+// trigger + rAF scroll sweep, early activation line), and dot nav scrolls
+// the chapter itself under the pinned stack and activates it immediately.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './scrolly.css';
 
@@ -130,94 +144,162 @@ function formatCount(value, display) {
   });
 }
 
-function shortHeading(heading) {
-  const words = String(heading || '')
-    .replace(/^(the|a|an)\s+/i, '')
-    .split(/\s+/)
-    .map((word) => word.replace(/[,;:]+$/, ''))
-    .filter(Boolean);
-  let short = '';
-  for (const word of words) {
-    const next = short ? `${short} ${word}` : word;
-    if (next.length > 12) break;
-    short = next;
-  }
-  if (!short && words.length) short = `${words[0].slice(0, 14)}…`;
-  short = short.replace(/\s+(the|a|an|and|or|to|of)$/i, '');
-  return short ? short.charAt(0).toUpperCase() + short.slice(1) : '';
-}
-
 export default function ScrollyStory({ story }) {
   const sectionRef = useRef(null);
   const dotsRef = useRef(null);
+  const stageWrapRef = useRef(null);
   const chapterRefs = useRef([]);
-  const stageRefs = useRef([]);
   const [enhanced, setEnhanced] = useState(false);
   const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+  const jumpLockRef = useRef(null);
   const valid = isValidStory(story);
   const chapters = valid ? story.chapters : [];
 
-  useEffect(() => {
+  const setActiveBoth = (index) => {
+    if (activeRef.current === index) return;
+    activeRef.current = index;
+    setActive(index);
+  };
+
+  // Enhance before paint (layout effect) so the static stack never flashes
+  // in view; the gate loads this chunk ~1200px before the viewport, so the
+  // geometry change to the single-stage layout happens offscreen (CLS 0).
+  // Reduced motion / no IntersectionObserver stays on the static stack.
+  useLayoutEffect(() => {
     if (!valid || typeof window === 'undefined') return undefined;
     if (!('IntersectionObserver' in window)) return undefined;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) return undefined;
-    const frame = window.requestAnimationFrame(() => setEnhanced(true));
+    setEnhanced(true);
     const onMotionChange = (event) => {
       if (event.matches) setEnhanced(false);
     };
     motion.addEventListener?.('change', onMotionChange);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      motion.removeEventListener?.('change', onMotionChange);
-    };
+    return () => motion.removeEventListener?.('change', onMotionChange);
   }, [valid]);
 
-  useLayoutEffect(() => {
-    if (!enhanced) return undefined;
+  // Header-hide sync + live dots-bar height.
+  // The site header is sticky and slides away on scroll down / back on
+  // scroll up. If the pinned dots+sheet kept a fixed header-sized top
+  // offset, a sliced band of prose would show in the gap the header
+  // vacated. Track the header's hidden state (class mutation + scroll
+  // sweep) and publish --ds-top (0 when hidden, header height when shown);
+  // CSS transitions the sticky tops over the same 180ms as the header, so
+  // the opaque pinned stack rides up/down with it and masks prose cleanly.
+  // --ds-dots-live is the measured dots-bar height: the mobile sheet is
+  // sized as 42svh minus it, so dots+sheet always total ~42svh however
+  // the full chapter title wraps.
+  useEffect(() => {
+    if (!enhanced || !sectionRef.current) return undefined;
+    const section = sectionRef.current;
+    const header = [...document.querySelectorAll('header')].find(
+      (el) => !section.contains(el) && /(^|\s)sticky(\s|$)/.test(el.className || '')
+    );
     let frame = 0;
     const update = () => {
       frame = 0;
-      let next = 0;
-      if (window.matchMedia('(max-width: 899px)').matches) {
-        const pinLine = dotsRef.current
-          ? dotsRef.current.getBoundingClientRect().bottom
-          : 0;
-        stageRefs.current.forEach((node, i) => {
-          if (node && node.getBoundingClientRect().top <= pinLine + 2) next = i;
-        });
-      } else {
-        const target = window.innerHeight / 2;
-        let best = Infinity;
-        chapterRefs.current.forEach((node, i) => {
-          if (!node) return;
-          const rect = node.getBoundingClientRect();
-          const distance = Math.abs(rect.top + rect.height / 2 - target);
-          if (distance < best) {
-            best = distance;
-            next = i;
-          }
-        });
+      if (header) {
+        const hidden =
+          header.classList.contains('-translate-y-full') ||
+          header.getBoundingClientRect().bottom <= 1;
+        section.style.setProperty('--ds-top', hidden ? '0px' : `${header.offsetHeight}px`);
       }
-      setActive((previous) => (previous === next ? previous : next));
+      if (dotsRef.current) {
+        section.style.setProperty('--ds-dots-live', `${dotsRef.current.offsetHeight}px`);
+      }
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
     update();
+    const mutation = header ? new MutationObserver(schedule) : null;
+    mutation?.observe(header, { attributes: true, attributeFilter: ['class'] });
+    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (dotsRef.current) resize?.observe(dotsRef.current);
+    if (header) resize?.observe(header);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       window.cancelAnimationFrame(frame);
+      mutation?.disconnect();
+      resize?.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      section.style.removeProperty('--ds-top');
+      section.style.removeProperty('--ds-dots-live');
     };
-  }, [enhanced, chapters.length]);
+  }, [enhanced]);
 
+  // Active chapter from chapter positions. An IntersectionObserver on the
+  // chapters plus an rAF-throttled scroll/resize sweep both run the same
+  // computation, so activation cannot be missed by a fast flick, a jump,
+  // or an IO quirk. Early activation: a chapter becomes active when its
+  // top crosses a line well before its text is centred — on mobile 140px
+  // below the pinned sheet (heading visible in the prose area), on
+  // desktop at 52% of the viewport — never a chapter late.
+  useLayoutEffect(() => {
+    if (!valid || typeof window === 'undefined') return undefined;
+    let frame = 0;
+    const compute = () => {
+      frame = 0;
+      const lock = jumpLockRef.current;
+      if (lock) {
+        if (Date.now() < lock.until && Math.abs(window.scrollY - lock.targetY) > 6) {
+          setActiveBoth(lock.index);
+          return;
+        }
+        jumpLockRef.current = null;
+      }
+      const mobile = window.matchMedia('(max-width: 899px)').matches;
+      let line = window.innerHeight * 0.52;
+      if (enhanced && mobile && stageWrapRef.current) {
+        line = stageWrapRef.current.getBoundingClientRect().bottom + 140;
+      }
+      let next = 0;
+      chapterRefs.current.forEach((node, i) => {
+        if (node && node.getBoundingClientRect().top <= line) next = i;
+      });
+      setActiveBoth(next);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(compute);
+    };
+    const cancelLock = () => {
+      jumpLockRef.current = null;
+      schedule();
+    };
+    compute();
+    let observer = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(schedule, {
+        rootMargin: '-40% 0px -55% 0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      });
+      chapterRefs.current.forEach((node) => {
+        if (node) observer.observe(node);
+      });
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('wheel', cancelLock, { passive: true });
+    window.addEventListener('touchmove', cancelLock, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('wheel', cancelLock);
+      window.removeEventListener('touchmove', cancelLock);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valid, enhanced, chapters.length]);
+
+  // KPI count-up on the active layer only.
   useEffect(() => {
     if (!enhanced || !sectionRef.current) return undefined;
     const stage = sectionRef.current.querySelector(
-      `.ds-stage[data-ds-index="${active}"]`
+      `.ds-stage-layer[data-ds-index="${active}"]`
     );
     if (!stage) return undefined;
     const counters = [...stage.querySelectorAll('[data-ds-count]')];
@@ -257,13 +339,51 @@ export default function ScrollyStory({ story }) {
 
   if (!valid) return null;
 
+  // Dot nav: activate immediately, then scroll the CHAPTER (never a sticky
+  // stage — scrollIntoView on a stuck element is a no-op, the old bug) to
+  // just under the pinned stack. The sweep is locked to the target chapter
+  // until arrival so the panel morphs straight there instead of flickering
+  // through intermediates; wheel/touch cancels the lock.
   const jumpTo = (index) => {
+    const node = chapterRefs.current[index];
+    if (!node || typeof window === 'undefined') return;
     const mobile = window.matchMedia('(max-width: 899px)').matches;
-    const node = mobile ? stageRefs.current[index] : chapterRefs.current[index];
-    if (!node) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    const headerH = window.innerWidth >= 1024 ? 66 : 56;
+    const chapterTop = node.getBoundingClientRect().top + window.scrollY;
+    let targetY;
+    if (enhanced) {
+      const dotsH = dotsRef.current ? dotsRef.current.offsetHeight : 56;
+      const sheetH = mobile && stageWrapRef.current ? stageWrapRef.current.offsetHeight : 0;
+      // Scrolling down hides the site header; scrolling up reveals it.
+      // Aim for the offset that will actually be in force on arrival.
+      const headerOffset = chapterTop > window.scrollY + 80 ? 0 : headerH;
+      targetY = chapterTop - headerOffset - dotsH - sheetH - (mobile ? 10 : 20);
+    } else {
+      targetY = chapterTop - headerH - 12;
+    }
+    targetY = Math.max(0, Math.round(targetY));
+    setActiveBoth(index);
+    jumpLockRef.current = { index, targetY, until: Date.now() + 1600 };
+    window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
   };
+
+  const renderChapter = (chapter, i, extraStyle) => (
+    <div
+      key={chapter.id || i}
+      ref={(node) => { chapterRefs.current[i] = node; }}
+      className={`ds-chapter${active === i ? ' ds-active' : ''}`}
+      id={`ds-${story.slug}-ch-${i + 1}`}
+      data-ds-index={i}
+      style={{ '--ds-i': i, ...extraStyle }}
+    >
+      <p className="ds-chapter-kicker">Chapter {i + 1} of {chapters.length}</p>
+      <p className="ds-chapter-heading">{String(chapter.heading)}</p>
+      {chapter.body.map((paragraph, j) => (
+        <p key={j} className="ds-body">{String(paragraph)}</p>
+      ))}
+    </div>
+  );
 
   return (
     <section
@@ -278,75 +398,88 @@ export default function ScrollyStory({ story }) {
         {story.standfirst ? <p className="ds-standfirst">{String(story.standfirst)}</p> : null}
       </header>
 
-      <nav ref={dotsRef} className="ds-dots" aria-label="Story chapters">
-        {chapters.map((chapter, i) => (
-          <button
-            key={chapter.id || i}
-            type="button"
-            className="ds-dot"
-            aria-current={enhanced && active === i ? 'true' : undefined}
-            aria-label={`Chapter ${i + 1}: ${chapter.heading}`}
-            onClick={() => jumpTo(i)}
-          >
-            <i aria-hidden="true" />
-          </button>
-        ))}
-        <span className="ds-progress-label" aria-live="off" aria-hidden="true">
-          {enhanced ? (
-            <>
-              <span className="ds-progress-full">
-                {`Chapter ${active + 1} of ${chapters.length} — ${chapters[active]?.heading || ''}`}
-              </span>
-              <span className="ds-progress-short">
-                <span className="ds-progress-count">
-                  {`Chapter ${active + 1}/${chapters.length}`}
-                </span>
-                <span className="ds-progress-title">
-                  {shortHeading(chapters[active]?.heading)}
-                </span>
-              </span>
-            </>
-          ) : (
-            `${chapters.length} chapters`
-          )}
+      <nav
+        ref={dotsRef}
+        className="ds-dots"
+        aria-label="Story chapters"
+        style={{ '--ds-progress': `${((active + 1) / chapters.length) * 100}%` }}
+      >
+        <span className="ds-dot-group">
+          {chapters.map((chapter, i) => (
+            <button
+              key={chapter.id || i}
+              type="button"
+              className={`ds-dot${i < active ? ' ds-dot-done' : ''}`}
+              aria-current={active === i ? 'true' : undefined}
+              aria-label={`Chapter ${i + 1}: ${chapter.heading}`}
+              onClick={() => jumpTo(i)}
+            >
+              <span className="ds-dot-num" aria-hidden="true">{i + 1}</span>
+            </button>
+          ))}
+        </span>
+        {/* Full chapter title, wrapping — never truncated to a short form. */}
+        <span className="ds-progress-label" aria-live="off">
+          <span className="ds-progress-count">
+            {`Chapter ${active + 1} of ${chapters.length}`}
+          </span>
+          <span className="ds-progress-title">
+            {chapters[active]?.heading || ''}
+          </span>
+        </span>
+        <span className="ds-progress-track" aria-hidden="true">
+          <span className="ds-progress-fill" />
         </span>
       </nav>
 
-      {/* DOM order stays chapter→stage (reading order for print and
-          assistive tech). --ds-i lets the shared ≤899px layout — static
-          and animated alike (scrolly.css) — order visually stage→chapter
-          per pair, so the sheet is already pinned when its chapter
-          activates and enhancement reorders nothing. */}
-      <div className="ds-grid">
-        {chapters.map((chapter, i) => (
-          <React.Fragment key={chapter.id || i}>
-            <div
-              ref={(node) => { chapterRefs.current[i] = node; }}
-              className={`ds-chapter${enhanced && active === i ? ' ds-active' : ''}`}
-              id={`ds-${story.slug}-ch-${i + 1}`}
-              data-ds-index={i}
-              style={{ gridRow: i + 1, '--ds-i': i }}
-            >
-              <p className="ds-chapter-kicker">Chapter {i + 1} of {chapters.length}</p>
-              <p className="ds-chapter-heading">{String(chapter.heading)}</p>
-              {chapter.body.map((paragraph, j) => (
-                <p key={j} className="ds-body">{String(paragraph)}</p>
-              ))}
-            </div>
-            <figure
-              ref={(node) => { stageRefs.current[i] = node; }}
-              className={`ds-stage${enhanced && active === i ? ' ds-active' : ''}${
-                enhanced && i < active ? ' ds-was' : ''
-              }${enhanced && i > active ? ' ds-next' : ''}`}
-              data-ds-index={i}
-              style={{ gridRow: i + 1, zIndex: 20 + i, '--ds-i': i }}
-              aria-hidden={enhanced && active !== i ? 'true' : undefined}
-            >
-              <Stage stage={chapter.stage} />
-            </figure>
-          </React.Fragment>
-        ))}
-      </div>
+      {enhanced ? (
+        /* Single sticky stage container: every stage is a layer stacked
+           inside it, only the active layer visible. Chapters are the only
+           in-flow pacing column, so killing the old per-chapter stage
+           slots kills the transparent gaps with them. DOM order stays
+           chapters-then-stage; CSS places the stage beside (desktop) or
+           above (mobile) the chapters. */
+        <div className="ds-layout">
+          <div className="ds-chapters">
+            {chapters.map((chapter, i) => renderChapter(chapter, i))}
+          </div>
+          <div ref={stageWrapRef} className="ds-stagewrap">
+            {chapters.map((chapter, i) => (
+              <figure
+                key={chapter.id || i}
+                className={`ds-stage ds-stage-layer${active === i ? ' ds-active' : ''}${
+                  i < active ? ' ds-was' : ''
+                }${i > active ? ' ds-next' : ''}`}
+                data-ds-index={i}
+                style={{ '--ds-i': i }}
+                aria-hidden={active !== i ? 'true' : undefined}
+              >
+                <Stage stage={chapter.stage} />
+              </figure>
+            ))}
+          </div>
+        </div>
+      ) : (
+        /* Static stack, identical geometry to the SSG markup: chapter→stage
+           pairs in DOM order (reading order for print and assistive tech),
+           --ds-i lets the shared ≤899px layout order visually
+           stage→chapter per pair. This is the reduced-motion / no-JS /
+           pre-enhancement experience and it is complete on its own. */
+        <div className="ds-grid">
+          {chapters.map((chapter, i) => (
+            <React.Fragment key={chapter.id || i}>
+              {renderChapter(chapter, i, { gridRow: i + 1 })}
+              <figure
+                className="ds-stage"
+                data-ds-index={i}
+                style={{ gridRow: i + 1, zIndex: 20 + i, '--ds-i': i }}
+              >
+                <Stage stage={chapter.stage} />
+              </figure>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

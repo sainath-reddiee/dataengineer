@@ -4,19 +4,28 @@
    ScrollyStory.jsx, so it ships in the lazy scrolly chunk elsewhere).
    Default layout = static figures: complete for no-JS, SEO, print and
    prefers-reduced-motion. .ds-anim (added by JS only when motion is
-   welcome) upgrades to the sticky morphing panel. Transform/opacity only;
-   nothing loops; no scroll-jacking, snapping or locking anywhere.
+   welcome) upgrades to ONE sticky stage container whose layers morph in
+   place beside/above the chapter column — no per-chapter in-flow stage
+   slots, so no transparent gaps and no frozen panel. Transform/opacity
+   only; nothing loops; no scroll-jacking, snapping or locking anywhere.
 
-   CLS contract: the static layout IS the animated geometry at every
-   width — desktop two-column grid, and at ≤899px the stage→chapter
-   flex order, chapter min-height and sheet min-height are all shared
-   rules, never .ds-anim-only, and the animated sheet carries no
-   height cap the static sheet lacks. Enhancement therefore changes
-   stickiness/opacity/transform only, never box sizes or sequence, so
-   it is safe in view mid-story (CLS 0). DOM order stays chapter→stage
-   for assistive tech; print collapses back to that stack. No nested
-   scroll regions anywhere: animated stages clip (overflow: hidden)
-   and stage content is compacted to fit the reserved box instead. */
+   CLS contract: the stage container has a fixed height at every width and
+   layers are absolutely stacked inside it, so a morph swaps content with
+   zero layout shift. The dots bar reserves its height (numbered dots +
+   full wrapping title) in static and animated modes alike. Enhancement
+   itself is gated ~1200px before the viewport by ArticlePage, so the
+   static→enhanced geometry change happens offscreen. Desktop chapter
+   pacing (max(58svh, panel height)) matches the old static row height.
+   Mobile pinned stack: dots bar + sheet total ~42svh (was a 46svh cap
+   that still left half the viewport pinned once the header was counted);
+   the sheet is sized 42svh minus the measured dots-bar height
+   (--ds-dots-live, published by the engine), with a floor on short
+   viewports so stage content is never clipped. --ds-top is the live
+   site-header offset (0 while the smart header is hidden), synced by the
+   engine so the opaque pinned stack rides with the header and prose is
+   never sliced through a vacated band. No nested scroll regions anywhere:
+   animated layers clip (overflow: hidden) and stage content is compacted
+   to fit the reserved box instead. */
 
 .deh-scrolly {
   --ds-rust: #a63d14;
@@ -29,11 +38,14 @@
   --ds-ink: var(--deh-ink, #1b1a17);
   --ds-muted: var(--deh-ink-muted, #5e584f);
   --ds-faint: var(--deh-ink-faint, #77705f);
-  /* Sticky offsets: site header is h-14 (56px), lg:h-[66px]; the dots bar
-     is 46px (44px tap targets + 2px borders). Mobile sheet + dots
-     together stay within 46svh (see --ds-sheet in the ≤899px block). */
+  /* Sticky offsets: site header is h-14 (56px), lg:h-[66px]. --ds-top is
+     the live header offset (engine-synced, 0 when the header hides);
+     --ds-dots-live is the measured dots-bar height (engine-published,
+     reserved fallback here so static geometry matches). */
   --ds-header: 56px;
-  --ds-dots: 46px;
+  --ds-top: var(--ds-header);
+  --ds-dots: 60px;
+  --ds-dots-live: var(--ds-dots);
   --ds-pad-x: 1.25rem;
   box-sizing: border-box;
   margin: 2.5rem 0;
@@ -91,27 +103,37 @@ html.dark .deh-scrolly {
 /* ---- Progress dots (anchors in static HTML, buttons in React) ----
    Full-bleed opaque bar: when sticky, prose scrolls UNDER it and is fully
    masked (solid band background + shadow edge), never sliced through a
-   translucent strip. z-index sits above every stage (stages carry inline
-   z-index 20+i for the crossfade stack). */
+   translucent strip. Numbered dots + a progress track + the FULL chapter
+   title, wrapping — the title is never truncated to a short form. Height
+   is reserved (min-height + two-line label) so static, animated and
+   chapter-to-chapter geometry are identical. */
 .deh-scrolly .ds-dots {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
   min-height: var(--ds-dots);
   margin: 1rem calc(-1 * var(--ds-pad-x)) 0;
-  padding: 0 var(--ds-pad-x);
+  padding: 0.375rem var(--ds-pad-x);
   border-top: 1px solid var(--ds-border);
   border-bottom: 1px solid var(--ds-border);
   background-color: var(--ds-band);
   box-shadow: 0 10px 16px -12px rgba(27, 26, 23, 0.35);
 }
+.deh-scrolly .ds-dot-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex: 0 0 auto;
+}
 .deh-scrolly .ds-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  width: 40px;
   height: 44px;
-  min-width: 44px;
+  min-width: 40px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -122,6 +144,7 @@ html.dark .deh-scrolly {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* Static SSG dots are plain <i> circles; React dots are numbered. */
 .deh-scrolly .ds-dot i {
   display: block;
   width: 9px;
@@ -129,32 +152,106 @@ html.dark .deh-scrolly {
   border-radius: 50%;
   border: 1.5px solid var(--ds-faint);
   background: transparent;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
 }
-.deh-scrolly .ds-dot[aria-current="true"] i {
+.deh-scrolly .ds-dot-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ds-faint);
+  background: transparent;
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ds-muted);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s, border-color 0.35s, color 0.35s;
+}
+.deh-scrolly .ds-dot-done .ds-dot-num {
+  background: var(--ds-rust-tint);
+  border-color: var(--ds-rust);
+  color: var(--ds-rust);
+}
+.deh-scrolly .ds-dot[aria-current="true"] .ds-dot-num {
   background: var(--ds-rust);
   border-color: var(--ds-rust);
-  transform: scale(1.35);
+  color: var(--ds-panel);
+  transform: scale(1.18);
 }
 .deh-scrolly .ds-dot:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
 .deh-scrolly .ds-progress-label {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ds-muted);
+}
+.deh-scrolly .ds-progress-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-rust);
+  white-space: nowrap;
+}
+.deh-scrolly .ds-progress-title {
   flex: 1 1 auto;
   min-width: 0;
-  margin-left: 0.5rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  color: var(--ds-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--ds-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-/* Short label variant is mobile-only; desktop keeps the full heading. */
-.deh-scrolly .ds-progress-short { display: none; }
+/* Progress track rides the bar's bottom edge (absolute: no layout cost). */
+.deh-scrolly .ds-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--ds-border);
+}
+.deh-scrolly .ds-progress-fill {
+  display: block;
+  height: 100%;
+  width: var(--ds-progress, 0%);
+  background: var(--ds-rust);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 /* ---- Chapters + stages (static default, always complete) ---- */
-.deh-scrolly .ds-chapter { scroll-margin-top: calc(var(--ds-header) + var(--ds-dots) + 12px); }
+.deh-scrolly .ds-grid,
+.deh-scrolly .ds-chapters { counter-reset: ds-ch; }
+.deh-scrolly .ds-chapter {
+  counter-increment: ds-ch;
+  scroll-margin-top: calc(var(--ds-header) + var(--ds-dots) + 12px);
+}
+/* Chapter numeral: outlined serif figure above the kicker (CSS counter,
+   so static SSG markup gets it too with no markup change). */
+.deh-scrolly .ds-chapter::before {
+  content: counter(ds-ch, decimal-leading-zero);
+  display: block;
+  margin: 0 0 0.3rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ds-rust);
+  opacity: 0.55;
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .deh-scrolly .ds-chapter::before { color: var(--ds-rust); opacity: 0.35; }
+}
 .deh-scrolly .ds-chapter-kicker {
-  margin: 2rem 0 0.35rem;
+  margin: 0 0 0.35rem;
   font-family: var(--font-mono, monospace);
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -162,11 +259,11 @@ html.dark .deh-scrolly {
   color: var(--ds-faint);
 }
 .deh-scrolly .ds-chapter-heading {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.65rem;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: 23px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.22;
 }
 .deh-scrolly .ds-chapter p.ds-body {
   margin: 0 0 0.8rem;
@@ -175,12 +272,6 @@ html.dark .deh-scrolly {
   color: var(--deh-ink-body, #33302b);
 }
 .deh-scrolly .ds-stage {
-  /* Reserved geometry (see CLS contract above): breakpoint rules below
-     raise this to the exact animated panel height; the base value only
-     covers widths where no breakpoint rule applies. Content is centred
-     in the reserved box; `safe` keeps the title reachable if a future
-     stage's content outgrows the box (clipped at the bottom edge in
-     animated mode, never a nested scroller). */
   min-height: 300px;
   margin: 1rem 0 0.5rem;
   padding: 1rem;
@@ -275,8 +366,8 @@ html.dark .deh-scrolly {
 .deh-scrolly .ds-table tr.ds-row-dup td { background: var(--ds-rust-tint); }
 .deh-scrolly .ds-table tr.ds-row-null td { color: var(--ds-faint); }
 .deh-scrolly .ds-flag {
-  /* Block pill under the cell value: inline it widened the first column
-     past the card; as its own line the column stays one fixed third. */
+  /* Badge on its own line under the cell value, at every width: inline it
+     widened/wrapped/clipped inside the first column. */
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -288,6 +379,7 @@ html.dark .deh-scrolly {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-align: center;
+  white-space: nowrap;
 }
 .deh-scrolly .ds-flag-dup { background: var(--ds-rust); color: var(--ds-panel); }
 .deh-scrolly .ds-flag-null { border: 1px solid var(--ds-border); color: var(--ds-faint); }
@@ -353,43 +445,77 @@ html.dark .deh-scrolly {
 .deh-scrolly .ds-bar-true .ds-bar-fill { background: var(--ds-true); }
 
 /* ---- Animated mode (JS + motion welcome only) ----
-   Enhancement adds stickiness + opacity/transform crossfade ONLY; all
-   box geometry lives in the shared breakpoint rules below. */
+   One sticky stage container (.ds-stagewrap) with absolutely stacked
+   layers; chapters are the only pacing column. Morph amplitude is
+   concept-8 scale: 650-750ms translate/scale on the layer plus a row
+   stagger inside it. Direction is automatic: a layer above the active
+   chapter sits translated up, below it translated down, so scrolling
+   either way the incoming layer arrives from the scroll direction. */
 .deh-scrolly.ds-anim .ds-dots {
   position: sticky;
-  top: var(--ds-header);
-  z-index: 40;
+  top: var(--ds-top);
+  z-index: 35;
+  transition: top 0.18s ease-out;
 }
-.deh-scrolly.ds-anim .ds-stage {
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+.deh-scrolly.ds-anim .ds-stagewrap {
+  position: sticky;
+  z-index: 30;
+  transition: top 0.18s ease-out;
+}
+.deh-scrolly.ds-anim .ds-stage-layer {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(30px) scale(0.965);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.72s;
+}
+.deh-scrolly.ds-anim .ds-stage-layer.ds-was {
+  transform: translateY(-30px) scale(0.965);
+}
+.deh-scrolly.ds-anim .ds-stage-layer.ds-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition-delay: 0s;
+  z-index: 2;
 }
 .deh-scrolly.ds-anim .ds-chapter {
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.deh-scrolly.ds-anim .ds-chapter:not(.ds-active) { opacity: 0.45; }
-.deh-scrolly.ds-anim .ds-stage:not(.ds-active) { opacity: 0; pointer-events: none; }
-.deh-scrolly.ds-anim .ds-stage.ds-next { transform: translateY(14px); }
-.deh-scrolly.ds-anim .ds-stage.ds-was { transform: translateY(-14px); }
-/* Rows/bars settle in when their stage activates; delays via --i. */
-.deh-scrolly.ds-anim .ds-stage .ds-table tbody tr,
-.deh-scrolly.ds-anim .ds-stage .ds-kpi,
-.deh-scrolly.ds-anim .ds-stage .ds-bar-fill {
-  transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-table tbody tr,
-.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-kpi {
-  opacity: 0;
+.deh-scrolly.ds-anim .ds-chapter:not(.ds-active) {
+  opacity: 0.45;
   transform: translateY(8px);
 }
-.deh-scrolly.ds-anim .ds-stage:not(.ds-active) .ds-bar-fill { transform: scaleX(0); }
+/* Rows/bars settle in when their layer activates; delays via --i. */
+.deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
+.deh-scrolly.ds-anim .ds-stage-layer .ds-kpi {
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-table tbody tr,
+.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-kpi {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-bar-fill { transform: scaleX(0); }
 
 @media (min-width: 900px) {
-  /* Shared static/animated geometry: the no-JS story is the same
-     two-column pacing layout, minus stickiness and crossfade, so
-     enhancement shifts nothing. Stage column is widened (1.23fr) so a
-     three-column mono table fits the card whole at 1440. */
+  .deh-scrolly {
+    --ds-panel-h: min(540px, calc(100svh - var(--ds-header) - var(--ds-dots-live) - 32px));
+  }
+  /* Static geometry: two-column pacing grid, minus stickiness. */
   .deh-scrolly .ds-grid {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.23fr);
@@ -398,27 +524,40 @@ html.dark .deh-scrolly {
   }
   .deh-scrolly .ds-chapter {
     grid-column: 1;
-    min-height: 58vh;
+    min-height: 58svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 2rem 0;
   }
-  .deh-scrolly .ds-chapter-kicker { margin-top: 0; }
   .deh-scrolly .ds-stage {
     grid-column: 2;
     margin: 0;
-    min-height: min(540px, calc(100svh - var(--ds-header) - var(--ds-dots) - 32px));
+    min-height: var(--ds-panel-h);
   }
-  .deh-scrolly.ds-anim .ds-stage {
-    position: sticky;
-    top: calc(var(--ds-header) + var(--ds-dots) + 16px);
-    /* Clip, never capture: no nested wheel/touch scroller. Content is
-       compacted to fit the reserved panel; overflow past it (future
-       taller stages, large zoom) clips at the card edge instead of
-       trapping scroll. Static mode has no cap and stays complete. */
-    max-height: calc(100svh - var(--ds-header) - var(--ds-dots) - 32px);
-    overflow: hidden;
+  /* Animated: chapters left, single sticky panel right. Chapter pacing
+     matches the old static row height, so total height is preserved. */
+  .deh-scrolly.ds-anim .ds-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.23fr);
+    column-gap: 1.75rem;
+    align-items: start;
+    margin-top: 1rem;
+  }
+  .deh-scrolly.ds-anim .ds-chapters { grid-column: 1; min-width: 0; }
+  .deh-scrolly.ds-anim .ds-chapter {
+    min-height: max(58svh, var(--ds-panel-h));
+  }
+  .deh-scrolly.ds-anim .ds-stagewrap {
+    grid-column: 2;
+    top: calc(var(--ds-top) + var(--ds-dots-live) + 16px);
+    height: var(--ds-panel-h);
+    min-width: 0;
+  }
+  .deh-scrolly.ds-anim .ds-stage-layer {
+    justify-content: center;
+    justify-content: safe center;
+    box-shadow: 0 18px 34px -18px rgba(27, 26, 23, 0.35);
   }
 }
 /* 900–1100px: narrower stage column (pre-breakout / small breakout),
@@ -430,52 +569,32 @@ html.dark .deh-scrolly {
 @media (max-width: 899px) {
   .deh-scrolly {
     --ds-pad-x: 1rem;
-    /* Sheet + dots together within 46svh: at
-       390x844 the pinned stack is header 56 + dots 46 + sheet 336 =
-       438px, leaving the lower half for prose. Content is compacted
-       below to fit 336px; taller content grows the sheet identically
-       in static and animated modes (no animated-only cap), so the
-       figure is always complete and enhancement shifts nothing. */
+    /* Reserved for the three-line mobile label (count + full title
+       wrapping beside the numbered dots) so the bar never changes
+       height chapter-to-chapter. */
+    --ds-dots: 68px;
+    /* Static sheet reserve (figure grows past it if content needs to —
+       static is always complete). Animated sheet height is derived from
+       the 42svh pinned-stack budget in the .ds-anim rules below. */
     --ds-sheet: min(300px, calc(42svh - var(--ds-dots)));
   }
-  /* Dot bar: narrower dot buttons (36x44, still a comfortable target)
-     and the short two-line label — "Chapter N/5" over a short title —
-     inside the same fixed 46px bar, so nothing truncates at 390px and
-     the bar height is identical static/animated. */
-  .deh-scrolly .ds-dots { gap: 0.125rem; }
-  .deh-scrolly .ds-dot { width: 36px; min-width: 36px; }
+  /* 34px dot buttons keep the full wrapping title beside the dots on
+     one bar row at 390px (188px of dots + title would wrap the bar
+     to two rows and blow the pinned-stack budget). */
+  .deh-scrolly .ds-dot { width: 34px; min-width: 34px; }
+  .deh-scrolly .ds-dot-num { width: 25px; height: 25px; font-size: 12px; }
   .deh-scrolly .ds-progress-label {
-    margin-left: 0.375rem;
-    font-size: 11px;
-    line-height: 1.3;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
+    flex-basis: 8rem;
+    min-height: 52px;
+    align-content: center;
+    font-size: 13px;
   }
-  .deh-scrolly .ds-progress-full { display: none; }
-  .deh-scrolly .ds-progress-short {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .deh-scrolly .ds-progress-count { color: var(--ds-rust); }
-  .deh-scrolly .ds-progress-title {
-    color: var(--ds-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* Shared static/animated order: stage BEFORE its chapter, in BOTH
-     modes. DOM order is chapter→stage (assistive-tech/print order),
-     but visually each sheet must arrive before its chapter or it sits
-     a full chapter below its activation point. Putting the flex order
-     here — not under .ds-anim — makes static geometry identical to
-     animated geometry, so enhancing in view reorders nothing and the
-     old defer-until-out-of-view trap is gone. --ds-i is set inline on
-     both nodes by the engine and the SSG renderer. Sequence: stage0,
-     chapter0, stage1, chapter1…; each sheet sticks first, its chapter
-     scrolls beneath it, the next sheet crossfades over the pinned one
-     (inline z-index 20+i, dots bar z-index 40 above all). */
+  /* Shared static order: stage BEFORE its chapter. DOM order is
+     chapter→stage (assistive-tech/print order); visually each static
+     figure precedes its chapter. --ds-i is set inline on both nodes by
+     the engine and the SSG renderer. (Animated mode has no per-chapter
+     stage slots at all; these rules only bite on the static .ds-grid —
+     layers are absolutely positioned and chapters are not flex items.) */
   .deh-scrolly .ds-grid {
     display: flex;
     flex-direction: column;
@@ -483,13 +602,6 @@ html.dark .deh-scrolly {
   }
   .deh-scrolly .ds-stage { order: calc(var(--ds-i, 0) * 2); }
   .deh-scrolly .ds-chapter { order: calc(var(--ds-i, 0) * 2 + 1); }
-  /* Chapter pacing: top-aligned text starting right under the sheet,
-     min-height 320px/38svh (was centred in 50svh) — the large empty
-     beige gaps are gone; natural text height governs beyond that.
-     Opaque band background + z-index 0 keep prose cleanly masked as
-     it slides under the pinned sheet/dots (solid panel/band colours,
-     shadowed edges), never ghosting or sliced through a translucent
-     strip. Anchor jumps land the chapter below the pinned stack. */
   .deh-scrolly .ds-chapter {
     position: relative;
     z-index: 0;
@@ -501,16 +613,13 @@ html.dark .deh-scrolly {
     background-color: var(--ds-band);
     scroll-margin-top: calc(var(--ds-header) + var(--ds-dots) + var(--ds-sheet) + 2px);
   }
-  .deh-scrolly .ds-chapter-kicker { margin-top: 0; }
-  .deh-scrolly .ds-chapter-heading { font-size: 21px; margin-bottom: 0.5rem; }
+  .deh-scrolly .ds-chapter::before { font-size: 34px; }
+  .deh-scrolly .ds-chapter-heading { font-size: 24px; margin-bottom: 0.5rem; }
   .deh-scrolly .ds-chapter p.ds-body { margin-bottom: 0.65rem; }
   .deh-scrolly .ds-stage {
     min-height: var(--ds-sheet);
     margin: 0 0 0.5rem;
     padding: 0.8rem 0.85rem 0.75rem;
-    /* Top-aligned: no dead space above the table on short stages.
-       The caption anchors to the card foot (margin-top: auto below),
-       so spare height reads as one deliberate gap, not a void. */
     justify-content: flex-start;
     background-color: var(--ds-panel);
     scroll-margin-top: calc(var(--ds-header) + var(--ds-dots));
@@ -519,85 +628,147 @@ html.dark .deh-scrolly {
     margin-top: auto;
     padding-top: 0.5rem;
   }
-  /* Sticky top-sheet under the header + dots. svh keeps iOS Safari's
-     collapsing chrome honest. Clip, never capture: no nested touch
-     scroller inside the sheet. No max-height: the sheet is exactly
-     as tall as the static figure, complete at any viewport height. */
-  .deh-scrolly.ds-anim .ds-stage {
-    position: sticky;
-    top: calc(var(--ds-header) + var(--ds-dots));
-    z-index: 20;
-    overflow: hidden;
-    box-shadow: 0 14px 22px -10px rgba(27, 26, 23, 0.35);
-  }
   .deh-scrolly .ds-kpi-value { font-size: 26px; }
   .deh-scrolly .ds-kpis { gap: 0.6rem; }
   .deh-scrolly .ds-kpi { padding: 0.65rem 0.7rem; }
   .deh-scrolly .ds-bar-row { margin-bottom: 0.8rem; }
   .deh-scrolly .ds-bar-track { height: 14px; }
-  /* Compact enough that the tallest stage (6-row flagged table, and
-     the 4-KPI stage) fits the 336px sheet at 390x844. The first
-     column takes 38% so the flag badge sits inline beside the value
-     on one line — nowrap at 8px fits "NO SHIPMENTS YET" — instead of
-     wrapping to two lines or adding a badge row to every flagged
-     row's height. */
   .deh-scrolly .ds-table { font-size: 10.5px; line-height: 1.35; }
   .deh-scrolly .ds-table th { padding: 0.24rem 0.35rem; }
   .deh-scrolly .ds-table th:first-child { width: 38%; }
   .deh-scrolly .ds-table td { padding: 0.26rem 0.35rem; }
-  .deh-scrolly .ds-flag {
-    display: inline-block;
-    vertical-align: middle;
-    max-width: calc(100% - 14px);
-    margin: 0 0 0 0.35rem;
-    padding: 0.06rem 0.3rem;
-    font-size: 8px;
-    letter-spacing: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .deh-scrolly .ds-stage-title { font-size: 12px; margin-bottom: 0.45rem; }
   .deh-scrolly .ds-stage-caption { font-size: 12px; line-height: 1.5; }
   .deh-scrolly .ds-stage-footer { font-size: 11.5px; margin-top: 0.45rem; padding-top: 0.4rem; }
+
+  /* Animated mobile: one opaque sticky sheet under the dots bar.
+     Dots + sheet total ~42svh (sheet = 42svh − measured dots height,
+     floored so the tallest stage — 6 flagged rows, badge on its own
+     line — fits unclipped on short viewports). The wrap is full-bleed
+     opaque band, the sheet solid panel with a shadow edge: prose slides
+     under it fully masked, no sliced band. Chapters pace at ~52svh of
+     scroll each with no stage slots between them. */
+  .deh-scrolly.ds-anim .ds-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .deh-scrolly.ds-anim .ds-stagewrap {
+    order: -1;
+    top: calc(var(--ds-top) + var(--ds-dots-live));
+    height: clamp(264px, calc(42svh - var(--ds-dots-live)), 330px);
+    margin: 0 calc(-1 * var(--ds-pad-x));
+    padding: 0 var(--ds-pad-x);
+    background-color: var(--ds-band);
+  }
+  .deh-scrolly.ds-anim .ds-stage-layer {
+    left: var(--ds-pad-x);
+    right: var(--ds-pad-x);
+    padding: 0.6rem 0.8rem;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 14px 22px -10px rgba(27, 26, 23, 0.35);
+    /* Centre the stage group in the sheet: short stages (bars) split
+       their spare height instead of leaving one dead band above a
+       foot-anchored caption. */
+    justify-content: center;
+    justify-content: safe center;
+  }
+  .deh-scrolly.ds-anim .ds-chapters { min-width: 0; }
+  .deh-scrolly.ds-anim .ds-chapter {
+    min-height: min(52svh, calc(100svh - 42svh - 72px));
+    padding: 1.25rem 0 1rem;
+  }
+  /* Compact stage vocabulary so every layer fits the sheet whole.
+     The table footer arithmetic is repeated in the caption/body, so the
+     footer yields on the animated sheet only (static keeps it). */
+  .deh-scrolly.ds-anim .ds-stage-title { font-size: 11.5px; margin-bottom: 0.4rem; }
+  .deh-scrolly.ds-anim .ds-table { line-height: 1.25; }
+  .deh-scrolly.ds-anim .ds-table th { padding: 0.2rem 0.35rem; }
+  .deh-scrolly.ds-anim .ds-table td { padding: 0.16rem 0.35rem; }
+  .deh-scrolly.ds-anim .ds-flag {
+    margin-top: 0.12rem;
+    padding: 0.04rem 0.32rem;
+    font-size: 8px;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+  .deh-scrolly.ds-anim .ds-stage-footer { display: none; }
+  .deh-scrolly.ds-anim figure.ds-stage .ds-stage-caption {
+    margin-top: 0.55rem;
+    font-size: 11.5px;
+    line-height: 1.45;
+    padding-top: 0.4rem;
+  }
+  .deh-scrolly.ds-anim .ds-kpis { gap: 0.5rem; }
+  .deh-scrolly.ds-anim .ds-kpi { padding: 0.55rem 0.65rem; }
+  .deh-scrolly.ds-anim .ds-kpi-label { font-size: 10.5px; }
+  .deh-scrolly.ds-anim .ds-kpi-value { font-size: 24px; }
+  .deh-scrolly.ds-anim .ds-kpi-truth { font-size: 11.5px; }
+  .deh-scrolly.ds-anim .ds-bar-row { margin-bottom: 0.65rem; }
+  .deh-scrolly.ds-anim .ds-bar-head { font-size: 12.5px; margin-bottom: 0.3rem; }
+  .deh-scrolly.ds-anim .ds-bar-value { font-size: 20px; }
+  .deh-scrolly.ds-anim .ds-bar-track { height: 12px; }
 }
 
-/* Reduced motion: static layout instantly and silently (same reserved
-   geometry, no crossfade). JS also refuses to add .ds-anim; this is the
-   belt to that braces. */
+/* Reduced motion: static layout instantly and silently. JS also refuses
+   to add .ds-anim; this is the belt to that braces — if .ds-anim is
+   somehow present, unstick everything and stack every layer complete. */
 @media (prefers-reduced-motion: reduce) {
   .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after {
     transition: none !important;
     animation: none !important;
   }
-  .deh-scrolly.ds-anim .ds-chapter,
-  .deh-scrolly.ds-anim .ds-stage { opacity: 1 !important; transform: none !important; }
-  /* Belt-and-braces: if .ds-anim is somehow present under reduced
-     motion, drop stickiness too. The shared ≤899px stage→chapter
-     order stays — it is the static geometry, not an animation. */
   .deh-scrolly.ds-anim .ds-dots,
-  .deh-scrolly.ds-anim .ds-stage { position: static; }
+  .deh-scrolly.ds-anim .ds-stagewrap { position: static; }
+  .deh-scrolly.ds-anim .ds-layout { display: block; }
+  .deh-scrolly.ds-anim .ds-stagewrap { height: auto; }
+  .deh-scrolly.ds-anim .ds-stage-layer {
+    position: static;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    overflow: visible;
+    margin: 1rem 0 0.5rem;
+  }
+  .deh-scrolly.ds-anim .ds-chapter {
+    opacity: 1 !important;
+    transform: none !important;
+    min-height: 0;
+  }
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi,
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Print: the complete static story, figures in order, no chrome, no
-   reserved pacing geometry — applies to the static layout too, not
-   only to an enhanced one. */
+   reserved pacing geometry — applies to the static layout and to an
+   enhanced one (layers unstack complete after the chapters). */
 @media print {
   .deh-scrolly { background: none; border-top: 1px solid #999; }
   .deh-scrolly .ds-dots { display: none; }
-  /* Specificity must beat the ≤899px .ds-anim flex reorder when a
-     narrow enhanced story is printed: back to DOM chapter→stage. */
   .deh-scrolly .ds-grid,
-  .deh-scrolly.ds-anim .ds-grid { display: block; }
+  .deh-scrolly.ds-anim .ds-layout { display: block; }
   .deh-scrolly .ds-grid .ds-chapter,
   .deh-scrolly .ds-grid .ds-stage { order: 0; }
-  .deh-scrolly .ds-grid .ds-chapter {
+  .deh-scrolly .ds-chapter {
     min-height: 0;
     opacity: 1;
     padding: 0;
     display: block;
+    transform: none;
   }
-  .deh-scrolly .ds-grid .ds-stage {
+  .deh-scrolly .ds-chapter::before { font-size: 24px; }
+  .deh-scrolly.ds-anim .ds-stagewrap {
+    position: static;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .deh-scrolly .ds-stage,
+  .deh-scrolly.ds-anim .ds-stage-layer {
     position: static;
     display: block;
     min-height: 0;
@@ -605,12 +776,14 @@ html.dark .deh-scrolly {
     max-height: none;
     margin: 1rem 0 0.5rem;
     opacity: 1;
+    visibility: visible;
     transform: none;
     overflow: visible;
     box-shadow: none;
     break-inside: avoid;
   }
-  .deh-scrolly.ds-anim .ds-stage .ds-table tbody tr,
-  .deh-scrolly.ds-anim .ds-stage .ds-kpi,
-  .deh-scrolly.ds-anim .ds-stage .ds-bar-fill { opacity: 1; transform: none; }
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi,
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill { opacity: 1; transform: none; }
+  .deh-scrolly.ds-anim .ds-stage-footer { display: block; }
 }
