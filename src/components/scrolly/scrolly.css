@@ -1,31 +1,10 @@
-/* src/components/scrolly/scrolly.css — Phase 3 scrollytelling.
-   Single source for BOTH the SSG static stacked story (the generator inlines
-   this file into flagship pages only) and the React engine (imported by
-   ScrollyStory.jsx, so it ships in the lazy scrolly chunk elsewhere).
-   Default layout = static figures: complete for no-JS, SEO, print and
-   prefers-reduced-motion. .ds-anim (added by JS only when motion is
-   welcome) upgrades to ONE sticky stage container whose layers morph in
-   place beside/above the chapter column — no per-chapter in-flow stage
-   slots, so no transparent gaps and no frozen panel. Transform/opacity
-   only; nothing loops; no scroll-jacking, snapping or locking anywhere.
-
-   CLS contract: the stage container has a fixed height at every width and
-   layers are absolutely stacked inside it, so a morph swaps content with
-   zero layout shift. The dots bar reserves its height (numbered dots +
-   full wrapping title) in static and animated modes alike. Enhancement
-   itself is gated ~1200px before the viewport by ArticlePage, so the
-   static→enhanced geometry change happens offscreen. Desktop chapter
-   pacing (max(58svh, panel height)) matches the old static row height.
-   Mobile pinned stack: dots bar + sheet total ~42svh (was a 46svh cap
-   that still left half the viewport pinned once the header was counted);
-   the sheet is sized 42svh minus the measured dots-bar height
-   (--ds-dots-live, published by the engine), with a floor on short
-   viewports so stage content is never clipped. --ds-top is the live
-   site-header offset (0 while the smart header is hidden), synced by the
-   engine so the opaque pinned stack rides with the header and prose is
-   never sliced through a vacated band. No nested scroll regions anywhere:
-   animated layers clip (overflow: hidden) and stage content is compacted
-   to fit the reserved box instead. */
+/* scrolly.css — shared by SSG static story (inlined, flagship only) and
+   the React engine. Default = complete static figures (no-JS/SEO/print);
+   .ds-anim = one sticky stage, layers morph in place; .ds-read = single
+   reading column, inline stages visible by default. Mobile pinned stack
+   (dots bar + sheet) totals <=44svh — tightened from the old 46svh cap;
+   static sheet reserve is 42svh. --ds-top/--ds-dots-live are engine-synced
+   (live header offset / measured bar height). Transform/opacity only. */
 
 .deh-scrolly {
   --ds-rust: #a63d14;
@@ -38,10 +17,7 @@
   --ds-ink: var(--deh-ink, #1b1a17);
   --ds-muted: var(--deh-ink-muted, #5e584f);
   --ds-faint: var(--deh-ink-faint, #77705f);
-  /* Sticky offsets: site header is h-14 (56px), lg:h-[66px]. --ds-top is
-     the live header offset (engine-synced, 0 when the header hides);
-     --ds-dots-live is the measured dots-bar height (engine-published,
-     reserved fallback here so static geometry matches). */
+  /* Sticky offsets; --ds-top/--ds-dots-live engine-synced. */
   --ds-header: 56px;
   --ds-top: var(--ds-header);
   --ds-dots: 60px;
@@ -64,8 +40,7 @@ html.dark .deh-scrolly {
 }
 @media (min-width: 1024px) {
   .deh-scrolly { --ds-header: 66px; --ds-pad-x: 2rem; }
-  /* Break out of the 42rem prose column to the 784px code breakout,
-     centred on the column (same geometry as .article-code). */
+  /* Break out to the 784px code measure, centred. */
   .article-content .deh-scrolly {
     --ds-bo: min(784px, calc(100% + 96px));
     width: var(--ds-bo);
@@ -100,13 +75,7 @@ html.dark .deh-scrolly {
   color: var(--ds-muted);
 }
 
-/* ---- Progress dots (anchors in static HTML, buttons in React) ----
-   Full-bleed opaque bar: when sticky, prose scrolls UNDER it and is fully
-   masked (solid band background + shadow edge), never sliced through a
-   translucent strip. Numbered dots + a progress track + the FULL chapter
-   title, wrapping — the title is never truncated to a short form. Height
-   is reserved (min-height + two-line label) so static, animated and
-   chapter-to-chapter geometry are identical. */
+/* ---- Progress dots: full-bleed opaque sticky bar, full wrapping title ---- */
 .deh-scrolly .ds-dots {
   position: relative;
   display: flex;
@@ -144,9 +113,7 @@ html.dark .deh-scrolly {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Static SSG dots are plain <i> circles; React dots are numbered.
-   The first SSG dot ships aria-current so the pre-enhancement / no-JS
-   bar already shows a filled active state, never five hollow dots. */
+/* Static SSG dots are <i> circles; React dots are numbered. */
 .deh-scrolly .ds-dot i {
   display: block;
   width: 11px;
@@ -218,8 +185,7 @@ html.dark .deh-scrolly {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Progress track rides the bar's bottom edge (absolute: no layout cost). */
-/* Reading-first toggle: clear labelled pill in the peek bar. */
+/* Reading-first toggle pill. */
 .deh-scrolly .ds-toggle {
   flex: 0 0 auto;
   min-height: 44px;
@@ -236,8 +202,7 @@ html.dark .deh-scrolly {
   -webkit-tap-highlight-color: transparent;
 }
 .deh-scrolly .ds-toggle:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
-/* Closed: peek bar only. No stage, no pacing gaps, chapters are plain
-   readable prose at full measure — nothing covers or slices text. */
+/* Closed: peek bar only, plain readable prose. */
 .deh-scrolly.ds-closed .ds-stagewrap { display: none !important; }
 .deh-scrolly.ds-closed .ds-layout { display: block !important; }
 .deh-scrolly.ds-closed .ds-chapter {
@@ -269,8 +234,7 @@ html.dark .deh-scrolly {
   counter-increment: ds-ch;
   scroll-margin-top: calc(var(--ds-header) + var(--ds-dots) + 12px);
 }
-/* Chapter numeral: outlined serif figure above the kicker (CSS counter,
-   so static SSG markup gets it too with no markup change). */
+/* Chapter numeral via CSS counter (static SSG gets it too). */
 .deh-scrolly .ds-chapter::before {
   content: counter(ds-ch, decimal-leading-zero);
   display: block;
@@ -329,9 +293,7 @@ html.dark .deh-scrolly {
   overflow-wrap: anywhere;
 }
 .deh-scrolly figure.ds-stage .ds-stage-caption {
-  /* Specificity must beat .article-content figcaption:not(...) (0,2,1),
-     whose centred-italic leak otherwise wins — captions are
-     left-aligned roman here. */
+  /* Beat .article-content figcaption leak: left-aligned roman. */
   margin: 0.75rem 0 0;
   font-size: 13.5px;
   font-style: normal;
@@ -350,13 +312,8 @@ html.dark .deh-scrolly {
   overflow-wrap: anywhere;
 }
 
-/* Stage vocabulary: table.
-   Explicit resets for the global .article-content table rules, which
-   otherwise leak in (display:block + width:max-content + overflow-x:auto
-   + 7.5rem cell min-widths + uppercase 12px th): that leak is what pushed
-   the last column past the card edge (SHIPM… clipped) and made the table
-   itself a nested horizontal scroller. Fixed layout + wrapping cells +
-   compact mono type fit the card at 1440 and 390 with no clipping. */
+/* Stage table: resets vs .article-content table leak; fixed layout,
+   wrapping cells, no clipping or nested scroller. */
 .deh-scrolly .ds-table {
   display: table;
   table-layout: fixed;
@@ -402,8 +359,7 @@ html.dark .deh-scrolly {
 .deh-scrolly .ds-table tr.ds-row-dup td { background: var(--ds-rust-tint); }
 .deh-scrolly .ds-table tr.ds-row-null td { color: var(--ds-faint); }
 .deh-scrolly .ds-flag {
-  /* Badge on its own line under the cell value, at every width: inline it
-     widened/wrapped/clipped inside the first column. */
+  /* Flag badge on its own line (inline it clipped). */
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -480,13 +436,7 @@ html.dark .deh-scrolly {
 .deh-scrolly .ds-bar-wrong .ds-bar-fill { background: var(--ds-rust); }
 .deh-scrolly .ds-bar-true .ds-bar-fill { background: var(--ds-true); }
 
-/* ---- Animated mode (JS + motion welcome only) ----
-   One sticky stage container (.ds-stagewrap) with absolutely stacked
-   layers; chapters are the only pacing column. Morph amplitude is
-   concept-8 scale: 650-750ms translate/scale on the layer plus a row
-   stagger inside it. Direction is automatic: a layer above the active
-   chapter sits translated up, below it translated down, so scrolling
-   either way the incoming layer arrives from the scroll direction. */
+/* ---- Animated: one sticky stage, stacked morphing layers ---- */
 .deh-scrolly.ds-anim .ds-dots {
   position: sticky;
   top: var(--ds-top);
@@ -530,7 +480,6 @@ html.dark .deh-scrolly {
   opacity: 0.45;
   transform: translateY(8px);
 }
-/* Rows/bars settle in when their layer activates; delays via --i. */
 .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
 .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi {
   transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -551,7 +500,7 @@ html.dark .deh-scrolly {
   .deh-scrolly {
     --ds-panel-h: min(540px, calc(100svh - var(--ds-header) - var(--ds-dots-live) - 32px));
   }
-  /* Static geometry: two-column pacing grid, minus stickiness. */
+  /* Static: two-column pacing grid. */
   .deh-scrolly .ds-grid {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.23fr);
@@ -571,10 +520,7 @@ html.dark .deh-scrolly {
     margin: 0;
     min-height: var(--ds-panel-h);
   }
-  /* Animated: chapters left, single sticky panel right. The layout
-     breaks out of the 42rem prose column (centred, viewport-capped)
-     so the chapter column keeps a readable measure (~380px+) instead
-     of being squeezed to ~290px beside the panel. */
+  /* Animated: chapters left, sticky panel right, viewport breakout. */
   .deh-scrolly.ds-anim .ds-layout {
     display: grid;
     grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
@@ -604,8 +550,7 @@ html.dark .deh-scrolly {
     box-shadow: 0 18px 34px -18px rgba(27, 26, 23, 0.35);
   }
 }
-/* 900–1100px: narrower stage column (pre-breakout / small breakout),
-   smaller mono type so long column names still fit one line. */
+/* 900-1100px: smaller mono so column names fit. */
 @media (min-width: 900px) and (max-width: 1100px) {
   .deh-scrolly .ds-table { font-size: 10.5px; }
 }
@@ -613,32 +558,22 @@ html.dark .deh-scrolly {
 @media (max-width: 899px) {
   .deh-scrolly {
     --ds-pad-x: 1rem;
-    /* Reserved for the three-line mobile label (count + full title
-       wrapping beside the numbered dots) so the bar never changes
-       height chapter-to-chapter. */
+    /* Reserved label height: bar height stable per chapter. */
     --ds-dots: 68px;
-    /* Static sheet reserve (figure grows past it if content needs to —
-       static is always complete). Animated sheet height is derived from
-       the 42svh pinned-stack budget in the .ds-anim rules below. */
+    /* Static sheet reserve (42svh budget); figure may grow past it. */
     --ds-sheet: min(300px, calc(42svh - var(--ds-dots)));
   }
-  /* 34px dot buttons keep the full wrapping title beside the dots on
-     one bar row at 390px (188px of dots + title would wrap the bar
-     to two rows and blow the pinned-stack budget). */
+  /* 34px dots keep the full title on one bar row at 390px. */
   .deh-scrolly .ds-dot { width: 34px; min-width: 34px; }
   .deh-scrolly .ds-dot-num { width: 25px; height: 25px; font-size: 12px; }
   .deh-scrolly .ds-progress-label {
     flex-basis: 8rem;
-    min-height: 52px;
+    min-height: 44px;
     align-content: center;
     font-size: 13px;
   }
-  /* Shared static order: stage BEFORE its chapter. DOM order is
-     chapter→stage (assistive-tech/print order); visually each static
-     figure precedes its chapter. --ds-i is set inline on both nodes by
-     the engine and the SSG renderer. (Animated mode has no per-chapter
-     stage slots at all; these rules only bite on the static .ds-grid —
-     layers are absolutely positioned and chapters are not flex items.) */
+  /* Static mobile order: stage before its chapter (DOM stays
+     chapter→stage for AT/print); --ds-i set inline by both renderers. */
   .deh-scrolly .ds-grid {
     display: flex;
     flex-direction: column;
@@ -685,13 +620,8 @@ html.dark .deh-scrolly {
   .deh-scrolly .ds-stage-caption { font-size: 12px; line-height: 1.5; }
   .deh-scrolly .ds-stage-footer { font-size: 11.5px; margin-top: 0.45rem; padding-top: 0.4rem; }
 
-  /* Animated mobile: one opaque sticky sheet under the dots bar.
-     Dots + sheet total ~42svh (sheet = 42svh − measured dots height,
-     floored so the tallest stage — 6 flagged rows, badge on its own
-     line — fits unclipped on short viewports). The wrap is full-bleed
-     opaque band, the sheet solid panel with a shadow edge: prose slides
-     under it fully masked, no sliced band. Chapters pace at ~52svh of
-     scroll each with no stage slots between them. */
+  /* Animated mobile: opaque sticky sheet under the dots bar;
+     dots+sheet <=44svh via measured --ds-dots-live. */
   .deh-scrolly.ds-anim .ds-layout {
     display: flex;
     flex-direction: column;
@@ -699,7 +629,7 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-stagewrap {
     order: -1;
     top: calc(var(--ds-top) + var(--ds-dots-live));
-    height: clamp(240px, calc(36svh - var(--ds-dots-live)), 300px);
+    height: min(300px, calc(44svh - var(--ds-dots-live)));
     margin: 0 calc(-1 * var(--ds-pad-x));
     padding: 0 var(--ds-pad-x);
     background-color: var(--ds-band);
@@ -707,23 +637,20 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-stage-layer {
     left: var(--ds-pad-x);
     right: var(--ds-pad-x);
-    padding: 0.6rem 0.8rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 0 0 6px 6px;
     box-shadow: 0 14px 22px -10px rgba(27, 26, 23, 0.35);
-    /* Centre the stage group in the sheet: short stages (bars) split
-       their spare height instead of leaving one dead band above a
-       foot-anchored caption. */
+    /* Centre short stages in the sheet. */
     justify-content: center;
     justify-content: safe center;
   }
   .deh-scrolly.ds-anim .ds-chapters { min-width: 0; }
   .deh-scrolly.ds-anim .ds-chapter {
-    min-height: min(58svh, calc(100svh - 36svh - 72px));
+    min-height: min(58svh, calc(100svh - 44svh - 28px));
     padding: 1.25rem 0 1rem;
   }
-  /* Compact stage vocabulary so every layer fits the sheet whole.
-     The table footer arithmetic is repeated in the caption/body, so the
-     footer yields on the animated sheet only (static keeps it). */
+  /* Compact vocabulary fits the sheet; footer yields here only
+     (repeated in caption/body; static keeps it). */
   .deh-scrolly.ds-anim .ds-stage-title { font-size: 11.5px; margin-bottom: 0.4rem; }
   .deh-scrolly.ds-anim .ds-table { line-height: 1.25; }
   .deh-scrolly.ds-anim .ds-table th { padding: 0.2rem 0.35rem; }
@@ -753,12 +680,7 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-bar-track { height: 12px; }
 }
 
-/* Reduced motion: SAME single sticky panel, instant swaps — transitions
-   and animations off, chapters fully opaque, no count-up (JS). This
-   mirrors the regular-article companion (auto-story.css) and fixes the
-   live split where reduced-motion readers got five stacked static
-   panels + hollow dots on the flagship while regular articles morphed.
-   The complete static stack remains the no-JS / print form. */
+/* Reduced motion: same sticky panel, instant swaps, fully opaque. */
 @media (prefers-reduced-motion: reduce) {
   .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after {
     transition: none !important;
@@ -776,9 +698,7 @@ html.dark .deh-scrolly {
   }
 }
 
-/* Print: the complete static story, figures in order, no chrome, no
-   reserved pacing geometry — applies to the static layout and to an
-   enhanced one (layers unstack complete after the chapters). */
+/* Print: complete static story, no chrome or pacing geometry. */
 @media print {
   .deh-scrolly { background: none; border-top: 1px solid #999; }
   .deh-scrolly .ds-dots { display: none; }
@@ -822,24 +742,48 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-stage-footer { display: block; }
 }
 
-/* B+C hybrid: Read default inline stages; Story opt-in sticky morph. */
+/* B+C hybrid: Read default (single column, inline stages); Story opt-in. */
 .ds-mode{display:flex;align-items:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
-.ds-mode button{border:1px solid var(--ds-line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
-.ds-mode button.is-on{background:#b4552d;border-color:#b4552d;color:#fff}
+.ds-mode button{border:1px solid var(--ds-border);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
+.ds-mode button.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 .ds-mode-hint{font-size:12px;opacity:.65}
+.ds-anchor{display:block;height:0;scroll-margin-top:calc(var(--ds-header) + var(--ds-dots-live) + 12px)}
+/* Read: final state first — stages visible by default; .ds-pre (added by
+   JS only to below-fold stages, IO+motion only) is the sole hidden state. */
 .ds-read .ds-dots{position:static}
-.ds-read .ds-grid .ds-stage{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.ds-read .ds-grid .ds-stage{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.ds-read .ds-grid .ds-stage.ds-pre{opacity:0;transform:translateY(14px)}
 .ds-read .ds-grid .ds-stage.is-inview{opacity:1;transform:none}
-.ds-read .ds-chapter{opacity:1}
-.ds-tools{display:flex;gap:6px;flex-wrap:wrap}
-.ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;max-width:92vw;overflow-wrap:anywhere}
-.ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.ds-overlay-card{background:var(--ds-card,#fffdf8);color:inherit;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88svh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.ds-zoom-card{max-width:860px;font-size:1.08em}
-.ds-overlay-title{font:700 18px/1.3 inherit;margin:0 0 12px}
-.ds-map-row{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ds-line,#e7e0d4);padding:11px 4px;font:inherit;cursor:pointer;color:inherit}
-@media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage{opacity:1;transform:none;transition:none}}
+.ds-read .ds-chapter{opacity:1;min-height:0}
+.ds-read .ds-stage{min-height:0}
+@media (min-width:900px){
+  /* Desktop Read: one reading column, compact inline stages — no
+     two-column 58svh pacing gaps (that geometry is Story/static only). */
+  .deh-scrolly.ds-read .ds-grid{display:block;max-width:44rem;margin-inline:auto}
+  .deh-scrolly.ds-read .ds-chapter{min-height:0;padding:1.5rem 0 .25rem}
+  .deh-scrolly.ds-read .ds-stage{margin:.6rem 0 1.5rem;padding:1rem 1.1rem}
+}
 @media (max-width:899px){
   .ds-read .ds-grid .ds-chapter{order:calc(var(--ds-i,0)*2)}
   .ds-read .ds-grid .ds-stage{order:calc(var(--ds-i,0)*2 + 1)}
+  .deh-scrolly.ds-read .ds-chapter{min-height:0;padding:1.25rem 0 .25rem}
+  .deh-scrolly.ds-read .ds-stage{margin:.5rem 0 1.25rem}
+  /* Slim story bar: dots+title+Tools on one row. */
+  .deh-scrolly.ds-anim .ds-dots{padding-top:.25rem;padding-bottom:.45rem;row-gap:.35rem}
+  .deh-scrolly.ds-anim .ds-dot{height:38px;min-height:38px}
 }
+/* Story tools: ONE horizontal scroll row (never wraps into the sticky
+   bar), smaller pills; collapsible via the Tools toggle in the bar. */
+.ds-tools{flex:1 1 100%;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 4px;margin:0 calc(-1 * var(--ds-pad-x));padding-inline:var(--ds-pad-x)}
+.ds-tools::-webkit-scrollbar{display:none}
+.ds-tools .ds-toggle,.ds-tools-btn{min-height:34px;padding:0 .65rem;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+.ds-esc-hint{font-family:var(--font-mono,monospace);font-size:11px;color:var(--ds-faint);white-space:nowrap}
+@media (max-width:899px){.ds-esc-hint{display:none}}
+.ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;max-width:92vw;overflow-wrap:anywhere;text-align:center}
+.ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.ds-overlay-card{background:var(--ds-panel);color:inherit;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88svh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.ds-zoom-card{max-width:860px;font-size:1.08em}
+.ds-overlay-title{font:700 18px/1.3 inherit;margin:0 0 12px}
+.ds-map-row{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ds-border);padding:11px 4px;font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage,.ds-read .ds-grid .ds-stage.ds-pre{opacity:1;transform:none;transition:none}}
+@media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-esc-hint,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}

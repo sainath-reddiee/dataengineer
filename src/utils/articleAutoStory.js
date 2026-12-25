@@ -1,38 +1,9 @@
-// src/utils/articleAutoStory.js — auto-story companion panel extractor.
-//
-// Every article with >= MIN_CHAPTERS body chapters (the H2 spine from
-// articleStory.js) gets a companion panel at the start of the body:
-// chapters are the spine, and each chapter's stage is a verbatim
-// artifact from that chapter — code / table / figure / list / a
-// numbers sentence — or, when the chapter has no usable artifact, a
-// fallback beat (verbatim heading + one complete verbatim sentence).
-// Nothing is authored or invented: headings, sentences, captions and
-// artifact markup are copied from the article as written, so future
-// posts inherit the panel with zero authoring.
-//
-// One extractor, two renderers (same contract as the spine):
-//   SSG   — applyAutoStory() at build time; shell HTML baked at the
-//           start of the body, chosen artifacts tagged in the body.
-//   React — applyAutoStory() on live/SSG HTML (idempotent: a prior
-//           shell is stripped and prior tags are removed before
-//           re-extraction, so hydration never doubles anything).
-// The lazy engine (src/motion/articleStoryPanel.js) only clones the
-// tagged artifacts; it contains no extraction logic of its own beyond
-// the fallback sentence. CSS: src/auto-story.css (fixed panel/stage
-// geometry in the shell, so enhancement is CLS 0).
-//
-// Yield rule: a registered Tier 2 mini / Tier 3 flagship story owns
-// the article's spectacle — when one is present (opts.registeredStory
-// or a baked data-scrolly-story section) this returns null and the
-// article keeps exactly today's behaviour. Announcements likewise
-// (opts.announcement, or simply don't call it).
-//
-// Kill switch: AUTO_STORY_ENABLED=false (or the spine's
-// ARTICLE_STORY_ENABLED=false) reverts every article to plain —
-// applyAutoStory returns the input with any prior shell/tags stripped
-// and no shell. Malformed input degrades the same way; publishing
-// never waits on the panel.
-
+// Auto-story extractor: chapters = H2 spine (articleStory.js); each
+// stage is a verbatim artifact (code/table/figure/list/numbers) or a
+// beat (verbatim heading + sentence). Nothing authored. One extractor,
+// SSG + React (idempotent: stripAutoStory removes prior shell/tags/
+// inline bars/beat cards). Yields to registered Tier2/3 stories and
+// announcements; AUTO_STORY_ENABLED=false reverts to plain article.
 import {
   ARTICLE_STORY_ENABLED,
   MIN_CHAPTERS,
@@ -74,31 +45,23 @@ function attrOf(attrs, name) {
 // Containers whose contents are never stage material: end-matter,
 // navigation, the beats/kickers themselves, collapsibles (a clone
 // would duplicate hidden content), and anything interactive.
-const SKIP_CLASS = /(^|\s)(article-story-beats|article-chapter-kicker|auto-story|hybrid-related|author-card|u2-takeaways|article-toc|ds-stage|deh-scrolly|newsletter|share-|related-)/;
+const SKIP_CLASS = /(^|\s)(article-story-beats|article-chapter-kicker|auto-story|inline-stage|hybrid-related|author-card|u2-takeaways|article-toc|ds-stage|deh-scrolly|newsletter|share-|related-)/;
 const SKIP_TAGS = new Set([
   'script', 'style', 'template', 'nav', 'aside', 'details', 'form',
   'button', 'select', 'textarea', 'noscript', 'svg',
 ]);
 
-/**
- * Strip a prior shell + prior auto-story tags so extraction is
- * idempotent across SSG -> React hydration and kill-switch reverts.
- */
+/** Strip prior shell/tags/bars: idempotent SSG -> React, kill-switch safe. */
 export function stripAutoStory(html) {
   return String(html || '')
+    .replace(/<div\b[^>]*\bdata-inline-beat\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
+    .replace(/<span\b[^>]*\bdata-inline-bar\b[^>]*>[\s\S]*?<\/span>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-auto-mode-bar\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
     .replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>[\s\S]*?<\/aside>\s*/gi, '')
     .replace(/\sdata-(?:auto-story-(?:stage|kind|heading)|inline-stage)\s*=\s*["'][^"']*["']/gi, '');
 }
 
-/**
- * Sanitise a verbatim artifact clone for the panel stage. The article
- * HTML is already sanitised upstream; this is dedupe + safety for the
- * duplicate: ids and interactive elements go (a clone must never
- * create duplicate ids or dead controls), links unwrap to their text,
- * inline styles/handlers/story-reveal attrs are dropped so the clone
- * cannot shift the fixed stage box or be armed by story-lite.
- */
+/** Sanitise a stage clone: no ids/interactive/handlers/styles; links unwrap. */
 export function sanitizeStageHtml(html) {
   let out = String(html || '');
   out = out.replace(/<(script|style|iframe|object|embed|form|button|select|textarea|noscript|template|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
@@ -112,11 +75,8 @@ export function sanitizeStageHtml(html) {
   return out.trim();
 }
 
-// --- Stage candidate scanning -------------------------------------------
-// Lightweight tag scanner over one chapter slice. Candidate roots are
-// figure / pre / table / ul / ol / img / p(numbers); a root consumes
-// its subtree so nested artifacts never double-compete. Matching
-// close tags are found by same-tag depth counting.
+// Stage candidate scanner: figure/pre/table/ul/ol/img/p(numbers);
+// a root consumes its subtree (same-tag depth counting for closes).
 
 const TAG_RE = /<(\/?)([a-z][a-z0-9-]*)\b([^>]*)>/gi;
 const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'wbr']);
@@ -272,8 +232,6 @@ function pickStage(sectionHtml, chapter) {
       skipUntil = findClose(sectionHtml, tag, TAG_RE.lastIndex);
       continue;
     }
-    // Lists/paragraphs nested in a list, quote or table cell are part
-    // of their parent artifact, never stages of their own.
     const nested = stack.some((t) => ['li', 'ul', 'ol', 'blockquote', 'td', 'th', 'figcaption'].includes(t));
     if (CANDIDATE_TAGS.has(tag) && !nested && !(tag === 'p' && stack.includes('figure'))) {
       const end = selfClosing ? m.index + raw.length : findClose(sectionHtml, tag, TAG_RE.lastIndex);
@@ -283,10 +241,7 @@ function pickStage(sectionHtml, chapter) {
       if (candidate && (!best || candidate.score > best.score)) {
         best = { ...candidate, offset: m.index };
       }
-      // A candidate root consumes its subtree whether or not it won:
-      // the code <pre> inside figure.article-code, the table inside
-      // figure.wp-block-table and items inside a list are one stage.
-      // A plain <p> consumes nothing beyond itself either way.
+      // Candidate root consumes its subtree, win or lose.
       skipUntil = end;
       continue;
     }
@@ -316,19 +271,7 @@ function pickStage(sectionHtml, chapter) {
   };
 }
 
-/**
- * Extract the auto-story for an article body.
- * opts: { registeredStory|scrollyMeta|hasRegisteredStory (yield to a
- * Tier 2/3 registry story), announcement, interactive (passed to the
- * spine extractor), enabled (test override) }.
- * Returns null when the panel must not render (kill switch, yield,
- * < MIN_CHAPTERS, unusable input). On success:
- * { total, chapters: [{ index, number, total, label, id, heading,
- *   firstSentence, artifacts, artifactLabel, interactive,
- *   stage: { kind, label, caption, sentence, numbers, html, score,
- *            tagOffset (internal: offset into sourceHtml) } }],
- *   sourceHtml (internal: cleaned HTML the offsets refer to) }
- */
+/** Extract story, or null (kill switch/yield/<MIN_CHAPTERS/bad input). */
 export function extractAutoStory(html, opts = {}) {
   if (!AUTO_STORY_ENABLED || !ARTICLE_STORY_ENABLED || opts.enabled === false) return null;
   if (!html || typeof html !== 'string' || opts.announcement) return null;
@@ -366,15 +309,16 @@ export function extractAutoStory(html, opts = {}) {
 }
 
 /**
- * Tag the chosen artifacts + chapter headings in the body HTML so the
- * lazy engine can clone stages and track the active chapter:
- *   h2        -> data-auto-story-heading="N"
- *   artifact  -> data-auto-story-stage="N" data-auto-story-kind="…"
- * Beat chapters tag only their heading (the engine reads the fallback
- * sentence from the chapter's first paragraph). Pass the story from
- * extractAutoStory; html must be that story's sourceHtml — anything
- * else is re-extracted first, so offsets can never go stale.
+ * Tag headings/artifacts for the engine and bake the inline stage bar
+ * as a SIBLING before each artifact (never inside table/ul/pre/img:
+ * invalid + foster-parented) so space is reserved pre-JS (CLS 0).
+ * Beat chapters get an inline beat card after the heading (verbatim
+ * heading + sentence). html must be story.sourceHtml, else re-extract.
  */
+const stageBarHtml = (n) => `<span class="inline-stage-bar" data-inline-bar="${n}">Stage ${pad2(n)}`
+  + '<button type="button" data-inline-replay>↻ Replay</button>'
+  + '<button type="button" data-inline-zoom>⤢ Zoom</button></span>';
+
 export function tagAutoStoryArtifacts(html, story) {
   if (!story || !Array.isArray(story.chapters)) return stripAutoStory(html);
   const source = html === story.sourceHtml ? html : null;
@@ -388,8 +332,18 @@ export function tagAutoStoryArtifacts(html, story) {
       const at = chapter.stage.tagOffset;
       const tagEnd = base.indexOf('>', at);
       const tagName = (base.slice(at + 1, tagEnd).match(/^[a-z][a-z0-9-]*/i) || [''])[0];
+      inserts.push([at, stageBarHtml(chapter.number)]);
       inserts.push([at + 1 + tagName.length,
         ` data-auto-story-stage="${chapter.number}" data-inline-stage="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
+    } else if (chapter.stage.sentence) {
+      const close = base.indexOf('</h2>', chapter.headingOffset);
+      if (close >= 0) {
+        inserts.push([close + 5,
+          `<div class="inline-stage inline-beat" data-inline-beat="${chapter.number}">`
+          + stageBarHtml(chapter.number)
+          + `<p class="inline-beat-title">${escapeHtmlText(chapter.heading)}</p>`
+          + `<p>${escapeHtmlText(chapter.stage.sentence)}</p></div>`]);
+      }
     }
   }
   let out = base;
@@ -428,13 +382,7 @@ export function autoStoryLayerHtml(chapter, { shell = false } = {}) {
     + body + '</div>';
 }
 
-/**
- * Static shell for the start of the body (SSG bake + React render the
- * identical string). Complete without JS: chapter 1 stage, tick and
- * prev/next anchors to the chapters, and an all-chapters list.
- * Collapse/hide buttons render but stay visibility:hidden until the
- * engine enhances (space reserved, no shift, no dead controls).
- */
+/** Shell: mode bar + panel (hidden until Story opt-in; no-JS safe). */
 export function renderAutoStoryShellHtml(story) {
   if (!story || !Array.isArray(story.chapters) || story.chapters.length < AUTO_STORY_MIN_CHAPTERS) {
     return '';
@@ -474,7 +422,7 @@ export function renderAutoStoryShellHtml(story) {
     + '<button type="button" data-auto-story-replay>↻ Replay</button>'
     + '<button type="button" data-auto-story-zoom>⤢ Zoom</button>'
     + '<button type="button" data-auto-story-copy>Copy</button>'
-    + '<button type="button" data-auto-story-run>▶ Run</button>'
+    + '<button type="button" data-auto-story-run>▶ Replay morph</button>'
     + '<button type="button" data-auto-story-share>⧉ Share chapter</button>'
     + '<button type="button" data-auto-story-exit>✕ Exit story</button>'
     + '</div>'
@@ -482,14 +430,7 @@ export function renderAutoStoryShellHtml(story) {
     + '</aside>';
 }
 
-/**
- * The one-call integration for SSG and React alike:
- *   const auto = applyAutoStory(bodyHtml, { registeredStory: !!meta });
- *   shellHtml -> render at the start of the body ('' = no panel)
- *   html      -> body HTML with artifacts/headings tagged (or the
- *                cleaned input when the panel yields / is off)
- *   story     -> descriptor, or null
- */
+/** One-call SSG/React integration: { story, shellHtml, html }. */
 export function applyAutoStory(html, opts = {}) {
   const story = extractAutoStory(html, opts);
   if (!story) return { story: null, shellHtml: '', html: stripAutoStory(html) };

@@ -1,29 +1,8 @@
-// src/motion/articleStoryPanel.js — lazy engine for the auto-story
-// companion panel (extractor: src/utils/articleAutoStory.js, CSS:
-// src/auto-story.css). Vanilla, no framework: the shell HTML and the
-// tagged body artifacts are the contract, this file only clones.
-//
-//   initArticleStoryPanel(root?, opts?) -> cleanup()
-//
-// root: panel element, a container holding [data-auto-story], or
-// document (default). opts: { enabled } — enabled:false hides a
-// baked shell and wires nothing (kill-switch path for stale SSG).
-// Safe to call when no panel exists (registry-story / short /
-// announcement articles): returns a no-op cleanup. Idempotent per
-// panel; cleanup() disconnects, unwires and restores the shell, so
-// React StrictMode double-effects and route changes are clean.
-//
-// Behaviour: active chapter from IntersectionObserver + a scroll
-// sweep (IO alone misses anchor jumps past a heading — same lesson
-// as storyLite). Stage morph is a perceptible 650ms crossfade/slide
-// between two absolutely-positioned layers inside the fixed stage
-// box (transform/opacity only, CLS 0). Clones are stripped of ids,
-// buttons, links (unwrapped), handlers and story-reveal attrs.
-// Reduced motion: instant swaps, no smooth scroll — the panel stays
-// a working chapter companion, it just stops animating. Scroll is
-// never jacked/snapped/locked; prev/next/ticks are ordinary anchors
-// the engine intercepts to scroll + morph in one gesture.
-
+// Lazy auto-story engine (extractor: utils/articleAutoStory.js, CSS:
+// auto-story.css). initArticleStoryPanel(root?, opts?) -> cleanup().
+// Read default: inline stages only. Story opt-in: sticky morphing
+// companion. Idempotent per panel; cleanup unwires + restores shell.
+// Reduced motion: instant swaps. Scroll never jacked/locked.
 import { motionOff } from './haptics.js';
 import { firstSentence } from '../utils/articleStory.js';
 
@@ -243,7 +222,12 @@ export function initArticleStoryPanel(root, opts = {}) {
 
   function setActive(n, { announce = false, instant = false } = {}) {
     n = Math.min(total, Math.max(1, n));
-    if (n === current && stageBox.querySelector('.auto-story-layer.is-active')) {
+    // Layer must match too: a deeplink preset `current` while the
+    // shell layer still shows chapter 1 — early-returning there left
+    // chrome/layer disagreeing and sweep reset current to 1.
+    const activeLayer = stageBox.querySelector('.auto-story-layer.is-active');
+    if (n === current && activeLayer
+      && Number(activeLayer.dataset.chapter) === n) {
       syncChrome(n);
       return;
     }
@@ -345,13 +329,14 @@ export function initArticleStoryPanel(root, opts = {}) {
       return;
     }
     if (event.target.closest?.('[data-auto-story-hide],[data-auto-story-exit]')) {
-      applyMode('read', { preserve: true });
+      applyMode('read', { preserve: true, write: true });
       return;
     }
     const tool = event.target.closest?.('[data-auto-story-replay],[data-auto-story-zoom],[data-auto-story-copy],[data-auto-story-run],[data-auto-story-share]');
     if (tool) {
-      if (tool.hasAttribute('data-auto-story-replay')) goTo(1, event);
-      else if (tool.hasAttribute('data-auto-story-run')) { const n = current; current = 0; setActive(n, { announce: true }); }
+      if (tool.hasAttribute('data-auto-story-replay') || tool.hasAttribute('data-auto-story-run')) {
+        const n = current; current = 0; setActive(n, { announce: true });
+      }
       else if (tool.hasAttribute('data-auto-story-zoom')) openZoom();
       else if (tool.hasAttribute('data-auto-story-copy')) copyStage();
       else shareChapter();
@@ -374,12 +359,16 @@ export function initArticleStoryPanel(root, opts = {}) {
   panel.addEventListener('click', onPanelClick);
 
 
+  let toastTimer = 0;
   function toast(text) {
     let el = doc.querySelector('.auto-story-toast');
     if (!el) { el = doc.createElement('p'); el.className = 'auto-story-toast'; el.setAttribute('role', 'status'); doc.body.append(el); }
     el.textContent = text;
     el.classList.add('is-on');
-    setTimeout(() => el.classList.remove('is-on'), 2600);
+    // Reset per toast: a stale timer must not cut a fresh toast, and
+    // the toast must never stay on screen past its own window.
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
   }
   function shareChapter() {
     const url = `${window.location.origin}${window.location.pathname}?mode=story#chapter-${current}`;
@@ -411,12 +400,12 @@ export function initArticleStoryPanel(root, opts = {}) {
     doc.body.append(zoomEl);
   }
   function closeZoom() { zoomEl?.remove(); zoomEl = null; }
-  function applyMode(next, { preserve = false } = {}) {
+  function applyMode(next, { preserve = false, write = false } = {}) {
     mode = next;
     panel.classList.toggle('is-story-open', next === 'story');
     panel.classList.toggle('is-hidden', next !== 'story');
     doc.body.classList.toggle('deh-story-mode', next === 'story');
-    try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
+    if (write) { try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ } }
     modeBar?.querySelectorAll('[data-auto-mode]').forEach((btn) => {
       const on = btn.dataset.autoMode === next;
       btn.classList.toggle('is-on', on);
@@ -428,13 +417,13 @@ export function initArticleStoryPanel(root, opts = {}) {
   }
   const onModeClick = (event) => {
     const btn = event.target.closest?.('[data-auto-mode]');
-    if (btn) applyMode(btn.dataset.autoMode, { preserve: btn.dataset.autoMode === 'read' });
+    if (btn) applyMode(btn.dataset.autoMode, { preserve: btn.dataset.autoMode === 'read', write: true });
   };
   modeBar?.addEventListener('click', onModeClick);
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
     if (zoomEl) closeZoom();
-    else if (mode === 'story') applyMode('read', { preserve: true });
+    else if (mode === 'story') applyMode('read', { preserve: true, write: true });
   };
   window.addEventListener('keydown', onKey);
 
@@ -450,26 +439,32 @@ export function initArticleStoryPanel(root, opts = {}) {
         });
       }, { threshold: 0.18 })
     : null;
+  const inlineBars = [];
   for (const stage of inlineStages) {
     stage.classList.add('inline-stage');
-    const bar = doc.createElement('span');
-    bar.className = 'inline-stage-bar';
-    const label = doc.createElement('span');
-    label.textContent = `Stage ${pad2(Number(stage.dataset.inlineStage) || 0)} · ${KIND_LABEL[stage.dataset.autoStoryKind] || 'Stage'}`;
-    const replay = doc.createElement('button');
-    replay.type = 'button'; replay.textContent = '↻ Replay';
-    replay.addEventListener('click', () => {
+    let bar = stage.previousElementSibling;
+    if (!bar?.hasAttribute('data-inline-bar')) {
+      bar = doc.createElement('span');
+      bar.className = 'inline-stage-bar';
+      bar.dataset.inlineBar = stage.dataset.inlineStage || '';
+      bar.textContent = `Stage ${pad2(Number(stage.dataset.inlineStage) || 0)}`;
+      bar.insertAdjacentHTML('beforeend',
+        '<button type="button" data-inline-replay>↻ Replay</button>'
+        + '<button type="button" data-inline-zoom>⤢ Zoom</button>');
+      stage.before(bar);
+    }
+    inlineBars.push(bar);
+    bar.querySelector('[data-inline-replay]')?.addEventListener('click', () => {
       stage.classList.remove('is-inview');
       void stage.offsetHeight;
       stage.classList.add('is-inview');
     });
-    const zoom = doc.createElement('button');
-    zoom.type = 'button'; zoom.textContent = '⤢ Zoom';
-    zoom.addEventListener('click', () => {
+    bar.querySelector('[data-inline-zoom]')?.addEventListener('click', () => {
       closeZoom();
       zoomEl = doc.createElement('div');
       zoomEl.className = 'auto-story-zoom';
       zoomEl.setAttribute('role', 'dialog');
+      zoomEl.setAttribute('aria-modal', 'true');
       const card = doc.createElement('div');
       card.className = 'auto-story-zoom-card';
       card.append(sanitizeClone(stage));
@@ -481,8 +476,6 @@ export function initArticleStoryPanel(root, opts = {}) {
       zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) closeZoom(); });
       doc.body.append(zoomEl);
     });
-    bar.append(label, replay, zoom);
-    stage.prepend(bar);
     if (stageIO) { stage.classList.add('stage-armed'); stageIO.observe(stage); }
     else stage.classList.add('is-inview');
   }
@@ -492,15 +485,65 @@ export function initArticleStoryPanel(root, opts = {}) {
   let modePref = null;
   try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
   const hashMatch = window.location.hash.match(/#chapter-(\d+)/);
-  if (hashMatch) current = Math.min(total, Math.max(1, Number(hashMatch[1]) || 1));
   applyMode(params.get('mode') === 'story' || (params.get('mode') !== 'read' && modePref === 'story') ? 'story' : 'read');
-  if (hashMatch && mode === 'story') {
-    setTimeout(() => headings[current - 1]?.scrollIntoView({ block: 'start' }), 300);
-  }
   syncOffset();
+  // Deeplink (?mode=story#chapter-N, also bare #chapter-N in Read):
+  // #chapter-N is not a DOM id, so the browser never jumps; the
+  // engine owns the landing. One delayed scrollIntoView lost to
+  // sweep (reset current to 1 before arrival), CSS smooth-scroll,
+  // and layout still settling (hero/fonts/body reserve) — heading
+  // stayed ~1000px down. Retry instant scrolls until the heading
+  // actually sits at its offset, re-asserting the active chapter
+  // and holding sweep off meanwhile; a real reader gesture cancels.
+  const deeplinkTimers = [];
+  let deeplinkCancel = null;
+  if (hashMatch) {
+    const target = Math.min(total, Math.max(1, Number(hashMatch[1]) || 1));
+    const heading = headings[target - 1];
+    if (heading) {
+      let cancelled = false;
+      deeplinkCancel = () => { cancelled = true; };
+      const onGesture = () => { cancelled = true; };
+      window.addEventListener('wheel', onGesture, { passive: true, once: true });
+      window.addEventListener('touchmove', onGesture, { passive: true, once: true });
+      const offsetFor = () => (mode === 'story' && window.innerWidth < 1180
+        && !panel.classList.contains('is-hidden')
+        ? (window.innerWidth >= 1024 ? 66 : 56) + panel.offsetHeight + 12
+        : 96);
+      const attempt = (last) => {
+        if (cancelled || destroyed) return;
+        syncOffset();
+        if (mode === 'story') {
+          suppressUntil = performance.now() + 900;
+          setActive(target, { instant: true });
+        }
+        const offset = offsetFor();
+        const top = heading.getBoundingClientRect().top;
+        if (Math.abs(top - offset) > 10) {
+          window.scrollTo({
+            top: Math.max(0, Math.round(top + window.scrollY - offset)),
+            behavior: 'instant',
+          });
+        }
+        if (last) {
+          window.removeEventListener('wheel', onGesture);
+          window.removeEventListener('touchmove', onGesture);
+          // Let sweep resume from the landed position.
+          suppressUntil = performance.now() + 250;
+          queueSweep();
+        }
+      };
+      [0, 120, 300, 650, 1100, 1800].forEach((delay, i, all) => {
+        deeplinkTimers.push(setTimeout(() => attempt(i === all.length - 1), delay));
+      });
+    }
+  }
 
   return () => {
     destroyed = true;
+    deeplinkCancel?.();
+    deeplinkTimers.forEach((t) => clearTimeout(t));
+    clearTimeout(toastTimer);
     io?.disconnect();
     window.removeEventListener('scroll', queueSweep);
     window.removeEventListener('resize', queueSweep);
@@ -508,6 +551,8 @@ export function initArticleStoryPanel(root, opts = {}) {
     modeBar?.removeEventListener('click', onModeClick);
     window.removeEventListener('keydown', onKey);
     stageIO?.disconnect();
+    for (const bar of inlineBars) bar.remove();
+    for (const stage of inlineStages) stage.classList.remove('inline-stage', 'stage-armed', 'is-inview');
     closeZoom();
     doc.body.classList.remove('deh-story-mode');
     panel.classList.remove('is-story-open');

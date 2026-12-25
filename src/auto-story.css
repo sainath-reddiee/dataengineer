@@ -1,17 +1,6 @@
-/* auto-story.css — auto-story companion panel (extractor
-   src/utils/articleAutoStory.js, engine src/motion/articleStoryPanel.js).
-   Import once after story-lite.css; SSG shells need the same rules
-   inlined (SHELL_UX_CSS mirror) or the baked shell shifts on enhance.
-
-   Geometry contract (CLS 0): the shell IS the final geometry at every
-   width — fixed panel height, fixed stage box, controls pre-rendered.
-   Enhancement only swaps layers inside the stage (transform/opacity,
-   650ms) and unhides collapse/hide (visibility, space reserved).
-   Placement: panel sits at the start of the body. >=1180px it is the
-   sticky side companion (coordinator puts it in the right track /
-   .auto-story-layout column; width 100% of its slot). <1180px it is
-   a sticky top sheet under the header; on mobile the sheet is fully
-   opaque so prose never slices through it. */
+/* auto-story.css — companion panel + inline stages. Shell geometry is
+   final (CLS 0); SSG mirror in SHELL_UX_CSS. >=1180px side companion,
+   below sticky top sheet (Story mode only; Read = inline stages). */
 
 .auto-story {
   --as-rust: #b4441f;
@@ -27,7 +16,7 @@
   z-index: 30; /* under header z-40, above prose */
   display: flex;
   flex-direction: column;
-  height: min(320px, 46dvh);
+  height: min(360px, 52dvh);
   margin: 0 0 1.75rem;
   padding: 0.7rem 0.9rem 0.55rem;
   background: var(--as-panel);
@@ -42,12 +31,6 @@ html.dark .auto-story { --as-rust: #e2a487; }
 .auto-story.is-hidden { display: none; }
 @media (min-width: 1024px) { .auto-story { top: 66px; } }
 
-/* React host: the shell string renders inside .auto-story-host, a
-   direct grid child of .article-spread. Below 1180px the host shares
-   the body cell (grid-row 2, column 2) so the sticky sheet can travel
-   the full body height; the body reserves the sheet height at its top
-   so the first screen never overlaps prose. The host itself must not
-   block prose clicks/selection — only the panel takes pointer events. */
 .auto-story-host {
   grid-column: 2;
   grid-row: 2;
@@ -57,15 +40,10 @@ html.dark .auto-story { --as-rust: #e2a487; }
   z-index: 30;
   pointer-events: none;
 }
-.auto-story-host > .auto-story { margin: 0; pointer-events: auto; }
-/* Reading-first (owner, 25 Dec): below the side-companion width the
-   panel is a slim peek bar by default — prose is never covered by a
-   half-viewport sheet. It expands only on tap (preference remembered
-   by the engine); expanded height is capped well under half the
-   viewport. The shell renders collapsed below 1180px from first paint
-   (no reserved expanded gap, no shift when the engine lands). */
+.auto-story-host > .auto-story, .auto-story-host > .auto-mode-bar { pointer-events: auto; }
+.auto-story-host > .auto-story { margin: 0; }
 @media (max-width: 1179px) {
-  .auto-story { height: min(320px, 46dvh); }
+  .auto-story { height: min(360px, 52dvh); }
   .auto-story:not(.is-enhanced),
   .auto-story.is-collapsed { height: auto; }
   .auto-story:not(.is-enhanced) .auto-story-ticks,
@@ -83,14 +61,12 @@ html.dark .auto-story { --as-rust: #e2a487; }
     overflow-wrap: anywhere;
   }
   .auto-story:not(.is-enhanced) .auto-story-kicker { display: none; }
-  .article-spread:has(> .auto-story-host) > .article-spread-body {
+  /* Read default reserves nothing: no blank gap above prose. */
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open.is-collapsed) > .article-spread-body {
     padding-top: calc(4.5rem + 1.75rem);
   }
-  .article-spread:has(> .auto-story-host .auto-story.is-enhanced:not(.is-collapsed):not(.is-hidden)) > .article-spread-body {
-    padding-top: calc(min(320px, 46dvh) + 1.75rem);
-  }
-  .article-spread:has(> .auto-story-host .auto-story.is-hidden) > .article-spread-body {
-    padding-top: 0;
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open:not(.is-collapsed):not(.is-hidden)) > .article-spread-body {
+    padding-top: calc(min(360px, 52dvh) + 1.75rem);
   }
 }
 
@@ -112,13 +88,16 @@ html.dark .auto-story { --as-rust: #e2a487; }
   .auto-story-host > .auto-story { width: 100%; }
   /* The companion carries ticks + all-chapters; the TOC rail would
      duplicate it in the same margin. */
-  .article-spread:has(> .auto-story) .article-spread-rail,
-  .article-spread:has(> .auto-story-host) .article-spread-rail { display: none; }
+  .article-spread:has(> .auto-story.is-story-open) .article-spread-rail,
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-spread-rail { display: none; }
+  .article-spread > .auto-story-host:not(:has(.auto-story.is-story-open)) {
+    width: auto; margin-left: 0;
+  }
   /* SSG shell (no spread grid pre-hydration): the shell sits at the
      start of .article-body; pull it into the right margin at the
      same geometry React will use, negative margin-bottom lets the
      prose start beside it instead of below a 600px block. */
-  .seo-content .article-body > .auto-story {
+  .seo-content .article-body > .auto-story.is-story-open {
     width: min(22rem, calc((100vw - 42rem) / 2 - 3.5rem));
     margin-left: calc(100% + 2rem);
     margin-bottom: calc(-1 * min(600px, calc(100dvh - 108px)));
@@ -130,39 +109,31 @@ html.dark .auto-story { --as-rust: #e2a487; }
     align-items: start;
     justify-content: center;
   }
-  /* In-body code/table breakout (784px centred on the 42rem prose
-     column) extends ~56px into the right gutter — under the sticky
-     companion, which starts 2rem from the prose (live defect: ch3
-     snippet covered by the panel). When a companion is present the
-     breakout extends LEFT only; its right edge stays flush with the
-     prose column, clear of the panel. */
-  .article-spread:has(> .auto-story-host) .article-content figure.article-code,
-  .article-spread:has(> .auto-story-host) .article-content > pre,
-  .article-spread:has(> .auto-story-host) .article-content .u2-table-frame,
-  .article-spread:has(> .auto-story-host) .article-content > table,
-  .article-spread:has(> .auto-story) .article-content figure.article-code,
-  .article-spread:has(> .auto-story) .article-content > pre,
-  .article-spread:has(> .auto-story) .article-content .u2-table-frame,
-  .article-spread:has(> .auto-story) .article-content > table {
+    .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content figure.article-code,
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content > pre,
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content .u2-table-frame,
+  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content > table,
+  .article-spread:has(> .auto-story.is-story-open) .article-content figure.article-code,
+  .article-spread:has(> .auto-story.is-story-open) .article-content > pre,
+  .article-spread:has(> .auto-story.is-story-open) .article-content .u2-table-frame,
+  .article-spread:has(> .auto-story.is-story-open) .article-content > table {
     width: min(var(--deh-breakout, 784px), calc(100% + 56px));
     margin-left: calc(100% - min(var(--deh-breakout, 784px), calc(100% + 56px)));
     margin-right: 0;
   }
 }
-/* Mobile sticky sheet: opaque, capped so prose keeps the majority
-   of the viewport; collapse shrinks it to the bar below. */
 @media (max-width: 640px) {
-  /* 340px/52dvh: at 300px the stage artifact clipped to a sliver
-     under a two-line title (final screenshot audit, 25 Dec). */
-  .auto-story { height: min(320px, 46dvh); padding: 0.55rem 0.75rem 0.4rem; }
+  /* 360px/52dvh + compact chrome below: at 320px with head+ticks+
+     tools+foot the artifact row was ~50px — code clone showed as a
+     black bar under the title (screenshot audit, 25 Dec). */
+  .auto-story { height: min(360px, 52dvh); padding: 0.55rem 0.75rem 0.4rem; }
 }
 
-/* Collapsed: slim bar (kicker + full wrapping chapter title + count).
-   User-initiated, instant — no height transition to chase. */
 .auto-story.is-collapsed { height: auto; }
 .auto-story.is-collapsed .auto-story-ticks,
 .auto-story.is-collapsed .auto-story-stage,
-.auto-story.is-collapsed .auto-story-foot { display: none; }
+.auto-story.is-collapsed .auto-story-foot,
+.auto-story.is-collapsed .auto-story-tools { display: none; }
 .auto-story-bar-title { display: none; }
 .auto-story.is-collapsed .auto-story-bar-title {
   display: block;
@@ -355,9 +326,6 @@ html.dark .auto-story { --as-rust: #e2a487; }
 }
 .auto-story-num { color: var(--as-rust); font-variant-numeric: tabular-nums; }
 
-/* Verbatim artifact clone: compacted to the stage, clipped with a
-   fade (the full artifact lives in its chapter — no nested scroll
-   capture, no horizontal page overflow). */
 .auto-story-artifact {
   grid-column: 1 / -1;
   grid-row: 3;
@@ -365,8 +333,6 @@ html.dark .auto-story { --as-rust: #e2a487; }
   min-height: 0;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
   margin-top: 0.55rem;
   overflow: hidden;
   font-size: 13px;
@@ -394,11 +360,6 @@ html.dark .auto-story { --as-rust: #e2a487; }
   text-align: left;
   color: var(--as-muted);
 }
-/* The clone lives inside .article-content, so the desktop code-breakout
-   rule (784px, negative margins, index.css) and the max-content line
-   rows would widen it past the panel and clip at the right edge
-   (live defect: "import sqlite…" cut off). Pin the clone to the panel
-   and wrap every line inside it. */
 .auto-story-artifact figure.article-code,
 .auto-story-artifact .article-code {
   width: 100% !important;
@@ -531,8 +492,6 @@ html.dark .auto-story { --as-rust: #e2a487; }
   color: var(--as-muted);
 }
 .auto-story-all summary::-webkit-details-marker { display: none; }
-/* All-chapters overlays the stage instead of growing the panel:
-   opening it shifts nothing. */
 .auto-story-all ol {
   position: absolute;
   left: -0.9rem;
@@ -577,15 +536,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
   white-space: nowrap;
 }
 
-/* Anchored chapters land below header + sticky sheet. Engine keeps
-   --auto-story-scroll-offset live; these are the no-JS defaults. */
-[data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 412px); }
-@media (max-width: 640px) {
-  [data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 372px); }
-}
-@media (min-width: 1180px) {
-  [data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 96px); }
-}
+[data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 96px); }
 
 @media (prefers-reduced-motion: reduce) {
   .auto-story-layer, .auto-story-tick i { transition: none !important; }
@@ -599,26 +550,41 @@ html.dark .auto-story { --as-rust: #e2a487; }
   .auto-story { display: none !important; }
 }
 
-/* B+C hybrid (owner pick 25 Dec): Read default = inline stages, zero
-   sticky panel. Story opt-in reveals the morphing companion. */
-.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+/* B+C hybrid: Read default = inline stages, zero sticky panel.
+   Story opt-in reveals the morphing companion. Panel hidden until
+   .is-story-open even without JS (never a sticky blocker; inline
+   stages + prose remain complete). */
+.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:31;pointer-events:auto}
 html.js .auto-mode-bar{display:flex}
-.auto-mode-bar button{border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
-.auto-mode-bar button.is-on{background:#b4552d;border-color:#b4552d;color:#fff}
-.auto-mode-hint{font-size:12px;opacity:.65}
-html.js .auto-story:not(.is-story-open){display:none}
-.auto-story-tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--auto-line,#e7e0d4)}
-.auto-story-tools button{border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:600 12px/1.2 inherit;cursor:pointer;min-height:32px}
+.auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
+.auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
+.auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
+.auto-story:not(.is-story-open){display:none}
+/* Tools: one compact scroll row, never wraps over the stage. */
+.auto-story-tools{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px;border-top:1px solid var(--deh-paper-500,#e7e0d4)}
+.auto-story-tools::-webkit-scrollbar{display:none}
+.auto-story-tools button{flex:none;white-space:nowrap;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:600 12px/1.2 inherit;cursor:pointer;min-height:32px}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
 .auto-story-zoom{position:fixed;inset:0;z-index:97;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.auto-story-zoom-card{background:var(--auto-card,#fffdf8);color:inherit;border-radius:16px;padding:20px;max-width:860px;width:100%;max-height:88svh;overflow:auto;font-size:1.06em}
-.auto-story-zoom-card>button{margin-top:14px;border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;cursor:pointer;font:600 13px/1 inherit}
-/* Inline stage card (B): the artifact itself, final geometry reserved. */
-.inline-stage{position:relative;border:1px solid var(--auto-line,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--auto-card,rgba(255,253,248,.55));max-width:100%;overflow-x:auto}
-.inline-stage-bar{display:flex;align-items:center;gap:8px;font:700 11px/1.4 inherit;letter-spacing:.08em;text-transform:uppercase;color:#b4552d;margin-bottom:10px}
-.inline-stage-bar button{margin-left:auto;border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:600 11px/1.2 inherit;cursor:pointer;text-transform:none;letter-spacing:0;min-height:28px}
+.auto-story-zoom-card{background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);border-radius:16px;padding:20px;max-width:860px;width:100%;max-height:88svh;overflow:auto;font-size:1.06em}
+.auto-story-zoom-card>button{margin-top:14px;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;cursor:pointer;font:600 13px/1 inherit}
+/* Inline stage: dark bar is a sibling BEFORE the artifact (baked by
+   the extractor, space reserved); artifact card joins flush below. */
+.inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+.inline-stage-bar button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font:600 11px/1.2 inherit;cursor:pointer;text-transform:none;letter-spacing:0}
 .inline-stage-bar button+button{margin-left:0}
+html:not(.js) .inline-stage-bar button{display:none}
+.inline-stage{position:relative;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);max-width:100%;overflow-x:auto}
+.inline-stage-bar+.inline-stage{margin-top:0!important;border-radius:0 0 14px 14px}
+.inline-stage-bar+img.inline-stage{display:block}
+ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
+/* Beat fallback card (no artifact in chapter): heading + verbatim sentence. */
+.inline-beat{padding:0 0 14px;overflow:hidden}
+.inline-beat .inline-stage-bar{margin:0;border:0;border-radius:0}
+.inline-beat p{margin:0;padding:0 16px;line-height:1.6}
+.inline-beat .inline-beat-title{padding-top:12px;font-family:var(--font-serif,Georgia,serif);font-size:18px;font-weight:600;line-height:1.3}
+.inline-beat .inline-beat-title+p{margin-top:6px}
 .inline-stage.stage-armed:not(.is-inview) tbody tr,.inline-stage.stage-armed:not(.is-inview) li{opacity:0;transform:translateY(8px)}
 .inline-stage.is-inview tbody tr,.inline-stage.is-inview li{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 .inline-stage.is-inview tbody tr:nth-child(2){transition-delay:.12s}
@@ -627,6 +593,61 @@ html.js .auto-story:not(.is-story-open){display:none}
 .inline-stage.is-inview tbody tr:nth-child(5){transition-delay:.48s}
 .inline-stage.is-inview tbody tr:nth-child(n+6){transition-delay:.6s}
 @media (prefers-reduced-motion: reduce){.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important}}
-.inline-stage-bar{flex-wrap:nowrap}
-.inline-stage-bar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inline-stage-bar button{height:28px;min-height:28px;padding:0 10px;border-radius:999px;width:auto;flex:none}
+
+/* Panel artifact visibility (25 Dec screenshot: code clone = black
+   bar under chapter title on mobile, inline snippet fine). Causes:
+   320px sheet minus head/ticks/tools/foot left ~50px artifact row,
+   and margin:auto centering clipped the clone. Fix: taller sheet,
+   compact chrome, code/table clones top-aligned and filling the
+   artifact row (first lines/rows visible, rest clipped plainly).
+   .is-story-open specificity also beats the SSG shell mirror. */
+@media (max-width: 1179px) {
+  .auto-story.is-story-open { height: min(360px, 52dvh); }
+  .auto-story.is-story-open .auto-story-tools { padding: 5px 10px; }
+  .auto-story.is-story-open .auto-story-foot { min-height: 40px; }
+  .auto-story.is-story-open .auto-story-prev,
+  .auto-story.is-story-open .auto-story-next,
+  .auto-story.is-story-open .auto-story-all summary { min-height: 40px; }
+  .auto-story.is-story-open .auto-story-ticks { margin: 0.05rem 0 0.2rem; }
+}
+.auto-story-artifact[data-kind="code"] > *,
+.auto-story-artifact[data-kind="table"] > * {
+  margin: 0 !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.auto-story-artifact[data-kind="code"] figure.article-code,
+.auto-story-artifact[data-kind="code"] .article-code {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.auto-story-artifact .article-code-bar {
+  flex: none;
+  min-height: 0;
+  padding: 0.28rem 0.65rem;
+  font-size: 10.5px;
+}
+.auto-story-artifact[data-kind="code"] pre,
+.auto-story-artifact[data-kind="code"] .article-code-pre {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden !important;
+  padding: 0.45rem 0.65rem;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.auto-story-artifact[data-kind="table"] table { font-size: 11.5px; }
+.auto-story-artifact[data-kind="table"] th,
+.auto-story-artifact[data-kind="table"] td { padding: 0.26rem 0.42rem; }
+/* Zoom shows the whole artifact, not the clipped preview slice. */
+.auto-story-zoom-card .auto-story-layer { position: static; }
+.auto-story-zoom-card .auto-story-artifact { overflow: visible; }
+.auto-story-zoom-card .auto-story-artifact[data-kind="code"] pre,
+.auto-story-zoom-card .auto-story-artifact[data-kind="code"] .article-code-pre {
+  overflow: auto !important;
+  max-height: 62svh;
+}
+
+.auto-story-artifact .article-code-bar,.auto-story-artifact .article-code-caption{display:none!important}

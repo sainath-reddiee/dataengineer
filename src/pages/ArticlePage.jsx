@@ -569,6 +569,21 @@ function loadScrolly(meta) {
   return scrollyLoadCache.get(meta.slug);
 }
 
+// Deeplink (?mode=story / #chapter-N) or a saved Story preference
+// must restore on mount, not at idle / near-viewport: the reader
+// asked for Story explicitly, and a late engine mount lands the
+// scroll/active chapter after layout has already settled elsewhere.
+function storyRestoreUrgent() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'story') return true;
+    if (/#(?:chapter-|ds-[^#]*-ch-)\d+/.test(window.location.hash)) return true;
+    return params.get('mode') !== 'read'
+      && window.localStorage.getItem('deh-story-mode') === 'story';
+  } catch { return false; }
+}
+
 const ScrollyGate = ({ meta, staticHtml }) => {
   const hostRef = useRef(null);
   const [loaded, setLoaded] = useState(null);
@@ -598,7 +613,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   // near-viewport gate fired). Minis stay strictly near-viewport.
   // No-IO readers never download the engine, preload included.
   useEffect(() => {
-    if (meta.tier === 'mini' || staticOnly || loaded) return undefined;
+    if ((meta.tier === 'mini' && !storyRestoreUrgent()) || staticOnly || loaded) return undefined;
     if (!('IntersectionObserver' in window)) return undefined;
     let cancelled = false;
     let idleId = 0;
@@ -607,7 +622,9 @@ const ScrollyGate = ({ meta, staticHtml }) => {
         .then((result) => { if (!cancelled) setLoaded(result); })
         .catch(() => {});
     };
-    if ('requestIdleCallback' in window) {
+    if (storyRestoreUrgent()) {
+      preload();
+    } else if ('requestIdleCallback' in window) {
       idleId = window.requestIdleCallback(preload, { timeout: 2000 });
     } else {
       idleId = window.setTimeout(preload, 300);
@@ -1023,6 +1040,11 @@ const ArticlePage = () => {
   // and the all-chapters list still work) and must not trip the
   // stale-chunk reload. Cleanup unwires on route/content change.
   const autoShellHtml = autoStory.shellHtml;
+  // Mode toggle renders above the prose (body column), not inside the
+  // pointer-events:none host in the side margin; host keeps the panel.
+  const autoAsideAt = autoShellHtml.indexOf('<aside');
+  const autoModeBarHtml = autoAsideAt > 0 ? autoShellHtml.slice(0, autoAsideAt) : '';
+  const autoPanelHtml = autoAsideAt > 0 ? autoShellHtml.slice(autoAsideAt) : autoShellHtml;
   useEffect(() => {
     if (!autoShellHtml) return undefined;
     let cancelled = false;
@@ -1045,7 +1067,7 @@ const ArticlePage = () => {
     rafId = requestAnimationFrame(() => {
       const isMobile = typeof window.matchMedia === 'function'
         && window.matchMedia('(max-width: 899px)').matches;
-      if (isMobile) {
+      if (isMobile || storyRestoreUrgent()) {
         load();
       } else if ('requestIdleCallback' in window) {
         idleId = window.requestIdleCallback(load, { timeout: 1200 });
@@ -1290,11 +1312,14 @@ const ArticlePage = () => {
             {autoStory.shellHtml && (
               <div
                 className="auto-story-host"
-                dangerouslySetInnerHTML={{ __html: autoStory.shellHtml }}
+                dangerouslySetInnerHTML={{ __html: autoPanelHtml }}
               />
             )}
 
             <div className="article-spread-body">
+              {autoModeBarHtml && (
+                <div dangerouslySetInnerHTML={{ __html: autoModeBarHtml }} />
+              )}
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
               {/* The panel carries ticks + all-chapters, so it
                   supersedes the beats strip when present. */}

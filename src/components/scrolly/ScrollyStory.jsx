@@ -1,21 +1,7 @@
-// src/components/scrolly/ScrollyStory.jsx — Phase 3 scrollytelling engine.
-//
-// Loaded ONLY on flagship routes, only when the story is about to enter the
-// viewport (gate in ArticlePage.jsx). Until this chunk arrives the SSG
-// static stack is the complete story (no-JS / SEO / print / reduced
-// motion), and this component's first render reproduces that same static
-// stack, so mounting shifts nothing.
-//
-// Enhanced mode (JS + motion welcome) is ONE sticky stage container whose
-// layers crossfade/morph in place — there are no per-chapter in-flow stage
-// slots, so there are no transparent gaps to scroll through and the panel
-// cannot freeze on chapter 1 while the text moves on (the device-verified
-// defect of the per-row sticky design: on mobile a stage only activated
-// once its own slot reached the pin line, a full chapter late, and dot
-// taps scrollIntoView'd an already-stuck sticky element, which went
-// nowhere). The active chapter is derived from chapter positions (IO
-// trigger + rAF scroll sweep, early activation line), and dot nav scrolls
-// the chapter itself under the pinned stack and activates it immediately.
+// ScrollyStory.jsx — flagship scrollytelling. Static SSG stack is the
+// complete no-JS/SEO/print story; enhanced Story mode is ONE sticky stage
+// whose layers morph in place (no per-chapter slots, no gaps/frozen panel).
+// Read mode (default) is a single reading column with inline stages.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './scrolly.css';
 
@@ -151,35 +137,39 @@ export default function ScrollyStory({ story }) {
   const chapterRefs = useRef([]);
   const [enhanced, setEnhanced] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  // Reading-first (owner, 25 Dec): the visual panel never blocks prose.
-  // Mobile starts as a slim peek bar (dots + chapter + Show visual);
-  // desktop side panel starts open. The reader's choice is remembered.
+  // Reading-first: panel never blocks prose; choice remembered.
   const [panelOpen, setPanelOpen] = useState(true);
   // B+C: Read default inline; Story opt-in sticky morph.
   const [mode, setMode] = useState('read');
   const [mapOpen, setMapOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(true);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [shareNote, setShareNote] = useState('');
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const jumpLockRef = useRef(null);
+  const deeplinkRef = useRef(null);
   const valid = isValidStory(story);
   const chapters = valid ? story.chapters : [];
   const storyActive = enhanced && mode === 'story';
 
+  const noteTimer = useRef(0);
+  const note = (msg) => {
+    setShareNote(msg);
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setShareNote(''), 3200);
+  };
+  // Toast must never outlive the component / stay stuck on screen.
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
   const setActiveBoth = (index) => {
     if (activeRef.current === index) return;
     activeRef.current = index;
     setActive(index);
   };
 
-  // Enhance before paint (layout effect) so the static stack never flashes
-  // in view; the gate loads this chunk ~1200px before the viewport, so the
-  // geometry change to the single-stage layout happens offscreen (CLS 0).
-  // Reduced motion enhances too — one sticky panel, instant swaps, no
-  // transitions/count-up/smooth scroll (CSS + ds-reduced) — mirroring the
-  // regular-article companion. Only no-IntersectionObserver stays static.
+  // Enhance before paint (gate loads ~1200px early: geometry change is
+  // offscreen). Reduced motion enhances too, instant swaps via ds-reduced.
   useLayoutEffect(() => {
     if (!valid || typeof window === 'undefined') return undefined;
     if (!('IntersectionObserver' in window)) return undefined;
@@ -192,15 +182,27 @@ export default function ScrollyStory({ story }) {
     let modePref = null;
     try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
     const urlMode = params.get('mode');
-    if (urlMode === 'story' || (urlMode !== 'read' && modePref === 'story')) setMode('story');
+    const restoredStory = urlMode === 'story' || (urlMode !== 'read' && modePref === 'story');
+    if (restoredStory) {
+      setMode('story');
+      // Restore must open the visual too: mobile defaults panelOpen
+      // false, so a restored Story rendered ds-anim+ds-closed with
+      // the stagewrap display:none (preference-reopen failure).
+      setPanelOpen(true);
+      note('✦ Story restored — Esc exits · place kept');
+    }
+    // Tools row is collapsible via its toggle; session-only, never
+    // persisted (preferences write only on explicit reader action).
     const hashMatch = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
     if (hashMatch) {
       const idx = Math.min(chapters.length - 1, Math.max(0, Number(hashMatch[1]) - 1));
       activeRef.current = idx;
       setActive(idx);
-      if (urlMode === 'story') {
-        window.setTimeout(() => chapterRefs.current[idx]?.scrollIntoView({ block: 'start' }), 350);
-      }
+      // Scroll is owned by the deeplink effect below, after the
+      // Story layout (sticky sheet + tools row) has mounted — a
+      // one-shot scrollIntoView here used the static scroll-margin
+      // (no tools row) and lost to layout settling / sweep.
+      deeplinkRef.current = idx;
     }
     setEnhanced(true);
     const onMotionChange = (event) => {
@@ -208,19 +210,12 @@ export default function ScrollyStory({ story }) {
     };
     motion.addEventListener?.('change', onMotionChange);
     return () => motion.removeEventListener?.('change', onMotionChange);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valid]);
 
-  // Header-hide sync + live dots-bar height.
-  // The site header is sticky and slides away on scroll down / back on
-  // scroll up. If the pinned dots+sheet kept a fixed header-sized top
-  // offset, a sliced band of prose would show in the gap the header
-  // vacated. Track the header's hidden state (class mutation + scroll
-  // sweep) and publish --ds-top (0 when hidden, header height when shown);
-  // CSS transitions the sticky tops over the same 180ms as the header, so
-  // the opaque pinned stack rides up/down with it and masks prose cleanly.
-  // --ds-dots-live is the measured dots-bar height: the mobile sheet is
-  // sized as 42svh minus it, so dots+sheet always total ~42svh however
-  // the full chapter title wraps.
+  // Header-hide sync: publish --ds-top (live header offset) and
+  // --ds-dots-live (measured bar height) so the pinned stack masks prose
+  // cleanly and dots+sheet stay within the mobile budget.
   useEffect(() => {
     if (!storyActive || !sectionRef.current) return undefined;
     const section = sectionRef.current;
@@ -262,13 +257,8 @@ export default function ScrollyStory({ story }) {
     };
   }, [storyActive]);
 
-  // Active chapter from chapter positions. An IntersectionObserver on the
-  // chapters plus an rAF-throttled scroll/resize sweep both run the same
-  // computation, so activation cannot be missed by a fast flick, a jump,
-  // or an IO quirk. Early activation: a chapter becomes active when its
-  // top crosses a line well before its text is centred — on mobile 140px
-  // below the pinned sheet (heading visible in the prose area), on
-  // desktop at 52% of the viewport — never a chapter late.
+  // Active chapter from positions (IO + rAF sweep, early activation line)
+  // so fast flicks/jumps cannot leave the panel a chapter late.
   useLayoutEffect(() => {
     if (!valid || typeof window === 'undefined') return undefined;
     let frame = 0;
@@ -326,8 +316,7 @@ export default function ScrollyStory({ story }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valid, storyActive, panelOpen, chapters.length]);
 
-  // KPI count-up on the active layer only (never under reduced motion:
-  // the final value is already the rendered text).
+  // KPI count-up, active layer only; final value is the rendered text.
   useEffect(() => {
     if (!storyActive || reducedMotion || !sectionRef.current) return undefined;
     const stage = sectionRef.current.querySelector(
@@ -372,7 +361,10 @@ export default function ScrollyStory({ story }) {
 
   const setModePersist = (next) => {
     setMode(next);
-    if (next === 'story') setPanelOpen(true);
+    if (next === 'story') {
+      setPanelOpen(true);
+      if (mode !== 'story') note('✦ Story — Esc exits · place kept');
+    }
     try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
   };
   const exitStory = () => {
@@ -380,27 +372,32 @@ export default function ScrollyStory({ story }) {
     setModePersist('read');
     setMapOpen(false);
     setZoomOpen(false);
+    note('Read mode — place kept');
     window.requestAnimationFrame(() => {
       chapterRefs.current[idx]?.scrollIntoView({ block: 'start' });
     });
   };
   const shareChapter = async () => {
-    const url = `${window.location.origin}${window.location.pathname}?mode=story#chapter-${activeRef.current + 1}`;
+    // Anchor target is the chapter element itself (id ds-<slug>-ch-N).
+    const url = `${window.location.origin}${window.location.pathname}?mode=story#ds-${story.slug}-ch-${activeRef.current + 1}`;
     try {
-      await navigator.clipboard.writeText(url);
-      setShareNote('Link copied');
+      // A hung clipboard promise (permission prompt) must not leave
+      // the previous toast up with no share feedback.
+      await Promise.race([
+        navigator.clipboard.writeText(url),
+        new Promise((_, reject) => { window.setTimeout(reject, 900); }),
+      ]);
+      note('Chapter link copied');
     } catch {
-      setShareNote(url);
+      note(url);
     }
-    window.setTimeout(() => setShareNote(''), 2600);
   };
   const copyStage = async () => {
     const stage = stageWrapRef.current?.querySelector(`.ds-stage-layer[data-ds-index="${activeRef.current}"]`);
     try {
       await navigator.clipboard.writeText(stage?.innerText || '');
-      setShareNote('Stage copied');
-    } catch { setShareNote('Copy unavailable'); }
-    window.setTimeout(() => setShareNote(''), 2600);
+      note('Stage copied');
+    } catch { note('Copy unavailable'); }
   };
 
   // Esc exits Story (place preserved); overlays close first.
@@ -417,36 +414,39 @@ export default function ScrollyStory({ story }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyActive, zoomOpen, mapOpen]);
 
-  // Read mode inline stages animate once on enter (B system).
+  // Read stages are visible by default (final state first). Only a
+  // below-fold stage is pre-hidden, and only with JS + IO + motion, so a
+  // failed observer can never leave a stage at opacity 0.
   useEffect(() => {
-    if (!enhanced || mode !== 'read' || !sectionRef.current) return undefined;
-    const stages = [...sectionRef.current.querySelectorAll('.ds-grid .ds-stage')];
-    if (!('IntersectionObserver' in window) || reducedMotion) {
-      stages.forEach((el) => el.classList.add('is-inview'));
-      return undefined;
-    }
+    if (!enhanced || mode !== 'read' || reducedMotion || !sectionRef.current) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+    const stages = [...sectionRef.current.querySelectorAll('.ds-grid .ds-stage')]
+      .filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+    if (!stages.length) return undefined;
+    stages.forEach((el) => el.classList.add('ds-pre'));
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
+          entry.target.classList.remove('ds-pre');
           entry.target.classList.add('is-inview');
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.18 });
+    }, { threshold: 0.08 });
     stages.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      stages.forEach((el) => el.classList.remove('ds-pre'));
+    };
   }, [enhanced, mode, reducedMotion]);
 
-  if (!valid) return null;
-
-  // Dot nav: activate immediately, then scroll the CHAPTER (never a sticky
-  // stage — scrollIntoView on a stuck element is a no-op, the old bug) to
-  // just under the pinned stack. The sweep is locked to the target chapter
-  // until arrival so the panel morphs straight there instead of flickering
-  // through intermediates; wheel/touch cancels the lock.
-  const jumpTo = (index) => {
+  // Dot nav activates immediately and scrolls the CHAPTER under the
+  // pinned stack (never a sticky stage); sweep locked until arrival.
+  // instant: deeplink landing (CSS smooth-scroll would drift through
+  // sweep territory and layout shifts move the target mid-flight).
+  const jumpTo = (index, { instant = false } = {}) => {
     const node = chapterRefs.current[index];
-    if (!node || typeof window === 'undefined') return;
+    if (!node || typeof window === 'undefined') return null;
     const mobile = window.matchMedia('(max-width: 899px)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const headerH = window.innerWidth >= 1024 ? 66 : 56;
@@ -465,8 +465,39 @@ export default function ScrollyStory({ story }) {
     targetY = Math.max(0, Math.round(targetY));
     setActiveBoth(index);
     jumpLockRef.current = { index, targetY, until: Date.now() + 1600 };
-    window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollTo({ top: targetY, behavior: instant || reduced ? 'instant' : 'smooth' });
+    return targetY;
   };
+
+  // Deeplink landing, after engine mount: retry instant jumps until
+  // the chapter sits under the pinned stack (layout/fonts/hero can
+  // move it for ~1s after mount). Each attempt re-locks sweep to
+  // the deeplink chapter; a reader gesture cancels the retries.
+  useEffect(() => {
+    if (!enhanced || deeplinkRef.current == null) return undefined;
+    const idx = deeplinkRef.current;
+    let cancelled = false;
+    const onGesture = () => { cancelled = true; deeplinkRef.current = null; };
+    window.addEventListener('wheel', onGesture, { passive: true, once: true });
+    window.addEventListener('touchmove', onGesture, { passive: true, once: true });
+    const timers = [0, 150, 400, 900, 1600].map((delay, i, all) => window.setTimeout(() => {
+      if (cancelled) return;
+      const node = chapterRefs.current[idx];
+      if (!node) return;
+      const targetY = jumpTo(idx, { instant: true });
+      const landed = targetY != null && Math.abs(window.scrollY - targetY) <= 8;
+      if (landed && i >= 2) deeplinkRef.current = null;
+      if (i === all.length - 1) deeplinkRef.current = null;
+    }, delay));
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener('wheel', onGesture);
+      window.removeEventListener('touchmove', onGesture);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enhanced, storyActive, panelOpen]);
+
+  if (!valid) return null;
 
   const renderChapter = (chapter, i, extraStyle) => (
     <div
@@ -477,6 +508,7 @@ export default function ScrollyStory({ story }) {
       data-ds-index={i}
       style={{ '--ds-i': i, ...extraStyle }}
     >
+      <span id={`chapter-${i + 1}`} className="ds-anchor" aria-hidden="true" />
       <p className="ds-chapter-kicker">Chapter {i + 1} of {chapters.length}</p>
       <p className="ds-chapter-heading">{String(chapter.heading)}</p>
       {chapter.body.map((paragraph, j) => (
@@ -525,7 +557,6 @@ export default function ScrollyStory({ story }) {
             </button>
           ))}
         </span>
-        {/* Full chapter title, wrapping — never truncated to a short form. */}
         <span className="ds-progress-label" aria-live="off">
           <span className="ds-progress-count">
             {`Chapter ${active + 1} of ${chapters.length}`}
@@ -535,34 +566,49 @@ export default function ScrollyStory({ story }) {
           </span>
         </span>
         {storyActive ? (
-          <span className="ds-tools">
+          <>
+            <button
+              type="button"
+              className="ds-toggle ds-tools-btn"
+              aria-expanded={toolsOpen}
+              aria-controls={`ds-${story.slug}-tools`}
+              onClick={() => setToolsOpen((open) => !open)}
+            >
+              {toolsOpen ? 'Tools ▴' : 'Tools ▾'}
+            </button>
+            <span className="ds-esc-hint" aria-hidden="true">Esc exits</span>
+          </>
+        ) : null}
+        {storyActive && toolsOpen ? (
+          <span id={`ds-${story.slug}-tools`} className="ds-tools" role="group" aria-label="Story tools">
             <button type="button" className="ds-toggle" onClick={() => jumpTo(Math.max(0, active - 1))} aria-label="Previous chapter">← Prev</button>
             <button type="button" className="ds-toggle" onClick={() => jumpTo(Math.min(chapters.length - 1, active + 1))} aria-label="Next chapter">Next →</button>
+            {/* Share early in the scroll row: at 390px it was ~600px
+                in, offscreen/clipped — mobile taps missed it and the
+                previous toast stayed up with no share feedback. */}
+            <button type="button" className="ds-toggle" onClick={shareChapter}>⧉ Share chapter</button>
             <button type="button" className="ds-toggle" onClick={() => setMapOpen(true)}>☰ Chapters</button>
             <button type="button" className="ds-toggle" onClick={() => { setReplayKey((k) => k + 1); jumpTo(0); }}>↻ Replay</button>
             <button type="button" className="ds-toggle" onClick={() => setZoomOpen(true)}>⤢ Zoom</button>
             <button type="button" className="ds-toggle" onClick={copyStage}>Copy</button>
-            <button type="button" className="ds-toggle" onClick={() => setReplayKey((k) => k + 1)}>▶ Run</button>
-            <button type="button" className="ds-toggle" onClick={shareChapter}>⧉ Share chapter</button>
+            <button type="button" className="ds-toggle" onClick={() => setReplayKey((k) => k + 1)} title="Simulated replay — replays the stage animation; no code runs">▶ Simulated replay</button>
+            <button
+              type="button"
+              className="ds-toggle"
+              aria-expanded={panelOpen}
+              aria-label={panelOpen ? 'Hide story visual' : 'Show story visual'}
+              onClick={() => {
+                const next = !panelOpen;
+                setPanelOpen(next);
+                try {
+                  window.localStorage.setItem('deh-story-panel', next ? 'open' : 'closed');
+                } catch { /* private mode */ }
+              }}
+            >
+              {panelOpen ? 'Hide visual' : 'Show visual'}
+            </button>
             <button type="button" className="ds-toggle" onClick={exitStory}>✕ Exit story</button>
           </span>
-        ) : null}
-        {storyActive ? (
-          <button
-            type="button"
-            className="ds-toggle"
-            aria-expanded={panelOpen}
-            aria-label={panelOpen ? 'Hide story visual' : 'Show story visual'}
-            onClick={() => {
-              const next = !panelOpen;
-              setPanelOpen(next);
-              try {
-                window.localStorage.setItem('deh-story-panel', next ? 'open' : 'closed');
-              } catch { /* private mode */ }
-            }}
-          >
-            {panelOpen ? 'Hide visual' : 'Show visual'}
-          </button>
         ) : null}
         <span className="ds-progress-track" aria-hidden="true">
           <span className="ds-progress-fill" />
@@ -570,12 +616,7 @@ export default function ScrollyStory({ story }) {
       </nav>
 
       {storyActive ? (
-        /* Single sticky stage container: every stage is a layer stacked
-           inside it, only the active layer visible. Chapters are the only
-           in-flow pacing column, so killing the old per-chapter stage
-           slots kills the transparent gaps with them. DOM order stays
-           chapters-then-stage; CSS places the stage beside (desktop) or
-           above (mobile) the chapters. */
+        /* Single sticky stage; chapters are the only pacing column. */
         <div className="ds-layout">
           <div className="ds-chapters">
             {chapters.map((chapter, i) => renderChapter(chapter, i))}
@@ -597,11 +638,7 @@ export default function ScrollyStory({ story }) {
           </div>
         </div>
       ) : (
-        /* Static stack, identical geometry to the SSG markup: chapter→stage
-           pairs in DOM order (reading order for print and assistive tech),
-           --ds-i lets the shared ≤899px layout order visually
-           stage→chapter per pair. This is the reduced-motion / no-JS /
-           pre-enhancement experience and it is complete on its own. */
+        /* Static/Read stack: chapter→stage pairs in reading order. */
         <div className="ds-grid">
           {chapters.map((chapter, i) => (
             <React.Fragment key={chapter.id || i}>

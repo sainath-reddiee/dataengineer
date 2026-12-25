@@ -284,6 +284,107 @@ try {
   hard(`auto-story extractor imports/runs (${err.message})`, false);
 }
 
+// ---- B+C hybrid: Read default inline, Story opt-in sticky morph ----------
+// Owner pick 25 Dec. B = inline stages in the prose flow (nothing
+// pinned, reading never blocked). C = opt-in Story mode: the single
+// sticky morphing stage. Contract asserted statically here for BOTH
+// surfaces (regular auto-story companion + flagship ScrollyStory);
+// the live interaction proof (tap/click, morph-on-scroll, Esc,
+// deep link, persistence, overflow, console, CLS, screenshots) is
+// scripts/verifyBcInteraction.mjs — deliberately NOT in build:verify
+// (headless browser + static server is too heavy for every build).
+// Run it after a rebuild:  node scripts/verifyBcInteraction.mjs
+hard('B: extractor tags inline stages (data-inline-stage)',
+  /data-inline-stage="\$\{chapter\.number\}"/.test(autoExtractor));
+hard('B: shell carries Read/Story mode bar (data-auto-mode)',
+  /data-auto-mode-bar/.test(autoExtractor)
+  && /data-auto-mode="read"/.test(autoExtractor)
+  && /data-auto-mode="story"/.test(autoExtractor));
+hard('B: engine enhances inline stages in place (bar + is-inview reveal)',
+  /querySelectorAll\('\[data-inline-stage\]'\)|\$\$\(doc, '\[data-inline-stage\]'\)/.test(autoEngine)
+  && /inline-stage-bar/.test(autoEngine) && /is-inview/.test(autoEngine));
+hard('B: inline-stage card CSS + armed reveal + reduced-motion instant',
+  /\.inline-stage\{/.test(autoCss) && /\.inline-stage\.stage-armed/.test(autoCss)
+  && /prefers-reduced-motion: reduce\)\{\.inline-stage/.test(autoCss));
+hard('B: SSG critical CSS mirrors [data-inline-stage] card (no shift on enhance)',
+  /\[data-inline-stage\]\{[^}]*border:/.test(ssg));
+hard('C: Read is default — panel display:none until Story (auto-story.css)',
+  /(?:html\.js )?\.auto-story:not\(\.is-story-open\)\{display:none\}/.test(autoCss));
+hard('C: Read display:none mirrored in SSG critical CSS (no pre-hydration panel)',
+  /\.auto-story:not\(\.is-story-open\)[^{]*\{display:none\}/.test(ssg));
+hard('C: mode bar only with JS (html.js), never a dead no-JS toggle',
+  /\.auto-mode-bar\{display:none/.test(autoCss)
+  && /html\.js \.auto-mode-bar\{display:flex\}/.test(autoCss)
+  && /html\.js \.auto-mode-bar\{display:flex\}/.test(ssg));
+// The mode bar renders inside .auto-story-host (pointer-events:none so
+// the host never blocks prose); only `> .auto-story` re-enables events.
+// Without an explicit auto rule for the bar the Read/Story toggle is
+// visible but unclickable in the React path — assert it end to end.
+hard('C: pointer-events — mode bar clickable inside pointer-events:none host',
+  /\.auto-story-host\s*\{[^}]*pointer-events:\s*none/.test(autoCss)
+  && /\.auto-story-host\s*>\s*\.auto-mode-bar[^{]*\{[^}]*pointer-events:\s*auto/.test(autoCss));
+hard('C: ?mode=story + #chapter-N deep link parsed (regular)',
+  /params\.get\('mode'\) === 'story'/.test(autoEngine)
+  && /#chapter-\(\\d\+\)/.test(autoEngine));
+hard('C: deh-story-mode preference persisted + body class (regular)',
+  /localStorage\.getItem\('deh-story-mode'\)/.test(autoEngine)
+  && /localStorage\.setItem\('deh-story-mode', next\)/.test(autoEngine)
+  && /classList\.toggle\('deh-story-mode'/.test(autoEngine));
+hard('C: Escape exits Story to Read, place preserved (regular)',
+  /event\.key !== 'Escape'/.test(autoEngine)
+  && /applyMode\('read', \{[^}]*preserve: true/.test(autoEngine));
+hard('C: Share chapter copies ?mode=story#chapter-N (regular)',
+  /data-auto-story-share/.test(autoExtractor) && /Share chapter/.test(autoExtractor)
+  && /\?mode=story#chapter-\$\{current\}/.test(autoEngine));
+// Flagship surface: same contract in ScrollyStory + scrolly.css.
+hard('B+C flagship: mode state defaults to read, Read/Story toggle rendered',
+  /useState\('read'\)/.test(engine) && /className="ds-mode"/.test(engine)
+  && /aria-pressed=\{mode === 'read'\}/.test(engine)
+  && /aria-pressed=\{mode === 'story'\}/.test(engine));
+hard('B flagship: Read = inline ds-grid stages, no sticky stagewrap, dots static',
+  /ds-read/.test(engine) && /\{storyActive \? \(/.test(engine)
+  && /\.ds-read \.ds-dots\{position:static\}/.test(css)
+  && /\.ds-read \.ds-grid \.ds-stage\.(?:is-inview|ds-pre)/.test(css));
+hard('C flagship: ?mode=story + #chapter-N deep link parsed',
+  /urlMode === 'story'/.test(engine)
+  && /#\(\?:chapter-\|ds-\[\^#\]\*-ch-\)\(\\d\+\)/.test(engine));
+hard('C flagship: deh-story-mode preference persisted',
+  /localStorage\.getItem\('deh-story-mode'\)/.test(engine)
+  && /localStorage\.setItem\('deh-story-mode', next\)/.test(engine));
+hard('C flagship: Escape exits Story (overlays close first)',
+  /event\.key !== 'Escape'/.test(engine) && /else exitStory\(\)/.test(engine));
+hard('C flagship: Share chapter copies ?mode=story + chapter anchor',
+  /Share chapter/.test(engine)
+  && /\?mode=story#(?:chapter-|ds-\$\{story\.slug\}-ch-)\$\{activeRef\.current \+ 1\}/.test(engine));
+hard('C flagship: ds-mode bar is not pointer-events:none',
+  /\.ds-mode\{[^}]*display:flex/.test(css) && !/\.ds-mode\{[^}]*pointer-events:\s*none/.test(css));
+// Extractor behaviour, synthetic article: B+C shell + inline tags derive.
+try {
+  const autoMod = await import(path.join(root, 'src/utils/articleAutoStory.js'));
+  const sample = [1, 2, 3].map((n) =>
+    `<h2 id="ch-${n}">Chapter heading ${n}</h2><p>Sentence ${n} explains the step clearly for the reader with enough detail to matter.</p><table><thead><tr><th>id</th><th>amount</th></tr></thead><tbody><tr><td>${n}</td><td>100</td></tr><tr><td>${n + 1}</td><td>200</td></tr></tbody></table>`
+  ).join('');
+  const out = autoMod.applyAutoStory(sample, {});
+  hard('B+C extractor: shell has mode bar + Share chapter, body has data-inline-stage',
+    out.shellHtml.includes('data-auto-mode-bar')
+    && out.shellHtml.includes('data-auto-mode="story"')
+    && out.shellHtml.includes('Share chapter')
+    && /data-inline-stage="1"/.test(out.html));
+} catch (err) {
+  hard(`B+C extractor imports/runs (${err.message})`, false);
+}
+// Interaction script: present, covers both surfaces/viewports, and is
+// intentionally not wired into build:verify (heavy browser run).
+const bcInteraction = read('scripts/verifyBcInteraction.mjs') || '';
+const packageJson = read('package.json') || '';
+hard('verifyBcInteraction.mjs exists (puppeteer, sqlite regular + grain flagship, 390+1440)',
+  /puppeteer/.test(bcInteraction)
+  && /sqlite-import-checkpoint/.test(bcInteraction)
+  && /grain-and-join-fanout/.test(bcInteraction)
+  && /390/.test(bcInteraction) && /1440/.test(bcInteraction));
+hard('verifyBcInteraction NOT in build:verify (documented manual run after rebuild)',
+  !/build:verify[^"]*verifyBcInteraction/.test(packageJson));
+
 // ---- Story data: warnings only, never gates --------------------------------
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);
 const recompute = (check) => {
