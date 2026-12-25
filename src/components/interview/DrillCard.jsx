@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { RATINGS } from '@/lib/interview/bank';
 import relatedBySheet from '@/data/interview/relatedBySheet.json';
 import RelatedRail from '@/components/RelatedRail';
+import InlineBold from '@/components/practice/InlineBold';
 
 const RATING_CLASS = {
   knew: 'ac-rate ac-rate-knew',
@@ -29,8 +30,8 @@ const DrillCard = ({ item, revealed, onReveal, onRate }) => (
       </div>
     ) : (
       <div data-story="mount">
-        <div className="ac-drill-answer">{item.answer}</div>
-        {item.tip && <p className="ac-drill-tip">Tip: {item.tip}</p>}
+        <div className="ac-drill-answer"><InlineBold text={item.answer} /></div>
+        {item.tip && <p className="ac-drill-tip">Tip: <InlineBold text={item.tip} /></p>}
         {item.source && (
           <p className="ac-drill-tip">
             From <Link to={item.source}>{item.sheetTitle}</Link>

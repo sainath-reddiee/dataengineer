@@ -102,7 +102,7 @@ const PROSE =
     '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:overflow-x-auto [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:my-6 ' +
     '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[#F1EBE2] ' +
     '[&_blockquote]:border-l-2 [&_blockquote]:border-rust-500 [&_blockquote]:pl-4 [&_blockquote]:italic ' +
-    '[&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere]';
+    '[&_th]:[overflow-wrap:break-word] [&_td]:[overflow-wrap:break-word] [&_th]:[word-break:normal] [&_td]:[word-break:normal]';
 
 function TocRail({ items }) {
     if (!items.length) return null;
@@ -232,17 +232,89 @@ function OtherRelated({ links, ownCluster }) {
 
 const renderer = new marked.Renderer();
 
-// Markdown tables: own horizontal scroll box with edge fade only
-// (no scroll-hint text), cells wrap in full — never clipped.
+// Markdown tables: own horizontal scroll box, sticky first column so the
+// row label survives sideways scrolling on mobile, cells wrap at word
+// boundaries (break-word only for a single over-long token) — never
+// clipped, no permanent right-edge mask fading a table that fits.
 renderer.table = function (token) {
     const cell = (c, tag) =>
-        `<${tag} class="px-4 py-3 text-left align-top [overflow-wrap:anywhere]">${this.parser.parseInline(c.tokens)}</${tag}>`;
+        `<${tag} class="min-w-[150px] px-4 py-3 text-left align-top [overflow-wrap:break-word] [word-break:normal]">${this.parser.parseInline(c.tokens)}</${tag}>`;
     const head = token.header.map((c) => cell(c, 'th')).join('');
     const body = token.rows
         .map((row) => `<tr class="border-t border-paper-500/60">${row.map((c) => cell(c, 'td')).join('')}</tr>`)
         .join('');
-    return `<div class="my-6 overflow-x-auto rounded-xl border border-paper-500 [mask-image:linear-gradient(to_right,black_calc(100%_-_24px),transparent)] lg:[mask-image:none]"><table class="w-full min-w-[560px] border-collapse text-sm"><thead class="bg-paper-300"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<div tabindex="0" role="region" aria-label="Table, scrollable horizontally" class="my-6 overflow-x-auto rounded-xl border border-paper-500 bg-paper-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500 [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-10 [&_th:first-child]:min-w-[132px] [&_th:first-child]:bg-paper-300 [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:min-w-[132px] [&_td:first-child]:bg-paper-50 [&_td:first-child]:font-semibold [&_td:first-child]:text-ink [&_td:first-child]:shadow-[12px_0_12px_-12px_rgba(27,26,23,0.35)]"><table class="w-full min-w-[600px] border-collapse text-sm text-ink-body"><thead class="bg-paper-300 text-ink"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 };
+
+// Decision table with scroll-edge affordances that exist only while the
+// table can actually scroll that way: the old static mask faded the
+// right edge permanently on viewports where the table already fit.
+// First column sticks on mobile; cells wrap at word boundaries.
+function DecisionTable({ features, toolA, toolB }) {
+    const scrollRef = useRef(null);
+    const [edges, setEdges] = useState({ left: false, right: false });
+    const measure = () => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const max = el.scrollWidth - el.clientWidth;
+        const next = { left: el.scrollLeft > 4, right: max > 4 && el.scrollLeft < max - 4 };
+        setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
+    };
+    useEffect(() => {
+        measure();
+        const el = scrollRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        if (el.firstElementChild) ro.observe(el.firstElementChild);
+        return () => ro.disconnect();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [features, toolA, toolB]);
+    const headCell = 'px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] [overflow-wrap:break-word] [word-break:normal]';
+    const bodyCell = 'px-5 py-4 leading-relaxed text-ink-body [overflow-wrap:break-word] [word-break:normal]';
+    return (
+        <div className="relative mt-5 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
+            <div ref={scrollRef} onScroll={measure} tabIndex={0} role="region"
+                aria-label="Feature comparison table, scrollable horizontally"
+                className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rust-500">
+                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                    <thead>
+                        <tr className="bg-paper-300">
+                            <th scope="col" className={`${headCell} sticky left-0 z-20 min-w-[148px] bg-paper-300 text-ink-muted shadow-[12px_0_12px_-12px_rgba(27,26,23,0.35)]`}>Feature</th>
+                            <th scope="col" className={`${headCell} min-w-[190px] text-ink`}>{toolA}</th>
+                            <th scope="col" className={`${headCell} min-w-[190px] text-ink`}>{toolB}</th>
+                            {/* rust-500 on dark paper-300 is ~2.9:1; lift in dark */}
+                            <th scope="col" className={`${headCell} min-w-[128px] text-rust-600 dark:text-[#E8936F]`}>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody data-story="stagger">
+                        {features.map((feature, i) => (
+                            <tr key={i} className="group border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
+                                <td className={`${bodyCell} sticky left-0 z-10 min-w-[148px] bg-paper-50 font-semibold text-ink shadow-[12px_0_12px_-12px_rgba(27,26,23,0.35)] group-hover:bg-paper-300`}>{feature.name}</td>
+                                <td className={`${bodyCell} min-w-[190px]`}>{feature.toolAValue}</td>
+                                <td className={`${bodyCell} min-w-[190px]`}>{feature.toolBValue}</td>
+                                <td className={`${bodyCell} min-w-[128px] leading-snug`}>
+                                    <span className="u2t2-winner-chip [overflow-wrap:break-word]">{feature.winner}</span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            {edges.left && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-paper-50 to-transparent" />
+            )}
+            {edges.right && (
+                <>
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-r from-transparent to-paper-50" />
+                    <span aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-paper-500 bg-paper-50 text-ink-muted shadow-md">
+                        <ChevronRight className="h-4 w-4" />
+                    </span>
+                </>
+            )}
+        </div>
+    );
+}
 
 const renderMarkdown = (content, className = PROSE) => {
     if (!content) return null;
@@ -465,9 +537,9 @@ const ComparisonPage = () => {
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
                         <main ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                             {/* Detail v3: one breadcrumb, title immediately */}
-                            <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
+                            <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-600 dark:text-[#E8936F]">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
-                                {comparison.category && <span> · <Link to={`/compare?cat=${comparison.category}`} className="hover:underline">{comparison.category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</Link></span>}
+                                {comparison.category && <><span aria-hidden="true" className="mx-2 font-normal text-ink-faint">/</span><Link to={`/compare?cat=${comparison.category}`} className="hover:underline">{comparison.category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</Link></>}
                             </nav>
                             <header>
                                 <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
@@ -528,30 +600,7 @@ const ComparisonPage = () => {
                                     <Scale className="h-6 w-6 text-rust-500" />
                                     Feature Comparison
                                 </h2>
-                                <div className="mt-5 overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50 [mask-image:linear-gradient(to_right,black_calc(100%_-_24px),transparent)] lg:[mask-image:none]">
-                                    <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-                                        <thead>
-                                            <tr className="bg-paper-300">
-                                                <th scope="col" className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">Feature</th>
-                                                <th scope="col" className="w-1/3 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{comparison.toolA}</th>
-                                                <th scope="col" className="w-1/3 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{comparison.toolB}</th>
-                                                <th scope="col" className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-rust-500">Winner</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody data-story="stagger">
-                                            {features.map((feature, i) => (
-                                                <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
-                                                    <td className="px-5 py-4 font-semibold text-ink [overflow-wrap:anywhere]">{feature.name}</td>
-                                                    <td className="px-5 py-4 leading-relaxed [overflow-wrap:anywhere]">{feature.toolAValue}</td>
-                                                    <td className="px-5 py-4 leading-relaxed [overflow-wrap:anywhere]">{feature.toolBValue}</td>
-                                                    <td className="px-5 py-4 leading-snug [overflow-wrap:anywhere]">
-                                                        <span className="u2t2-winner-chip">{feature.winner}</span>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <DecisionTable features={features} toolA={comparison.toolA} toolB={comparison.toolB} />
                             </section>
 
                             {/* Pros / cons */}

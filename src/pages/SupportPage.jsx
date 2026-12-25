@@ -9,7 +9,7 @@ import { getBreadcrumbSchema, SITE_CONFIG } from '@/lib/seoConfig';
 import SupportPanel from '@/components/Support/SupportPanel';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
 
-const linkClass = 'font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700';
+const linkClass = 'font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700 dark:text-rust-300 dark:hover:text-[#E8936F]';
 
 const SupportPage = () => (
   <>
@@ -48,7 +48,7 @@ const SupportPage = () => (
             written.
           </p>
         </header>
-        <section aria-label="Ways to support" className="rounded-2xl bg-[#161411] p-5 sm:p-7">
+        <section aria-label="Ways to support" className="rounded-2xl border border-[#3A352E] bg-[#161411] p-5 sm:p-7">
           <SupportPanel layout="grid" source="support_page" />
         </section>
         <section aria-labelledby="support-what" className="border-t-2 border-ink pt-4">

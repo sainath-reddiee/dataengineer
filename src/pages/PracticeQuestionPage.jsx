@@ -1,11 +1,13 @@
 // src/pages/PracticeQuestionPage.jsx
 // Deep-linkable single question page - optimized for SEO and LinkedIn shares.
 
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import BookmarkButton from '@/components/practice/BookmarkButton';
+import InlineBold from '@/components/practice/InlineBold';
 import { getQuiz, getQuestionBySlug, getTopicBySlug } from '@/data/practice';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
@@ -16,8 +18,27 @@ const PracticeQuestionPage = () => {
   const { slug, questionSlug } = useParams();
   const quiz = getQuiz(slug);
   const question = getQuestionBySlug(slug, questionSlug);
+  // Closed-book first: the answer and explanation stay out of the page
+  // until the reader checks a selection or explicitly reveals them.
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    setSelectedIds([]);
+    setRevealed(false);
+  }, [slug, questionSlug]);
 
   if (!quiz || !question) return <Navigate to={`/practice/${slug || ''}`} replace />;
+
+  const isMulti = question.type === 'multi';
+  const toggleOption = (id) => {
+    if (revealed) return;
+    setSelectedIds((prev) => (isMulti
+      ? (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])
+      : [id]));
+  };
+  const answeredCorrectly = revealed
+    && selectedIds.length === question.correctIds.length
+    && question.correctIds.every((id) => selectedIds.includes(id));
 
   const crumbs = questionBreadcrumbs(quiz.meta, question);
   const qSchema = getQuestionSchema(question, quiz.meta);
@@ -64,34 +85,92 @@ const PracticeQuestionPage = () => {
               {question.stem}
             </h1>
 
-            <ul className="space-y-2 mb-8">
+            <p className="text-sm text-slate-400 mb-3">
+              {isMulti ? 'Select every option that applies, then check your answer.' : 'Pick an answer, then check it — nothing is spoiled below.'}
+            </p>
+            <ul
+              className="space-y-2 mb-6"
+              role={isMulti ? 'group' : 'radiogroup'}
+              aria-label={isMulti ? 'Answer options — select all that apply' : 'Answer options — select one'}
+            >
               {question.options.map((o) => {
                 const correct = question.correctIds.includes(o.id);
+                const selected = selectedIds.includes(o.id);
+                const tone = revealed && correct
+                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-100'
+                  : revealed && selected
+                    ? 'border-rose-500 bg-rose-500/10 text-rose-100'
+                    : selected
+                      ? 'border-blue-500 bg-blue-500/10 text-white'
+                      : 'border-slate-700 bg-slate-800/40 text-slate-300 hover:border-slate-500';
                 return (
-                  <li
-                    key={o.id}
-                    className={`px-4 py-3 rounded-lg border ${
-                      correct
-                        ? 'border-emerald-500 bg-emerald-500/10 text-emerald-100'
-                        : 'border-slate-700 bg-slate-800/40 text-slate-300'
-                    }`}
-                  >
-                    <span className="font-mono text-xs opacity-60 mr-2">{o.id.toUpperCase()}.</span>
-                    {o.text}
-                    {correct && <span className="ml-2 text-xs font-semibold">✓ Correct answer</span>}
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      role={isMulti ? 'checkbox' : 'radio'}
+                      aria-checked={selected}
+                      disabled={revealed}
+                      onClick={() => toggleOption(o.id)}
+                      className={`w-full px-4 py-3 rounded-lg border text-left transition-colors ${tone} ${revealed ? 'cursor-default' : 'cursor-pointer'}`}
+                    >
+                      <span className="font-mono text-xs opacity-60 mr-2">{o.id.toUpperCase()}.</span>
+                      {o.text}
+                      {revealed && correct && <span className="ml-2 text-xs font-semibold">✓ Correct answer</span>}
+                      {revealed && selected && !correct && <span className="ml-2 text-xs font-semibold">✗ Your pick</span>}
+                    </button>
                   </li>
                 );
               })}
             </ul>
 
+            {!revealed ? (
+              <div className="flex flex-wrap items-center gap-3 mb-8">
+                <button
+                  type="button"
+                  disabled={selectedIds.length === 0}
+                  onClick={() => setRevealed(true)}
+                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-medium transition-colors"
+                >
+                  Check answer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRevealed(true)}
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors"
+                >
+                  Reveal answer
+                </button>
+                {selectedIds.length === 0 && (
+                  <span className="text-sm text-slate-500">Select an option to check it, or reveal the answer directly.</span>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 mb-8" aria-live="polite">
+                <span className={`text-sm font-semibold ${selectedIds.length === 0 ? 'text-slate-300' : answeredCorrectly ? 'text-emerald-300' : 'text-rose-300'}`}>
+                  {selectedIds.length === 0
+                    ? 'Answer revealed.'
+                    : answeredCorrectly ? 'Correct.' : 'Not quite — the correct answer is marked above.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { setSelectedIds([]); setRevealed(false); }}
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {revealed && (
             <section>
               <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">Explanation</h2>
               <div className="text-slate-200 leading-relaxed whitespace-pre-wrap">
-                {question.explanation}
+                <InlineBold text={question.explanation} />
               </div>
             </section>
+            )}
 
-            {question.references?.length > 0 && (
+            {revealed && question.references?.length > 0 && (
               <section className="mt-6 pt-6 border-t border-slate-800">
                 <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">References</h2>
                 <ul className="space-y-1 text-sm">

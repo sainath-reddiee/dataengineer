@@ -129,8 +129,8 @@ const CodeBlock = ({ example, storyIndex }) => (
       <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
       <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<CopyButton text={example.code || ''} /></span>
     </figcaption>
-    <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
-      <code>{example.code}</code>
+    <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]">
+      <code className="whitespace-pre">{example.code}</code>
     </pre>
     {example.explanation && (
       <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
@@ -177,6 +177,30 @@ const BulletSection = ({ heading, items, story, storyOffset = 0 }) =>
       </ul>
     </section>
   ) : null;
+
+
+// Archive search/filter: bring the results into view after a change
+// settles (debounced, so typing is not interrupted mid-word). Skips the
+// first render (shared ?q= links keep their landing position), skips
+// while a filter checkbox has focus (toggling inside the mobile panel
+// must not yank the panel away), and no-ops when results are already
+// in view. Results containers carry scroll-mt-24 for the sticky header.
+function useScrollResultsIntoView(ref, signature) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return undefined; }
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      if (document.activeElement?.type === 'checkbox') return;
+      const r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.top < window.innerHeight * 0.6) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [ref, signature]);
+}
 
 /* ------------------------------------- hub ------------------------------------- */
 
@@ -248,12 +272,17 @@ export const PseoGuideHubPage = ({ kind }) => {
       .sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label));
   }, [filtered, sort]);
 
+  const resultsRef = useRef(null);
+  useScrollResultsIntoView(resultsRef, params.toString());
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [filtered.length, loaded]);
+
   return (
     <>
       <MetaTags title={title} description={guideHubDescription(kind)}
         type="website" url={canonicalFor(`/${kind}`)} breadcrumbs={breadcrumbs} />
       <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6 lg:px-0">
-        <div className="mx-auto deh-frame">
+        <div ref={storyRef} className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           {/* U2 T2: ink cover on the how-to hub (section front);
@@ -378,11 +407,16 @@ export const PseoGuideHubPage = ({ kind }) => {
             return (<>
               <ActiveFilterChips chips={chips} onClearAll={() => setParams({}, { replace: true })} />
               <div className="mt-4 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+                {/* [&_.bottom-0]:static — FilterRail's mobile sticky footer
+                    otherwise sticks to the viewport bottom and covers the
+                    active-filter chips/results scrolling beneath it. */}
+                <div className="min-w-0 [&_.bottom-0]:static [&>*]:h-full">
                 <FilterRail groups={facetGroups} activeChips={chips}
                   onClearAll={() => setParams({}, { replace: true })}
                   sort={{ value: sort, options: sortOptions,
                     onChange: (v) => setParam('sort', v === 'platform' ? '' : v) }} />
-                <div className="min-w-0">
+                </div>
+                <div ref={resultsRef} className="min-w-0 scroll-mt-24">
                   {filtered.length === 0 ? (
                     <div className="rounded-2xl border border-paper-500 bg-paper-50 px-6 py-14 text-center">
                       <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
@@ -395,7 +429,7 @@ export const PseoGuideHubPage = ({ kind }) => {
                     <section key={group.key} className="mt-8 first:mt-0" aria-label={group.label ? `${group.label} guides` : 'Guides'}>
                       {group.label && <h2 className="pb-2 font-serif text-[22px] font-semibold text-ink">{group.label}</h2>}
                       <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
-                        <ul className="divide-y divide-paper-500/70">
+                        <ul data-story="stagger" className="divide-y divide-paper-500/70">
                           {group.items.map((g) => (
                             <li key={g.slug}>
                               <Link to={`/${kind}/${g.slug}`}
@@ -407,7 +441,7 @@ export const PseoGuideHubPage = ({ kind }) => {
                                     {rowPills(g).map((x) => <span key={x} className="rounded-full bg-paper-300 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-muted">{x}</span>)}
                                   </span>
                                   {g.errorMessage && (
-                                    <span className="mt-2 block whitespace-pre-wrap rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere]">{g.errorMessage}</span>
+                                    <span className="mt-2 block max-w-full overflow-x-auto whitespace-pre rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]">{g.errorMessage}</span>
                                   )}
                                 </span>
                                 <ArrowRight className="col-start-2 row-start-1 mt-1 h-4 w-4 shrink-0 text-ink-faint transition-all group-hover:translate-x-0.5 group-hover:text-rust-600 md:col-start-auto md:row-auto" aria-hidden="true" />
@@ -592,12 +626,12 @@ export const PseoGuidePage = ({ kind }) => {
           <article ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
             {/* The one breadcrumb line — kicker merged in, never repeated.
                 (Breadcrumb schema still ships via MetaTags above.) */}
-            <nav aria-label="Breadcrumb" className="text-[14px] font-semibold">
-              <Link to={`/${kind}`} className="text-rust-700 underline-offset-2 hover:underline">
+            <nav aria-label="Breadcrumb" className="text-[14px] font-semibold text-rust-700 dark:text-[#E8936F]">
+              <Link to={`/${kind}`} className="underline-offset-2 hover:underline">
                 ← {kindLabel}
               </Link>
-              <span className="text-rust-700"> · </span>
-              <Link to={`/${kind}?platform=${guideFacets?.platform || platformKey(guide.platform)}`} className="text-rust-700 underline-offset-2 hover:underline">{guideFacets?.platformLabel || platform}</Link>
+              <span aria-hidden="true" className="mx-2 font-normal text-ink-faint">/</span>
+              <Link to={`/${kind}?platform=${guideFacets?.platform || platformKey(guide.platform)}`} className="underline-offset-2 hover:underline">{guideFacets?.platformLabel || platform}</Link>
             </nav>
             <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-tight text-ink [overflow-wrap:anywhere] sm:text-[44px]">{guide.title}</h1>
             <p className="mt-3 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
@@ -626,8 +660,7 @@ export const PseoGuidePage = ({ kind }) => {
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
-                  <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
+                  <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]"><code className="whitespace-pre">{guide.errorMessage}</code></pre>
                 </div>
                 {guide.errorMessageSource && (
                   <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>
@@ -831,8 +864,7 @@ export const PseoGuidePage = ({ kind }) => {
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
-                  <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
+                  <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]"><code className="whitespace-pre">{guide.errorMessage}</code></pre>
                 </div>
                 {guide.errorMessageSource && (
                   <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>

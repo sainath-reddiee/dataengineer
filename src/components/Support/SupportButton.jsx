@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
 import { trackEvent } from '@/utils/analytics';
 
@@ -16,21 +16,21 @@ const RUST_SOLID =
 
 const VARIANTS = {
   // Desktop header nav pill.
-  navPill: `whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold 2xl:text-base ${RUST_SOLID}`,
+  navPill: `whitespace-nowrap inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold 2xl:text-base ${RUST_SOLID}`,
   // Mobile drawer row.
   navRow: `flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold ${RUST_SOLID}`,
   // Footer link row.
-  footerLink: `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${RUST_SOLID}`,
+  footerLink: `inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${RUST_SOLID}`,
   // Footer CTA (brand row on mobile, beside socials on desktop).
   footerCta: `inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${RUST_SOLID}`,
   // Standalone CTA — Advertise/Contact/Contribute page sections.
-  cta: `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${RUST_SOLID}`,
+  cta: `inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${RUST_SOLID}`,
   // Mobile menu bottom bar — full-width, pinned next to the theme toggle.
   menuCta: `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold ${RUST_SOLID}`,
   // Tools hub v2 coffee strip: rust pill on cream.
-  rustPill: `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-[0_8px_20px_rgba(180,68,31,0.28)] ${RUST_SOLID}`,
+  rustPill: `inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-[0_8px_20px_rgba(180,68,31,0.28)] ${RUST_SOLID}`,
   // Tool detail rail coffee card: full-width rust button.
-  rustBlock: `flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-bold ${RUST_SOLID}`,
+  rustBlock: `flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-bold ${RUST_SOLID}`,
 };
 
 const SupportButton = ({
@@ -42,6 +42,24 @@ const SupportButton = ({
   onBeforeOpen,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
+
+  // Focus returns to the trigger on close. If the trigger unmounted
+  // while open (mobile-menu coffee closes the menu first), land on
+  // the visible menu button instead of dropping focus to <body>.
+  const close = useCallback(() => {
+    setIsOpen(false);
+    requestAnimationFrame(() => {
+      const trigger = triggerRef.current;
+      if (trigger?.isConnected && trigger.getClientRects().length > 0) {
+        trigger.focus();
+        return;
+      }
+      document
+        .querySelector('header button[aria-label="Open menu"]')
+        ?.focus?.();
+    });
+  }, []);
 
   const open = () => {
     trackEvent({ action: 'support_button_click', category: 'monetization', label: source || variant });
@@ -52,8 +70,11 @@ const SupportButton = ({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={open}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         className={`${VARIANTS[variant] || VARIANTS.navPill} ${className}`}
         title="Support DataEngineer Hub"
       >
@@ -62,7 +83,7 @@ const SupportButton = ({
       </button>
       {isOpen && (
         <Suspense fallback={null}>
-          <SupportModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
+          <SupportModal isOpen={isOpen} onClose={close} />
         </Suspense>
       )}
     </>

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useStoryLite } from '@/hooks/useStoryLite';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Clock3, ListChecks, ShieldCheck } from 'lucide-react';
@@ -35,6 +35,29 @@ const PERKS = [
     text: 'Written from production experience, with sources linked and honest cost and breakage notes.',
   },
 ];
+
+// Archive search/filter: bring the results into view after a change
+// settles (debounced, so typing is not interrupted mid-word). Skips the
+// first render (shared ?q= links keep their landing position), skips
+// while a filter checkbox has focus (toggling inside the mobile panel
+// must not yank the panel away), and no-ops when results are already
+// in view. Results containers carry scroll-mt-24 for the sticky header.
+function useScrollResultsIntoView(ref, signature) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return undefined; }
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      if (document.activeElement?.type === 'checkbox') return;
+      const r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.top < window.innerHeight * 0.6) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [ref, signature]);
+}
 
 // Archive search + platform/topic/action facets over structured issue items
 // (WEEKLY_ISSUES). Issues without item metadata still appear unfiltered and
@@ -101,6 +124,8 @@ const WeeklyPage = () => {
   const clearAll = () => setParams(new URLSearchParams(sort !== 'newest' ? { sort } : {}), { replace: true });
   const chips = chipsFor(groups, selections, onToggle);
   const [latest, ...archive] = visible;
+  const resultsRef = useRef(null);
+  useScrollResultsIntoView(resultsRef, params.toString());
   const storyRef = useRef(null);
   // Rescan as issues load / filters change; revealed cards stay revealed.
   useStoryLite(storyRef, [visible.length, filtering, loading]);
@@ -130,6 +155,10 @@ const WeeklyPage = () => {
           </header>
 
           <div className="mt-10 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+            {/* [&_.bottom-0]:static — FilterRail's mobile sticky footer
+                otherwise sticks to the viewport bottom and covers the
+                active-filter chips/results scrolling beneath it. */}
+            <div className="min-w-0 [&_.bottom-0]:static [&>*]:h-full">
             <FilterRail
               groups={railGroups(groups, selections, onToggle)}
               activeChips={chips}
@@ -148,7 +177,8 @@ const WeeklyPage = () => {
                 <input type="search" value={query} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="Search issues and items…" aria-label="Search the archive" className={`${railSearchInputClass} mt-2`} />
               </label>
             </FilterRail>
-            <div>
+            </div>
+            <div ref={resultsRef} className="scroll-mt-24">
               <ActiveFilterChips chips={chips} onClearAll={clearAll} />
               <section>
                 <h2 className="font-serif text-[28px] font-semibold text-ink">

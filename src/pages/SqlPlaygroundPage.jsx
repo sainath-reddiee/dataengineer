@@ -9,6 +9,7 @@ import {
 import ToolShell from './toolPageShared';
 import { getDb as getSharedDb, onDuckDbProgress, resetDb } from '@/lib/duckdb';
 import useToolExample from '@/hooks/useToolExample';
+import { copyTextToClipboard } from '@/components/tools/copyText';
 
 // ---------------------------------------------------------------------------
 // Sample datasets — small enough to inline, big enough to be useful
@@ -242,12 +243,14 @@ export default function SqlPlaygroundPage() {
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState(null);
   const [execTime, setExecTime] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState(null); // 'copied' | 'failed' | null
+  const [resultsFade, setResultsFade] = useState(false);
   const [history, setHistory] = useState([]);
   const [dbStatus, setDbStatus] = useState('Starting the SQL engine…');
   const [dbPercent, setDbPercent] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const textareaRef = useRef(null);
+  const resultsScrollRef = useRef(null);
   const dbRef = useRef(null);
 
   useEffect(() => {
@@ -278,6 +281,13 @@ export default function SqlPlaygroundPage() {
     return () => { cancelled = true; };
   }, [retryToken]);
 
+  // Right-edge fade only while result columns are actually off-screen.
+  useEffect(() => {
+    const el = resultsScrollRef.current;
+    if (!el) return;
+    setResultsFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  }, [results, columns, pane]);
+
   const retryEngine = useCallback(() => {
     resetPlaygroundDb();
     setDbStatus('Starting the SQL engine…');
@@ -286,7 +296,24 @@ export default function SqlPlaygroundPage() {
   }, []);
 
   const runQuery = useCallback(async () => {
-    if (!dbRef.current || !sql.trim()) return;
+    if (!sql.trim()) {
+      setResults(null);
+      setColumns([]);
+      // Single feedback block: when the engine-error banner is already
+      // showing, don't stack a second error box under it.
+      if (!dbError) {
+        setError('Nothing to run yet — write a query in the editor first, or pick an example above.');
+        setPane('results');
+      }
+      if (window.matchMedia?.('(min-width: 1024px)').matches) textareaRef.current?.focus();
+      return;
+    }
+    if (!dbRef.current) {
+      if (dbError) return; // engine banner + Try again already explain it
+      setError('The SQL engine is still loading — your query is saved in the editor; press Run again in a moment.');
+      setPane('results');
+      return;
+    }
     setRunning(true);
     setError(null);
     setResults(null);
@@ -317,10 +344,11 @@ export default function SqlPlaygroundPage() {
     } catch (err) {
       setExecTime(performance.now() - t0);
       setError(err.message || 'Query execution failed');
+      setPane('results');
     } finally {
       setRunning(false);
     }
-  }, [sql]);
+  }, [sql, dbError]);
 
   const handleKeyDown = useCallback((e) => {
     // Ctrl/Cmd + Enter to run
@@ -346,11 +374,9 @@ export default function SqlPlaygroundPage() {
     const header = columns.join('\t');
     const rows = results.map(r => columns.map(c => r[c] ?? 'NULL').join('\t'));
     const text = [header, ...rows].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* ignore */ }
+    const ok = await copyTextToClipboard(text);
+    setCopyStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setCopyStatus(null), ok ? 2000 : 3200);
   }, [results, columns]);
 
   const handleDownloadCsv = useCallback(() => {
@@ -455,11 +481,15 @@ export default function SqlPlaygroundPage() {
           ))}
         </div>
 
-        <div className="flex lg:hidden gap-2">
+        <div className="flex lg:hidden gap-2" role="tablist" aria-label="Playground panes">
           {['editor', 'results'].map((id) => (
             <button
               key={id}
               type="button"
+              role="tab"
+              id={`sql-playground-tab-${id}`}
+              aria-selected={pane === id}
+              aria-controls={`sql-playground-panel-${id}`}
               onClick={() => setPane(id)}
               className={`compact-control flex-1 rounded-full text-sm font-semibold ${
                 pane === id
@@ -475,7 +505,12 @@ export default function SqlPlaygroundPage() {
         {/* Editor + Results */}
         <div className="grid lg:grid-cols-2 gap-6">
           {/* SQL Editor */}
-          <div className={`${pane === 'editor' ? 'flex' : 'hidden'} lg:flex bg-slate-800/50 rounded-2xl border border-slate-700 p-4 flex-col`}>
+          <div
+            role="tabpanel"
+            id="sql-playground-panel-editor"
+            aria-labelledby="sql-playground-tab-editor"
+            className={`${pane === 'editor' ? 'flex' : 'hidden'} lg:flex bg-slate-800/50 rounded-2xl border border-slate-700 p-4 flex-col`}
+          >
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-semibold text-white uppercase tracking-wider">SQL Editor</h2>
               <div className="flex gap-2">
@@ -502,14 +537,19 @@ export default function SqlPlaygroundPage() {
               onChange={(e) => setSql(e.target.value)}
               onKeyDown={handleKeyDown}
               className="flex-1 min-h-[320px] bg-slate-900 border border-slate-700 rounded-lg text-emerald-100 px-4 py-3 font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              placeholder="Write your SQL here..."
+              placeholder={dbReady ? 'Write your SQL here...' : 'Write your SQL here while the engine loads — Run enables when it is ready.'}
               spellCheck={false}
-              disabled={!dbReady}
+              aria-label="SQL editor"
             />
           </div>
 
           {/* Results */}
-          <div className={`${pane === 'results' ? 'flex' : 'hidden'} lg:flex bg-slate-800/50 rounded-2xl border border-slate-700 p-4 flex-col`}>
+          <div
+            role="tabpanel"
+            id="sql-playground-panel-results"
+            aria-labelledby="sql-playground-tab-results"
+            className={`${pane === 'results' ? 'flex' : 'hidden'} lg:flex bg-slate-800/50 rounded-2xl border border-slate-700 p-4 flex-col`}
+          >
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
                 <Table2 className="w-4 h-4 text-emerald-400" />
@@ -524,10 +564,12 @@ export default function SqlPlaygroundPage() {
               {results && results.length > 0 && (
                 <div className="flex gap-2">
                   <button
+                    type="button"
+                    aria-live="polite"
                     onClick={handleCopyResults}
                     className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-gray-400 hover:text-white"
                   >
-                    {copied ? <><Check className="w-3 h-3 text-green-400" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
+                    {copyStatus === 'copied' ? <><Check className="w-3 h-3 text-green-400" /> Copied</> : copyStatus === 'failed' ? <><Copy className="w-3 h-3" /> Copy failed — select manually</> : <><Copy className="w-3 h-3" /> Copy</>}
                   </button>
                   <button
                     onClick={handleDownloadCsv}
@@ -538,9 +580,24 @@ export default function SqlPlaygroundPage() {
                 </div>
               )}
             </div>
-            <div className="flex-1 min-h-[320px] bg-slate-900 border border-slate-700 rounded-lg overflow-auto">
+            <div className="relative flex-1 min-h-[320px]">
+            <div
+              ref={resultsScrollRef}
+              className="absolute inset-0 bg-slate-900 border border-slate-700 rounded-lg overflow-auto"
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                setResultsFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+              }}
+            >
               {error && (
-                <div className="p-4 text-red-300 text-sm font-mono whitespace-pre-wrap">
+                <div
+                  role="alert"
+                  className={`p-4 text-sm whitespace-pre-wrap ${
+                    /^(Nothing to run|The SQL engine is still loading)/.test(error)
+                      ? 'text-amber-200'
+                      : 'font-mono text-red-300'
+                  }`}
+                >
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
                     <span>{error}</span>
@@ -574,12 +631,21 @@ export default function SqlPlaygroundPage() {
                   </tbody>
                 </table>
               )}
-              {!results && !error && (
+              {!results && !error && !dbError && (
                 <div className="p-4 text-gray-500 text-sm flex items-center gap-2">
                   <Play className="w-4 h-4" />
-                  {dbReady ? 'Press Run or Ctrl+Enter to execute your query.' : 'Waiting for DuckDB to load...'}
+                  {dbReady
+                    ? 'Press Run or Ctrl+Enter to execute your query.'
+                    : 'You can type your query now — results will appear here once the engine is ready.'}
                 </div>
               )}
+            </div>
+            {resultsFade && results && results.length > 0 && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-px right-px w-10 rounded-r-lg bg-gradient-to-l from-slate-900 to-transparent"
+              />
+            )}
             </div>
           </div>
         </div>

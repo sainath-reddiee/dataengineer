@@ -205,11 +205,20 @@ export default function InterviewPrepHubPage() {
                   wires into drill and practice. Depth is labelled the way the track itself is written —
                   production, lab-labelled, or decision-level — never dressed up.
                 </p>
-                <div className="ac-compare-scroll">
+                <p className="mt-3 text-sm lg:hidden" style={{ color: 'var(--ac-muted)' }}>
+                  Swipe sideways to see depth, drill and practice for every track — the
+                  Track column stays put while you scroll.
+                </p>
+                <div
+                  className="ac-compare-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Track comparison table — scroll sideways for all columns"
+                >
                   <table>
                     <thead>
                       <tr>
-                        <th scope="col">Track</th>
+                        <th scope="col" className="sticky left-0 z-10" style={{ background: 'var(--ac-paper)', boxShadow: '1px 0 0 var(--ac-line2)' }}>Track</th>
                         <th scope="col">Honest depth</th>
                         <th scope="col">Drill</th>
                         <th scope="col">Practice</th>
@@ -220,7 +229,7 @@ export default function InterviewPrepHubPage() {
                       {rows.map(({ track: t }) => {
                         return (
                           <tr key={t.track}>
-                            <td><Link to={`/interview-prep/${t.track}/`}>{t.title}</Link></td>
+                            <td className="sticky left-0 z-10" style={{ background: 'var(--ac-paper)', boxShadow: '1px 0 0 var(--ac-line2)' }}><Link to={`/interview-prep/${t.track}/`}>{t.title}</Link></td>
                             <td className="ac-depth">{depthLabel(t)}</td>
                             <td>{unitCount(t) > 0
                               ? <Link to={`/interview-prep/drill?stack=${t.track}`}>Drill →</Link>

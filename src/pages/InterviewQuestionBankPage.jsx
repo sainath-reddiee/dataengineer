@@ -4,14 +4,14 @@
 // Filter Rail (Hub A): multi-select stack/topic/level/type/status, sort,
 // question-only search by default, all state in the URL and carried into
 // drill. Owner draft questions stay excluded by buildBank (approved only).
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import InterviewFilters from '@/components/interview/InterviewFilters';
 import Newsletter from '@/components/Newsletter';
 import { ActiveFilterChips } from '@/components/hybrid/FilterRail';
-import { chipsFor, labelize, parseList, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
+import { chipsFor, labelize, parseList, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
@@ -23,10 +23,12 @@ import { SRS_NAMESPACE } from '@/hooks/useInterviewDrill';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { getCanonicalUrl } from '@/lib/seoConfig';
 import { Mast, Stats, pad2 } from '@/components/interview/Ac3Bits';
+import InlineBold from '@/components/practice/InlineBold';
 
 const LIST_KEYS = ['stack', 'sheet', 'level', 'type', 'status'];
 const CHIP_LABEL = { new: 'New', due: 'Due for review', learning: 'Learning' };
 const STACK_LABEL = Object.fromEntries(STACKS.map((s) => [s.id, s.label]));
+const PAGE_SIZE = 100;
 
 const InterviewQuestionBankPage = () => {
   const [params, setParams] = useSearchParams();
@@ -57,16 +59,31 @@ const InterviewQuestionBankPage = () => {
     type: selections.type, q: query, answers: answers ? '1' : undefined, sort,
   }).filter((item) => !selections.status.length || selections.status.includes(srsStatus(srs[item.id])));
   const drillQuery = params.toString();
+  // Render cap: the full match count above stays honest (Stats + the
+  // "Showing X of Y" line), but only PAGE_SIZE rows mount at a time so a
+  // 1,500-question bank doesn't build 1,500 <details> on first paint.
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [drillQuery]);
+  const visibleItems = items.slice(0, visibleCount);
+  const hashId = hash ? decodeURIComponent(hash.slice(1)) : '';
+  const hashIndex = hashId ? items.findIndex((item) => item.id === hashId) : -1;
 
-  // Deep link: /interview-prep/questions#<question-id> opens that row.
+  // Deep link: /interview-prep/questions#<question-id> opens that row,
+  // expanding the render cap first when the row sits beyond it.
+  const scrolledToHash = useRef('');
   useEffect(() => {
-    if (!hash) return;
-    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!hashId || scrolledToHash.current === hashId) return;
+    if (hashIndex >= visibleCount) {
+      setVisibleCount(Math.ceil((hashIndex + 1) / PAGE_SIZE) * PAGE_SIZE);
+      return;
+    }
+    const el = document.getElementById(hashId);
     if (!el) return;
     const details = el.querySelector('details');
     if (details) details.open = true;
+    scrolledToHash.current = hashId;
     el.scrollIntoView({ block: 'start' });
-  }, [hash, items.length]);
+  }, [hashId, hashIndex, visibleCount]);
 
   const copyQuestionLink = (id) => {
     const url = `${window.location.origin}/interview-prep/questions#${id}`;
@@ -138,6 +155,16 @@ const InterviewQuestionBankPage = () => {
           </div>
           <div className="mt-10">
 
+          {/* Mobile: search sits above Filters, never buried inside the
+              disclosure. The rail keeps its own copy on desktop only
+              (InterviewFilters hides it below lg), so exactly one search
+              is visible at any width and both write the same ?q=. */}
+          <div className="ac-page mb-4 lg:hidden">
+            <label className={railSearchLabelClass}>
+              Search questions
+              <input type="search" value={query} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="e.g. clustering" aria-label="Search questions" className={`${railSearchInputClass} mt-2`} />
+            </label>
+          </div>
           <div className="ac-page lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
             <InterviewFilters
               selections={selections}
@@ -177,7 +204,7 @@ const InterviewQuestionBankPage = () => {
                 </span>
               </div>
               <ol className="ac-banklist">
-                {items.map((item, idx) => {
+                {visibleItems.map((item, idx) => {
                   const status = srsStatus(srs[item.id]);
                   return (
                     <li key={item.id} id={item.id} className="ac-bankrow">
@@ -203,8 +230,8 @@ const InterviewQuestionBankPage = () => {
                           </span>
                         </summary>
                         <div className="ac-banswer">
-                          {item.tip && <p className="ac-bhint">Hint: {item.tip}</p>}
-                          <div className="ac-answer-text">{item.answer}</div>
+                          {item.tip && <p className="ac-bhint">Hint: <InlineBold text={item.tip} /></p>}
+                          <div className="ac-answer-text"><InlineBold text={item.answer} /></div>
                           {item.source && (
                             <p className="ac-bfoot">
                               <span>From <Link to={item.source}>{item.sheetTitle}</Link></span>
@@ -220,6 +247,23 @@ const InterviewQuestionBankPage = () => {
                   );
                 })}
               </ol>
+              {items.length > 0 && (
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-ink-muted" aria-live="polite">
+                    Showing {visibleItems.length} of {items.length} matching question{items.length === 1 ? '' : 's'}
+                    {visibleItems.length < items.length ? ' — the rest load on demand so the page stays fast.' : '.'}
+                  </p>
+                  {visibleItems.length < items.length && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                      className="ac-btn ac-btn-plain"
+                    >
+                      Show {Math.min(PAGE_SIZE, items.length - visibleItems.length)} more
+                    </button>
+                  )}
+                </div>
+              )}
               {items.length === 0 && (
                 <p className="text-ink-muted">
                   No questions match these filters.{' '}

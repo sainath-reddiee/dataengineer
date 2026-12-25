@@ -329,7 +329,12 @@ const TerminalIde = () => {
 
   const onRun = () => {
     if (playing) {
+      // Finish, not Stop: this fast-forwards to the final output
+      // (snapToRest), it does not halt the run mid-way.
       snapToRest();
+      setRunDone(true);
+      window.clearTimeout(runTimer.current);
+      runTimer.current = window.setTimeout(() => setRunDone(false), 1800);
       return;
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -527,11 +532,15 @@ const TerminalIde = () => {
         className={
           playing ? 'deh-term-run deh-term-run-stop' : 'deh-term-run'
         }
-        aria-label={playing ? `Stop ${active.name}` : `Run ${active.name}`}
+        aria-label={
+          playing
+            ? `Finish ${active.name} replay — show final output`
+            : `Run ${active.name}`
+        }
         onClick={onRun}
       >
-        <span aria-hidden="true">{playing ? '■' : runDone ? '✓' : '▶'}</span>
-        <span>{playing ? 'Stop' : runDone ? 'Done' : 'Run'}</span>
+        <span aria-hidden="true">{playing ? '»' : runDone ? '✓' : '▶'}</span>
+        <span>{playing ? 'Finish' : runDone ? 'Done' : 'Run'}</span>
       </button>
       <span className="deh-term-sr" aria-live="polite">
         {copied
@@ -539,7 +548,7 @@ const TerminalIde = () => {
           : copyState === 'failed'
             ? `Copy failed for ${active.name}`
             : runDone
-              ? `Ran ${active.name}; output shown in the terminal`
+              ? `Finished ${active.name}; final output shown in the terminal`
               : ''}
       </span>
     </div>

@@ -9,6 +9,7 @@ import { topicBreadcrumbs, getFaqSchema } from '@/lib/practiceSeo';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import InlineBold from '@/components/practice/InlineBold';
 
 const PracticeTopicPage = () => {
   const { slug, topicSlug } = useParams();
@@ -116,7 +117,7 @@ const PracticeTopicPage = () => {
                   })}
                 </ul>
                 <div className="bg-slate-800/40 border-l-2 border-blue-500 pl-4 py-2 text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">
-                  {q.explanation}
+                  <InlineBold text={q.explanation} />
                 </div>
                 <div className="mt-3 text-xs">
                   <Link

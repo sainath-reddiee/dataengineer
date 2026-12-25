@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Check, X, Circle, CheckSquare, Square } from 'lucide-react';
 import { answerFeedback } from '@/motion/feedback';
 import BookmarkButton from './BookmarkButton';
+import InlineBold from './InlineBold';
 
 /**
  * Renders a single question with radio/checkbox options.
@@ -95,7 +96,23 @@ const QuestionCard = ({
         {question.stem}
       </h2>
 
-      <ul ref={listRef} className="space-y-3">
+      <ul
+        ref={listRef}
+        className="space-y-3"
+        role={isMulti ? 'group' : 'radiogroup'}
+        aria-label={isMulti ? 'Answer options — select all that apply' : 'Answer options — select one'}
+        onKeyDown={(e) => {
+          if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = [...(listRef.current?.querySelectorAll('button:not(:disabled)') || [])];
+          const i = btns.indexOf(document.activeElement);
+          if (i < 0 || !btns.length) return;
+          e.preventDefault();
+          const next = e.key === 'Home' ? 0
+            : e.key === 'End' ? btns.length - 1
+            : (i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          btns[next].focus();
+        }}
+      >
         {question.options.map((opt) => {
           const state = getOptionState(opt);
           const Icon =
@@ -104,6 +121,8 @@ const QuestionCard = ({
             <li key={opt.id}>
               <button
                 type="button"
+                role={isMulti ? 'checkbox' : 'radio'}
+                aria-checked={selectedIds.has(opt.id)}
                 onClick={() => !submitted && onSelect(question.id, opt.id, isMulti)}
                 disabled={submitted}
                 className={`w-full text-left flex items-start gap-3 border rounded-lg px-4 py-3 transition-colors ${optionClasses(state)} ${submitted ? 'cursor-default' : 'cursor-pointer'}`}
@@ -151,7 +170,7 @@ const QuestionCard = ({
           <div className={`text-sm font-semibold mb-2 ${answerState.correct ? 'text-emerald-300' : 'text-rose-300'}`}>
             {answerState.correct ? 'Correct' : 'Incorrect'}
           </div>
-          <div className="text-slate-200 leading-relaxed whitespace-pre-wrap">{question.explanation}</div>
+          <div className="text-slate-200 leading-relaxed whitespace-pre-wrap"><InlineBold text={question.explanation} /></div>
           {question.references?.length > 0 && (
             <div className="mt-3 text-sm">
               <div className="text-slate-400 mb-1">References:</div>

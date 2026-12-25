@@ -106,6 +106,10 @@
      inverts to cream, so the header needs its own token or the
      rule glows. Header consumes var(--deh-header-border). */
   --deh-header-border: #1B1A17;
+  /* Rust as TEXT (links/kickers): #9C3A1A is 6.5:1+ on cream but only
+     2.66:1 on the dark paper #16140f, so dark swaps to #E8936F
+     (7.74:1 on #16140f). Button BACKGROUNDS keep rust-500/600. */
+  --deh-rust-text: #9C3A1A;
   /* Legacy slate/blue + status ramps (tailwind.config.js), RGB triplets so
      opacity modifiers (bg-slate-800/50) keep working via <alpha-value>.
      Light = the inverted editorial values shipped before; html.dark below
@@ -153,10 +157,46 @@
    Class is set pre-paint (index.html / SSG shells) and removed on decision.
    Banner: 44px buttons + 16px card padding = 60px; wrapped mobile card
    (text row + actions row) needs the taller reserve. */
-html.deh-need-consent body { padding-bottom: 60px; }
+/* Measured height wins: CookieConsent sets --deh-consent-h from the
+   live banner (static or React) so wrapped text / 44px targets can
+   never outgrow the reserve and cover the footer. Header menus
+   subtract the same var from their max-height. Fallbacks are the
+   pre-measure first-paint reserves. */
+html.deh-need-consent body { padding-bottom: var(--deh-consent-h, 60px); }
 @media (max-width: 640px) {
-  html.deh-need-consent body { padding-bottom: 132px; }
+  html.deh-need-consent body { padding-bottom: var(--deh-consent-h, 132px); }
 }
+/* Privacy link in the static banner: 44px touch target without
+   inflating the one-line card (negative block margin). */
+html.deh-need-consent #deh-cookie-banner a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 2px; margin-block: -12px;
+}
+/* Dark rust TEXT: tailwind rust-600/700 are static hexes (#9C3A1A /
+   #7F2F15 = 2.66:1 / ~1.9:1 on #16140f). Lighten text/fill/border
+   utilities in dark only; bg-rust-600 button hovers are untouched
+   (cream on #9C3A1A = 6.53:1). #E8936F on #16140f = 7.74:1. */
+html.dark .text-rust-600,
+html.dark .text-rust-700,
+html.dark .hover\:text-rust-600:hover,
+html.dark .hover\:text-rust-700:hover,
+html.dark .group:hover .group-hover\:text-rust-600,
+html.dark .group:hover .group-hover\:text-rust-700,
+html.dark .kicker { color: var(--deh-rust-text); }
+html.dark .fill-rust-600,
+html.dark .fill-rust-700 { fill: var(--deh-rust-text); }
+html.dark .border-rust-600,
+html.dark .hover\:border-rust-600:hover { border-color: #E07850; }
+html.dark .decoration-rust-600 { text-decoration-color: var(--deh-rust-text); }
+/* …except rust text sitting on a pale rust tint chip/card, which
+   stays cream in dark — there the dark rust is the readable one. */
+html.dark .bg-rust-50.text-rust-600,
+html.dark .bg-rust-100.text-rust-600,
+html.dark .bg-rust-200.text-rust-600,
+html.dark .bg-rust-50.hover\:text-rust-600:hover { color: var(--deh-rust-text); }
+html.dark .bg-rust-50.text-rust-700,
+html.dark .bg-rust-100.text-rust-700,
+html.dark .bg-rust-200.text-rust-700 { color: #7F2F15; }
 
 html.dark {
   --background: 36 8% 8%;
@@ -192,6 +232,7 @@ html.dark {
   --deh-ink-muted: #D8D1C4;
   --deh-ink-faint: #C4BDB0;
   --deh-header-border: #3A352E;
+  --deh-rust-text: #E8936F;
   --deh-legacy-50: 246 241 232; /* #F6F1E8 */
   --deh-legacy-100: 241 235 226; /* #F1EBE2 */
   --deh-legacy-200: 228 222 211; /* #E4DED3 */
@@ -463,7 +504,7 @@ a:not([class]) {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .article-tldr ul {
@@ -744,7 +785,7 @@ a:not([class]) {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .deh-instrument-summary-meta {
@@ -786,7 +827,7 @@ a:not([class]) {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .deh-instrument-sub {
@@ -819,7 +860,7 @@ a:not([class]) {
 
 .deh-instrument-tab:hover {
   border-color: #9C3A1A;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .deh-instrument-tab[aria-pressed='true'] {
@@ -935,7 +976,7 @@ a:not([class]) {
   font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .deh-svg {
@@ -1049,7 +1090,7 @@ a:not([class]) {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  fill: #9C3A1A;
+  fill: var(--deh-rust-text);
 }
 
 .deh-meter-note {
@@ -1144,7 +1185,7 @@ a:not([class]) {
 }
 
 .deh-fdn-cell.is-cow .deh-fdn-foot {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   font-weight: 600;
 }
 
@@ -1209,7 +1250,7 @@ a:not([class]) {
 }
 
 .deh-dag-node.is-alert small {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   font-weight: 500;
 }
 
@@ -1280,7 +1321,7 @@ a:not([class]) {
 }
 
 .deh-telemetry strong.is-rust {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .deh-instrument-footer {
@@ -1307,7 +1348,7 @@ a:not([class]) {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 500;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap;
@@ -1356,7 +1397,7 @@ a:not([class]) {
 }
 
 .article-content .deh-contextual-link a {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1458,7 +1499,7 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
 .article-faq-icon {
   width: 1.15rem;
   height: 1.15rem;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
 }
 
 .article-faq-kicker {
@@ -1491,7 +1532,7 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
 .article-faq-item summary::after {
   content: '+';
   float: right;
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   font-weight: 700;
 }
 
@@ -1840,7 +1881,7 @@ html.js .article-code.is-long .article-code-expand {
 }
 
 .article-content a {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   text-decoration: underline;
   text-decoration-color: #F0C6B2;
   text-decoration-thickness: 1px;
@@ -1849,8 +1890,8 @@ html.js .article-code.is-long .article-code-expand {
 }
 
 .article-content a:hover {
-  color: #9C3A1A;
-  text-decoration-color: #9C3A1A;
+  color: var(--deh-rust-text);
+  text-decoration-color: var(--deh-rust-text);
 }
 
 .article-content .internal-link {
@@ -1863,9 +1904,9 @@ html.js .article-code.is-long .article-code-expand {
 }
 
 .article-content .internal-link:hover {
-  color: #9C3A1A;
+  color: var(--deh-rust-text);
   text-decoration-style: solid;
-  text-decoration-color: #9C3A1A;
+  text-decoration-color: var(--deh-rust-text);
 }
 
 .article-content strong,
@@ -2492,11 +2533,11 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scro
   line-height: 1.2; color: var(--deh-ink); margin: 0;
 }
 .author-card-name a { color: inherit; text-decoration: none; }
-.author-card-name a:hover { color: #9C3A1A; }
+.author-card-name a:hover { color: var(--deh-rust-text); }
 .author-card-role {
   font-family: var(--font-mono); font-size: 11px; font-weight: 500;
   letter-spacing: 0.06em; text-transform: uppercase;
-  color: #9C3A1A; margin: 3px 0 0; line-height: 1.45;
+  color: var(--deh-rust-text); margin: 3px 0 0; line-height: 1.45;
 }
 html.dark .author-card-role { color: #E8A183; }
 html.dark .author-card-name a:hover { color: #E8A183; }
@@ -2507,7 +2548,7 @@ html.dark .author-card-name a:hover { color: #E8A183; }
 }
 .author-card-links a {
   display: inline-flex; align-items: center; min-height: 44px;
-  font-size: 14px; color: #9C3A1A;
+  font-size: 14px; color: var(--deh-rust-text);
   text-decoration: underline; text-decoration-color: rgba(180, 68, 31, 0.35);
   text-underline-offset: 3px;
 }
@@ -3417,7 +3458,7 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
    the T0 component layer without redefining it. */
 .u2t2-kicker {
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; color: #9C3A1A; margin: 0;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--deh-rust-text); margin: 0;
 }
 html.dark .u2t2-kicker { color: #E8936F; }
 .u2t2-standfirst {
@@ -3452,7 +3493,7 @@ html.dark .u2t2-cover { background: #100E0C; border: 1px solid var(--deh-paper-5
   font-family: var(--font-serif); font-size: 25px; line-height: 1.4;
   color: var(--deh-ink); margin: 10px 0 0; max-width: 720px;
 }
-.u2t2-verdict .u2t2-verdict-line strong { color: #9C3A1A; font-weight: 600; }
+.u2t2-verdict .u2t2-verdict-line strong { color: var(--deh-rust-text); font-weight: 600; }
 html.dark .u2t2-verdict .u2t2-verdict-line strong { color: #E8936F; }
 .u2t2-verdict .u2t2-verdict-sub { font-size: 16.5px; line-height: 1.65; color: var(--deh-ink-muted); margin: 12px 0 0; max-width: 720px; }
 .u2t2-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
@@ -3471,13 +3512,13 @@ html.dark .u2t2-verdict .u2t2-verdict-line strong { color: #E8936F; }
   width: 6px; height: 6px; background: #B4441F;
 }
 .u2t2-winner-chip {
-  display: inline-block; border: 1px solid #B4441F; color: #9C3A1A;
+  display: inline-block; border: 1px solid #B4441F; color: var(--deh-rust-text);
   background: #FCF4EF; border-radius: 999px; padding: 2px 10px;
   font-size: 13px; font-weight: 700; line-height: 1.4;
 }
 html.dark .u2t2-winner-chip { color: #E8936F; background: #2A1D16; }
 .u2t2-pick { font-weight: 700; color: var(--deh-ink); }
-.u2t2-pick span { color: #9C3A1A; }
+.u2t2-pick span { color: var(--deh-rust-text); }
 html.dark .u2t2-pick span { color: #E8936F; }
 
 /* How-to result/prerequisites contract strip. */
@@ -3500,7 +3541,7 @@ html.dark .u2t2-pick span { color: #E8936F; }
   content: counter(u2t2-step); position: absolute; left: 0; top: 22px;
   width: 44px; height: 44px; border: 1.5px solid #B4441F; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-serif); font-size: 20px; color: #9C3A1A;
+  font-family: var(--font-serif); font-size: 20px; color: var(--deh-rust-text);
   background: var(--deh-paper);
 }
 html.dark .u2t2-step::before { color: #E8936F; }
@@ -3514,7 +3555,7 @@ html.dark .u2t2-step::before { color: #E8936F; }
   font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
   color: var(--deh-ink-muted); margin: 18px 0 14px;
 }
-.u2t2-checkpoint b { color: #9C3A1A; text-transform: uppercase; letter-spacing: .1em; }
+.u2t2-checkpoint b { color: var(--deh-rust-text); text-transform: uppercase; letter-spacing: .1em; }
 html.dark .u2t2-checkpoint b { color: #E8936F; }
 .u2t2-pitfalls { list-style: none; margin: 0; padding: 0; counter-reset: u2t2-pit; }
 .u2t2-pitfalls li {
@@ -3524,7 +3565,7 @@ html.dark .u2t2-checkpoint b { color: #E8936F; }
 }
 .u2t2-pitfalls li::before {
   content: counter(u2t2-pit, decimal-leading-zero);
-  font-family: var(--font-serif); font-style: italic; font-size: 20px; color: #9C3A1A;
+  font-family: var(--font-serif); font-style: italic; font-size: 20px; color: var(--deh-rust-text);
 }
 html.dark .u2t2-pitfalls li::before { color: #E8936F; }
 
@@ -3545,11 +3586,11 @@ html.quiz-in-progress [data-batch-b-links] { display: none; }
 }
 .u2t2-ladder ol a::before {
   counter-increment: u2t2-rung; content: counter(u2t2-rung, decimal-leading-zero);
-  font-family: var(--font-serif); font-style: italic; font-size: 22px; color: #9C3A1A;
+  font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--deh-rust-text);
 }
 html.dark .u2t2-ladder ol a::before { color: #E8936F; }
 .u2t2-ladder .u2t2-rung-title { font-family: var(--font-serif); font-size: 19px; font-weight: 600; line-height: 1.3; color: var(--deh-ink); }
-.u2t2-ladder ol a:hover .u2t2-rung-title { color: #9C3A1A; }
+.u2t2-ladder ol a:hover .u2t2-rung-title { color: var(--deh-rust-text); }
 html.dark .u2t2-ladder ol a:hover .u2t2-rung-title { color: #E8936F; }
 .u2t2-ladder .u2t2-rung-why { display: block; font-size: 14.5px; line-height: 1.55; color: var(--deh-ink-muted); margin-top: 3px; }
 .u2t2-chip {

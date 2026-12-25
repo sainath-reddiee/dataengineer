@@ -4,11 +4,11 @@
 // facet, AND across facets; search ?q= tokenised over toolA/toolB/verdict/
 // winner/feature names; sort ?sort=useful|az|category. All state in URL.
 // No counts/tallies in UI. Gate/meta/newsletter unchanged.
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { ChevronRight, ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import searchIndex from '@/data/searchIndex.json';
 import { generateComparisonHubMeta, generateComparisonCanonical } from '@/lib/pseo/metadataFactory';
 import { SITE_CONFIG } from '@/lib/seoConfig';
@@ -16,10 +16,35 @@ import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { firstSentence } from '@/lib/u2CompareHowto';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import {
   loadFacetMap, facetOptions, facetLabel, matchesQuery,
   paramList, withParam, toggleParam, passesFacet,
 } from '@/lib/pseo/facetTags';
+
+
+// Archive search/filter: bring the results into view after a change
+// settles (debounced, so typing is not interrupted mid-word). Skips the
+// first render (shared ?q= links keep their landing position), skips
+// while a filter checkbox has focus (toggling inside the mobile panel
+// must not yank the panel away), and no-ops when results are already
+// in view. Results containers carry scroll-mt-24 for the sticky header.
+function useScrollResultsIntoView(ref, signature) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return undefined; }
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      if (document.activeElement?.type === 'checkbox') return;
+      const r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.top < window.innerHeight * 0.6) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [ref, signature]);
+}
 
 export function ComparisonHubPage() {
   const [params, setParams] = useSearchParams();
@@ -90,6 +115,10 @@ export function ComparisonHubPage() {
     ...verdicts.map((v) => ({ key: `verdict-${v}`, label: facetLabel(v), onRemove: () => toggle('verdict', v) })),
   ];
   const clearAll = () => setParams(sort === 'useful' ? {} : { sort }, { replace: true });
+  const resultsRef = useRef(null);
+  useScrollResultsIntoView(resultsRef, params.toString());
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [comparisons.length, !!facets]);
 
   const meta = generateComparisonHubMeta(all.length);
   const canonical = generateComparisonCanonical();
@@ -130,10 +159,10 @@ export function ComparisonHubPage() {
       </Helmet>
 
       <div className="min-h-screen bg-paper text-ink">
-        <div className="mx-auto deh-frame px-4 sm:px-6">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 pt-6 font-mono text-[12px] text-ink-faint">
+        <div ref={storyRef} className="mx-auto deh-frame px-4 sm:px-6">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center pt-6 font-mono text-[12px] text-ink-faint">
             <Link to="/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Home</Link>
-            <ChevronRight className="h-3.5 w-3.5 text-paper-600" aria-hidden="true" />
+            <span aria-hidden="true" className="mx-2">/</span>
             <span aria-current="page" className="text-ink-muted">Comparisons</span>
           </nav>
 
@@ -173,6 +202,10 @@ export function ComparisonHubPage() {
           <ActiveFilterChips chips={chips} onClearAll={clearAll} />
 
           <div className="mt-4 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+            {/* [&_.bottom-0]:static — FilterRail's mobile sticky footer
+                otherwise sticks to the viewport bottom and covers the
+                active-filter chips/results scrolling beneath it. */}
+            <div className="min-w-0 [&_.bottom-0]:static [&>*]:h-full">
             <FilterRail groups={groups} activeChips={chips} onClearAll={clearAll}
               sort={{ value: sort, onChange: (v) => setParam('sort', v === 'useful' ? '' : v),
                 options: [
@@ -198,8 +231,9 @@ export function ComparisonHubPage() {
                 </div>
               </div>
             </FilterRail>
+            </div>
 
-            <main className="min-w-0 pb-4">
+            <main ref={resultsRef} className="min-w-0 scroll-mt-24 pb-4">
               {!facets ? (
                 <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50" aria-busy="true">
                   {[...Array(6)].map((_, i) => (
@@ -234,7 +268,7 @@ export function ComparisonHubPage() {
                     className="hidden grid-cols-[minmax(180px,1.05fr)_minmax(0,1.7fr)_minmax(150px,0.9fr)_28px] gap-4 border-b border-paper-500 bg-paper-300 px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted md:grid">
                     <span>Comparison</span><span>Verdict</span><span>Category</span><span />
                   </div>
-                  <ul className="divide-y divide-paper-500/70">
+                  <ul data-story="stagger" className="divide-y divide-paper-500/70">
                     {comparisons.map((c) => (
                       <li key={c.slug}>
                         <Link to={`/compare/${c.slug}`}

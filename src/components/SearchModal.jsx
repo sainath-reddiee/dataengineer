@@ -117,6 +117,8 @@ const SearchModal = ({ isOpen, onClose }) => {
   const inputRef = useRef(null);
   const panelRef = useRef(null);
   const listRef = useRef(null);
+  const chipRowRef = useRef(null);
+  const [chipFade, setChipFade] = useState({ left: false, right: false });
   const previouslyFocused = useRef(null);
   const portalRef = useRef(null);
   const navigate = useNavigate();
@@ -168,7 +170,13 @@ const SearchModal = ({ isOpen, onClose }) => {
       body.style.overflow = previousBody;
       documentElement.style.overflow = previousHtml;
       const target = previouslyFocused.current;
-      if (target?.isConnected) {
+      // Never return focus into the Sections panel / mobile menu:
+      // both close when search opens, and refocusing inside them
+      // (or a hover re-entry on the Sections button) resurfaced the
+      // panel over the page after Esc. Fall through to the visible
+      // header search trigger instead.
+      const inClosedMenu = target?.closest?.('#sections-panel, #mobile-menu');
+      if (target?.isConnected && !inClosedMenu) {
         target.focus?.();
       } else {
         // Opener gone (route change, menu unmounted) or never focused:
@@ -341,6 +349,24 @@ const SearchModal = ({ isOpen, onClose }) => {
     }
   };
 
+  // Chip-row scroll affordance: edge fades only while more chips are
+  // actually hidden that way (scrollbar is suppressed by design).
+  const updateChipFade = useCallback(() => {
+    const el = chipRowRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setChipFade((prev) => {
+      const next = { left: el.scrollLeft > 4, right: max - el.scrollLeft > 4 };
+      return prev.left === next.left && prev.right === next.right ? prev : next;
+    });
+  }, []);
+
+  useEffect(() => {
+    updateChipFade();
+    window.addEventListener('resize', updateChipFade);
+    return () => window.removeEventListener('resize', updateChipFade);
+  }, [updateChipFade, searching, result?.total, section]);
+
   const clearRecent = () => {
     try {
       window.localStorage.removeItem(RECENT_KEY);
@@ -486,8 +512,11 @@ const SearchModal = ({ isOpen, onClose }) => {
           </div>
 
           {searching && indexState.status === 'ready' && result && (
+            <div className="relative shrink-0 border-b border-paper-500">
             <div
-              className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-paper-500 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4"
+              ref={chipRowRef}
+              onScroll={updateChipFade}
+              className="flex gap-1.5 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4"
               role="group"
               aria-label="Filter by section"
             >
@@ -514,6 +543,17 @@ const SearchModal = ({ isOpen, onClose }) => {
                   </button>
                 );
               })}
+            </div>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-0 w-10 transition-opacity ${chipFade.left ? 'opacity-100' : 'opacity-0'}`}
+              style={{ background: 'linear-gradient(to right, var(--deh-paper-50), transparent)' }}
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 right-0 w-10 transition-opacity ${chipFade.right ? 'opacity-100' : 'opacity-0'}`}
+              style={{ background: 'linear-gradient(to left, var(--deh-paper-50), transparent)' }}
+            />
             </div>
           )}
 

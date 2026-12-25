@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { glossForLabel } from '@/lib/tools/labelGlosses';
+import { copyTextToClipboard } from './copyText';
 
 export const panelCls = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
 export const inputCls = 'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink';
@@ -49,17 +50,19 @@ export function ErrorBox({ errors }) {
 }
 
 export function CopyButton({ text, label = 'Copy' }) {
-  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState(null); // 'copied' | 'failed' | null
   return (
     <button
       type="button"
-      className={`${btnCls} qm-copy-btn${done ? ' is-copied' : ''}`}
+      aria-live="polite"
+      className={`${btnCls} qm-copy-btn${status === 'copied' ? ' is-copied' : ''}`}
       onClick={async () => {
-        try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600); }
-        catch { setDone(false); }
+        const ok = await copyTextToClipboard(text);
+        setStatus(ok ? 'copied' : 'failed');
+        setTimeout(() => setStatus(null), ok ? 1600 : 3200);
       }}
     >
-      {done ? 'Copied ✓' : label}
+      {status === 'copied' ? 'Copied ✓' : status === 'failed' ? 'Copy failed — select the text and copy manually' : label}
     </button>
   );
 }

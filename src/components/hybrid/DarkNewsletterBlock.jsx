@@ -44,10 +44,17 @@ const DarkNewsletterBlock = ({
   const { subscribe, loading, error, success, pending, reset } = useNewsletter();
   const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
   const [spamBlock, setSpamBlock] = useState(null); // null | { reason, message }
+  const [formatError, setFormatError] = useState(null);
+  const statusId = useId();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!email.trim() || loading) return;
+    if (loading) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormatError('Enter a valid email address.');
+      return;
+    }
+    setFormatError(null);
 
     const check = checkSpam({ email: email.trim().toLowerCase() });
     if (check.blocked) {
@@ -104,9 +111,17 @@ const DarkNewsletterBlock = ({
         </p>
       );
     }
+    if (formatError) {
+      return (
+        <p id={statusId} role="alert" className="mt-3 inline-flex items-start gap-2 text-sm text-[#E89B8A]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {formatError}
+        </p>
+      );
+    }
     if (error) {
       return (
-        <div className="mt-3 space-y-1">
+        <div id={statusId} role="alert" className="mt-3 space-y-1">
           <p className="inline-flex items-start gap-2 text-sm text-[#E89B8A]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {typeof error === 'string' ? error : 'Subscription failed. Please try again.'}
@@ -178,7 +193,9 @@ const DarkNewsletterBlock = ({
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => { setEmail(event.target.value); setFormatError(null); }}
+                aria-invalid={Boolean(formatError || error) || undefined}
+                aria-describedby={formatError || error ? statusId : undefined}
                 placeholder="you@company.com"
                 disabled={loading || isBlocked}
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#45403A] bg-[#2A2721] px-4 py-3 text-[15px] text-[#FAF8F4] placeholder:text-[#8A8274] focus:border-rust-400 focus:outline-none disabled:opacity-50"

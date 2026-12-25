@@ -24,7 +24,7 @@ const puppeteer=(await import('puppeteer')).default;
 const browser=await puppeteer.launch({args:['--no-sandbox']});
 let pass=0,fail=0;const check=(s,l,ok,d='')=>{console.log(`${ok?'✅':'❌'} [${s}] ${l} ${d}`);ok?pass++:fail++;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:true},{name:'desktop1440',width:1440,height:900,isMobile:false,hasTouch:false}]){
+for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:true},{name:'desktop1440',width:1440,height:900,isMobile:false,hasTouch:false},{name:'mobileShort390',width:390,height:660,isMobile:true,hasTouch:true}]){
   const page=await browser.newPage(); await page.setViewport(vp);
   await page.setRequestInterception(true);
   page.on('request',req=>{if(answerWpRequest(req))return;const u=req.url();if(u.startsWith(base)||u.startsWith('data:')||u.startsWith('blob:'))req.continue();else req.abort().catch(()=>{});});
@@ -54,7 +54,7 @@ for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:t
   // Force a genuinely clipped sentence, then resize triggers sync.
   await page.evaluate(()=>{
     const s=document.querySelector('.auto-story-layer.is-active .auto-story-sentence');
-    if(s)s.textContent='Checkpoint '.repeat(60);
+    if(s)s.textContent='Checkpoint '.repeat(220);
     window.dispatchEvent(new Event('resize'));
   });
   await sleep(600);
@@ -67,12 +67,37 @@ for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:t
       fade:stage?getComputedStyle(stage,'::after').backgroundImage:null};
   });
   console.log(`[${vp.name}] clip state`,JSON.stringify(clip));
-  if(clip.hasBody&&clip.stageClipped){
-    check(vp.name,'companion Expand pill visible >=44 + fade',clip.pillHidden===false&&clip.pillH>=44&&/gradient/.test(clip.fade||''),JSON.stringify(clip));
-    await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-companion-clip.png`)});
+  check(vp.name,'companion Expand pill visible >=44 + fade',clip.hasBody&&(!clip.stageClipped?clip.pillHidden===true:clip.pillHidden===false&&clip.pillH>=44&&/gradient/.test(clip.fade||'')),JSON.stringify(clip));
+  await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-companion-clip.png`)});
+  // Weekly preview: whole lines, Expand reserve, code visible.
+  for(const ch of [1,7]){
+    await page.goto(base+`/articles/data-stack-weekly-2-inventory-is-not-authority/?mode=story&chapter=${ch}#chapter-${ch}`,{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
+    await sleep(1600);
+    const g=await page.evaluate(()=>{
+      const stage=document.querySelector('.auto-story-stage'),body=document.querySelector('.auto-story-layer.is-active .auto-story-sentence,.auto-story-layer.is-active .auto-story-artifact'),pill=document.querySelector('[data-auto-story-expand]');
+      if(!stage||!body)return null;
+      const sr=stage.getBoundingClientRect(),br=body.getBoundingClientRect(),pr=pill?.getBoundingClientRect();
+      let rects=[];
+      if(body.classList.contains('auto-story-sentence')){const rg=document.createRange();rg.selectNodeContents(body);rects=[...rg.getClientRects()];}
+      else rects=[...body.querySelectorAll('.article-code-line')].map(el=>el.getBoundingClientRect());
+      const lines=rects.filter(r=>r.height>0).map(r=>({top:r.top,bottom:r.bottom}));
+      const clipBottom=br.bottom;
+      const visible=lines.filter(l=>l.bottom<=clipBottom+0.5&&l.top>=br.top-0.5);
+      const straddle=lines.filter(l=>l.top<clipBottom-0.5&&l.bottom>clipBottom+0.5);
+      const tools=[...document.querySelectorAll('.auto-story-tools button')].map(b=>({t:b.textContent.trim(),fit:b.scrollWidth<=b.clientWidth+1,sw:b.scrollWidth,cw:b.clientWidth,h:b.getBoundingClientRect().height}));
+      return {kind:body.dataset.kind||'beat',stageH:sr.height,bodyH:br.height,bodyBottom:br.bottom,stageBottom:sr.bottom,
+        clipped:stage.classList.contains('is-clipped'),pillHidden:pill?.hidden,pillTop:pr?.top,pillBottom:pr?.bottom,
+        visibleLines:visible.length,straddle:straddle.length,totalLines:lines.length,
+        expandOverlap:pr&&!pill.hidden?visible.some(l=>l.bottom>pr.top+0.5):false,
+        fade:getComputedStyle(stage,'::after').backgroundImage,fadeBottom:getComputedStyle(stage,'::after').bottom,
+        tools,toolsFit:tools.filter(t=>t.h>0).every(t=>t.fit&&t.h>=44)};
+    });
+    console.log(`[${vp.name}] weekly ch${ch}`,JSON.stringify(g));
+    check(vp.name,`weekly ch${ch} whole lines + Expand reserve + tools fit`,Boolean(g)&&g.visibleLines>=2&&g.straddle===0&&!g.expandOverlap&&g.toolsFit&&(!g.clipped||(g.pillHidden===false&&/gradient/.test(g.fade||''))),JSON.stringify(g));
+    const panel=await page.$('.auto-story'); if(panel)await panel.screenshot({path:path.join(SHOTS,`residual-${vp.name}-weekly-ch${ch}.png`)});
   }
-  const nextBtn=await page.$('[data-auto-story-next]');
-  if(nextBtn){await nextBtn.evaluate(el=>el.click());await sleep(900);}
+  await page.goto(base+'/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/?mode=story&chapter=2#chapter-2',{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
+  await sleep(1200);
   const zoomBtn=await page.$('[data-auto-story-zoom]');
   if(zoomBtn){await zoomBtn.evaluate(el=>el.scrollIntoView({block:'center'}));await sleep(300);
     const c=await zoomBtn.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};});

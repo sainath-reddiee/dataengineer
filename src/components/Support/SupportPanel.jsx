@@ -6,6 +6,10 @@ import { trackEvent } from '@/utils/analytics';
 
 // Shared UPI / PayPal payment cards: SupportModal (compact, tabbed) and
 // the /support page (always-visible, side-by-side grid). Not Advertise.
+// Explicit always-dark hexes, NOT legacy slate/white/gray: those ramps
+// invert in light mode (slate-900 = cream, white = ink), which washed
+// the cards out on the dark /support section. On #1C1A16: #F6F1E8
+// 15.4:1, #D8D1C4 11.5:1, #C4BDB0 9.3:1, #E8936F 7.3:1.
 const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
   const [tab, setTab] = useState('upi');
   const [copiedField, setCopiedField] = useState('');
@@ -24,37 +28,37 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
   };
 
   const SupportNote = () => (
-    <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-amber-950/30 p-4 sm:p-5">
-      <p className="text-sm leading-relaxed text-slate-200">{SUPPORT_CONFIG.supportNote}</p>
+    <div className="rounded-2xl border border-[#3A352E] bg-[#1C1A16] p-4 sm:p-5">
+      <p className="text-sm leading-relaxed text-[#F1EBE2]">{SUPPORT_CONFIG.supportNote}</p>
     </div>
   );
 
   const UpiCard = () => (
     <div className="space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/25">
-          <MapPin className="h-4 w-4 text-amber-300" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2A1D16] border border-[#5A3A28]">
+          <MapPin className="h-4 w-4 text-[#E8936F]" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-white">UPI (India)</h3>
-          <p className="text-[11px] text-gray-500">Google Pay, PhonePe, Paytm, BHIM</p>
+          <h3 className="text-sm font-bold text-[#F6F1E8]">UPI (India)</h3>
+          <p className="text-[11px] text-[#C4BDB0]">Google Pay, PhonePe, Paytm, BHIM</p>
         </div>
       </div>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-[#D8D1C4]">
         Copy the ID below and paste it into your UPI app — you pick which app handles the payment.
       </p>
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-700/60 bg-slate-950/70 px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#3A352E] bg-[#100E0C] px-4 py-3.5">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-wider text-gray-500">UPI ID</p>
-          <p className="text-sm font-semibold text-white truncate">{SUPPORT_CONFIG.upi.id}</p>
+          <p className="text-[11px] uppercase tracking-wider text-[#C4BDB0]">UPI ID</p>
+          <p className="text-sm font-semibold text-[#F6F1E8] truncate">{SUPPORT_CONFIG.upi.id}</p>
         </div>
         <button
           type="button"
           onClick={() => handleCopy('upi', SUPPORT_CONFIG.upi.id)}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-600 px-3 py-1.5 text-xs text-gray-200 hover:border-amber-400/60 hover:text-white transition-colors"
+          className="shrink-0 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#5A5348] px-3.5 py-1.5 text-xs font-medium text-[#F6F1E8] hover:border-[#E8936F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8936F]"
         >
           {copiedField === 'upi' ? (
-            <Check className="h-3.5 w-3.5 text-emerald-400" />
+            <Check className="h-3.5 w-3.5 text-[#A8C3A0]" />
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
@@ -64,7 +68,7 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
       <button
         type="button"
         onClick={() => handleCopy('upi_cta', SUPPORT_CONFIG.upi.id)}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-4 py-3 text-sm font-semibold transition-colors shadow-lg shadow-amber-900/20"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl min-h-11 bg-rust-500 hover:bg-rust-600 text-[#FAF8F4] px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8936F]"
       >
         {copiedField === 'upi_cta' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         {copiedField === 'upi_cta' ? 'UPI ID copied' : 'Copy UPI ID'}
@@ -75,20 +79,20 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
   const PayPalCard = () => (
     <div className="space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 border border-blue-500/25">
-          <Globe className="h-4 w-4 text-blue-300" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#16202E] border border-[#2E4258]">
+          <Globe className="h-4 w-4 text-[#9DB8D9]" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-white">PayPal (International)</h3>
-          <p className="text-[11px] text-gray-500">Cards, bank, PayPal balance</p>
+          <h3 className="text-sm font-bold text-[#F6F1E8]">PayPal (International)</h3>
+          <p className="text-[11px] text-[#C4BDB0]">Cards, bank, PayPal balance</p>
         </div>
       </div>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-[#D8D1C4]">
         Opens PayPal.me in your browser — no email to copy, no QR to scan.
       </p>
-      <div className="rounded-xl border border-slate-700/60 bg-slate-950/70 px-4 py-3.5">
-        <p className="text-[11px] uppercase tracking-wider text-gray-500">PayPal.me</p>
-        <p className="mt-0.5 text-sm font-semibold text-white truncate">
+      <div className="rounded-xl border border-[#3A352E] bg-[#100E0C] px-4 py-3.5">
+        <p className="text-[11px] uppercase tracking-wider text-[#C4BDB0]">PayPal.me</p>
+        <p className="mt-0.5 text-sm font-semibold text-[#F6F1E8] truncate">
           paypal.me/{SUPPORT_CONFIG.paypal.handle}
         </p>
       </div>
@@ -97,7 +101,7 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => handleOpen('paypal_me')}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white px-4 py-3 text-sm font-semibold transition-colors shadow-lg shadow-blue-900/20"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl min-h-11 bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FFFFFF] px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9DB8D9]"
       >
         <ExternalLink className="h-4 w-4" />
         Pay on PayPal
@@ -105,28 +109,28 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
       <button
         type="button"
         onClick={() => handleCopy('paypal_link', SUPPORT_CONFIG.paypal.meUrl)}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-900/50 px-4 py-2.5 text-xs font-medium text-gray-300 hover:border-slate-500 hover:text-white transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl min-h-11 border border-[#5A5348] bg-[#1C1A16] px-4 py-2.5 text-xs font-medium text-[#F6F1E8] hover:border-[#E8936F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8936F]"
       >
-        {copiedField === 'paypal_link' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+        {copiedField === 'paypal_link' ? <Check className="h-3.5 w-3.5 text-[#A8C3A0]" /> : <Copy className="h-3.5 w-3.5" />}
         {copiedField === 'paypal_link' ? 'Link copied' : 'Copy PayPal link'}
       </button>
     </div>
   );
 
   const NoteCallout = () => (
-    <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
-      <p className="text-sm font-semibold text-white flex items-center gap-2">
-        <Mail className="h-4 w-4 text-blue-300" />
+    <div className="rounded-xl border border-[#3A352E] bg-[#1C1A16] p-4">
+      <p className="text-sm font-semibold text-[#F6F1E8] flex items-center gap-2">
+        <Mail className="h-4 w-4 text-[#9DB8D9]" />
         Want to send a personal note?
       </p>
-      <p className="mt-1 text-xs text-gray-400 leading-relaxed">
+      <p className="mt-1 text-xs text-[#D8D1C4] leading-relaxed">
         Add a message in your UPI or PayPal payment note, or email me directly — I read every message
         and reply personally.
       </p>
       <a
         href={SUPPORT_CONFIG.noteMailto()}
         onClick={() => handleOpen('send_note_email')}
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 hover:text-blue-200"
+        className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#E8936F] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8936F]"
       >
         Email me a note
         <ExternalLink className="h-3 w-3" />
@@ -139,10 +143,10 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
       <div className="space-y-6">
         <SupportNote />
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-5 shadow-inner">
+          <div className="rounded-2xl border border-[#3A352E] bg-[#1C1A16] p-5">
             <UpiCard />
           </div>
-          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-5 shadow-inner">
+          <div className="rounded-2xl border border-[#3A352E] bg-[#1C1A16] p-5">
             <PayPalCard />
           </div>
         </div>
@@ -162,11 +166,12 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
           <button
             key={key}
             type="button"
+            aria-pressed={tab === key}
             onClick={() => setTab(key)}
-            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8936F] ${
               tab === key
-                ? 'bg-white text-slate-900 border-white shadow-sm'
-                : 'border-slate-600 text-gray-300 hover:border-slate-400 hover:text-white'
+                ? 'bg-rust-500 text-[#FAF8F4] border-rust-500'
+                : 'border-[#5A5348] text-[#D8D1C4] hover:border-[#E8936F] hover:text-[#F6F1E8]'
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -174,7 +179,7 @@ const SupportPanel = ({ layout = 'tabs', source = 'support_panel' }) => {
           </button>
         ))}
       </div>
-      <div className="rounded-2xl border border-white/10 bg-slate-900/40 p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#3A352E] bg-[#1C1A16] p-4 sm:p-5">
         {tab === 'upi' ? <UpiCard /> : <PayPalCard />}
       </div>
       <NoteCallout />

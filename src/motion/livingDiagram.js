@@ -220,10 +220,10 @@ function build(host, opts) {
   // the connecting edge read at once; horizontal drag pans the rest.
   let positions = [];
   let worldW = 0;
-  const NODE_W = 198; const NODE_H = 106; const WORLD_H = 336;
+  const NODE_W = 198; const NODE_H = 106; const WORLD_H = 292;
   function layout() {
     const step = window.innerWidth < 640 ? 168 : 224;
-    positions = nodes.map((_, i) => ({ x: 24 + i * step, y: i % 2 ? 196 : 30 }));
+    positions = nodes.map((_, i) => ({ x: 24 + i * step, y: i % 2 ? 168 : 18 }));
     worldW = 24 + (nodes.length - 1) * step + NODE_W + 40;
     world.style.width = `${worldW}px`;
     world.style.height = `${WORLD_H}px`;
@@ -486,12 +486,13 @@ function build(host, opts) {
   // that chapter as the effective (URL/share/sync) chapter even
   // though the selected node is the merged last node.
   let chapterOverride = null;
-  const effectiveChapter = () => chapterOverride || nodes[selected].n;
+  const effectiveChapter = () => Math.min(total, Math.max(1, chapterOverride || nodes[selected].n));
   function select(i, { camera = true, chapter = null, silent = false } = {}) {
     selected = Math.min(nodes.length - 1, Math.max(0, i));
     const ch = Number(chapter);
     chapterOverride = Number.isFinite(ch) && ch > nodes[selected].n
-      && nodes[selected].mergedTitles?.length ? Math.floor(ch) : null;
+      && nodes[selected].mergedTitles?.length
+      ? Math.min(total, Math.floor(ch)) : null;
     syncSelection();
     renderCard();
     if (camera) cameraTo(selected);
@@ -671,7 +672,7 @@ function build(host, opts) {
       host.classList.add('is-open');
       api.open = true;
       layout();
-      const target = Number(chapter);
+      const target = Math.min(total, Number(chapter));
       const valid = Number.isFinite(target) && target >= 1;
       const idx = valid
         ? Math.min(nodes.length - 1, Math.floor(target) - 1) : selected;

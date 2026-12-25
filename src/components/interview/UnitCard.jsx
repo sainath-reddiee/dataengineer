@@ -5,6 +5,7 @@
 // Markup mirrors the SSG shell (scripts/lib/communityPages.js).
 import { Link } from 'react-router-dom';
 import { pad2 } from './Ac3Bits';
+import InlineBold from '@/components/practice/InlineBold';
 
 const HOT = /constantly|very common|asked/i;
 
@@ -15,17 +16,17 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
       {unit.voiceTag && <p className="ac-voice-tag">{unit.voiceTag}</p>}
       <blockquote className="ac-pull">
         <span className="ac-kicker">Say this first</span>
-        <p>“{unit.sayFirst}”</p>
+        <p>“<InlineBold text={unit.sayFirst} />”</p>
       </blockquote>
       <div className="ac-sec">
         <span className="ac-lab">The 60-second expansion</span>
-        <p className="ac-body">{unit.sixty}</p>
+        <p className="ac-body"><InlineBold text={unit.sixty} /></p>
       </div>
       {unit.proof && (unit.proof.code || unit.proof.note) && (
         <div className="ac-sec">
           <span className="ac-lab">Proof — {unit.proof.label}{unit.proofKind ? ` · ${unit.proofKind}` : ''}</span>
           {unit.proof.code && <pre className="ac-code"><code>{unit.proof.code}</code></pre>}
-          {unit.proof.note && <p className="ac-proof-note">{unit.proof.note}</p>}
+          {unit.proof.note && <p className="ac-proof-note"><InlineBold text={unit.proof.note} /></p>}
         </div>
       )}
       {(unit.wrongAnswer || unit.trap) && (
@@ -33,14 +34,14 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
           {unit.wrongAnswer && (
             <div className="ac-wrong">
               <span className="ac-kicker">Wrong answer that sinks people</span>
-              <p>{unit.wrongAnswer}</p>
+              <p><InlineBold text={unit.wrongAnswer} /></p>
             </div>
           )}
           {unit.trap && (
             <div>
               <span className="ac-kicker">Trap follow-up</span>
-              <p>{unit.trap}</p>
-              {unit.trapAnswer && <p><strong>Trap answer:</strong> {unit.trapAnswer}</p>}
+              <p><InlineBold text={unit.trap} /></p>
+              {unit.trapAnswer && <p><strong>Trap answer:</strong> <InlineBold text={unit.trapAnswer} /></p>}
             </div>
           )}
         </div>
@@ -48,10 +49,10 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
       {unit.example && (
         <div className="ac-sec">
           <span className="ac-lab">Filled example</span>
-          <p className="ac-body">{unit.example}</p>
+          <p className="ac-body"><InlineBold text={unit.example} /></p>
         </div>
       )}
-      {unit.proveIt && <p className="ac-proof-note">{unit.proveIt}</p>}
+      {unit.proveIt && <p className="ac-proof-note"><InlineBold text={unit.proveIt} /></p>}
       {(unit.followUps || []).length > 0 && (
         <details data-story-details className="ac-fu">
           <summary>
@@ -62,7 +63,7 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
             {unit.followUps.map((f, i) => (
               <div key={i}>
                 <p className="ac-fu-q">{f.q}</p>
-                <p className="ac-fu-a">{f.a}</p>
+                <p className="ac-fu-a"><InlineBold text={f.a} /></p>
               </div>
             ))}
           </div>

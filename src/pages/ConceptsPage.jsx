@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import data from '@/data/concepts.json';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { ProductionAtlas } from '@/components/concepts/ProductionAtlas.jsx';
@@ -146,12 +146,12 @@ export function ConceptDetailPage() {
       <div ref={storyRef} className="min-h-screen bg-paper text-ink">
         <Head title={conceptTitle(node.name)} desc={depth.hook} path={`/concepts/${slug}/`} />
         <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted" data-story="fade">
-            <Link to="/" className="hover:text-rust-600">Home</Link>
-            <ChevronRight aria-hidden="true" className="h-4 w-4" />
-            <Link to="/concepts/" className="hover:text-rust-600">Concepts</Link>
-            <ChevronRight aria-hidden="true" className="h-4 w-4" />
-            <Link to={`/concepts/#${groupAnchor(node.group)}`} className="hover:text-rust-600">{node.group}</Link>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center font-mono text-[12px] text-ink-faint" data-story="fade">
+            <Link to="/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Home</Link>
+            <span aria-hidden="true" className="mx-2">/</span>
+            <Link to="/concepts/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Concepts</Link>
+            <span aria-hidden="true" className="mx-2">/</span>
+            <Link to={`/concepts/#${groupAnchor(node.group)}`} className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">{node.group}</Link>
           </nav>
           <p className="mt-8 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
           <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name} in production</h1>
@@ -197,12 +197,12 @@ export function ConceptDetailPage() {
     <div ref={storyRef} className="min-h-screen bg-paper text-ink">
       <Head title={primer.title} desc={HOOKS[node.slug] || node.note} path={`/concepts/${slug}/`} image={primer.hero} />
       <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted" data-story="fade">
-          <Link to="/" className="hover:text-rust-600">Home</Link>
-          <ChevronRight aria-hidden="true" className="h-4 w-4" />
-          <Link to="/concepts/" className="hover:text-rust-600">Concepts</Link>
-          <ChevronRight aria-hidden="true" className="h-4 w-4" />
-          <Link to={`/concepts/#${groupAnchor(node.group)}`} className="hover:text-rust-600">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center font-mono text-[12px] text-ink-faint" data-story="fade">
+          <Link to="/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Home</Link>
+          <span aria-hidden="true" className="mx-2">/</span>
+          <Link to="/concepts/" className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">Concepts</Link>
+          <span aria-hidden="true" className="mx-2">/</span>
+          <Link to={`/concepts/#${groupAnchor(node.group)}`} className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">
             {node.group}
           </Link>
         </nav>

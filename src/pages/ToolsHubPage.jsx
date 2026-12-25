@@ -473,10 +473,19 @@ export default function ToolsHubPage() {
       onToggle: (value) => onToggle(facet.id, value),
       defaultOpen: facet.defaultOpen ?? true,
     }));
+  // Chip labels carry their facet ("Input: SQL" vs "Output: SQL") — the
+  // same value label exists under several facets, so bare labels read as
+  // duplicate chips and removing one was a guess.
+  const CHIP_FACET_PREFIX = {
+    domain: 'Domain', platform: 'Platform', purpose: 'Purpose',
+    in: 'Input', out: 'Output', stage: 'Stage',
+  };
   const railChips = facets.flatMap((facet) =>
     (selected[facet.id] || []).map((value) => ({
       key: `${facet.id}-${value}`,
-      label: facet.options.find((o) => o.value === value)?.label || value,
+      label: `${CHIP_FACET_PREFIX[facet.id] || facet.label}: ${
+        facet.options.find((o) => o.value === value)?.label || value
+      }`,
       onRemove: () => onToggle(facet.id, value),
     }))
   );
@@ -516,6 +525,10 @@ export default function ToolsHubPage() {
     [baseTools]
   );
   const mostUsedSlugs = useMemo(() => new Set(mostUsed.map((t) => t.slug)), [mostUsed]);
+  // While searching (or when nothing matches) the most-used rail is noise
+  // competing with the results the user asked for — hide it and let the
+  // hero search take the full width.
+  const showMostUsed = !query.trim() && visibleTools.length > 0;
 
   // Default view: domain sections, most-used tools excluded (they are in
   // the rail above), capped with a View-all that sets the domain facet.
@@ -613,7 +626,7 @@ export default function ToolsHubPage() {
         {/* Hero: task-first search left, the one featured surface (most-used
             rail) right. No inventory counts (U2 T4). */}
         <div className="mx-auto deh-frame px-4 py-8 sm:px-6 sm:py-14">
-          <div className="grid items-start gap-10 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
+          <div className={`grid items-start gap-10 lg:gap-14 ${showMostUsed ? 'lg:grid-cols-[1.55fr_1fr]' : 'lg:grid-cols-1'}`}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -647,7 +660,7 @@ export default function ToolsHubPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="What are you trying to calculate?"
                   autoComplete="off"
-                  className="w-full rounded-2xl border-[1.5px] border-paper-600 bg-paper-50 py-4 pl-12 pr-11 text-base text-ink shadow-[0_14px_34px_rgba(80,55,20,0.10)] placeholder:text-ink-faint focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/30 sm:pr-20"
+                  className="w-full rounded-2xl border-[1.5px] border-paper-600 bg-paper-50 py-4 pl-12 pr-11 text-base text-ink shadow-[0_14px_34px_rgba(80,55,20,0.10)] placeholder:text-ink-faint focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/30 sm:pr-20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                 />
                 {query ? (
                   <button
@@ -690,6 +703,7 @@ export default function ToolsHubPage() {
               </p>
             </motion.div>
 
+            {showMostUsed && (
             <aside
               className="rounded-[18px] border border-paper-500 bg-paper-50 p-6 shadow-[0_10px_30px_rgba(80,55,20,0.06)]"
               aria-label="Most used tools"
@@ -746,6 +760,7 @@ export default function ToolsHubPage() {
                 </Link>
               </p>
             </aside>
+            )}
           </div>
         </div>
 
@@ -814,11 +829,11 @@ export default function ToolsHubPage() {
             </div>
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <ActiveFilterChips chips={railChips} onClearAll={clearFilters} />
-                <div className="ml-auto flex items-center gap-2.5">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:gap-2.5">
                   <div
-                    className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted"
+                    className="flex min-w-0 flex-1 basis-[240px] rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted sm:flex-none sm:basis-auto"
                     role="group"
                     aria-label="Sort tools"
                   >
@@ -832,7 +847,7 @@ export default function ToolsHubPage() {
                         type="button"
                         onClick={() => setSort(id)}
                         aria-pressed={sort === id}
-                        className={`rounded-full px-3.5 py-1.5 transition-colors ${
+                        className={`min-w-0 flex-1 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:flex-none sm:px-3.5 ${
                           sort === id
                             ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
                             : 'hover:text-ink'
@@ -843,7 +858,7 @@ export default function ToolsHubPage() {
                     ))}
                   </div>
                   <div
-                    className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted"
+                    className="ml-auto flex shrink-0 rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted sm:ml-0"
                     role="group"
                     aria-label="View mode"
                   >
@@ -851,7 +866,7 @@ export default function ToolsHubPage() {
                       type="button"
                       onClick={() => setView('cards')}
                       aria-pressed={view === 'cards'}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:px-3.5 ${
                         view === 'cards'
                           ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
                           : 'hover:text-ink'
@@ -863,7 +878,7 @@ export default function ToolsHubPage() {
                       type="button"
                       onClick={() => setView('index')}
                       aria-pressed={view === 'index'}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:px-3.5 ${
                         view === 'index'
                           ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
                           : 'hover:text-ink'
@@ -874,6 +889,16 @@ export default function ToolsHubPage() {
                   </div>
                 </div>
               </div>
+
+              {!isDefaultView && (
+                <p className="pt-4 text-sm font-medium text-ink-muted" role="status" aria-live="polite">
+                  {visibleTools.length === 0
+                    ? 'No tools match'
+                    : `${visibleTools.length} tool${visibleTools.length === 1 ? '' : 's'} match${visibleTools.length === 1 ? 'es' : ''}`}
+                  {query.trim() ? <> for “{query.trim()}”</> : null}
+                  {railChips.length > 0 ? ' — remove a filter chip above to widen the list.' : ''}
+                </p>
+              )}
 
               {view === 'index' ? (
                 <section className="pt-6" aria-label="Tool index">
@@ -903,10 +928,17 @@ export default function ToolsHubPage() {
                       {tools.length > SECTION_CARD_LIMIT && (
                         <button
                           type="button"
-                          onClick={() => setDomainOnly(domain.id)}
-                          className="ml-auto pb-1 text-sm font-bold text-rust-600 hover:underline"
+                          onClick={() => {
+                            setDomainOnly(domain.id);
+                            requestAnimationFrame(scrollToResults);
+                          }}
+                          aria-label={`Show all ${domain.shortLabel} tools (filters the list to this domain; undo with the Domain filter chip)`}
+                          className="ml-auto min-h-11 pb-1 text-left text-sm font-bold text-rust-600 hover:underline sm:text-right"
                         >
-                          More in {domain.shortLabel} →
+                          Show all {domain.shortLabel} tools →
+                          <span className="block text-[12.5px] font-medium text-ink-faint">
+                            Filters to this domain — undo via the Domain chip
+                          </span>
                         </button>
                       )}
                     </div>
@@ -988,7 +1020,7 @@ export default function ToolsHubPage() {
           />
 
           <section
-            className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-[#D8C9AE] bg-[#FDFBF7] p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
+            className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-paper-600 bg-paper-50 p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
             aria-label="Stackpile"
           >
             <div className="font-serif text-2xl font-bold text-ink">
@@ -1005,7 +1037,7 @@ export default function ToolsHubPage() {
               href={STACKPILE_LINK.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-[#1B1A17] bg-paper-50 px-5 py-3 text-[15px] font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 lg:ml-auto lg:self-center"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-ink bg-paper-50 px-5 py-3 text-[15px] font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 lg:ml-auto lg:self-center"
             >
               {STACKPILE_LINK.cta}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

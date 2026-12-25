@@ -40,6 +40,7 @@ import {
 import { articlesForTool, examplesForTool } from '@/data/toolArticleLinks';
 import { stackpileCompanion } from '@/data/stackpileCompanions';
 import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
+import { copyTextToClipboard } from './copyText';
 import { buildToolDeepLink } from '@/lib/tools/deepLink';
 import { getToolFacets, toolFacetLabel } from '@/data/toolFacets';
 
@@ -53,26 +54,24 @@ const slugifyHeading = (text) =>
 
 /** Copy-to-clipboard button for tool output. `getText` may be a string or fn. */
 export function CopyTextButton({ getText, label = 'Copy', className = '' }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState(null); // 'copied' | 'failed' | null
+  const copied = status === 'copied';
   const onCopy = async () => {
-    try {
-      const text = typeof getText === 'function' ? getText() : getText;
-      await navigator.clipboard.writeText(String(text ?? ''));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
+    const text = typeof getText === 'function' ? getText() : getText;
+    const ok = await copyTextToClipboard(String(text ?? ''));
+    setStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setStatus(null), ok ? 2000 : 3200);
   };
   return (
     <button
       type="button"
+      aria-live="polite"
       onClick={onCopy}
       className={`${className ||
         'inline-flex items-center gap-2 rounded-xl bg-rust-500 px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600'} qm-copy-btn${copied ? ' is-copied' : ''}`}
     >
       {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-      {copied ? 'Copied' : label}
+      {copied ? 'Copied' : status === 'failed' ? 'Copy failed — select manually' : label}
     </button>
   );
 }
@@ -502,7 +501,8 @@ export default function ToolPageShell({
   const stackpileLink = stackpile || stackpileCompanion(slug);
   const { catalogTool, domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
   const kindLabel = kind || catalogTool?.kind || 'Tool';
-  const [linkCopied, setLinkCopied] = useState(false);
+  const [linkStatus, setLinkStatus] = useState(null); // 'copied' | 'failed' | null
+  const linkCopied = linkStatus === 'copied';
   const storyRef = useRef(null);
   useStoryLite(storyRef, [slug]);
 
@@ -576,13 +576,9 @@ export default function ToolPageShell({
   };
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2000);
-    } catch {
-      setLinkCopied(false);
-    }
+    const ok = await copyTextToClipboard(window.location.href);
+    setLinkStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setLinkStatus(null), ok ? 2000 : 3200);
   };
 
   return (
@@ -611,10 +607,11 @@ export default function ToolPageShell({
           {' · '}
           <button
             type="button"
+            aria-live="polite"
             onClick={copyLink}
             className={`inline-block font-medium text-rust-600 hover:underline qm-copy-btn${linkCopied ? ' is-copied' : ''}`}
           >
-            {linkCopied ? 'Link copied' : 'Copy link'}
+            {linkCopied ? 'Link copied' : linkStatus === 'failed' ? 'Copy failed — copy the address bar URL' : 'Copy link'}
           </button>
         </ToolByline>
 
@@ -828,7 +825,7 @@ export default function ToolPageShell({
             per Catalog Plan §6 (sparse, contextual handoffs). */}
         {stackpileLink && (
           <section
-            className="mt-12 flex flex-col gap-4 rounded-[20px] border-[1.5px] border-dashed border-[#D8C9AE] bg-[#FDFBF7] p-6 sm:p-7 lg:flex-row lg:items-center lg:gap-7"
+            className="mt-12 flex flex-col gap-4 rounded-[20px] border-[1.5px] border-dashed border-paper-600 bg-paper-50 p-6 sm:p-7 lg:flex-row lg:items-center lg:gap-7"
             aria-label="Stackpile"
           >
             <div className="font-serif text-[22px] font-bold text-ink">
@@ -846,7 +843,7 @@ export default function ToolPageShell({
               href={stackpileLink.href || STACKPILE_LINK.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-[#1B1A17] bg-paper-50 px-5 py-3 text-sm font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 lg:ml-auto lg:self-center"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-ink bg-paper-50 px-5 py-3 text-sm font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 lg:ml-auto lg:self-center"
             >
               {stackpileLink.href ? 'Open on Stackpile' : STACKPILE_LINK.cta}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

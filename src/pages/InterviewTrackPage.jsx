@@ -20,6 +20,7 @@ import { getCanonicalUrl } from '@/lib/seoConfig';
 import { interviewTrackTitle } from '@/lib/pseo/pageMeta';
 import { useInterviewProgress, trackProgress } from '@/hooks/useInterviewProgress';
 import { Mast, Segs, Stats, pad2, stateLine } from '@/components/interview/Ac3Bits';
+import InlineBold from '@/components/practice/InlineBold';
 
 const sheetTitle = (slug) => (cheatsheets.find((c) => c.slug === slug) || {}).title || slug;
 const NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
@@ -30,10 +31,10 @@ function ScenarioBody({ scenario }) {
       {scenario.sayFirst && (
         <blockquote className="ac-pull">
           <span className="ac-kicker">Say this first</span>
-          <p>“{scenario.sayFirst}”</p>
+          <p>“<InlineBold text={scenario.sayFirst} />”</p>
         </blockquote>
       )}
-      {scenario.formatNote && <p className="ac-proof-note">{scenario.formatNote}</p>}
+      {scenario.formatNote && <p className="ac-proof-note"><InlineBold text={scenario.formatNote} /></p>}
       <blockquote className="ac-pull">
         <span className="ac-kicker">The prompt</span>
         <p>“{scenario.prompt}”</p>
@@ -49,7 +50,7 @@ function ScenarioBody({ scenario }) {
       <div className="ac-sec">
         <span className="ac-lab">The design, out loud</span>
         {String(scenario.design || '').split(/\n\n+/).map((p, i) => (
-          <p key={i} className="ac-body">{p}</p>
+          <p key={i} className="ac-body"><InlineBold text={p} /></p>
         ))}
       </div>
       {(scenario.traps || []).length > 0 && (
@@ -70,7 +71,7 @@ function ScenarioBody({ scenario }) {
             {scenario.followUps.map((f, i) => (
               <div key={i}>
                 <p className="ac-fu-q">{f.q}</p>
-                <p className="ac-fu-a">{f.a}</p>
+                <p className="ac-fu-a"><InlineBold text={f.a} /></p>
               </div>
             ))}
           </div>
@@ -439,7 +440,7 @@ export default function InterviewTrackPage() {
                   </div>
                   <div className="ac-sec ac-section-body">
                     {String(s.body || '').split(/\n\n+/).map((p, j) => (
-                      <p key={j} className="ac-body">{p}</p>
+                      <p key={j} className="ac-body"><InlineBold text={p} /></p>
                     ))}
                     {(s.links || []).length > 0 && (
                       <div className="ac-unit-foot">

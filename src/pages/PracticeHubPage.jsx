@@ -359,6 +359,21 @@ const PracticeHubPage = () => {
             </p>
           </header>
 
+          {/* Mobile: track search above Filters, never buried inside the
+              disclosure; the rail copy below is desktop-only. Both write
+              the same ?q=, so exactly one is visible at any width. */}
+          <label className="relative mb-4 block lg:hidden">
+            <span className="sr-only">Search tracks</span>
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              value={trackQuery}
+              onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })}
+              placeholder="Search tracks and topics…"
+              aria-label="Search tracks"
+              className="w-full min-h-11 pl-9 pr-3 py-2 text-sm bg-slate-800/70 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            />
+          </label>
           <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 mb-12">
             <FilterRail
               groups={railGroups(trackGroups, selections, onTrackToggle)}
@@ -374,10 +389,12 @@ const PracticeHubPage = () => {
                 ],
               }}
             >
-              <label className={railSearchLabelClass}>
-                Search tracks
-                <input type="search" value={trackQuery} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="Search tracks and topics…" aria-label="Search tracks" className={`${railSearchInputClass} mt-2`} />
-              </label>
+              <div className="hidden lg:block">
+                <label className={railSearchLabelClass}>
+                  Search tracks
+                  <input type="search" value={trackQuery} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="Search tracks and topics…" aria-label="Search tracks" className={`${railSearchInputClass} mt-2`} />
+                </label>
+              </div>
             </FilterRail>
             <div>
               <ActiveFilterChips chips={chips} onClearAll={clearTrackFilters} />

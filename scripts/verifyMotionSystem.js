@@ -451,8 +451,12 @@ ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
     && zoomCss.includes('.auto-story-zoom-card.is-wrap .article-code-src'));
   need('zoom wrap OFF h-scroll outranks mirror', zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) .article-code-src')
     && zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) pre code'));
-  need('companion clip fade+Expand', zoomCss.includes('.auto-story-stage.is-clipped::after')
-    && panelSrc.includes('data-auto-story-expand') && panelSrc.includes('syncStageClip'));
+  need('companion clip fade+Expand reserve + whole-line clamp',
+    zoomCss.includes('.auto-story-layer.is-clipped{padding-bottom:56px}')
+    && zoomCss.includes('bottom:56px;height:40px')
+    && zoomCss.includes('.auto-story-stage .auto-story-artifact .qm-schema{display:none!important}')
+    && panelSrc.includes('data-auto-story-expand') && panelSrc.includes('syncStageClip')
+    && panelSrc.includes('sr.bottom-56'));
   need('terminal output wraps', termCss.includes('.deh-term-line') && termCss.includes('white-space: pre-wrap')
     && !termCss.includes('.deh-term-line{width:max-content'));
   need('zoom backdrop tap + Esc + focus trap kept',

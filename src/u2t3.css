@@ -66,7 +66,7 @@ html.dark {
 /* Cheatsheets: sticky mini-TOC (in-page only; site header stays static),
    revision mode hides the syntax column, print keeps tables whole. */
 .u2-sticky-toc { position: sticky; top: 0; z-index: 30; display: flex; gap: .45rem; overflow-x: auto; padding: .6rem 2px; margin: 1.25rem 0 .5rem; background: var(--u2-paper); border-top: 3px solid var(--u2-ink); border-bottom: 1px solid var(--u2-line); scrollbar-width: thin; }
-.u2-sticky-toc a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--u2-line2); border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--u2-ink); background: var(--u2-card); text-decoration: none; white-space: nowrap; }
+.u2-sticky-toc a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--u2-line2); border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--u2-ink); background: var(--u2-card); text-decoration: none; white-space: nowrap; }
 .u2-sticky-toc a:hover { border-color: var(--u2-rust); color: var(--u2-rust-text); }
 .u2-sheet-tools { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
 .u2-sheet-tools button { min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid var(--u2-line2); background: var(--u2-card); color: var(--u2-ink); font-size: 14.5px; font-weight: 600; cursor: pointer; }
@@ -93,3 +93,9 @@ html.dark {
   table, pre { break-inside: avoid; }
   a { text-decoration: none !important; color: inherit !important; }
 }
+
+/* Dark: --u2-rust lightens to #E07850 for text/borders, but cream
+   text ON it is ~2.9:1 — filled states keep the solid rust-500
+   (#FAF8F4 on #B4441F = 5.23:1). */
+html.dark .u2-model li::before,
+html.dark .u2-sheet-tools button[aria-pressed="true"] { background: #B4441F; border-color: #B4441F; }

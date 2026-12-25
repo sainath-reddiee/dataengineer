@@ -36,10 +36,14 @@ const InterviewFilters = ({ selections, sheets, types, search, sort, answers, ch
         ],
       }}
     >
-      <label className={railSearchLabelClass}>
-        Search questions
-        <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="e.g. clustering" aria-label="Search questions" className={`${railSearchInputClass} mt-2`} />
-      </label>
+      {/* Desktop rail copy only: on mobile the page renders search above
+          the Filters disclosure so it is never buried inside it. */}
+      <div className="hidden lg:block">
+        <label className={railSearchLabelClass}>
+          Search questions
+          <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="e.g. clustering" aria-label="Search questions" className={`${railSearchInputClass} mt-2`} />
+        </label>
+      </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-ink-body hover:bg-paper-100">
         <input
           type="checkbox"

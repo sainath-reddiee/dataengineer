@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Check, AlertTriangle } from 'lucide-react';
 import { glossForLabel } from '@/lib/tools/labelGlosses';
+import { copyTextToClipboard } from './copyText';
 
 export const inputCls =
   'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-rust-500';
@@ -39,23 +40,23 @@ export function CheckField({ label, checked, onChange }) {
 }
 
 export function CopyButton({ text, label = 'Copy' }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState(null); // 'copied' | 'failed' | null
+  const copied = status === 'copied';
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch { /* clipboard unavailable; user can select manually */ }
+    const ok = await copyTextToClipboard(text);
+    setStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setStatus(null), ok ? 1800 : 3200);
   };
   return (
     <button
       type="button"
       onClick={copy}
+      aria-live="polite"
       disabled={!text}
       className={`inline-flex items-center gap-1.5 rounded-lg bg-rust-500 px-3 py-1.5 text-xs font-semibold text-[#FFF8F2] transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-40 qm-copy-btn${copied ? ' is-copied' : ''}`}
     >
       {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-      {copied ? 'Copied' : label}
+      {copied ? 'Copied' : status === 'failed' ? 'Copy failed — select manually' : label}
     </button>
   );
 }

@@ -8,7 +8,7 @@ import DrillCard from '@/components/interview/DrillCard';
 import ShortcutHelp from '@/components/interview/ShortcutHelp';
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
-import { buildBank, filterBank, srsStatus } from '@/lib/interview/bank';
+import { buildBank, filterBank, srsStatus, STACKS, STACK_ALIASES } from '@/lib/interview/bank';
 import { TRACKS_DATA } from '@/data/interview/tracks';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
 import { SRS_NAMESPACE, useInterviewDrill } from '@/hooks/useInterviewDrill';
@@ -103,6 +103,13 @@ const InterviewDrillPage = () => {
   const unitIds = (params.get('units') || '').split(',').map((x) => x.trim()).filter(Boolean);
   const limit = Math.max(0, parseInt(params.get('limit') || '0', 10) || 0);
   const { getSRS } = useQuizStore();
+  // A mistyped/shared ?stack= must not masquerade as "nothing due": name
+  // the unknown track(s) and offer a way back to a real set.
+  const knownStacks = new Set([...STACKS.map((x) => x.id), ...Object.keys(STACK_ALIASES)]);
+  const unknownStacks = (filters.stack || '').split(',').map((x) => x.trim()).filter((x) => x && !knownStacks.has(x));
+  const recoveryQuery = new URLSearchParams(
+    Object.entries(filters).filter(([k, v]) => v && k !== 'stack'),
+  ).toString();
   const items = useMemo(() => {
     const bank = buildBank(cheatsheets, ownerQuestions, TRACKS_DATA)
       .map((item) => ({ ...item, questionType: questionTypes[item.id] || null }));
@@ -152,7 +159,31 @@ const InterviewDrillPage = () => {
                 { value: 'Local', label: 'schedule in your browser' },
               ]} />
             </section>
-            <Drill key={`${bankQuery}|${includeLearning}|${unitIds.join(',')}|${limit}`} items={items} includeLearning={includeLearning} bankQuery={bankQuery} exactSet={unitIds.join(',')} />
+            {unknownStacks.length > 0 ? (
+              <div className="ac-drillcard" role="alert">
+                <p className="ac-kicker">Unknown track</p>
+                <h2>We don&rsquo;t have a drill track called &ldquo;{unknownStacks.join(', ')}&rdquo;</h2>
+                <p className="ac-drill-tip">
+                  That stack name in the link doesn&rsquo;t match any interview track, so there is
+                  nothing to drill here. Check the spelling, pick a track below, or drill the
+                  whole bank instead.
+                </p>
+                <div className="ac-ctas">
+                  <Link to={`/interview-prep/drill${recoveryQuery ? `?${recoveryQuery}` : ''}`} className="ac-btn ac-btn-primary">
+                    Drill all tracks
+                  </Link>
+                  <Link to="/interview-prep" className="ac-btn ac-btn-plain">Pick a track</Link>
+                  <Link to={`/interview-prep/questions${recoveryQuery ? `?${recoveryQuery}` : ''}`} className="ac-btn ac-btn-plain">
+                    Back to the question bank
+                  </Link>
+                </div>
+                <p className="ac-drill-tip">
+                  Known tracks: {STACKS.map((x) => x.label).join(' · ')}.
+                </p>
+              </div>
+            ) : (
+              <Drill key={`${bankQuery}|${includeLearning}|${unitIds.join(',')}|${limit}`} items={items} includeLearning={includeLearning} bankQuery={bankQuery} exactSet={unitIds.join(',')} />
+            )}
           </div>
         </div>
       </div>

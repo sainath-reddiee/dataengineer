@@ -8,6 +8,7 @@ import {
 import ToolShell from './toolPageShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import useToolExample from '@/hooks/useToolExample';
+import { copyTextToClipboard } from '@/components/tools/copyText';
 
 // Minimal dependency-free SQL formatter.
 // Approach: tokenize on keywords, insert line breaks before major clauses, indent nested parens.
@@ -142,7 +143,7 @@ export default function SqlFormatterPage() {
   const [keywordCase, setKeywordCase] = useState('upper');
   const [indent, setIndent] = useState('2');
   useToolExample('sql-formatter', { input: setInput, keywordCase: setKeywordCase, indent: setIndent });
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState(null); // 'copied' | 'failed' | null
 
   const output = useMemo(
     () => formatSQL(input, { keywordCase, indent }),
@@ -150,11 +151,9 @@ export default function SqlFormatterPage() {
   );
 
   const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* ignore */ }
+    const ok = await copyTextToClipboard(output);
+    setCopyStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setCopyStatus(null), ok ? 2000 : 3200);
   }, [output]);
 
   return (
@@ -230,10 +229,12 @@ export default function SqlFormatterPage() {
                 Formatted
               </h2>
               <button
+                type="button"
+                aria-live="polite"
                 onClick={handleCopy}
                 className="inline-flex items-center gap-1 px-3 py-1 text-xs bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-gray-300"
               >
-                {copied ? (<><Check className="w-3 h-3 text-green-400" /> Copied</>) : (<><Copy className="w-3 h-3" /> Copy</>)}
+                {copyStatus === 'copied' ? (<><Check className="w-3 h-3 text-green-400" /> Copied</>) : copyStatus === 'failed' ? (<><Copy className="w-3 h-3" /> Copy failed — select manually</>) : (<><Copy className="w-3 h-3" /> Copy</>)}
               </button>
             </div>
             <pre className="w-full h-96 bg-slate-900 border border-slate-700 rounded-lg text-purple-200 px-4 py-3 font-mono text-sm overflow-auto whitespace-pre">

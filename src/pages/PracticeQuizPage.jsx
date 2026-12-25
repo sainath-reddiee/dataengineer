@@ -60,7 +60,11 @@ const PracticeQuizPage = () => {
   const [retryIds, setRetryIds] = useState(null);
   const [reviewFilter, setReviewFilter] = useState('wrong');
   const store = useQuizStore();
-  const bookmarkCount = (store.bookmarks[slug] || []).length;
+  // Count only bookmarks that still exist in this bank: a stale id must
+  // not enable Review Bookmarks and then start an empty quiz.
+  const bookmarkCount = quiz
+    ? quiz.questions.filter((qq) => (store.bookmarks[slug] || []).includes(qq.id)).length
+    : 0;
 
   // Deep link from mock/topic restudy rails: ?mode=topic&topic=<slug>
   const deepTopic = searchParams.get('mode') === 'topic' ? searchParams.get('topic') : null;
@@ -352,6 +356,26 @@ const PracticeQuizPage = () => {
                 )}
               </section>
             </>
+          )}
+
+          {/* REVIEW BOOKMARKS with nothing to review (e.g. every bookmark
+              removed): explain and offer a way back instead of a dead,
+              empty quiz screen. */}
+          {mode === 'review' && selectedQuestions.length === 0 && (
+            <section className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 text-center">
+              <h2 className="text-white font-semibold mb-2">No bookmarked questions yet</h2>
+              <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
+                Tap the bookmark icon on any question during practice and it will
+                be waiting here to review. Nothing is bookmarked in this track right now.
+              </p>
+              <button
+                type="button"
+                onClick={() => { q.reset(); setMode(null); }}
+                className="mt-4 px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium"
+              >
+                Back to mode selection
+              </button>
+            </section>
           )}
 
           {/* TOPIC SELECTION (when mode=topic but not started) */}

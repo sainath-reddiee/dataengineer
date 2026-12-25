@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- exports helpers/hooks alongside components on purpose */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 const CONSENT_KEY = 'cookie_consent';
@@ -113,6 +113,42 @@ const CookieConsent = () => {
     return !getConsentStatus();
   });
 
+  const bannerRef = useRef(null);
+
+  // Reserve the banner's MEASURED height (--deh-consent-h): body
+  // padding lets the footer scroll clear, and the Header subtracts
+  // it from the mobile-menu / Sections-panel max-height so their
+  // bottom rows are never under the banner. Works for the static
+  // first-paint banner too (this component renders null then).
+  useEffect(() => {
+    const root = document.documentElement;
+    const measure = () => {
+      const el = document.getElementById(STATIC_BANNER_ID) || bannerRef.current;
+      const showing = el && !el.hidden && root.classList.contains('deh-need-consent');
+      if (showing) {
+        root.style.setProperty('--deh-consent-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+      } else {
+        root.style.removeProperty('--deh-consent-h');
+      }
+    };
+    // React fallback banner (no static node): own the reserve class.
+    if (visible && !document.getElementById(STATIC_BANNER_ID)) {
+      root.classList.add('deh-need-consent');
+    }
+    measure();
+    const el = document.getElementById(STATIC_BANNER_ID) || bannerRef.current;
+    const ro = el && 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+    if (el && ro) ro.observe(el);
+    const mo = new MutationObserver(measure);
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      mo.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [visible]);
+
   const saveConsent = useCallback((value) => {
     localStorage.setItem(CONSENT_KEY, value);
     localStorage.setItem(CONSENT_TIMESTAMP_KEY, String(Date.now()));
@@ -163,6 +199,7 @@ const CookieConsent = () => {
 
   return (
     <div
+      ref={bannerRef}
       role="dialog"
       aria-label="Cookie consent"
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-ink bg-paper px-4 py-2"
@@ -170,7 +207,7 @@ const CookieConsent = () => {
       <div className="mx-auto flex deh-frame flex-wrap items-center gap-3">
         <p className="min-w-[12rem] flex-1 text-[13px] leading-snug text-ink-body">
           Cookies run analytics and ads.{' '}
-          <Link to="/privacy-policy#cookies" className="text-rust-600 underline decoration-rust-200 underline-offset-2 dark:text-[#E8936F] dark:decoration-[#E8936F]/50">
+          <Link to="/privacy-policy#cookies" className="-my-3 inline-flex min-h-11 items-center px-0.5 text-rust-600 underline decoration-rust-200 underline-offset-2 dark:text-[#E8936F] dark:decoration-[#E8936F]/50">
             Privacy Policy
           </Link>
           . Accept to allow them, or decline and keep essential cookies only.

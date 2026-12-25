@@ -125,6 +125,14 @@ const Header = () => {
 
   const sectionsRef = useRef(null);
   const sectionsTimeout = useRef(null);
+  // Search-open mirror for the document Esc handler (registered once),
+  // plus a hover-suppression latch: closing search restores focus to
+  // the opener and the overlay vanishing under a stationary pointer
+  // can re-fire mouseenter on the Sections button — that must not
+  // reopen the panel over the page. Cleared when the pointer leaves
+  // the button, or on an explicit click.
+  const searchOpenRef = useRef(false);
+  const sectionsSuppressRef = useRef(false);
   const menuButtonRef = useRef(null);
   const sectionsButtonRef = useRef(null);
 
@@ -165,6 +173,9 @@ const Header = () => {
     };
     const handleEscape = (event) => {
       if (event.key !== 'Escape') return;
+      // The search palette owns Esc while open; closing menus or
+      // stealing focus underneath it is what resurfaced the panel.
+      if (searchOpenRef.current) return;
       // Panel unmounts on close: if focus was inside it, land back on
       // the Sections button instead of dropping to <body>. Esc pressed
       // elsewhere must not steal focus.
@@ -194,6 +205,28 @@ const Header = () => {
     setHeaderHidden(false);
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
   }, [currentPath]);
+
+  // Opening search closes the Sections panel + mobile menu outright
+  // (Ctrl+K over a hover-open panel left it mounted behind the
+  // palette, covering the page again on Esc) and latches hover
+  // suppression so focus return / pointer re-entry cannot reopen it.
+  useEffect(() => {
+    searchOpenRef.current = isSearchOpen;
+    if (!isSearchOpen) {
+      // The overlay-vanish mouseenter fires immediately on close;
+      // after that window, hover must work normally again.
+      if (!sectionsSuppressRef.current) return undefined;
+      const timer = setTimeout(() => {
+        sectionsSuppressRef.current = false;
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+    sectionsSuppressRef.current = true;
+    if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
+    sectionsTimeout.current = null;
+    setSectionsOpen(false);
+    setMobileMenuOpen(false);
+  }, [isSearchOpen]);
 
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
@@ -244,6 +277,7 @@ const Header = () => {
   }, []);
 
   const openSections = () => {
+    if (sectionsSuppressRef.current || searchOpenRef.current) return;
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
     sectionsTimeout.current = setTimeout(() => {
       sectionsTimeout.current = null;
@@ -372,14 +406,23 @@ const Header = () => {
             Weekly
           </Link>
 
-          <div onMouseEnter={openSections} onMouseLeave={closeSections}>
+          <div
+            onMouseEnter={openSections}
+            onMouseLeave={() => {
+              sectionsSuppressRef.current = false;
+              closeSections();
+            }}
+          >
             <button
               ref={sectionsButtonRef}
               type="button"
               aria-expanded={isSectionsOpen}
               aria-haspopup="true"
               aria-controls="sections-panel"
-              onClick={() => setSectionsOpen((open) => !open)}
+              onClick={() => {
+                sectionsSuppressRef.current = false;
+                setSectionsOpen((open) => !open);
+              }}
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3.5 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 ${
                 isSectionsOpen || isSectionActive
                   ? 'border-ink bg-rust-50 text-ink dark:bg-paper-300'
@@ -448,7 +491,7 @@ const Header = () => {
       {isSectionsOpen && (
         <div
           id="sections-panel"
-          className="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh-66px)] overflow-y-auto overscroll-contain lg:block"
+          className="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh_-_66px_-_var(--deh-consent-h,0px))] overflow-y-auto overscroll-contain lg:block"
           onMouseEnter={openSections}
           onMouseLeave={closeSections}
         >
@@ -523,7 +566,7 @@ const Header = () => {
       {isMenuOpen && (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper lg:hidden"
+          className="max-h-[calc(100dvh_-_3.5rem_-_var(--deh-consent-h,0px))] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper lg:hidden"
         >
           <div className="mx-auto deh-frame px-4 pb-5 pt-4 sm:px-6">
             <button

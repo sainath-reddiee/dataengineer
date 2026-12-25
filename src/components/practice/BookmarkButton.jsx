@@ -9,7 +9,9 @@ const BookmarkButton = ({ quizSlug, questionId, className = '' }) => {
     <button
       type="button"
       onClick={() => toggleBookmark(quizSlug, questionId)}
+      aria-pressed={active}
       aria-label={active ? 'Remove bookmark' : 'Bookmark this question'}
+      title={active ? 'Remove bookmark' : 'Bookmark this question'}
       className={`p-1.5 rounded-md border transition-colors ${
         active
           ? 'border-amber-500 bg-amber-500/10 text-amber-300'

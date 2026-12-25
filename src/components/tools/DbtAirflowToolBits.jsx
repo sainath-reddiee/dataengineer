@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, Copy } from 'lucide-react';
 import { glossForLabel } from '@/lib/tools/labelGlosses';
+import { copyTextToClipboard } from './copyText';
 
 export const PANEL = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
 export const INPUT =
@@ -117,13 +118,12 @@ export function Messages({ errors = [], warnings = [] }) {
 }
 
 export function OutputPanel({ title, code, filename }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState(null); // 'copied' | 'failed' | null
+  const copied = status === 'copied';
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch { /* clipboard unavailable; user can select the text */ }
+    const ok = await copyTextToClipboard(code);
+    setStatus(ok ? 'copied' : 'failed');
+    setTimeout(() => setStatus(null), ok ? 1800 : 3200);
   };
   return (
     <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
@@ -132,11 +132,12 @@ export function OutputPanel({ title, code, filename }) {
         <button
           type="button"
           onClick={copy}
+          aria-live="polite"
           disabled={!code}
           className={`inline-flex items-center gap-1.5 rounded-lg bg-rust-500 px-3 py-1.5 text-xs font-semibold text-paper-50 transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-40 qm-copy-btn${copied ? ' is-copied' : ''}`}
         >
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : status === 'failed' ? 'Copy failed — select manually' : 'Copy'}
         </button>
       </div>
       <pre className="max-h-[36rem] overflow-auto whitespace-pre bg-ink px-4 py-4 font-mono text-xs leading-relaxed text-paper-50">

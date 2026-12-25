@@ -218,14 +218,35 @@ export function initArticleStoryPanel(root, opts = {}) {
     if(!layer||mode!=='story'){stageBox.classList.remove('is-clipped');expandBtn.hidden=true;return;}
     if(expandBtn.parentNode!==stageBox)stageBox.append(expandBtn);
     const body=layer.querySelector('.auto-story-sentence,.auto-story-artifact');
+    layer.classList.remove('is-clipped');stageBox.classList.remove('is-clipped');
+    if(body)body.style.removeProperty('max-height');
     const sr=stageBox.getBoundingClientRect();let clipped=false;
     if(body&&sr.height>0){
-      const measure=()=>{let b=body.getBoundingClientRect().bottom;
+      const naturalBottom=()=>{let b=body.getBoundingClientRect().top+body.scrollHeight;
         for(const el of body.querySelectorAll('*')){const r=el.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom);}
-        return b>sr.bottom+2||body.scrollHeight>body.clientHeight+2;};
-      clipped=measure();layer.classList.toggle('is-clipped',clipped);
-      if(clipped)clipped=measure();
+        return b;};
+      clipped=naturalBottom()>sr.bottom+2
+        || [...body.querySelectorAll('*')].some((el)=>el.scrollHeight>el.clientHeight+2&&el.clientHeight>0);
+      if(clipped){
+        layer.classList.add('is-clipped');
+        // Whole-line clamp: cut at the last line/row bottom that fits
+        // above the reserved Expand strip (56px), never mid-glyph.
+        const limit=sr.bottom-56;const bodyTop=body.getBoundingClientRect().top;
+        let rects=[];
+        if(body.classList.contains('auto-story-sentence')){
+          const range=doc.createRange();range.selectNodeContents(body);
+          rects=[...range.getClientRects()].filter((r)=>r.height>0);
+        }else{
+          rects=[...body.querySelectorAll('.article-code-line,tr,li')]
+            .map((el)=>el.getBoundingClientRect()).filter((r)=>r.height>0);
+        }
+        const bottoms=[...new Set(rects.map((r)=>Math.round(r.bottom*2)/2))].sort((a,b)=>a-b);
+        const fitting=bottoms.filter((b)=>b<=limit+0.5);
+        const cut=fitting.length?fitting[fitting.length-1]:(bottoms[0]||limit);
+        if(cut>bodyTop)body.style.maxHeight=`${Math.max(0,cut-bodyTop)}px`;
+      }
     }
+    layer.classList.toggle('is-clipped',clipped);
     stageBox.classList.toggle('is-clipped',clipped);expandBtn.hidden=!clipped;
   }
   const queueClip=()=>requestAnimationFrame(syncStageClip);
@@ -295,7 +316,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     const panelRect = panel.getBoundingClientRect();
     const stickySheet = window.innerWidth < 1180;
     const line = stickySheet
-      ? Math.max(120, Math.min(window.innerHeight * 0.62, panelRect.bottom + 24))
+      ? Math.max(120, Math.min(window.innerHeight * 0.9, panelRect.bottom + 24))
       : window.innerHeight * 0.38;
     let active = 1;
     for (let i = 0; i < headings.length; i += 1) {
@@ -411,7 +432,8 @@ export function initArticleStoryPanel(root, opts = {}) {
     toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
   }
   function shareChapter() {
-    const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${current}#chapter-${current}`;
+    const n = Math.min(total, Math.max(1, current));
+    const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${n}#chapter-${n}`;
     clipboardWrite(url)
       .then(() => toast('Chapter link copied')).catch(() => toast(url));
   }
@@ -557,9 +579,19 @@ export function initArticleStoryPanel(root, opts = {}) {
       ?? (host0.classList.contains('is-open') && !host0.hidden);
     const desired = forceOpen ? true : !currentOn;
     diagramDesired = desired;
+    const chapterAtTap = Math.min(total,
+      Math.max(1, Math.floor(chapter ?? current) || 1));
+    const anchor = desired && !land && host0.getBoundingClientRect().top < 0
+      ? headings[current - 1] : null;
+    const anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
+    suppressUntil = performance.now() + 1600;
     const seq = ++diagramSeq;
     diagramPending += 1;
     paintDiagram(desired);
+    if (anchor && anchorTop != null) {
+      const delta = anchor.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    }
     const run = async () => {
       try {
         if (seq !== diagramSeq || destroyed) return; // superseded tap
@@ -569,7 +601,7 @@ export function initArticleStoryPanel(root, opts = {}) {
         if (!host) throw new Error('no diagram host');
         const open = desired
           ? diagramMod.openLivingDiagram(host, {
-            surface: 'regular', chapter: chapter ?? current, land, invoker,
+            surface: 'regular', chapter: chapterAtTap, land, invoker,
           })
           : (diagramMod.closeLivingDiagram(), false);
         if (seq === diagramSeq && open !== desired) {
@@ -677,7 +709,19 @@ export function initArticleStoryPanel(root, opts = {}) {
   syncOffset();
   const deeplinkTimers = [];
   let deeplinkCancel = null;
+  const normalizeChapterUrl = (target) => {
+    try {
+      const url = new URL(window.location.href);
+      if (Number(url.searchParams.get('chapter')) > total
+        || Number((url.hash.match(/^#chapter-(\d+)$/) || [])[1]) > total) {
+        url.searchParams.set('chapter', String(target));
+        url.hash = `chapter-${target}`;
+        window.history.replaceState(null, '', url);
+      }
+    } catch { /* file:// */ }
+  };
   const runDeeplink = (target) => {
+    if (target != null) normalizeChapterUrl(target);
     deeplinkCancel?.();
     deeplinkTimers.forEach((t) => clearTimeout(t));
     deeplinkTimers.length = 0;
@@ -724,6 +768,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     const target = parseChapterTarget();
     if (target == null) return;
     if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+      normalizeChapterUrl(target);
       setActive(target, { instant: true, silent: true });
       toggleDiagram(true, target, true);
     } else runDeeplink(target);

@@ -3,6 +3,7 @@
 // whose layers morph in place (no per-chapter slots, no gaps/frozen panel).
 // Read mode (default) is a single reading column with inline stages.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './scrolly.css';
 import { LIVING_DIAGRAM_ENABLED } from '@/utils/articleAutoStory';
 
@@ -276,6 +277,14 @@ export default function ScrollyStory({ story }) {
     // persisted (preferences write only on explicit reader action).
     if (deeplinkChapter != null && urlMode !== 'read') {
       const idx = Math.min(chapters.length - 1, Math.max(0, Math.floor(deeplinkChapter) - 1));
+      if (deeplinkChapter > chapters.length) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('chapter', String(idx + 1));
+          url.hash = `chapter-${idx + 1}`;
+          window.history.replaceState(null, '', url);
+        } catch { /* file:// */ }
+      }
       activeRef.current = idx;
       setActive(idx);
       // Scroll is owned by the deeplink effect below, after the
@@ -374,7 +383,7 @@ export default function ScrollyStory({ story }) {
         // Sheet unpinned/offscreen (diagram open pauses sticky):
         // fall back to the viewport line or activation sticks at 1.
         if (sheetBottom > 0 && sheetBottom < window.innerHeight) {
-          line = sheetBottom + 140;
+          line = sheetBottom + 24;
         }
       }
       let next = 0;
@@ -544,6 +553,9 @@ export default function ScrollyStory({ story }) {
     window.__dehDiagramWanted = false;
     const desired = forceOpen ? true : !diagramDesiredRef.current;
     diagramDesiredRef.current = desired;
+    const chapterAtTap = Math.min(chapters.length,
+      Math.max(1, Math.floor(chapter ?? activeRef.current + 1) || 1));
+    suppressUntilRef.current = Date.now() + 1600;
     const seq = ++diagramSeqRef.current;
     diagramPendingRef.current += 1;
     setDiagramPressed(desired);
@@ -564,7 +576,7 @@ export default function ScrollyStory({ story }) {
         if (!host) throw new Error('no diagram host');
         const open = desired
           ? diagramModRef.current.openLivingDiagram(host, {
-            surface: 'registry', chapter: chapter ?? activeRef.current + 1, land, invoker,
+            surface: 'registry', chapter: chapterAtTap, land, invoker,
           })
           : (diagramModRef.current.closeLivingDiagram(), false);
         if (seq === diagramSeqRef.current) {
@@ -1013,8 +1025,8 @@ export default function ScrollyStory({ story }) {
         </div>
       )}
       {shareNote ? <p className="ds-share-note" role="status">{shareNote}</p> : null}
-      {mapOpen ? (
-        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Chapter map" onClick={closeMap} onKeyDown={trapTab}>
+      {mapOpen && typeof document !== 'undefined' ? createPortal(
+        <div className="deh-scrolly ds-overlay" role="dialog" aria-modal="true" aria-label="Chapter map" onClick={closeMap} onKeyDown={trapTab}>
           <div className="ds-overlay-card" onClick={(e) => e.stopPropagation()}>
             <div className="ds-overlay-head">
               <p className="ds-overlay-title">Chapters</p>
@@ -1029,10 +1041,9 @@ export default function ScrollyStory({ story }) {
               ))}
             </div>
           </div>
-        </div>
-      ) : null}
-      {zoomOpen && chapters[zoomChapter ?? active] ? (
-        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Stage zoom" onClick={closeZoom} onKeyDown={trapTab}>
+        </div>, document.body) : null}
+      {zoomOpen && chapters[zoomChapter ?? active] && typeof document !== 'undefined' ? createPortal(
+        <div className="deh-scrolly ds-overlay" role="dialog" aria-modal="true" aria-label="Stage zoom" onClick={closeZoom} onKeyDown={trapTab}>
           <div className="ds-overlay-card ds-zoom-card" onClick={(e) => e.stopPropagation()}>
             <div className="ds-overlay-head">
               <p className="ds-overlay-title">{chapters[zoomChapter ?? active].heading}</p>
@@ -1042,8 +1053,7 @@ export default function ScrollyStory({ story }) {
               <figure className="ds-stage ds-active"><Stage stage={chapters[zoomChapter ?? active].stage} /></figure>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>, document.body) : null}
     </section>
   );
 }

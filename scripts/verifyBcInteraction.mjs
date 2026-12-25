@@ -306,7 +306,7 @@ async function runRegular(browser, base, vp) {
     const toolsFit = await page.evaluate(() => {
       const panel = document.querySelector('[data-auto-story]');
       const pr = panel.getBoundingClientRect();
-      const btns = [...panel.querySelectorAll('.auto-story-tools button')];
+      const btns = [...panel.querySelectorAll('.auto-story-tools button')].filter(b=>b.getBoundingClientRect().height>0);
       return {
         n: btns.length,
         allInside: btns.every((b) => { const r = b.getBoundingClientRect();
