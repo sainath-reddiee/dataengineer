@@ -149,8 +149,9 @@ article as written, and it yields to a registered story.
 2. **SSG static stack** — `scripts/generateStaticPagesIncremental.js`
    (`loadScrollyStory` → `injectStaticScrolly`) inlines the full story as
    static figures after the anchor heading, with `scrolly.css` inlined.
-   No-JS, SEO, reader mode, print and reduced-motion readers get the
-   complete story. The story JSON rides `pageData` into the incremental
+   No-JS, SEO, reader mode and print readers get the
+   complete story. Reduced-motion readers enhance to the same single
+   sticky panel with instant swaps (no transitions/count-up). The story JSON rides `pageData` into the incremental
    cache hash, so editing a story rebuilds exactly that page.
 3. **React gate** — `ScrollyGate` in `src/pages/ArticlePage.jsx` cuts the
    static section out of the article HTML and re-renders it verbatim, then
@@ -158,19 +159,21 @@ article as written, and it yields to a registered story.
    when the story is within 1200px of the viewport. Flagships also
    preload engine + JSON at idle after mount (shared cached import, so
    the enhancement is ready before arrival; minis stay near-viewport
-   only). On mobile (≤899px) the near-viewport load fires immediately —
-   no `requestIdleCallback` delay, which can starve on a busy phone;
-   desktop defers to idle. Non-story articles load zero scrolly JS
+   only) and mounts it. The near-viewport load fires immediately on
+   every viewport (1200px rootMargin already keeps it off first paint).
+   Non-story articles load zero scrolly JS
    beyond the registry.
 4. **Engine** — Concept-8 single sticky stage container (stacked
    layers morph in place; active chapter from chapter positions, so
    it never freezes a chapter late), dot nav with numerals + full
-   wrapping chapter title, KPI count-up. Mobile pinned stack
-   (dots + sheet) totals <=42svh.
-   Reduced motion / no `IntersectionObserver` / chunk failure → static
-   stack stays (live-WP path renders the JSON statically, engine never
-   downloaded for reduced-motion readers). The gate never renders an
-   empty div.
+   wrapping chapter title, KPI count-up. Reading-first: mobile starts
+   as a slim peek bar (dots + chapter + Show visual), the sheet expands
+   only on tap (<=36svh + dots), desktop side panel breaks out so the
+   chapter column keeps a readable measure; Show/Hide preference is
+   remembered (`deh-story-panel`, shared with the auto companion).
+   Reduced motion = same panel, instant swaps. No
+   `IntersectionObserver` / chunk failure → static stack stays. The
+   gate never renders an empty div.
 
 Mini-specific behaviour is only: no signpost, no homepage strip
 (`selectHomepageStory` excludes `tier: 'mini'` even if strip fields are
@@ -323,10 +326,11 @@ story file. Examples live in this doc.
   caught locally and must
   not trip the stale-chunk reload. `ScrollyStory` stays out of Vite
   `modulePreload`.
-- **Motion is opt-out by OS.** `prefers-reduced-motion` → static stack,
-  engine not downloaded; flipping the OS setting mid-session tears the
-  enhancement down. No scroll-snap/lock, no nested scroll capture,
-  text stays selectable, print is the stacked layout.
+- **Motion is opt-out by OS.** `prefers-reduced-motion` → same single
+  sticky panel with instant swaps, transitions/count-up off. No
+  scroll-snap/lock, no nested scroll capture, text stays selectable,
+  print is the stacked layout. Panels never block reading: mobile
+  peek-bar default, labelled Show/Hide, preference remembered.
 - **Kill switch.** `SCROLLY_ENABLED = false` in the registry reverts
   every tier-2/3 article to plain (SSG injects nothing, React loads
   nothing, homepage strip hides). No content is lost. The H2 spine

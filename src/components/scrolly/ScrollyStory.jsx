@@ -150,6 +150,11 @@ export default function ScrollyStory({ story }) {
   const stageWrapRef = useRef(null);
   const chapterRefs = useRef([]);
   const [enhanced, setEnhanced] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  // Reading-first (owner, 25 Dec): the visual panel never blocks prose.
+  // Mobile starts as a slim peek bar (dots + chapter + Show visual);
+  // desktop side panel starts open. The reader's choice is remembered.
+  const [panelOpen, setPanelOpen] = useState(true);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const jumpLockRef = useRef(null);
@@ -165,15 +170,20 @@ export default function ScrollyStory({ story }) {
   // Enhance before paint (layout effect) so the static stack never flashes
   // in view; the gate loads this chunk ~1200px before the viewport, so the
   // geometry change to the single-stage layout happens offscreen (CLS 0).
-  // Reduced motion / no IntersectionObserver stays on the static stack.
+  // Reduced motion enhances too — one sticky panel, instant swaps, no
+  // transitions/count-up/smooth scroll (CSS + ds-reduced) — mirroring the
+  // regular-article companion. Only no-IntersectionObserver stays static.
   useLayoutEffect(() => {
     if (!valid || typeof window === 'undefined') return undefined;
     if (!('IntersectionObserver' in window)) return undefined;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches) return undefined;
+    setReducedMotion(motion.matches);
+    let pref = null;
+    try { pref = window.localStorage.getItem('deh-story-panel'); } catch { /* private mode */ }
+    setPanelOpen(pref ? pref === 'open' : !window.matchMedia('(max-width: 899px)').matches);
     setEnhanced(true);
     const onMotionChange = (event) => {
-      if (event.matches) setEnhanced(false);
+      setReducedMotion(event.matches);
     };
     motion.addEventListener?.('change', onMotionChange);
     return () => motion.removeEventListener?.('change', onMotionChange);
@@ -253,7 +263,7 @@ export default function ScrollyStory({ story }) {
       }
       const mobile = window.matchMedia('(max-width: 899px)').matches;
       let line = window.innerHeight * 0.52;
-      if (enhanced && mobile && stageWrapRef.current) {
+      if (enhanced && panelOpen && mobile && stageWrapRef.current) {
         line = stageWrapRef.current.getBoundingClientRect().bottom + 140;
       }
       let next = 0;
@@ -293,11 +303,12 @@ export default function ScrollyStory({ story }) {
       window.removeEventListener('touchmove', cancelLock);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valid, enhanced, chapters.length]);
+  }, [valid, enhanced, panelOpen, chapters.length]);
 
-  // KPI count-up on the active layer only.
+  // KPI count-up on the active layer only (never under reduced motion:
+  // the final value is already the rendered text).
   useEffect(() => {
-    if (!enhanced || !sectionRef.current) return undefined;
+    if (!enhanced || reducedMotion || !sectionRef.current) return undefined;
     const stage = sectionRef.current.querySelector(
       `.ds-stage-layer[data-ds-index="${active}"]`
     );
@@ -335,7 +346,7 @@ export default function ScrollyStory({ story }) {
       document.removeEventListener('visibilitychange', onVisibility);
       finish();
     };
-  }, [enhanced, active]);
+  }, [enhanced, reducedMotion, active]);
 
   if (!valid) return null;
 
@@ -354,7 +365,7 @@ export default function ScrollyStory({ story }) {
     let targetY;
     if (enhanced) {
       const dotsH = dotsRef.current ? dotsRef.current.offsetHeight : 56;
-      const sheetH = mobile && stageWrapRef.current ? stageWrapRef.current.offsetHeight : 0;
+      const sheetH = mobile && panelOpen && stageWrapRef.current ? stageWrapRef.current.offsetHeight : 0;
       // Scrolling down hides the site header; scrolling up reveals it.
       // Aim for the offset that will actually be in force on arrival.
       const headerOffset = chapterTop > window.scrollY + 80 ? 0 : headerH;
@@ -388,7 +399,7 @@ export default function ScrollyStory({ story }) {
   return (
     <section
       ref={sectionRef}
-      className={`deh-scrolly${enhanced ? ' ds-anim' : ''}`}
+      className={`deh-scrolly${enhanced ? ' ds-anim' : ''}${reducedMotion ? ' ds-reduced' : ''}${enhanced && !panelOpen ? ' ds-closed' : ''}`}
       data-scrolly-story={story.slug}
       aria-label={story.title ? String(story.title) : 'Scrollytelling story'}
     >
@@ -427,6 +438,23 @@ export default function ScrollyStory({ story }) {
             {chapters[active]?.heading || ''}
           </span>
         </span>
+        {enhanced ? (
+          <button
+            type="button"
+            className="ds-toggle"
+            aria-expanded={panelOpen}
+            aria-label={panelOpen ? 'Hide story visual' : 'Show story visual'}
+            onClick={() => {
+              const next = !panelOpen;
+              setPanelOpen(next);
+              try {
+                window.localStorage.setItem('deh-story-panel', next ? 'open' : 'closed');
+              } catch { /* private mode */ }
+            }}
+          >
+            {panelOpen ? 'Hide visual' : 'Show visual'}
+          </button>
+        ) : null}
         <span className="ds-progress-track" aria-hidden="true">
           <span className="ds-progress-fill" />
         </span>

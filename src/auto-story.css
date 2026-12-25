@@ -27,7 +27,7 @@
   z-index: 30; /* under header z-40, above prose */
   display: flex;
   flex-direction: column;
-  height: min(340px, 52dvh);
+  height: min(320px, 46dvh);
   margin: 0 0 1.75rem;
   padding: 0.7rem 0.9rem 0.55rem;
   background: var(--as-panel);
@@ -58,21 +58,36 @@ html.dark .auto-story { --as-rust: #e2a487; }
   pointer-events: none;
 }
 .auto-story-host > .auto-story { margin: 0; pointer-events: auto; }
+/* Reading-first (owner, 25 Dec): below the side-companion width the
+   panel is a slim peek bar by default — prose is never covered by a
+   half-viewport sheet. It expands only on tap (preference remembered
+   by the engine); expanded height is capped well under half the
+   viewport. The shell renders collapsed below 1180px from first paint
+   (no reserved expanded gap, no shift when the engine lands). */
 @media (max-width: 1179px) {
-  .article-spread:has(> .auto-story-host) > .article-spread-body {
-    padding-top: calc(min(340px, 52dvh) + 1.75rem);
+  .auto-story { height: min(320px, 46dvh); }
+  .auto-story:not(.is-enhanced),
+  .auto-story.is-collapsed { height: auto; }
+  .auto-story:not(.is-enhanced) .auto-story-ticks,
+  .auto-story:not(.is-enhanced) .auto-story-stage,
+  .auto-story:not(.is-enhanced) .auto-story-foot { display: none; }
+  .auto-story:not(.is-enhanced) .auto-story-bar-title {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
-}
-@media (max-width: 640px) {
+  .auto-story:not(.is-enhanced) .auto-story-kicker { display: none; }
   .article-spread:has(> .auto-story-host) > .article-spread-body {
-    padding-top: calc(min(340px, 52dvh) + 1.75rem);
-  }
-}
-/* User-initiated collapse/hide releases the reserved sheet space
-   (input-excluded shift, same as an in-flow panel shrinking). */
-@media (max-width: 1179px) {
-  .article-spread:has(> .auto-story-host .auto-story.is-collapsed) > .article-spread-body {
     padding-top: calc(4.5rem + 1.75rem);
+  }
+  .article-spread:has(> .auto-story-host .auto-story.is-enhanced:not(.is-collapsed):not(.is-hidden)) > .article-spread-body {
+    padding-top: calc(min(320px, 46dvh) + 1.75rem);
   }
   .article-spread:has(> .auto-story-host .auto-story.is-hidden) > .article-spread-body {
     padding-top: 0;
@@ -115,13 +130,31 @@ html.dark .auto-story { --as-rust: #e2a487; }
     align-items: start;
     justify-content: center;
   }
+  /* In-body code/table breakout (784px centred on the 42rem prose
+     column) extends ~56px into the right gutter — under the sticky
+     companion, which starts 2rem from the prose (live defect: ch3
+     snippet covered by the panel). When a companion is present the
+     breakout extends LEFT only; its right edge stays flush with the
+     prose column, clear of the panel. */
+  .article-spread:has(> .auto-story-host) .article-content figure.article-code,
+  .article-spread:has(> .auto-story-host) .article-content > pre,
+  .article-spread:has(> .auto-story-host) .article-content .u2-table-frame,
+  .article-spread:has(> .auto-story-host) .article-content > table,
+  .article-spread:has(> .auto-story) .article-content figure.article-code,
+  .article-spread:has(> .auto-story) .article-content > pre,
+  .article-spread:has(> .auto-story) .article-content .u2-table-frame,
+  .article-spread:has(> .auto-story) .article-content > table {
+    width: min(var(--deh-breakout, 784px), calc(100% + 56px));
+    margin-left: calc(100% - min(var(--deh-breakout, 784px), calc(100% + 56px)));
+    margin-right: 0;
+  }
 }
 /* Mobile sticky sheet: opaque, capped so prose keeps the majority
    of the viewport; collapse shrinks it to the bar below. */
 @media (max-width: 640px) {
   /* 340px/52dvh: at 300px the stage artifact clipped to a sliver
      under a two-line title (final screenshot audit, 25 Dec). */
-  .auto-story { height: min(340px, 52dvh); padding: 0.55rem 0.75rem 0.4rem; }
+  .auto-story { height: min(320px, 46dvh); padding: 0.55rem 0.75rem 0.4rem; }
 }
 
 /* Collapsed: slim bar (kicker + full wrapping chapter title + count).
@@ -181,6 +214,21 @@ html.dark .auto-story { --as-rust: #e2a487; }
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+/* Clear labelled toggle: the reader always sees how to get the visual
+   back / put it away (engine swaps Show/Hide text). */
+.auto-story-collapse {
+  width: auto;
+  min-width: 64px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--as-border);
+  border-radius: 999px;
+  background: var(--as-band);
+  color: var(--as-rust);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .auto-story-hide { margin-right: -0.55rem; }
 /* No dead controls without JS, and no shift when the engine lands. */
@@ -301,8 +349,9 @@ html.dark .auto-story { --as-rust: #e2a487; }
   line-height: 1.6;
   color: var(--deh-ink-body, #33302b);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  /* No mask-image here: iOS Safari composites masked sticky/transformed
+     layers as a solid black rectangle (phone defect, 25 Dec — visual
+     area black ch01-04, transient glimpse then black). Clip plainly. */
 }
 .auto-story-num { color: var(--as-rust); font-variant-numeric: tabular-nums; }
 
@@ -322,8 +371,9 @@ html.dark .auto-story { --as-rust: #e2a487; }
   overflow: hidden;
   font-size: 13px;
   line-height: 1.5;
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
-  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+  background: var(--as-band);
+  color: var(--as-ink);
+  /* mask-image removed — iOS black-rectangle compositing bug, above. */
 }
 .auto-story-artifact > * { margin: auto 0 !important; max-width: 100%; width: 100%; }
 .auto-story-artifact figure { margin: 0; }
@@ -344,7 +394,17 @@ html.dark .auto-story { --as-rust: #e2a487; }
   text-align: left;
   color: var(--as-muted);
 }
+/* The clone lives inside .article-content, so the desktop code-breakout
+   rule (784px, negative margins, index.css) and the max-content line
+   rows would widen it past the panel and clip at the right edge
+   (live defect: "import sqlite…" cut off). Pin the clone to the panel
+   and wrap every line inside it. */
+.auto-story-artifact figure.article-code,
 .auto-story-artifact .article-code {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
   background: #181715;
   border: 1px solid #2e2b26;
   border-top: 2px solid #b4441f;
@@ -352,6 +412,37 @@ html.dark .auto-story { --as-rust: #e2a487; }
   overflow: hidden;
   color: #e8e2d4;
 }
+.auto-story-artifact .article-code-pre {
+  overflow: hidden !important;
+  max-height: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+.auto-story-artifact .article-code-pre code,
+.auto-story-artifact pre code {
+  display: block;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.auto-story-artifact .article-code-line {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  padding-right: 0.7rem;
+}
+.auto-story-artifact .article-code-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.auto-story-artifact .article-code-expand,
+.auto-story-artifact .article-code-actions { display: none !important; }
 .auto-story-artifact .article-code-bar {
   display: flex;
   gap: 0.6rem;

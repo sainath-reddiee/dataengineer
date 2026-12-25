@@ -83,8 +83,8 @@ hard(
   /chunk_reload_at/.test(articlePage)
 );
 hard(
-  'reduced-motion + static HTML never loads engine',
-  /reduced && staticHtml/.test(articlePage)
+  'reduced-motion enhances to single sticky panel (instant swaps, no static stack)',
+  /deh-story-panel/.test(articlePage) === false && /ds-reduced/.test(read('src/components/scrolly/ScrollyStory.jsx') || '') && !/reduced && staticHtml/.test(articlePage)
 );
 
 // ---- Chunk wiring: Vite modulePreload exclusion ---------------------------
@@ -97,7 +97,7 @@ hard(
 // ---- SSG wiring ------------------------------------------------------------
 const ssg = read('scripts/generateStaticPagesIncremental.js') || '';
 const templateVersion = Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1] || 0);
-hard(`SSG template version >= 43 (found ${templateVersion || 'none'})`, templateVersion >= 43);
+hard(`SSG template version >= 44 (found ${templateVersion || 'none'})`, templateVersion >= 44);
 hard('SSG imports registry meta', /from '\.\.\/src\/data\/scrolly\/index\.js'/.test(ssg));
 hard('SSG inject is try/catch-wrapped', /function injectStaticScrolly[\s\S]{0,200}try \{/.test(ssg));
 hard('SSG story JSON rides pageData into cache hash', /scrollyStory:/.test(ssg));

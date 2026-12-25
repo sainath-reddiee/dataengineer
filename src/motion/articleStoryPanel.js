@@ -95,6 +95,32 @@ export function initArticleStoryPanel(root, opts = {}) {
   panel.dataset.autoStoryInit = '1';
   panel.classList.add('is-enhanced');
 
+  // Reading-first (owner, 25 Dec): the sticky sheet must never block
+  // prose. Below the side-companion width it starts as a slim peek bar
+  // (chapter title + count + Show) and expands only on tap; the
+  // reader's open/closed choice is remembered across articles.
+  // Desktop side companion (>=1180px, prose measure untouched) starts
+  // open unless the reader closed it before.
+  const PREF_KEY = 'deh-story-panel';
+  const readPref = () => {
+    try { return window.localStorage.getItem(PREF_KEY); } catch { return null; }
+  };
+  const writePref = (value) => {
+    try { window.localStorage.setItem(PREF_KEY, value); } catch { /* private mode */ }
+  };
+  const collapseBtn = panel.querySelector('[data-auto-story-collapse]');
+  const applyCollapsed = (collapsed) => {
+    panel.classList.toggle('is-collapsed', collapsed);
+    if (collapseBtn) {
+      collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+      collapseBtn.setAttribute('aria-label', collapsed ? 'Show story visual' : 'Hide story visual');
+      const icon = collapseBtn.querySelector('span');
+      if (icon) icon.textContent = collapsed ? 'Show' : 'Hide';
+    }
+  };
+  const pref = readPref();
+  applyCollapsed(pref ? pref !== 'open' : window.innerWidth < 1180);
+
   const total = headings.length;
   const artifacts = new Map($$(doc, '[data-auto-story-stage]')
     .map((el) => [Number(el.dataset.autoStoryStage), el]));
@@ -309,14 +335,16 @@ export function initArticleStoryPanel(root, opts = {}) {
   const onPanelClick = (event) => {
     const collapse = event.target.closest?.('[data-auto-story-collapse]');
     if (collapse) {
-      const collapsed = panel.classList.toggle('is-collapsed');
-      collapse.setAttribute('aria-expanded', String(!collapsed));
-      collapse.setAttribute('aria-label', collapsed ? 'Expand story companion' : 'Collapse story companion');
+      const collapsed = !panel.classList.contains('is-collapsed');
+      applyCollapsed(collapsed);
+      writePref(collapsed ? 'closed' : 'open');
       syncOffset();
+      queueSweep();
       return;
     }
     if (event.target.closest?.('[data-auto-story-hide]')) {
       panel.classList.add('is-hidden');
+      writePref('closed');
       syncOffset();
       return;
     }

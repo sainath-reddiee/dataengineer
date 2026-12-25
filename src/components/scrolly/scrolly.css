@@ -144,14 +144,21 @@ html.dark .deh-scrolly {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Static SSG dots are plain <i> circles; React dots are numbered. */
+/* Static SSG dots are plain <i> circles; React dots are numbered.
+   The first SSG dot ships aria-current so the pre-enhancement / no-JS
+   bar already shows a filled active state, never five hollow dots. */
 .deh-scrolly .ds-dot i {
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 1.5px solid var(--ds-faint);
   background: transparent;
+}
+.deh-scrolly .ds-dot[aria-current="true"] i {
+  background: var(--ds-rust);
+  border-color: var(--ds-rust);
+  box-shadow: 0 0 0 4px var(--ds-rust-tint);
 }
 .deh-scrolly .ds-dot-num {
   display: inline-flex;
@@ -180,6 +187,8 @@ html.dark .deh-scrolly {
   border-color: var(--ds-rust);
   color: var(--ds-panel);
   transform: scale(1.18);
+  box-shadow: 0 0 0 4px var(--ds-rust-tint);
+  font-weight: 800;
 }
 .deh-scrolly .ds-dot:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
 .deh-scrolly .ds-progress-label {
@@ -210,6 +219,33 @@ html.dark .deh-scrolly {
   overflow-wrap: anywhere;
 }
 /* Progress track rides the bar's bottom edge (absolute: no layout cost). */
+/* Reading-first toggle: clear labelled pill in the peek bar. */
+.deh-scrolly .ds-toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-panel);
+  color: var(--ds-rust);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.deh-scrolly .ds-toggle:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
+/* Closed: peek bar only. No stage, no pacing gaps, chapters are plain
+   readable prose at full measure — nothing covers or slices text. */
+.deh-scrolly.ds-closed .ds-stagewrap { display: none !important; }
+.deh-scrolly.ds-closed .ds-layout { display: block !important; }
+.deh-scrolly.ds-closed .ds-chapter {
+  min-height: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  padding: 1.25rem 0 0.5rem;
+}
 .deh-scrolly .ds-progress-track {
   position: absolute;
   left: 0;
@@ -535,14 +571,22 @@ html.dark .deh-scrolly {
     margin: 0;
     min-height: var(--ds-panel-h);
   }
-  /* Animated: chapters left, single sticky panel right. Chapter pacing
-     matches the old static row height, so total height is preserved. */
+  /* Animated: chapters left, single sticky panel right. The layout
+     breaks out of the 42rem prose column (centred, viewport-capped)
+     so the chapter column keeps a readable measure (~380px+) instead
+     of being squeezed to ~290px beside the panel. */
   .deh-scrolly.ds-anim .ds-layout {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.23fr);
-    column-gap: 1.75rem;
+    grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+    column-gap: 2rem;
     align-items: start;
     margin-top: 1rem;
+    width: min(1080px, calc(100vw - 48px));
+    margin-left: calc((100% - min(1080px, calc(100vw - 48px))) / 2);
+  }
+  .deh-scrolly.ds-anim.ds-closed .ds-layout {
+    width: auto;
+    margin-left: 0;
   }
   .deh-scrolly.ds-anim .ds-chapters { grid-column: 1; min-width: 0; }
   .deh-scrolly.ds-anim .ds-chapter {
@@ -655,7 +699,7 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-stagewrap {
     order: -1;
     top: calc(var(--ds-top) + var(--ds-dots-live));
-    height: clamp(264px, calc(42svh - var(--ds-dots-live)), 330px);
+    height: clamp(240px, calc(36svh - var(--ds-dots-live)), 300px);
     margin: 0 calc(-1 * var(--ds-pad-x));
     padding: 0 var(--ds-pad-x);
     background-color: var(--ds-band);
@@ -674,7 +718,7 @@ html.dark .deh-scrolly {
   }
   .deh-scrolly.ds-anim .ds-chapters { min-width: 0; }
   .deh-scrolly.ds-anim .ds-chapter {
-    min-height: min(52svh, calc(100svh - 42svh - 72px));
+    min-height: min(58svh, calc(100svh - 36svh - 72px));
     padding: 1.25rem 0 1rem;
   }
   /* Compact stage vocabulary so every layer fits the sheet whole.
@@ -709,34 +753,24 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-bar-track { height: 12px; }
 }
 
-/* Reduced motion: static layout instantly and silently. JS also refuses
-   to add .ds-anim; this is the belt to that braces — if .ds-anim is
-   somehow present, unstick everything and stack every layer complete. */
+/* Reduced motion: SAME single sticky panel, instant swaps — transitions
+   and animations off, chapters fully opaque, no count-up (JS). This
+   mirrors the regular-article companion (auto-story.css) and fixes the
+   live split where reduced-motion readers got five stacked static
+   panels + hollow dots on the flagship while regular articles morphed.
+   The complete static stack remains the no-JS / print form. */
 @media (prefers-reduced-motion: reduce) {
   .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after {
     transition: none !important;
     animation: none !important;
   }
-  .deh-scrolly.ds-anim .ds-dots,
-  .deh-scrolly.ds-anim .ds-stagewrap { position: static; }
-  .deh-scrolly.ds-anim .ds-layout { display: block; }
-  .deh-scrolly.ds-anim .ds-stagewrap { height: auto; }
-  .deh-scrolly.ds-anim .ds-stage-layer {
-    position: static;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-    overflow: visible;
-    margin: 1rem 0 0.5rem;
-  }
+  .deh-scrolly.ds-anim .ds-stage-layer { transform: none !important; }
   .deh-scrolly.ds-anim .ds-chapter {
     opacity: 1 !important;
     transform: none !important;
-    min-height: 0;
   }
   .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi,
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill {
+  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi {
     opacity: 1 !important;
     transform: none !important;
   }

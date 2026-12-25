@@ -579,35 +579,41 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   const [fallbackStory, setFallbackStory] = useState(null);
   const [fallbackFailed, setFallbackFailed] = useState(false);
   // Static-only failsafe, decided before first paint so the reserved
-  // placeholder never renders for these readers: reduced motion or no
-  // IntersectionObserver. Static HTML (SSG path) stays as the finished
-  // experience; on the live path the fallback effect below loads the
-  // story JSON and renders it statically.
+  // placeholder never renders for these readers: no
+  // IntersectionObserver only. Reduced motion still enhances to the
+  // ONE sticky panel with instant swaps (transitions off in CSS,
+  // count-up/smooth-scroll off in the engine) — same contract as the
+  // regular-article companion, which morphs instantly under reduced
+  // motion. Refusing the engine there left flagship readers with five
+  // stacked static panels and hollow dots while every regular article
+  // showed a single morphing panel (live defect, 25 Dec).
   const [staticOnly, setStaticOnly] = useState(() => {
     if (typeof window === 'undefined') return false;
-    const reduced = typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return reduced || !('IntersectionObserver' in window);
+    return !('IntersectionObserver' in window);
   });
 
-  // Flagship only: preload engine + story JSON at idle so the morph is
-  // ready before the reader arrives (the static stack is already the
-  // complete story; this only removes the enhancement wait). Minis
-  // stay strictly near-viewport. Reduced-motion / no-IO readers never
-  // download the engine, preload included.
+  // Flagship only: preload engine + story JSON at idle AND mount it, so
+  // the single sticky panel is in place before the reader arrives
+  // (cache-warming alone left the static stack on screen until the
+  // near-viewport gate fired). Minis stay strictly near-viewport.
+  // No-IO readers never download the engine, preload included.
   useEffect(() => {
     if (meta.tier === 'mini' || staticOnly || loaded) return undefined;
-    const reduced = typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !('IntersectionObserver' in window)) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+    let cancelled = false;
     let idleId = 0;
-    const preload = () => { loadScrolly(meta).catch(() => {}); };
+    const preload = () => {
+      loadScrolly(meta)
+        .then((result) => { if (!cancelled) setLoaded(result); })
+        .catch(() => {});
+    };
     if ('requestIdleCallback' in window) {
       idleId = window.requestIdleCallback(preload, { timeout: 2000 });
     } else {
       idleId = window.setTimeout(preload, 300);
     }
     return () => {
+      cancelled = true;
       if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
       window.clearTimeout(idleId);
     };
@@ -616,19 +622,12 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   useEffect(() => {
     const host = hostRef.current;
     if (!host || loaded || failed || staticOnly) return undefined;
-    // Reduced motion never downloads the engine, with or without static
-    // HTML: the SSG stacked figures are the finished experience, and on
-    // the live path the fallback effect renders the story statically.
-    const reduced = typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced && staticHtml) { setStaticOnly(true); return undefined; }
-    if (reduced) { setStaticOnly(true); return undefined; }
-    // No IntersectionObserver: same static-only failsafe — never leave
+    // No IntersectionObserver: static-only failsafe — never leave
     // the blank reserved-geometry placeholder on the live path.
+    // (Reduced motion enhances with instant swaps; see staticOnly.)
     if (!('IntersectionObserver' in window)) { setStaticOnly(true); return undefined; }
 
     let cancelled = false;
-    let idleId = 0;
     const load = async () => {
       try {
         const result = await loadScrolly(meta);
@@ -645,18 +644,12 @@ const ScrollyGate = ({ meta, staticHtml }) => {
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        // Mobile: load immediately — requestIdleCallback can starve on
-        // a busy phone and the reader is already approaching the story.
-        // Desktop defers to idle so the engine never competes with paint.
-        const isMobile = typeof window.matchMedia === 'function' &&
-          window.matchMedia('(max-width: 899px)').matches;
-        if (isMobile) {
-          load();
-        } else if ('requestIdleCallback' in window) {
-          idleId = window.requestIdleCallback(load, { timeout: 800 });
-        } else {
-          idleId = window.setTimeout(load, 200);
-        }
+        // Load immediately on every viewport: the 1200px rootMargin
+        // already keeps the engine off the first-paint path, and the
+        // old desktop idle defer left the static stack (5 panels,
+        // hollow dots) on screen for readers who arrived by anchor
+        // jump or fast scroll (live defect, 25 Dec).
+        load();
       },
       { rootMargin: '1200px 0px' }
     );
@@ -664,10 +657,6 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     return () => {
       cancelled = true;
       observer.disconnect();
-      if (idleId) {
-        if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-        window.clearTimeout(idleId);
-      }
     };
   }, [meta, staticHtml, loaded, failed, staticOnly]);
 
@@ -725,6 +714,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
         ref={hostRef}
         id={hostId}
         className="scroll-mt-24"
+        data-scrolly-failed={failed ? 'true' : undefined}
         dangerouslySetInnerHTML={{ __html: staticHtml }}
       />
     );
