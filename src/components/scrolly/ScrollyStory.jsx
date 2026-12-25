@@ -379,6 +379,13 @@ export default function ScrollyStory({ story }) {
       if (mode !== 'story') note('✦ Story — Esc exits · place kept');
     }
     try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
+    // URL is state: mode writes sync ?mode= (diagram/chapter kept).
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', next);
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
+    document.documentElement.classList.toggle('deh-boot-story', next === 'story');
   };
   useLayoutEffect(() => {
     if (modeAnchorRef.current == null) return;
@@ -424,7 +431,7 @@ export default function ScrollyStory({ story }) {
   // Living Diagram: orthogonal opt-in beside Read/Story and in
   // tools; engine lazy-imported only on toggle/&diagram=1. Esc
   // closes the diagram first (engine capture handler), then Story.
-  const toggleDiagram = async (forceOpen, chapter) => {
+  const toggleDiagram = async (forceOpen, chapter, land = false) => {
     window.__dehDiagramWanted = false;
     try {
       diagramModRef.current = diagramModRef.current
@@ -432,7 +439,7 @@ export default function ScrollyStory({ story }) {
       const host = diagramHostRef.current;
       if (!host) return;
       const open = forceOpen
-        ? diagramModRef.current.openLivingDiagram(host, { surface: 'registry', chapter })
+        ? diagramModRef.current.openLivingDiagram(host, { surface: 'registry', chapter, land })
         : diagramModRef.current.toggleLivingDiagram(host, { surface: 'registry', chapter });
       setDiagramOpen(open);
     } catch (err) {
@@ -454,7 +461,7 @@ export default function ScrollyStory({ story }) {
     if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
       const chapter = Number(params.get('chapter'))
         || Number((window.location.hash.match(/#chapter-(\d+)/) || [])[1]) || undefined;
-      toggleDiagram(true, chapter);
+      toggleDiagram(true, chapter, params.get('diagram') === '1');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enhanced]);
@@ -534,6 +541,12 @@ export default function ScrollyStory({ story }) {
   // the deeplink chapter; a reader gesture cancels the retries.
   useEffect(() => {
     if (!enhanced || deeplinkRef.current == null) return undefined;
+    // Diagram deeplink lands the diagram in view, not the chapter
+    // heading (heading landing left it off-screen above).
+    if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+      deeplinkRef.current = null;
+      return undefined;
+    }
     const idx = deeplinkRef.current;
     let cancelled = false;
     const onGesture = () => { cancelled = true; deeplinkRef.current = null; };
@@ -564,6 +577,10 @@ export default function ScrollyStory({ story }) {
       const m = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
       if (!m) return;
       const idx = Math.min(chapters.length - 1, Math.max(0, Number(m[1]) - 1));
+      if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+        toggleDiagram(true, idx + 1, true);
+        return;
+      }
       if (mode !== 'story') { setMode('story'); setPanelOpen(true); }
       deeplinkRef.current = idx;
       jumpTo(idx, { instant: true });

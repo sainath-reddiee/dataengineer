@@ -693,3 +693,21 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
    Engine CSS (livingDiagram.css) loads with the lazy chunk on opt-in. */
 .living-diagram-host{display:none}
 .living-diagram-host.is-open{display:block;margin:0 0 18px}
+
+/* Living Diagram open: pinned companion pauses non-sticky so it can
+   never overlap diagram toolbar/canvas/selected node, and mode
+   buttons never slide under Hide (25 Dec phone defects). Restored
+   on close. Desktop side companion (>=1180) is in its own column. */
+body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
+@media (max-width:1179px){
+  body.deh-diagram-open .article-spread:has(> .auto-story-host .auto-story.is-story-open) > .article-spread-body{padding-top:0}
+}
+/* Hide/Show pill geometry: global button min-height stretched it. */
+.auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px;flex:none}
+.auto-story-hide{width:44px;min-width:44px;max-width:44px;aspect-ratio:1}
+/* Pre-hydration boot state (html.deh-boot-story / deh-boot-diagram
+   set pre-paint from URL+preference): no Read flash when Story or
+   Diagram was requested/restored. Engine classes take over on init. */
+html.deh-boot-story .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1B1A17)}
+html.deh-boot-story .auto-mode-bar [data-auto-mode="story"]{background:#a63d17;border-color:#a63d17;color:#fff}
+html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}

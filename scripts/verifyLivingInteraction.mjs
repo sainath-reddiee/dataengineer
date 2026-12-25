@@ -87,7 +87,12 @@ async function setupPage(page, vp, base, requests) {
 async function tapEl(page, vp, handle) {
   await handle.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    if (r.top < 120 || r.bottom > innerHeight) window.scrollBy({ top: r.top - innerHeight * 0.45, behavior: 'instant' });
+    const centre = r.top + r.height / 2;
+    // Centre the target: below-fold/cookie-banner tap points missed
+    // node/mini-map taps even though controls were reachable.
+    if (centre < 140 || centre > innerHeight - 180) {
+      window.scrollBy({ top: centre - innerHeight * 0.4, behavior: 'instant' });
+    }
   });
   await sleep(250);
   if (vp.isMobile) await handle.tap(); else await handle.click();
@@ -116,6 +121,45 @@ const state = (page) => page.evaluate(() => {
       || !!document.querySelector('.deh-scrolly.ds-anim'),
     scrollY: window.scrollY,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
+    url: window.location.href,
+    bootStory: document.documentElement.classList.contains('deh-boot-story'),
+    bootDiagram: document.documentElement.classList.contains('deh-boot-diagram'),
+    dotWH: [...document.querySelectorAll('.ld-dot')].map((d) => {
+      const r = d.getBoundingClientRect(); return [r.width, r.height];
+    }),
+    geom: (() => {
+      const rect = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right,
+          width: r.width, height: r.height };
+      };
+      const overlaps = (a, b) => !!a && !!b && a.left < b.right && b.left < a.right
+        && a.top < b.bottom && b.top < a.bottom;
+      const hostR = rect(host);
+      const vpR = rect(viewport);
+      const barR = rect(document.querySelector('.ld-bar'));
+      const selR = rect(sel);
+      const companionR = rect(document.querySelector('.auto-story.is-story-open')
+        || document.querySelector('.deh-scrolly.ds-anim .ds-stagewrap'));
+      const dotsR = rect(document.querySelector('.deh-scrolly.ds-anim .ds-dots'));
+      const hideR = rect(document.querySelector('.auto-story-collapse')
+        || [...document.querySelectorAll('.ds-tools .ds-toggle')]
+          .find((b) => /^(Hide|Show)$/.test(b.textContent.trim())));
+      const modeBtns = [...document.querySelectorAll('[data-auto-mode], .ds-mode button')]
+        .map(rect).filter(Boolean);
+      return {
+        host: hostR, viewport: vpR, bar: barR, sel: selR,
+        selCentreDelta: selR && vpR
+          ? Math.abs((selR.left + selR.right) / 2 - (vpR.left + vpR.right) / 2) : 9999,
+        selInside: !!selR && !!vpR && selR.left >= vpR.left - 1 && selR.right <= vpR.right + 1
+          && selR.top >= vpR.top - 1 && selR.bottom <= vpR.bottom + 1,
+        companionOverlapsDiagram: overlaps(companionR, barR) || overlaps(companionR, vpR)
+          || overlaps(dotsR, barR) || overlaps(dotsR, vpR),
+        modeOverlapsHide: modeBtns.some((r) => overlaps(r, hideR)),
+        hideWH: hideR ? [hideR.width, hideR.height] : null,
+      };
+    })(),
   };
 });
 async function swipe(page, x1, y1, x2, y2) {
@@ -164,6 +208,10 @@ async function runSurface(browser, base, vp, surface, route) {
     check(scope, 'pan surface touch-action pan-y (no scroll trap)', s.touchAction === 'pan-y', s.touchAction);
     check(scope, 'mini-map dots >= 24px tap targets', s.dots.length === s.nodes && Math.min(...s.dots) >= 24, `min=${Math.min(...s.dots)}`);
     check(scope, 'bar controls >= 44px', Math.min(...s.controls) >= 44, `min=${Math.min(...s.controls)}`);
+    check(scope, 'mini-map dots square circles (no ovals)',
+      s.dotWH.every(([w, h]) => Math.abs(w - h) <= 1 && w >= 40),
+      JSON.stringify(s.dotWH));
+    check(scope, 'URL syncs diagram=1 on open', s.url.includes('diagram=1'), s.url);
     await shot(page, scope, 'diagram-open');
     // Node tap -> chapter card.
     const node2 = (await page.$$('.ld-node'))[1];
@@ -172,6 +220,11 @@ async function runSurface(browser, base, vp, surface, route) {
     await sleep(300);
     s = await state(page);
     check(scope, 'tap node 2 opens its chapter card', s.cardTitle === node2Title, s.cardKicker);
+    await sleep(700); // camera animation settles
+    s = await state(page);
+    check(scope, 'selected node centred + fully inside canvas',
+      s.geom.selInside && s.geom.selCentreDelta <= 48,
+      `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await shot(page, scope, 'node-card');
     // Horizontal pan.
     const vpBox = await (await page.$('[data-ld-viewport]')).boundingBox();
@@ -193,6 +246,10 @@ async function runSurface(browser, base, vp, surface, route) {
     await sleep(200);
     s = await state(page);
     check(scope, 'zoom + increases scale', s.scale > scaleBefore, `${scaleBefore} -> ${s.scale}`);
+    await sleep(700);
+    s = await state(page);
+    check(scope, 'zoom centres selected node', s.geom.selInside && s.geom.selCentreDelta <= 48,
+      `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await tapEl(page, vp, await page.$('[data-ld-reset]'));
     await sleep(200);
     // Mini-map select chapter 3.
@@ -200,6 +257,9 @@ async function runSurface(browser, base, vp, surface, route) {
     await sleep(400);
     s = await state(page);
     check(scope, 'mini-map dot selects chapter 3', s.selectedLabel.startsWith('Chapter 3:'), s.selectedLabel);
+    check(scope, 'mini-map select centres node + URL chapter sync',
+      s.geom.selInside && s.geom.selCentreDelta <= 48 && s.url.includes('chapter=3'),
+      `delta=${Math.round(s.geom.selCentreDelta)} url=${s.url}`);
     // Replay from chapter 1: advances, stop resets label.
     await tapEl(page, vp, (await page.$$('.ld-dot'))[0]);
     await sleep(300);
@@ -236,14 +296,25 @@ async function runSurface(browser, base, vp, surface, route) {
     s = await state(page);
     check(scope, 'Story + diagram both open (orthogonal)', s.storyOpen && s.hostOpen,
       `story=${s.storyOpen} diagram=${s.hostOpen}`);
+    check(scope, 'URL syncs mode=story', s.url.includes('mode=story'), s.url);
+    await page.evaluate(() => document.querySelector('[data-living-diagram-host]')
+      ?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await sleep(400);
+    s = await state(page);
+    check(scope, 'companion/dots never overlap diagram toolbar/canvas',
+      !s.geom.companionOverlapsDiagram, JSON.stringify(s.geom.companionOverlapsDiagram));
+    check(scope, 'mode buttons never overlap Hide', !s.geom.modeOverlapsHide);
+    await shot(page, scope, 'story-diagram-stacking');
     await page.keyboard.press('Escape');
     await sleep(300);
     s = await state(page);
     check(scope, 'Esc closes diagram first, Story stays', !s.hostOpen && s.storyOpen);
+    check(scope, 'URL removes diagram on close', !s.url.includes('diagram='), s.url);
     await page.keyboard.press('Escape');
     await sleep(300);
     s = await state(page);
     check(scope, 'second Esc exits Story', !s.storyOpen);
+    check(scope, 'URL syncs mode=read on exit', s.url.includes('mode=read'), s.url);
     check(scope, 'no horizontal overflow', s.overflow <= 1, `overflow=${s.overflow}`);
     // Deeplink: diagram + chapter 2 in Story.
     await page.goto(`${base}${route}?mode=story&chapter=2&diagram=1#chapter-2`,
@@ -252,9 +323,16 @@ async function runSurface(browser, base, vp, surface, route) {
       && document.querySelector('.ld-node.is-selected')?.getAttribute('aria-label')?.startsWith('Chapter 2:'));
     s = await state(page);
     check(scope, 'deeplink &diagram=1 opens selected chapter 2', deep && s.hostOpen, s.selectedLabel);
-    await page.evaluate(() => document.querySelector('[data-living-diagram-host]')
-      ?.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await sleep(400);
+    await sleep(900); // land retries settle; NO manual scroll here
+    s = await state(page);
+    check(scope, 'deeplink lands diagram in view (not heading)',
+      s.geom.host && s.geom.host.top >= -4 && s.geom.host.top < 844
+      && s.geom.bar && s.geom.bar.top >= 0 && s.geom.bar.bottom <= 900,
+      `hostTop=${Math.round(s.geom.host?.top ?? -999)} barTop=${Math.round(s.geom.bar?.top ?? -999)}`);
+    check(scope, 'boot state Story+Diagram (no Read flash)', s.bootStory && s.bootDiagram);
+    check(scope, 'deeplink selected node centred + inside',
+      s.geom.selInside && s.geom.selCentreDelta <= 48,
+      `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await shot(page, scope, 'deeplink');
     check(scope, 'no page errors', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 300));
   } catch (err) {

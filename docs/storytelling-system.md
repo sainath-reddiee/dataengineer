@@ -496,3 +496,13 @@ default, never persisted:
   flagship × 390/1440: Read unchanged + no chunk before opt-in,
   tap/pan/zoom/replay/deeplink/Esc/scroll-through) after a rebuild;
   hard wiring asserts in `verifyMotionSystem.js` + `verifyScrolly.mjs`.
+
+- **Phone defect fixes (v52).** Deeplink `&diagram=1` lands the diagram
+  itself in view (not the chapter heading); while the diagram is open
+  the pinned Story companion/dots pause non-sticky
+  (`body.deh-diagram-open`) so nothing overlaps diagram
+  toolbar/canvas/selected node or mode buttons/Hide; node/mini-map/
+  replay select centres the node and toolbar/keyboard zoom centres the
+  selected node; mini-map dots are true 44px circles; URL syncs
+  mode/diagram/chapter on open/close/select/mode-switch; pre-paint boot
+  classes (`deh-boot-story`/`deh-boot-diagram`) prevent the Read flash.

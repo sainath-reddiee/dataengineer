@@ -161,7 +161,7 @@ export function toggleLivingDiagram(host, opts = {}) {
   if (!instance) instance = build(host, opts);
   if (!instance) return false;
   if (instance.open && !opts.forceOpen) instance.close();
-  else instance.openAt(opts.chapter);
+  else instance.openAt(opts.chapter, !!opts.land);
   return instance.open;
 }
 
@@ -271,7 +271,7 @@ function build(host, opts) {
         + `<span class="ld-node-meta"></span>`;
       btn.querySelector('.ld-node-title').textContent = node.title;
       btn.querySelector('.ld-node-meta').textContent = meta;
-      btn.addEventListener('click', () => { if (!dragMoved) select(i, { camera: false }); });
+      btn.addEventListener('click', () => { if (!dragMoved) select(i, { camera: true }); });
       world.append(btn);
     });
     syncSelection();
@@ -294,10 +294,12 @@ function build(host, opts) {
   function applyCam(animate = false) {
     const vw = viewport.clientWidth; const vh = viewport.clientHeight;
     cam.s = Math.min(2, Math.max(0.8, cam.s));
-    const minX = Math.min(24, vw - worldW * cam.s - 24);
-    cam.x = Math.min(24, Math.max(minX, cam.x));
-    const minY = Math.min(12, vh - WORLD_H * cam.s - 12);
-    cam.y = Math.min(12, Math.max(minY, cam.y));
+    // Loose bounds: every node (incl. first/last, top/bottom zigzag)
+    // must be centreable — the old 24/12 clamps left edge nodes
+    // off-centre and clipped under the companion (25 Dec phone).
+    cam.x = Math.min(vw - 80, Math.max(80 - worldW * cam.s, cam.x));
+    cam.y = Math.min(vh - 60, Math.max(60 - WORLD_H * cam.s, cam.y));
+    viewport.scrollLeft = 0; viewport.scrollTop = 0;
     world.classList.toggle('is-animating', animate && !motionOff());
     world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
     root.dataset.ldScale = cam.s.toFixed(3);
@@ -311,6 +313,15 @@ function build(host, opts) {
   function resetCamera(animate = true) {
     cam.s = window.innerWidth < 640 ? 0.95 : 0.9;
     cameraTo(selected, animate);
+  }
+  // Toolbar/keyboard zoom centres the SELECTED node (viewport-centre
+  // zoom centred whatever happened to be mid-screen, not the detail
+  // card's chapter — live defect). Pinch/wheel keep pointer centre.
+  function zoomSelected(factor) {
+    const p = positions[selected];
+    zoomBy(factor, cam.x + (p.x + NODE_W / 2) * cam.s,
+      cam.y + (p.y + NODE_H / 2) * cam.s);
+    cameraTo(selected);
   }
   function zoomBy(factor, cx, cy) {
     const rect = viewport.getBoundingClientRect();
@@ -460,6 +471,23 @@ function build(host, opts) {
     syncSelection();
     renderCard();
     if (camera) cameraTo(selected);
+    if (api.open) syncUrl(true);
+  }
+  // URL is state: open/select write diagram+chapter, close removes
+  // diagram (mode/chapter kept). replaceState: no hashchange, so
+  // deeplink landing never re-fires from our own writes.
+  function syncUrl(open) {
+    try {
+      const url = new URL(window.location.href);
+      if (open) {
+        url.searchParams.set('diagram', '1');
+        url.searchParams.set('chapter', String(nodes[selected].n));
+        url.hash = `chapter-${nodes[selected].n}`;
+      } else {
+        url.searchParams.delete('diagram');
+      }
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
   }
 
   // Replay: steps nodes with camera follow; stops AT the last node
@@ -483,8 +511,8 @@ function build(host, opts) {
     }, motionOff() ? 900 : 1500);
   }
   replayBtn.addEventListener('click', toggleReplay);
-  root.querySelector('[data-ld-zoom-in]').addEventListener('click', () => zoomBy(1.2));
-  root.querySelector('[data-ld-zoom-out]').addEventListener('click', () => zoomBy(1 / 1.2));
+  root.querySelector('[data-ld-zoom-in]').addEventListener('click', () => zoomSelected(1.2));
+  root.querySelector('[data-ld-zoom-out]').addEventListener('click', () => zoomSelected(1 / 1.2));
   root.querySelector('[data-ld-reset]').addEventListener('click', () => resetCamera());
   root.querySelector('[data-ld-close]').addEventListener('click', () => api.close());
 
@@ -550,8 +578,8 @@ function build(host, opts) {
     else if (k === 'ArrowLeft') { e.preventDefault(); select(selected - 1); }
     else if (k === 'ArrowDown') { e.preventDefault(); cam.y -= 48; applyCam(true); }
     else if (k === 'ArrowUp') { e.preventDefault(); cam.y += 48; applyCam(true); }
-    else if (k === '+' || k === '=') { e.preventDefault(); zoomBy(1.2); }
-    else if (k === '-' || k === '_') { e.preventDefault(); zoomBy(1 / 1.2); }
+    else if (k === '+' || k === '=') { e.preventDefault(); zoomSelected(1.2); }
+    else if (k === '-' || k === '_') { e.preventDefault(); zoomSelected(1 / 1.2); }
     else if (k === '0') { e.preventDefault(); resetCamera(); }
   });
   // Esc closes the diagram BEFORE Story exit: capture phase +
@@ -567,7 +595,7 @@ function build(host, opts) {
 
   const api = {
     host, open: false,
-    openAt(chapter) {
+    openAt(chapter, land = false) {
       host.hidden = false;
       host.classList.add('is-open');
       api.open = true;
@@ -579,6 +607,15 @@ function build(host, opts) {
       select(idx, { camera: false });
       cameraTo(idx, false);
       syncToggles(true);
+      if (land) {
+        // Deeplink lands the DIAGRAM in view (chapter-heading landing
+        // left it off-screen above — live defect). Companion is
+        // paused non-sticky while open, so nothing covers it.
+        const landDiagram = () => host.scrollIntoView({ block: 'start', behavior: 'instant' });
+        landDiagram();
+        requestAnimationFrame(landDiagram);
+        setTimeout(landDiagram, 350);
+      }
     },
     close() {
       stopReplay();
@@ -595,14 +632,20 @@ function build(host, opts) {
       host.replaceChildren();
       host.classList.remove('is-open');
       host.hidden = true;
-      syncToggles(false);
+      syncToggles(false, false);
     },
   };
-  function syncToggles(on) {
+  function syncToggles(on, url = true) {
     for (const btn of $$(doc, '[data-living-diagram-toggle]')) {
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     }
+    // Stacking contract: while the diagram is open the pinned Story
+    // companion/dots pause non-sticky (CSS body.deh-diagram-open) so
+    // they can never overlap diagram toolbar/canvas/selected node or
+    // the mode buttons/Hide on phone.
+    doc.body.classList.toggle('deh-diagram-open', on);
+    if (url) syncUrl(on);
     doc.dispatchEvent(new CustomEvent('deh-living-diagram', { detail: { open: on } }));
   }
   layout();

@@ -410,7 +410,16 @@ export function initArticleStoryPanel(root, opts = {}) {
     panel.classList.toggle('is-story-open', next === 'story');
     panel.classList.toggle('is-hidden', next !== 'story');
     doc.body.classList.toggle('deh-story-mode', next === 'story');
-    if (write) { try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ } }
+    if (write) {
+      try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
+      // URL is state: mode writes sync ?mode= (diagram/chapter kept).
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', next);
+        window.history.replaceState(null, '', url);
+      } catch { /* file:// */ }
+      doc.documentElement.classList.toggle('deh-boot-story', next === 'story');
+    }
     doc.querySelectorAll('[data-auto-mode]').forEach((btn) => {
       const on = btn.dataset.autoMode === next;
       btn.classList.toggle('is-on', on);
@@ -436,13 +445,13 @@ export function initArticleStoryPanel(root, opts = {}) {
   const diagramHost = () => doc.querySelector('[data-living-diagram-host]');
   const setDiagramPressed = (on) => doc.querySelectorAll('[data-living-diagram-toggle]')
     .forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-  async function toggleDiagram(forceOpen, chapter) {
+  async function toggleDiagram(forceOpen, chapter, land = false) {
     const host = diagramHost();
     if (!host) return;
     try {
       diagramMod = diagramMod || await import('./livingDiagram.js');
       if (destroyed) return;
-      if (forceOpen) diagramMod.openLivingDiagram(host, { surface: 'regular', chapter });
+      if (forceOpen) diagramMod.openLivingDiagram(host, { surface: 'regular', chapter, land });
       else diagramMod.toggleLivingDiagram(host, { surface: 'regular', chapter });
     } catch (err) {
       console.warn('[living-diagram] engine failed to load, article unchanged', err);
@@ -582,16 +591,22 @@ export function initArticleStoryPanel(root, opts = {}) {
   };
   const onHashChange = () => {
     const target = parseChapterTarget();
-    if (target != null) runDeeplink(target);
+    if (target == null) return;
+    if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+      toggleDiagram(true, target, true);
+    } else runDeeplink(target);
   };
   window.addEventListener('hashchange', onHashChange);
-  if (initialTarget != null && params.get('mode') !== 'read') runDeeplink(initialTarget);
+  // Diagram deeplink lands the diagram, not the chapter heading
+  // (heading landing left diagram off-screen above).
+  if (initialTarget != null && params.get('mode') !== 'read'
+    && params.get('diagram') !== '1') runDeeplink(initialTarget);
   // &diagram=1 is orthogonal to mode: opens in Read or Story alike,
   // camera on the deeplink chapter. Early tap (pre-engine bootstrap
   // flag) opens the same way.
   if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
     window.__dehDiagramWanted = false; // consumed: never leaks across SPA routes
-    toggleDiagram(true, initialTarget || undefined);
+    toggleDiagram(true, initialTarget || undefined, params.get('diagram') === '1');
   }
 
   return () => {

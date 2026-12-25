@@ -420,6 +420,16 @@ hard('Living: share link carries mode+chapter+diagram',
 hard('Living: nodes capped 3-8, ghost only on verbatim keyword',
   livingEngine.includes('LIVING_DIAGRAM_MAX_NODES = 8')
   && livingEngine.includes('duplicate|fanout|fan-out'));
+hard('Living phone defects: deeplink lands diagram, companion pauses, centre/zoom-selected, URL+boot sync',
+  livingEngine.includes('deh-diagram-open') && livingEngine.includes('zoomSelected')
+  && livingEngine.includes('syncUrl') && livingEngine.includes('landDiagram')
+  && livingCss.includes('aspect-ratio:1')
+  && autoEngine.includes("params.get('diagram') !== '1'")
+  && engine.includes("get('diagram') === '1'")
+  && (read('src/auto-story.css') || '').includes('body.deh-diagram-open')
+  && (read('src/components/scrolly/scrolly.css') || '').includes('body.deh-diagram-open')
+  && (read('index.html') || '').includes('deh-boot-story')
+  && ssg.includes('deh-boot-diagram'));
 hard('Living: verifyLivingInteraction.mjs exists (390+1440, both surfaces)',
   (() => { const h = read('scripts/verifyLivingInteraction.mjs') || '';
     return h.includes('puppeteer') && h.includes('390') && h.includes('1440')
