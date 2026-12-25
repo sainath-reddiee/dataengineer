@@ -68,6 +68,48 @@ export const WEEKLY_ISSUES = {
         "action": "watch"
       }
     ]
+  },
+  "data-stack-weekly-2-inventory-is-not-authority": {
+    "issueNumber": 2,
+    "topAction": "Reconcile every batch: input equals promoted plus quarantined plus deduped, or it does not promote",
+    "items": [
+      {
+        "heading": "Inventory is not authority: discovery lag is a data problem",
+        "platform": "data-platform",
+        "topic": "pipelines",
+        "action": "evaluate"
+      },
+      {
+        "heading": "Concepts as production decisions, not definitions",
+        "platform": "data-platform",
+        "topic": "governance-security",
+        "action": "evaluate"
+      },
+      {
+        "heading": "Data quality splits in two: memory, judgement, and quarantine",
+        "platform": "snowflake",
+        "topic": "data-quality",
+        "action": "act-now"
+      },
+      {
+        "heading": "Orchestration granularity: when one task per model earns its overhead",
+        "platform": "airflow",
+        "topic": "pipelines",
+        "action": "evaluate"
+      },
+      {
+        "heading": "Batch scoring is a table contract before it is a model",
+        "platform": "snowflake",
+        "topic": "semantic-ai",
+        "action": "evaluate"
+      },
+      {
+        "heading": "Cost and career: price the Gold table, and say what you own",
+        "platform": "snowflake",
+        "topic": "releases-pricing",
+        "action": "evaluate"
+      }
+    ]
   }
 };
 

@@ -1,8 +1,8 @@
 {
   "site": "dataengineerhub.blog",
   "description": "Citation catalog for DataEngineer Hub articles: canonical URL, author, dates, summary, explicit takeaways where the article has them, and ready-to-paste citations.",
-  "lastUpdated": "2026-12-24",
-  "totalArticles": 314,
+  "lastUpdated": "2026-12-25",
+  "totalArticles": 315,
   "articlesWithExplicitTakeaways": 58,
   "author": {
     "name": "Sainath Reddy",
@@ -62,6 +62,33 @@
   ],
   "fullCatalog": "https://dataengineerhub.blog/llm-sitemap.json",
   "articles": [
+    {
+      "slug": "data-stack-weekly-2-inventory-is-not-authority",
+      "title": "Data Stack Weekly #2: Inventory Is Not Authority",
+      "url": "https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/",
+      "author": "Sainath Reddy",
+      "authorUrl": "https://dataengineerhub.blog/about/",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "summary": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the…",
+      "categories": [
+        "dbt",
+        "Snowflake"
+      ],
+      "tags": [
+        "Data Stack Weekly",
+        "Data Engineering",
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "citation": {
+        "apa": "Sainath Reddy (2026). Data Stack Weekly #2: Inventory Is Not Authority. DataEngineer Hub. https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/",
+        "markdown": "[Data Stack Weekly #2: Inventory Is Not Authority](https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/) — Sainath Reddy, DataEngineer Hub",
+        "bibtex": "@misc{reddy2026datastackweekly2inventor,\n  author = {Sainath Reddy},\n  title = {Data Stack Weekly #2: Inventory Is Not Authority},\n  year = {2026},\n  howpublished = {DataEngineer Hub},\n  url = {https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/}\n}",
+        "plain": "Sainath Reddy, \"Data Stack Weekly #2: Inventory Is Not Authority\", DataEngineer Hub, 2026. https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/"
+      }
+    },
     {
       "slug": "dbt-mcp-server-snowflake-semantic-layer",
       "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",

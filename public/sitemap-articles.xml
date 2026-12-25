@@ -3,7 +3,15 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/articles/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-featured.svg</image:loc>
+      <image:title>Data Stack Weekly #2: Inventory Is Not Authority</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/</loc>

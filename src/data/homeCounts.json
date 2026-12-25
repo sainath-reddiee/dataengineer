@@ -1,6 +1,18 @@
 {
   "frontPagePosts": [
     {
+      "slug": "data-stack-weekly-2-inventory-is-not-authority",
+      "title": "Data Stack Weekly #2: Inventory Is Not Authority",
+      "excerpt": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.",
+      "date": "2026-12-25T19:30:00",
+      "category": "Articles",
+      "tags": [],
+      "image": "https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-featured.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "7 min read"
+    },
+    {
       "slug": "dbt-mcp-server-snowflake-semantic-layer",
       "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",
       "excerpt": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
@@ -440,42 +452,9 @@
       "imageAlt": "Flow diagram of a SQL query engine: parse the SQL, optimise the plan, execute operators, and return rows.",
       "author": "Sainath Reddy",
       "readTime": "10 min read"
-    },
-    {
-      "slug": "software-defined-assets",
-      "title": "Software-Defined Assets: Orchestrating Around Data, Not Tasks",
-      "excerpt": "Software-defined assets explained: asset-based orchestration in Dagster and Airflow, how assets differ from tasks, lineage and freshness benefits, and when task-based DAGs still win.",
-      "date": "2026-12-20T14:37:00",
-      "category": "Airflow",
-      "tags": [
-        {
-          "slug": "software-defined-assets",
-          "name": "software-defined assets"
-        },
-        {
-          "slug": "dagster",
-          "name": "Dagster"
-        },
-        {
-          "slug": "airflow",
-          "name": "airflow"
-        },
-        {
-          "slug": "orchestration",
-          "name": "orchestration"
-        },
-        {
-          "slug": "data-lineage",
-          "name": "data lineage"
-        }
-      ],
-      "image": "https://dataengineerhub.blog/images/articles/software-defined-assets-hero.svg",
-      "imageAlt": "Software-defined assets: Declare the data, derive the pipeline. Flow: Asset, Dependencies, Materialise, Observe. Original cream and rust diagram.",
-      "author": "Sainath Reddy",
-      "readTime": "9 min read"
     }
   ],
-  "generatedAt": "2026-12-24T14:34:08.118Z",
+  "generatedAt": "2026-12-25T14:02:18.461Z",
   "articles": 314,
   "reference": {
     "concepts": 101,

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#2B2118"/>
+<circle cx="1080" cy="90" r="190" fill="#B44A22" opacity="0.28"/>
+<circle cx="90" cy="560" r="140" fill="#E8D5B5" opacity="0.16"/>
+<text x="80" y="110" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="5" fill="#E8A37C">DATA STACK WEEKLY · #2</text>
+<text x="80" y="235" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#FFFDF7">Inventory is</text>
+<text x="80" y="325" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#FFFDF7">not authority</text>
+<line x1="80" y1="375" x2="260" y2="375" stroke="#B44A22" stroke-width="6" stroke-linecap="round"/>
+<text x="80" y="440" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#E8D5B5">Memory vs judgement in data quality,</text>
+<text x="80" y="480" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#E8D5B5">quarantine runbooks, batch scoring contracts.</text>
+<text x="80" y="560" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#C9B391">dataengineerhub.blog</text>
+<g font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">
+<rect x="820" y="300" width="300" height="62" rx="14" fill="#FBF3E4"/><text x="848" y="340" fill="#2B2118">input = promoted</text>
+<rect x="820" y="382" width="300" height="62" rx="14" fill="#B44A22"/><text x="848" y="422" fill="#FFFDF7">+ quarantined</text>
+<rect x="820" y="464" width="300" height="62" rx="14" fill="#FFFDF7"/><text x="848" y="504" fill="#2B2118">+ deduped</text>
+</g>
+</svg>

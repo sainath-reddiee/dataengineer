@@ -521,9 +521,13 @@ class WordPressAPI {
 
       let rawPosts = includeHeldOut ? posts : this.listablePosts(posts);
       let seedMissing = 0;
-      if (!search && !tag && !featured && !trending) {
+      if (!search && !featured && !trending) {
+        // Tag listings merge seed-only posts too (repo-published Weekly
+        // issues carry the real data-stack-weekly tag id), filtered by tag.
+        const tagIds = tag ? String(tag).split(',').map((t) => Number(t)).filter(Boolean) : null;
         const seed = (await this.getSeedOnlyPosts())
-          .filter((p) => !categoryId || (p.categories || []).includes(Number(categoryId)));
+          .filter((p) => !categoryId || (p.categories || []).includes(Number(categoryId)))
+          .filter((p) => !tagIds || (p.tags || []).some((t) => tagIds.includes(Number(t))));
         seedMissing = seed.length;
         if (page === 1 && seed.length) {
           const have = new Set(rawPosts.map((p) => p.slug));

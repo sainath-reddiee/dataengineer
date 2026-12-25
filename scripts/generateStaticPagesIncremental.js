@@ -1546,7 +1546,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Practitioner take:</strong> written from production experience, with honest cost and breakage notes.</li>
       </ul>
       <h2>Latest issue</h2>
-      <p>Start with <a href="/articles/data-stack-weekly-1-airflow-snowflake-dbt/">Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models</a>, then subscribe with the form on this page so the next issue lands in your inbox on Friday. Every issue links into the deeper <a href="/articles/">articles</a>, <a href="/cheatsheets/">cheat sheets</a> and <a href="/tools/">tools</a> on this site.</p>
+      <p>Start with the latest issue, <a href="/articles/data-stack-weekly-2-inventory-is-not-authority/">Issue #2: Inventory is not authority</a> — gates, quarantine reconciliation and batch scoring as a table contract — then catch up on <a href="/articles/data-stack-weekly-1-airflow-snowflake-dbt/">Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models</a>. Subscribe with the form on this page to get the next issue by email. Every issue links into the deeper <a href="/articles/">articles</a>, <a href="/cheatsheets/">cheat sheets</a> and <a href="/tools/">tools</a> on this site.</p>
       <h2>Inside an issue</h2>
       <ul>
         <li><strong>Top action:</strong> the one change to act on this week, named first.</li>

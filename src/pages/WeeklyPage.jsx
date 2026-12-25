@@ -165,8 +165,8 @@ const WeeklyPage = () => {
                 {!loading && error && !latest && (
                   <p className="mt-6 text-[16px] text-ink-muted">
                     Issues could not load just now. Start with{' '}
-                    <Link to="/articles/data-stack-weekly-1-airflow-snowflake-dbt" className="text-rust-600 underline">
-                      Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models
+                    <Link to="/articles/data-stack-weekly-2-inventory-is-not-authority" className="text-rust-600 underline">
+                      Issue #2: Inventory is not authority
                     </Link>
                     .
                   </p>

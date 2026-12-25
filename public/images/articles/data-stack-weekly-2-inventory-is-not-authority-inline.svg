@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FFFDF7"/>
+<text x="60" y="72" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#2B2118">From inventory to authority</text>
+<text x="60" y="108" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#7A6753">Availability is the start. Trust is earned at the gates.</text>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="60" y="190" width="230" height="220" rx="16" fill="#FBF3E4" stroke="#E8D5B5" stroke-width="2"/>
+<text x="88" y="245" font-size="24" font-weight="700" fill="#2B2118">Inventory</text>
+<text x="88" y="292" font-size="19" fill="#7A6753">models</text>
+<text x="88" y="330" font-size="19" fill="#7A6753">dashboards</text>
+<text x="88" y="368" font-size="19" fill="#7A6753">docs · runbooks</text>
+<path d="M305 300 H375" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/><path d="M360 282 L382 300 L360 318" fill="none" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/>
+<rect x="395" y="190" width="230" height="220" rx="16" fill="#B44A22"/>
+<text x="423" y="245" font-size="24" font-weight="700" fill="#FFFDF7">Gates</text>
+<text x="423" y="292" font-size="19" fill="#FFF3E8">authored checks</text>
+<text x="423" y="330" font-size="19" fill="#FFF3E8">quarantine</text>
+<text x="423" y="368" font-size="19" fill="#FFF3E8">block or warn</text>
+<path d="M640 300 H710" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/><path d="M695 282 L717 300 L695 318" fill="none" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/>
+<rect x="730" y="190" width="200" height="220" rx="16" fill="#2B2118"/>
+<text x="755" y="245" font-size="23" font-weight="700" fill="#FFFDF7">Reconcile</text>
+<text x="755" y="292" font-size="18" fill="#E8D5B5">every row</text>
+<text x="755" y="330" font-size="18" fill="#E8D5B5">accounted for</text>
+<text x="755" y="368" font-size="18" fill="#E8D5B5">named owner</text>
+<path d="M945 300 H1000" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/><path d="M985 282 L1007 300 L985 318" fill="none" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/>
+<rect x="1015" y="190" width="140" height="220" rx="16" fill="#FBF3E4" stroke="#B44A22" stroke-width="3"/>
+<text x="1032" y="245" font-size="21" font-weight="700" fill="#2B2118">Trusted</text>
+<text x="1032" y="292" font-size="17" fill="#7A6753">Gold that</text>
+<text x="1032" y="326" font-size="17" fill="#7A6753">people</text>
+<text x="1032" y="360" font-size="17" fill="#7A6753">actually use</text>
+</g>
+<text x="60" y="510" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#2B2118">input = promoted + quarantined + deduped — or the batch does not promote.</text>
+<text x="60" y="562" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#7A6753">Data Stack Weekly #2 · dataengineerhub.blog</text>
+</svg>

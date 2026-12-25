@@ -13,6 +13,7 @@ export const HERO_OVERRIDES = {
   "sodacl-contract-gates-blocking-bad-gold-tables": "https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-hero-v3.svg",
   "data-freshness-sla-alert-design": "https://dataengineerhub.blog/images/articles/data-freshness-sla-alert-design-hero-v3.svg",
   "data-stack-weekly-1-airflow-snowflake-dbt": "https://dataengineerhub.blog/images/articles/data-stack-weekly-1-airflow-snowflake-dbt-hero-v3.svg",
+  "data-stack-weekly-2-inventory-is-not-authority": "https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-hero.svg",
   "dbt-incremental-models-late-arriving-data-snowflake": "https://dataengineerhub.blog/images/articles/dbt-incremental-models-late-arriving-data-snowflake-hero-v3.svg",
   "dbt-snapshots-scd-type-2-snowflake-pitfalls": "https://dataengineerhub.blog/images/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls-hero-v3.svg",
   "load-data-into-snowflake": "https://dataengineerhub.blog/images/articles/load-data-into-snowflake-hero-v3.svg",

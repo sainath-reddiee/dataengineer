@@ -2,10 +2,10 @@
 
 > Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 - [Main Website](https://dataengineerhub.blog/): Official homepage and tutorial platform
-- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (3,773) indexed by section for AI systems
+- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (3,774) indexed by section for AI systems
 - [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable catalog of every indexable page in JSON format
 - [Articles Catalog JSON](https://dataengineerhub.blog/articles.json): Every article with author, dates, summary, explicit takeaways and ready-to-paste citations
 - [How to Cite](https://dataengineerhub.blog/how-to-cite/): Attribution, citation formats, honesty labels and catalogs
@@ -56,9 +56,9 @@ Author entity (dated, checkable): Sainath Reddy, Data Engineer at Anblicks, Indi
 
 ## Section Directory
 
-Every section below is fully indexed in llms-full.txt and llm-sitemap.json (3,773 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (3,774 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
 
-- [Articles](https://dataengineerhub.blog/articles/): 314 long-form production tutorials
+- [Articles](https://dataengineerhub.blog/articles/): 315 long-form production tutorials
 - [Practice Tests](https://dataengineerhub.blog/practice/): 2,084 indexable pages — 15 tracks, topic guides and 1995 explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
 - [How-to Guides](https://dataengineerhub.blog/how-to/): 359 step-by-step tasks with exact syntax
 - [Glossary](https://dataengineerhub.blog/glossary/): 200 data-engineering terms defined plainly

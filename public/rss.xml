@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 07:53:26 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 14:02:33 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,16 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>Data Stack Weekly #2: Inventory Is Not Authority</title>
+      <link>https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/</guid>
+      <description>Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.</description>
+      <pubDate>Fri, 25 Dec 2026 14:00:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-featured.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents</title>
       <link>https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/</link>
