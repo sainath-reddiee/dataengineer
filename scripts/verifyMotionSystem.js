@@ -20,36 +20,84 @@ function walk(dir, out = []) {
   }
   return out;
 }
-// 1. Per-route budgets (bytes of src/motion/*.js a route loads).
-// Every module must classify into a bucket; unclassified = fail, so a
-// new motion file forces an explicit route/budget decision here.
+// 1. Per-route budgets (source bytes a route actually loads).
+// Buckets list REAL files, not just src/motion/*.js: the previous
+// name-only buckets ('terminal', 'scrolly') matched no file on disk, so
+// TerminalIde.jsx, ScrollyStory.jsx, the story JSON and the registry
+// counted 0B and flagship reported the same total as a plain article.
+// Every src/motion/*.js module must classify into a bucket
+// (unclassified = fail), every bucket file must exist (missing = fail,
+// never a silent 0), and a new route-specific motion component must be
+// added to its bucket here. Scope is JS/JSON source bytes; CSS
+// (terminal.css, scrolly.css, motion CSS) is not in this budget.
 // ambient is core: main.jsx initAmbient() runs globally and eclipse /
-// magnetic / skeleton serve every route. Route = buckets it loads:
-// practice uses core feedback only; flagship is an
-// article-class longform plus scrolly. Caps are ceilings, not targets.
-const BUCKETS = { core: ['haptics', 'ambient', 'feedback'], home: ['heroMotion', 'terminal'],
-  article: ['queryMotion'], flagship: ['scrolly'] };
-const ROUTES = { other: [['core'], 5000], tools: [['core'], 6000],
-  practice: [['core'], 8000], home: [['core', 'home'], 18000],
-  article: [['core', 'article'], 17000],
-  flagship: [['core', 'article', 'flagship'], 21000] };
-const norm = (n) => n.replace(/\.js$/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const bucketOf = {};
-for (const [b, names] of Object.entries(BUCKETS))
-  for (const n of names) bucketOf[norm(n)] = b;
+// magnetic / skeleton serve every route. The scrolly registry is
+// statically imported by ArticlePage, so every article pays for it; it
+// is listed in both article and flagship and deduped per route. A
+// flagship route loads exactly one story, so the largest story JSON
+// counts (all stories are listed). Caps are ceilings, not targets:
+// ~10% headroom over actuals on 25 Dec 2026 (core-only 4472B,
+// home 26055B, article 18742B, flagship 35716B).
+const BUCKETS = {
+  core: ['src/motion/haptics.js', 'src/motion/ambient.js', 'src/motion/feedback.js'],
+  home: ['src/motion/heroMotion.js', 'src/components/TerminalIde.jsx'],
+  article: ['src/motion/queryMotion.js', 'src/data/scrolly/index.js'],
+  flagship: ['src/components/scrolly/ScrollyStory.jsx', 'src/data/scrolly/index.js'],
+};
+const ROUTES = { other: [['core'], 5000], tools: [['core'], 5000],
+  practice: [['core'], 5000], home: [['core', 'home'], 29000],
+  article: [['core', 'article'], 20500],
+  flagship: [['core', 'article', 'flagship'], 39500] };
+const fileBytes = new Map();
+const bucketFiles = {};
+for (const [bucket, files] of Object.entries(BUCKETS)) {
+  bucketFiles[bucket] = [];
+  for (const rel of files) {
+    if (bucketFiles[bucket].includes(rel)) {
+      fail(`${rel}: listed twice in bucket '${bucket}'`);
+      continue;
+    }
+    if (!existsSync(join(root, rel))) {
+      fail(`${rel}: budget file missing — update BUCKETS in verifyMotionSystem.js (never count 0B)`);
+      continue;
+    }
+    const n = statSync(join(root, rel)).size;
+    const shared = fileBytes.has(rel);
+    fileBytes.set(rel, n);
+    bucketFiles[bucket].push(rel);
+    console.log(`   ${n}B  ${rel}  [${bucket}${shared ? ', shared — deduped per route' : ''}]`);
+  }
+}
+const storyDir = join(root, 'src/data/scrolly');
+const storyJson = existsSync(storyDir)
+  ? readdirSync(storyDir).filter((n) => n.endsWith('.json')).sort() : [];
+if (!storyJson.length)
+  fail('no story JSON in src/data/scrolly — flagship budget would undercount');
+let largestStory = null;
+for (const name of storyJson) {
+  const rel = `src/data/scrolly/${name}`, n = statSync(join(root, rel)).size;
+  console.log(`   ${n}B  ${rel}  [flagship story]`);
+  if (!largestStory || n > largestStory.n) largestStory = { rel, n };
+}
+if (largestStory) {
+  fileBytes.set(largestStory.rel, largestStory.n);
+  bucketFiles.flagship.push(largestStory.rel);
+  console.log(`   counted story JSON (largest; one per flagship route): ${largestStory.rel} ${largestStory.n}B`);
+}
 const motionJs = readdirSync(join(root, 'src/motion'))
   .filter((n) => n.endsWith('.js')).map((n) => join(root, 'src/motion', n));
-const bucketBytes = Object.fromEntries(Object.keys(BUCKETS).map((b) => [b, 0]));
+const classified = new Set(Object.values(BUCKETS).flat());
 for (const f of motionJs) {
-  const n = statSync(f).size, name = f.split('/').pop(), b = bucketOf[norm(name)];
-  console.log(`   ${n}B  ${f.replace(root + '/', '')}  [${b || 'UNCLASSIFIED'}]`);
-  if (!b) fail(`${name}: unclassified motion module — add it to BUCKETS in verifyMotionSystem.js with a route budget`);
-  else bucketBytes[b] += n;
+  const rel = f.replace(root + '/', '');
+  if (!classified.has(rel))
+    fail(`${rel}: unclassified motion module — add it to BUCKETS in verifyMotionSystem.js with a route budget`);
 }
 for (const [route, [buckets, cap]] of Object.entries(ROUTES)) {
-  const total = buckets.reduce((a, b) => a + bucketBytes[b], 0);
+  const files = [...new Set(buckets.flatMap((b) => bucketFiles[b]))];
+  const total = files.reduce((a, rel) => a + fileBytes.get(rel), 0);
+  const headroom = total ? ((cap / total - 1) * 100).toFixed(1) : '∞';
   if (total > cap) fail(`Motion JS route '${route}' ${total}B > ${cap}B (${buckets.join('+')})`);
-  else ok(`Motion JS route '${route}': ${total}B / ${cap}B (${buckets.join('+')})`);
+  else ok(`Motion JS route '${route}': ${total}B / ${cap}B (${buckets.join('+')}, ${headroom}% headroom)`);
 }
 // 2. Single vibrate gate across ALL of src; exact patterns; default ON.
 const srcFiles = walk(join(root, 'src'));

@@ -348,6 +348,9 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
 // live WordPress path there is no static section, so the split falls back
 // to the registry anchor heading and a reserved-geometry placeholder holds
 // the space until the story loads. Missing anchor = plain article.
+// Failsafe: reduced motion or no IntersectionObserver is static-only —
+// the static stack when present, otherwise nothing additive. The engine
+// and story are never downloaded and no blank placeholder is left behind.
 // ============================================================================
 const scrollyStoryLoaders = import.meta.glob('../data/scrolly/*.json');
 
@@ -390,15 +393,30 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   const hostRef = useRef(null);
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(false);
+  // Static-only failsafe, decided before first paint so the reserved
+  // placeholder never renders for these readers: reduced motion or no
+  // IntersectionObserver. Static HTML (SSG path) stays as the finished
+  // experience; on the live path there is nothing additive to show.
+  const [staticOnly, setStaticOnly] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const reduced = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return reduced || !('IntersectionObserver' in window);
+  });
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host || loaded || failed) return undefined;
-    // Reduced motion + static HTML already on screen: never load the
-    // engine at all. The stacked figures are the finished experience.
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced && staticHtml) return undefined;
-    if (!('IntersectionObserver' in window)) return undefined;
+    if (!host || loaded || failed || staticOnly) return undefined;
+    // Reduced motion never downloads the engine or story, with or
+    // without static HTML: the stacked figures (or the plain article
+    // on the live path) are the finished experience.
+    const reduced = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced && staticHtml) { setStaticOnly(true); return undefined; }
+    if (reduced) { setStaticOnly(true); return undefined; }
+    // No IntersectionObserver: same static-only failsafe — never leave
+    // the blank reserved-geometry placeholder on the live path.
+    if (!('IntersectionObserver' in window)) { setStaticOnly(true); return undefined; }
 
     let cancelled = false;
     let idleId = 0;
@@ -471,7 +489,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
         window.clearTimeout(idleId);
       }
     };
-  }, [meta, staticHtml, loaded, failed]);
+  }, [meta, staticHtml, loaded, failed, staticOnly]);
 
   if (loaded) {
     const { Component, story } = loaded;
@@ -484,7 +502,9 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   if (staticHtml) {
     return <div ref={hostRef} dangerouslySetInnerHTML={{ __html: staticHtml }} />;
   }
-  if (failed) return <div ref={hostRef} />;
+  // Failed load or static-only failsafe with no static HTML: render
+  // nothing additive rather than a blank reserved placeholder.
+  if (failed || staticOnly) return <div ref={hostRef} />;
   // Live path only: reserve approximate static-story geometry so the
   // enhancement (gated 600px before the viewport) shifts nothing visible.
   return (

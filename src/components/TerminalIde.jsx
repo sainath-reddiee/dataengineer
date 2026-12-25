@@ -10,8 +10,13 @@
 // On a real load the sequence replays once per session
 // (sessionStorage deh-term-played, set when play starts), starting
 // after the hero cinema (~+950ms from its stamp), pausing while
-// offscreen or the tab is hidden. Any tap or focus inside snaps to
-// the rested state. Tabs are visual only (the whole IDE is
+// offscreen or the tab is hidden. Too-late mounts stay rested:
+// no cinema stamp this session (cinema already seen, so the hero
+// is rested and the terminal must not replay alone) or mounting
+// >2.5s after the stamp (late hydration would empty the rested
+// SSG terminal the reader already saw and retype it). Any tap or
+// focus inside snaps to the rested state. Tabs are visual only
+// (the whole IDE is
 // aria-hidden behind an sr-only summary); Copy is the one real
 // control and lives outside the aria-hidden subtree.
 //
@@ -73,6 +78,18 @@ const TerminalIde = () => {
       const saveData = Boolean(
         navigator.connection && navigator.connection.saveData
       );
+      // Too-late cutoff: the cinema stamp is set pre-paint on a
+      // direct landing and by Hero's layout effect on SPA arrival,
+      // both before this passive effect runs — so no stamp means
+      // the cinema already played this session (hero rested; the
+      // terminal must not replay alone), and a stamp >2.5s old
+      // means late hydration (the rested SSG terminal has been on
+      // screen; emptying it to retype is a yank). Either way stay
+      // rested. The session cap below is still consumed, so a
+      // later return this session cannot replay either.
+      const stamp = window.__dehHeroCinemaAt;
+      const tooLate =
+        typeof stamp !== 'number' || performance.now() - stamp > 2500;
       let seen = true;
       try {
         seen = window.sessionStorage.getItem('deh-term-played') != null;
@@ -82,7 +99,7 @@ const TerminalIde = () => {
       } catch {
         seen = true;
       }
-      if (reduced || saveData || seen) {
+      if (reduced || saveData || seen || tooLate) {
         playRef.current.done = true;
         return undefined;
       }
@@ -117,11 +134,11 @@ const TerminalIde = () => {
 
     const run = async () => {
       // Start after the cinema headline lands: +950ms from the
-      // head-script stamp, or +950ms from mount on SPA arrival.
-      const stamp =
-        typeof window.__dehHeroCinemaAt === 'number'
-          ? window.__dehHeroCinemaAt
-          : performance.now();
+      // cinema stamp (head script on direct landing, Hero layout
+      // effect on SPA arrival). The gate above guarantees a fresh
+      // stamp exists; there is no mount-relative fallback, which
+      // is what replayed the terminal alone on session-seen loads.
+      const stamp = window.__dehHeroCinemaAt;
       if (!(await wait(Math.max(0, stamp + 950 - performance.now())))) {
         return;
       }

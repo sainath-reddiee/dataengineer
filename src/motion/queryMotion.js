@@ -149,17 +149,52 @@ export function initQueryMotion(root = document) {
 
   const standalone = $$(root, '[data-qm-count],[data-qm-bar],[data-qm-schema],[data-qm-result]')
     .filter((el) => el !== result && !(result && result.contains(el)));
+  // Armed-but-unrevealed standalone elements. IO alone cannot
+  // reveal one jumped past (anchor click, fling): below->above
+  // viewport crosses no threshold, so no callback fires and it
+  // stays hidden/zeroed. A scroll sweep reveals passed elements
+  // instantly (counts snap to final).
+  const pending = new Set();
+  const revealSolo = (el, instant = false) => {
+    if (!pending.delete(el)) return;
+    soloIO.unobserve(el);
+    el.classList.add('qm-in');
+    const counts = el.hasAttribute('data-qm-count')
+      ? [el, ...$$(el, '[data-qm-count]')]
+      : $$(el, '[data-qm-count]');
+    for (const n of counts) {
+      if (instant && n.dataset.qmFinal !== undefined) {
+        n.dataset.qmCounted = '1';
+        n.textContent = n.dataset.qmFinal;
+      } else {
+        countUp(n, undo);
+      }
+    }
+    if (!pending.size) {
+      for (const ev of ['scroll', 'resize']) window.removeEventListener(ev, onScroll);
+    }
+  };
+  const sweepPassed = () => {
+    // top < 0: reader at/past its start (fully above, or tall
+    // element that never reached the 0.35 ratio).
+    for (const el of [...pending]) {
+      if (el.getBoundingClientRect().top < 0) revealSolo(el, true);
+    }
+  };
+  let sweepQueued = false;
+  const onScroll = () => {
+    if (sweepQueued) return;
+    sweepQueued = true;
+    requestAnimationFrame(() => { sweepQueued = false; sweepPassed(); });
+  };
   const soloIO = new IO((es) => {
     for (const e of es) {
-      if (!e.isIntersecting) continue;
-      soloIO.unobserve(e.target);
-      const el = e.target;
-      el.classList.add('qm-in');
-      if (el.hasAttribute('data-qm-count')) countUp(el, undo);
-      $$(el, '[data-qm-count]').forEach((n) => countUp(n, undo));
+      if (e.isIntersecting) revealSolo(e.target);
     }
   }, { threshold: 0.35, rootMargin: '0px 0px -8% 0px' });
   standalone.forEach((el) => {
+    // In view / above viewport at arm time: never arm, final
+    // state stands (instant reveal, counts untouched).
     if (el.getBoundingClientRect().top <= window.innerHeight) return;
     el.classList.add('qm-armed');
     if (el.hasAttribute('data-qm-count')) {
@@ -178,16 +213,28 @@ export function initQueryMotion(root = document) {
     if (el.hasAttribute('data-qm-schema')) {
       $$(el, 'path,line').forEach((p) => p.setAttribute('pathLength', '1'));
     }
+    pending.add(el);
     soloIO.observe(el);
     undo.push(() => {
       el.classList.remove('qm-armed', 'qm-in');
+      delete el.dataset.qmCounted;
       if (el.dataset.qmFinal !== undefined) {
         el.textContent = el.dataset.qmFinal;
         delete el.dataset.qmFinal;
       }
     });
   });
-  undo.push(() => soloIO.disconnect());
+  if (pending.size) {
+    for (const ev of ['scroll', 'resize']) {
+      window.addEventListener(ev, onScroll, { passive: true });
+    }
+    sweepPassed(); // arm-time check: anything already passed
+  }
+  undo.push(() => {
+    soloIO.disconnect();
+    pending.clear();
+    for (const ev of ['scroll', 'resize']) window.removeEventListener(ev, onScroll);
+  });
 
   if (!fig) return () => { clearTimers(); undo.forEach((f) => f()); };
 
