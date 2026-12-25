@@ -796,7 +796,7 @@ body.deh-diagram-open .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:a
 /* Hide/tools pill geometry: no stretched ovals from global button
    min-height/flex. */
 .deh-scrolly .ds-toggle{flex:0 0 auto;height:44px;min-height:44px;max-height:44px}
-.ds-tools .ds-toggle{flex:1 1 18%;height:40px;min-height:40px;max-height:40px}
+.ds-tools .ds-toggle{flex:1 1 18%;height:44px;min-height:44px;max-height:44px}
 .deh-scrolly .ds-dot-num{flex:0 0 27px;aspect-ratio:1}
 @media (max-width:899px){.deh-scrolly .ds-dot-num{flex-basis:25px}}
 /* Pre-hydration boot state for flagship mode buttons. */
@@ -861,7 +861,7 @@ body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-stagewrap{positi
    body scrolls. Backdrop tap, Esc and focus trap are in the
    engine. Stage loses its 300px min-height/centring in zoom so
    the artifact starts at the top, compact. ---- */
-.ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.ds-overlay{position:fixed;inset:0;z-index:500;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .ds-overlay-card{box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(100svh - 24px);overflow:hidden;background:var(--ds-panel);color:inherit;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .ds-zoom-card{max-width:920px}
 .ds-overlay-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ds-border)}
@@ -878,3 +878,5 @@ body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-stagewrap{positi
   .ds-overlay-body{padding:10px}
   .ds-zoom-card .ds-stage{padding:.8rem}
 }
+
+@media (max-width:640px){.ds-tools .ds-toggle{flex:1 1 min(26%,84px);height:44px;min-height:44px;max-height:44px;padding:0 2px}}

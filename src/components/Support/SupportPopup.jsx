@@ -51,6 +51,14 @@ function suppressedNow() {
 const SupportPopup = () => {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  useEffect(() => {
+    const check = () => setDialogOpen(Boolean(document.querySelector('[role="dialog"]:not([hidden])')));
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
   const shownRef = useRef(false);
 
   useEffect(() => {
@@ -101,7 +109,7 @@ const SupportPopup = () => {
     };
   }, [pathname]);
 
-  if (!visible || typeof document === 'undefined') return null;
+  if (!visible || dialogOpen || typeof document === 'undefined') return null;
 
   const dismiss = (kind) => {
     setVisible(false);

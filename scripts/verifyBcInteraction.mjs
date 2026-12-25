@@ -310,7 +310,7 @@ async function runRegular(browser, base, vp) {
       return {
         n: btns.length,
         allInside: btns.every((b) => { const r = b.getBoundingClientRect();
-          return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.height >= 40; }),
+          return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.height >= 44 && b.scrollWidth <= b.clientWidth + 1; }),
         labels: btns.map((b) => b.textContent.trim()).join(','),
         panelH: Math.round(pr.height), vh: window.innerHeight,
       };
@@ -620,7 +620,7 @@ async function runFlagship(browser, base, vp) {
       const btns = [...sec.querySelectorAll('.ds-tools button')];
       return { n: btns.length,
         allInside: btns.every((b) => { const r = b.getBoundingClientRect();
-          return r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.height >= 36; }),
+          return r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.height >= 44 && b.scrollWidth <= b.clientWidth + 1; }),
         labels: btns.map((b) => b.textContent.trim()).join(',') };
     });
     check(scope, 'flagship tools fully visible (no hidden scroller)',

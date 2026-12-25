@@ -647,7 +647,7 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 
 .auto-story-artifact .article-code-bar,.auto-story-artifact .article-code-caption{display:none!important}
 
-@media (min-width:1180px){.auto-story-tools button{flex:1 1 30%}}
+@media (min-width:1180px){.auto-story-tools button{flex:1 1 42%}}
 /* Reveal scale would misalign stage vs its header bar. */
 .inline-stage.story-armed{transform:translateY(14px)}
 table.inline-stage{display:block;overflow-x:auto}
@@ -674,7 +674,8 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
 
 @media (max-width:640px){
   .auto-story-head{min-height:40px}
-  .auto-story.is-story-open .auto-story-tools button{min-height:40px}
+  .auto-story.is-story-open .auto-story-tools button{min-height:44px}
+  .auto-story-tools button{flex:1 1 min(21%,72px)}
   .auto-story.is-story-open .auto-story-foot{min-height:36px}
   .auto-story.is-story-open .auto-story-prev,.auto-story.is-story-open .auto-story-next,
   .auto-story.is-story-open .auto-story-all summary{min-height:36px}
@@ -824,7 +825,7 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,44
    .article-code tokens on #181715, all >=4.5:1 (AA; asserted in
    verifyMotionSystem). Default = horizontal scroll; Wrap toggle
    (.is-wrap on the card) wraps instead. ---- */
-.auto-story-zoom{position:fixed;inset:0;z-index:97;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.auto-story-zoom{position:fixed;inset:0;z-index:500;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .auto-story-zoom-card{box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:920px;max-height:calc(100svh - 24px);overflow:hidden;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:16px}
 .auto-story-zoom-card *,.auto-story-zoom-card *::before,.auto-story-zoom-card *::after{box-sizing:border-box}
 .auto-story-zoom-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--deh-paper-500,#e4ded3);background:var(--deh-paper-50,#fffdf8)}
