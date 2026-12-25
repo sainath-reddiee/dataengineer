@@ -629,7 +629,7 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-stagewrap {
     order: -1;
     top: calc(var(--ds-top) + var(--ds-dots-live));
-    height: min(300px, calc(44svh - var(--ds-dots-live)));
+    height: min(260px, calc(38svh - var(--ds-dots-live)));
     margin: 0 calc(-1 * var(--ds-pad-x));
     padding: 0 var(--ds-pad-x);
     background-color: var(--ds-band);
@@ -646,7 +646,7 @@ html.dark .deh-scrolly {
   }
   .deh-scrolly.ds-anim .ds-chapters { min-width: 0; }
   .deh-scrolly.ds-anim .ds-chapter {
-    min-height: min(58svh, calc(100svh - 44svh - 28px));
+    min-height: min(58svh, calc(100svh - 38svh - 28px));
     padding: 1.25rem 0 1rem;
   }
   /* Compact vocabulary fits the sheet; footer yields here only
@@ -772,14 +772,14 @@ html.dark .deh-scrolly {
   .deh-scrolly.ds-anim .ds-dots{padding-top:.25rem;padding-bottom:.45rem;row-gap:.35rem}
   .deh-scrolly.ds-anim .ds-dot{height:38px;min-height:38px}
 }
-/* Story tools: ONE horizontal scroll row (never wraps into the sticky
-   bar), smaller pills; collapsible via the Tools toggle in the bar. */
-.ds-tools{flex:1 1 100%;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 4px;margin:0 calc(-1 * var(--ds-pad-x));padding-inline:var(--ds-pad-x)}
-.ds-tools::-webkit-scrollbar{display:none}
-.ds-tools .ds-toggle,.ds-tools-btn{min-height:34px;padding:0 .65rem;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+/* Story tools: wrap fully visible (no hidden scroll row, nothing cut
+   off); collapsible via the Tools toggle, closed by default. */
+.ds-tools{flex:1 1 100%;display:flex;gap:5px;flex-wrap:wrap;overflow:visible;box-sizing:border-box;max-width:100%;padding:2px 0 4px;margin:0}
+.ds-tools .ds-toggle{flex:1 1 18%;min-width:0;justify-content:center;text-align:center}
+.ds-tools .ds-toggle,.ds-tools-btn{min-height:40px;padding:0 .4rem;font-size:11.5px;white-space:nowrap}
 .ds-esc-hint{font-family:var(--font-mono,monospace);font-size:11px;color:var(--ds-faint);white-space:nowrap}
 @media (max-width:899px){.ds-esc-hint{display:none}}
-.ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;max-width:92vw;overflow-wrap:anywhere;text-align:center}
+.ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;max-width:92vw;overflow-wrap:anywhere;text-align:center}
 .ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .ds-overlay-card{background:var(--ds-panel);color:inherit;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88svh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .ds-zoom-card{max-width:860px;font-size:1.08em}

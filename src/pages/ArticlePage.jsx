@@ -578,6 +578,7 @@ function storyRestoreUrgent() {
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'story') return true;
+    if (params.get('chapter')) return true;
     if (/#(?:chapter-|ds-[^#]*-ch-)\d+/.test(window.location.hash)) return true;
     return params.get('mode') !== 'read'
       && window.localStorage.getItem('deh-story-mode') === 'story';

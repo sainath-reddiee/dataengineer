@@ -142,7 +142,7 @@ export default function ScrollyStory({ story }) {
   // B+C: Read default inline; Story opt-in sticky morph.
   const [mode, setMode] = useState('read');
   const [mapOpen, setMapOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [shareNote, setShareNote] = useState('');
@@ -182,7 +182,12 @@ export default function ScrollyStory({ story }) {
     let modePref = null;
     try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
     const urlMode = params.get('mode');
-    const restoredStory = urlMode === 'story' || (urlMode !== 'read' && modePref === 'story');
+    const chapterParam = params.get('chapter');
+    const hashChapter = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
+    const deeplinkChapter = chapterParam != null && chapterParam !== ''
+      ? Number(chapterParam) : (hashChapter ? Number(hashChapter[1]) : null);
+    const restoredStory = urlMode === 'story'
+      || (urlMode !== 'read' && (deeplinkChapter != null || modePref === 'story'));
     if (restoredStory) {
       setMode('story');
       // Restore must open the visual too: mobile defaults panelOpen
@@ -193,9 +198,8 @@ export default function ScrollyStory({ story }) {
     }
     // Tools row is collapsible via its toggle; session-only, never
     // persisted (preferences write only on explicit reader action).
-    const hashMatch = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
-    if (hashMatch) {
-      const idx = Math.min(chapters.length - 1, Math.max(0, Number(hashMatch[1]) - 1));
+    if (deeplinkChapter != null && Number.isFinite(deeplinkChapter) && urlMode !== 'read') {
+      const idx = Math.min(chapters.length - 1, Math.max(0, Math.floor(deeplinkChapter) - 1));
       activeRef.current = idx;
       setActive(idx);
       // Scroll is owned by the deeplink effect below, after the
@@ -379,7 +383,8 @@ export default function ScrollyStory({ story }) {
   };
   const shareChapter = async () => {
     // Anchor target is the chapter element itself (id ds-<slug>-ch-N).
-    const url = `${window.location.origin}${window.location.pathname}?mode=story#ds-${story.slug}-ch-${activeRef.current + 1}`;
+    const n = activeRef.current + 1;
+    const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${n}#chapter-${n}`;
     try {
       // A hung clipboard promise (permission prompt) must not leave
       // the previous toast up with no share feedback.
@@ -480,7 +485,7 @@ export default function ScrollyStory({ story }) {
     const onGesture = () => { cancelled = true; deeplinkRef.current = null; };
     window.addEventListener('wheel', onGesture, { passive: true, once: true });
     window.addEventListener('touchmove', onGesture, { passive: true, once: true });
-    const timers = [0, 150, 400, 900, 1600].map((delay, i, all) => window.setTimeout(() => {
+    const timers = [0, 150, 400, 900, 1600, 2400].map((delay, i, all) => window.setTimeout(() => {
       if (cancelled) return;
       const node = chapterRefs.current[idx];
       if (!node) return;
@@ -496,6 +501,24 @@ export default function ScrollyStory({ story }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enhanced, storyActive, panelOpen]);
+
+  // Same-page share-link navigation: hash changes after mount must
+  // land + activate too (init-only deeplink left readers on ch1).
+  useEffect(() => {
+    if (!enhanced) return undefined;
+    const onHash = () => {
+      const m = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
+      if (!m) return;
+      const idx = Math.min(chapters.length - 1, Math.max(0, Number(m[1]) - 1));
+      if (mode !== 'story') { setMode('story'); setPanelOpen(true); }
+      deeplinkRef.current = idx;
+      jumpTo(idx, { instant: true });
+      [150, 500, 1100].forEach((d) => window.setTimeout(() => jumpTo(idx, { instant: true }), d));
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enhanced, mode, chapters.length]);
 
   if (!valid) return null;
 
@@ -586,12 +609,11 @@ export default function ScrollyStory({ story }) {
             {/* Share early in the scroll row: at 390px it was ~600px
                 in, offscreen/clipped — mobile taps missed it and the
                 previous toast stayed up with no share feedback. */}
-            <button type="button" className="ds-toggle" onClick={shareChapter}>⧉ Share chapter</button>
+            <button type="button" className="ds-toggle" onClick={shareChapter} aria-label="Share chapter">⧉ Share</button>
             <button type="button" className="ds-toggle" onClick={() => setMapOpen(true)}>☰ Chapters</button>
             <button type="button" className="ds-toggle" onClick={() => { setReplayKey((k) => k + 1); jumpTo(0); }}>↻ Replay</button>
             <button type="button" className="ds-toggle" onClick={() => setZoomOpen(true)}>⤢ Zoom</button>
             <button type="button" className="ds-toggle" onClick={copyStage}>Copy</button>
-            <button type="button" className="ds-toggle" onClick={() => setReplayKey((k) => k + 1)} title="Simulated replay — replays the stage animation; no code runs">▶ Simulated replay</button>
             <button
               type="button"
               className="ds-toggle"
@@ -605,9 +627,9 @@ export default function ScrollyStory({ story }) {
                 } catch { /* private mode */ }
               }}
             >
-              {panelOpen ? 'Hide visual' : 'Show visual'}
+              {panelOpen ? 'Hide' : 'Show'}
             </button>
-            <button type="button" className="ds-toggle" onClick={exitStory}>✕ Exit story</button>
+            <button type="button" className="ds-toggle" onClick={exitStory} aria-label="Exit story">✕ Exit</button>
           </span>
         ) : null}
         <span className="ds-progress-track" aria-hidden="true">

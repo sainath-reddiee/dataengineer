@@ -335,7 +335,7 @@ hard('C: Escape exits Story to Read, place preserved (regular)',
   && /applyMode\('read', \{[^}]*preserve: true/.test(autoEngine));
 hard('C: Share chapter copies ?mode=story#chapter-N (regular)',
   /data-auto-story-share/.test(autoExtractor) && /Share chapter/.test(autoExtractor)
-  && /\?mode=story#chapter-\$\{current\}/.test(autoEngine));
+  && /\?mode=story&chapter=\$\{current\}#chapter-\$\{current\}/.test(autoEngine));
 // Flagship surface: same contract in ScrollyStory + scrolly.css.
 hard('B+C flagship: mode state defaults to read, Read/Story toggle rendered',
   /useState\('read'\)/.test(engine) && /className="ds-mode"/.test(engine)
@@ -355,7 +355,7 @@ hard('C flagship: Escape exits Story (overlays close first)',
   /event\.key !== 'Escape'/.test(engine) && /else exitStory\(\)/.test(engine));
 hard('C flagship: Share chapter copies ?mode=story + chapter anchor',
   /Share chapter/.test(engine)
-  && /\?mode=story#(?:chapter-|ds-\$\{story\.slug\}-ch-)\$\{activeRef\.current \+ 1\}/.test(engine));
+  && /\?mode=story&chapter=\$\{n\}#chapter-\$\{n\}/.test(engine));
 hard('C flagship: ds-mode bar is not pointer-events:none',
   /\.ds-mode\{[^}]*display:flex/.test(css) && !/\.ds-mode\{[^}]*pointer-events:\s*none/.test(css));
 // Extractor behaviour, synthetic article: B+C shell + inline tags derive.

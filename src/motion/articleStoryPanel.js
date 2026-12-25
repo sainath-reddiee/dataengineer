@@ -74,12 +74,8 @@ export function initArticleStoryPanel(root, opts = {}) {
   panel.dataset.autoStoryInit = '1';
   panel.classList.add('is-enhanced');
 
-  // Reading-first (owner, 25 Dec): the sticky sheet must never block
-  // prose. Below the side-companion width it starts as a slim peek bar
-  // (chapter title + count + Show) and expands only on tap; the
-  // reader's open/closed choice is remembered across articles.
-  // Desktop side companion (>=1180px, prose measure untouched) starts
-  // open unless the reader closed it before.
+  // Reading-first: peek bar below side-companion width, choice
+  // remembered; desktop companion starts open unless closed before.
   const PREF_KEY = 'deh-story-panel';
   const readPref = () => {
     try { return window.localStorage.getItem(PREF_KEY); } catch { return null; }
@@ -119,9 +115,7 @@ export function initArticleStoryPanel(root, opts = {}) {
 
   const headingText = (n) => (headings[n - 1]?.textContent || '').replace(/\s+/g, ' ').trim();
 
-  // Fallback/numbers sentence from the chapter itself: the tagged
-  // paragraph for numbers, else the first real paragraph before the
-  // next chapter heading. Verbatim, complete sentence only.
+  // Verbatim fallback/numbers sentence from the chapter itself.
   function chapterSentence(n) {
     const tagged = artifacts.get(n);
     if (tagged?.dataset.autoStoryKind === 'numbers') {
@@ -222,9 +216,7 @@ export function initArticleStoryPanel(root, opts = {}) {
 
   function setActive(n, { announce = false, instant = false } = {}) {
     n = Math.min(total, Math.max(1, n));
-    // Layer must match too: a deeplink preset `current` while the
-    // shell layer still shows chapter 1 — early-returning there left
-    // chrome/layer disagreeing and sweep reset current to 1.
+    // Layer must match current (deeplink preset vs shell layer).
     const activeLayer = stageBox.querySelector('.auto-story-layer.is-active');
     if (n === current && activeLayer
       && Number(activeLayer.dataset.chapter) === n) {
@@ -257,10 +249,18 @@ export function initArticleStoryPanel(root, opts = {}) {
     }, MORPH_MS + 60);
   }
 
-  // Active chapter: last heading above the activation line. The line
-  // sits below the sticky sheet on narrow widths (panel bottom) and
-  // at 38% viewport for the desktop side panel.
+  // Active chapter: last heading above the activation line.
+  // Sync pinned top with auto-hiding header (no 56px prose gap).
+  function syncTop() {
+    if (window.innerWidth >= 1180) { panel.style.removeProperty('--as-top'); return; }
+    const header = [...doc.querySelectorAll('header')]
+      .find((el) => !panel.contains(el) && /(^|\s)sticky(\s|$)/.test(el.className || ''));
+    const hidden = header && (header.classList.contains('-translate-y-full')
+      || header.getBoundingClientRect().bottom <= 1);
+    panel.style.setProperty('--as-top', hidden ? '0px' : (window.innerWidth >= 1024 ? '66px' : '56px'));
+  }
   function sweep() {
+    syncTop();
     if (destroyed || mode !== 'story' || panel.classList.contains('is-hidden')) return;
     if (performance.now() < suppressUntil) return;
     const panelRect = panel.getBoundingClientRect();
@@ -288,9 +288,7 @@ export function initArticleStoryPanel(root, opts = {}) {
   window.addEventListener('scroll', queueSweep, { passive: true });
   window.addEventListener('resize', queueSweep, { passive: true });
 
-  // Anchor offset: headings need scroll-margin below header + sticky
-  // sheet. The engine owns the live value (collapse/hide change it);
-  // auto-story.css carries the static defaults for no-JS anchors.
+  // Live anchor scroll-margin (header + sticky sheet).
   function syncOffset() {
     const sheet = mode === 'story' && window.innerWidth < 1180 && !panel.classList.contains('is-hidden');
     const offset = sheet
@@ -371,7 +369,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
   }
   function shareChapter() {
-    const url = `${window.location.origin}${window.location.pathname}?mode=story#chapter-${current}`;
+    const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${current}#chapter-${current}`;
     (navigator.clipboard?.writeText(url) || Promise.reject())
       .then(() => toast('Chapter link copied')).catch(() => toast(url));
   }
@@ -411,7 +409,7 @@ export function initArticleStoryPanel(root, opts = {}) {
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    syncOffset();
+    syncOffset(); syncTop();
     if (next === 'story') { applyCollapsed(false); setActive(current, { instant: true }); queueSweep(); }
     else if (preserve) headings[current - 1]?.scrollIntoView({ block: 'start' });
   }
@@ -484,60 +482,75 @@ export function initArticleStoryPanel(root, opts = {}) {
   const params = new URLSearchParams(window.location.search);
   let modePref = null;
   try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
-  const hashMatch = window.location.hash.match(/#chapter-(\d+)/);
-  applyMode(params.get('mode') === 'story' || (params.get('mode') !== 'read' && modePref === 'story') ? 'story' : 'read');
+  // Deeplinks: ?mode=story#chapter-N, ?chapter=N, #chapter-N all
+  // land+activate in Story; explicit mode=read wins.
+  const parseChapterTarget = () => {
+    const q = new URLSearchParams(window.location.search).get('chapter');
+    const h = window.location.hash.match(/#chapter-(\d+)/);
+    const raw = q != null && q !== '' ? q : (h ? h[1] : null);
+    if (raw == null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 1 ? Math.min(total, Math.floor(n)) : null;
+  };
+  const initialTarget = parseChapterTarget();
+  applyMode(params.get('mode') === 'story'
+    || (params.get('mode') !== 'read' && (initialTarget != null || modePref === 'story'))
+    ? 'story' : 'read');
   syncOffset();
-  // Deeplink (?mode=story#chapter-N, also bare #chapter-N in Read):
-  // #chapter-N is not a DOM id, so the browser never jumps; the
-  // engine owns the landing. One delayed scrollIntoView lost to
-  // sweep (reset current to 1 before arrival), CSS smooth-scroll,
-  // and layout still settling (hero/fonts/body reserve) — heading
-  // stayed ~1000px down. Retry instant scrolls until the heading
-  // actually sits at its offset, re-asserting the active chapter
-  // and holding sweep off meanwhile; a real reader gesture cancels.
+  // Engine owns landing (no #chapter-N DOM id): retry instant
+  // scrolls, sweep held, heading re-queried; gesture cancels.
+  // Hashchange re-runs it (same-page share links, live defect).
   const deeplinkTimers = [];
   let deeplinkCancel = null;
-  if (hashMatch) {
-    const target = Math.min(total, Math.max(1, Number(hashMatch[1]) || 1));
-    const heading = headings[target - 1];
-    if (heading) {
-      let cancelled = false;
-      deeplinkCancel = () => { cancelled = true; };
-      const onGesture = () => { cancelled = true; };
-      window.addEventListener('wheel', onGesture, { passive: true, once: true });
-      window.addEventListener('touchmove', onGesture, { passive: true, once: true });
-      const offsetFor = () => (mode === 'story' && window.innerWidth < 1180
-        && !panel.classList.contains('is-hidden')
-        ? (window.innerWidth >= 1024 ? 66 : 56) + panel.offsetHeight + 12
-        : 96);
-      const attempt = (last) => {
-        if (cancelled || destroyed) return;
-        syncOffset();
-        if (mode === 'story') {
-          suppressUntil = performance.now() + 900;
-          setActive(target, { instant: true });
-        }
-        const offset = offsetFor();
-        const top = heading.getBoundingClientRect().top;
-        if (Math.abs(top - offset) > 10) {
-          window.scrollTo({
-            top: Math.max(0, Math.round(top + window.scrollY - offset)),
-            behavior: 'instant',
-          });
-        }
-        if (last) {
-          window.removeEventListener('wheel', onGesture);
-          window.removeEventListener('touchmove', onGesture);
-          // Let sweep resume from the landed position.
-          suppressUntil = performance.now() + 250;
-          queueSweep();
-        }
-      };
-      [0, 120, 300, 650, 1100, 1800].forEach((delay, i, all) => {
-        deeplinkTimers.push(setTimeout(() => attempt(i === all.length - 1), delay));
-      });
-    }
-  }
+  const runDeeplink = (target) => {
+    deeplinkCancel?.();
+    deeplinkTimers.forEach((t) => clearTimeout(t));
+    deeplinkTimers.length = 0;
+    if (target == null) return;
+    if (mode !== 'story') applyMode('story');
+    let cancelled = false;
+    deeplinkCancel = () => { cancelled = true; };
+    const onGesture = () => { cancelled = true; };
+    window.addEventListener('wheel', onGesture, { passive: true, once: true });
+    window.addEventListener('touchmove', onGesture, { passive: true, once: true });
+    const offsetFor = () => (mode === 'story' && window.innerWidth < 1180
+      && !panel.classList.contains('is-hidden')
+      ? (window.innerWidth >= 1024 ? 66 : 56) + panel.offsetHeight + 12
+      : 96);
+    const attempt = (last) => {
+      if (cancelled || destroyed) return;
+      const heading = $$(doc, '[data-auto-story-heading]')
+        .find((el) => Number(el.dataset.autoStoryHeading) === target)
+        || headings[target - 1];
+      if (!heading || !heading.isConnected) return;
+      syncOffset();
+      suppressUntil = performance.now() + 900;
+      setActive(target, { instant: true });
+      const offset = offsetFor();
+      const top = heading.getBoundingClientRect().top;
+      if (Math.abs(top - offset) > 10) {
+        window.scrollTo({
+          top: Math.max(0, Math.round(top + window.scrollY - offset)),
+          behavior: 'instant',
+        });
+      }
+      if (last) {
+        window.removeEventListener('wheel', onGesture);
+        window.removeEventListener('touchmove', onGesture);
+        suppressUntil = performance.now() + 250;
+        queueSweep();
+      }
+    };
+    [0, 120, 300, 650, 1100, 1800, 2600].forEach((delay, i, all) => {
+      deeplinkTimers.push(setTimeout(() => attempt(i === all.length - 1), delay));
+    });
+  };
+  const onHashChange = () => {
+    const target = parseChapterTarget();
+    if (target != null) runDeeplink(target);
+  };
+  window.addEventListener('hashchange', onHashChange);
+  if (initialTarget != null && params.get('mode') !== 'read') runDeeplink(initialTarget);
 
   return () => {
     destroyed = true;
@@ -550,6 +563,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     panel.removeEventListener('click', onPanelClick);
     modeBar?.removeEventListener('click', onModeClick);
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', onHashChange);
     stageIO?.disconnect();
     for (const bar of inlineBars) bar.remove();
     for (const stage of inlineStages) stage.classList.remove('inline-stage', 'stage-armed', 'is-inview');
@@ -560,6 +574,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     panel.classList.remove('is-enhanced', 'is-collapsed', 'is-hidden');
     delete panel.dataset.autoStoryInit;
     doc.documentElement.style.removeProperty('--auto-story-scroll-offset');
+    panel.style.removeProperty('--as-top');
     // Restore the shell to chapter 1's layer if we morphed away.
     if (current !== 1) {
       current = 1;

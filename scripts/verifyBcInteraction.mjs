@@ -160,7 +160,7 @@ async function cls(page) {
 // pointer-events:none ancestor (the mode-bar trap) fails here, as it
 // would for a reader. Never dispatch synthetic .click() on toggles.
 async function tapOrClick(page, vp, handle) {
-  await handle.evaluate((el) => { const r=el.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth) el.scrollIntoView({block:'center',behavior:'instant'}); });
+  await handle.evaluate((el) => { const r=el.getBoundingClientRect(); if(r.top<150||r.bottom>innerHeight||r.left<0||r.right>innerWidth) window.scrollBy({top:r.top-innerHeight*0.65,behavior:'instant'}); });
   await sleep(300);
   if (vp.isMobile) await handle.tap();
   else await handle.click();
@@ -184,7 +184,7 @@ function shareLinkOk(text, chapter, flagship = false) {
   const anchor = flagship
     ? `(?:chapter-${chapter}|[^\\s#]*-ch-${chapter})`
     : `chapter-${chapter}`;
-  return new RegExp(`\\?mode=story#${anchor}(?![0-9])`).test(text || '');
+  return new RegExp(`\\?mode=story(?:&chapter=${chapter})?#${anchor}(?![0-9])`).test(text || '');
 }
 
 // ---- regular article (auto-story companion) --------------------------------
@@ -260,6 +260,37 @@ async function runRegular(browser, base, vp) {
     check(scope, 'Story toggle opens sticky morph panel', opened && s.panelVisible,
       `display=${s.panelDisplay} position=${s.panelPosition} pref=${s.pref}`);
     check(scope, 'Story toggle persists deh-story-mode=story', s.pref === 'story' && s.storyPressed === 'true');
+    const toolsFit = await page.evaluate(() => {
+      const panel = document.querySelector('[data-auto-story]');
+      const pr = panel.getBoundingClientRect();
+      const btns = [...panel.querySelectorAll('.auto-story-tools button')];
+      return {
+        n: btns.length,
+        allInside: btns.every((b) => { const r = b.getBoundingClientRect();
+          return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.height >= 40; }),
+        labels: btns.map((b) => b.textContent.trim()).join(','),
+        panelH: Math.round(pr.height), vh: window.innerHeight,
+      };
+    });
+    check(scope, 'tools row fully visible inside panel (no hidden scroller)',
+      toolsFit.n >= 5 && toolsFit.allInside, JSON.stringify(toolsFit));
+    if (vp.width < 1180) check(scope, 'pinned phone panel <=45% viewport',
+      toolsFit.panelH <= toolsFit.vh * 0.45, `panel=${toolsFit.panelH} vh=${toolsFit.vh}`);
+    const stageFit = await page.evaluate(() => {
+      const pairs = [...document.querySelectorAll('.inline-stage-bar')]
+        .filter((bar) => !bar.parentElement?.classList.contains('inline-beat'))
+        .map((bar) => {
+          const stage = bar.nextElementSibling;
+          if (!stage) return null;
+          return { bar: bar.offsetWidth, stage: stage.offsetWidth,
+            dl: Math.abs(bar.offsetLeft - stage.offsetLeft) };
+        }).filter(Boolean);
+      return { pairs, docSW: document.documentElement.scrollWidth, iw: window.innerWidth };
+    });
+    check(scope, 'inline stage body width = header bar width',
+      stageFit.pairs.length >= 1
+        && stageFit.pairs.every((x) => Math.abs(x.bar - x.stage) <= 2 && x.dl <= 2),
+      JSON.stringify(stageFit));
     await sleep(700);
     await shot(page, scope, 'story');
 
@@ -358,6 +389,18 @@ async function runRegular(browser, base, vp) {
       `current=${s.current} heading2Top=${h2Top}`);
     await checkOverflow(page, scope, 'deeplink');
     await shot(page, scope, 'deeplink');
+    await page.goto(`${base}${REGULAR}?chapter=2`,
+      { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const landedQ = await waitFor(page, () => {
+      const p = document.querySelector('[data-auto-story]');
+      return p?.classList.contains('is-story-open')
+        && Number(p?.dataset.autoStoryCurrent || 0) === 2;
+    });
+    await sleep(700);
+    s = await regularState(page);
+    check(scope, '?chapter=2 lands in Story at chapter 2',
+      landedQ && s.panelVisible && s.current === 2, `current=${s.current}`);
+    await shot(page, scope, 'deeplink-query');
     const totalCls = await cls(page);
     console.log(`ℹ️  [${scope}] CLS approx total (deeplink page) = ${totalCls.toFixed(3)}`);
   } catch (err) {
@@ -465,7 +508,39 @@ async function runFlagship(browser, base, vp) {
     await checkOverflow(page, scope, 'story-morph');
     await shot(page, scope, 'morph');
 
-    const shareBtn = await findButton(page, '.deh-scrolly .ds-tools button', /Share chapter/);
+    const pinned = await page.evaluate(() => {
+      const wrap = document.querySelector('.ds-stagewrap');
+      const dots = document.querySelector('.ds-dots');
+      return { wrapH: wrap ? Math.round(wrap.getBoundingClientRect().height) : 0,
+        dotsH: dots ? Math.round(dots.getBoundingClientRect().height) : 0,
+        vh: window.innerHeight };
+    });
+    if (vp.width < 900) check(scope, 'pinned flagship dots+sheet <=45% viewport',
+      pinned.wrapH + pinned.dotsH <= pinned.vh * 0.45, JSON.stringify(pinned));
+    const toolsBtn = await findButton(page, '.deh-scrolly .ds-tools-btn', /Tools/);
+    check(scope, 'Tools toggle visible', Boolean(toolsBtn));
+    if (toolsBtn) await tapOrClick(page, vp, toolsBtn);
+    let toolsOpened = await waitFor(page,
+      () => document.querySelectorAll('.deh-scrolly .ds-tools button').length >= 5, null, 3000);
+    if (!toolsOpened && toolsBtn) {
+      await tapOrClick(page, vp, toolsBtn);
+      toolsOpened = await waitFor(page,
+        () => document.querySelectorAll('.deh-scrolly .ds-tools button').length >= 5, null, 3000);
+    }
+    await sleep(300);
+    s = await flagshipState(page); // chapter may settle after tools scroll
+    const dsToolsFit = await page.evaluate(() => {
+      const sec = document.querySelector('.deh-scrolly');
+      const sr = sec.getBoundingClientRect();
+      const btns = [...sec.querySelectorAll('.ds-tools button')];
+      return { n: btns.length,
+        allInside: btns.every((b) => { const r = b.getBoundingClientRect();
+          return r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.height >= 36; }),
+        labels: btns.map((b) => b.textContent.trim()).join(',') };
+    });
+    check(scope, 'flagship tools fully visible (no hidden scroller)',
+      dsToolsFit.n >= 5 && dsToolsFit.allInside, JSON.stringify(dsToolsFit));
+    const shareBtn = await findButton(page, '.deh-scrolly .ds-tools button', /Share/);
     check(scope, 'Share chapter button found', Boolean(shareBtn));
     if (shareBtn) await tapOrClick(page, vp, shareBtn);
     const noted = await waitFor(page, () => {
@@ -539,6 +614,19 @@ async function runFlagship(browser, base, vp) {
       `activeIndex=${s.activeIndex} chapter2Top=${ch2Top} "${s.progress}"`);
     await checkOverflow(page, scope, 'deeplink');
     await shot(page, scope, 'deeplink');
+    await page.goto(`${base}${FLAGSHIP}?chapter=2`,
+      { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const landedQ = await waitFor(page, () => {
+      const sec = document.querySelector('.deh-scrolly');
+      const layer = sec?.querySelector('.ds-stagewrap .ds-stage-layer.ds-active');
+      return sec?.classList.contains('ds-anim') && layer
+        && Number(layer.dataset.dsIndex) === 1;
+    }, null, 20000);
+    await sleep(800);
+    s = await flagshipState(page);
+    check(scope, '?chapter=2 lands in Story at chapter 2',
+      landedQ && s.activeIndex === 1, `activeIndex=${s.activeIndex} "${s.progress}"`);
+    await shot(page, scope, 'deeplink-query');
     const totalCls = await cls(page);
     console.log(`ℹ️  [${scope}] CLS approx total (deeplink page) = ${totalCls.toFixed(3)}`);
   } catch (err) {

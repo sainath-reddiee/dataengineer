@@ -316,8 +316,8 @@ export function extractAutoStory(html, opts = {}) {
  * heading + sentence). html must be story.sourceHtml, else re-extract.
  */
 const stageBarHtml = (n) => `<span class="inline-stage-bar" data-inline-bar="${n}">Stage ${pad2(n)}`
-  + '<button type="button" data-inline-replay>↻ Replay</button>'
-  + '<button type="button" data-inline-zoom>⤢ Zoom</button></span>';
+  + '<button type="button" data-inline-replay>Replay</button>'
+  + '<button type="button" data-inline-zoom>Zoom</button></span>';
 
 export function tagAutoStoryArtifacts(html, story) {
   if (!story || !Array.isArray(story.chapters)) return stripAutoStory(html);
@@ -419,12 +419,11 @@ export function renderAutoStoryShellHtml(story) {
     + `<a class="auto-story-next" data-auto-story-next href="#${escapeHtmlText(chapters[1].id)}">Next <span aria-hidden="true">→</span></a>`
     + '</div>'
     + '<div class="auto-story-tools">'
-    + '<button type="button" data-auto-story-replay>↻ Replay</button>'
-    + '<button type="button" data-auto-story-zoom>⤢ Zoom</button>'
+    + '<button type="button" data-auto-story-replay>Replay</button>'
+    + '<button type="button" data-auto-story-zoom>Zoom</button>'
     + '<button type="button" data-auto-story-copy>Copy</button>'
-    + '<button type="button" data-auto-story-run>▶ Replay morph</button>'
-    + '<button type="button" data-auto-story-share>⧉ Share chapter</button>'
-    + '<button type="button" data-auto-story-exit>✕ Exit story</button>'
+    + '<button type="button" data-auto-story-share aria-label="Share chapter">Share</button>'
+    + '<button type="button" data-auto-story-exit aria-label="Exit story">Exit</button>'
     + '</div>'
     + '<p class="auto-story-live" data-auto-story-live aria-live="polite"></p>'
     + '</aside>';
