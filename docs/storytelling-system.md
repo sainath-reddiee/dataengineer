@@ -1,0 +1,299 @@
+# Storytelling system — Tier 1 / Tier 2 mini / Tier 3 flagship
+
+Owner contract (24 Dec 2026), unchanged at every tier: **storytelling never
+blocks reading or publishing.** Static content ships in the HTML, motion is
+an enhancement, reduced motion is honoured from the OS setting only, scroll
+is never jacked/snapped/locked, and any failure degrades to the plain
+article. A story is additive to the prose — the article must be complete
+and correct with the story deleted.
+
+## The three tiers
+
+| | Tier 1 — automatic | Tier 2 — mini-story | Tier 3 — flagship |
+|---|---|---|---|
+| What | Ambient motion (magnetic cards, view transitions, eclipse theme toggle, query/hero motion, tap feedback) **plus story-lite scroll reveal**: template-applied `[data-story]` units on every content type (`src/motion/storyLite.js`, `src/hooks/useStoryLite.js`, `src/story-lite.css`, SSG mirror in `generateStaticPagesIncremental.js`) | 2–3 stage before→after worked example inside one article | 4+ chapter scrollytelling spectacle |
+| Opt-in | None — sitewide, no per-article work | Registry entry `tier: 'mini'` | Registry entry `tier: 'flagship'` |
+| Authoring cost | Zero | One small JSON, numbers lifted from the article | One JSON + homepage strip copy |
+| Placement | Everywhere | In-article only, after its anchor heading. **No** article-top signpost, **no** homepage strip | In-article + article-top signpost + homepage story strip |
+| Engine | `src/motion/*` | Same scrolly engine as Tier 3 (`src/components/scrolly/ScrollyStory.jsx`) | Same |
+| Live examples | — | `sql-window-frames-rows-range-groups-exclude` (3 stages) | `grain-and-join-fanout-sql-duplicate-rows-metrics` (5 chapters) |
+
+Tier 2 exists so a strong worked example can be *shown* morphing
+(before → after) without flagship ceremony. If it needs a fourth stage,
+a signpost, or homepage promotion, it is Tier 3 — promote it deliberately,
+don't stretch a mini. A mini declared outside 2–3 chapters is an authoring
+error: `getScrollyMeta` returns `null` and the article publishes plain
+(degrade, never block).
+
+## How a story reaches the reader (all tiers 2–3, one pipeline)
+
+1. **Registry** — `src/data/scrolly/index.js`, metadata only. This is the
+   opt-in list and the kill switch (`SCROLLY_ENABLED`). Articles live in
+   WordPress and have **no frontmatter**, so the registry entry *is* the
+   opt-in declaration; there is no WP field to set.
+2. **SSG static stack** — `scripts/generateStaticPagesIncremental.js`
+   (`loadScrollyStory` → `injectStaticScrolly`) inlines the full story as
+   static figures after the anchor heading, with `scrolly.css` inlined.
+   No-JS, SEO, reader mode, print and reduced-motion readers get the
+   complete story. The story JSON rides `pageData` into the incremental
+   cache hash, so editing a story rebuilds exactly that page.
+3. **React gate** — `ScrollyGate` in `src/pages/ArticlePage.jsx` cuts the
+   static section out of the article HTML and re-renders it verbatim, then
+   lazily loads engine + story JSON (dynamic import + `import.meta.glob`)
+   only when the story is within 600px of the viewport and the browser is
+   idle. Non-story articles load zero scrolly JS beyond the registry.
+4. **Engine** — sticky morphing stage panel, chapter dots, KPI count-up.
+   Reduced motion / no `IntersectionObserver` / chunk failure → static
+   stack stays (live-WP path renders the JSON statically, engine never
+   downloaded for reduced-motion readers). The gate never renders an
+   empty div.
+
+Mini-specific behaviour is only: no signpost, no homepage strip
+(`selectHomepageStory` excludes `tier: 'mini'` even if strip fields are
+present), and smaller reserved placeholder geometry on the live path
+(`min(1350px, 200vh)` vs flagship `min(2200px, 300vh)`). Everything else —
+SSG inject, gate, engine, stage vocabulary, checks — is shared. Adding a
+mini needs **no** SSG, engine, CSS or ArticlePage change.
+
+## Authoring a Tier 2 mini (checklist)
+
+1. **Pick the article by its numbers, not its traffic.** A mini needs a
+   before→after the article already computes: same input, two states, and
+   arithmetic a reader can check by hand. If the article only states a
+   formula (e.g. quarantine's `rows in = promoted + quarantined`) with no
+   concrete worked numbers, it is not mini-ready — write the worked
+   example into the article first, or pick another article. **Never invent
+   numbers for the story**; every figure must already be in the article
+   (or be a sum/difference of figures that are).
+2. **Choose the anchor heading** — the exact `h2`/`h3` text the story sits
+   under, normally the worked-example heading itself. Renaming that
+   heading later degrades the article to plain and the validator warns;
+   update the registry in the same change.
+3. **Write `src/data/scrolly/<slug>.json`** (format below). 2–3 chapters,
+   one stage each, stage types from the closed vocabulary
+   `table | kpi | bars`. Keep the same rows/columns across stages where
+   possible — the morph *is* the explanation. Include `provenance`
+   (where each number comes from in the article; never rendered) and
+   `checks` recomputing every number a stage displays.
+4. **Register it** in `src/data/scrolly/index.js`: `slug`, `tier: 'mini'`,
+   `title`, `anchorHeading`, `chapterCount`. No `kicker`/`standfirst`/
+   `href` strip fields (those are flagship-only; the in-article header
+   copy lives in the story JSON). Mind the bytes: the registry is
+   statically imported by ArticlePage and counts against every article's
+   motion budget (`scripts/verifyMotionSystem.js`, article route) — keep
+   comments lean, put explanation here in docs.
+5. **One spectacle per article.** If the slug is in
+   `src/data/articleDiagrams.js`, the story takes precedence and the
+   interactive diagram does not render. Don't register a mini on a
+   diagram article without deciding which one the article keeps.
+6. **Verify** (no build needed for the first two):
+   `node scripts/verifyScrolly.mjs` (anchor exists in wp-seed, chapter
+   count matches, every check recomputes, every KPI/bar number backed by
+   a check) and `node scripts/verifyMotionSystem.js` (registry bytes,
+   largest story JSON vs flagship budget). Then a normal build + phone
+   check: static stack readable, sticky sheet visible on mobile,
+   reduced-motion static, article complete with JS off.
+
+## Story JSON format
+
+Top level: `slug` (must match registry + filename), `tier`
+(`'mini' | 'flagship'`, informational — registry is authoritative),
+`title`, `kicker`, `standfirst` (in-article header), `provenance`
+(optional, unrendered audit note), `chapters[]`, `checks[]`.
+
+Chapter: `id`, `heading` (rendered as a styled `<p>`, never `h2`/`h3`, so
+the TOC stays clean), `body[]` (paragraph strings, rendered as text —
+no HTML), `stage`.
+
+Stage (closed vocabulary — new types need engine + SSG + fallback +
+validator changes, i.e. a Tier 3-sized decision):
+
+- `table`: `title`, `columns[]`, `rows[]` of `{cells[], flag?, note?}`
+  (`flag`: `dup | null | ok` row tint + note chip on first cell),
+  `footer`, `caption`.
+- `kpi`: `title`, `items[]` of `{label, value, display?, truth?,
+  verdict?}` (`verdict`: `wrong | true | neutral`; `value` count-up
+  animates to `display`), `caption`.
+- `bars`: `title`, `items[]` of `{label, value, display?, verdict?}`,
+  `max?` (defaults to largest value), `caption`.
+
+Checks: `{id, label, op, values[], expect, tolerance?}` with
+`op ∈ sum | count | avg | distinct | diff`. The validator recomputes each
+one and warns (never gates) on mismatch; every numeric KPI/bar `value`
+must appear in some check's `values` or `expect`.
+
+### Example — Tier 2 mini skeleton
+
+```json
+{
+  "slug": "my-article-slug",
+  "tier": "mini",
+  "title": "Same input, two answers",
+  "kicker": "Mini story · topic",
+  "standfirst": "One sentence: what changes between stage 1 and stage 3.",
+  "provenance": "Numbers from the article's '<heading>' section: …",
+  "chapters": [
+    {
+      "id": "before",
+      "heading": "The input, as it arrives",
+      "body": ["State the input and the total the reader can verify."],
+      "stage": {
+        "type": "table", "title": "input_table",
+        "columns": ["key", "amount"],
+        "rows": [{ "cells": ["a", "100"] }, { "cells": ["b", "50"] }],
+        "footer": "SUM(amount) = 100 + 50 = 150",
+        "caption": "What to notice before anything changes."
+      }
+    },
+    {
+      "id": "after",
+      "heading": "After the transformation",
+      "body": ["Same rows, new state; name what moved and what did not."],
+      "stage": {
+        "type": "kpi", "title": "Reported total",
+        "items": [
+          { "label": "Before", "value": 150, "display": "150", "verdict": "true" },
+          { "label": "After", "value": 150, "display": "150", "verdict": "true" }
+        ],
+        "caption": "The reconciliation: both states agree on 150."
+      }
+    }
+  ],
+  "checks": [
+    { "id": "total", "label": "SUM(amount) 100 + 50", "op": "sum",
+      "values": [100, 50], "expect": 150 }
+  ]
+}
+```
+
+Registry entry for the same mini:
+
+```js
+{
+  slug: 'my-article-slug',
+  tier: 'mini',
+  title: 'Same input, two answers',
+  anchorHeading: 'Exact heading text from the article',
+  chapterCount: 2,
+},
+```
+
+Do **not** add a template/example `.json` file to `src/data/scrolly/`:
+the lazy glob would chunk it and the motion budget counts the largest
+story file. Examples live in this doc.
+
+## Non-blocking rules (do not regress)
+
+- **Publish path never waits on a story.** Missing/malformed JSON, wrong
+  arithmetic, renamed anchor, invalid mini chapter count → warning +
+  plain/static article, exit 0. Hard failures in `verifyScrolly.mjs` are
+  reserved for wiring that would break every reader (registry carrying
+  story data, engine statically imported, gate losing its IO/idle/catch/
+  stale-chunk guards, preload exclusion lost).
+- **Static first.** Full chapters + stage data in SSG HTML, reading order
+  chapter→stage in the DOM (mobile animated order is CSS-only). Chapter
+  headings are styled `<p>`, never `h2`/`h3`.
+- **Lazy and local.** Engine + story JSON load only on story routes, only
+  near the viewport, at idle; chunk failure is caught locally and must
+  not trip the stale-chunk reload. `ScrollyStory` stays out of Vite
+  `modulePreload`.
+- **Motion is opt-out by OS.** `prefers-reduced-motion` → static stack,
+  engine not downloaded; flipping the OS setting mid-session tears the
+  enhancement down. No scroll-snap/lock, no nested scroll capture,
+  text stays selectable, print is the stacked layout.
+- **Kill switch.** `SCROLLY_ENABLED = false` in the registry reverts
+  every tier-2/3 article to plain (SSG injects nothing, React loads
+  nothing, homepage strip hides). No content is lost.
+- **Budgets.** Registry bytes ship on every article; the largest story
+  JSON counts against the flagship route. `verifyMotionSystem.js` caps
+  both — a mini that outgrows the flagship JSON is a flagship, price it
+  as one.
+- **Honest numbers.** Story figures come from the article, `checks`
+  recompute them, `provenance` says where they came from. No invented
+  incidents, benchmarks or counts in story copy; no counts/SLA claims in
+  public copy (standing blog rule).
+
+## Known limits
+
+- Article route only: concept/guide shells don't mount `ScrollyGate`, so
+  a mini on a concept page needs that shell wired first (separate task).
+- Anchor changes aren't in the SSG cache hash (story JSON is): renaming
+  an anchor heading + registry entry needs a template-version bump or
+  forced rebuild to re-inject at the new position.
+- `verifyScrolly.mjs` validates all registered stories uniformly; it does
+  not yet assert tier rules (mini = 2–3 chapters, no strip fields).
+  Runtime enforcement is in `getScrollyMeta`/`selectHomepageStory`;
+  adding validator asserts is a welcome follow-up.
+
+## Edge-case matrix
+
+Every case below is either covered by a test in the interaction/edge
+harness run before the 25 Dec 2026 expansion push (Puppeteer against the
+local `dist/` build; IDs in the right column) or degrades by construction
+to the plain final-state page. The invariant behind all of them:
+**markup hides nothing** — `[data-story]` alone is the finished page, JS
+only arms below-fold units, and every failure path leaves final content
+visible and selectable.
+
+### Content
+
+| Case | Behaviour | Evidence |
+|---|---|---|
+| No headings / code / tables in a unit | Plain paragraph units arm and reveal like any other | C1 fixture |
+| Huge page (300 units) | Jump-to-bottom sweep settles every passed unit; below-fold units stay armed until reached (by design, never auto-revealed on a timer) | C2 fixture (300/300 done) |
+| Malformed markup, unknown `data-story` variant, unclosed tags, table without `tbody` | Unknown variant reveals as rise; init never throws | C3 fixture |
+| Invalid count target (`data-qm-count="abc"`) | Authored text left untouched — arming skips invalid targets instead of zeroing them | C3 fixture (fixed 25 Dec) |
+| Missing / malformed story stage, missing JSON, renamed anchor | SSG `loadScrollyStory`/`injectStaticScrolly` warn and publish the plain article; engine `isValidStory` requires a known stage type per chapter or renders nothing extra | code + `verifyScrolly` warnings, exit 0 |
+| Duplicate IDs | Reveal is class/attribute-based, never ID-based; both units reveal | C5 fixture |
+| RTL text, 90-char unbroken word | No horizontal overflow at 390px; unit reveals | C6 fixture |
+| Empty unit / empty stagger / empty root | Init and cleanup are no-ops, no throw (`initStoryLite(null/{}/undefined)` included) | C7 fixture |
+| Guest / old / new content types | Template treatment is per content type, not per author or date: concepts, how-to, compare, tools, weekly, glossary, cheatsheets, articles reveal on scroll; practice = score count-up + heatmap stagger, interview = `details` reveal + mount cards (no scroll-armed units by design) | I-* per-type scroll tests |
+
+### Runtime
+
+| Case | Behaviour | Evidence |
+|---|---|---|
+| No JS | SSG static story + all lite content visible, nothing at opacity 0 | R1 (JS disabled, mini article) |
+| Unrelated JS error on page | Content still reveals / stays final | R2 |
+| No `IntersectionObserver` | `initStoryLite` returns a no-op; final state, no throw | R3b (IO deleted pre-import) |
+| Reduced motion (OS) | Never armed, count-ups settle instantly, story stays static stack, engine not downloaded | R4 + CSS media query |
+| Dark / light (`prefers-color-scheme`) | Both render and reveal; body-text contrast 6.6:1 light, 12.1:1 dark (sampled) | R5, A5 |
+| 320px / 390px / short (390×400) / wide 1920px | No horizontal overflow; sticky stage visible at each size | R6, R7 |
+| Resize mid-scroll (390→1280) | Nothing stuck armed at opacity 0 | R8 |
+| Slow network / scrolly chunk fails | Static story and article remain complete; chunk failure is caught locally and never trips the stale-chunk reload | R9 (chunk aborted) |
+| Hydration | Exactly one story section after React mount; title not duplicated | R10 |
+| Back navigation / bfcache | In-view content visible on return; seen units (`data-story-done`) never re-hide | R11 |
+| Tab hidden mid count-up | Settles on final text via `visibilitychange` (rAF pauses + timers throttle otherwise strand an intermediate number) | R12 (fixed 25 Dec) |
+| Fast scroll / anchor jump | Scroll sweep settles units jumped past, instantly and without animation | R13, C2 |
+| Copy / select | Revealed text is selectable (`user-select: auto`); nothing sets `user-select: none` on story content | R14 |
+| Print | Armed/stagger/table-row states forced to final in `@media print`; story prints as stacked figures | CSS (story-lite + scrolly) |
+
+### Accessibility
+
+| Case | Behaviour | Evidence |
+|---|---|---|
+| Keyboard focus into a below-fold armed unit | `:focus-within` forces opacity 1 — focus never lands on invisible content | A1 fixture |
+| Focus visibility | Native outline preserved on story links/tabs | A1 (outline `auto`) |
+| ARIA | Story section carries `aria-label`; chapter headings are styled `<p>`, never `h2`/`h3` (TOC stays clean); terminal tabs are real `role=tab` with `aria-selected`, click + ArrowRight both work | A3, I11 |
+| Tap targets | Terminal tabs 44px tall; story dots 44×44 | A4 |
+| Contrast | See dark/light row above | A5 |
+
+### Performance
+
+| Case | Behaviour | Evidence |
+|---|---|---|
+| CLS, concept page scroll (390px) | 0.0013 local | P1a |
+| CLS, story article, reading-speed scroll | ≤0.041 (mini) / 0.038 (flagship fast) local, incl. pre-existing hero/TOC load shift — enhancement lands offscreen via the 600px gate | CLS probe, slow scroll |
+| CLS, story article, anchor jump / fast fling into the story (mobile) | Mobile stage/chapter reorder would shift the chapter ~0.27 if applied in view, so enhancement now defers until the story leaves the viewport; a reader already inside keeps the complete static story | CLS probe anchor/fast (fixed 25 Dec) |
+| LCP (local, unthrottled) | ~140ms concept / ~590–910ms mini article across runs — local figures only, not field data | P1 |
+| Motion budgets | `verifyMotionSystem.js` caps per-route motion JS incl. storyLite+hook (tools/practice/template 16,791B / 17,500B at the expansion build) | `build:verify` |
+| SSG / sitemap | Static story + `data-story` in dist HTML; both story articles in sitemap, no duplicate page URLs | static checks |
+
+### Publishing
+
+| Case | Behaviour | Evidence |
+|---|---|---|
+| Validator coverage gaps | `verifyStorytellingCoverage.mjs` warns, never gates: lite counts `data-qm-*` **and** template `data-story="…"`; full counts `data-scrolly-story` (flagship + mini). Category/tag-archive/home rows may legitimately sit at/near zero | matrix in `build:verify` |
+| Kill switch | `SCROLLY_ENABLED=false` reverts every tier-2/3 article to plain (SSG injects nothing, React loads nothing, strip hides); mini outside 2–3 chapters and unknown slugs resolve to `null` | registry unit check |
+| Homepage strip | Flagship only; a mini never appears even with strip fields present, and a flagship already on the front page is excluded | registry unit check + I12 |
+| Fallback | Missing JSON / renamed anchor / malformed story → warning + plain article, publish never blocked | SSG code paths above |

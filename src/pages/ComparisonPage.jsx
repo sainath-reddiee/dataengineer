@@ -11,7 +11,7 @@
  * block at the very end. Data, meta, schema, noindex and
  * resolver-link logic are unchanged; no content is trimmed.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { marked } from 'marked';
@@ -44,11 +44,51 @@ import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { parseChooseLists, stripChooseLists } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
+import { useStoryLite, useCountUp } from '@/hooks/useStoryLite';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
 
 const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
+
+// Tier 1 story-lite (src/hooks/useStoryLite.js + story-lite.css):
+// useStoryLite(ref, deps) arms [data-story] descendants and reveals them
+// on intersection; variants rise|pop|fade, stagger for a container's
+// children. Markup is final-state-first: no-JS, SSG and reduced-motion
+// readers see the complete verdict, tally and table. The optional index
+// adds a capped transition delay so the verdict group sequences in view.
+const storyProps = (kind, i = 0) => ({
+    'data-story': kind,
+    ...(i ? { style: { transitionDelay: `${Math.min(i, 7) * 70}ms` } } : {}),
+});
+
+// One tally row: count-up to the derived count (true value kept for
+// assistive tech, animated digits aria-hidden) + seg-fill bar whose
+// scaleX is the row's share of all classified dimensions.
+function TallyRow({ row, total, index }) {
+    const shown = useCountUp(row.count);
+    const frac = total ? row.count / total : 0;
+    return (
+        <li>
+            <div className="flex items-baseline justify-between gap-4">
+                <span className="min-w-0 font-semibold text-ink [overflow-wrap:anywhere]">{row.label}</span>
+                <span className="shrink-0 text-ink">
+                    <span className="sr-only">{row.count} {row.verb}</span>
+                    <span aria-hidden="true">
+                        <span className="story-score font-serif text-[22px] font-semibold">{shown}</span>{' '}
+                        <span className="text-sm text-ink-muted">{row.verb}</span>
+                    </span>
+                </span>
+            </div>
+            <span className="mt-1.5 block h-[6px] overflow-hidden rounded bg-rust-500/15" role="img"
+                aria-label={`${row.label}: ${row.count} of ${total} dimensions ${row.verb}`}>
+                <span className="story-seg-fill block h-full w-full rounded"
+                    style={{ transform: `scaleX(${frac})`, '--seg-f': frac, '--story-i': index,
+                             background: row.fill || 'linear-gradient(90deg, #B4441F, #E8936F)' }} />
+            </span>
+        </li>
+    );
+}
 
 const PROSE =
     'prose max-w-none text-[17px] leading-[1.85] text-ink-body ' +
@@ -216,6 +256,11 @@ const ComparisonPage = () => {
     const [derivedData, setDerivedData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const storyRef = useRef(null);
+    // loading in deps: comparison resolves while the parked SSG shell is
+    // still shown (storyRef null), so without it the effect never re-runs
+    // once <main> mounts and the reveal silently never arms.
+    useStoryLite(storyRef, [slug, comparison?.slug, loading]);
 
     useEffect(() => {
         const loadData = async () => {
@@ -325,8 +370,23 @@ const ComparisonPage = () => {
     const ogImage = SITE_CONFIG.ogImage.url;
     const noindex = isAdSenseNoindexPath(`/compare/${slug}`);
 
-    // Dimension tally counted from the existing feature winners (presentation only).
+    // Dimension tally counted from the existing feature winners
+    // (presentation only — a count of dimensions won, not a score).
     const features = Array.isArray(comparison.features) ? comparison.features : [];
+    const tally = { a: 0, b: 0, ties: 0 };
+    features.forEach((feature) => {
+        const winner = String(feature.winner || '').trim();
+        if (winner === comparison.toolA) tally.a += 1;
+        else if (winner === comparison.toolB) tally.b += 1;
+        else if (/^tie$/i.test(winner)) tally.ties += 1;
+    });
+    const tallyTotal = tally.a + tally.b + tally.ties;
+    const tallyRows = [
+        { label: comparison.toolA, count: tally.a, verb: 'won' },
+        { label: comparison.toolB, count: tally.b, verb: 'won',
+          fill: 'linear-gradient(90deg, #B7791F, #E3B341)' },
+        { label: 'Ties', count: tally.ties, verb: 'tied', fill: '#A39C8E' },
+    ];
 
     const chooseLists = parseChooseLists(comparison.finalVerdict);
     // Choose-lists already render as verdict cards; Recommendation keeps
@@ -402,7 +462,7 @@ const ComparisonPage = () => {
             <div className="min-h-screen bg-paper text-ink-body">
                 <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
-                        <main className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+                        <main ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                             {/* Detail v3: one breadcrumb, title immediately */}
                             <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
@@ -421,22 +481,42 @@ const ComparisonPage = () => {
                             {/* U2 T2 verdict: sentence-case serif pull-quote +
                                 choose cards, decision table immediately after */}
                             <section id="verdict" className="u2t2-verdict scroll-mt-24">
-                                <p className="u2t2-kicker">The verdict</p>
-                                <p className="u2t2-verdict-line">
+                                <p {...storyProps('rise', 0)} className="u2t2-kicker">The verdict</p>
+                                <p {...storyProps('rise', 1)} className="u2t2-verdict-line">
                                     <strong>{comparison.toolA} vs {comparison.toolB}:</strong>{' '}
                                     {comparison.winner}
                                 </p>
-                                <p className="u2t2-verdict-sub">{comparison.shortVerdict}</p>
+                                <p {...storyProps('rise', 2)} className="u2t2-verdict-sub">{comparison.shortVerdict}</p>
                                 {chooseLists.length > 0 && (
                                     <div className="u2t2-choose">
-                                        {chooseLists.map((list) => (
-                                            <div key={list.tool} className="u2t2-choose-card">
+                                        {chooseLists.map((list, i) => (
+                                            <div key={list.tool} {...storyProps('rise', 3 + i)} className="u2t2-choose-card">
                                                 <h3>Choose {list.tool} if</h3>
                                                 <ul>
                                                     {list.items.map((item, i) => <li key={i}>{item}</li>)}
                                                 </ul>
                                             </div>
                                         ))}
+                                    </div>
+                                )}
+                                {tallyTotal > 0 && (
+                                    <div {...storyProps('rise', 3 + chooseLists.length)}
+                                        className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 p-5">
+                                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                            <p className={KICKER}>Dimensions won</p>
+                                            <p className="text-[13px] text-ink-muted">
+                                                {tallyTotal} dimensions · ties shown separately
+                                            </p>
+                                        </div>
+                                        <ul className="mt-4 space-y-4">
+                                            {tallyRows.map((row, i) => (
+                                                <TallyRow key={row.label} row={row} total={tallyTotal} index={i} />
+                                            ))}
+                                        </ul>
+                                        <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
+                                            Counted from each dimension&rsquo;s stated winner in the
+                                            feature table below — a tally of dimensions, not a quality score.
+                                        </p>
                                     </div>
                                 )}
                             </section>
@@ -457,7 +537,7 @@ const ComparisonPage = () => {
                                                 <th scope="col" className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-rust-500">Winner</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody data-story="stagger">
                                             {features.map((feature, i) => (
                                                 <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
                                                     <td className="px-5 py-4 font-semibold text-ink [overflow-wrap:anywhere]">{feature.name}</td>

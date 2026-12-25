@@ -17,6 +17,7 @@ import { useMockExam } from '@/hooks/useMockExam';
 import { isAnswerCorrect } from '@/lib/practice/mockExam';
 import { quizBreadcrumbs } from '@/lib/practiceSeo';
 import { getCanonicalUrl } from '@/lib/seoConfig';
+import { useCountUp } from '@/hooks/useStoryLite';
 
 const fmtDuration = (sec) => `${Math.floor(sec / 60)}m ${sec % 60}s`;
 const noop = () => {};
@@ -27,6 +28,8 @@ const PracticeMockExamPage = () => {
   const m = useMockExam(slug, quiz);
   const [confirming, setConfirming] = useState(false);
   const [reviewFilter, setReviewFilter] = useState('wrong');
+  // Count up to the real result % only in results phase (ends exactly on it).
+  const shownPercent = useCountUp(m.phase === 'results' && m.result ? m.result.percent : 0);
 
   const wrongIds = useMemo(() => {
     if (m.phase !== 'results' || !m.exam) return [];
@@ -238,8 +241,8 @@ const PracticeMockExamPage = () => {
                 <h1 className="text-sm uppercase tracking-wider text-slate-400 mb-2">
                   {meta.shortTitle} {isSkill ? 'timed drill score' : 'mock exam score'}
                 </h1>
-                <div className={`text-6xl md:text-7xl font-bold mb-2 ${isSkill ? 'text-white' : m.result.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {m.result.percent}%
+                <div aria-label={`${m.result.percent}%`} className={`story-score text-6xl md:text-7xl font-bold mb-2 ${isSkill ? 'text-white' : m.result.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  <span aria-hidden="true">{shownPercent}%</span>
                 </div>
                 <div className="text-slate-300">
                   {m.result.correct} of {m.result.total} correct

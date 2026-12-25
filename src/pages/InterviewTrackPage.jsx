@@ -61,7 +61,7 @@ function ScenarioBody({ scenario }) {
         </div>
       )}
       {(scenario.followUps || []).length > 0 && (
-        <details className="ac-fu">
+        <details data-story-details className="ac-fu">
           <summary>
             Follow-ups interviewers chain next
             <span className="ac-plus" aria-hidden="true">+</span>
@@ -382,7 +382,7 @@ export default function InterviewTrackPage() {
                       <h3>Rest of the scenarios</h3>
                       <p className="ac-hint">Scenarios 02–{pad2(track.scenarios.length)} — tap to expand the full design in place.</p>
                       {track.scenarios.slice(1).map((s, i) => (
-                        <details key={s.id} id={s.id}>
+                        <details data-story-details key={s.id} id={s.id}>
                           <summary>
                             <span className="ac-inum">{pad2(i + 2)}</span>
                             <span className="ac-iq">

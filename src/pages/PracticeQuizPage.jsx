@@ -18,6 +18,7 @@ import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import { useCountUp } from '@/hooks/useStoryLite';
 
 const TRACK_LINKS = {
   'snowpro-core': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
@@ -124,6 +125,8 @@ const PracticeQuizPage = () => {
   // not unmounted, so a typed email / subscribe success on the landing
   // state survives starting and finishing the quiz.
   const showNextStep = !mode || q.status === 'complete';
+  // Count up to the real score only once complete (ends exactly on it).
+  const shownPercent = useCountUp(q.status === 'complete' ? q.score.percent : 0);
 
   // The Layout-level BatchB "Keep going" rail also sits below the quiz;
   // it only knows the pathname, so flag the document while the quiz is
@@ -450,11 +453,12 @@ const PracticeQuizPage = () => {
               <div className="text-center py-8 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700">
                 <div className="text-sm uppercase tracking-wider text-slate-400 mb-2">Your Score</div>
                 <div
-                  className={`text-6xl md:text-7xl font-bold mb-2 ${
+                  aria-label={`${q.score.percent}%`}
+                  className={`story-score text-6xl md:text-7xl font-bold mb-2 ${
                     isSkill ? 'text-white' : q.score.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'
                   }`}
                 >
-                  {q.score.percent}%
+                  <span aria-hidden="true">{shownPercent}%</span>
                 </div>
                 <div className="text-slate-300">
                   {q.score.correct} of {q.score.total} correct

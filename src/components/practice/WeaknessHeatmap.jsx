@@ -4,22 +4,26 @@
 // diagnosis — 0/1 rendered red is noise, not a weak domain. Restudy links
 // fire only on a judged topic below 70%, or when the user missed 2+ in a
 // topic regardless of sample size (labelled as such).
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
 import { MIN_JUDGED, heatmapRows, showRestudy } from '@/lib/practice/heatmap';
 
 const WeaknessHeatmap = ({ topics, breakdown, quizSlug, onDrillTopic }) => {
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [topics, breakdown]);
   if (!topics || topics.length === 0) return null;
   const rows = heatmapRows(topics, breakdown);
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-6">
+    <div ref={storyRef} className="bg-slate-900/80 border border-slate-800 rounded-xl p-6">
       <h3 className="text-white font-semibold mb-1">Performance by Topic</h3>
       <p className="text-xs text-slate-500 mb-4">
         Weakest first. Topics with fewer than {MIN_JUDGED} answered questions are shown as a
         small sample, not a verdict.
       </p>
-      <ul className="space-y-3">
+      <ul data-story="stagger" className="space-y-3">
         {rows.map(({ topic: t, state, correct, total, pct, missed }) => {
           if (state === 'none') {
             return (
@@ -48,7 +52,7 @@ const WeaknessHeatmap = ({ topics, breakdown, quizSlug, onDrillTopic }) => {
                 </span>
               </div>
               <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div className={`h-full ${color} transition-all`} style={{ width: `${pct}%` }} />
+                <div className={`h-full ${color} transition-[width] duration-700 ease-out`} style={{ width: `${pct}%` }} />
               </div>
               {!judged && missed < 2 && (
                 <p className="text-xs text-slate-500 mt-1">

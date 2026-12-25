@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, Copy, Search, X } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -14,6 +14,7 @@ import { firstSentence, assignCodeToSteps, howtoContract, stripFirstSentence, de
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
 import { copyText } from '@/utils/copyText';
+import { useStoryLite } from '@/hooks/useStoryLite';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
@@ -76,11 +77,57 @@ const difficultyOf=(g)=>{const n=(g.steps?.length||0)+(g.codeExamples?.length||0
 
 /* ---------------------------------- shared bits ---------------------------------- */
 
-const CodeBlock = ({ example }) => { const [copied,setCopied]=useState(false); return (
-  <figure className="deh-codeblock my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+
+// Tier 1 story-lite (src/hooks/useStoryLite.js + story-lite.css):
+// useStoryLite(ref, deps) arms [data-story] descendants and reveals them
+// on intersection; variants rise|pop|fade, stagger for a container's
+// children. Markup is final-state-first: no-JS, SSG and reduced-motion
+// readers see the complete content. The optional index adds a capped
+// transition delay so a group already in view still sequences.
+const storyProps = (kind, i = 0) => ({
+  'data-story': kind,
+  ...(i ? { style: { transitionDelay: `${Math.min(i, 7) * 70}ms` } } : {}),
+});
+
+// Copy morph: Copy/Copied labels stacked in one grid cell crossfade/slide
+// (no width shift — min-width reserves the longer label), the check draws
+// via the shared .qm-copy-btn.is-copied contract (query-motion.css), and
+// motion-safe keeps it instant under prefers-reduced-motion. Feedback is
+// shown only when copyText confirms the clipboard actually received it.
+const CopyButton = ({ text, label = 'Copy code' }) => {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onCopy = async () => {
+    if (await copyText(text || '')) {
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1600);
+    }
+  };
+  const face = 'col-start-1 row-start-1 inline-flex items-center gap-1 motion-safe:transition motion-safe:duration-300';
+  return (
+    <button type="button" aria-label={label} onClick={onCopy} data-copied={copied || undefined}
+      className={`qm-copy-btn inline-flex min-h-[32px] min-w-[84px] items-center justify-center rounded-full border px-2.5 text-[12px] font-semibold motion-safe:transition-colors ${copied ? 'is-copied border-[#5CB887]/70 text-[#BFE3CF]' : 'border-[#3A352E] text-[#F1EBE2]'}`}>
+      <span aria-hidden="true" className="inline-grid">
+        <span className={`${face} ${copied ? 'opacity-0 motion-safe:-translate-y-2' : 'opacity-100'}`}>
+          <Copy className="h-3.5 w-3.5" />Copy
+        </span>
+        <span className={`${face} ${copied ? 'story-copy-swap opacity-100' : 'opacity-0 motion-safe:translate-y-2'}`}>
+          <Check className="h-3.5 w-3.5" />Copied
+        </span>
+      </span>
+      <span role="status" className="sr-only">{copied ? 'Copied to clipboard' : ''}</span>
+    </button>
+  );
+};
+
+const CodeBlock = ({ example, storyIndex }) => (
+  <figure {...(storyIndex != null ? storyProps('pop', storyIndex) : {})}
+    className="deh-codeblock my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
     <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
       <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
-      <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<button type="button" aria-label="Copy code" onClick={async()=>{if(await copyText(example.code||'')){setCopied(true);setTimeout(()=>setCopied(false),1600);}}} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">{copied?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>}{copied?'Copied':'Copy'}</button></span>
+      <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<CopyButton text={example.code || ''} /></span>
     </figcaption>
     <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
       <code>{example.code}</code>
@@ -89,17 +136,17 @@ const CodeBlock = ({ example }) => { const [copied,setCopied]=useState(false); r
       <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
     )}
   </figure>
-); };
+);
 
-const SectionList = ({ heading, items, numbered = false }) =>
+const SectionList = ({ heading, items, numbered = false, story, storyOffset = 0 }) =>
   items?.length ? (
     <section id={slugifyId(heading)} className="mt-12 scroll-mt-32 lg:scroll-mt-24">
       <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">{heading}</h2>
       {items.map((item, i) =>
         typeof item === 'string' ? (
-          <p key={i} className="mt-3 text-[16px] leading-relaxed text-ink-body">{item}</p>
+          <p key={i} {...(story ? storyProps(story, storyOffset + i) : {})} className="mt-3 text-[16px] leading-relaxed text-ink-body">{item}</p>
         ) : (
-          <div key={i} className="mt-7 flex gap-4">
+          <div key={i} {...(story ? storyProps(story, storyOffset + i) : {})} className="mt-7 flex gap-4">
             {numbered && (
               <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[13px] font-bold text-rust-600">
                 {String(i + 1).padStart(2, '0')}
@@ -116,13 +163,13 @@ const SectionList = ({ heading, items, numbered = false }) =>
     </section>
   ) : null;
 
-const BulletSection = ({ heading, items }) =>
+const BulletSection = ({ heading, items, story, storyOffset = 0 }) =>
   items?.length ? (
     <section id={slugifyId(heading)} className="mt-12 scroll-mt-32 lg:scroll-mt-24">
       <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">{heading}</h2>
       <ul className="mt-4 space-y-2.5">
         {items.map((p, i) => (
-          <li key={i} className="flex gap-3 text-[16px] leading-relaxed text-ink-body">
+          <li key={i} {...(story ? storyProps(story, storyOffset + i) : {})} className="flex gap-3 text-[16px] leading-relaxed text-ink-body">
             <span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-rust-500" />
             <span className="[overflow-wrap:anywhere]">{p}</span>
           </li>
@@ -425,6 +472,8 @@ export const PseoGuidePage = ({ kind }) => {
   const [missing, setMissing] = useState(false);
   const [facetMap, setFacetMap] = useState(null);
   const [guideLinks, setGuideLinks] = useState(null);
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [kind, slug, guide?.slug]);
   useEffect(() => {
     if (kind === 'how-to' || kind === 'errors') {
       import('@/data/pseo/howtoErrorsLinks.js')
@@ -540,7 +589,7 @@ export const PseoGuidePage = ({ kind }) => {
             other clusters, newsletter. Rail is not sticky/floating. */}
         <div className="mx-auto grid deh-frame deh-frame--7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-14">
           {/* Content */}
-          <article className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+          <article ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
             {/* The one breadcrumb line — kicker merged in, never repeated.
                 (Breadcrumb schema still ships via MetaTags above.) */}
             <nav aria-label="Breadcrumb" className="text-[14px] font-semibold">
@@ -571,14 +620,10 @@ export const PseoGuidePage = ({ kind }) => {
             </div>
 {kind === 'errors' ? (<>
             {guide.errorMessage && (
-              <figure className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+              <figure {...storyProps('pop', 0)} className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
-                  <button type="button" aria-label="Copy error message"
-                    onClick={() => navigator.clipboard?.writeText(guide.errorMessage || '')}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">
-                    <Copy className="h-3.5 w-3.5" />Copy
-                  </button>
+                  <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
                   <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
@@ -590,7 +635,7 @@ export const PseoGuidePage = ({ kind }) => {
               </figure>
             )}
             {kind === 'errors' ? (
-              <div className="u2-fixfirst">
+              <div {...storyProps('rise', 1)} className="u2-fixfirst">
                 <span className="u2-kicker">Fix first — the short version</span>
                 <p>{guide.shortAnswer}</p>
               </div>
@@ -612,21 +657,21 @@ export const PseoGuidePage = ({ kind }) => {
               </nav>
             )}
 
-            <SectionList heading="Fixes" items={guide.fixes} numbered />
+            <SectionList heading="Fixes" items={guide.fixes} numbered story="rise" storyOffset={2} />
             {guide.codeExamples?.length > 0 && (
               <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Code examples</h2>
-                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} />)}
+                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} storyIndex={i} />)}
               </section>
             )}
 
             {kind === 'errors' && (
-              <section id="verify" className="u2-verify scroll-mt-32 lg:scroll-mt-24" aria-label="Verify the fix">
+              <section id="verify" {...storyProps('rise', 0)} className="u2-verify scroll-mt-32 lg:scroll-mt-24" aria-label="Verify the fix">
                 <span className="u2-kicker">Verify — you are done when</span>
                 <p>{errorVerifyText(guide)}</p>
               </section>
             )}
-            <SectionList heading="Causes" items={guide.causes} />
+            <SectionList heading="Causes" items={guide.causes} story="fade" />
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{whyIntro}</p>
 
             {overlay.inBody?.length > 0 && (
@@ -647,7 +692,7 @@ export const PseoGuidePage = ({ kind }) => {
               </aside>
             )}
 
-            <BulletSection heading="Prevention" items={guide.prevention} />
+            <BulletSection heading="Prevention" items={guide.prevention} story="fade" />
             {visibleFaqs.length > 0 && (
               <section id="frequently-asked-questions" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Frequently asked questions</h2>
@@ -661,7 +706,7 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 </>) : kind === 'reference' ? (<>
             {kind === 'errors' ? (
-              <div className="u2-fixfirst">
+              <div {...storyProps('rise', 1)} className="u2-fixfirst">
                 <span className="u2-kicker">Fix first — the short version</span>
                 <p>{guide.shortAnswer}</p>
               </div>
@@ -675,7 +720,7 @@ export const PseoGuidePage = ({ kind }) => {
               <div className="u2-table-frame u2-verdict">
                 <table>
                   <caption className="u2-kicker">Decision table — what each form is for</caption>
-                  <tbody>
+                  <tbody data-story="stagger">
                     {guide.steps.map((st) => (
                       <tr key={st.title}><th scope="row">{st.title}</th>
                         <td>{String(st.body || '').split(/(?<=[.!?])\s/)[0]}</td></tr>
@@ -699,11 +744,11 @@ export const PseoGuidePage = ({ kind }) => {
             {guide.codeExamples?.length > 0 && (
               <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Code examples</h2>
-                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} />)}
+                {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} storyIndex={i} />)}
               </section>
             )}
 
-            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} />
+            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} story="rise" />
             <BulletSection heading="What breaks" items={guide.pitfalls} />
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
 
@@ -757,7 +802,7 @@ export const PseoGuidePage = ({ kind }) => {
                 </div>
               </>
             ) : kind === 'errors' ? (
-              <div className="u2-fixfirst">
+              <div {...storyProps('rise', 1)} className="u2-fixfirst">
                 <span className="u2-kicker">Fix first — the short version</span>
                 <p>{guide.shortAnswer}</p>
               </div>
@@ -780,14 +825,10 @@ export const PseoGuidePage = ({ kind }) => {
             )}
 
             {guide.errorMessage && (
-              <figure className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+              <figure {...storyProps('pop', 0)} className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
-                  <button type="button" aria-label="Copy error message"
-                    onClick={() => navigator.clipboard?.writeText(guide.errorMessage || '')}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">
-                    <Copy className="h-3.5 w-3.5" />Copy
-                  </button>
+                  <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
                   <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
@@ -828,7 +869,7 @@ export const PseoGuidePage = ({ kind }) => {
                   <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Steps</h2>
                   <ol className="u2t2-steps">
                     {(guide.steps || []).map((step, i) => (
-                      <li key={i} className="u2t2-step">
+                      <li key={i} {...storyProps('rise')} className="u2t2-step">
                         <h3>{step.title}</h3>
                         <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{step.body}</p>
                         {(codeByStep[i] || []).map((ex, j) => <CodeBlock key={j} example={ex} />)}
@@ -881,12 +922,12 @@ export const PseoGuidePage = ({ kind }) => {
             ) : (
               <>
                 <SectionList heading="Causes" items={guide.causes} />
-                <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} />
+                <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={syntaxSteps} numbered={kind !== 'reference'} story="rise" />
                 <SectionList heading="Fixes" items={guide.fixes} numbered />
                 {guide.codeExamples?.length > 0 && (
                   <section id="code-examples" className="mt-12 scroll-mt-32 lg:scroll-mt-24">
                     <h2 className="border-t-2 border-ink pt-5 font-serif text-[26px] font-semibold text-ink">Code examples</h2>
-                    {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} />)}
+                    {guide.codeExamples.map((ex, i) => <CodeBlock key={i} example={ex} storyIndex={i} />)}
                   </section>
                 )}
                 <BulletSection heading="What breaks" items={guide.pitfalls} />

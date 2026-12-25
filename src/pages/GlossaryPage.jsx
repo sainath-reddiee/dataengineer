@@ -18,7 +18,7 @@
  * resolver-link logic are unchanged; no content is trimmed.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -52,6 +52,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { U2Ladder, U2CanonicalTable } from '@/components/U2Ladder.jsx';
+import { useStoryLite } from '@/hooks/useStoryLite.js';
 import { dedupeFaqs, stripContainedParagraphs } from '@/lib/u2CompareHowto';
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
@@ -75,9 +76,9 @@ const PROSE =
 function TocRail({ items }) {
     if (!items.length) return null;
     return (
-        <nav aria-label="On this page" className="hidden lg:block">
+        <nav aria-label="On this page" className="hidden lg:block" data-story="rise">
             <p className={KICKER}>On this page</p>
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3 space-y-1" data-story="stagger">
                 {items.map((item) => (
                     <li key={item.id}>
                         <a
@@ -118,10 +119,10 @@ function relatedHref(link) {
 function ArticlesFirst({ links }) {
     const articles = (links || []).filter((l) => l.cluster === 'articles');
     return (
-        <nav aria-label="Read next, articles">
+        <nav aria-label="Read next, articles" data-story="rise">
             <p className={KICKER}>Read next — Articles</p>
             {articles.length > 0 ? (
-                <ul className="mt-3 space-y-3">
+                <ul className="mt-3 space-y-3" data-story="stagger">
                     {articles.map((link) => (
                         <li key={link.href}>
                             <Link to={relatedHref(link)} className="font-serif text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500">
@@ -144,7 +145,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
     const [open, setOpen] = useState(false);
     if (!links.length) return null;
     return (
-        <nav aria-label={`More in ${label}`}>
+        <nav aria-label={`More in ${label}`} data-story="rise">
             <button
                 type="button"
                 aria-expanded={open}
@@ -155,7 +156,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
                 <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
             <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
-            <ul className={`mt-3 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}>
+            <ul data-story="stagger" className={`mt-3 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}>
                 {links.map((link) => (
                     <li key={link.href}>
                         <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
@@ -182,9 +183,9 @@ function OtherRelated({ links, ownCluster }) {
     return (
         <>
             {groups.map((group) => (
-                <nav key={group.cluster} aria-label={RELATED_LABELS[group.cluster]}>
+                <nav key={group.cluster} aria-label={RELATED_LABELS[group.cluster]} data-story="rise">
                     <p className={KICKER}>{RELATED_LABELS[group.cluster]}</p>
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-3 space-y-2" data-story="stagger">
                         {group.links.map((link) => (
                             <li key={link.href}>
                                 <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
@@ -257,6 +258,10 @@ export function GlossaryPage() {
     // IMPORTANT: must be declared before any early return so hook order is stable across renders (React error #310).
     const [openFaqs, setOpenFaqs] = useState({});
     const toggleFaq = (idx) => setOpenFaqs(prev => ({ ...prev, [idx]: !prev[idx] }));
+    // Tier 1 story-lite: reveal [data-story] containers; deps rescan
+    // after the async term + related links render.
+    const storyRef = useRef(null);
+    useStoryLite(storyRef, [termSlug, term?.slug, derivedData?.relatedLinks]);
 
     useEffect(() => {
         let cancelled = false;
@@ -448,7 +453,7 @@ export function GlossaryPage() {
                 {!noindex && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
             </Helmet>
 
-            <div className="min-h-screen bg-paper text-ink-body">
+            <div ref={storyRef} className="min-h-screen bg-paper text-ink-body">
                 <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
 
@@ -470,7 +475,7 @@ export function GlossaryPage() {
                                     </p>
 
                                     {/* TL;DR above the fold */}
-                                    <div id="tldr" className="u2-pullquote mt-6 scroll-mt-24">
+                                    <div id="tldr" className="u2-pullquote mt-6 scroll-mt-24" data-story="rise">
                                         <p className="u2-kicker">Definition — what it is</p>
                                         <p className="u2-pullquote-text">{term.shortDefinition}</p>
                                     </div>
@@ -479,12 +484,12 @@ export function GlossaryPage() {
 
                                 {/* Key Points */}
                                 {term.keyPoints?.length > 0 && (
-                                    <section id="key-takeaways" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                    <section id="key-takeaways" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
                                             <Lightbulb className="w-5 h-5 text-rust-500" />
                                             Key Takeaways
                                         </h2>
-                                        <ul className="mt-4 space-y-3">
+                                        <ul className="mt-4 space-y-3" data-story="stagger">
                                             {term.keyPoints.map((point, idx) => (
                                                 <li key={idx} className="flex items-start gap-3">
                                                     <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-rust-500/10 text-sm font-bold text-rust-500">
@@ -499,7 +504,7 @@ export function GlossaryPage() {
 
                                 {/* Practitioner Intro — field-story framing */}
                                 {practitionerIntro && (
-                                    <section id="from-the-field" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                    <section id="from-the-field" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
                                             <BookOpen className="w-5 h-5 text-rust-500" />
                                             From the field
@@ -512,7 +517,7 @@ export function GlossaryPage() {
 
                                 {/* Gotchas / Practical Notes */}
                                 {term.gotchas && (
-                                    <section id="gotchas" className="u2-gotchas mt-8 scroll-mt-24">
+                                    <section id="gotchas" className="u2-gotchas mt-8 scroll-mt-24" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
                                             <span className="text-2xl text-amber-500">⚠</span>
                                             Gotchas &amp; what I'd actually do
@@ -531,7 +536,7 @@ export function GlossaryPage() {
 
                                 {/* FAQs — Collapsible Accordion */}
                                 {visibleFaqs.length > 0 && (
-                                    <section id="faq" className="mt-12 scroll-mt-24">
+                                    <section id="faq" className="mt-12 scroll-mt-24" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
                                             <HelpCircle className="w-6 h-6 text-rust-500" />
                                             Frequently Asked Questions
@@ -540,6 +545,7 @@ export function GlossaryPage() {
                                             {visibleFaqs.map((faq, idx) => (
                                                 <div
                                                     key={idx}
+                                                    data-story="rise"
                                                     className="overflow-hidden rounded-xl border border-paper-500 bg-paper-50"
                                                 >
                                                     <button
@@ -565,7 +571,7 @@ export function GlossaryPage() {
 
                                 {/* Related Tools */}
                                 {term.relatedTools?.length > 0 && (
-                                    <section className="mt-12">
+                                    <section className="mt-12" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
                                             <Wrench className="w-6 h-6 text-rust-500" />
                                             Related Tools
@@ -578,7 +584,7 @@ export function GlossaryPage() {
 
                                 {/* External Links */}
                                 {term.externalLinks?.length > 0 && (
-                                    <section className="mt-12">
+                                    <section className="mt-12" data-story="rise">
                                         <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
                                             <ExternalLink className="w-6 h-6 text-rust-500" />
                                             Learn More
@@ -587,6 +593,7 @@ export function GlossaryPage() {
                                             {term.externalLinks.map((link, idx) => (
                                                 <a
                                                     key={idx}
+                                                    data-story="rise"
                                                     href={link.url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
@@ -602,7 +609,7 @@ export function GlossaryPage() {
 
                                 {/* Keywords */}
                                 {term.keywords?.length > 0 && (
-                                    <div className="mt-12 border-t border-paper-500/70 pt-6">
+                                    <div className="mt-12 border-t border-paper-500/70 pt-6" data-story="fade">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Tag className="h-4 w-4 text-ink-faint" />
                                             {term.keywords.map((keyword, idx) => (
@@ -632,7 +639,7 @@ export function GlossaryPage() {
                             <div className="space-y-8">
                                 <TocRail items={tocItems} />
                                 {conceptWiring.glossaryToConcept[term.slug] && (
-                                    <nav aria-label="Concept atlas">
+                                    <nav aria-label="Concept atlas" data-story="rise">
                                         <p className={KICKER}>Production atlas</p>
                                         <p className="mt-3">
                                             <Link to={`/concepts/${conceptWiring.glossaryToConcept[term.slug]}`} className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-500">
@@ -653,7 +660,7 @@ export function GlossaryPage() {
                         </aside>
 
                         {/* The one dark Weekly block — very end, after related */}
-                        <div className="order-4 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0">
+                        <div className="order-4 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0" data-story="rise">
                             <DarkNewsletterBlock source="glossary_detail" />
                         </div>
                     </div>

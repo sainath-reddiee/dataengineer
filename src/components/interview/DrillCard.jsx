@@ -28,7 +28,7 @@ const DrillCard = ({ item, revealed, onReveal, onRate }) => (
         </button>
       </div>
     ) : (
-      <>
+      <div data-story="mount">
         <div className="ac-drill-answer">{item.answer}</div>
         {item.tip && <p className="ac-drill-tip">Tip: {item.tip}</p>}
         {item.source && (
@@ -40,14 +40,14 @@ const DrillCard = ({ item, revealed, onReveal, onRate }) => (
         <div className="ac-sec">
           <span className="ac-lab">How well did you know it?</span>
           <div className="ac-ratings">
-            {RATINGS.map((r) => (
-              <button key={r.id} type="button" onClick={() => onRate(r.id)} className={RATING_CLASS[r.id]}>
+            {RATINGS.map((r, i) => (
+              <button key={r.id} data-story-child style={{ '--story-i': i }} type="button" onClick={() => onRate(r.id)} className={RATING_CLASS[r.id]}>
                 {r.label} <span className="ac-key">({r.key})</span>
               </button>
             ))}
           </div>
         </div>
-      </>
+      </div>
     )}
   </article>
 );

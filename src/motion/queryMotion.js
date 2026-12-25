@@ -2,6 +2,7 @@ const has = (e, c) => e.classList.contains(c);
 const IO = typeof IntersectionObserver !== 'undefined' ? IntersectionObserver : null;
 const $$ = (r, s) => [...r.querySelectorAll(s)];
 import { motionOff as RM } from './haptics.js';
+import { countUp } from './storyLite.js';
 export { copyFeedback, answerFeedback } from './feedback.js';
 
 const LANG = /sql|snowflake|bigquery|postgres|mysql|duckdb|sqlite/i;
@@ -16,43 +17,6 @@ const textOf = (f) => {
 const fmtIN = (v, dec) => v.toLocaleString('en-IN', {
   minimumFractionDigits: dec, maximumFractionDigits: dec,
 });
-
-/** Count one marked element up to its authored target. Final text restored. */
-function countUp(el, undo) {
-  if (el.dataset.qmCounted) return;
-  el.dataset.qmCounted = '1';
-  const raw = String(el.dataset.qmCount || '').replace(/,/g, '');
-  const target = Number(raw);
-  const finalText = el.dataset.qmFinal ?? el.textContent;
-  if (!Number.isFinite(target)) return;
-  const dec = el.dataset.qmDecimals !== undefined
-    ? Math.min(6, Math.max(0, parseInt(el.dataset.qmDecimals, 10) || 0))
-    : (raw.split('.')[1] || '').length;
-  const pre = el.dataset.qmPrefix || '';
-  const suf = el.dataset.qmSuffix || '';
-  el.style.minWidth = `${finalText.length}ch`;
-  el.classList.add('qm-count');
-  const DURATION = 1100;
-  let raf = 0;
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    cancelAnimationFrame(raf);
-    el.textContent = finalText;
-  };
-  const t0 = performance.now();
-  const frame = (now) => {
-    const p = Math.min(1, (now - t0) / DURATION);
-    const eased = 1 - (1 - p) ** 3;
-    el.textContent = `${pre}${fmtIN(target * eased, dec)}${suf}`;
-    if (p < 1) raf = requestAnimationFrame(frame);
-    else finish();
-  };
-  raf = requestAnimationFrame(frame);
-  const backstop = setTimeout(finish, DURATION + 400); // hidden tab: rAF pauses
-  undo.push(() => { clearTimeout(backstop); finish(); delete el.dataset.qmCounted; });
-}
 
 export function initQueryMotion(root = document) {
   const undo = [];
@@ -73,6 +37,10 @@ export function initQueryMotion(root = document) {
   });
   const fig = candidates[0] || null;
 
+  const rowsOf = (table) => {
+    const body = $$(table, 'tbody tr');
+    return body.length ? body : $$(table, ':scope > tr');
+  };
   let result = null;
   if (fig) {
     let sib = fig.nextElementSibling;
@@ -81,13 +49,35 @@ export function initQueryMotion(root = document) {
       else result = sib.querySelector?.('[data-qm-result]') || null;
     }
   }
+  // Auto-detect: no authored [data-qm-result], but a real table
+  // right after the animated code block IS its result — rows
+  // materialize and the pill reports the table's actual row count.
+  // Guards: within the next 3 siblings, stop at a heading / another
+  // code block / list / quote (new topic, not output); an intervening
+  // short paragraph ("Output:") is allowed. A table already owned
+  // by story-lite ([data-story] ancestor) or with no body rows is
+  // left alone. The marker is runtime-only and removed on cleanup,
+  // so authored coverage counts never see it.
+  if (fig && !result) {
+    let sib = fig.nextElementSibling;
+    for (let i = 0; i < 3 && sib && !result; i += 1, sib = sib.nextElementSibling) {
+      if (/^(H[1-6]|UL|OL|BLOCKQUOTE|HR)$/.test(sib.tagName)
+        || has(sib, 'article-code')) break;
+      const table = sib.tagName === 'TABLE' ? sib : sib.querySelector?.('table');
+      if (!table) continue;
+      if (table.closest('[data-story]') || !rowsOf(table).length) break;
+      result = sib.tagName === 'TABLE' ? table : sib;
+      result.dataset.qmResult = 'auto';
+      undo.push(() => { delete result.dataset.qmResult; });
+    }
+  }
   const resultTable = result
     ? (result.tagName === 'TABLE' ? result : result.querySelector('table'))
     : null;
   const markedRows = fig?.dataset.qmRows
     ? parseInt(fig.dataset.qmRows, 10)
     : resultTable
-      ? resultTable.querySelectorAll('tbody tr').length
+      ? rowsOf(resultTable).length
       : null;
   const doneLabel = markedRows ? `Done · ${markedRows} rows` : 'Done';
 
@@ -115,19 +105,36 @@ export function initQueryMotion(root = document) {
 
   const revealResult = () => {
     if (!result) return;
-    result.classList.add('qm-in');
     const counts = $$(result, '[data-qm-count]');
-    if (!counts.length) return;
-    if (result.getBoundingClientRect().top <= window.innerHeight) {
+    const show = () => {
+      result.classList.add('qm-in');
       counts.forEach((el) => countUp(el, undo));
-    } else if (IO) {
-      const countIO = new IO((es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        countIO.disconnect();
-        counts.forEach((el) => countUp(el, undo));
-      }, { threshold: 0.35 });
-      countIO.observe(result);
-      undo.push(() => countIO.disconnect());
+    };
+    // Armed below the fold (code finished above it): hold the row
+    // reveal + counts until the reader actually reaches the result,
+    // instead of animating unseen. Unarmed/in-view: show now.
+    if (has(result, 'qm-armed') && IO
+      && result.getBoundingClientRect().top > window.innerHeight) {
+      const done = () => {
+        resultIO.disconnect();
+        window.removeEventListener('scroll', onJump);
+        show();
+      };
+      // Anchor jump past the result crosses no IO threshold.
+      const onJump = () => {
+        if (result.getBoundingClientRect().top < 0) done();
+      };
+      const resultIO = new IO((es) => {
+        if (es.some((e) => e.isIntersecting)) done();
+      }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+      resultIO.observe(result);
+      window.addEventListener('scroll', onJump, { passive: true });
+      undo.push(() => {
+        resultIO.disconnect();
+        window.removeEventListener('scroll', onJump);
+      });
+    } else {
+      show();
     }
   };
 
@@ -140,7 +147,7 @@ export function initQueryMotion(root = document) {
   if (result && result.getBoundingClientRect().top > window.innerHeight * 0.85) {
     result.classList.add('qm-armed');
     if (resultTable) {
-      $$(resultTable, 'tbody tr').forEach((tr, i) => {
+      rowsOf(resultTable).forEach((tr, i) => {
         tr.style.setProperty('--qm-i', Math.min(i, 7));
       });
     }
@@ -198,17 +205,17 @@ export function initQueryMotion(root = document) {
     if (el.getBoundingClientRect().top <= window.innerHeight) return;
     el.classList.add('qm-armed');
     if (el.hasAttribute('data-qm-count')) {
-      el.dataset.qmFinal = el.textContent;
+      if (el.dataset.qmFinal === undefined) el.dataset.qmFinal = el.textContent;
       const raw = String(el.dataset.qmCount || '').replace(/,/g, '');
       const dec = el.dataset.qmDecimals !== undefined
         ? parseInt(el.dataset.qmDecimals, 10) || 0
         : (raw.split('.')[1] || '').length;
-      el.style.minWidth = `${el.textContent.length}ch`;
+      el.style.minWidth = `${el.dataset.qmFinal.length}ch`;
       el.textContent = `${el.dataset.qmPrefix || ''}${fmtIN(0, dec)}${el.dataset.qmSuffix || ''}`;
     }
     const table = el.tagName === 'TABLE' ? el : el.querySelector?.('table');
     if (table) {
-      $$(table, 'tbody tr').forEach((tr, i) => tr.style.setProperty('--qm-i', Math.min(i, 7)));
+      rowsOf(table).forEach((tr, i) => tr.style.setProperty('--qm-i', Math.min(i, 7)));
     }
     if (el.hasAttribute('data-qm-schema')) {
       $$(el, 'path,line').forEach((p) => p.setAttribute('pathLength', '1'));

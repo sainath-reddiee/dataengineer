@@ -168,6 +168,7 @@ export function GroupDiagram({ kind, className = '' }) {
   return (
     <div
       aria-hidden="true"
+      data-story="pop"
       className={`rounded-2xl border border-paper-500 bg-gradient-to-br from-paper-50 to-rust-500/10 px-2 pb-1 pt-2.5 ${className}`}
     >
       <svg viewBox="0 0 300 180" className="block h-auto w-full" focusable="false">

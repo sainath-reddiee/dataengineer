@@ -22,7 +22,8 @@
 // Input/output split: wrap the tool body in <ToolWorkbench> (named export)
 // or compose <ToolInputPanel> + <ToolOutputPanel> directly. The dark
 // output panel is the v2 signature; <CopyTextButton> covers copy-output.
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -111,7 +112,7 @@ export function ToolOutputPanel({
   // promoted above the headline instead of trailing it.
   const verdictText = verdict || subline;
   return (
-    <div className="rounded-[20px] bg-[#1B1A17] p-6 text-[#FAF8F4] sm:p-7">
+    <div data-story="pop" className="rounded-[20px] bg-[#1B1A17] p-6 text-[#FAF8F4] sm:p-7">
       <h2 className="font-serif text-xl font-semibold">
         <span className="mr-2 italic text-rust-300" aria-hidden="true">2</span>
         {title}
@@ -196,7 +197,7 @@ export function ToolTaskFrame({ slug, hasPresets = false }) {
         </p>
       )}
       {(example || hasPresets) && (
-        <p className="u2-tool-example">
+        <p data-story="rise" className="u2-tool-example">
           <b>Worked example — already filled in.</b>{' '}
           {example ? (
             <>
@@ -212,7 +213,7 @@ export function ToolTaskFrame({ slug, hasPresets = false }) {
           )}
         </p>
       )}
-      <ol className="u2-tool-steps" aria-label="How this page works">
+      <ol data-story="stagger" className="u2-tool-steps" aria-label="How this page works">
         <li><span className="u2-tool-step-n" aria-hidden="true">1</span><a href="#tool">Your input</a></li>
         <li><span className="u2-tool-step-n" aria-hidden="true">2</span><a href="#tool">Result, explained</a></li>
         <li><span className="u2-tool-step-n" aria-hidden="true">3</span><a href="#why">Why this result</a></li>
@@ -502,6 +503,8 @@ export default function ToolPageShell({
   const { catalogTool, domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
   const kindLabel = kind || catalogTool?.kind || 'Tool';
   const [linkCopied, setLinkCopied] = useState(false);
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [slug]);
 
   // Sibling tools for rail/disclosure: same-domain siblings only, so the
   // disclosure stays same-domain;
@@ -598,7 +601,7 @@ export default function ToolPageShell({
         ]}
         faqSchema={faqSchema}
       />
-      <div className="mx-auto deh-frame px-4 py-5 text-ink sm:px-6 sm:py-8">
+      <div ref={storyRef} className="mx-auto deh-frame px-4 py-5 text-ink sm:px-6 sm:py-8">
         <ToolBreadcrumb domain={domain} />
 
         <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink md:text-[2.6rem] md:leading-[1.1]">
@@ -619,7 +622,7 @@ export default function ToolPageShell({
 
         {/* Example presets are tool controls — they stay with the tool. */}
         {presets.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <div data-story="stagger" className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
             <span className="font-medium">Worked examples:</span>
             {presets.map((preset) => (
               <button
@@ -735,7 +738,7 @@ export default function ToolPageShell({
                 <h2 className="mb-4 font-serif text-2xl font-semibold text-ink sm:text-[1.7rem]">
                   Worked examples
                 </h2>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div data-story="stagger" className="grid gap-4 sm:grid-cols-3">
                   {examples.map((example) => (
                     <article key={example.title} className="flex flex-col rounded-2xl border border-paper-500 bg-paper-50 p-5">
                       {example.tag && (
@@ -770,6 +773,7 @@ export default function ToolPageShell({
                   {faq.map((f, idx) => (
                     <details
                       key={f.q}
+                      data-story-details
                       open={idx === 0}
                       className="group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4"
                     >

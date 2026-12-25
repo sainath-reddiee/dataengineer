@@ -5,9 +5,9 @@ import { canonicalRows, topUpRungs } from '@/lib/u2t3.js';
 export function U2Ladder({ rungs, heading = 'Go deeper' }) {
   const clean = topUpRungs(rungs, 3);
   return (
-    <nav className="u2-ladder" aria-label={heading}>
+    <nav className="u2-ladder" aria-label={heading} data-story="rise">
       <h2>{heading}</h2>
-      <ol>
+      <ol data-story="stagger">
         {clean.map((r) => (
           <li key={r.href}>
             <Link to={r.href}>
@@ -27,10 +27,10 @@ export function U2Ladder({ rungs, heading = 'Go deeper' }) {
 /** Definition-vs-decision verdict table with a you-are-here row. */
 export function U2CanonicalTable({ here, links = {} }) {
   return (
-    <div className="u2-table-frame u2-verdict">
+    <div className="u2-table-frame u2-verdict" data-story="rise">
       <table>
         <caption className="u2-kicker">Definition vs decision — where to read what</caption>
-        <tbody>
+        <tbody data-story="stagger">
           {canonicalRows(here, links).map((r) => (
             <tr key={r.kind} className={r.here ? 'u2-here' : undefined}>
               <th scope="row">{r.kind}</th>
@@ -51,9 +51,9 @@ export function U2ModelStrip({ headings }) {
   const items = (headings || []).filter(Boolean).slice(0, 5);
   if (items.length < 2) return null;
   return (
-    <nav className="u2-model" aria-label="How this page is sequenced">
+    <nav className="u2-model" aria-label="How this page is sequenced" data-story="rise">
       <span className="u2-kicker">Mental model — read in this order</span>
-      <ol>{items.map((h) => <li key={h}>{h}</li>)}</ol>
+      <ol data-story="stagger">{items.map((h) => <li key={h}>{h}</li>)}</ol>
     </nav>
   );
 }

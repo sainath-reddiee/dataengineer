@@ -154,13 +154,39 @@ export default function ScrollyStory({ story }) {
     if (!('IntersectionObserver' in window)) return undefined;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) return undefined;
-    const frame = window.requestAnimationFrame(() => setEnhanced(true));
+    // Mobile animated layout reorders stage/chapter (scrolly.css). If a
+    // fast scroll or anchor jump lands the reader inside the story
+    // before the gated engine arrives, applying that reorder in view
+    // shifts the chapter by a full stage height (measured CLS ~0.27).
+    // Defer enhancement until the story is fully out of the viewport;
+    // a reader already inside it keeps the complete static story, and
+    // scrolling away and back gets the animated one. Desktop geometry
+    // is shared static/animated, so it enhances immediately as before.
+    let frame = 0;
+    let deferObserver = null;
+    const enhance = () => setEnhanced(true);
+    const section = sectionRef.current;
+    const rect = section?.getBoundingClientRect();
+    const inView = rect && rect.top < window.innerHeight && rect.bottom > 0;
+    if (window.matchMedia('(max-width: 899px)').matches && inView && section) {
+      deferObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => !entry.isIntersecting)) {
+          deferObserver.disconnect();
+          deferObserver = null;
+          enhance();
+        }
+      });
+      deferObserver.observe(section);
+    } else {
+      frame = window.requestAnimationFrame(enhance);
+    }
     const onMotionChange = (event) => {
       if (event.matches) setEnhanced(false);
     };
     motion.addEventListener?.('change', onMotionChange);
     return () => {
       window.cancelAnimationFrame(frame);
+      deferObserver?.disconnect();
       motion.removeEventListener?.('change', onMotionChange);
     };
   }, [valid]);

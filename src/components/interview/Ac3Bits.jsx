@@ -8,9 +8,17 @@ export const pad2 = (n) => String(n).padStart(2, '0');
 export function Segs({ fractions }) {
   return (
     <div className="ac-segs" aria-hidden="true">
-      {fractions.map((f, i) => (
-        <i key={i}><b style={{ width: `${Math.round(Math.min(1, Math.max(0, f)) * 100)}%` }} /></i>
-      ))}
+      {fractions.map((f, i) => {
+        const frac = Math.min(1, Math.max(0, f));
+        return (
+          <i key={i}>
+            <b
+              className="story-seg-fill"
+              style={{ width: '100%', transform: `scaleX(${frac})`, '--seg-f': frac, '--story-i': i }}
+            />
+          </i>
+        );
+      })}
     </div>
   );
 }

@@ -1,0 +1,135 @@
+/* story-lite.css — Tier 1 generic reveal (src/motion/storyLite.js).
+   Import once in src/main.jsx AFTER index.css + query-motion.css.
+   Final-state-first: [data-story] alone hides nothing (no-JS/SSG/
+   crawler/reduced-motion see the finished page). JS adds
+   .story-armed only below the fold, then .is-in/.story-in on entry;
+   classes are stripped once settled. Transform/opacity only, CLS 0.
+   Variants: bare/'' = rise, "fade", "pop", "stagger" (direct
+   children, --story-i/--qm-i), "mount" + [data-story-child]
+   (CSS-only mount reveal for click-appearing content, JS skips),
+   "off" (JS skips). No timed failsafe: an armed element below the
+   fold must stay armed until reached — JS sweep/cleanup, print and
+   focus-within below are the safety nets, not a 4s auto-reveal. */
+
+/* Armed state (below fold, unseen): hidden + transition ready.
+   Transition lives on .story-armed only, so settled/unarmed
+   elements keep their own hover transitions. */
+[data-story].story-armed {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 550ms cubic-bezier(.22,1,.36,1),
+    transform 550ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--qm-i, var(--story-i, 0)) * 70ms);
+}
+[data-story="fade"].story-armed { transform: none; }
+[data-story="pop"].story-armed { transform: translateY(8px) scale(.965); }
+/* Stagger container itself never moves; its children do. */
+[data-story="stagger"].story-armed { opacity: 1; transform: none; transition: none; }
+[data-story="stagger"].story-armed > * {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 500ms cubic-bezier(.22,1,.36,1),
+    transform 500ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--story-i, var(--qm-i, 0)) * 55ms);
+}
+/* Table containers: rows carry the motion, container only fades. */
+[data-story].story-armed:has(table) { transform: none; }
+
+[data-story].story-armed.is-in,
+[data-story].story-armed.story-in { opacity: 1; transform: none; }
+[data-story="stagger"].story-armed.is-in > *,
+[data-story="stagger"].story-armed.story-in > * { opacity: 1; transform: none; }
+
+/* Real table rows materialize staggered (JS sets --qm-i, cap 7). */
+[data-story].story-armed tbody tr { opacity: 0; }
+[data-story].story-armed.is-in tbody tr,
+[data-story].story-armed.story-in tbody tr {
+  animation: story-row 450ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(var(--qm-i, var(--story-i, 0)) * 90ms);
+}
+@keyframes story-row {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* Authored bars inside a story: <span class="qm-bar" data-qm-bar>
+   <i style="--p:.72"></i> — width is final, only scaleX animates. */
+[data-story].story-armed [data-qm-bar] i { transform: scaleX(0); }
+[data-story].story-armed.is-in [data-qm-bar] i,
+[data-story].story-armed.story-in [data-qm-bar] i {
+  transform: scaleX(1);
+  transition: transform 700ms cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--qm-i, var(--story-i, 0)) * 70ms + 150ms);
+}
+/* Count-ups / scores: tabular digits, no layout jitter. */
+[data-qm-count], .story-score { font-variant-numeric: tabular-nums; }
+
+/* Mount-time reveal (node appears on click; nothing hidden before). */
+@keyframes story-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-story="mount"] { animation: story-rise 450ms cubic-bezier(.22,1,.36,1) both; }
+[data-story-child] {
+  animation: story-rise 450ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(var(--story-i, var(--qm-i, 0)) * 70ms);
+}
+
+/* Interview <details> reveal: body rises on open, + rotates to x. */
+details[data-story-details][open] > *:not(summary) {
+  animation: story-rise 400ms cubic-bezier(.22,1,.36,1) both;
+}
+details[data-story-details] summary .ac-plus {
+  display: inline-block;
+  transition: transform 300ms cubic-bezier(.22,1,.36,1);
+}
+details[data-story-details][open] summary .ac-plus { transform: rotate(45deg); }
+
+/* AC3 segmented ticks: fill grows via scaleX (never width),
+   staggered by --story-i; the inline --seg-f is the real fraction. */
+.story-seg-fill {
+  transform-origin: left center;
+  transition: transform 650ms cubic-bezier(.22,1,.36,1);
+  animation: story-seg-in 650ms cubic-bezier(.22,1,.36,1) backwards;
+  animation-delay: calc(var(--story-i, 0) * 60ms);
+}
+@keyframes story-seg-in { from { transform: scaleX(0); } }
+
+/* Copy-button icon+label swap pop (qm-copy-btn carries the rest). */
+@keyframes story-copy-swap {
+  0% { opacity: 0; transform: scale(.6) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+.story-copy-swap {
+  display: inline-flex; align-items: center; gap: .25rem;
+  animation: story-copy-swap 380ms cubic-bezier(.34,1.56,.64,1) both;
+}
+
+/* Safety: keyboard focus or print must never meet hidden content. */
+[data-story].story-armed:focus-within,
+[data-story="stagger"].story-armed:focus-within > * {
+  opacity: 1; transform: none; transition: none;
+}
+@media print {
+  [data-story].story-armed,
+  [data-story="stagger"].story-armed > *,
+  [data-story].story-armed tbody tr {
+    opacity: 1 !important; transform: none !important;
+    animation: none !important; transition: none !important;
+  }
+  [data-story].story-armed [data-qm-bar] i { transform: none !important; }
+}
+
+/* Reduced motion: instant final state (JS also never arms). */
+@media (prefers-reduced-motion: reduce) {
+  [data-story], [data-story="stagger"] > *, [data-story-child],
+  [data-story].story-armed tbody tr,
+  details[data-story-details][open] > *:not(summary),
+  .story-seg-fill, .story-copy-swap,
+  details[data-story-details] summary .ac-plus {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Seg fill / bars keep their real authored fraction. */
+  .story-seg-fill { transform: scaleX(var(--seg-f, 0)) !important; }
+  [data-story].story-armed [data-qm-bar] i { transform: none !important; }
+}

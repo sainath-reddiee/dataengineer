@@ -35,21 +35,33 @@ function walk(dir, out = []) {
 // statically imported by ArticlePage, so every article pays for it; it
 // is listed in both article and flagship and deduped per route. A
 // flagship route loads exactly one story, so the largest story JSON
-// counts (all stories are listed). Caps are ceilings, not targets:
-// ~10% headroom over actuals on 25 Dec 2026 (core-only 4472B,
-// home 30211B, article 18742B, flagship ~36kB). Home cap raised
-// 29000 -> 33000 on 25 Dec 2026 for the real terminal file tabs
-// (FILES data for 3 files + APG tab logic in TerminalIde.jsx).
+// counts (all stories are listed). Story-lite is per-template
+// lazy, NOT core: storyLite.js + useStoryLite.js ship only with a
+// template chunk that imports the hook (tools/practice/template
+// routes below model an opted-in template; 'other' is a template
+// that did not opt in and pays core only). ArticlePage imports
+// initStoryLite directly (no hook), and queryMotion reuses its
+// countUp, so article/flagship pay storyLite but not the hook.
+// Caps are ceilings, not targets: ~10% headroom over actuals on
+// 25 Dec 2026 (core-only 4472B, home 30211B, opted-in template
+// 16016B, article 29181B, flagship 46533B). Article/flagship caps
+// raised 20500/39500 -> 32000/51000 for story-lite + result-table
+// auto-detect; home cap raised 29000 -> 33000 for terminal tabs.
 const BUCKETS = {
   core: ['src/motion/haptics.js', 'src/motion/ambient.js', 'src/motion/feedback.js'],
   home: ['src/motion/heroMotion.js', 'src/components/TerminalIde.jsx'],
   article: ['src/motion/queryMotion.js', 'src/data/scrolly/index.js'],
   flagship: ['src/components/scrolly/ScrollyStory.jsx', 'src/data/scrolly/index.js'],
+  storyLite: ['src/motion/storyLite.js'],
+  storyHook: ['src/hooks/useStoryLite.js'],
 };
-const ROUTES = { other: [['core'], 5000], tools: [['core'], 5000],
-  practice: [['core'], 5000], home: [['core', 'home'], 33000],
-  article: [['core', 'article'], 20500],
-  flagship: [['core', 'article', 'flagship'], 39500] };
+const ROUTES = { other: [['core'], 5000],
+  tools: [['core', 'storyLite', 'storyHook'], 17500],
+  practice: [['core', 'storyLite', 'storyHook'], 17500],
+  template: [['core', 'storyLite', 'storyHook'], 17500],
+  home: [['core', 'home'], 33000],
+  article: [['core', 'article', 'storyLite'], 32000],
+  flagship: [['core', 'article', 'storyLite', 'flagship'], 51000] };
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {
@@ -146,7 +158,7 @@ const rpb = read(join(root, 'src/components/ReadingProgressBar.jsx'));
 if (/\b(haptic|buzz)\s*\(|navigator\.vibrate/.test(rpb)) fail('ReadingProgressBar must never haptic (scroll)');
 else ok('No haptics on scroll/hover/load/reading');
 // 4. CSS guards + ambient contracts + no layout-property keyframes.
-const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/ambient.css'];
+const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/ambient.css'];
 let allCss = '';
 for (const c of cssFiles) {
   const s = read(join(root, c)); allCss += s;

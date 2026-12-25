@@ -20,6 +20,7 @@ import TableOfContents, { extractHeadings, injectHeadingIds } from '@/components
 import KeyTakeaways from '@/components/KeyTakeaways';
 import useCopyCodeButtons from '@/hooks/useCopyCodeButtons';
 import { initQueryMotion } from '@/motion/queryMotion';
+import { initStoryLite } from '@/motion/storyLite';
 import { vtName } from '@/motion/ambient';
 import usePopularity from '@/hooks/usePopularity';
 import { markSponsoredLinks, tidyBareUrlLinkText, firstOutboundLink, hasAffiliateLink, linkHostname } from '@/utils/sponsoredLinks';
@@ -464,7 +465,7 @@ function ScrollyStaticFallback({ story }) {
                 {String(paragraph)}
               </p>
             ))}
-            <figure className="mt-4 border border-paper-500 bg-paper-50 px-4 py-4">
+            <figure data-story className="mt-4 border border-paper-500 bg-paper-50 px-4 py-4">
               {stage.title ? (
                 <p className="mb-3 font-mono text-[12.5px] font-semibold text-ink">
                   {String(stage.title)}
@@ -648,6 +649,9 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   // Anchor target for the article-top signpost; present in every state
   // so the link never dangles. scroll-mt clears the fixed header.
   const hostId = `ds-${meta.slug}`;
+  // Reserved live-path geometry scales with tier: a Tier 2 mini
+  // (2-3 chapters) must not reserve flagship-sized space.
+  const placeholderHeight = meta.tier === 'mini' ? 'min(1350px, 200vh)' : 'min(2200px, 300vh)';
   if (loaded) {
     const { Component, story } = loaded;
     return (
@@ -694,7 +698,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
         id={hostId}
         className="scroll-mt-24"
         data-scrolly-placeholder={meta.slug}
-        style={{ minHeight: 'min(2200px, 300vh)' }}
+        style={{ minHeight: placeholderHeight }}
       >
         <p className="py-6 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-faint">
           Loading the story: {meta.title}…
@@ -711,7 +715,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
       className="scroll-mt-24"
       aria-hidden="true"
       data-scrolly-placeholder={meta.slug}
-      style={{ minHeight: 'min(2200px, 300vh)' }}
+      style={{ minHeight: placeholderHeight }}
     />
   );
 };
@@ -754,12 +758,6 @@ const ArticlePage = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [post]);
-
-  // Query/data motion: SQL typing clone, table rows, schema lines.
-  useEffect(
-    () => initQueryMotion(document.querySelector('.article-content') || document),
-    [post?.content],
-  );
 
   // Popularity is recorded for the archive. Reactions stay off the page so the
   // close of an article is not a second toolbar.
@@ -835,6 +833,29 @@ const ArticlePage = () => {
   // lands after content, and keying on content raced it — code
   // blocks rendered without Copy buttons.
   useCopyCodeButtons(processedHtml);
+
+  // Tier 1 motion, keyed on the processed HTML actually in the DOM
+  // (live-sanitize path lands after post.content): story-lite
+  // reveals [data-story] (hero/fallback figures above, body figures
+  // marked here — code figures and Tier 2/3 scrolly figures keep
+  // their own systems), query motion runs the SQL sequence and
+  // auto-detects the result table after it. Both are final-state-
+  // first and clean up on content change/unmount.
+  useEffect(() => {
+    const article = document.querySelector('article') || document;
+    article.querySelectorAll?.(
+      '.article-content figure:not(.article-code):not([data-story])',
+    ).forEach((figure) => {
+      if (!figure.closest('[data-scrolly-story]')) {
+        figure.setAttribute('data-story', '');
+      }
+    });
+    const stopStory = initStoryLite(article);
+    const stopQuery = initQueryMotion(
+      document.querySelector('.article-content') || document,
+    );
+    return () => { stopQuery(); stopStory(); };
+  }, [processedHtml]);
 
   const [seoMeta, setSeoMeta] = useState(null);
   useEffect(() => {
@@ -1099,7 +1120,7 @@ const ArticlePage = () => {
 
               {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}
               {safePost.image && (
-              <figure style={{ viewTransitionName: vtName(slug) }} className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
+              <figure data-story style={{ viewTransitionName: vtName(slug) }} className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
                 <LazyImage
                   src={safePost.image}
                   alt={safePost.title}
@@ -1122,9 +1143,10 @@ const ArticlePage = () => {
             </div>
 
             <div className="article-spread-body">
-              {/* Flagship signpost: only when the split found the story's
-                  anchor, so the jump target (ScrollyGate host) exists. */}
-              {scrollyMeta && scrollySplit && (
+              {/* Flagship signpost (Tier 3 only; a Tier 2 mini is met in
+                  place, never announced at the top): only when the split
+                  found the story's anchor, so the jump target exists. */}
+              {scrollyMeta && scrollyMeta.tier !== 'mini' && scrollySplit && (
                 <p className="mb-6 border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
                   <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">
                     Interactive story

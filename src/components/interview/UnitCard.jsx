@@ -53,7 +53,7 @@ function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion =
       )}
       {unit.proveIt && <p className="ac-proof-note">{unit.proveIt}</p>}
       {(unit.followUps || []).length > 0 && (
-        <details className="ac-fu">
+        <details data-story-details className="ac-fu">
           <summary>
             Follow-ups interviewers chain next
             <span className="ac-plus" aria-hidden="true">+</span>
@@ -108,7 +108,7 @@ export default function UnitCard({
     .filter(Boolean).join(' · ');
   if (variant === 'index') {
     return (
-      <details id={unit.id}>
+      <details data-story-details id={unit.id}>
         <summary>
           <span className="ac-inum">{pad2(index + 1)}</span>
           <span className="ac-iq">

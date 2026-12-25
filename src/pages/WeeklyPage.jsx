@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Clock3, ListChecks, ShieldCheck } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -100,6 +101,9 @@ const WeeklyPage = () => {
   const clearAll = () => setParams(new URLSearchParams(sort !== 'newest' ? { sort } : {}), { replace: true });
   const chips = chipsFor(groups, selections, onToggle);
   const [latest, ...archive] = visible;
+  const storyRef = useRef(null);
+  // Rescan as issues load / filters change; revealed cards stay revealed.
+  useStoryLite(storyRef, [visible.length, filtering, loading]);
 
   return (
     <>
@@ -111,7 +115,7 @@ const WeeklyPage = () => {
         breadcrumbs={breadcrumbs}
       />
       <div className="px-4 pb-16 pt-10 sm:px-6 lg:px-0">
-        <div className="mx-auto deh-frame">
+        <div ref={storyRef} className="mx-auto deh-frame">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <header className="mt-4">
@@ -177,7 +181,7 @@ const WeeklyPage = () => {
                 )}
 
                 {latest && !filtering && (
-                  <div className="mt-6 grid gap-8 md:grid-cols-2">
+                  <div data-story="stagger" className="mt-6 grid gap-8 md:grid-cols-2">
                     <PostCard post={latest.post} />
                     <div className="flex flex-col justify-center border-y border-paper-500 py-6">
                       <p className="kicker mb-2">Start here</p>
@@ -199,7 +203,7 @@ const WeeklyPage = () => {
                 )}
 
                 {filtering && visible.length > 0 && (
-                  <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                  <div data-story="stagger" className="mt-6 grid gap-8 sm:grid-cols-2">
                     {visible.map(({ post, facet }) => (
                       <div key={post.id || post.slug}>
                         <PostCard post={post} />
@@ -217,7 +221,7 @@ const WeeklyPage = () => {
               {!filtering && archive.length > 0 && (
                 <section className="mt-12">
                   <h2 className="font-serif text-[28px] font-semibold text-ink">Past issues</h2>
-                  <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                  <div data-story="stagger" className="mt-6 grid gap-8 sm:grid-cols-2">
                     {archive.map(({ post }) => (
                       <PostCard key={post.id || post.slug} post={post} />
                     ))}
@@ -245,7 +249,7 @@ const WeeklyPage = () => {
             </p>
           </div>
 
-          <section className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <section data-story="stagger" className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PERKS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="border-t-2 border-rust-500 pt-4">
                 <Icon className="h-5 w-5 text-rust-600" aria-hidden="true" />

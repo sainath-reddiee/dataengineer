@@ -16,10 +16,9 @@
  * the content so the TL;DR stays above the fold).
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
 import {
   BookOpen,
   Lightbulb,
@@ -55,6 +54,8 @@ import { MIN_INDEXABLE_WORD_COUNT } from '@/data/thinTags';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import { cheatsheetCrossLinks } from '@/data/cheatsheetCrossLinks';
 import { U2Ladder } from '@/components/U2Ladder.jsx';
+import { useStoryLite } from '@/hooks/useStoryLite.js';
+import { copyFeedback } from '@/motion/feedback';
 
 // Paired tools come from the per-sheet audit map
 // (src/data/cheatsheetCrossLinks.js); see relatedTools below.
@@ -104,10 +105,10 @@ function relatedHref(link) {
 function ArticlesFirst({ links }) {
     const articles = (links || []).filter((l) => l.cluster === 'articles');
     return (
-        <nav aria-label="Read next, articles">
+        <nav aria-label="Read next, articles" data-story="rise">
             <p className={KICKER}>Read next — Articles</p>
             {articles.length > 0 ? (
-                <ul className="mt-3 space-y-3">
+                <ul className="mt-3 space-y-3" data-story="stagger">
                     {articles.map((link) => (
                         <li key={link.href}>
                             <Link to={relatedHref(link)} className="font-serif text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500">
@@ -130,7 +131,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
     const [open, setOpen] = useState(false);
     if (!links.length) return null;
     return (
-        <nav aria-label={`More in ${label}`}>
+        <nav aria-label={`More in ${label}`} data-story="rise">
             <button
                 type="button"
                 aria-expanded={open}
@@ -141,7 +142,7 @@ function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
                 <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
             <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
-            <ul className={`mt-3 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}>
+            <ul data-story="stagger" className={`mt-3 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}>
                 {links.map((link) => (
                     <li key={link.href}>
                         <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
@@ -168,9 +169,9 @@ function OtherRelated({ links, ownCluster }) {
     return (
         <>
             {groups.map((group) => (
-                <nav key={group.cluster} aria-label={RELATED_LABELS[group.cluster]}>
+                <nav key={group.cluster} aria-label={RELATED_LABELS[group.cluster]} data-story="rise">
                     <p className={KICKER}>{RELATED_LABELS[group.cluster]}</p>
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-3 space-y-2" data-story="stagger">
                         {group.links.map((link) => (
                             <li key={link.href}>
                                 <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
@@ -204,7 +205,7 @@ function TableSection({ section }) {
         </thead>
         <tbody>
           {section.items.map((row, i) => (
-            <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
+            <tr key={i} data-story="rise" className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
               {row.map((cell, j) => (
                 <td key={j} className={`px-4 py-3 leading-relaxed [overflow-wrap:anywhere] ${j === 0 ? 'font-semibold text-ink' : 'text-ink-body'}`}>
                   <code className={j === 1 || j === 2 ? 'rounded-md bg-paper-300 px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere]' : ''}>
@@ -224,15 +225,15 @@ function TableSection({ section }) {
 function CodeSection({ section }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="overflow-hidden rounded-xl bg-[#201D19]">
+    <div className="overflow-hidden rounded-xl bg-[#201D19]" data-story="rise">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#45403A] bg-[#2A2721] px-4 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-[#CFC7B8] [overflow-wrap:anywhere]">{section.language}</span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button
             type="button"
             aria-label="Copy code"
-            onClick={async () => { if (await copyText(section.code)) { setCopied(true); setTimeout(() => setCopied(false), 1600); } }}
-            className="inline-flex min-h-[32px] items-center rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
+            onClick={async (e) => { const btn = e.currentTarget; if (await copyText(section.code)) { setCopied(true); copyFeedback(btn); setTimeout(() => setCopied(false), 1600); } }}
+            className={`inline-flex min-h-[32px] items-center rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4] qm-copy-btn${copied ? ' is-copied' : ''}`}
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
@@ -249,7 +250,7 @@ function TipsSection({ section }) {
   return (
     <div className="grid gap-3">
       {section.items.map((tip, i) => (
-        <div key={i} className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
+        <div key={i} data-story="rise" className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
           <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rust-500/10 text-sm font-bold text-rust-500">
             {i + 1}
           </span>
@@ -265,7 +266,7 @@ function QnASection({ section }) {
   return (
     <div className="space-y-3">
       {section.items.map((item, i) => (
-        <div key={i} className="overflow-hidden rounded-xl border border-paper-500 bg-paper">
+        <div key={i} data-story="rise" className="overflow-hidden rounded-xl border border-paper-500 bg-paper">
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
             aria-expanded={openIndex === i}
@@ -307,7 +308,7 @@ function ChecklistSection({ section }) {
         const isUnchecked = isObj && item.checked === false;
 
         return (
-          <div key={i} className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
+          <div key={i} data-story="rise" className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
             <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded ${isUnchecked ? 'bg-red-500/15 text-red-500' : 'bg-rust-500/10 text-rust-500'}`}>
               {isUnchecked ? <X className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
             </span>
@@ -338,7 +339,7 @@ function CalloutSection({ section }) {
       {section.items.map((item, i) => {
         const style = CALLOUT_STYLES[item.variant] || CALLOUT_STYLES.info;
         return (
-          <div key={i} className={`rounded-xl border p-5 ${style.bg}`}>
+          <div key={i} data-story="rise" className={`rounded-xl border p-5 ${style.bg}`}>
             <div className="mb-2 flex items-center gap-2">
               {style.icon}
               <span className="text-sm font-semibold text-ink">{item.title || style.label}</span>
@@ -363,11 +364,9 @@ const SECTION_ICONS = {
 function SectionRenderer({ section, index }) {
   const icon = SECTION_ICONS[section.type] || <Lightbulb className="h-5 w-5" />;
   return (
-    <motion.section
+    <section
       id={`section-${index}`}
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      data-story="rise"
       className="scroll-mt-24 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
     >
       <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
@@ -382,7 +381,7 @@ function SectionRenderer({ section, index }) {
         {section.type === 'checklist' && <ChecklistSection section={section} />}
         {section.type === 'callout'   && <CalloutSection section={section} />}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -414,6 +413,10 @@ export default function CheatSheetPage() {
     [sheet]
   );
   const isThin = isAdSenseNoindexPath(`/cheatsheets/${sheet?.slug}`); // gate lifted 23 Dec 2026: no thin-content noindex
+  // Tier 1 story-lite: reveal [data-story] containers (replaces the
+  // old framer-motion mount fade); deps rescan per sheet + related.
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [slug, relatedLinks]);
 
   if (!sheet) {
     return <Navigate to="/cheatsheets" replace />;
@@ -545,7 +548,7 @@ export default function CheatSheetPage() {
         {!isThin && faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
       </Helmet>
 
-      <div className={`u2-sheet-page min-h-screen bg-paper text-ink-body ${revision ? 'u2-revision' : ''}`}>
+      <div ref={storyRef} className={`u2-sheet-page min-h-screen bg-paper text-ink-body ${revision ? 'u2-revision' : ''}`}>
         <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
             {/* Mobile order content -> ladder -> sponsor -> aside ->
@@ -579,7 +582,7 @@ export default function CheatSheetPage() {
                   </p>
 
                   {/* TL;DR above the fold */}
-                  <div className="u2-pullquote mt-6">
+                  <div className="u2-pullquote mt-6" data-story="rise">
                     <p className="u2-kicker">TL;DR</p>
                     <p className="u2-pullquote-text">{sheet.tldr || sheet.shortDescription}</p>
                   </div>
@@ -603,15 +606,13 @@ export default function CheatSheetPage() {
                 ))}
 
                 {(sheet.intro || sheet.whenToUse) && (
-                  <details className="rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                  <details className="rounded-2xl border border-paper-500 bg-paper-50 p-6" data-story="rise" data-story-details>
                     <summary className="cursor-pointer font-serif text-[20px] font-semibold text-ink">Context — how to use this sheet, when to reach for it</summary>
                     <div className="mt-5 space-y-6">
                 {/* Intro — long-form practitioner context (Phase 2 pSEO depth) */}
                 {sheet.intro && (
-                  <motion.section
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
+                  <section
+                    data-story
                     className="rounded-2xl border border-paper-500 bg-paper-50 p-6"
                   >
                     <div className="text-[16px] leading-[1.8]">
@@ -641,15 +642,13 @@ export default function CheatSheetPage() {
                         );
                       })}
                     </div>
-                  </motion.section>
+                  </section>
                 )}
 
                 {/* When To Use — decision-aid callout (Phase 2 pSEO depth) */}
                 {sheet.whenToUse && (sheet.whenToUse.use?.length > 0 || sheet.whenToUse.avoid?.length > 0) && (
-                  <motion.section
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
+                  <section
+                    data-story
                     className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
                   >
                     <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
@@ -663,7 +662,7 @@ export default function CheatSheetPage() {
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-rust-500/10 text-xs">✓</span>
                             Reach for this when
                           </h3>
-                          <ul className="space-y-2">
+                          <ul className="space-y-2" data-story="stagger">
                             {sheet.whenToUse.use.map((item, i) => (
                               <li key={i} className="flex gap-2 text-sm leading-relaxed">
                                 <span className="shrink-0 text-rust-500">•</span>
@@ -679,7 +678,7 @@ export default function CheatSheetPage() {
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-amber-500/15 text-xs">!</span>
                             Look elsewhere when
                           </h3>
-                          <ul className="space-y-2">
+                          <ul className="space-y-2" data-story="stagger">
                             {sheet.whenToUse.avoid.map((item, i) => (
                               <li key={i} className="flex gap-2 text-sm leading-relaxed">
                                 <span className="shrink-0 text-amber-500">•</span>
@@ -690,7 +689,7 @@ export default function CheatSheetPage() {
                         </div>
                       )}
                     </div>
-                  </motion.section>
+                  </section>
                 )}
 
                     </div>
@@ -699,10 +698,8 @@ export default function CheatSheetPage() {
 
                 {/* Prose cross-link block — contextual internal linking for SEO + UX */}
                 {(relatedSheets.length > 0 || relatedTools.length > 0) && (
-                  <motion.section
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
+                  <section
+                    data-story
                     className="rounded-2xl border border-paper-500 bg-paper-50 p-6"
                   >
                     <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
@@ -741,14 +738,14 @@ export default function CheatSheetPage() {
                         </>
                       )}
                     </p>
-                  </motion.section>
+                  </section>
                 )}
 
                 {/* Reverse link to this sheet's bank questions. Skipped for
                     allowlisted sheets while the gate is on (indexable ->
                     gated walk-in); they join post-gate automatically. */}
                 {relatedBySheet[sheet.slug] && (!ADSENSE_REVIEW_MODE || !isReviewAllowlistedCheatsheet(sheet.slug)) && (
-                  <p className="text-sm leading-relaxed">
+                  <p className="text-sm leading-relaxed" data-story="fade">
                     Test yourself on this sheet:{' '}
                     <Link to={`/interview-prep/questions?sheet=${sheet.slug}`} className="font-medium text-rust-500 underline underline-offset-2 hover:text-rust-600">
                       interview questions from {sheet.title}
@@ -759,11 +756,9 @@ export default function CheatSheetPage() {
 
                 {/* FAQ */}
                 {sheet.faqs?.length > 0 && (
-                  <motion.section
+                  <section
                     id="faqs"
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
+                    data-story
                     className="scroll-mt-24 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
                   >
                     <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
@@ -772,13 +767,13 @@ export default function CheatSheetPage() {
                     </div>
                     <div className="divide-y divide-paper-500/60">
                       {sheet.faqs.map((faq, i) => (
-                        <div key={i} className="p-5 sm:p-6">
+                        <div key={i} data-story="rise" className="p-5 sm:p-6">
                           <h3 className="mb-2 font-semibold text-ink">{faq.question}</h3>
                           <p className="text-sm leading-relaxed">{faq.answer}</p>
                         </div>
                       ))}
                     </div>
-                  </motion.section>
+                  </section>
                 )}
               </div>
 
@@ -799,9 +794,9 @@ export default function CheatSheetPage() {
                 content on mobile. */}
             <aside className="order-4 mt-10 min-w-0 lg:col-start-2 lg:row-start-1 lg:mt-0">
               <div className="space-y-8">
-                <nav aria-label="On this page" className="hidden lg:block">
+                <nav aria-label="On this page" className="hidden lg:block" data-story="rise">
                   <p className={KICKER}>On this page</p>
-                  <ul className="mt-3 space-y-1">
+                  <ul className="mt-3 space-y-1" data-story="stagger">
                     {sheet.sections.map((section, i) => (
                       <li key={i}>
                         <a
@@ -830,9 +825,9 @@ export default function CheatSheetPage() {
                 />
                 <OtherRelated links={relatedLinks} ownCluster="cheatsheets" />
                 {relatedTools.length > 0 && (
-                  <nav aria-label="Related tools">
+                  <nav aria-label="Related tools" data-story="rise">
                     <p className={KICKER}>Related Tools</p>
-                    <ul className="mt-3 space-y-3">
+                    <ul className="mt-3 space-y-3" data-story="stagger">
                       {relatedTools.map((tool) => (
                         <li key={tool.slug}>
                           <Link to={`/tools/${tool.slug}`} className="group block">
@@ -848,7 +843,7 @@ export default function CheatSheetPage() {
             </aside>
 
             {/* The one dark Weekly block — very end, after related */}
-            <div className="order-5 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0">
+            <div className="order-5 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0" data-story="rise">
               <DarkNewsletterBlock source="cheatsheet_detail" />
             </div>
           </div>

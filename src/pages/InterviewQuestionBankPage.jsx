@@ -181,7 +181,7 @@ const InterviewQuestionBankPage = () => {
                   const status = srsStatus(srs[item.id]);
                   return (
                     <li key={item.id} id={item.id} className="ac-bankrow">
-                      <details>
+                      <details data-story-details>
                         <summary>
                           <span className="ac-bnum">{pad2(idx + 1)}</span>
                           <span>

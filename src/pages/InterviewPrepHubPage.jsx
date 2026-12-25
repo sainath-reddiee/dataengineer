@@ -293,8 +293,8 @@ export default function InterviewPrepHubPage() {
               <section className="ac-faq">
                 <h2>Questions about this system</h2>
                 {FAQ.map((f) => (
-                  <details key={f.q}>
-                    <summary>{f.q}<span aria-hidden="true">+</span></summary>
+                  <details data-story-details key={f.q}>
+                    <summary>{f.q}<span className="ac-plus" aria-hidden="true">+</span></summary>
                     <p>{f.a}</p>
                   </details>
                 ))}

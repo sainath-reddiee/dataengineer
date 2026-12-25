@@ -340,6 +340,23 @@ const SHELL_UX_CSS = `
          state; React CSS (motion/query-motion/ambient) enhances. */
       .deh-skel{display:grid;gap:12px;min-height:180px;visibility:hidden}
       .deh-skel.is-long{visibility:visible}
+      /* Tier1 story-lite (SSG mirror): [data-story] units ship in their
+         final state — no-JS/crawler/print rendering is complete and
+         identical. Enhancement JS may add .story-armed ONLY to units
+         still below the fold (query-motion arming contract), then
+         .story-in on intersect; --story-i is an optional stagger index
+         the JS may set. Transform/opacity only, CLS 0. Kinds: hero,
+         lead, section, table, steps, faq, related, ladder, index,
+         newsletter. */
+      [data-story]{opacity:1;transform:none}
+      [data-story].story-armed{opacity:0;transform:translateY(14px)}
+      [data-story="hero"].story-armed{transform:translateY(10px)}
+      [data-story].story-armed.story-in{opacity:1;transform:none;transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--story-i,0)*70ms)}
+      [data-story="table"].story-armed tbody tr{opacity:0}
+      [data-story="table"].story-armed.story-in tbody tr{animation:deh-story-row .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--story-i,0)*60ms)}
+      @keyframes deh-story-row{from{opacity:0;transform:translateY(8px)}}
+      @media (prefers-reduced-motion:reduce){[data-story].story-armed,[data-story="table"].story-armed tbody tr{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
+      @media print{[data-story].story-armed,[data-story="table"].story-armed tbody tr{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 `;
 const MOBILE_NAV_HTML = `<span class="deh-mobile-nav"><a class="deh-mobile-weekly" href="https://dataengineerhub.blog/weekly/" aria-label="Data Stack Weekly digest" title="Data Stack Weekly">Weekly</a><a class="deh-mobile-sections" href="https://dataengineerhub.blog/#sections">Sections</a></span>`;
 
@@ -4966,7 +4983,7 @@ function getInterviewSSGCSS() {
 
 function hybridNewsletterHTML() {
   return `
-      <aside class="hybrid-newsletter" aria-label="Data Stack Weekly newsletter">
+      <aside class="hybrid-newsletter" data-story="newsletter" aria-label="Data Stack Weekly newsletter">
         <p class="hybrid-news-kicker">Data Stack Weekly</p>
         <p class="hybrid-news-title">One practical data engineering email, every Friday.</p>
         <p class="hybrid-news-copy">The best engineering write-ups and stack changes across pipelines, lakehouses, streaming, data quality, platforms and AI &mdash; curated, with a practitioner take on each.</p>
@@ -5007,11 +5024,28 @@ function hybridShellCloseHTML() {
 }
 
 /**
+ * Tier1 story-lite tagging for authored body HTML (concepts primer/depth,
+ * essential-page content, glossary definition): h2s become section units,
+ * tables become table units. Attribute-only — markup/text/order unchanged,
+ * final state static (see SHELL_UX_CSS). Already-tagged tags are left
+ * alone, so callers must not wrap the result in another [data-story].
+ */
+function tagStoryHeadings(html) {
+  return String(html || '')
+    .replace(/<h2(?=[\s>])(?![^>]*\bdata-story=)/gi, '<h2 data-story="section"')
+    .replace(/<table(?=[\s>])(?![^>]*\bdata-story=)/gi, '<table data-story="table"');
+}
+
+/**
  * Fills the TOC rail from the page's own h2 headings (adding anchor ids).
  * Related-link group headings are excluded; their anchors/titles are
  * untouched. Presentation only.
  */
 function finalizeHybridDetailHTML(html) {
+  // Tier1 story-lite: the detail page's own H1 is the hero unit (first
+  // <h1 in the document; nav/schema carry none). Section units are
+  // tagged by the generators/helpers, never nested inside one another.
+  html = String(html).replace(/<h1(?=[\s>])(?![^>]*\bdata-story=)/i, '<h1 data-story="hero"');
   var toc = [];
   var seen = {};
   var out = String(html).replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, function (m, attrs, inner) {
@@ -5130,7 +5164,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 40; // 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 41; // 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5223,7 +5257,7 @@ function curatedCountFor(sourcePath) {
  *  -> Tool, identical rungs to React NextStepLadder (shared lib). */
 function nextStepLadderHTML(slug) {
   const rungs = ladderRungs(slug, curatedLinksFor(INTERNAL_LINKS, '/articles/' + slug + '/'));
-  const html = '<section aria-label="Next step, in order" class="u2-ladder">' +
+  const html = '<section aria-label="Next step, in order" class="u2-ladder" data-story="ladder">' +
     '<p class="u2-kicker">Keep learning</p><h2>Next step, in order</h2><ol>' +
     rungs.map((r) =>
       '<li><a href="https://dataengineerhub.blog' + escapeHtmlAttrSSG(r.href) + '">' +
@@ -5240,7 +5274,7 @@ function curatedLinksHTML(sourcePath, excludeHrefs = []) {
   const groups = groupCuratedLinks(
     curatedLinksFor(INTERNAL_LINKS, sourcePath).filter((l) => !excluded.has(l.href)));
   if (!groups.length) return '';
-  return '<section aria-label="Keep exploring" style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(27,26,23,0.1);">' +
+  return '<section aria-label="Keep exploring" data-story="related" style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(27,26,23,0.1);">' +
     '<h2 class="hybrid-related-h" style="color:#9C3A1A;font-size:1.4rem;margin-bottom:1rem;">Keep exploring</h2>' +
     groups.map((group) =>
       '<h3 style="color:#9C3A1A;font-size:1.1rem;margin-top:1.5rem;margin-bottom:0.5rem;">' +
@@ -5271,7 +5305,7 @@ function toolCrossLinksHTML(slug) {
     ['Run \u2014 next tool', links.related],
   ].filter(([, items]) => items.length > 0);
   if (!rungs.length) return '';
-  return '\n      <section id="keep-going" aria-label="Keep going"><h2>4 Keep going</h2><ol class="u2-tool-ladder">' +
+  return '\n      <section id="keep-going" aria-label="Keep going" data-story="ladder"><h2>4 Keep going</h2><ol class="u2-tool-ladder">' +
     rungs.map(([label, items]) =>
       '<li><nav aria-label="' + escapeHtml(label) + '"><span class="u2-tool-rung-k">' + escapeHtml(label) + '</span><ul class="hybrid-related-list">' +
       items.map((l) => '<li><a href="https://dataengineerhub.blog' + l.href + '">' +
@@ -5306,7 +5340,7 @@ function toolFrameHTML(slug) {
     '<li><span class="u2-tool-step-n" aria-hidden="true">2</span>Result, explained</li>' +
     '<li><span class="u2-tool-step-n" aria-hidden="true">3</span>Why this result</li>' +
     '<li><span class="u2-tool-step-n" aria-hidden="true">4</span>Keep going</li></ol>';
-  return '<div class="u2-tool-frame">' + io + exampleHTML + steps + '</div>\n';
+  return '<div class="u2-tool-frame" data-story="lead">' + io + exampleHTML + steps + '</div>\n';
 }
 function cheatsheetCrossLinksHTML(slug) {
   const links = cheatsheetCrossLinks(slug);
@@ -5314,7 +5348,7 @@ function cheatsheetCrossLinksHTML(slug) {
     crossLinkGroupHTML('Paired tools', links.tools) +
     crossLinkGroupHTML('Go deeper', links.article);
   return groups
-    ? '\n      <section aria-label="Keep going"><h2>Keep going</h2>' + groups + '</section>\n'
+    ? '\n      <section aria-label="Keep going" data-story="related"><h2>Keep going</h2>' + groups + '</section>\n'
     : '';
 }
 
@@ -5344,7 +5378,7 @@ function resolvedRelatedLinks(cluster, slug) {
 /** U2 T2 next-step ladder HTML — identical rungs/markup to React. */
 function u2LadderHTML(kind, cluster, slug) {
   const rungs = ladderRungsCompareHowto(kind, resolvedRelatedLinks(cluster, slug));
-  return '<nav class="u2t2-ladder" aria-label="Next step, in order">' +
+  return '<nav class="u2t2-ladder" data-story="ladder" aria-label="Next step, in order">' +
     '<p class="u2t2-kicker">Keep learning</p><h2>Next step, in order</h2><ol>' +
     rungs.map((r) =>
       '<li><a href="https://dataengineerhub.blog' + escapeHtmlAttrSSG(r.href) + '/">' +
@@ -5358,14 +5392,14 @@ function u2LadderHTML(kind, cluster, slug) {
 function relatedLinksHTML(cluster, slug) {
   const links = resolvedRelatedLinks(cluster, slug);
   return groupLinks(links).map((group) =>
-    '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
+    '<div data-story="related"><h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
     // Detail v3: Articles first under "Read next — Articles" (groupLinks
     // already orders articles first; only the heading label changes).
     escapeHtml(group.cluster === 'articles' ? 'Read next \u2014 Articles' : group.heading) + '</h2><ul class="hybrid-related-list">' +
     group.links.map((l) =>
       '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
       escapeHtml(l.title) + '</a></li>'
-    ).join('') + '</ul>'
+    ).join('') + '</ul></div>'
   ).join('\n');
 }
 
@@ -5388,10 +5422,10 @@ function referenceCrossDialectHTML(guide, relatedHTML) {
       r.facets.crossDialectKey === key && titles[r.slug] &&
       !(relatedHTML || '').includes('/reference/' + r.slug + '/'));
     if (!sibs.length) return '';
-    return '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Same topic, other dialects</h2>' +
+    return '<div data-story="related"><h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Same topic, other dialects</h2>' +
       '<ul class="hybrid-related-list">' +
       sibs.map((r) => '<li><a href="https://dataengineerhub.blog/reference/' + r.slug +
-        '/" style="color:#B4441F;">' + escapeHtml(titles[r.slug]) + '</a></li>').join('') + '</ul>';
+        '/" style="color:#B4441F;">' + escapeHtml(titles[r.slug]) + '</a></li>').join('') + '</ul></div>';
   } catch (e) { return ''; }
 }
 
@@ -7606,7 +7640,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
 
     categoryNavHTML += '<a class="hybrid-chip" href="#glossary-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + '</a>';
 
-    categorySectionsHTML += '<div id="glossary-' + catKey + '" style="margin-top: 2.5rem;">';
+    categorySectionsHTML += '<div id="glossary-' + catKey + '" data-story="index" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
     categorySectionsHTML += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">';
 
@@ -7729,7 +7763,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '\n';
   html += '      <div class="seo-content">\n';
   html += '        <p class="hybrid-kicker">Reference &middot; Glossary</p>\n';
-  html += '        <h1>Data Engineering Glossary</h1>\n';
+  html += '        <h1 data-story="hero">Data Engineering Glossary</h1>\n';
   html += '        <p>' + escapeHtml(HUB_STANDFIRST.glossary) + ' Search above, browse by category below, then take the decision in Concepts.</p>\n';
   html += '        <h2>Browse by Category</h2>\n';
   html += '        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 1rem;">\n';
@@ -7738,7 +7772,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '\n';
   html += categorySectionsHTML;
   html += '\n';
-  html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
+  html += '        <div data-story="related" style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">\n';
   html += '            Looking for side-by-side tool comparisons? Check out our <a href="https://dataengineerhub.blog/compare/">Data Engineering Comparisons</a> hub\n';
@@ -7843,12 +7877,12 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   // Build key points HTML
   var keyPointsHTML = '';
   if (term.keyPoints && term.keyPoints.length > 0) {
-    keyPointsHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2rem; margin-bottom: 0.8rem;">Key Points</h2>';
+    keyPointsHTML += '<div data-story="section"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2rem; margin-bottom: 0.8rem;">Key Points</h2>';
     keyPointsHTML += '<ul style="margin: 0.8rem 0; padding-left: 1.5rem;">';
     for (var i = 0; i < term.keyPoints.length; i++) {
       keyPointsHTML += '<li style="margin-bottom: 0.6rem; color: #2F2C27; line-height: 1.7;">' + term.keyPoints[i] + '</li>';
     }
-    keyPointsHTML += '</ul>';
+    keyPointsHTML += '</ul></div>';
   }
 
   // De-duplication guards (React parity): field-story paragraphs already
@@ -7859,7 +7893,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   var faqHTML = '';
   var faqSchemaItems = '';
   if (visibleFaqs.length > 0) {
-    faqHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Frequently Asked Questions</h2>';
+    faqHTML += '<div data-story="faq"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Frequently Asked Questions</h2>';
     for (var f = 0; f < visibleFaqs.length; f++) {
       var faq = visibleFaqs[f];
       faqHTML += '<div style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border-left: 3px solid #B4441F;">';
@@ -7869,6 +7903,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
       if (f > 0) faqSchemaItems += ',';
       faqSchemaItems += '{"@type":"Question","name":' + escapeJsonForScript(faq.question) + ',"acceptedAnswer":{"@type":"Answer","text":' + escapeJsonForScript(faq.answer.replace(/\n/g, ' ')) + '}}';
     }
+    faqHTML += '</div>';
   }
 
   // Related links: relevance-resolved graph (same as React), real titles.
@@ -7876,31 +7911,31 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   try {
     var conceptSlug = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8')).glossaryToConcept[term.slug];
     if (conceptSlug) {
-      relatedHTML += '<h2>Production atlas</h2><ul class="hybrid-related-list"><li><a href="https://dataengineerhub.blog/concepts/' + conceptSlug + '/">' + escapeHtml(term.term) + ' in the Concepts atlas</a></li></ul>';
+      relatedHTML += '<div data-story="related"><h2>Production atlas</h2><ul class="hybrid-related-list"><li><a href="https://dataengineerhub.blog/concepts/' + conceptSlug + '/">' + escapeHtml(term.term) + ' in the Concepts atlas</a></li></ul></div>';
     }
   } catch (e) { /* wiring map optional at build */ }
 
   // Build related tools HTML
   var toolsHTML = '';
   if (term.relatedTools && term.relatedTools.length > 0) {
-    toolsHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Related Tools</h2>';
+    toolsHTML += '<div data-story="related"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Related Tools</h2>';
     toolsHTML += '<ul class="hybrid-related-list">';
     for (var tl = 0; tl < term.relatedTools.length; tl++) {
       toolsHTML += '<li>' + term.relatedTools[tl] + '</li>';
     }
-    toolsHTML += '</ul>';
+    toolsHTML += '</ul></div>';
   }
 
   // Build external links HTML
   var linksHTML = '';
   if (term.externalLinks && term.externalLinks.length > 0) {
-    linksHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Learn More</h2>';
+    linksHTML += '<div data-story="related"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Learn More</h2>';
     linksHTML += '<ul class="hybrid-related-list">';
     for (var el = 0; el < term.externalLinks.length; el++) {
       var link = term.externalLinks[el];
       linksHTML += '<li style="margin-bottom: 0.75rem;"><a href="' + link.url + '" target="_blank" rel="noopener noreferrer" style="color: #B4441F; text-decoration: none; font-size: 1.05rem;">&#8599; ' + link.title + '</a></li>';
     }
-    linksHTML += '</ul>';
+    linksHTML += '</ul></div>';
   }
 
   // Convert fullDefinition markdown to HTML
@@ -7994,27 +8029,27 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        ' + hybridBreadcrumbHTML('Glossary', '/glossary/', categoryDisplay);
   html += '        <h1>What is ' + term.term + '?</h1>\n';
   html += '        ' + authorBylineHTML(term.lastUpdated);
-  html += '        <div class="u2-pullquote"><p class="u2-kicker">Definition — what it is</p><p class="u2-pullquote-text">' + escapeHtml(term.shortDefinition || '') + '</p></div>\n';
+  html += '        <div class="u2-pullquote" data-story="lead"><p class="u2-kicker">Definition — what it is</p><p class="u2-pullquote-text">' + escapeHtml(term.shortDefinition || '') + '</p></div>\n';
   try {
     var canonConcept = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8')).glossaryToConcept[term.slug];
-    html += canonicalTableHTML('glossary', canonConcept ? { concept: '/concepts/' + canonConcept + '/' } : {});
-  } catch (e) { html += canonicalTableHTML('glossary', {}); }
+    html += '<div data-story="table">' + canonicalTableHTML('glossary', canonConcept ? { concept: '/concepts/' + canonConcept + '/' } : {}) + '</div>';
+  } catch (e) { html += '<div data-story="table">' + canonicalTableHTML('glossary', {}) + '</div>'; }
 
   html += '        ' + keyPointsHTML + '\n\n';
   if (term.gotchas) {
-    html += '        <section class="u2-gotchas"><h2>Gotchas &amp; what I would actually do</h2>\n';
+    html += '        <section class="u2-gotchas" data-story="section"><h2>Gotchas &amp; what I would actually do</h2>\n';
     html += '        <div class="full-definition">\n';
     html += '          ' + markdownToHTML(term.gotchas) + '\n';
     html += '        </div></section>\n\n';
   }
   if (practitionerIntro) {
-    html += '        <h2>From the field</h2>\n';
+    html += '        <div data-story="section"><h2>From the field</h2>\n';
     html += '        <div class="full-definition">\n';
     html += '          ' + markdownToHTML(practitionerIntro) + '\n';
-    html += '        </div>\n\n';
+    html += '        </div></div>\n\n';
   }
   html += '        <div class="full-definition">\n';
-  html += '          ' + fullDefHTML + '\n';
+  html += '          ' + tagStoryHeadings(fullDefHTML) + '\n';
   html += '        </div>\n\n';
 
   // FAQs
@@ -8030,7 +8065,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        ' + linksHTML + '\n\n';
 
   // Navigation buttons
-  html += ladderHTML(topUpRungs([], 3));
+  html += '<div data-story="ladder">' + ladderHTML(topUpRungs([], 3)) + '</div>';
   html += '        <p style="margin-top: 2.5rem;"><a href="https://dataengineerhub.blog/glossary/">&larr; All glossary terms</a> &middot; <a href="https://dataengineerhub.blog/articles/">Read articles</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -8138,7 +8173,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
 
     categoryNavHTML += '<a class="hybrid-chip" href="#compare-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + '</a>';
 
-    categorySectionsHTML += '<div id="compare-' + catKey + '" style="margin-top: 2.5rem;">';
+    categorySectionsHTML += '<div id="compare-' + catKey + '" data-story="index" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
     categorySectionsHTML += '<div class="hybrid-index">';
 
@@ -8260,7 +8295,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '      <div class="seo-content">\n';
   html += '        <header class="u2t2-cover">\n';
   html += '          <div class="u2t2-mast"><span>Compare</span><span>Decisions, not feature lists</span></div>\n';
-  html += '          <h1>Which tool, <em>for your situation?</em></h1>\n';
+  html += '          <h1 data-story="hero">Which tool, <em>for your situation?</em></h1>\n';
   html += '          <p class="u2t2-standfirst">Every comparison opens with the verdict and the decision table — find your situation, that is your answer. The evidence follows.</p>\n';
   html += '        </header>\n';
   html += '        <p>\n';
@@ -8276,7 +8311,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '\n';
   html += categorySectionsHTML;
   html += '\n';
-  html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
+  html += '        <div data-story="related" style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">\n';
   html += '            Need to understand a specific concept before comparing tools? Visit our <a href="https://dataengineerhub.blog/glossary/">Data Engineering Glossary</a>\n';
@@ -8381,7 +8416,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   // Build feature comparison table
   var featureTableHTML = '';
   if (comparison.features && comparison.features.length > 0) {
-    featureTableHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Feature Comparison</h2>';
+    featureTableHTML += '<div data-story="table"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Feature Comparison</h2>';
     featureTableHTML += '<div style="overflow-x: auto; margin: 1rem 0;">';
     featureTableHTML += '<table style="width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden;">';
     featureTableHTML += '<thead><tr>';
@@ -8399,13 +8434,13 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
       featureTableHTML += '<td style="padding: 10px 16px; border-bottom: 1px solid rgba(27, 26, 23,0.06); text-align: center;"><span class="u2t2-winner-chip">' + escapeHtml(feat.winner || 'Tie') + '</span></td>';
       featureTableHTML += '</tr>';
     }
-    featureTableHTML += '</tbody></table></div>';
+    featureTableHTML += '</tbody></table></div></div>';
   }
 
   // Build pros/cons HTML
   var prosConsHTML = '';
   if (comparison.pros) {
-    prosConsHTML += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem;">';
+    prosConsHTML += '<div data-story="section" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem;">';
 
     // Tool A pros/cons
     prosConsHTML += '<div>';
@@ -8456,7 +8491,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   // FAQs (render existing faqs[] data + emit FAQPage JSON-LD below)
   var faqsHTML = '';
   if (comparison.faqs && comparison.faqs.length > 0) {
-    faqsHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Frequently Asked Questions</h2>';
+    faqsHTML += '<div data-story="faq"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Frequently Asked Questions</h2>';
     faqsHTML += '<div style="display: flex; flex-direction: column; gap: 0.75rem;">';
     for (var fq = 0; fq < comparison.faqs.length; fq++) {
       var faq = comparison.faqs[fq];
@@ -8465,7 +8500,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
       faqsHTML += '<p style="color: #3F3B35; margin-top: 0.75rem; line-height: 1.75;">' + escapeHtml(faq.answer) + '</p>';
       faqsHTML += '</details>';
     }
-    faqsHTML += '</div>';
+    faqsHTML += '</div></div>';
   }
 
   // Related links: relevance-resolved graph (same as React), real titles.
@@ -8475,7 +8510,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   var reviewHTML = '';
   var sources = normalizeSources(comparison.sources);
   if (comparison.reviewNote || sources.length > 0) {
-    reviewHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">How this comparison was reviewed</h2>';
+    reviewHTML += '<div data-story="section"><h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">How this comparison was reviewed</h2>';
     if (comparison.reviewNote) {
       reviewHTML += '<p style="color:#2F2C27;line-height:1.75;">' + escapeHtml(comparison.reviewNote) + '</p>';
     }
@@ -8487,11 +8522,12 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
             : escapeHtml(source.title)) + '</li>';
         }).join('') + '</ul>';
     }
+    reviewHTML += '</div>';
   }
 
   // U2 T2: verdict is the sentence-case pull-quote, not byline text.
   var chooseLists = parseChooseLists(comparison.finalVerdict);
-  var verdictHTML2 = '<section class="u2t2-verdict"><p class="u2t2-kicker">The verdict</p>' +
+  var verdictHTML2 = '<section class="u2t2-verdict" data-story="lead"><p class="u2t2-kicker">The verdict</p>' +
     '<p class="u2t2-verdict-line"><strong>' + escapeHtml(comparison.toolA) + ' vs ' + escapeHtml(comparison.toolB) + ':</strong> ' +
     escapeHtml(comparison.winner || '') + '</p>' +
     '<p class="u2t2-verdict-sub">' + escapeHtml(comparison.shortVerdict || '') + '</p>' +
@@ -8600,15 +8636,15 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 
   // Recommendation: verdict prose minus choose-lists shown as cards
   if (verdictHTML) {
-    html += '        <h2>Recommendation</h2>\n';
-    html += '        <div class="comparison-recommendation">\n          ' + verdictHTML + '\n        </div>\n\n';
+    html += '        <div data-story="section"><h2>Recommendation</h2>\n';
+    html += '        <div class="comparison-recommendation">\n          ' + verdictHTML + '\n        </div></div>\n\n';
   }
 
   // Detailed analysis (intro markdown)
   if (introHTML) {
-    html += '        <h2>Detailed Analysis</h2>\n';
+    html += '        <h2 data-story="section">Detailed Analysis</h2>\n';
     html += '        <div class="comparison-intro">\n';
-    html += '          ' + introHTML + '\n';
+    html += '          ' + tagStoryHeadings(introHTML) + '\n';
     html += '        </div>\n\n';
   }
 
@@ -8683,18 +8719,18 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
   }
   function sectionList(heading, items) {
     if (!items || !items.length) return '';
-    var h = '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2>';
+    var h = '<div data-story="section"><h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2>';
     items.forEach(function (item) {
       if (typeof item === 'string') { h += paras(item); return; }
       h += '<h3 style="color:#24221E;font-size:1.2rem;margin-top:1.5rem;">' + escapeHtml(item.title || '') + '</h3>' + paras(item.body);
       if (item.code) h += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(item.code) + '</code></pre><!--/email_off-->';
     });
-    return h;
+    return h + '</div>';
   }
   function bulletList(heading, items) {
     if (!items || !items.length) return '';
-    return '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
-      items.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+    return '<div data-story="section"><h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
+      items.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul></div>';
   }
   var guideOverlay = HOWTO_ERRORS_LINKS.byPage[kind + ':' + guide.slug] || {};
   var sameTaskHTML = (guideOverlay.sameTask && guideOverlay.sameTask.length)
@@ -8706,7 +8742,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     ? '<!--email_off--><pre style="overflow-x:auto;background:#201D19;color:#F1EBE2;padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre><!--/email_off-->' : '')
     + (guide.errorMessageSource ? paras(guide.errorMessageSource) : '');
   var inBodyHTML = (guideOverlay.inBody && guideOverlay.inBody.length)
-    ? '<aside aria-label="Try it and go deeper" style="border:1px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;">' +
+    ? '<aside aria-label="Try it and go deeper" data-story="related" style="border:1px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;">' +
       '<p style="font-weight:700;color:#9C3A1A;margin:0 0 0.5rem;">' +
       (guideOverlay.inBody.some(function (l) { return l.cluster === 'tools'; }) ? 'Try it · Go deeper' : 'Go deeper') + '</p><ul style="padding-left:1.25rem;line-height:1.9;margin:0;">' +
       guideOverlay.inBody.map(function (l) {
@@ -8721,12 +8757,13 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       (ex.explanation ? paras(ex.explanation) : '') + '</figure>';
   }
   var codeHTML = '';
-  if ((guide.codeExamples || []).length) codeHTML += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Code examples</h2>';
+  if ((guide.codeExamples || []).length) codeHTML += '<div data-story="section"><h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Code examples</h2>';
   (guide.codeExamples || []).forEach(function (ex) {
     if (ex.title) codeHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
     codeHTML += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre><!--/email_off-->';
     if (ex.explanation) codeHTML += paras(ex.explanation);
   });
+  if (codeHTML) codeHTML += '</div>';
   var faqHTML = '';
   var body = '';
   if (kind === 'how-to') {
@@ -8734,47 +8771,48 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     // in-step, intro essay after the steps, numbered pitfalls, ladder.
     var contract = howtoContract(guide, guide.platform);
     var codeByStep = assignCodeToSteps(guide.steps, guide.codeExamples);
-    body += '<p class="u2t2-standfirst">' + escapeHtml(guide.shortAnswer || '') + '</p>';
-    body += '<div class="u2t2-contract" aria-label="Result and prerequisites">' +
+    body += '<p class="u2t2-standfirst" data-story="lead">' + escapeHtml(guide.shortAnswer || '') + '</p>';
+    body += '<div class="u2t2-contract" data-story="lead" aria-label="Result and prerequisites">' +
       '<div><p class="u2t2-kicker">You&rsquo;ll end with</p><p>' + escapeHtml(contract.result) + '</p></div>' +
       '<div><p class="u2t2-kicker">Before you start</p><p>' + escapeHtml(contract.prerequisites) + '.</p></div>' +
       '<div><p class="u2t2-kicker">Decide first</p><p>' + escapeHtml(contract.decideFirst) + '</p></div></div>';
     body += sameTaskHTML;
-    body += '<h2>Steps</h2><ol class="u2t2-steps">' + (guide.steps || []).map(function (step, i) {
+    body += '<div data-story="steps"><h2>Steps</h2><ol class="u2t2-steps">' + (guide.steps || []).map(function (step, i) {
       return '<li class="u2t2-step"><h3>' + escapeHtml(step.title || '') + '</h3>' + paras(step.body) +
         (codeByStep[i] || []).map(codeFigureHTML).join('') +
         '<p class="u2t2-checkpoint"><b>Checkpoint</b> · ' +
         escapeHtml(i + 1 < guide.steps.length ? 'next: ' + guide.steps[i + 1].title : 'you land at: ' + contract.landing) +
         '</p></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol></div>';
     var whyIntro = stripFirstSentence(guide.intro, contract.decideFirst);
-    if (whyIntro) body += '<h2>Why this approach</h2>' + paras(whyIntro) + inBodyHTML;
+    if (whyIntro) body += '<div data-story="section"><h2>Why this approach</h2>' + paras(whyIntro) + '</div>' + inBodyHTML;
     else if (inBodyHTML) body += inBodyHTML;
     if (guide.pitfalls && guide.pitfalls.length) {
-      body += '<h2>What breaks</h2><ol class="u2t2-pitfalls">' +
-        guide.pitfalls.map(function (pit) { return '<li><span>' + escapeHtml(pit) + '</span></li>'; }).join('') + '</ol>';
+      body += '<div data-story="section"><h2>What breaks</h2><ol class="u2t2-pitfalls">' +
+        guide.pitfalls.map(function (pit) { return '<li><span>' + escapeHtml(pit) + '</span></li>'; }).join('') + '</ol></div>';
     }
   }
   var visibleGuideFaqs = dedupeFaqs(guide.faqs, [guide.shortAnswer, guide.intro].filter(Boolean).join(' '));
   if (visibleGuideFaqs.length) {
-    faqHTML += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
+    faqHTML += '<div data-story="faq"><h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
     visibleGuideFaqs.forEach(function (f) {
       faqHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
     });
+    faqHTML += '</div>';
   }
   if (kind === 'how-to') { body += faqHTML; body += u2LadderHTML('how-to', 'how-to', guide.slug); }
   else {
   var verdictHTML = kind === 'errors'
-    ? '<div class="u2-fixfirst"><span class="u2-kicker">Fix first — the short version</span><p>' + escapeHtml(guide.shortAnswer || '') + '</p></div>'
-    : '<div class="u2-pullquote"><p class="u2-kicker">' + (kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR') + '</p><p class="u2-pullquote-text">' + escapeHtml(guide.shortAnswer || '') + '</p></div>';
+    ? '<div class="u2-fixfirst" data-story="lead"><span class="u2-kicker">Fix first — the short version</span><p>' + escapeHtml(guide.shortAnswer || '') + '</p></div>'
+    : '<div class="u2-pullquote" data-story="lead"><p class="u2-kicker">' + (kind === 'reference' ? 'Verdict — syntax in one breath' : 'TL;DR') + '</p><p class="u2-pullquote-text">' + escapeHtml(guide.shortAnswer || '') + '</p></div>';
   var decisionTableHTML = (kind === 'reference' && (guide.steps || []).length)
-    ? '<div class="u2-table-frame u2-verdict"><table><caption class="u2-kicker">Decision table — what each form is for</caption><tbody>' +
+    ? '<div class="u2-table-frame u2-verdict" data-story="table"><table><caption class="u2-kicker">Decision table — what each form is for</caption><tbody>' +
       guide.steps.map(function (st) {
         return '<tr><th scope="row">' + escapeHtml(st.title || '') + '</th><td>' +
           escapeHtml(String(st.body || '').split(/(?<=[.!?])\s/)[0]) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '';
   var verifyHTML = kind === 'errors'
-    ? '<section class="u2-verify" aria-label="Verify the fix"><span class="u2-kicker">Verify — you are done when</span><p>' + escapeHtml(errorVerifyText(guide)) + '</p></section>' : '';
+    ? '<section class="u2-verify" data-story="section" aria-label="Verify the fix"><span class="u2-kicker">Verify — you are done when</span><p>' + escapeHtml(errorVerifyText(guide)) + '</p></section>' : '';
   // U2 T3 order: errors symptom->fix->code->verify->cause; reference
   // verdict->decision table->syntax/code->what breaks; how-to unchanged (T2).
   body = kind === 'errors'
@@ -8883,7 +8921,7 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
         (g.errorMessage ? '<pre style="overflow-x:auto;background:#201D19;color:#F1EBE2;padding:0.75rem 1rem;border-radius:8px;font-size:0.8rem;"><code>' + escapeHtml(g.errorMessage) + '</code></pre>' : '') +
         '</div>';
     }).join('');
-    return '<section id="' + kind + '-' + key + '"><h2>' + escapeHtml(groups[key].label) + '</h2><div class="hybrid-index">' + rows + '</div></section>';
+    return '<section id="' + kind + '-' + key + '" data-story="index"><h2>' + escapeHtml(groups[key].label) + '</h2><div class="hybrid-index">' + rows + '</div></section>';
   }).join('');
   return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
     '<title>' + escapeHtml(title) + '</title>\n' +
@@ -8907,10 +8945,10 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + '<div class="seo-content">' +
     (kind === 'how-to'
       ? '<header class="u2t2-cover"><div class="u2t2-mast"><span>How-to</span><span>Result first, code in-step</span></div>' +
-        '<h1>Guides that end with <em>something working.</em></h1>' +
+        '<h1 data-story="hero">Guides that end with <em>something working.</em></h1>' +
         '<p class="u2t2-standfirst">Every guide opens with the result, what you need before you start, and the decision to make first — then numbered steps with the code inside the step that needs it.</p></header>'
       : '<p class="hybrid-kicker">' + escapeHtml(kindLabel) + '</p>' +
-        '<h1>' + escapeHtml(title) + '</h1>' +
+        '<h1 data-story="hero">' + escapeHtml(title) + '</h1>' +
         '<p>' + escapeHtml(HUB_STANDFIRST[kind] || 'Written from production practice — what breaks, what I check first, and the code I actually run.') + '</p>') +
     '<p>' + nav + '</p>' + sections + '</div>' +
     hybridNewsletterHTML() + getSiteFooterHTML() + '</div>\n' +
@@ -8959,7 +8997,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
 
     categoryNavHTML += '<a class="hybrid-chip" href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + '</a>';
 
-    categorySectionsHTML += '<div id="cs-' + escapeHtml(catKey) + '" style="margin-top: 2.5rem;">';
+    categorySectionsHTML += '<div id="cs-' + escapeHtml(catKey) + '" data-story="index" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.5rem 1rem;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(156, 58, 26,0.2);"><h2 style="color: #9C3A1A; font-size: 1.5rem; margin:0;">' + escapeHtml(catDisplayName) + '</h2><a href="/cheatsheets/category/' + escapeHtml(catKey) + '/" style="margin-left:auto;font-size:0.9rem;font-weight:600;">Category page \u2192</a></div>';
     categorySectionsHTML += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">';
 
@@ -9050,7 +9088,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '      </nav>\n\n';
   html += '      <div class="seo-content">\n';
   html += '        <p class="hybrid-kicker">Reference &middot; Cheat Sheets</p>\n';
-  html += '        <h1>Data Engineering Cheat Sheets</h1>\n';
+  html += '        <h1 data-story="hero">Data Engineering Cheat Sheets</h1>\n';
   html += '        <p>\n';
   html += '          Quick-reference guides for data engineers.\n';
   html += '          From Snowflake SQL syntax to dbt commands, Airflow DAG patterns, window functions, interview questions,\n';
@@ -9061,7 +9099,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '          ' + categoryNavHTML + '\n';
   html += '        </div>\n\n';
   html += categorySectionsHTML + '\n';
-  html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
+  html += '        <div data-story="related" style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">Want to test these patterns interactively? Try our <a href="https://dataengineerhub.blog/tools/">free data engineering calculators and SQL playground</a>.</p>\n';
   // Paired tools from the audit map (allowlisted only while gated).
@@ -9169,7 +9207,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   var sectionsHTML = '';
   for (var sIdx = 0; sIdx < sections.length; sIdx++) {
     var section = sections[sIdx];
-    sectionsHTML += '<div id="section-' + sIdx + '" style="margin-top: 2rem; scroll-margin-top: 72px;">';
+    sectionsHTML += '<div id="section-' + sIdx + '" data-story="section" style="margin-top: 2rem; scroll-margin-top: 72px;">';
     sectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + escapeHtml(section.title) + '</h2>';
 
     if (section.type === 'table' && section.columns && section.items) {
@@ -9274,7 +9312,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   // Build FAQ HTML
   var faqHTML = '';
   if (sheet.faqs && sheet.faqs.length > 0) {
-    faqHTML += '<div id="faqs" style="margin-top: 2.5rem; scroll-margin-top: 72px;">';
+    faqHTML += '<div id="faqs" data-story="faq" style="margin-top: 2.5rem; scroll-margin-top: 72px;">';
     faqHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">Frequently Asked Questions</h2>';
     for (var fq = 0; fq < sheet.faqs.length; fq++) {
       faqHTML += '<div style="margin-bottom: 1.2rem; padding: 1rem; background: rgba(0,0,0,0.15); border-radius: 8px;">';
@@ -9351,15 +9389,15 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '        ' + hybridBreadcrumbHTML('Cheat Sheets', '/cheatsheets/', (sheet.category || '').replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); }));
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
   html += '        ' + authorBylineHTML(sheet.lastUpdated, sheet.difficulty || 'Intermediate');
-  html += '        <div class="u2-pullquote"><p class="u2-kicker">TL;DR</p><p class="u2-pullquote-text">' + escapeHtml(sheet.tldr || sheet.shortDescription || '') + '</p></div>\n';
+  html += '        <div class="u2-pullquote" data-story="lead"><p class="u2-kicker">TL;DR</p><p class="u2-pullquote-text">' + escapeHtml(sheet.tldr || sheet.shortDescription || '') + '</p></div>\n';
   html += '        <nav class="u2-sticky-toc" aria-label="Cheat sheet contents">' +
     sections.map(function (sec, i) { return '<a href="#section-' + i + '">' + escapeHtml(sec.title || '') + '</a>'; }).join('') +
     (sheet.faqs && sheet.faqs.length ? '<a href="#faqs">FAQs</a>' : '') + '</nav>\n';
   html += sectionsHTML + '\n';
-  if (introHTML) html += '<details><summary>Context — how to use this sheet, when to reach for it</summary>' + introHTML + '</details>\n';
+  if (introHTML) html += '<details data-story="section"><summary>Context — how to use this sheet, when to reach for it</summary>' + introHTML + '</details>\n';
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
-  html += ladderHTML(topUpRungs([], 3));
+  html += '<div data-story="ladder">' + ladderHTML(topUpRungs([], 3)) + '</div>';
   html += '        <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog/cheatsheets/">&larr; All cheat sheets</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -9602,9 +9640,12 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
     ? toolCrossLinksHTML(pagePath.slice('/tools/'.length))
     : '';
   // U2 T4: tool-frame parity — frame directly after the H1, guide below.
-  const framedContent = isToolsPage && pagePath !== '/tools'
-    ? content.replace(/<\/h1>/, '</h1>\n' + toolFrameHTML(pagePath.slice('/tools/'.length)))
-    : content;
+  const framedContent = tagStoryHeadings(
+    (isToolsPage && pagePath !== '/tools'
+      ? content.replace(/<\/h1>/, '</h1>\n' + toolFrameHTML(pagePath.slice('/tools/'.length)))
+      : content)
+      // Tier1 story-lite hero: the shell's own H1 (first in content).
+      .replace(/<h1(?=[\s>])(?![^>]*\bdata-story=)/i, '<h1 data-story="hero"'));
 
   return `<!doctype html>
 <html lang="en">
@@ -11282,12 +11323,12 @@ function buildTagIndexLinks() {
         const prev = conceptsData.nodes[idx - 1];
         const next = conceptsData.nodes[idx + 1];
         const siblings = conceptsData.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
-        let out = ladderHTML(topUpRungs(extra.map((l) => ({
+        let out = '<div data-story="ladder">' + ladderHTML(topUpRungs(extra.map((l) => ({
           kind: l.kind, title: l.title, href: l.url, why: WIRING_LABEL[l.kind] || 'Keep exploring.',
-        })), 3));
+        })), 3)) + '</div>';
         if (siblings.length) {
-          out += '<h2>More in ' + escapeHtml(node.group) + '</h2><ul class="hybrid-related-list">' + siblings.map((s) =>
-            '<li><a href="https://dataengineerhub.blog/concepts/' + s.slug + '/">' + escapeHtml(s.name) + '</a></li>').join('') + '</ul>';
+          out += '<div data-story="related"><h2>More in ' + escapeHtml(node.group) + '</h2><ul class="hybrid-related-list">' + siblings.map((s) =>
+            '<li><a href="https://dataengineerhub.blog/concepts/' + s.slug + '/">' + escapeHtml(s.name) + '</a></li>').join('') + '</ul></div>';
         }
         out += '<nav aria-label="Concept path"><p>' +
           (prev ? '<a href="https://dataengineerhub.blog/concepts/' + prev.slug + '/">← ' + escapeHtml(prev.name) + '</a> ' : '') +
@@ -11322,12 +11363,12 @@ function buildTagIndexLinks() {
           mainEntity: { '@type': 'ItemList', numberOfItems: conceptsData.nodes.length, itemListElement: conceptsData.nodes.map((n, i) => ({ '@type': 'ListItem', position: i + 1, name: n.name, url: 'https://dataengineerhub.blog/concepts/' + n.slug + '/' })) } },
         conceptBreadcrumb(null, null),
       ]);
-      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · The production atlas</p><h1>Concepts, in production order.</h1><p>Every concept opens its deepest page — the mechanism, the diagram, the failure mode and the decision it forces, in the order they bite on a real Snowflake, dbt and Airflow estate.</p>';
+      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · The production atlas</p><h1 data-story="hero">Concepts, in production order.</h1><p>Every concept opens its deepest page — the mechanism, the diagram, the failure mode and the decision it forces, in the order they bite on a real Snowflake, dbt and Airflow estate.</p>';
       hub += '<nav aria-label="Chapters" style="display:flex;flex-wrap:wrap;gap:4px;margin:1rem 0;">' +
         conceptsData.groups.map((g) => '<a href="#' + conceptGroupAnchor(g) + '" style="display:inline-block;padding:6px 14px;background:rgba(180,68,31,0.12);color:#9C3A1A;text-decoration:none;border-radius:20px;font-size:0.9rem;border:1px solid rgba(180,68,31,0.25);margin:4px;">' + escapeHtml((CONCEPT_GROUP_META[g] || {}).short || g) + '</a>').join('') + '</nav>';
       for (const g of conceptsData.groups) {
         const meta = CONCEPT_GROUP_META[g] || {};
-        hub += '<section id="' + conceptGroupAnchor(g) + '"><h2>' + escapeHtml(g) + '</h2>' +
+        hub += '<section id="' + conceptGroupAnchor(g) + '" data-story="index"><h2>' + escapeHtml(g) + '</h2>' +
           (meta.promise ? '<p>' + escapeHtml(meta.promise) + '</p>' : '') + '<div class="hybrid-index">';
         for (const n of conceptsData.nodes.filter((x) => x.group === g)) {
           const f = conceptFacets.get(n.slug) || {};
@@ -11360,7 +11401,7 @@ function buildTagIndexLinks() {
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
           '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
-          canonicalTableHTML('concept', {}) + '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + reorderConceptHtml(primer.html).html +
+          '<div data-story="table">' + canonicalTableHTML('concept', {}) + '</div>' + '<p data-story="lead"><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + tagStoryHeadings(reorderConceptHtml(primer.html).html) +
           curatedLinksHTML('/concepts/' + slug + '/') + (node ? conceptWiringHTML(node) : '');
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', slug, 'index.html');
@@ -11390,12 +11431,12 @@ function buildTagIndexLinks() {
           '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(depth ? node.name + ' in production' : node.name) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
           (depth
-            ? '<p class="u2-standfirst">' + escapeHtml(depth.hook) + '</p>' + reorderConceptHtml(depth.html).tldrHtml +
-              canonicalTableHTML('concept', {}) +
-              modelStripHTML(reorderConceptHtml(depth.html).headings) + reorderConceptHtml(depth.html).bodyHtml
-            : '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' + '<p>' + escapeHtml(node.note) + '</p>' + canonicalTableHTML('concept', {})) +
-          ladderHTML(topUpRungs([{ kind: primary.kind, title: primary.label + ': ' + node.name, href: primary.url, why: 'The deepest page for this concept.' }]
-            .concat(secondary.map((sec) => ({ kind: sec.kind, title: sec.title || sec.label, href: sec.url }))), 3)) +
+            ? '<p class="u2-standfirst" data-story="lead">' + escapeHtml(depth.hook) + '</p>' + reorderConceptHtml(depth.html).tldrHtml +
+              '<div data-story="table">' + canonicalTableHTML('concept', {}) + '</div>' +
+              modelStripHTML(reorderConceptHtml(depth.html).headings) + tagStoryHeadings(reorderConceptHtml(depth.html).bodyHtml)
+            : '<p data-story="lead">' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' + '<p>' + escapeHtml(node.note) + '</p>' + '<div data-story="table">' + canonicalTableHTML('concept', {}) + '</div>') +
+          '<div data-story="ladder">' + ladderHTML(topUpRungs([{ kind: primary.kind, title: primary.label + ': ' + node.name, href: primary.url, why: 'The deepest page for this concept.' }]
+            .concat(secondary.map((sec) => ({ kind: sec.kind, title: sec.title || sec.label, href: sec.url }))), 3)) + '</div>' +
           '<p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +
           curatedLinksHTML('/concepts/' + node.slug + '/') + conceptWiringHTML(node);
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
@@ -11,6 +11,7 @@ import conceptDepth from '@/data/conceptDepth.json';
 import { reorderConceptHtml } from '@/lib/u2t3.js';
 import { conceptTitle, truncateMetaDescription } from '@/lib/pseo/pageMeta';
 import { U2Ladder, U2CanonicalTable, U2ModelStrip } from '@/components/U2Ladder.jsx';
+import { useStoryLite } from '@/hooks/useStoryLite.js';
 
 const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
 
@@ -79,16 +80,16 @@ function ConceptWiring({ node, primary, secondary }) {
     <>
       <U2Ladder rungs={rungs} />
       {siblings.length > 0 && (
-        <nav aria-label="Sibling concepts" className="mt-8">
+        <nav aria-label="Sibling concepts" className="mt-8" data-story="rise">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">More in {node.group}</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 space-y-2" data-story="stagger">
             {siblings.map((s) => (
               <li key={s.slug}><Link className="font-semibold text-rust-600 underline" to={`/concepts/${s.slug}/`}>{s.name}</Link></li>
             ))}
           </ul>
         </nav>
       )}
-      <nav aria-label="Concept path" className="mt-10 flex flex-wrap justify-between gap-4 border-t border-paper-500 pt-6">
+      <nav aria-label="Concept path" className="mt-10 flex flex-wrap justify-between gap-4 border-t border-paper-500 pt-6" data-story="fade">
         {prev ? (
           <Link className="inline-flex items-center gap-2 font-semibold text-rust-600 underline-offset-4 hover:underline" to={`/concepts/${prev.slug}/`}>
             <ArrowLeft aria-hidden="true" className="h-4 w-4" /> {prev.name}
@@ -105,8 +106,10 @@ function ConceptWiring({ node, primary, secondary }) {
 }
 
 export function ConceptsHubPage() {
+  const storyRef = useRef(null);
+  useStoryLite(storyRef);
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div ref={storyRef} className="min-h-screen bg-paper text-ink">
       <Head
         title="Data Engineering Concepts: The Production Atlas"
         desc="Data engineering concepts in production order — storage, modeling, ingestion, orchestration, governance and the semantic layer — each opening its article, primer or glossary entry."
@@ -119,11 +122,13 @@ export function ConceptsHubPage() {
 
 export function ConceptDetailPage() {
   const { slug } = useParams();
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [slug]);
   const node = data.nodes.find((n) => n.slug === slug);
   const primer = data.primers[slug];
   if (!node) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
+      <div ref={storyRef} className="mx-auto max-w-3xl px-4 py-16" data-story="rise">
         <h1 className="font-serif text-4xl font-semibold">Concept not found</h1>
         <p className="mt-4">
           <Link className="font-semibold text-rust-600 underline" to="/concepts/">
@@ -138,10 +143,10 @@ export function ConceptDetailPage() {
   if (!primer && depth) {
     const { primary, secondary } = resolveNode(node, data.primers);
     return (
-      <div className="min-h-screen bg-paper text-ink">
+      <div ref={storyRef} className="min-h-screen bg-paper text-ink">
         <Head title={conceptTitle(node.name)} desc={depth.hook} path={`/concepts/${slug}/`} />
         <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted" data-story="fade">
             <Link to="/" className="hover:text-rust-600">Home</Link>
             <ChevronRight aria-hidden="true" className="h-4 w-4" />
             <Link to="/concepts/" className="hover:text-rust-600">Concepts</Link>
@@ -153,8 +158,8 @@ export function ConceptDetailPage() {
           <p className="mt-4 text-sm text-ink-muted">
             By <Link className="font-semibold text-rust-600 underline" to="/about/">Sainath Reddy</Link>
           </p>
-          <p className="u2-standfirst mt-5">{depth.hook}</p>
-          <div dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).tldrHtml }} />
+          <p className="u2-standfirst mt-5" data-story="rise">{depth.hook}</p>
+          <div data-story="rise" dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).tldrHtml }} />
           <U2CanonicalTable here="concept" links={{ article: primary.kind === 'article' ? primary.url : undefined, glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
           <U2ModelStrip headings={reorderConceptHtml(depth.html).headings} />
           <div
@@ -162,7 +167,7 @@ export function ConceptDetailPage() {
             dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).bodyHtml }}
           />
           <ConceptWiring node={node} primary={primary} secondary={secondary} />
-          <div className="deh-wide mt-14"><DarkNewsletterBlock /></div>
+          <div className="deh-wide mt-14" data-story="rise"><DarkNewsletterBlock /></div>
         </article>
       </div>
     );
@@ -171,16 +176,16 @@ export function ConceptDetailPage() {
   if (!primer) {
     const { primary, secondary } = resolveNode(node, data.primers);
     return (
-      <div className="min-h-screen bg-paper text-ink">
+      <div ref={storyRef} className="min-h-screen bg-paper text-ink">
         <Head title={`${node.name} — Data Engineering Concept`} desc={HOOKS[node.slug] || node.note} path={`/concepts/${slug}/`} />
         <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
           <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name}</h1>
-          <p className="mt-5 text-lg leading-relaxed text-ink-muted">{HOOKS[node.slug] || node.note}</p>
-          <p className="mt-4 leading-relaxed text-ink-body">{node.note}</p>
+          <p className="mt-5 text-lg leading-relaxed text-ink-muted" data-story="rise">{HOOKS[node.slug] || node.note}</p>
+          <p className="mt-4 leading-relaxed text-ink-body" data-story="rise">{node.note}</p>
           <U2CanonicalTable here="concept" />
           <ConceptWiring node={node} primary={primary} secondary={secondary} />
-          <p className="mt-8"><Link className="font-semibold text-rust-600 underline" to="/concepts/">Back to the Production Atlas</Link></p>
+          <p className="mt-8" data-story="fade"><Link className="font-semibold text-rust-600 underline" to="/concepts/">Back to the Production Atlas</Link></p>
         </article>
       </div>
     );
@@ -189,10 +194,10 @@ export function ConceptDetailPage() {
   const { secondary } = resolveNode(node, data.primers);
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div ref={storyRef} className="min-h-screen bg-paper text-ink">
       <Head title={primer.title} desc={HOOKS[node.slug] || node.note} path={`/concepts/${slug}/`} image={primer.hero} />
       <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted" data-story="fade">
           <Link to="/" className="hover:text-rust-600">Home</Link>
           <ChevronRight aria-hidden="true" className="h-4 w-4" />
           <Link to="/concepts/" className="hover:text-rust-600">Concepts</Link>
@@ -213,10 +218,11 @@ export function ConceptDetailPage() {
           </Link>
         </p>
         {HOOKS[node.slug] && (
-          <p className="mt-5 text-lg leading-relaxed text-ink-muted">{HOOKS[node.slug]}</p>
+          <p className="mt-5 text-lg leading-relaxed text-ink-muted" data-story="rise">{HOOKS[node.slug]}</p>
         )}
         <U2CanonicalTable here="concept" links={{ glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
         <img
+          data-story="pop"
           src={primer.hero}
           alt={`${node.name} concept diagram`}
           className="mt-8 w-full rounded-2xl border border-paper-500"
@@ -235,7 +241,7 @@ export function ConceptDetailPage() {
         </Suspense>
 
         <ConceptWiring node={node} secondary={secondary} />
-        <div className="deh-wide mt-14">
+        <div className="deh-wide mt-14" data-story="rise">
           <DarkNewsletterBlock />
         </div>
       </article>

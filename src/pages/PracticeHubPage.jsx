@@ -13,6 +13,7 @@ import { PRACTICE_TRACK_FACETS } from '@/data/sectionsRevamp/batch4Facets';
 import { getAllQuizMeta } from '@/data/practice';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { useStreak } from '@/hooks/useStreak';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import { hubBreadcrumbs, getHubSchema, getFaqSchema } from '@/lib/practiceSeo';
 
 // Categorized, anchored FAQ. `id` values are the URL fragment anchors.
@@ -286,6 +287,10 @@ const PracticeHubPage = () => {
 
   // --- FAQ state: category filter + search + deep-link support ---
   const [activeCat, setActiveCat] = useState('all');
+  // Tier 1 story-lite: track cards stagger in, mock/FAQ sections rise.
+  // Re-scan when filters change the card set; seen units never re-hide.
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [visibleQuizzes.length, activeCat]);
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState(null);
 
@@ -331,7 +336,7 @@ const PracticeHubPage = () => {
       </Helmet>
 
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-        <div className="deh-frame mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <div ref={storyRef} className="deh-frame mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
           </div>
@@ -383,7 +388,7 @@ const PracticeHubPage = () => {
                   {' '}to see every track.
                 </p>
               )}
-              <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <section data-story="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {visibleQuizzes.map((q) => {
               const best = getBestScore(q.slug);
               const facet = facetOf(q);
@@ -438,7 +443,7 @@ const PracticeHubPage = () => {
             </div>
           </div>
 
-          <section aria-labelledby="mock-heading" className="mb-12 bg-slate-900/60 border border-slate-800 rounded-xl p-6">
+          <section data-story aria-labelledby="mock-heading" className="mb-12 bg-slate-900/60 border border-slate-800 rounded-xl p-6">
             <h2 id="mock-heading" className="text-xl font-bold text-white mb-1">Timed mock exams</h2>
             <p className="text-sm text-slate-400 mb-4">
               Domain-weighted questions at exam pace, no feedback until you submit, then a full answer review. Where our bank is smaller than the exam, the mock is the whole bank and the track page says so — it is not a full-length replica.
@@ -468,6 +473,7 @@ const PracticeHubPage = () => {
 
           {/* FAQ section — collapsible, searchable, categorized, deep-linkable */}
           <section
+            data-story
             id="faq"
             aria-labelledby="faq-heading"
             className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 md:p-8 scroll-mt-20"

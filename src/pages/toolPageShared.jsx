@@ -11,7 +11,8 @@
 // plain-text rail / mobile collapsed "More X tools" disclosure
 // after the content, rust coffee in rail/end, one dark Weekly newsletter
 // at the end, nothing sticky or floating.
-import React, { useCallback, useMemo, useState, Suspense } from 'react';
+import React, { useCallback, useMemo, useRef, useState, Suspense } from 'react';
+import { useStoryLite } from '@/hooks/useStoryLite';
 import { Copy, Check, Download, AlertTriangle } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
@@ -50,9 +51,11 @@ export function CopyButton({ text, label = 'Copy' }) {
     } catch { /* clipboard unavailable — user can select the text */ }
   }, [text]);
   return (
-    <button type="button" onClick={onCopy}
-      className="inline-flex items-center gap-1 px-3 py-1 text-xs bg-secondary hover:bg-accent border border-border rounded-lg text-foreground">
-      {copied ? <><Check className="w-3 h-3 text-primary" /> Copied</> : <><Copy className="w-3 h-3" /> {label}</>}
+    <button type="button" onClick={onCopy} aria-live="polite"
+      className={`qm-copy-btn inline-flex items-center gap-1 px-3 py-1 text-xs bg-secondary hover:bg-accent border border-border rounded-lg text-foreground${copied ? ' is-copied' : ''}`}>
+      <span key={copied ? 'copied' : 'copy'} className="story-copy-swap">
+        {copied ? <><Check className="w-3 h-3 text-primary" /> Copied</> : <><Copy className="w-3 h-3" /> {label}</>}
+      </span>
     </button>
   );
 }
@@ -101,6 +104,8 @@ export default function ToolShell({
 }) {
   const url = `/tools/${slug}`;
   const { domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
+  const storyRef = useRef(null);
+  useStoryLite(storyRef, [slug]);
 
   // Related split (v3 order): Articles/guides first, sibling tools after.
   // Curated related-tool links lead the sibling list so no internal link
@@ -154,7 +159,7 @@ export default function ToolShell({
         ]}
         faqSchema={faqSchema}
       />
-      <div className="mx-auto deh-frame px-4 py-5 text-ink sm:px-6 sm:py-8">
+      <div ref={storyRef} className="mx-auto deh-frame px-4 py-5 text-ink sm:px-6 sm:py-8">
         <ToolBreadcrumb domain={domain} />
 
         <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink md:text-[2.6rem] md:leading-[1.1]">
@@ -197,6 +202,7 @@ export default function ToolShell({
                 {faq.map((f, i) => (
                   <details
                     key={i}
+                    data-story-details
                     className="group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4"
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-serif text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
