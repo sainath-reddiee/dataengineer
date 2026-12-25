@@ -576,6 +576,7 @@ html.dark {
       // supported; reduced motion follows the OS prefers-reduced-motion
       // setting only. Stored deh-haptics/deh-motion toggle values from the
       // removed footer switches are ignored. Theme-toggle tap buzz only.
+      document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-living-diagram-toggle]'):null;if(!b||document.querySelector('[data-living-diagram-host] .ld'))return;window.__dehDiagramWanted=!window.__dehDiagramWanted;var bs=document.querySelectorAll('[data-living-diagram-toggle]');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('is-on',!!window.__dehDiagramWanted);bs[i].setAttribute('aria-pressed',window.__dehDiagramWanted?'true':'false');}});
       document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(t&&t.closest('[data-deh-theme-toggle]')&&navigator.vibrate)try{navigator.vibrate(10);}catch(err){}});
       // Performance mark
       if (typeof performance !== 'undefined' && performance.mark) {

@@ -689,3 +689,7 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
 }
 
 .auto-mode-bar{scroll-margin-top:76px;position:relative;z-index:31}
+/* Living Diagram static footprint only: hidden host, zero reserve.
+   Engine CSS (livingDiagram.css) loads with the lazy chunk on opt-in. */
+.living-diagram-host{display:none}
+.living-diagram-host.is-open{display:block;margin:0 0 18px}

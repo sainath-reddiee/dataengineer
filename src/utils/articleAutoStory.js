@@ -14,6 +14,9 @@ import {
 } from './articleStory.js';
 
 export const AUTO_STORY_ENABLED = true;
+// Living Diagram kill switch: false removes the Diagram button +
+// host from every shell (regular + flagship/mini); reading unchanged.
+export const LIVING_DIAGRAM_ENABLED = true;
 export const AUTO_STORY_MIN_CHAPTERS = MIN_CHAPTERS;
 export const AUTO_STORY_STAGE_KINDS = ['code', 'table', 'figure', 'list', 'numbers', 'beat'];
 
@@ -57,6 +60,7 @@ export function stripAutoStory(html) {
     .replace(/<div\b[^>]*\bdata-inline-beat\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
     .replace(/<span\b[^>]*\bdata-inline-bar\b[^>]*>[\s\S]*?<\/span>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-auto-mode-bar\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
+    .replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>[\s\S]*?<\/section>\s*/gi, '')
     .replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>[\s\S]*?<\/aside>\s*/gi, '')
     .replace(/\sdata-(?:auto-story-(?:stage|kind|heading)|inline-stage)\s*=\s*["'][^"']*["']/gi, '');
 }
@@ -402,7 +406,16 @@ export function renderAutoStoryShellHtml(story) {
   const modeBar = '<div class="auto-mode-bar" data-auto-mode-bar role="group" aria-label="Reading mode">'
     + '<button type="button" data-auto-mode="read" aria-pressed="true" class="is-on">▤ Read</button>'
     + '<button type="button" data-auto-mode="story" aria-pressed="false">✦ Story</button>'
-    + '<span class="auto-mode-hint">Inline stages · Story pins a morphing stage</span></div>';
+    + (LIVING_DIAGRAM_ENABLED
+      ? '<button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button>'
+      : '')
+    + '<span class="auto-mode-hint">Inline stages · Story pins a morphing stage</span></div>'
+    // Diagram host: in-flow below the mode bar, hidden until opt-in
+    // (html.js mode bar only, so no-JS sees no dead chrome). The lazy
+    // engine fills it; closed it reserves nothing and covers no prose.
+    + (LIVING_DIAGRAM_ENABLED
+      ? '<section class="living-diagram-host" data-living-diagram-host hidden aria-label="Living diagram"></section>'
+      : '');
   return modeBar + `<aside class="auto-story" data-auto-story data-auto-story-total="${total}" data-auto-story-current="1" aria-label="Article story companion">`
     + '<div class="auto-story-head">'
     + '<p class="auto-story-kicker">Story companion</p>'

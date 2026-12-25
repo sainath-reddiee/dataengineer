@@ -385,6 +385,46 @@ hard('verifyBcInteraction.mjs exists (puppeteer, sqlite regular + grain flagship
 hard('verifyBcInteraction NOT in build:verify (documented manual run after rebuild)',
   !/build:verify[^"]*verifyBcInteraction/.test(packageJson));
 
+// ---- Living Diagram (concept-4): opt-in atlas, both surfaces -------
+// Hard asserts: wiring that would break reading (scroll trap, dead
+// no-JS chrome, eager engine, Esc order, persistence) gates the build.
+const livingEngine = read('src/motion/livingDiagram.js') || '';
+const livingCss = read('src/motion/livingDiagram.css') || '';
+hard('Living: Diagram button + hidden host baked in regular shell',
+  autoExtractor.includes('data-living-diagram-toggle')
+  && autoExtractor.includes('data-living-diagram-host')
+  && autoExtractor.includes('LIVING_DIAGRAM_ENABLED'));
+hard('Living: flagship/mini Diagram button (mode bar + tools) + host',
+  (engine.match(/data-living-diagram-toggle/g) || []).length >= 2
+  && engine.includes('data-living-diagram-host')
+  && engine.includes('LIVING_DIAGRAM_ENABLED'));
+hard('Living: engine lazy-imported on both surfaces, never static',
+  autoEngine.includes("import('./livingDiagram.js')")
+  && engine.includes("import('@/motion/livingDiagram')")
+  && !engine.split('\n').some((l) => l.trimStart().startsWith('import ') && l.includes('livingDiagram')));
+hard('Living: pan-y surface, no scroll trap, reduced-motion + print',
+  livingCss.includes('touch-action:pan-y')
+  && !livingCss.includes('touch-action:none')
+  && livingCss.includes('prefers-reduced-motion:reduce')
+  && livingCss.includes('@media print'));
+hard('Living: Esc capture closes diagram before Story exit',
+  livingEngine.includes("addEventListener('keydown', onEsc, true)")
+  && livingEngine.includes('stopPropagation'));
+hard('Living: not persisted, &diagram=1 orthogonal deeplink',
+  !livingEngine.includes('localStorage')
+  && autoEngine.includes("params.get('diagram') === '1'")
+  && engine.includes("params.get('diagram') === '1'"));
+hard('Living: share link carries mode+chapter+diagram',
+  livingEngine.includes('?mode=story&chapter=')
+  && livingEngine.includes('&diagram=1#chapter-'));
+hard('Living: nodes capped 3-8, ghost only on verbatim keyword',
+  livingEngine.includes('LIVING_DIAGRAM_MAX_NODES = 8')
+  && livingEngine.includes('duplicate|fanout|fan-out'));
+hard('Living: verifyLivingInteraction.mjs exists (390+1440, both surfaces)',
+  (() => { const h = read('scripts/verifyLivingInteraction.mjs') || '';
+    return h.includes('puppeteer') && h.includes('390') && h.includes('1440')
+      && h.includes('sqlite-import-checkpoint') && h.includes('grain-and-join-fanout'); })());
+
 // ---- Story data: warnings only, never gates --------------------------------
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);
 const recompute = (check) => {

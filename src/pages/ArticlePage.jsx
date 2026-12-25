@@ -579,6 +579,7 @@ function storyRestoreUrgent() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'story') return true;
     if (params.get('chapter')) return true;
+    if (params.get('diagram') === '1') return true; // Living Diagram deeplink
     if (/#(?:chapter-|ds-[^#]*-ch-)\d+/.test(window.location.hash)) return true;
     return params.get('mode') !== 'read'
       && window.localStorage.getItem('deh-story-mode') === 'story';

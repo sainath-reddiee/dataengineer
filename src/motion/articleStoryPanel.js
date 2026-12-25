@@ -428,6 +428,31 @@ export function initArticleStoryPanel(root, opts = {}) {
     if (btn) applyMode(btn.dataset.autoMode, { preserve: true, write: true });
   };
   doc.addEventListener('click', onModeClick);
+
+  // Living Diagram: orthogonal opt-in, engine lazy-imported only on
+  // toggle/deeplink/early-tap. Chunk failure = article unchanged
+  // (host stays hidden, pressed state reverted). Not persisted.
+  let diagramMod = null;
+  const diagramHost = () => doc.querySelector('[data-living-diagram-host]');
+  const setDiagramPressed = (on) => doc.querySelectorAll('[data-living-diagram-toggle]')
+    .forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+  async function toggleDiagram(forceOpen, chapter) {
+    const host = diagramHost();
+    if (!host) return;
+    try {
+      diagramMod = diagramMod || await import('./livingDiagram.js');
+      if (destroyed) return;
+      if (forceOpen) diagramMod.openLivingDiagram(host, { surface: 'regular', chapter });
+      else diagramMod.toggleLivingDiagram(host, { surface: 'regular', chapter });
+    } catch (err) {
+      console.warn('[living-diagram] engine failed to load, article unchanged', err);
+      setDiagramPressed(false);
+    }
+  }
+  const onDiagramClick = (event) => {
+    if (event.target.closest?.('[data-living-diagram-toggle]')) { window.__dehDiagramWanted = false; toggleDiagram(false); }
+  };
+  doc.addEventListener('click', onDiagramClick);
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
     if (zoomEl) closeZoom();
@@ -561,6 +586,13 @@ export function initArticleStoryPanel(root, opts = {}) {
   };
   window.addEventListener('hashchange', onHashChange);
   if (initialTarget != null && params.get('mode') !== 'read') runDeeplink(initialTarget);
+  // &diagram=1 is orthogonal to mode: opens in Read or Story alike,
+  // camera on the deeplink chapter. Early tap (pre-engine bootstrap
+  // flag) opens the same way.
+  if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
+    window.__dehDiagramWanted = false; // consumed: never leaks across SPA routes
+    toggleDiagram(true, initialTarget || undefined);
+  }
 
   return () => {
     destroyed = true;
@@ -572,6 +604,8 @@ export function initArticleStoryPanel(root, opts = {}) {
     window.removeEventListener('resize', queueSweep);
     panel.removeEventListener('click', onPanelClick);
     doc.removeEventListener('click', onModeClick);
+    doc.removeEventListener('click', onDiagramClick);
+    diagramMod?.destroyLivingDiagram();
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('hashchange', onHashChange);
     stageIO?.disconnect();

@@ -69,6 +69,9 @@ const BUCKETS = {
   articleStory: ['src/utils/articleStory.js', 'src/utils/articleAutoStory.js'],
   // Lazy panel engine (dynamic import, never preloaded).
   autoPanel: ['src/motion/articleStoryPanel.js'],
+  // Living Diagram engine (dynamic import on Diagram opt-in or
+  // &diagram=1 only, never preloaded; its CSS rides the chunk).
+  livingDiagram: ['src/motion/livingDiagram.js'],
 };
 const ROUTES = { other: [['core'], 5000],
   tools: [['core', 'storyLite', 'storyHook'], 17500],
@@ -76,8 +79,17 @@ const ROUTES = { other: [['core'], 5000],
   template: [['core', 'storyLite', 'storyHook'], 17500],
   home: [['core', 'home'], 33000],
   article: [['core', 'article', 'storyLite', 'articleStory'], 76000],
-  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 92500],
-  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 103500] };
+  // Living Diagram deliberate cap raises (25 Dec 2026): static
+  // footprint is the ◈ Diagram button + hidden host + kill switch in
+  // the extractor and the toggle/deeplink handler in the panel /
+  // ScrollyStory; the atlas engine itself is the new lazy
+  // livingDiagram bucket, paid only on opt-in/deeplink routes below.
+  // article-auto-panel 92500 -> 104500, flagship 103500 -> 117000
+  // (both ~10% headroom over actuals, same rule as every cap here).
+  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 104500],
+  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 117000],
+  'article-diagram': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel', 'livingDiagram'], 132500],
+  'flagship-diagram': [['core', 'article', 'storyLite', 'articleStory', 'flagship', 'livingDiagram'], 145000] };
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {
@@ -174,7 +186,7 @@ const rpb = read(join(root, 'src/components/ReadingProgressBar.jsx'));
 if (/\b(haptic|buzz)\s*\(|navigator\.vibrate/.test(rpb)) fail('ReadingProgressBar must never haptic (scroll)');
 else ok('No haptics on scroll/hover/load/reading');
 // 4. CSS guards + ambient contracts + no layout-property keyframes.
-const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/auto-story.css', 'src/ambient.css'];
+const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/auto-story.css', 'src/ambient.css', 'src/motion/livingDiagram.css'];
 let allCss = '';
 for (const c of cssFiles) {
   const s = read(join(root, c)); allCss += s;
@@ -226,7 +238,7 @@ for (const name of ['src/components/Footer.jsx', 'src/components/Header.jsx',
     if (s.includes(token)) fail(`${name}: settings-UI token '${token}' must be absent`);
 }
 const gen = read(join(root, 'scripts/generateStaticPagesIncremental.js'));
-if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 33)
+if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
   fail('PSEO_TEMPLATE_VERSION must be >= 33 (strip + toggle UI removal)');
 if ((gen.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length !== 3)
   fail('THEME_TOGGLE_HTML must stay x3 in SSG templates');
@@ -339,9 +351,49 @@ if (!gen.includes("from '../src/utils/articleAutoStory.js'") || !gen.includes('a
   fail('SSG must bake auto-story shell + tagged html (applyAutoStory)');
 if (!gen.includes('.auto-story{--as-rust'))
   fail('SHELL_UX_CSS must mirror auto-story critical CSS');
-if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 43)
+if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
   fail('PSEO_TEMPLATE_VERSION must be >= 43 (auto-story panel bake)');
 ok('Auto-story panel: static extractor, lazy engine, CSS order, SSG mirror, template v43');
+// 8. Living Diagram wiring: lazy-only engine, kill switch, no-JS
+// dead chrome, pan-y (never the mock's touch-action:none trap),
+// Esc-before-Story, not persisted, template v51 + SHELL mirror.
+const livingSrc = read(join(root, 'src/motion/livingDiagram.js'));
+const livingCss = read(join(root, 'src/motion/livingDiagram.css'));
+const panelSrc = read(join(root, 'src/motion/articleStoryPanel.js'));
+const scrollySrc = read(join(root, 'src/components/scrolly/ScrollyStory.jsx'));
+const extractorSrc = read(join(root, 'src/utils/articleAutoStory.js'));
+if (!livingSrc.includes("import './livingDiagram.css'"))
+  fail('livingDiagram.css must be imported with the lazy engine');
+if (!panelSrc.includes("import('./livingDiagram.js')"))
+  fail('panel must dynamic-import the living diagram engine');
+if (!scrollySrc.includes("import('@/motion/livingDiagram')"))
+  fail('ScrollyStory must dynamic-import the living diagram engine');
+for (const [name, src] of [['ArticlePage', articlePageSrc], ['ScrollyStory', scrollySrc], ['panel', panelSrc]])
+  if (src.split('\n').some((line) => line.trimStart().startsWith('import ') && line.includes('livingDiagram')))
+    fail(`${name} must NOT statically import livingDiagram (lazy bucket)`);
+if (!viteSrc.includes("includes('livingDiagram')"))
+  fail('vite modulePreload must exclude the livingDiagram chunk');
+if (!extractorSrc.includes('export const LIVING_DIAGRAM_ENABLED'))
+  fail('LIVING_DIAGRAM_ENABLED kill switch missing from extractor');
+if (!extractorSrc.includes('data-living-diagram-toggle') || !extractorSrc.includes('data-living-diagram-host'))
+  fail('extractor shell must bake Diagram button + hidden host');
+if (!scrollySrc.includes('data-living-diagram-toggle') || !scrollySrc.includes('data-living-diagram-host'))
+  fail('ScrollyStory must render Diagram button + host (flagship/mini)');
+if (!livingCss.includes('touch-action:pan-y') || livingCss.includes('touch-action:none'))
+  fail('diagram pan surface must be touch-action:pan-y, never none (scroll trap)');
+if (!livingSrc.includes("addEventListener('keydown', onEsc, true)") || !livingSrc.includes('stopPropagation'))
+  fail('diagram Esc must be capture-phase + stopPropagation (closes before Story)');
+if (/localStorage|sessionStorage/.test(livingSrc))
+  fail('living diagram must not persist (no storage)');
+if (!livingSrc.includes('diagram=1') && !panelSrc.includes("params.get('diagram') === '1'"))
+  fail('&diagram=1 deeplink handling missing');
+if (!gen.includes('.living-diagram-host{display:none}'))
+  fail('SHELL_UX_CSS must mirror the hidden diagram host');
+if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
+  fail('PSEO_TEMPLATE_VERSION must be >= 51 (living diagram bake)');
+if (!shell.includes('dehDiagramWanted') || !gen.includes('dehDiagramWanted'))
+  fail('early-tap diagram delegation must exist in both bootstraps');
+ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
 console.log(`\nMotion system: ${failures} failure(s)`);
 if (failures) process.exit(1);
 console.log('✅ Motion system guardrails passed');

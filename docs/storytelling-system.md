@@ -329,8 +329,9 @@ story file. Examples live in this doc.
 - **Motion is opt-out by OS.** `prefers-reduced-motion` → same single
   sticky panel with instant swaps, transitions/count-up off. No
   scroll-snap/lock, no nested scroll capture, text stays selectable,
-  print is the stacked layout. Panels never block reading: mobile
-  peek-bar default, labelled Show/Hide, preference remembered.
+  print is the stacked layout. Panels never block reading: Read is
+  the default (inline stages, nothing pinned), Story is explicit
+  opt-in, labelled Show/Hide, mode preference remembered.
 - **Kill switch.** `SCROLLY_ENABLED = false` in the registry reverts
   every tier-2/3 article to plain (SSG injects nothing, React loads
   nothing, homepage strip hides). No content is lost. The H2 spine
@@ -390,7 +391,7 @@ visible and selectable.
 | No JS | SSG static story + all lite content visible, nothing at opacity 0 | R1 (JS disabled, mini article) |
 | Unrelated JS error on page | Content still reveals / stays final | R2 |
 | No `IntersectionObserver` | `initStoryLite` returns a no-op; final state, no throw | R3b (IO deleted pre-import) |
-| Reduced motion (OS) | Never armed, count-ups settle instantly, story stays static stack, engine not downloaded | R4 + CSS media query |
+| Reduced motion (OS) | Tier-1 never armed, count-ups settle instantly; Story/diagram engines still load on opt-in but swap instantly (no morph, packets, or camera animation) | R4 + CSS media query |
 | Dark / light (`prefers-color-scheme`) | Both render and reveal; body-text contrast 6.6:1 light, 12.1:1 dark (sampled) | R5, A5 |
 | 320px / 390px / short (390×400) / wide 1920px | No horizontal overflow; sticky stage visible at each size | R6, R7 |
 | Resize mid-scroll (390→1280) | Nothing stuck armed at opacity 0 | R8 |
@@ -449,3 +450,49 @@ Supersedes the always-on sticky panel and the collapsible-peek redesign:
   preserved, `?mode=story#chapter-N` share links land in Story at that
   chapter, preference remembered (`deh-story-mode`), chapter map,
   prev/next, replay, zoom, copy/run and count-ups in Story.
+
+## Living Diagram (concept-4, owner pick 25 Dec 2026)
+
+Opt-in atlas beside Read/Story — orthogonal to mode, never the
+default, never persisted:
+
+- **Entry.** Visible `◈ Diagram` button beside the Read/Story mode
+  bar on regular auto-story articles, and beside Read/Story plus in
+  the tools row on flagship/mini. `&diagram=1` deeplink opens it in
+  either mode (camera on `chapter=N`); share links are
+  `?mode=story&chapter=N&diagram=1#chapter-N`. Esc closes the
+  diagram before Story exit (capture-phase). Sponsored/announcement
+  posts stay plain; future posts with ≥3 chapters inherit it.
+- **Nodes are verbatim.** Derived from the chapter DOM: H2/registry
+  heading, artifact kind, and row counts/numbers only where the
+  chapter itself carries them — no invented numbers. 3–8 nodes;
+  chapters past the cap merge into the last node (titles listed in
+  its card). Flagship/mini nodes read the registry stage DOM (KPI
+  counts, tables, bars). A dashed ghost node appears only where a
+  chapter literally says duplicate/fanout.
+- **View.** In-flow section below the mode bar (never covers prose),
+  dotted atlas, zigzag nodes, labelled edges where data exists,
+  CSS-dash packets. Type floor: smallest world type 14px, zoom
+  floors at 0.8, so effective type never drops under 11px.
+- **Interaction.** Tap node → chapter card (verbatim artifact clone
+  or beat sentence, Copy code, Run (simulated) labelled as such,
+  Share chapter, Read chapter). Pan is `touch-action: pan-y` —
+  vertical page scroll always passes, horizontal drag pans, pinch
+  zooms; +/−/reset are 44px, mini-map dots ≥24px select + pan,
+  replay steps with camera follow and stops at the last node,
+  keyboard arrows/+/-/0/Esc when focused, count-ups only on
+  verbatim numbers, dark/light via the existing theme.
+- **Cost.** Engine (`src/motion/livingDiagram.js`) + CSS are a lazy
+  chunk imported only on opt-in/deeplink and excluded from Vite
+  modulePreload; chunk failure leaves the article unchanged. Static
+  footprint is the button + hidden host baked by the extractor
+  (template v51, SHELL mirror, early-tap delegation in both
+  bootstraps, `html.js`-only mode bar so no-JS sees no dead chrome).
+  Budgets: new `livingDiagram` bucket with `article-diagram` /
+  `flagship-diagram` routes in `verifyMotionSystem.js` (deliberate
+  cap raises documented there). Kill switch:
+  `LIVING_DIAGRAM_ENABLED` in `src/utils/articleAutoStory.js`.
+- **Proof.** `scripts/verifyLivingInteraction.mjs` (regular +
+  flagship × 390/1440: Read unchanged + no chunk before opt-in,
+  tap/pan/zoom/replay/deeplink/Esc/scroll-through) after a rebuild;
+  hard wiring asserts in `verifyMotionSystem.js` + `verifyScrolly.mjs`.

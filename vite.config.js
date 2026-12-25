@@ -272,7 +272,9 @@ export default defineConfig({
           !dep.includes('scrolly') &&
           // Auto-story panel engine: lazy after paint/idle on
           // articles only — never preload it.
-          !dep.includes('articleStoryPanel')
+          !dep.includes('articleStoryPanel') &&
+          // Living Diagram engine+CSS: opt-in/deeplink only.
+          !dep.includes('livingDiagram')
         );
       },
     },

@@ -4,6 +4,7 @@
 // Read mode (default) is a single reading column with inline stages.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './scrolly.css';
+import { LIVING_DIAGRAM_ENABLED } from '@/utils/articleAutoStory';
 
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);
 
@@ -147,6 +148,9 @@ export default function ScrollyStory({ story }) {
   const [replayKey, setReplayKey] = useState(0);
   const [shareNote, setShareNote] = useState('');
   const [active, setActive] = useState(0);
+  const [diagramOpen, setDiagramOpen] = useState(false);
+  const diagramHostRef = useRef(null);
+  const diagramModRef = useRef(null);
   const activeRef = useRef(0);
   const jumpLockRef = useRef(null);
   const deeplinkRef = useRef(null);
@@ -417,6 +421,44 @@ export default function ScrollyStory({ story }) {
     } catch { note('Copy unavailable'); }
   };
 
+  // Living Diagram: orthogonal opt-in beside Read/Story and in
+  // tools; engine lazy-imported only on toggle/&diagram=1. Esc
+  // closes the diagram first (engine capture handler), then Story.
+  const toggleDiagram = async (forceOpen, chapter) => {
+    window.__dehDiagramWanted = false;
+    try {
+      diagramModRef.current = diagramModRef.current
+        || await import('@/motion/livingDiagram');
+      const host = diagramHostRef.current;
+      if (!host) return;
+      const open = forceOpen
+        ? diagramModRef.current.openLivingDiagram(host, { surface: 'registry', chapter })
+        : diagramModRef.current.toggleLivingDiagram(host, { surface: 'registry', chapter });
+      setDiagramOpen(open);
+    } catch (err) {
+      console.warn('[living-diagram] engine failed to load, article unchanged', err);
+      setDiagramOpen(false);
+    }
+  };
+  useEffect(() => {
+    const onDiagram = (e) => setDiagramOpen(!!e.detail?.open);
+    document.addEventListener('deh-living-diagram', onDiagram);
+    return () => {
+      document.removeEventListener('deh-living-diagram', onDiagram);
+      diagramModRef.current?.destroyLivingDiagram();
+    };
+  }, []);
+  useEffect(() => {
+    if (!enhanced || !LIVING_DIAGRAM_ENABLED) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
+      const chapter = Number(params.get('chapter'))
+        || Number((window.location.hash.match(/#chapter-(\d+)/) || [])[1]) || undefined;
+      toggleDiagram(true, chapter);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enhanced]);
+
   // Esc exits Story (place preserved); overlays close first.
   useEffect(() => {
     if (!storyActive) return undefined;
@@ -567,10 +609,16 @@ export default function ScrollyStory({ story }) {
           <div className="ds-mode" role="group" aria-label="Reading mode">
             <button type="button" aria-pressed={mode === 'read'} className={mode === 'read' ? 'is-on' : ''} onClick={() => setModePersist('read')}>▤ Read</button>
             <button type="button" aria-pressed={mode === 'story'} className={mode === 'story' ? 'is-on' : ''} onClick={() => setModePersist('story')}>✦ Story</button>
+            {LIVING_DIAGRAM_ENABLED ? (
+              <button type="button" data-living-diagram-toggle aria-pressed={diagramOpen} className={diagramOpen ? 'is-on' : ''} onClick={() => toggleDiagram(false)}>◈ Diagram</button>
+            ) : null}
             <span className="ds-mode-hint">{mode === 'story' ? 'Esc exits · place kept' : 'Inline stages · nothing pinned'}</span>
           </div>
         ) : null}
       </header>
+      {LIVING_DIAGRAM_ENABLED ? (
+        <section ref={diagramHostRef} className="living-diagram-host" data-living-diagram-host hidden={!diagramOpen} aria-label="Living diagram" />
+      ) : null}
 
       <nav
         ref={dotsRef}
@@ -626,6 +674,9 @@ export default function ScrollyStory({ story }) {
             <button type="button" className="ds-toggle" onClick={() => { setReplayKey((k) => k + 1); jumpTo(0); }}>↻ Replay</button>
             <button type="button" className="ds-toggle" onClick={() => setZoomOpen(true)}>⤢ Zoom</button>
             <button type="button" className="ds-toggle" onClick={copyStage}>Copy</button>
+            {LIVING_DIAGRAM_ENABLED ? (
+              <button type="button" className="ds-toggle" data-living-diagram-toggle aria-pressed={diagramOpen} onClick={() => toggleDiagram(false)}>◈ Diagram</button>
+            ) : null}
             <button
               type="button"
               className="ds-toggle"
