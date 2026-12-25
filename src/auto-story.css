@@ -657,3 +657,6 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 @media (min-width:1180px){.auto-story-tools button{flex:1 1 30%}}
 /* Reveal scale would misalign stage vs its header bar. */
 .inline-stage.story-armed{transform:translateY(14px)}
+table.inline-stage{display:block;overflow-x:auto}
+.inline-stage:not(table):not(pre){overflow-x:clip}
+figure.inline-stage.article-code{overflow:hidden}

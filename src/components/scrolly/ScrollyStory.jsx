@@ -184,8 +184,8 @@ export default function ScrollyStory({ story }) {
     const urlMode = params.get('mode');
     const chapterParam = params.get('chapter');
     const hashChapter = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
-    const deeplinkChapter = chapterParam != null && chapterParam !== ''
-      ? Number(chapterParam) : (hashChapter ? Number(hashChapter[1]) : null);
+    const deeplinkChapter = hashChapter ? Number(hashChapter[1])
+      : (chapterParam != null && chapterParam !== '' ? Number(chapterParam) : null);
     const restoredStory = urlMode === 'story'
       || (urlMode !== 'read' && (deeplinkChapter != null || modePref === 'story'));
     if (restoredStory) {

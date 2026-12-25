@@ -487,7 +487,7 @@ export function initArticleStoryPanel(root, opts = {}) {
   const parseChapterTarget = () => {
     const q = new URLSearchParams(window.location.search).get('chapter');
     const h = window.location.hash.match(/#chapter-(\d+)/);
-    const raw = q != null && q !== '' ? q : (h ? h[1] : null);
+    const raw = h ? h[1] : (q != null && q !== '' ? q : null);
     if (raw == null) return null;
     const n = Number(raw);
     return Number.isFinite(n) && n >= 1 ? Math.min(total, Math.floor(n)) : null;
