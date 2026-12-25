@@ -223,7 +223,7 @@ async function runSurface(browser, base, vp, surface, route) {
     await sleep(700); // camera animation settles
     s = await state(page);
     check(scope, 'selected node centred + fully inside canvas',
-      s.geom.selInside && s.geom.selCentreDelta <= 48,
+      s.geom.selInside && s.geom.selCentreDelta <= 12,
       `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await shot(page, scope, 'node-card');
     // Horizontal pan.
@@ -248,7 +248,7 @@ async function runSurface(browser, base, vp, surface, route) {
     check(scope, 'zoom + increases scale', s.scale > scaleBefore, `${scaleBefore} -> ${s.scale}`);
     await sleep(700);
     s = await state(page);
-    check(scope, 'zoom centres selected node', s.geom.selInside && s.geom.selCentreDelta <= 48,
+    check(scope, 'zoom centres selected node', s.geom.selInside && s.geom.selCentreDelta <= 12,
       `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await tapEl(page, vp, await page.$('[data-ld-reset]'));
     await sleep(200);
@@ -258,7 +258,7 @@ async function runSurface(browser, base, vp, surface, route) {
     s = await state(page);
     check(scope, 'mini-map dot selects chapter 3', s.selectedLabel.startsWith('Chapter 3:'), s.selectedLabel);
     check(scope, 'mini-map select centres node + URL chapter sync',
-      s.geom.selInside && s.geom.selCentreDelta <= 48 && s.url.includes('chapter=3'),
+      s.geom.selInside && s.geom.selCentreDelta <= 12 && s.url.includes('chapter=3'),
       `delta=${Math.round(s.geom.selCentreDelta)} url=${s.url}`);
     // Replay from chapter 1: advances, stop resets label.
     await tapEl(page, vp, (await page.$$('.ld-dot'))[0]);
@@ -331,9 +331,20 @@ async function runSurface(browser, base, vp, surface, route) {
       `hostTop=${Math.round(s.geom.host?.top ?? -999)} barTop=${Math.round(s.geom.bar?.top ?? -999)}`);
     check(scope, 'boot state Story+Diagram (no Read flash)', s.bootStory && s.bootDiagram);
     check(scope, 'deeplink selected node centred + inside',
-      s.geom.selInside && s.geom.selCentreDelta <= 48,
+      s.geom.selInside && s.geom.selCentreDelta <= 12,
       `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await shot(page, scope, 'deeplink');
+    // Close in Read + reload must not resurrect Story/Diagram.
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    s = await state(page);
+    check(scope, 'close syncs URL mode=read, no diagram', s.url.includes('mode=read') && !s.url.includes('diagram='), s.url);
+    await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await sleep(1500);
+    s = await state(page);
+    check(scope, 'reload after close stays Read, diagram closed', !s.storyOpen && !s.hostOpen);
     check(scope, 'no page errors', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 300));
   } catch (err) {
     check(scope, 'run completed', false, String(err).slice(0, 300));

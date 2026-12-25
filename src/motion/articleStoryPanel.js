@@ -307,9 +307,12 @@ export function initArticleStoryPanel(root, opts = {}) {
     suppressUntil = performance.now() + 800;
     setActive(n, { announce: true });
     heading.scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' });
-    if (heading.id) {
-      try { window.history.replaceState(null, '', `#${heading.id}`); } catch { /* file:// */ }
-    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('chapter', String(n));
+      url.hash = heading.id ? heading.id : `chapter-${n}`;
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
     // Keyboard activation moves focus to the chapter; pointer users
     // keep their place on the control they tapped.
     if (event && event.detail === 0) {
@@ -628,6 +631,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     for (const stage of inlineStages) stage.classList.remove('inline-stage', 'stage-armed', 'is-inview');
     closeZoom();
     doc.body.classList.remove('deh-story-mode');
+    doc.documentElement.classList.remove('deh-boot-story');
     panel.classList.remove('is-story-open');
     clearTimeout(morphTimer);
     panel.classList.remove('is-enhanced', 'is-collapsed', 'is-hidden');

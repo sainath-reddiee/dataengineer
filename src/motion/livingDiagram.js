@@ -293,7 +293,7 @@ function build(host, opts) {
   let dragMoved = false;
   function applyCam(animate = false) {
     const vw = viewport.clientWidth; const vh = viewport.clientHeight;
-    cam.s = Math.min(2, Math.max(0.8, cam.s));
+    cam.s = Math.min(2, viewport.clientWidth / NODE_W, Math.max(0.8, cam.s));
     // Loose bounds: every node (incl. first/last, top/bottom zigzag)
     // must be centreable — the old 24/12 clamps left edge nodes
     // off-centre and clipped under the companion (25 Dec phone).
@@ -326,7 +326,7 @@ function build(host, opts) {
   function zoomBy(factor, cx, cy) {
     const rect = viewport.getBoundingClientRect();
     const px = cx ?? rect.width / 2; const py = cy ?? rect.height / 2;
-    const next = Math.min(2, Math.max(0.8, cam.s * factor));
+    const next = Math.min(2, viewport.clientWidth / NODE_W, Math.max(0.8, cam.s * factor));
     cam.x = px - ((px - cam.x) / cam.s) * next;
     cam.y = py - ((py - cam.y) / cam.s) * next;
     cam.s = next;
@@ -485,6 +485,15 @@ function build(host, opts) {
         url.hash = `chapter-${nodes[selected].n}`;
       } else {
         url.searchParams.delete('diagram');
+        // Close in Read must not reload into Story via leftover
+        // chapter/hash (chapter alone forces Story restore).
+        const storyActive = doc.body.classList.contains('deh-story-mode')
+          || !!doc.querySelector('.deh-scrolly.ds-anim');
+        if (!storyActive) {
+          url.searchParams.delete('chapter');
+          url.searchParams.set('mode', 'read');
+          url.hash = '';
+        }
       }
       window.history.replaceState(null, '', url);
     } catch { /* file:// */ }
@@ -590,7 +599,7 @@ function build(host, opts) {
     api.close();
   };
   window.addEventListener('keydown', onEsc, true);
-  const onResize = () => { if (api.open) { layout(); applyCam(false); } };
+  const onResize = () => { if (api.open) { layout(); cameraTo(selected, false); } };
   window.addEventListener('resize', onResize, { passive: true });
 
   const api = {
@@ -607,14 +616,28 @@ function build(host, opts) {
       select(idx, { camera: false });
       cameraTo(idx, false);
       syncToggles(true);
-      if (land) {
-        // Deeplink lands the DIAGRAM in view (chapter-heading landing
-        // left it off-screen above — live defect). Companion is
-        // paused non-sticky while open, so nothing covers it.
-        const landDiagram = () => host.scrollIntoView({ block: 'start', behavior: 'instant' });
+      // Deeplink lands the DIAGRAM in view (chapter-heading landing
+      // left it off-screen above — live defect); manual open keeps
+      // it in view too (companion reserve removal shifts layout).
+      // Companion pauses non-sticky while open, nothing covers it.
+      const hostTop = host.getBoundingClientRect().top;
+      if (land || hostTop < 56 || hostTop > window.innerHeight * 0.5) {
+        let cancelled = false;
+        const onGesture = () => { cancelled = true; };
+        window.addEventListener('wheel', onGesture, { passive: true, once: true });
+        window.addEventListener('touchmove', onGesture, { passive: true, once: true });
+        const landDiagram = () => {
+          if (!cancelled && api.open) {
+            host.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        };
         landDiagram();
         requestAnimationFrame(landDiagram);
-        setTimeout(landDiagram, 350);
+        [350, 900, 1800].forEach((d) => setTimeout(landDiagram, d));
+        setTimeout(() => {
+          window.removeEventListener('wheel', onGesture);
+          window.removeEventListener('touchmove', onGesture);
+        }, 2000);
       }
     },
     close() {
@@ -632,6 +655,7 @@ function build(host, opts) {
       host.replaceChildren();
       host.classList.remove('is-open');
       host.hidden = true;
+      doc.documentElement.classList.remove('deh-boot-diagram');
       syncToggles(false, false);
     },
   };

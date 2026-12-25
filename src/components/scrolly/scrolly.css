@@ -788,7 +788,7 @@ html.dark .deh-scrolly {
 @media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage,.ds-read .ds-grid .ds-stage.ds-pre{opacity:1;transform:none;transition:none}}
 @media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-esc-hint,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}
 
-.ds-mode{scroll-margin-top:76px;position:relative;z-index:31}
+.ds-mode{scroll-margin-top:76px;position:relative;z-index:29}
 
 /* Living Diagram open: sticky dots/stage pause non-sticky so they
    never overlap diagram toolbar/canvas/selected node or mode/Hide. */
@@ -804,3 +804,6 @@ body.deh-diagram-open .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:a
 html.deh-boot-story .ds-mode button:first-child.is-on{background:transparent;border-color:var(--ds-border);color:inherit}
 html.deh-boot-story .ds-mode button:nth-child(2){background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 html.deh-boot-diagram .ds-mode [data-living-diagram-toggle]{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
+
+.ds-tools .ds-toggle[aria-label="Hide story visual"],
+.ds-tools .ds-toggle[aria-label="Show story visual"]{flex:0 0 auto;padding:0 14px}

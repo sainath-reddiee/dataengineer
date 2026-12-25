@@ -554,7 +554,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
    Story opt-in reveals the morphing companion. Panel hidden until
    .is-story-open even without JS (never a sticky blocker; inline
    stages + prose remain complete). */
-.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:31;pointer-events:auto}
+.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:29;pointer-events:auto}
 html.js .auto-mode-bar{display:flex}
 .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
 .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
@@ -688,7 +688,7 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
   .auto-story-title{font-size:16px}
 }
 
-.auto-mode-bar{scroll-margin-top:76px;position:relative;z-index:31}
+.auto-mode-bar{scroll-margin-top:76px;position:relative;z-index:29}
 /* Living Diagram static footprint only: hidden host, zero reserve.
    Engine CSS (livingDiagram.css) loads with the lazy chunk on opt-in. */
 .living-diagram-host{display:none}
@@ -698,8 +698,8 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
    never overlap diagram toolbar/canvas/selected node, and mode
    buttons never slide under Hide (25 Dec phone defects). Restored
    on close. Desktop side companion (>=1180) is in its own column. */
-body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
 @media (max-width:1179px){
+  body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
   body.deh-diagram-open .article-spread:has(> .auto-story-host .auto-story.is-story-open) > .article-spread-body{padding-top:0}
 }
 /* Hide/Show pill geometry: global button min-height stretched it. */
@@ -711,3 +711,11 @@ body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
 html.deh-boot-story .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1B1A17)}
 html.deh-boot-story .auto-mode-bar [data-auto-mode="story"]{background:#a63d17;border-color:#a63d17;color:#fff}
 html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
+
+.auto-story-collapse{min-width:0;height:40px;min-height:40px;max-height:40px;padding:0 12px}
+/* Boot Story: shell companion paints pre-hydration (no pop-in). */
+html.deh-boot-story .auto-story:not(.is-story-open){display:flex}
+@media (max-width:1179px){
+  html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-story-open)) > .article-spread-body{padding-top:calc(min(375px,44.5svh) + 1.75rem)}
+  body.deh-diagram-open .article-spread:has(> .auto-story-host .auto-story.is-story-open) > .article-spread-body{padding-top:0}
+}
