@@ -73,8 +73,11 @@ const SOCIALS = [
 
 const kicker = 'font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500 dark:text-rust-300';
 const colLink =
-  'group flex min-h-11 items-center justify-between gap-3 text-[14.5px] text-ink-body transition-colors hover:text-rust-600 lg:text-[15px]';
-const plainLink = 'inline-flex min-h-11 items-center text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 lg:text-[15px]';
+  'group flex min-h-11 items-center justify-between gap-3 rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
+const plainLink = 'inline-flex min-h-11 items-center rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
+// mailto: must not open a blank tab; only http(s) gets _blank.
+const extProps = (href) =>
+  href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
 function Column({ title, className = '', children }) {
   return (
@@ -93,12 +96,12 @@ const Footer = () => (
           {/* Brand — mobile: logo left, rust coffee top-right; desktop as before */}
           <div className="order-1 col-span-2 lg:order-none lg:col-span-1">
             <div className="flex items-start justify-between gap-3">
-              <Link to="/" className="inline-flex min-h-11 items-center gap-2.5" aria-label="DataEngineer Hub home">
+              <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 rounded text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500" aria-label="DataEngineer Hub home">
                 <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true" className="hidden lg:block">
-                  <rect x="3.5" y="22" width="25" height="6" rx="3" fill="#1B1A17" />
+                  <rect x="3.5" y="22" width="25" height="6" rx="3" fill="currentColor" />
                   <rect x="6" y="14.5" width="20" height="6" rx="3" fill="#B4441F" />
                   <rect x="8.5" y="7" width="15" height="6" rx="3" fill="#D0714A" />
-                  <circle cx="25.4" cy="10" r="2.2" fill="#1B1A17" />
+                  <circle cx="25.4" cy="10" r="2.2" fill="currentColor" />
                 </svg>
                 <span className="whitespace-nowrap font-serif text-[19px] font-semibold lg:text-2xl">DataEngineer <span className="text-rust-500">Hub</span></span>
               </Link>
@@ -131,7 +134,7 @@ const Footer = () => (
                 {SOCIALS.map(({ name, href }, i) => (
                   <span key={name}>
                     {i > 0 && ' · '}
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">
+                    <a href={href} {...extProps(href)} className="font-medium text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">
                       {name}
                     </a>
                   </span>
@@ -140,7 +143,7 @@ const Footer = () => (
             </p>
             <div className="mt-5 hidden items-center gap-1 lg:flex">
               {SOCIALS.map(({ name, icon: Icon, href }) => (
-                <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}
+                <a key={name} href={href} {...extProps(href)} aria-label={name}
                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-paper hover:text-rust-600">
                   <Icon className="h-5 w-5" />
                 </a>
@@ -203,7 +206,6 @@ const Footer = () => (
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
       <div className="border-t border-paper-500">
         <div className="mx-auto flex deh-frame flex-col items-center gap-1 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-4 lg:text-left">
-          <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
           <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-0 lg:order-2 lg:justify-start">
             {LEGAL.map((l) => (
               <Link key={l.href} to={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>
@@ -213,6 +215,7 @@ const Footer = () => (
               Do not sell or share my personal information
             </button>
           </nav>
+          <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
         </div>
       </div>
     </div>

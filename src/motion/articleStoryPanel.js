@@ -13,6 +13,11 @@ const KIND_LABEL = {
 };
 const pad2 = (n) => String(n).padStart(2, '0');
 const $$ = (root, sel) => [...root.querySelectorAll(sel)];
+// Hung clipboard promise (permission prompt) must not swallow feedback.
+const clipboardWrite = (text) => Promise.race([
+  navigator.clipboard?.writeText(text) || Promise.reject(new Error('no clipboard')),
+  new Promise((_, reject) => { setTimeout(() => reject(new Error('clipboard timeout')), 900); }),
+]);
 
 function sanitizeClone(node) {
   const clone = node.cloneNode(true);
@@ -21,7 +26,8 @@ function sanitizeClone(node) {
       const name = attr.name.toLowerCase();
       if (name === 'id' || name === 'name' || name === 'tabindex' || name === 'style'
         || name.startsWith('on') || name.startsWith('data-story')
-        || name.startsWith('data-qm') || name.startsWith('data-auto-story')) {
+        || name.startsWith('data-qm') || name.startsWith('data-auto-story')
+        || name.startsWith('data-inline')) {
         el.removeAttribute(attr.name);
       }
     }
@@ -30,7 +36,7 @@ function sanitizeClone(node) {
     // (deeplink code stayed opacity:0 until Replay, 25 Dec).
     el.classList?.remove('story-armed', 'story-unit-member', 'story-unit-kicker',
       'story-unit-head', 'story-unit-artifact', 'story-enter', 'is-in', 'story-in',
-      'stage-armed', 'is-inview', 'qm-armed', 'qm-seq', 'qm-host');
+      'stage-armed', 'is-inview', 'inline-stage', 'qm-armed', 'qm-seq', 'qm-host');
   };
   strip(clone);
   for (const el of $$ (clone, '*')) strip(el);
@@ -99,7 +105,6 @@ export function initArticleStoryPanel(root, opts = {}) {
   const pref = readPref();
   applyCollapsed(pref ? pref !== 'open' : window.innerWidth < 1180);
   let mode = 'read';
-  const modeBar = doc.querySelector('[data-auto-mode-bar]');
 
   const total = headings.length;
   const artifacts = new Map($$(doc, '[data-auto-story-stage]')
@@ -217,7 +222,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     setNav(next, n + 1);
   }
 
-  function setActive(n, { announce = false, instant = false } = {}) {
+  function setActive(n, { announce = false, instant = false, silent = false, explicit = false } = {}) {
     n = Math.min(total, Math.max(1, n));
     // Layer must match current (deeplink preset vs shell layer).
     const activeLayer = stageBox.querySelector('.auto-story-layer.is-active');
@@ -229,6 +234,13 @@ export function initArticleStoryPanel(root, opts = {}) {
     const direction = n > current ? 'forward' : 'back';
     current = n;
     syncChrome(n);
+    // Companion -> diagram sync. Silent applies (diagram-origin,
+    // deeplink preset, mode restore) never re-dispatch.
+    if (!silent && !destroyed) {
+      doc.dispatchEvent(new CustomEvent('deh-chapter-change', {
+        detail: { chapter: n, source: 'panel', explicit },
+      }));
+    }
     if (announce && live) live.textContent = `Chapter ${n} of ${total}: ${headingText(n)}`;
     const old = stageBox.querySelector('.auto-story-layer.is-active');
     const layer = buildLayer(n);
@@ -265,7 +277,24 @@ export function initArticleStoryPanel(root, opts = {}) {
   function sweep() {
     syncTop();
     if (destroyed || mode !== 'story' || panel.classList.contains('is-hidden')) return;
-    if (performance.now() < suppressUntil) return;
+    if (performance.now() < suppressUntil) {
+      // Retry once the hold expires: a scroll during the hold (e.g.
+      // reader jumps to a heading right after a tick/diagram tap)
+      // otherwise never re-sweeps and companion/diagram/URL stick
+      // on the pre-scroll chapter.
+      clearTimeout(sweepRetryTimer);
+      sweepRetryTimer = setTimeout(queueSweep, suppressUntil - performance.now() + 30);
+      return;
+    }
+    // Diagram in view = the surface being read: its selected chapter
+    // is authoritative. The host sits above chapter 1's heading, so
+    // heading-based sweep would reset a ?chapter=2&diagram=1 deeplink
+    // (and any node tap) back to chapter 1 + rewrite the URL.
+    const dHost = doc.querySelector('[data-living-diagram-host].is-open');
+    if (dHost) {
+      const hr = dHost.getBoundingClientRect();
+      if (hr.bottom > 0 && hr.top < window.innerHeight) return;
+    }
     const panelRect = panel.getBoundingClientRect();
     const stickySheet = window.innerWidth < 1180;
     const line = stickySheet
@@ -279,6 +308,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     if (active !== current) setActive(active);
   }
   let sweepQueued = false;
+  let sweepRetryTimer = 0;
   const queueSweep = () => {
     if (sweepQueued) return;
     sweepQueued = true;
@@ -304,13 +334,18 @@ export function initArticleStoryPanel(root, opts = {}) {
     n = Math.min(total, Math.max(1, n));
     const heading = headings[n - 1];
     if (!heading) return;
-    suppressUntil = performance.now() + 800;
-    setActive(n, { announce: true });
-    heading.scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' });
+    suppressUntil = performance.now() + 1600;
+    setActive(n, { announce: true, explicit: true });
+    // Far jumps land instantly: a multi-viewport smooth scroll
+    // outlives the sweep hold and scroll-spy flips chapters/URL
+    // through every intermediate heading.
+    const far = Math.abs(heading.getBoundingClientRect().top) > window.innerHeight * 1.2;
+    heading.scrollIntoView({ block: 'start', behavior: motionOff() || far ? 'auto' : 'smooth' });
     try {
       const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'story');
       url.searchParams.set('chapter', String(n));
-      url.hash = heading.id ? heading.id : `chapter-${n}`;
+      url.hash = `chapter-${n}`;
       window.history.replaceState(null, '', url);
     } catch { /* file:// */ }
     // Keyboard activation moves focus to the chapter; pointer users
@@ -325,10 +360,17 @@ export function initArticleStoryPanel(root, opts = {}) {
   const onPanelClick = (event) => {
     const collapse = event.target.closest?.('[data-auto-story-collapse]');
     if (collapse) {
+      const anchor = headings[current - 1];
+      const anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
       const collapsed = !panel.classList.contains('is-collapsed');
       applyCollapsed(collapsed);
       writePref(collapsed ? 'closed' : 'open');
       syncOffset();
+      if (anchor && anchorTop != null) {
+        const delta = anchor.getBoundingClientRect().top - anchorTop;
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+      }
+      suppressUntil = performance.now() + 800;
       queueSweep();
       return;
     }
@@ -339,9 +381,11 @@ export function initArticleStoryPanel(root, opts = {}) {
     const tool = event.target.closest?.('[data-auto-story-replay],[data-auto-story-zoom],[data-auto-story-copy],[data-auto-story-run],[data-auto-story-share]');
     if (tool) {
       if (tool.hasAttribute('data-auto-story-replay') || tool.hasAttribute('data-auto-story-run')) {
-        const n = current; current = 0; setActive(n, { announce: true });
+        const n = current; current = 0; setActive(n, { announce: true, silent: true });
       }
-      else if (tool.hasAttribute('data-auto-story-zoom')) openZoom();
+      else if (tool.hasAttribute('data-auto-story-zoom')) {
+        openZoom(stageBox.querySelector('.auto-story-layer.is-active'), tool);
+      }
       else if (tool.hasAttribute('data-auto-story-copy')) copyStage();
       else shareChapter();
       return;
@@ -376,39 +420,82 @@ export function initArticleStoryPanel(root, opts = {}) {
   }
   function shareChapter() {
     const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${current}#chapter-${current}`;
-    (navigator.clipboard?.writeText(url) || Promise.reject())
+    clipboardWrite(url)
       .then(() => toast('Chapter link copied')).catch(() => toast(url));
   }
   function copyStage() {
     const layer = stageBox.querySelector('.auto-story-layer.is-active');
-    (navigator.clipboard?.writeText(layer?.innerText || '') || Promise.reject())
+    clipboardWrite(layer?.innerText || '')
       .then(() => toast('Stage copied')).catch(() => toast('Copy unavailable'));
   }
   let zoomEl = null;
-  function openZoom() {
-    closeZoom();
+  let zoomInvoker = null;
+  function openZoom(node, invoker) {
+    closeZoom(false);
+    zoomInvoker = invoker || doc.activeElement;
     zoomEl = doc.createElement('div');
     zoomEl.className = 'auto-story-zoom';
     zoomEl.setAttribute('role', 'dialog');
     zoomEl.setAttribute('aria-modal', 'true');
     const card = doc.createElement('div');
     card.className = 'auto-story-zoom-card';
-    const layer = stageBox.querySelector('.auto-story-layer.is-active');
-    if (layer) card.append(sanitizeClone(layer));
-    const close = doc.createElement('button');
-    close.type = 'button'; close.textContent = 'Close (Esc)';
-    close.addEventListener('click', closeZoom);
-    card.append(close);
+    // Header first: Close/Wrap stay visible above a long artifact
+    // (owner 25 Dec: Close was stranded under unreadable code).
+    const head = doc.createElement('div');
+    head.className = 'auto-story-zoom-head';
+    head.innerHTML = '<p class="auto-story-zoom-title"></p>';
+    const title = head.firstChild;
+    title.textContent = node?.querySelector?.('.auto-story-title')?.textContent?.trim()
+      || KIND_LABEL[node?.dataset?.autoStoryKind] || 'Stage';
+    zoomEl.setAttribute('aria-label', `${title.textContent} — zoom`);
+    const body = doc.createElement('div');
+    body.className = 'auto-story-zoom-body';
+    if (node) body.append(sanitizeClone(node));
+    const mkBtn = (label, aria, fn) => {
+      const b = doc.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', fn);
+      head.append(b);
+      return b;
+    };
+    if (body.querySelector('pre')) {
+      const wrap = mkBtn('Wrap', 'Wrap long code lines', () => {
+        wrap.setAttribute('aria-pressed', String(card.classList.toggle('is-wrap')));
+      });
+      wrap.setAttribute('aria-pressed', 'false');
+    }
+    const close = mkBtn('✕ Close', 'Close zoom (Esc)', () => closeZoom());
+    close.className = 'auto-story-zoom-close';
+    card.append(head, body);
     zoomEl.append(card);
     zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) closeZoom(); });
+    zoomEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const focusables = $$(zoomEl, 'button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')
+        .filter((el) => el.getClientRects().length);
+      if (!focusables.length) { e.preventDefault(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     doc.body.append(zoomEl);
+    close.focus({ preventScroll: true });
   }
-  function closeZoom() { zoomEl?.remove(); zoomEl = null; }
+  function closeZoom(returnFocus = true) {
+    if (!zoomEl) return;
+    zoomEl.remove(); zoomEl = null;
+    if (returnFocus && zoomInvoker?.isConnected) zoomInvoker.focus({ preventScroll: true });
+    zoomInvoker = null;
+  }
   function applyMode(next, { preserve = false, write = false } = {}) {
-    // Preserve place: anchor mode bar, compensate sheet-height
-    // shift; never jump to a chapter (toggle vanished, 25 Dec).
-    const anchor = preserve ? (modeBar || panel) : null;
+    // Preserve place at the active chapter: compensate the
+    // sheet-height shift on its heading, sweep held during restore
+    // so the layout shift cannot flip the chapter.
+    const anchor = preserve ? headings[current - 1] : null;
     const anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
+    if (preserve) suppressUntil = performance.now() + 800;
     mode = next;
     panel.classList.toggle('is-story-open', next === 'story');
     panel.classList.toggle('is-hidden', next !== 'story');
@@ -421,19 +508,22 @@ export function initArticleStoryPanel(root, opts = {}) {
         url.searchParams.set('mode', next);
         window.history.replaceState(null, '', url);
       } catch { /* file:// */ }
-      doc.documentElement.classList.toggle('deh-boot-story', next === 'story');
     }
+    // Always sync the boot class (invalid chapter deeplink: boot
+    // script filled Story, engine decided Read — button must follow).
+    doc.documentElement.classList.toggle('deh-boot-story', next === 'story');
     doc.querySelectorAll('[data-auto-mode]').forEach((btn) => {
       const on = btn.dataset.autoMode === next;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     });
     syncOffset(); syncTop();
-    if (next === 'story') { applyCollapsed(false); setActive(current, { instant: true }); queueSweep(); }
+    if (next === 'story') { applyCollapsed(false); setActive(current, { instant: true, silent: true }); queueSweep(); }
     if (anchor && anchorTop != null) {
       const delta = anchor.getBoundingClientRect().top - anchorTop;
       if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
     }
+    if (preserve) suppressUntil = performance.now() + 800;
   }
   const onModeClick = (event) => {
     const btn = event.target.closest?.('[data-auto-mode]');
@@ -446,34 +536,132 @@ export function initArticleStoryPanel(root, opts = {}) {
   // (host stays hidden, pressed state reverted). Not persisted.
   let diagramMod = null;
   const diagramHost = () => doc.querySelector('[data-living-diagram-host]');
-  const setDiagramPressed = (on) => doc.querySelectorAll('[data-living-diagram-toggle]')
-    .forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-  async function toggleDiagram(forceOpen, chapter, land = false) {
+  const setDiagramPressed = (on) => {
+    doc.querySelectorAll('[data-living-diagram-toggle]')
+      .forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    doc.documentElement.classList.toggle('deh-boot-diagram', on);
+  };
+  // Boot paint may have unhidden an empty host (is-open + reserve
+  // height). Any failure/closed outcome must collapse it fully or a
+  // ~660px blank box stays in the article.
+  const collapseDiagramHost = () => {
     const host = diagramHost();
-    if (!host) return;
-    try {
-      diagramMod = diagramMod || await import('./livingDiagram.js');
-      if (destroyed) return;
-      if (forceOpen) diagramMod.openLivingDiagram(host, { surface: 'regular', chapter, land });
-      else diagramMod.toggleLivingDiagram(host, { surface: 'regular', chapter });
-    } catch (err) {
-      console.warn('[living-diagram] engine failed to load, article unchanged', err);
-      setDiagramPressed(false);
+    if (host && !host.querySelector('.ld')) {
+      host.hidden = true;
+      host.classList.remove('is-open');
     }
+    doc.body.classList.remove('deh-diagram-open');
+    setDiagramPressed(false);
+  };
+  // Toggle parity with Read/Story: pressed fill/aria/boot/URL flip
+  // synchronously on tap (engine import is async — waiting for it
+  // read as a dead button and a second tap cancelled the first).
+  // Desired state is tracked + ops serialised/superseded, so N taps
+  // land on tap-N parity; close goes through closeLivingDiagram,
+  // never toggle (a toggle after Close/Esc would reopen). Chapter
+  // resolves at execution (companion current), not click time.
+  let diagramDesired = null;
+  let diagramSeq = 0;
+  let diagramPending = 0;
+  let diagramQueue = Promise.resolve();
+  const paintDiagram = (on) => {
+    setDiagramPressed(on);
+    try {
+      const url = new URL(window.location.href);
+      if (on) url.searchParams.set('diagram', '1');
+      else url.searchParams.delete('diagram');
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
+    // Pre-build only: reserve/collapse the empty host. A built host
+    // is engine-owned (its close compensates reader place).
+    const host = diagramHost();
+    if (host && !host.querySelector('.ld')) {
+      host.hidden = !on;
+      host.classList.toggle('is-open', on);
+      doc.body.classList.toggle('deh-diagram-open', on);
+    }
+  };
+  function toggleDiagram(forceOpen, chapter, land = false, invoker = null) {
+    const host0 = diagramHost();
+    if (!host0) { collapseDiagramHost(); return Promise.resolve(false); }
+    const currentOn = diagramDesired
+      ?? (host0.classList.contains('is-open') && !host0.hidden);
+    const desired = forceOpen ? true : !currentOn;
+    diagramDesired = desired;
+    const seq = ++diagramSeq;
+    diagramPending += 1;
+    paintDiagram(desired);
+    const run = async () => {
+      try {
+        if (seq !== diagramSeq || destroyed) return; // superseded tap
+        diagramMod = diagramMod || await import('./livingDiagram.js');
+        if (seq !== diagramSeq || destroyed) return;
+        const host = diagramHost();
+        if (!host) throw new Error('no diagram host');
+        const open = desired
+          ? diagramMod.openLivingDiagram(host, {
+            surface: 'regular', chapter: chapter ?? current, land, invoker,
+          })
+          : (diagramMod.closeLivingDiagram(), false);
+        if (seq === diagramSeq && open !== desired) {
+          diagramDesired = open;
+          paintDiagram(open);
+          if (!open) collapseDiagramHost(); // build-null clears reserve
+        }
+      } catch (err) {
+        console.warn('[living-diagram] engine failed to load, article unchanged', err);
+        if (seq === diagramSeq && !destroyed) {
+          diagramDesired = false;
+          paintDiagram(false);
+          collapseDiagramHost();
+        }
+      } finally { diagramPending -= 1; }
+    };
+    diagramQueue = diagramQueue.then(run, run);
+    return diagramQueue;
   }
   const onDiagramClick = (event) => {
-    if (event.target.closest?.('[data-living-diagram-toggle]')) { window.__dehDiagramWanted = false; toggleDiagram(false); }
+    const btn = event.target.closest?.('[data-living-diagram-toggle]');
+    if (btn) { window.__dehDiagramWanted = false; toggleDiagram(false, undefined, false, btn); }
   };
   doc.addEventListener('click', onDiagramClick);
+  // Engine -> panel: Close/Esc inside the diagram resets desired so
+  // the next tap opens. Our own queued ops already painted desired;
+  // their intermediate events must not flip it back.
+  const onDiagramState = (e) => {
+    if (destroyed || diagramPending > 0) return;
+    if (e.detail?.host && diagramHost() && e.detail.host !== diagramHost()) return;
+    diagramDesired = !!e.detail?.open;
+    if (diagramDesired) setDiagramPressed(true);
+    else collapseDiagramHost();
+  };
+  doc.addEventListener('deh-living-diagram', onDiagramState);
+  // Diagram -> companion: apply silently, no page scroll.
+  const onChapterChange = (e) => {
+    if (destroyed || e.detail?.source === 'panel') return;
+    const ch = Number(e.detail?.chapter);
+    if (!Number.isFinite(ch) || ch < 1) return;
+    // Diagram-origin chapter: hold sweep through the landing-scroll
+    // retries (350/900/1800ms) so scroll-spy cannot fight it.
+    suppressUntil = performance.now() + 1200;
+    setActive(Math.min(total, Math.floor(ch)), { silent: true });
+  };
+  doc.addEventListener('deh-chapter-change', onChapterChange);
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
     if (zoomEl) closeZoom();
+    // Diagram opening (import in flight): Esc cancels it first,
+    // same contract as Esc inside the open diagram.
+    else if (diagramDesired && diagramPending > 0) toggleDiagram(false, undefined);
     else if (mode === 'story') applyMode('read', { preserve: true, write: true });
   };
   window.addEventListener('keydown', onKey);
 
 
-  const inlineStages = $$(doc, '[data-inline-stage]');
+  // Beat cards carry their bar INSIDE [data-inline-beat] (no
+  // data-inline-stage), so include them or Replay/Zoom are dead.
+  const inlineStages = $$(doc, '[data-inline-stage], [data-inline-beat]')
+    .filter((el) => !panel.contains(el));
   const stageIO = typeof IntersectionObserver !== 'undefined' && !motionOff()
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -482,12 +670,13 @@ export function initArticleStoryPanel(root, opts = {}) {
             stageIO.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.18 })
+      }, { threshold: 0, rootMargin: '0px 0px -10% 0px' })
     : null;
   const inlineBars = [];
   for (const stage of inlineStages) {
     stage.classList.add('inline-stage');
-    let bar = stage.previousElementSibling;
+    let bar = stage.querySelector?.(':scope > [data-inline-bar]')
+      || stage.previousElementSibling;
     if (!bar?.hasAttribute('data-inline-bar')) {
       bar = doc.createElement('span');
       bar.className = 'inline-stage-bar';
@@ -497,30 +686,16 @@ export function initArticleStoryPanel(root, opts = {}) {
         '<button type="button" data-inline-replay>↻ Replay</button>'
         + '<button type="button" data-inline-zoom>⤢ Zoom</button>');
       stage.before(bar);
+      inlineBars.push(bar); // only engine-created bars are cleaned up
     }
-    inlineBars.push(bar);
     bar.querySelector('[data-inline-replay]')?.addEventListener('click', () => {
       stage.classList.remove('is-inview');
       void stage.offsetHeight;
-      stage.classList.add('is-inview');
+      requestAnimationFrame(() => requestAnimationFrame(
+        () => stage.classList.add('is-inview')));
     });
-    bar.querySelector('[data-inline-zoom]')?.addEventListener('click', () => {
-      closeZoom();
-      zoomEl = doc.createElement('div');
-      zoomEl.className = 'auto-story-zoom';
-      zoomEl.setAttribute('role', 'dialog');
-      zoomEl.setAttribute('aria-modal', 'true');
-      const card = doc.createElement('div');
-      card.className = 'auto-story-zoom-card';
-      card.append(sanitizeClone(stage));
-      const close = doc.createElement('button');
-      close.type = 'button'; close.textContent = 'Close (Esc)';
-      close.addEventListener('click', closeZoom);
-      card.append(close);
-      zoomEl.append(card);
-      zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) closeZoom(); });
-      doc.body.append(zoomEl);
-    });
+    const inlineZoomBtn = bar.querySelector('[data-inline-zoom]');
+    inlineZoomBtn?.addEventListener('click', () => openZoom(stage, inlineZoomBtn));
     if (stageIO) { stage.classList.add('stage-armed'); stageIO.observe(stage); }
     else stage.classList.add('is-inview');
   }
@@ -533,11 +708,12 @@ export function initArticleStoryPanel(root, opts = {}) {
   // land+activate in Story; explicit mode=read wins.
   const parseChapterTarget = () => {
     const q = new URLSearchParams(window.location.search).get('chapter');
-    const h = window.location.hash.match(/#chapter-(\d+)/);
+    const h = window.location.hash.match(/^#chapter-(.+)$/);
     const raw = h ? h[1] : (q != null && q !== '' ? q : null);
-    if (raw == null) return null;
-    const n = Number(raw);
-    return Number.isFinite(n) && n >= 1 ? Math.min(total, Math.floor(n)) : null;
+    // Strict: '0', '02', '2.5', '-1', '2abc' are not chapter targets
+    // (boot script uses the same shape; invalid = no deeplink).
+    if (raw == null || !/^[1-9]\d*$/.test(raw)) return null;
+    return Math.min(total, Number(raw));
   };
   const initialTarget = parseChapterTarget();
   applyMode(params.get('mode') === 'story'
@@ -596,6 +772,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     const target = parseChapterTarget();
     if (target == null) return;
     if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+      setActive(target, { instant: true, silent: true });
       toggleDiagram(true, target, true);
     } else runDeeplink(target);
   };
@@ -609,7 +786,8 @@ export function initArticleStoryPanel(root, opts = {}) {
   // flag) opens the same way.
   if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
     window.__dehDiagramWanted = false; // consumed: never leaks across SPA routes
-    toggleDiagram(true, initialTarget || undefined, params.get('diagram') === '1');
+    if (initialTarget != null) setActive(initialTarget, { instant: true, silent: true });
+    toggleDiagram(true, initialTarget ?? current, params.get('diagram') === '1');
   }
 
   return () => {
@@ -623,13 +801,16 @@ export function initArticleStoryPanel(root, opts = {}) {
     panel.removeEventListener('click', onPanelClick);
     doc.removeEventListener('click', onModeClick);
     doc.removeEventListener('click', onDiagramClick);
+    doc.removeEventListener('deh-living-diagram', onDiagramState);
+    diagramSeq += 1; // queued toggle must not reopen after teardown
+    doc.removeEventListener('deh-chapter-change', onChapterChange);
     diagramMod?.destroyLivingDiagram();
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('hashchange', onHashChange);
     stageIO?.disconnect();
     for (const bar of inlineBars) bar.remove();
     for (const stage of inlineStages) stage.classList.remove('inline-stage', 'stage-armed', 'is-inview');
-    closeZoom();
+    closeZoom(false);
     doc.body.classList.remove('deh-story-mode');
     doc.documentElement.classList.remove('deh-boot-story');
     panel.classList.remove('is-story-open');

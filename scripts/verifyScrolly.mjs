@@ -173,9 +173,24 @@ if (stageOrder && chapterOrder) {
 // The reorder must be animated-only and mobile-only: static reading
 // order (chapter→stage) is the no-JS/reduced-motion/print contract.
 hard(
-  'order rules exist only inside the ≤899px block',
-  (css.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 4 &&
-    (mobileBlock.match(/order:\s*calc\(var\(--ds-i/g) || []).length >= 2
+  'order rules exist only inside ≤899px blocks',
+  (() => {
+    // Anim + ds-read + static(:not(.ds-anim)) pairs = 6 rules, every
+    // one mobile-only: strip all ≤899px blocks, none may remain.
+    let rest = css;
+    for (;;) {
+      const start = rest.search(/@media \(max-width:\s*899px\)/);
+      if (start < 0) break;
+      let depth = 0; let end = rest.length;
+      for (let i = rest.indexOf('{', start); i < rest.length; i += 1) {
+        if (rest[i] === '{') depth += 1;
+        else if (rest[i] === '}' && (depth -= 1) === 0) { end = i + 1; break; }
+      }
+      rest = rest.slice(0, start) + rest.slice(end);
+    }
+    return (css.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 6
+      && !/order:\s*calc\(var\(--ds-i/.test(rest);
+  })()
 );
 hard(
   'static order = anim order (in-view enhance, CLS 0)',
@@ -256,7 +271,8 @@ hard('beats strip superseded when panel present', /!autoStory\.story && \(/.test
 hard('vite modulePreload excludes articleStoryPanel chunk',
   /includes\('articleStoryPanel'\)/.test(viteConfig));
 hard('SSG bakes shell + tagged html and supersedes beats',
-  /applyAutoStory\(crawlerBody/.test(ssg) && /auto\.shellHtml \+ auto\.html/.test(ssg)
+  /applyAutoStory\(crawlerBody/.test(ssg)
+  && /auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ auto\.html/.test(ssg)
   && /tocHtml = '';/.test(ssg));
 hard('SSG SHELL_UX_CSS mirrors auto-story critical CSS', /\.auto-story\{--as-rust/.test(ssg));
 hard('auto-story css: sticky sheet + >=1180 side companion + host reserve',
@@ -301,7 +317,7 @@ hard('B: shell carries Read/Story mode bar (data-auto-mode)',
   && /data-auto-mode="read"/.test(autoExtractor)
   && /data-auto-mode="story"/.test(autoExtractor));
 hard('B: engine enhances inline stages in place (bar + is-inview reveal)',
-  /querySelectorAll\('\[data-inline-stage\]'\)|\$\$\(doc, '\[data-inline-stage\]'\)/.test(autoEngine)
+  /\$\$\(doc, '\[data-inline-stage\], \[data-inline-beat\]'\)/.test(autoEngine)
   && /inline-stage-bar/.test(autoEngine) && /is-inview/.test(autoEngine));
 hard('B: inline-stage card CSS + armed reveal + reduced-motion instant',
   /\.inline-stage\{/.test(autoCss) && /\.inline-stage\.stage-armed/.test(autoCss)
@@ -325,7 +341,8 @@ hard('C: pointer-events — mode bar clickable inside pointer-events:none host',
   && /\.auto-story-host\s*>\s*\.auto-mode-bar[^{]*\{[^}]*pointer-events:\s*auto/.test(autoCss));
 hard('C: ?mode=story + #chapter-N deep link parsed (regular)',
   /params\.get\('mode'\) === 'story'/.test(autoEngine)
-  && /#chapter-\(\\d\+\)/.test(autoEngine));
+  && /\^#chapter-\(\.\+\)\$/.test(autoEngine)
+  && /\^\[1-9\]\\d\*\$/.test(autoEngine));
 hard('C: deh-story-mode preference persisted + body class (regular)',
   /localStorage\.getItem\('deh-story-mode'\)/.test(autoEngine)
   && /localStorage\.setItem\('deh-story-mode', next\)/.test(autoEngine)
@@ -337,8 +354,11 @@ hard('C: Share chapter copies ?mode=story#chapter-N (regular)',
   /data-auto-story-share/.test(autoExtractor) && /Share chapter/.test(autoExtractor)
   && /\?mode=story&chapter=\$\{current\}#chapter-\$\{current\}/.test(autoEngine));
 // Flagship surface: same contract in ScrollyStory + scrolly.css.
-hard('B+C flagship: mode state defaults to read, Read/Story toggle rendered',
-  /useState\('read'\)/.test(engine) && /className="ds-mode"/.test(engine)
+hard('B+C flagship: mode init from boot/URL (read default), Read/Story toggle rendered',
+  /useState\(bootStoryMode\)/.test(engine)
+  && /deh-boot-story/.test(engine) && /return 'read';/.test(engine)
+  && /useState\(bootDiagramOpen\)/.test(engine)
+  && /className="ds-mode"/.test(engine)
   && /aria-pressed=\{mode === 'read'\}/.test(engine)
   && /aria-pressed=\{mode === 'story'\}/.test(engine));
 hard('B flagship: Read = inline ds-grid stages, no sticky stagewrap, dots static',

@@ -7,6 +7,11 @@ import './scrolly.css';
 import { LIVING_DIAGRAM_ENABLED } from '@/utils/articleAutoStory';
 
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);
+// Hung clipboard promise (permission prompt) must not swallow feedback.
+const clipboardWrite = (text) => Promise.race([
+  navigator.clipboard?.writeText(text) || Promise.reject(new Error('no clipboard')),
+  new Promise((_, reject) => { setTimeout(() => reject(new Error('clipboard timeout')), 900); }),
+]);
 
 function isValidStory(story) {
   return Boolean(
@@ -123,6 +128,32 @@ function Stage({ stage }) {
   );
 }
 
+// First-render mode/diagram state from the boot paint (html
+// deh-boot-* classes set pre-paint from URL/pref) so aria-pressed
+// and the diagram host never flip Read->Story / closed->open when
+// the lazy engine mounts. Explicit ?mode= wins over a stale class.
+function bootStoryMode() {
+  if (typeof window === 'undefined') return 'read';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'read') return 'read';
+    if (params.get('mode') === 'story') return 'story';
+    if (/^[1-9]\d*$/.test(params.get('chapter') || '')
+      || /^#chapter-[1-9]\d*$/.test(window.location.hash)) return 'story';
+    if (document.documentElement.classList.contains('deh-boot-story')) return 'story';
+    if (window.localStorage.getItem('deh-story-mode') === 'story') return 'story';
+  } catch { /* private mode / file:// */ }
+  return 'read';
+}
+function bootDiagramOpen() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('diagram') === '1'
+      || document.documentElement.classList.contains('deh-boot-diagram')
+      || Boolean(window.__dehDiagramWanted);
+  } catch { return false; }
+}
+
 function formatCount(value, display) {
   const decimals = display && display.includes('.') ? display.split('.')[1].length : 0;
   return value.toLocaleString('en-IN', {
@@ -141,19 +172,35 @@ export default function ScrollyStory({ story }) {
   // Reading-first: panel never blocks prose; choice remembered.
   const [panelOpen, setPanelOpen] = useState(true);
   // B+C: Read default inline; Story opt-in sticky morph.
-  const [mode, setMode] = useState('read');
+  const [mode, setMode] = useState(bootStoryMode);
   const [mapOpen, setMapOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomChapter, setZoomChapter] = useState(null);
   const [replayKey, setReplayKey] = useState(0);
   const [shareNote, setShareNote] = useState('');
   const [active, setActive] = useState(0);
-  const [diagramOpen, setDiagramOpen] = useState(false);
+  const [diagramOpen, setDiagramOpen] = useState(bootDiagramOpen);
+  // Pressed (fill/aria) flips synchronously on tap like Read/Story;
+  // diagramOpen (host hidden) follows the engine so its close can
+  // compensate reader place. They reconverge on every settle.
+  const [diagramPressed, setDiagramPressed] = useState(bootDiagramOpen);
+  const diagramDesiredRef = useRef(bootDiagramOpen());
+  const diagramSeqRef = useRef(0);
+  const diagramPendingRef = useRef(0);
+  const diagramQueueRef = useRef(Promise.resolve());
   const diagramHostRef = useRef(null);
   const diagramModRef = useRef(null);
   const activeRef = useRef(0);
   const jumpLockRef = useRef(null);
   const deeplinkRef = useRef(null);
+  const hashTimersRef = useRef([]);
+  const suppressUntilRef = useRef(0);
+  const stageRefs = useRef([]);
+  const mapInvokerRef = useRef(null);
+  const zoomInvokerRef = useRef(null);
+  const mapCloseRef = useRef(null);
+  const zoomCloseRef = useRef(null);
   const valid = isValidStory(story);
   const chapters = valid ? story.chapters : [];
   const storyActive = enhanced && mode === 'story';
@@ -167,11 +214,29 @@ export default function ScrollyStory({ story }) {
   };
   // Toast must never outlive the component / stay stuck on screen.
   useEffect(() => () => window.clearTimeout(noteTimer.current), []);
-  const setActiveBoth = (index) => {
+  const setActiveBoth = (index, { silent = false, explicit = false } = {}) => {
     if (activeRef.current === index) return;
     activeRef.current = index;
     setActive(index);
+    // Companion -> diagram sync; silent applies never re-dispatch.
+    if (!silent && typeof document !== 'undefined') {
+      document.dispatchEvent(new CustomEvent('deh-chapter-change', {
+        detail: { chapter: index + 1, source: 'scrolly', explicit },
+      }));
+    }
   };
+  // Diagram -> companion: apply silently, no page scroll.
+  useEffect(() => {
+    const onChapterChange = (e) => {
+      if (e.detail?.source === 'scrolly') return;
+      const ch = Number(e.detail?.chapter);
+      if (!Number.isFinite(ch) || ch < 1 || !chapters.length) return;
+      setActiveBoth(Math.min(chapters.length - 1, Math.floor(ch) - 1), { silent: true });
+    };
+    document.addEventListener('deh-chapter-change', onChapterChange);
+    return () => document.removeEventListener('deh-chapter-change', onChapterChange);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapters.length]);
 
   // Enhance before paint (gate loads ~1200px early: geometry change is
   // offscreen). Reduced motion enhances too, instant swaps via ds-reduced.
@@ -189,10 +254,16 @@ export default function ScrollyStory({ story }) {
     const urlMode = params.get('mode');
     const chapterParam = params.get('chapter');
     const hashChapter = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
-    const deeplinkChapter = hashChapter ? Number(hashChapter[1])
+    const rawChapter = hashChapter ? Number(hashChapter[1])
       : (chapterParam != null && chapterParam !== '' ? Number(chapterParam) : null);
+    const deeplinkChapter = rawChapter != null && Number.isFinite(rawChapter) && rawChapter >= 1
+      ? Math.floor(rawChapter) : null;
     const restoredStory = urlMode === 'story'
       || (urlMode !== 'read' && (deeplinkChapter != null || modePref === 'story'));
+    document.documentElement.classList.toggle('deh-boot-story', restoredStory);
+    if (restoredStory || params.get('diagram') === '1') {
+      suppressUntilRef.current = Date.now() + 2500;
+    }
     if (restoredStory) {
       setMode('story');
       // Restore must open the visual too: mobile defaults panelOpen
@@ -203,7 +274,7 @@ export default function ScrollyStory({ story }) {
     }
     // Tools row is collapsible via its toggle; session-only, never
     // persisted (preferences write only on explicit reader action).
-    if (deeplinkChapter != null && Number.isFinite(deeplinkChapter) && urlMode !== 'read') {
+    if (deeplinkChapter != null && urlMode !== 'read') {
       const idx = Math.min(chapters.length - 1, Math.max(0, Math.floor(deeplinkChapter) - 1));
       activeRef.current = idx;
       setActive(idx);
@@ -273,6 +344,21 @@ export default function ScrollyStory({ story }) {
     let frame = 0;
     const compute = () => {
       frame = 0;
+      if (Date.now() < suppressUntilRef.current || deeplinkRef.current != null) {
+        // Retry after the hold: a scroll during it must still land.
+        if (deeplinkRef.current == null) {
+          window.setTimeout(schedule, suppressUntilRef.current - Date.now() + 30);
+        }
+        return;
+      }
+      // Diagram in view = surface being read; its chapter is
+      // authoritative (host sits above chapter 1, sweep would
+      // reset deeplink/node taps to chapter 1).
+      const dHost = document.querySelector('[data-living-diagram-host].is-open');
+      if (dHost) {
+        const hr = dHost.getBoundingClientRect();
+        if (hr.bottom > 0 && hr.top < window.innerHeight) return;
+      }
       const lock = jumpLockRef.current;
       if (lock) {
         if (Date.now() < lock.until && Math.abs(window.scrollY - lock.targetY) > 6) {
@@ -284,7 +370,12 @@ export default function ScrollyStory({ story }) {
       const mobile = window.matchMedia('(max-width: 899px)').matches;
       let line = window.innerHeight * 0.52;
       if (storyActive && panelOpen && mobile && stageWrapRef.current) {
-        line = stageWrapRef.current.getBoundingClientRect().bottom + 140;
+        const sheetBottom = stageWrapRef.current.getBoundingClientRect().bottom;
+        // Sheet unpinned/offscreen (diagram open pauses sticky):
+        // fall back to the viewport line or activation sticks at 1.
+        if (sheetBottom > 0 && sheetBottom < window.innerHeight) {
+          line = sheetBottom + 140;
+        }
       }
       let next = 0;
       chapterRefs.current.forEach((node, i) => {
@@ -297,6 +388,8 @@ export default function ScrollyStory({ story }) {
     };
     const cancelLock = () => {
       jumpLockRef.current = null;
+      suppressUntilRef.current = 0;
+      deeplinkRef.current = null;
       schedule();
     };
     compute();
@@ -368,11 +461,15 @@ export default function ScrollyStory({ story }) {
   }, [storyActive, reducedMotion, active, replayKey]);
 
 
+  const captureModeAnchor = () => {
+    // Anchor the active chapter heading: mode/Hide/Show layout
+    // shift must keep the reader at their chapter, sweep held.
+    const chapter = chapterRefs.current[activeRef.current];
+    modeAnchorRef.current = chapter ? chapter.getBoundingClientRect().top : null;
+    suppressUntilRef.current = Date.now() + 800;
+  };
   const setModePersist = (next) => {
-    // Anchor the toggle: mode layout shift must not move it out of
-    // view (Read jump left toggle off-screen, looked broken).
-    const bar = sectionRef.current?.querySelector('.ds-mode');
-    modeAnchorRef.current = bar ? bar.getBoundingClientRect().top : null;
+    captureModeAnchor();
     setMode(next);
     if (next === 'story') {
       setPanelOpen(true);
@@ -389,12 +486,13 @@ export default function ScrollyStory({ story }) {
   };
   useLayoutEffect(() => {
     if (modeAnchorRef.current == null) return;
-    const bar = sectionRef.current?.querySelector('.ds-mode');
-    if (bar) {
-      const delta = bar.getBoundingClientRect().top - modeAnchorRef.current;
+    const chapter = chapterRefs.current[activeRef.current];
+    if (chapter) {
+      const delta = chapter.getBoundingClientRect().top - modeAnchorRef.current;
       if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
     }
     modeAnchorRef.current = null;
+    suppressUntilRef.current = Date.now() + 800;
   }, [mode, panelOpen]);
 
   const exitStory = () => {
@@ -409,12 +507,7 @@ export default function ScrollyStory({ story }) {
     const n = activeRef.current + 1;
     const url = `${window.location.origin}${window.location.pathname}?mode=story&chapter=${n}#chapter-${n}`;
     try {
-      // A hung clipboard promise (permission prompt) must not leave
-      // the previous toast up with no share feedback.
-      await Promise.race([
-        navigator.clipboard.writeText(url),
-        new Promise((_, reject) => { window.setTimeout(reject, 900); }),
-      ]);
+      await clipboardWrite(url);
       note('Chapter link copied');
     } catch {
       note(url);
@@ -423,7 +516,7 @@ export default function ScrollyStory({ story }) {
   const copyStage = async () => {
     const stage = stageWrapRef.current?.querySelector(`.ds-stage-layer[data-ds-index="${activeRef.current}"]`);
     try {
-      await navigator.clipboard.writeText(stage?.innerText || '');
+      await clipboardWrite(stage?.innerText || '');
       note('Stage copied');
     } catch { note('Copy unavailable'); }
   };
@@ -431,48 +524,158 @@ export default function ScrollyStory({ story }) {
   // Living Diagram: orthogonal opt-in beside Read/Story and in
   // tools; engine lazy-imported only on toggle/&diagram=1. Esc
   // closes the diagram first (engine capture handler), then Story.
-  const toggleDiagram = async (forceOpen, chapter, land = false) => {
-    window.__dehDiagramWanted = false;
-    try {
-      diagramModRef.current = diagramModRef.current
-        || await import('@/motion/livingDiagram');
-      const host = diagramHostRef.current;
-      if (!host) return;
-      const open = forceOpen
-        ? diagramModRef.current.openLivingDiagram(host, { surface: 'registry', chapter, land })
-        : diagramModRef.current.toggleLivingDiagram(host, { surface: 'registry', chapter });
-      setDiagramOpen(open);
-    } catch (err) {
-      console.warn('[living-diagram] engine failed to load, article unchanged', err);
-      setDiagramOpen(false);
+  // Boot paint may have unhidden an empty host (is-open + reserve
+  // height, outside React's className/hidden diff). Failure or a
+  // closed outcome must collapse it or a blank box stays reserved.
+  const collapseDiagramHost = () => {
+    const host = diagramHostRef.current;
+    if (host && !host.querySelector('.ld')) {
+      host.hidden = true;
+      host.classList.remove('is-open');
     }
+    document.body.classList.remove('deh-diagram-open');
+    document.documentElement.classList.remove('deh-boot-diagram');
+  };
+  // Toggle parity: desired state tracked, ops serialised/superseded
+  // (N taps land on tap-N parity), close via closeLivingDiagram —
+  // never toggle, which would reopen after Close/Esc. Chapter
+  // resolves at execution (companion active), not click time.
+  const toggleDiagram = (forceOpen, chapter, land = false, invoker = null) => {
+    window.__dehDiagramWanted = false;
+    const desired = forceOpen ? true : !diagramDesiredRef.current;
+    diagramDesiredRef.current = desired;
+    const seq = ++diagramSeqRef.current;
+    diagramPendingRef.current += 1;
+    setDiagramPressed(desired);
+    document.documentElement.classList.toggle('deh-boot-diagram', desired);
+    try {
+      const url = new URL(window.location.href);
+      if (desired) url.searchParams.set('diagram', '1');
+      else url.searchParams.delete('diagram');
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
+    const run = async () => {
+      try {
+        if (seq !== diagramSeqRef.current) return; // superseded tap
+        diagramModRef.current = diagramModRef.current
+          || await import('@/motion/livingDiagram');
+        if (seq !== diagramSeqRef.current) return;
+        const host = diagramHostRef.current;
+        if (!host) throw new Error('no diagram host');
+        const open = desired
+          ? diagramModRef.current.openLivingDiagram(host, {
+            surface: 'registry', chapter: chapter ?? activeRef.current + 1, land, invoker,
+          })
+          : (diagramModRef.current.closeLivingDiagram(), false);
+        if (seq === diagramSeqRef.current) {
+          diagramDesiredRef.current = open;
+          setDiagramOpen(open);
+          setDiagramPressed(open);
+          document.documentElement.classList.toggle('deh-boot-diagram', open);
+          if (!open) {
+            collapseDiagramHost();
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('diagram');
+              window.history.replaceState(null, '', url);
+            } catch { /* file:// */ }
+          }
+        }
+      } catch (err) {
+        console.warn('[living-diagram] engine failed to load, article unchanged', err);
+        if (seq === diagramSeqRef.current) {
+          diagramDesiredRef.current = false;
+          setDiagramOpen(false);
+          setDiagramPressed(false);
+          collapseDiagramHost();
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('diagram');
+            window.history.replaceState(null, '', url);
+          } catch { /* file:// */ }
+        }
+      } finally { diagramPendingRef.current -= 1; }
+    };
+    diagramQueueRef.current = diagramQueueRef.current.then(run, run);
+    return diagramQueueRef.current;
   };
   useEffect(() => {
-    const onDiagram = (e) => setDiagramOpen(!!e.detail?.open);
+    // Engine -> React: Close/Esc resets desired/pressed/open so the
+    // next tap opens. Queued own ops already painted desired; their
+    // intermediate events must not flip it back.
+    const onDiagram = (e) => {
+      if (diagramPendingRef.current > 0) return;
+      if (e.detail?.host && diagramHostRef.current
+        && e.detail.host !== diagramHostRef.current) return;
+      const open = !!e.detail?.open;
+      diagramDesiredRef.current = open;
+      setDiagramOpen(open);
+      setDiagramPressed(open);
+      document.documentElement.classList.toggle('deh-boot-diagram', open);
+      if (!open) collapseDiagramHost();
+    };
     document.addEventListener('deh-living-diagram', onDiagram);
     return () => {
       document.removeEventListener('deh-living-diagram', onDiagram);
+      diagramSeqRef.current += 1; // queued toggle must not reopen
       diagramModRef.current?.destroyLivingDiagram();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!enhanced || !LIVING_DIAGRAM_ENABLED) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('diagram') === '1' || window.__dehDiagramWanted) {
-      const chapter = Number(params.get('chapter'))
-        || Number((window.location.hash.match(/#chapter-(\d+)/) || [])[1]) || undefined;
-      toggleDiagram(true, chapter, params.get('diagram') === '1');
+      const raw = params.get('chapter') != null && params.get('chapter') !== ''
+        ? Number(params.get('chapter'))
+        : Number((window.location.hash.match(/#chapter-(\d+)/) || [])[1]);
+      const chapter = Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : null;
+      // Deeplink diagram syncs the companion chapter too.
+      if (chapter != null) setActiveBoth(Math.min(chapters.length - 1, chapter - 1), { silent: true });
+      toggleDiagram(true, chapter ?? activeRef.current + 1, params.get('diagram') === '1');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enhanced]);
 
+  const closeMap = () => {
+    setMapOpen(false);
+    mapInvokerRef.current?.focus?.({ preventScroll: true });
+  };
+  const closeZoom = () => {
+    setZoomOpen(false);
+    zoomInvokerRef.current?.focus?.({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (mapOpen) mapCloseRef.current?.focus({ preventScroll: true });
+  }, [mapOpen]);
+  useEffect(() => {
+    if (zoomOpen) zoomCloseRef.current?.focus({ preventScroll: true });
+  }, [zoomOpen]);
+  const trapTab = (event) => {
+    if (event.key !== 'Tab') return;
+    const focusables = [...event.currentTarget.querySelectorAll(
+      'button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length);
+    if (!focusables.length) { event.preventDefault(); return; }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  };
   // Esc exits Story (place preserved); overlays close first.
   useEffect(() => {
-    if (!storyActive) return undefined;
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
-      if (zoomOpen) setZoomOpen(false);
-      else if (mapOpen) setMapOpen(false);
+      const diagramPendingOpen = diagramDesiredRef.current
+        && diagramPendingRef.current > 0;
+      if (!zoomOpen && !mapOpen && !storyActive && !diagramPendingOpen) return;
+      if (zoomOpen) closeZoom();
+      else if (mapOpen) closeMap();
+      // Diagram opening (import in flight): Esc cancels it first.
+      else if (diagramPendingOpen) toggleDiagram(false, undefined);
       else exitStory();
     };
     window.addEventListener('keydown', onKey);
@@ -498,7 +701,7 @@ export default function ScrollyStory({ story }) {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
     stages.forEach((el) => observer.observe(el));
     return () => {
       observer.disconnect();
@@ -510,7 +713,7 @@ export default function ScrollyStory({ story }) {
   // pinned stack (never a sticky stage); sweep locked until arrival.
   // instant: deeplink landing (CSS smooth-scroll would drift through
   // sweep territory and layout shifts move the target mid-flight).
-  const jumpTo = (index, { instant = false } = {}) => {
+  const jumpTo = (index, { instant = false, writeUrl = true } = {}) => {
     const node = chapterRefs.current[index];
     if (!node || typeof window === 'undefined') return null;
     const mobile = window.matchMedia('(max-width: 899px)').matches;
@@ -529,7 +732,16 @@ export default function ScrollyStory({ story }) {
       targetY = chapterTop - headerH - 12;
     }
     targetY = Math.max(0, Math.round(targetY));
-    setActiveBoth(index);
+    setActiveBoth(index, { explicit: true });
+    if (writeUrl) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'story');
+        url.searchParams.set('chapter', String(index + 1));
+        url.hash = `chapter-${index + 1}`;
+        window.history.replaceState(null, '', url);
+      } catch { /* file:// */ }
+    }
     jumpLockRef.current = { index, targetY, until: Date.now() + 1600 };
     window.scrollTo({ top: targetY, behavior: instant || reduced ? 'instant' : 'smooth' });
     return targetY;
@@ -556,7 +768,7 @@ export default function ScrollyStory({ story }) {
       if (cancelled) return;
       const node = chapterRefs.current[idx];
       if (!node) return;
-      const targetY = jumpTo(idx, { instant: true });
+      const targetY = jumpTo(idx, { instant: true, writeUrl: false });
       const landed = targetY != null && Math.abs(window.scrollY - targetY) <= 8;
       if (landed && i >= 2) deeplinkRef.current = null;
       if (i === all.length - 1) deeplinkRef.current = null;
@@ -578,16 +790,26 @@ export default function ScrollyStory({ story }) {
       if (!m) return;
       const idx = Math.min(chapters.length - 1, Math.max(0, Number(m[1]) - 1));
       if (new URLSearchParams(window.location.search).get('diagram') === '1') {
+        setActiveBoth(idx, { silent: true });
         toggleDiagram(true, idx + 1, true);
         return;
       }
       if (mode !== 'story') { setMode('story'); setPanelOpen(true); }
       deeplinkRef.current = idx;
-      jumpTo(idx, { instant: true });
-      [150, 500, 1100].forEach((d) => window.setTimeout(() => jumpTo(idx, { instant: true }), d));
+      jumpTo(idx, { instant: true, writeUrl: false });
+      hashTimersRef.current.forEach((t) => window.clearTimeout(t));
+      hashTimersRef.current = [150, 500, 1100].map(
+        (d, i, all) => window.setTimeout(() => {
+          jumpTo(idx, { instant: true, writeUrl: false });
+          if (i === all.length - 1) deeplinkRef.current = null;
+        }, d));
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      hashTimersRef.current.forEach((t) => window.clearTimeout(t));
+      hashTimersRef.current = [];
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enhanced, mode, chapters.length]);
 
@@ -627,7 +849,7 @@ export default function ScrollyStory({ story }) {
             <button type="button" aria-pressed={mode === 'read'} className={mode === 'read' ? 'is-on' : ''} onClick={() => setModePersist('read')}>▤ Read</button>
             <button type="button" aria-pressed={mode === 'story'} className={mode === 'story' ? 'is-on' : ''} onClick={() => setModePersist('story')}>✦ Story</button>
             {LIVING_DIAGRAM_ENABLED ? (
-              <button type="button" data-living-diagram-toggle aria-pressed={diagramOpen} className={diagramOpen ? 'is-on' : ''} onClick={() => toggleDiagram(false)}>◈ Diagram</button>
+              <button type="button" data-living-diagram-toggle aria-pressed={diagramPressed} className={diagramPressed ? 'is-on' : ''} onClick={(e) => toggleDiagram(false, undefined, false, e.currentTarget)}>◈ Diagram</button>
             ) : null}
             <span className="ds-mode-hint">{mode === 'story' ? 'Esc exits · place kept' : 'Inline stages · nothing pinned'}</span>
           </div>
@@ -687,12 +909,12 @@ export default function ScrollyStory({ story }) {
                 in, offscreen/clipped — mobile taps missed it and the
                 previous toast stayed up with no share feedback. */}
             <button type="button" className="ds-toggle" onClick={shareChapter} aria-label="Share chapter">⧉ Share</button>
-            <button type="button" className="ds-toggle" onClick={() => setMapOpen(true)}>☰ Chapters</button>
+            <button type="button" className="ds-toggle" onClick={(e) => { mapInvokerRef.current = e.currentTarget; setMapOpen(true); }}>☰ Chapters</button>
             <button type="button" className="ds-toggle" onClick={() => { setReplayKey((k) => k + 1); jumpTo(0); }}>↻ Replay</button>
-            <button type="button" className="ds-toggle" onClick={() => setZoomOpen(true)}>⤢ Zoom</button>
+            <button type="button" className="ds-toggle" onClick={(e) => { zoomInvokerRef.current = e.currentTarget; setZoomChapter(activeRef.current); setZoomOpen(true); }}>⤢ Zoom</button>
             <button type="button" className="ds-toggle" onClick={copyStage}>Copy</button>
             {LIVING_DIAGRAM_ENABLED ? (
-              <button type="button" className="ds-toggle" data-living-diagram-toggle aria-pressed={diagramOpen} onClick={() => toggleDiagram(false)}>◈ Diagram</button>
+              <button type="button" className={`ds-toggle${diagramPressed ? ' is-on' : ''}`} data-living-diagram-toggle aria-pressed={diagramPressed} onClick={(e) => toggleDiagram(false, undefined, false, e.currentTarget)}>◈ Diagram</button>
             ) : null}
             <button
               type="button"
@@ -700,6 +922,7 @@ export default function ScrollyStory({ story }) {
               aria-expanded={panelOpen}
               aria-label={panelOpen ? 'Hide story visual' : 'Show story visual'}
               onClick={() => {
+                captureModeAnchor();
                 const next = !panelOpen;
                 setPanelOpen(next);
                 try {
@@ -746,10 +969,43 @@ export default function ScrollyStory({ story }) {
             <React.Fragment key={chapter.id || i}>
               {renderChapter(chapter, i, { gridRow: i + 1 })}
               <figure
+                ref={(node) => { stageRefs.current[i] = node; }}
                 className="ds-stage"
                 data-ds-index={i}
                 style={{ gridRow: i + 1, zIndex: 20 + i, '--ds-i': i }}
               >
+                {enhanced ? (
+                  <span className="ds-tools ds-stage-tools" role="group" aria-label={`Chapter ${i + 1} stage tools`}>
+                    <button
+                      type="button"
+                      className="ds-toggle"
+                      onClick={() => {
+                        const el = stageRefs.current[i];
+                        if (!el) return;
+                        el.classList.remove('is-inview');
+                        el.classList.add('ds-pre');
+                        void el.offsetHeight;
+                        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+                          el.classList.remove('ds-pre');
+                          el.classList.add('is-inview');
+                        }));
+                      }}
+                    >
+                      ↻ Replay
+                    </button>
+                    <button
+                      type="button"
+                      className="ds-toggle"
+                      onClick={(e) => {
+                        zoomInvokerRef.current = e.currentTarget;
+                        setZoomChapter(i);
+                        setZoomOpen(true);
+                      }}
+                    >
+                      ⤢ Zoom
+                    </button>
+                  </span>
+                ) : null}
                 <Stage stage={chapter.stage} />
               </figure>
             </React.Fragment>
@@ -758,25 +1014,33 @@ export default function ScrollyStory({ story }) {
       )}
       {shareNote ? <p className="ds-share-note" role="status">{shareNote}</p> : null}
       {mapOpen ? (
-        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Chapter map" onClick={() => setMapOpen(false)}>
+        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Chapter map" onClick={closeMap} onKeyDown={trapTab}>
           <div className="ds-overlay-card" onClick={(e) => e.stopPropagation()}>
-            <p className="ds-overlay-title">Chapters</p>
-            {chapters.map((chapter, i) => (
-              <button key={chapter.id || i} type="button" className="ds-map-row" onClick={() => { setMapOpen(false); jumpTo(i); }}>
-                <span>{i + 1}</span><span>{chapter.heading}</span>
-                <span>{i === active ? '● reading' : i < active ? '✓ read' : ''}</span>
-              </button>
-            ))}
-            <button type="button" className="ds-toggle" onClick={() => setMapOpen(false)}>Close (Esc)</button>
+            <div className="ds-overlay-head">
+              <p className="ds-overlay-title">Chapters</p>
+              <button ref={mapCloseRef} type="button" className="ds-toggle ds-overlay-close" onClick={closeMap} aria-label="Close chapter map (Esc)">✕ Close</button>
+            </div>
+            <div className="ds-overlay-body">
+              {chapters.map((chapter, i) => (
+                <button key={chapter.id || i} type="button" className="ds-map-row" onClick={() => { closeMap(); jumpTo(i); }}>
+                  <span>{i + 1}</span><span>{chapter.heading}</span>
+                  <span>{i === active ? '● reading' : i < active ? '✓ read' : ''}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : null}
-      {zoomOpen && chapters[active] ? (
-        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Stage zoom" onClick={() => setZoomOpen(false)}>
+      {zoomOpen && chapters[zoomChapter ?? active] ? (
+        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Stage zoom" onClick={closeZoom} onKeyDown={trapTab}>
           <div className="ds-overlay-card ds-zoom-card" onClick={(e) => e.stopPropagation()}>
-            <p className="ds-overlay-title">{chapters[active].heading}</p>
-            <figure className="ds-stage ds-active"><Stage stage={chapters[active].stage} /></figure>
-            <button type="button" className="ds-toggle" onClick={() => setZoomOpen(false)}>Close (Esc)</button>
+            <div className="ds-overlay-head">
+              <p className="ds-overlay-title">{chapters[zoomChapter ?? active].heading}</p>
+              <button ref={zoomCloseRef} type="button" className="ds-toggle ds-overlay-close" onClick={closeZoom} aria-label="Close zoom (Esc)">✕ Close</button>
+            </div>
+            <div className="ds-overlay-body">
+              <figure className="ds-stage ds-active"><Stage stage={chapters[zoomChapter ?? active].stage} /></figure>
+            </div>
           </div>
         </div>
       ) : null}

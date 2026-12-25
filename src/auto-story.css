@@ -558,6 +558,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
 html.js .auto-mode-bar{display:flex}
 .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
 .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
+.auto-story-tools button.is-on,html.deh-boot-diagram .auto-story-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
 .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
 .auto-story:not(.is-story-open){display:none}
 /* Tools: one compact scroll row, never wraps over the stage. */
@@ -565,9 +566,7 @@ html.js .auto-mode-bar{display:flex}
 .auto-story-tools button{flex:1 1 0;min-width:0;white-space:nowrap;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 1px;font:600 11.5px/1.2 inherit;cursor:pointer;min-height:44px}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
-.auto-story-zoom{position:fixed;inset:0;z-index:97;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.auto-story-zoom-card{background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);border-radius:16px;padding:20px;max-width:860px;width:100%;max-height:88svh;overflow:auto;font-size:1.06em}
-.auto-story-zoom-card>button{margin-top:14px;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;cursor:pointer;font:600 13px/1 inherit}
+/* Zoom overlay geometry/code panel: final block at end of file. */
 /* Inline stage: dark bar is a sibling BEFORE the artifact (baked by
    the extractor, space reserved); artifact card joins flush below. */
 .inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
@@ -643,14 +642,8 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 .auto-story-artifact[data-kind="table"] table { font-size: 11.5px; }
 .auto-story-artifact[data-kind="table"] th,
 .auto-story-artifact[data-kind="table"] td { padding: 0.26rem 0.42rem; }
-/* Zoom shows the whole artifact, not the clipped preview slice. */
-.auto-story-zoom-card .auto-story-layer { position: static; }
-.auto-story-zoom-card .auto-story-artifact { overflow: visible; }
-.auto-story-zoom-card .auto-story-artifact[data-kind="code"] pre,
-.auto-story-zoom-card .auto-story-artifact[data-kind="code"] .article-code-pre {
-  overflow: auto !important;
-  max-height: 62svh;
-}
+/* Zoom shows the whole artifact, not the clipped preview slice:
+   see the zoom block at the end of this file. */
 
 .auto-story-artifact .article-code-bar,.auto-story-artifact .article-code-caption{display:none!important}
 
@@ -700,7 +693,6 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
    on close. Desktop side companion (>=1180) is in its own column. */
 @media (max-width:1179px){
   body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
-  body.deh-diagram-open .article-spread:has(> .auto-story-host .auto-story.is-story-open) > .article-spread-body{padding-top:0}
 }
 /* Hide/Show pill geometry: global button min-height stretched it. */
 .auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px;flex:none}
@@ -717,5 +709,174 @@ html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a6
 html.deh-boot-story .auto-story:not(.is-story-open){display:flex}
 @media (max-width:1179px){
   html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-story-open)) > .article-spread-body{padding-top:calc(min(375px,44.5svh) + 1.75rem)}
-  body.deh-diagram-open .article-spread:has(> .auto-story-host .auto-story.is-story-open) > .article-spread-body{padding-top:0}
 }
+
+/* ---- Cold-load boot geometry + audit residuals (25 Dec) ----
+   Boot Story/Diagram paints final state pre-engine: full panel
+   (ticks/stage/foot visible, kicker not bar-title), diagram host
+   reserves its final height while empty. The SSG parser script /
+   ArticlePage flip is-on/aria/is-story-open/is-open in the DOM;
+   these rules cover the frames before that flip and the parked
+   SSG fallback. SHELL_UX_CSS mirrors this block. */
+.living-diagram-host{--deh-diagram-reserve:668px}
+@media (max-width:640px){.living-diagram-host{--deh-diagram-reserve:660px}}
+/* Empty host = boot/early-tap reserve only. Once the engine fills
+   it (.ld inside) its own geometry governs; close removes
+   .is-open + restores hidden, so this can never reopen it. */
+.living-diagram-host.is-open:empty,
+html.deh-boot-diagram .living-diagram-host:empty{
+  display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve);
+}
+html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,44.5svh)}
+@media (max-width:1179px){
+  html.deh-boot-story .auto-story:not(.is-enhanced):not(.is-collapsed){height:min(375px,44.5svh)}
+  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-ticks{display:flex}
+  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-stage{display:block}
+  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-foot{display:flex}
+  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-bar-title{display:none}
+  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-kicker{display:block}
+  /* Diagram open (boot or engine): companion pauses non-sticky and
+     the body reserve collapses — keyed on the open host itself so
+     it self-clears on close (html.deh-boot-diagram outlives it). */
+  body:has(.living-diagram-host.is-open) .auto-story.is-story-open{position:relative;top:auto}
+}
+@media (min-width:1180px){
+  /* Same specificity as the boot rule above (:not counts) or the
+     375px sheet height wins forever on desktop and the artifact
+     row collapses to a black bar (25 Dec verify). */
+  html.deh-boot-story .auto-story:not(.is-hidden){height:min(600px,calc(100dvh - 108px))}
+  .seo-content .article-body > .auto-story.is-story-open,
+  html.deh-boot-story .seo-content .article-body > .auto-story:not(.is-hidden){
+    width:min(22rem,calc((100vw - 42rem) / 2 - 3.5rem));
+    margin-left:calc(100% + 2rem);
+    margin-bottom:calc(-1 * min(600px,calc(100dvh - 108px)));
+  }
+  html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-hidden)) .article-spread-rail{display:none}
+}
+
+/* Inline stages: print + keyboard focus always get final state.
+   Armed rows/items are opacity:0 until inview — printing or
+   tabbing into a below-fold stage must never show blank rows or
+   an invisible focus target. */
+.inline-stage:focus-within,
+.inline-stage:focus-within tbody tr,
+.inline-stage:focus-within li,
+.inline-stage:focus-within :is(pre,img,svg,video,figcaption,p,.article-code-line){
+  opacity:1!important;transform:none!important;transition:none!important;animation:none!important;
+}
+@media print{
+  .auto-story,.auto-mode-bar,.living-diagram-host{display:none!important}
+  .inline-stage,.inline-stage tbody tr,.inline-stage li,
+  .inline-stage pre,.inline-stage figure,.inline-stage img,
+  .inline-beat p{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+  .inline-stage-bar button{display:none!important}
+  .inline-stage{overflow:visible}
+}
+
+/* Inline replay/enter: code lines, figure media and beat copy
+   animate like table rows/list items already did. Replay removes
+   + re-adds .is-inview (engine), restarting these animations. */
+@keyframes inline-stage-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line,
+.inline-stage.is-inview[data-auto-story-kind="code"] > pre,
+.inline-stage.is-inview[data-auto-story-kind="figure"] :is(img,svg,video,figcaption),
+.inline-stage.is-inview[data-auto-story-kind="numbers"],
+.inline-beat.is-inview p{
+  animation:inline-stage-enter .55s cubic-bezier(.22,1,.36,1) both;
+}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(2){animation-delay:.06s}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(3){animation-delay:.12s}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(4){animation-delay:.18s}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(5){animation-delay:.24s}
+.inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(n+6){animation-delay:.3s}
+.inline-beat.is-inview .inline-beat-title+p{animation-delay:.1s}
+@media (prefers-reduced-motion:reduce){
+  .inline-stage.is-inview :is(pre,img,svg,video,figcaption,.article-code-line),
+  .inline-stage.is-inview[data-auto-story-kind="numbers"],
+  .inline-beat.is-inview p{animation:none!important}
+}
+
+/* Coarse pointers: every story control is a 44px tap target.
+   Panel height is fixed, so taller foot/tools only shrink the
+   stage row — boot and engine geometry stay identical. */
+@media (pointer:coarse){
+  .inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}
+  .auto-mode-bar button{min-height:44px}
+  .auto-story-tools button{min-height:44px}
+  .auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px}
+  .auto-story-foot{min-height:44px}
+  .auto-story-prev,.auto-story-next,.auto-story-all summary{min-height:44px}
+  .auto-story-ticks{overflow-x:auto;scrollbar-width:none}
+  .auto-story-ticks::-webkit-scrollbar{display:none}
+  .auto-story-tick{flex:1 0 44px;min-width:44px;height:44px}
+}
+
+/* ---- Zoom overlay (25 Dec owner screenshot: light syntax on white,
+   huge line spacing/gutter blocks, lines clipped right, Close only
+   at the bottom). Root cause: the clone is appended to <body>,
+   outside .article-content, so index.css code rules scoped to
+   .article-content (dark pre, code white-space:normal killing the
+   blank rows between line rows, type size) never applied; the
+   inline clone also kept the 3.7rem gutter the panel preview
+   hides. This block is self-contained for every clone shape:
+   panel layer (.auto-story-artifact), inline figure.article-code,
+   bare <pre>, table, figure, beat. Code palette = index.css
+   .article-code tokens on #181715, all >=4.5:1 (AA; asserted in
+   verifyMotionSystem). Default = horizontal scroll; Wrap toggle
+   (.is-wrap on the card) wraps instead. ---- */
+.auto-story-zoom{position:fixed;inset:0;z-index:97;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.auto-story-zoom-card{box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:920px;max-height:calc(100svh - 24px);overflow:hidden;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:16px}
+.auto-story-zoom-card *,.auto-story-zoom-card *::before,.auto-story-zoom-card *::after{box-sizing:border-box}
+.auto-story-zoom-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--deh-paper-500,#e4ded3);background:var(--deh-paper-50,#fffdf8)}
+.auto-story-zoom-title{flex:1 1 auto;min-width:0;margin:0;font:600 15px/1.3 var(--font-sans,system-ui,sans-serif);overflow-wrap:anywhere}
+.auto-story-zoom-head button{flex:none;min-width:44px;min-height:44px;height:44px;padding:0 16px;border:1px solid var(--deh-paper-500,#ddd5c6);border-radius:999px;background:transparent;color:inherit;cursor:pointer;font:600 13px/1 var(--font-sans,system-ui,sans-serif)}
+.auto-story-zoom-head button[aria-pressed="true"]{background:#1c1917;border-color:#1c1917;color:#fff}
+.auto-story-zoom-head .auto-story-zoom-close{background:#a63d17;border-color:#a63d17;color:#fff}
+.auto-story-zoom-head button:focus-visible{outline:3px solid #b4441f;outline-offset:2px}
+.auto-story-zoom-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px}
+.auto-story-zoom-body .auto-story-layer{position:static}
+.auto-story-zoom-body .auto-story-chapter,.auto-story-zoom-body .auto-story-kind,.auto-story-zoom-body .auto-story-title{display:none}
+.auto-story-zoom-body .auto-story-artifact{overflow:visible;height:auto;max-height:none}
+.auto-story-zoom-body .auto-story-artifact>*{margin:0!important}
+.auto-story-zoom-body img,.auto-story-zoom-body svg,.auto-story-zoom-body video{max-width:100%;height:auto}
+/* Code: one dark panel whatever the clone shape. */
+.auto-story-zoom-card figure.article-code,.auto-story-zoom-card .article-code{width:100%;max-width:100%;height:auto;margin:0;background:#181715;border:1px solid #2e2b26;border-top:2px solid #b4441f;border-radius:8px;overflow:hidden;color:#ece6db}
+.auto-story-zoom-card pre{margin:0;background:#181715;color:#ece6db;font-family:var(--font-mono,ui-monospace,monospace);font-size:13.5px;line-height:1.5;white-space:pre!important;overflow:auto!important;max-height:min(68svh,720px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#57534a #181715}
+.auto-story-zoom-card pre:not(.article-code-pre){padding:14px 16px;border-radius:8px}
+.auto-story-zoom-card .article-code-pre,.auto-story-zoom-card .auto-story-artifact[data-kind="code"] .article-code-pre{background:#181715;padding:.7rem 0;overflow:auto!important;max-height:min(68svh,720px)}
+.auto-story-zoom-card .auto-story-artifact[data-kind="code"] figure.article-code{height:auto;overflow:hidden}
+.auto-story-zoom-card pre code{display:block;width:max-content;min-width:100%;padding:0;background:transparent;color:#ece6db;font:inherit;white-space:pre}
+.auto-story-zoom-card .article-code-pre code,.auto-story-zoom-card pre:has(.article-code-line) code{white-space:normal}
+.auto-story-zoom-card .article-code-line{display:flex;align-items:baseline;width:max-content;min-width:100%;max-width:none;min-height:1.5em;line-height:1.5;padding-right:16px}
+.auto-story-zoom-card .article-code-gutter{display:block;position:sticky;left:0;z-index:1;flex:0 0 2.4rem;padding:0 .55rem 0 .4rem;background:#181715;color:#a8a090;border-right:1px solid rgba(250,248,244,.14);text-align:right;user-select:none;font-variant-numeric:tabular-nums}
+.auto-story-zoom-card .article-code-src{flex:0 0 auto;min-width:0;padding-left:.8rem;white-space:pre;color:#ece6db}
+.auto-story-zoom-card .tok-kw{color:#f0a47f;font-weight:500}
+.auto-story-zoom-card .tok-var{color:#e5c07b}
+.auto-story-zoom-card .tok-comment{color:#a39c8e;font-style:italic}
+.auto-story-zoom-card .tok-num{color:#c3a6e8}
+.auto-story-zoom-card .tok-key{color:#9cc7e8}
+.auto-story-zoom-card .tok-str{color:#a8d5a2}
+.auto-story-zoom-card .tok-flag{color:#e2a487}
+.auto-story-zoom-card .article-code-bar{margin:0;background:#22201c;color:#b8b0a2}
+.auto-story-zoom-card .article-code-lede,.auto-story-zoom-card .article-code-caption{margin:0;padding:.45rem .9rem;background:#1d1b18;color:#c8c0b3;font-size:12.5px;line-height:1.45;text-align:left}
+/* Wrap mode (toggle in the zoom head). */
+.auto-story-zoom-card.is-wrap pre{white-space:pre-wrap!important;overflow-wrap:anywhere}
+.auto-story-zoom-card.is-wrap pre code{width:auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.auto-story-zoom-card.is-wrap .article-code-line{width:auto;min-width:0}
+.auto-story-zoom-card.is-wrap .article-code-src{flex:1 1 auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+/* Tables/figures/beats in zoom: scroll, never clip. */
+.auto-story-zoom-card table{width:max-content;min-width:100%;max-width:none;border-collapse:collapse;font-size:13.5px;line-height:1.45;background:var(--deh-paper-50,#fffdf8)}
+.auto-story-zoom-card th,.auto-story-zoom-card td{min-width:0;max-width:340px;padding:8px 10px;border:1px solid var(--deh-paper-500,#e4ded3);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.auto-story-zoom-card th{background:var(--deh-paper-300,#f4f0e8);font-weight:600}
+@media (max-width:640px){
+  .auto-story-zoom{padding:8px}
+  .auto-story-zoom-card{max-height:calc(100svh - 16px);border-radius:14px}
+  .auto-story-zoom-body{padding:10px}
+  .auto-story-zoom-card pre{font-size:12.5px;max-height:calc(100svh - 150px)}
+  .auto-story-zoom-card .article-code-gutter{flex-basis:2.1rem;padding:0 .45rem 0 .3rem}
+  .auto-story-zoom-card .article-code-src{padding-left:.6rem}
+}
+@media print{.auto-story-zoom{display:none!important}}
+/* Long-code fade cap must not mask the zoom clone. */
+.auto-story-zoom .auto-story-zoom-card .article-code.is-long .article-code-pre{max-height:min(68svh,720px)!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
+.auto-story-zoom-card .article-code.is-long::after{content:none!important}

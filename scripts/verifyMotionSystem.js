@@ -42,7 +42,14 @@ function walk(dir, out = []) {
 // that did not opt in and pays core only). ArticlePage imports
 // initStoryLite directly (no hook), and queryMotion reuses its
 // countUp, so article/flagship pay storyLite but not the hook.
-// Caps are ceilings, not targets: ~10% headroom over actuals.
+// Caps are ceilings, not targets. Re-baselined 25 Dec 2026 to
+// ~2-3% headroom over actuals (was ~10%, which hid drift): the
+// growth since the last baseline is sync/focus/a11y hardening —
+// boot-state init so aria-pressed never flips, diagram-host
+// collapse on engine-load failure, beat-card Replay/Zoom wiring,
+// strict chapter-target validation, scrollable-pane swipe guard,
+// transitionDelay cleanup and below-fold count-up gating. Any
+// further raise needs the same kind of named reason, not slack.
 // Concept-8 (25 Dec 2026) honesty update: the H2 spine extractor
 // (articleStory.js, statically imported by ArticlePage since the
 // spine shipped) was previously uncounted — it is counted now,
@@ -73,12 +80,12 @@ const BUCKETS = {
   // &diagram=1 only, never preloaded; its CSS rides the chunk).
   livingDiagram: ['src/motion/livingDiagram.js'],
 };
-const ROUTES = { other: [['core'], 5000],
-  tools: [['core', 'storyLite', 'storyHook'], 17500],
-  practice: [['core', 'storyLite', 'storyHook'], 17500],
-  template: [['core', 'storyLite', 'storyHook'], 17500],
-  home: [['core', 'home'], 33000],
-  article: [['core', 'article', 'storyLite', 'articleStory'], 76000],
+const ROUTES = { other: [['core'], 4850],
+  tools: [['core', 'storyLite', 'storyHook'], 19200],
+  practice: [['core', 'storyLite', 'storyHook'], 19200],
+  template: [['core', 'storyLite', 'storyHook'], 19200],
+  home: [['core', 'home'], 33800],
+  article: [['core', 'article', 'storyLite', 'articleStory'], 72500],
   // Living Diagram deliberate cap raises (25 Dec 2026): static
   // footprint is the ◈ Diagram button + hidden host + kill switch in
   // the extractor and the toggle/deeplink handler in the panel /
@@ -86,10 +93,15 @@ const ROUTES = { other: [['core'], 5000],
   // livingDiagram bucket, paid only on opt-in/deeplink routes below.
   // article-auto-panel 92500 -> 104500, flagship 103500 -> 117000
   // (both ~10% headroom over actuals, same rule as every cap here).
-  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 104500],
-  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 117000],
-  'article-diagram': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel', 'livingDiagram'], 132500],
-  'flagship-diagram': [['core', 'article', 'storyLite', 'articleStory', 'flagship', 'livingDiagram'], 145000] };
+  // Zoom-overlay UX raise (25 Dec 2026, owner screenshot): header
+  // Close/Wrap + title in panel openZoom and scrolly zoom/map
+  // overlays. article-auto-panel 105000 -> 109000, flagship
+  // 121000 -> 124000, article-diagram 137500 -> 142000,
+  // flagship-diagram 153500 -> 157000 (~2% headroom, same rule).
+  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 109000],
+  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 124000],
+  'article-diagram': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel', 'livingDiagram'], 142000],
+  'flagship-diagram': [['core', 'article', 'storyLite', 'articleStory', 'flagship', 'livingDiagram'], 157000] };
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {
@@ -258,8 +270,10 @@ if ((termJsx.match(/^ {6}\[/gm) || []).length !== 21)
   fail('TerminalIde FILES must hold 3 files x 7 code lines (21 token lines)');
 if (!termJsx.includes('copyText: plainText(file.lines)'))
   fail('TerminalIde copyText must derive from the displayed lines');
-if (!/writeText\(active\.copyText\)/.test(termJsx))
-  fail('Copy must copy the active file (active.copyText)');
+if (!termJsx.includes("import { copyText as copyToClipboard } from '../utils/copyText'"))
+  fail('TerminalIde must import copyText as copyToClipboard from ../utils/copyText');
+if (!/copyToClipboard\(file\.copyText\)/.test(termJsx))
+  fail('Copy must copy the captured file (copyToClipboard(file.copyText))');
 if (!termJsx.includes('aria-label={`Copy ${active.name}`}'))
   fail('Copy aria-label must name the active file');
 if (!termJsx.includes('<span>{active.lang}</span>'))
@@ -347,7 +361,8 @@ if (!(mainSrc.indexOf("import '@/story-lite.css'") >= 0
 const viteSrc = read(join(root, 'vite.config.js'));
 if (!viteSrc.includes("includes('articleStoryPanel')"))
   fail('vite modulePreload must exclude the articleStoryPanel chunk');
-if (!gen.includes("from '../src/utils/articleAutoStory.js'") || !gen.includes('auto.shellHtml + auto.html'))
+if (!gen.includes("from '../src/utils/articleAutoStory.js'")
+  || !/auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ auto\.html/.test(gen))
   fail('SSG must bake auto-story shell + tagged html (applyAutoStory)');
 if (!gen.includes('.auto-story{--as-rust'))
   fail('SHELL_UX_CSS must mirror auto-story critical CSS');
@@ -394,6 +409,64 @@ if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
 if (!shell.includes('dehDiagramWanted') || !gen.includes('dehDiagramWanted'))
   fail('early-tap diagram delegation must exist in both bootstraps');
 ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
+// Zoom overlay UX (25 Dec owner screenshot): clones live outside
+// .article-content, so zoom/diagram CSS must carry its own dark
+// code panel; Close/Wrap in a top header; scroll, never clip.
+{
+  const zoomCss = read(join(root, 'src/auto-story.css'));
+  const scrollyCss = read(join(root, 'src/components/scrolly/scrolly.css'));
+  const indexCss = read(join(root, 'src/index.css'));
+  const need = (label, cond) => { if (!cond) fail(`zoom UX: ${label}`); };
+  for (const [name, css, scope] of [
+    ['auto-story zoom', zoomCss, '.auto-story-zoom-card'],
+    ['living diagram card', livingCss, '.ld-card-artifact'],
+  ]) {
+    need(`${name} dark code panel`, css.includes(`${scope} pre{`) && css.includes('background:#181715;color:#ece6db'));
+    need(`${name} code scrolls, compact 1.5 lines`,
+      /overflow:auto!important/.test(css) && css.includes('line-height:1.5')
+      && css.includes('.article-code-line{display:flex'));
+    need(`${name} blank-row kill (code white-space:normal)`,
+      css.includes('.article-code-pre code') && css.includes('white-space:normal'));
+    need(`${name} narrow gutter`, /\.article-code-gutter\{[^}]*flex:0 0 2\.[24]rem/.test(css));
+    need(`${name} is-long mask/fade removed`,
+      css.includes('mask-image:none!important') && css.includes('.article-code.is-long::after{content:none!important}'));
+    // AA contrast: every syntax token on the #181715 panel >= 4.5:1.
+    const lum = (h) => {
+      const rgb = [0, 2, 4].map((i) => parseInt(h.slice(1 + i, 3 + i), 16) / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const bg = lum('#181715');
+    for (const tok of ['tok-kw', 'tok-var', 'tok-comment', 'tok-num', 'tok-key', 'tok-str', 'tok-flag']) {
+      const m = css.match(new RegExp(`\\.${tok}\\{color:(#[0-9a-f]{6})`, 'i'));
+      need(`${name} .${tok} present + AA on #181715`,
+        Boolean(m) && (lum(m[1]) + 0.05) / (bg + 0.05) >= 4.5);
+    }
+  }
+  need('zoom header Close/Wrap 44px at top',
+    zoomCss.includes('.auto-story-zoom-head button{') && zoomCss.includes('min-height:44px;height:44px')
+    && panelSrc.includes("head.className = 'auto-story-zoom-head'")
+    && panelSrc.includes('card.append(head, body)'));
+  need('zoom wrap toggle wired', panelSrc.includes("card.classList.toggle('is-wrap')")
+    && zoomCss.includes('.auto-story-zoom-card.is-wrap .article-code-src'));
+  need('zoom backdrop tap + Esc + focus trap kept',
+    panelSrc.includes('if (e.target === zoomEl) closeZoom()')
+    && panelSrc.includes("event.key !== 'Escape'") && panelSrc.includes("e.key !== 'Tab'"));
+  need('zoom card max-height + body scroll',
+    zoomCss.includes('max-height:calc(100svh - 24px)') && zoomCss.includes('.auto-story-zoom-body{flex:1 1 auto;min-height:0;overflow:auto'));
+  need('scrolly zoom/map header Close 44px + body scroll',
+    scrollyCss.includes('.deh-scrolly .ds-overlay-close{') && scrollyCss.includes('min-height:44px;height:44px')
+    && scrollyCss.includes('.ds-overlay-body{flex:1 1 auto;min-height:0;overflow:auto')
+    && (scrollySrc.match(/ds-overlay-head/g) || []).length >= 2
+    && !scrollySrc.includes('>Close (Esc)</button>'));
+  need('index code rules unscoped for clones + mobile scroll not wrap',
+    indexCss.includes('.article-code .article-code-pre code,')
+    && indexCss.includes('pre:not(.article-code-pre) { white-space: pre-wrap !important'));
+  need('template version >= 56 (inlined scrolly.css)',
+    Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) >= 56);
+  ok('Zoom overlays: dark AA code, compact gutter/lines, scroll+Wrap, top 44px Close');
+}
+
 console.log(`\nMotion system: ${failures} failure(s)`);
 if (failures) process.exit(1);
 console.log('✅ Motion system guardrails passed');

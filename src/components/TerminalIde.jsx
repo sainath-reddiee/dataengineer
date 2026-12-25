@@ -6,6 +6,7 @@
 // the lazy HomePage chunk.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import '../terminal.css';
+import { copyText as copyToClipboard } from '../utils/copyText';
 
 const plainText = (lines) =>
   lines
@@ -116,17 +117,27 @@ const STAGGER = { cmd: 520, dim: 380, head: 260, row: 200, ok: 460 };
 
 const TerminalIde = () => {
   const [frame, setFrame] = useState(null);
-  const [copied, setCopied] = useState(false);
+  // 'idle' | 'copied' | 'failed' — failure gets its own honest label.
+  const [copyState, setCopyState] = useState('idle');
+  // Reduced-motion Run feedback: transient '✓ Done' on the button,
+  // since the replay itself is (correctly) skipped.
+  const [runDone, setRunDone] = useState(false);
   const [activeIdx, setActiveIdx] = useState(1);
   const [switched, setSwitched] = useState(false);
   const rootRef = useRef(null);
   const tabRefs = useRef([]);
   const tokenRef = useRef(null);
-  const visibleRef = useRef(true);
+  // Init false: autoplay must not start (unseen) before the
+  // IntersectionObserver first reports the terminal on screen.
+  const visibleRef = useRef(false);
   const swipeRef = useRef(null);
   const playRef = useRef({ started: false, done: false });
   const copyTimer = useRef(0);
+  const runTimer = useRef(0);
+  const activeIdRef = useRef(FILES[1].id);
   const active = FILES[activeIdx];
+  activeIdRef.current = active.id;
+  const copied = copyState === 'copied';
   const playing = Boolean(frame && frame.tabId === active.id);
 
   const cancelPlay = useCallback(() => {
@@ -142,12 +153,21 @@ const TerminalIde = () => {
   const startReplay = useCallback(
     async (file, delayMs = 0) => {
       cancelPlay();
-      const token = { cancelled: false };
+      const token = { cancelled: false, capped: false };
       tokenRef.current = token;
+      // Pausing while hidden/offscreen is capped at 10s total: past
+      // that the replay snaps to rest instead of resuming stale
+      // minutes later when the tab/terminal comes back.
+      let pausedMs = 0;
       const wait = async (ms) => {
         let left = ms;
         while (left > 0 && !token.cancelled) {
           if (document.hidden || !visibleRef.current) {
+            pausedMs += 120;
+            if (pausedMs > 10000) {
+              token.capped = true;
+              return false;
+            }
             await new Promise((r) => setTimeout(r, 120));
           } else {
             const step = Math.min(left, 50);
@@ -157,6 +177,7 @@ const TerminalIde = () => {
         }
         return !token.cancelled;
       };
+      try {
       if (delayMs > 0 && !(await wait(delayMs))) return;
       const { lines: finalLines, status: finalStatus } = file.term;
       const lines = [];
@@ -183,6 +204,12 @@ const TerminalIde = () => {
       if (!(await wait(400))) return;
       playRef.current.done = true;
       setFrame(null); // rested final state (adds the prompt line)
+      } finally {
+        if (token.capped && tokenRef.current === token) {
+          playRef.current.done = true;
+          setFrame(null);
+        }
+      }
     },
     [cancelPlay]
   );
@@ -194,7 +221,8 @@ const TerminalIde = () => {
       setFrame(null);
       setActiveIdx(idx);
       setSwitched(true);
-      setCopied(false);
+      setCopyState('idle');
+      setRunDone(false);
     }
     if (focus && tabRefs.current[idx]) tabRefs.current[idx].focus();
   };
@@ -213,6 +241,14 @@ const TerminalIde = () => {
 
   const onEditorPointerDown = (e) => {
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    // A gesture starting on a scrollable code/terminal pane belongs
+    // to that pane's own pan-x scroll, not the tab swipe.
+    const scroller = e.target.closest?.('.deh-term-code, .deh-term-body');
+    if (scroller && (scroller.scrollWidth > scroller.clientWidth
+      || scroller.scrollHeight > scroller.clientHeight)) {
+      swipeRef.current = null;
+      return;
+    }
     swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   const onEditorPointerUp = (e) => {
@@ -232,6 +268,10 @@ const TerminalIde = () => {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      visibleRef.current = true;
+      return () => cancelPlay();
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         visibleRef.current = entries[0].isIntersecting;
@@ -279,7 +319,13 @@ const TerminalIde = () => {
     return undefined;
   }, [startReplay]);
 
-  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(copyTimer.current);
+      window.clearTimeout(runTimer.current);
+    },
+    []
+  );
 
   const onRun = () => {
     if (playing) {
@@ -287,21 +333,27 @@ const TerminalIde = () => {
       return;
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // No replay under reduced motion, but Run must still answer:
+      // output is already at rest, so confirm on the button + SR live.
       snapToRest();
+      setRunDone(true);
+      window.clearTimeout(runTimer.current);
+      runTimer.current = window.setTimeout(() => setRunDone(false), 1800);
       return;
     }
     startReplay(active);
   };
 
   const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(active.copyText);
-      setCopied(true);
-      window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+    // Capture the file at click time: if the user switches tabs
+    // while the clipboard write is in flight, the feedback must not
+    // claim the newly shown file was copied.
+    const file = active;
+    const ok = await copyToClipboard(file.copyText);
+    if (activeIdRef.current !== file.id) return;
+    setCopyState(ok ? 'copied' : 'failed');
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopyState('idle'), 1800);
   };
 
   const lines = playing ? frame.lines : active.term.lines;
@@ -314,8 +366,6 @@ const TerminalIde = () => {
       style={{ '--deh-hc-delay': '940ms' }}
       data-playing={playing ? '' : undefined}
       data-tab-switched={switched ? '' : undefined}
-      onPointerDown={snapToRest}
-      onFocus={snapToRest}
     >
       <p className="deh-term-sr">
         Example pipeline files, each with its own terminal run:
@@ -376,7 +426,11 @@ const TerminalIde = () => {
           id="deh-term-panel"
           aria-labelledby={`deh-term-tab-${active.id}`}
           tabIndex={0}
-          onPointerDown={onEditorPointerDown}
+          onFocus={snapToRest}
+          onPointerDown={(e) => {
+            snapToRest();
+            onEditorPointerDown(e);
+          }}
           onPointerUp={onEditorPointerUp}
           onPointerCancel={() => {
             swipeRef.current = null;
@@ -403,7 +457,7 @@ const TerminalIde = () => {
             ))}
           </div>
         </div>
-        <div className="deh-term-pane" aria-hidden="true">
+        <div className="deh-term-pane" aria-hidden="true" onPointerDown={snapToRest}>
           <div className="deh-term-head">
             <span className="deh-term-head-on">Terminal</span>
             <span className="deh-term-head-note">{active.term.note}</span>
@@ -461,9 +515,11 @@ const TerminalIde = () => {
         aria-label={`Copy ${active.name}`}
         onClick={onCopy}
       >
-        <span aria-hidden="true">{copied ? '✓' : '⧉'}</span>
+        <span aria-hidden="true">
+          {copied ? '✓' : copyState === 'failed' ? '!' : '⧉'}
+        </span>
         <span className="deh-term-copy-lbl">
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : copyState === 'failed' ? 'Failed' : 'Copy'}
         </span>
       </button>
       <button
@@ -472,15 +528,19 @@ const TerminalIde = () => {
           playing ? 'deh-term-run deh-term-run-stop' : 'deh-term-run'
         }
         aria-label={playing ? `Stop ${active.name}` : `Run ${active.name}`}
-        onPointerDown={(e) => e.stopPropagation()}
-        onFocus={(e) => e.stopPropagation()}
         onClick={onRun}
       >
-        <span aria-hidden="true">{playing ? '■' : '▶'}</span>
-        <span>{playing ? 'Stop' : 'Run'}</span>
+        <span aria-hidden="true">{playing ? '■' : runDone ? '✓' : '▶'}</span>
+        <span>{playing ? 'Stop' : runDone ? 'Done' : 'Run'}</span>
       </button>
       <span className="deh-term-sr" aria-live="polite">
-        {copied ? `Copied ${active.name}` : ''}
+        {copied
+          ? `Copied ${active.name}`
+          : copyState === 'failed'
+            ? `Copy failed for ${active.name}`
+            : runDone
+              ? `Ran ${active.name}; output shown in the terminal`
+              : ''}
       </span>
     </div>
   );

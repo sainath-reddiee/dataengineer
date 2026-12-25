@@ -66,10 +66,11 @@ const storyProps = (kind, i = 0) => ({
 // assistive tech, animated digits aria-hidden) + seg-fill bar whose
 // scaleX is the row's share of all classified dimensions.
 function TallyRow({ row, total, index }) {
-    const shown = useCountUp(row.count);
+    const rowRef = useRef(null);
+    const shown = useCountUp(row.count, 900, rowRef);
     const frac = total ? row.count / total : 0;
     return (
-        <li>
+        <li ref={rowRef}>
             <div className="flex items-baseline justify-between gap-4">
                 <span className="min-w-0 font-semibold text-ink [overflow-wrap:anywhere]">{row.label}</span>
                 <span className="shrink-0 text-ink">

@@ -28,21 +28,27 @@ export function armViewTransition(el,slug){
   if(!el||reduced())return;el.classList.add('deh-vt-media');
   el.style.viewTransitionName=vtName(slug);
 }
+let eclipseToken=0,eclipseBusyToken=0;
 export function eclipseToggle(btn,apply){
   haptic('theme',btn);
-  // Animation must never break the toggle: apply() runs exactly once,
-  // animated or not (24 Dec 2026 phone regression).
+  // apply() exactly once, animated or not (24 Dec phone regression).
+  // Double-click mid-transition applies instantly; token guards cleanup.
+  const token=++eclipseToken;
   let applied=false;
   const run=()=>{if(!applied){applied=true;apply();}};
   try{
-    if(reduced()||!document.startViewTransition||!btn){run();return}
+    if(reduced()||!document.startViewTransition||!btn||eclipseBusyToken){run();return}
+    eclipseBusyToken=token;
     const r=btn.getBoundingClientRect(),h=document.documentElement;
     h.style.setProperty('--eclipse-x',(r.left+r.width/2)+'px');
     h.style.setProperty('--eclipse-y',(r.top+r.height/2)+'px');
     h.classList.add('deh-eclipse');
     document.startViewTransition(run).finished
       .catch(()=>{})
-      .finally(()=>h.classList.remove('deh-eclipse'));
-  }catch{run();}
+      .finally(()=>{
+        if(eclipseBusyToken===token)eclipseBusyToken=0;
+        h.classList.remove('deh-eclipse');
+      });
+  }catch{if(eclipseBusyToken===token)eclipseBusyToken=0;run();}
 }
 export function initAmbient(){initMagnetic();}

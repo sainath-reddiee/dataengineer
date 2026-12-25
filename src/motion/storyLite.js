@@ -70,7 +70,10 @@ export function initStoryLite(root) {
   const membersOf = (el) => units.get(el)?.members || [{ el, role: '', delay: 0 }];
   const strip = ({ el }) => { el.classList.remove('story-armed', 'is-in', 'story-in',
     'story-enter', 'story-unit-member', 'story-unit-kicker', 'story-unit-head', 'story-unit-artifact');
-    el.style.removeProperty('--story-unit-delay'); };
+    el.style.removeProperty('--story-unit-delay');
+    // storyProps stagger delay must not persist past the reveal or
+    // every later hover/state transition on the node lags by it.
+    el.style.removeProperty('transition-delay'); };
   const pending = new Set();
   const countsOf = (el) => el.hasAttribute('data-qm-count') ? [el, ...$$(el, '[data-qm-count]')] : $$(el, '[data-qm-count]');
   const reveal = (el, instant = false, batchIndex = 0) => {
@@ -124,7 +127,11 @@ export function initStoryLite(root) {
   for (const el of targets) {
     const unit = units.get(el);
     const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight && (!unit || rect.bottom <= 0)) { el.dataset.storyDone = '1'; continue; }
+    if (rect.top <= window.innerHeight && (!unit || rect.bottom <= 0)) {
+      el.dataset.storyDone = '1';
+      el.style.removeProperty('transition-delay'); // never armed/revealed
+      continue;
+    }
     const members = membersOf(el);
     if (unit) {
       for (const m of members) { m.el.classList.add('story-unit-member', `story-unit-${m.role}`);

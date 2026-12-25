@@ -57,6 +57,7 @@ const SKIP_TAGS = new Set([
 /** Strip prior shell/tags/bars: idempotent SSG -> React, kill-switch safe. */
 export function stripAutoStory(html) {
   return String(html || '')
+    .replace(/<script\b[^>]*\bdata-deh-boot-shell\b[^>]*>[\s\S]*?<\/script>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-inline-beat\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
     .replace(/<span\b[^>]*\bdata-inline-bar\b[^>]*>[\s\S]*?<\/span>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-auto-mode-bar\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
@@ -433,13 +434,67 @@ export function renderAutoStoryShellHtml(story) {
     + '</div>'
     + '<div class="auto-story-tools">'
     + '<button type="button" data-auto-story-replay>Replay</button>'
+    + '<button type="button" data-auto-story-run>Run</button>'
     + '<button type="button" data-auto-story-zoom>Zoom</button>'
     + '<button type="button" data-auto-story-copy>Copy</button>'
     + '<button type="button" data-auto-story-share aria-label="Share chapter">Share</button>'
+    + (LIVING_DIAGRAM_ENABLED
+      ? '<button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button>'
+      : '')
     + '<button type="button" data-auto-story-exit aria-label="Exit story">Exit</button>'
     + '</div>'
     + '<p class="auto-story-live" data-auto-story-live aria-live="polite"></p>'
     + '</aside>';
+}
+
+/**
+ * Cold-load boot state for the shell string (React path; the SSG
+ * parser script mirrors this in the DOM). Story/Diagram requested
+ * or restored must paint in its final state — Read is-on/aria, a
+ * hidden panel and a collapsed diagram host would flash for one
+ * frame and then jump when the engine mounts. Pure string flip:
+ * is-on + aria-pressed on mode/diagram buttons, is-story-open on
+ * the panel, is-open + unhidden on the diagram host (CSS reserves
+ * its final height while empty). Idempotent.
+ */
+export function applyAutoStoryBootState(html, { story = false, diagram = false } = {}) {
+  if (!html || (!story && !diagram)) return html || '';
+  let out = String(html);
+  const flipButton = (tag, on) => {
+    let next = tag.replace(/\saria-pressed="[^"]*"/i, ` aria-pressed="${on}"`);
+    if (!/\saria-pressed=/i.test(next)) next = next.replace(/>$/, ` aria-pressed="${on}">`);
+    const cls = next.match(/\sclass="([^"]*)"/i);
+    const names = new Set((cls ? cls[1] : '').split(/\s+/).filter(Boolean));
+    if (on) names.add('is-on'); else names.delete('is-on');
+    const value = [...names].join(' ');
+    if (cls) next = next.replace(/\sclass="[^"]*"/i, value ? ` class="${value}"` : '');
+    else if (value) next = next.replace(/>$/, ` class="${value}">`);
+    return next;
+  };
+  if (story) {
+    out = out.replace(/<button\b[^>]*\bdata-auto-mode="(read|story)"[^>]*>/gi,
+      (tag, mode) => flipButton(tag, mode === 'story'));
+    out = out.replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>/i, (tag) => {
+      if (/\bis-story-open\b/.test(tag)) return tag;
+      return /\sclass="[^"]*"/i.test(tag)
+        ? tag.replace(/\sclass="([^"]*)"/i, (m, cls) => ` class="${cls.replace(/\bis-hidden\b/g, '').trim()} is-story-open"`)
+        : tag.replace(/>$/, ' class="is-story-open">');
+    });
+  }
+  if (diagram) {
+    out = out.replace(/<button\b[^>]*\bdata-living-diagram-toggle\b[^>]*>/gi,
+      (tag) => flipButton(tag, true));
+    out = out.replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>/i, (tag) => {
+      let next = tag.replace(/\shidden(?=[\s>])/i, '');
+      if (!/\bis-open\b/.test(next)) {
+        next = /\sclass="[^"]*"/i.test(next)
+          ? next.replace(/\sclass="([^"]*)"/i, ' class="$1 is-open"')
+          : next.replace(/>$/, ' class="is-open">');
+      }
+      return next;
+    });
+  }
+  return out;
 }
 
 /** One-call SSG/React integration: { story, shellHtml, html }. */

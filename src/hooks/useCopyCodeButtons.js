@@ -19,7 +19,10 @@ function styleChip(el, extra = {}) {
     zIndex: '10',
     transition: 'all 0.15s ease',
     lineHeight: '1.4',
-    minHeight: '28px',
+    minHeight: '44px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     minWidth: '4.9rem',
     ...extra,
   });
@@ -33,17 +36,25 @@ function codeFromBlock(pre, figure) {
   return pre.querySelector('code')?.textContent || pre.textContent || '';
 }
 
-function bindCopy(button, code) {
+function bindCopy(button, readCode) {
+  const label = button.textContent || 'Copy';
+  let timer = 0;
   button.addEventListener('click', async () => {
-    const previous = button.textContent;
-    // Feedback only once the copy actually succeeded.
-    if (!(await copyText(code))) return;
-    button.textContent = 'Copied';
-    button.classList.add('is-copied');
-    copyFeedback(button); // ripple + check-draw + copy haptic, success only
-    setTimeout(() => {
-      button.textContent = previous;
+    // Read at click time: the block may have been re-rendered or
+    // edited since injection; never copy a stale snapshot.
+    const ok = await copyText(readCode());
+    window.clearTimeout(timer);
+    button.textContent = ok ? 'Copied' : 'Copy failed';
+    button.classList.toggle('is-copied', ok);
+    button.setAttribute(
+      'aria-label',
+      ok ? 'Copied to clipboard' : 'Copy failed — select the code and copy manually'
+    );
+    if (ok) copyFeedback(button); // ripple + check-draw + copy haptic, success only
+    timer = window.setTimeout(() => {
+      button.textContent = label;
       button.classList.remove('is-copied');
+      button.setAttribute('aria-label', 'Copy code to clipboard');
     }, 2000);
   });
 }
@@ -60,27 +71,29 @@ const useCopyCodeButtons = (dependency) => {
       if (!container) return;
 
       container.querySelectorAll('pre').forEach((pre) => {
-        if (pre.querySelector('.copy-code-btn')) return;
         const figure = pre.closest('.article-code');
-        if (figure?.querySelector('.copy-code-btn')) return;
-
         const code = codeFromBlock(pre, figure);
         const langClass = `${pre.className} ${pre.querySelector('code')?.className || ''} ${figure?.getAttribute('data-lang') || ''}`;
         const actions = figure?.querySelector('.article-code-actions');
+        const hasCopy = Boolean(
+          pre.querySelector('.copy-code-btn') || figure?.querySelector('.copy-code-btn')
+        );
 
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'copy-code-btn compact-control';
-        button.textContent = 'Copy';
-        button.setAttribute('aria-label', 'Copy code to clipboard');
-        bindCopy(button, code);
+        if (!hasCopy) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'copy-code-btn compact-control';
+          button.textContent = 'Copy';
+          button.setAttribute('aria-label', 'Copy code to clipboard');
+          bindCopy(button, () => codeFromBlock(pre, figure));
 
-        if (actions) {
-          actions.appendChild(button);
-        } else {
-          pre.style.position = 'relative';
-          styleChip(button, { right: '8px' });
-          pre.appendChild(button);
+          if (actions) {
+            actions.appendChild(button);
+          } else {
+            pre.style.position = 'relative';
+            styleChip(button, { right: '8px' });
+            pre.appendChild(button);
+          }
         }
 
         if (figure && actions && !figure.querySelector('.wrap-code-btn')) {
@@ -101,19 +114,30 @@ const useCopyCodeButtons = (dependency) => {
         const expand = figure?.querySelector('.article-code-expand');
         if (expand && !expand.dataset.bound) {
           expand.dataset.bound = '1';
+          expand.setAttribute(
+            'aria-expanded',
+            figure.classList.contains('is-expanded') ? 'true' : 'false'
+          );
           expand.addEventListener('click', () => {
             const on = figure.classList.toggle('is-expanded');
             const total = figure.getAttribute('data-lines') || '';
             expand.textContent = on ? 'Collapse code' : `Show all ${total} lines`;
+            expand.setAttribute('aria-expanded', on ? 'true' : 'false');
           });
         }
 
-        if (looksLikeSql(code, langClass)) {
+        const hasRun = Boolean(
+          pre.querySelector('.run-sql-btn') || figure?.querySelector('.run-sql-btn')
+        );
+        if (!hasRun && looksLikeSql(code, langClass)) {
           const run = document.createElement('a');
           run.className = 'run-sql-btn compact-control';
           run.textContent = 'Run SQL';
           run.href = playgroundSqlHref(code);
           run.setAttribute('aria-label', 'Run this SQL query in the browser SQL playground');
+          run.addEventListener('click', () => {
+            run.href = playgroundSqlHref(codeFromBlock(pre, figure));
+          });
           if (actions) {
             actions.appendChild(run);
           } else {
@@ -132,18 +156,23 @@ const useCopyCodeButtons = (dependency) => {
 
     const rafId = window.requestAnimationFrame(inject);
     // The processed body can land (or be swapped) after this effect
-    // runs; observe until every code block carries its Copy button
-    // (copy count == code count), then disconnect.
+    // runs, and code blocks can arrive late (lazy sections) — keep
+    // observing for the effect's lifetime instead of disconnecting
+    // once the first batch is covered. Watching <body> also covers
+    // the container itself landing late. rAF-throttled, and inject()
+    // is a no-op pass when every block already has its buttons.
     let observer = null;
-    const container = document.querySelector('.article-content');
-    if (container && 'MutationObserver' in window) {
+    let scheduled = false;
+    if ('MutationObserver' in window) {
       observer = new MutationObserver(() => {
-        const codes = container.querySelectorAll('pre').length;
-        const copies = container.querySelectorAll('.copy-code-btn').length;
-        if (codes > 0 && copies >= codes) { observer.disconnect(); return; }
-        inject();
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(() => {
+          scheduled = false;
+          inject();
+        });
       });
-      observer.observe(container, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true });
     }
 
     return () => {

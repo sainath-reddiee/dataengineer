@@ -20,6 +20,11 @@ const KIND_LABEL = {
 const pad2 = (n) => String(n).padStart(2, '0');
 const $$ = (root, sel) => [...root.querySelectorAll(sel)];
 const textOf = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
+// Hung clipboard promise (permission prompt) must not swallow feedback.
+const clipboardWrite = (text) => Promise.race([
+  navigator.clipboard?.writeText(text) || Promise.reject(new Error('no clipboard')),
+  new Promise((_, reject) => { setTimeout(() => reject(new Error('clipboard timeout')), 900); }),
+]);
 
 function sanitizeClone(node) {
   const clone = node.cloneNode(true);
@@ -157,11 +162,21 @@ export function destroyLivingDiagram() { instance?.destroy(); instance = null; }
  */
 export function toggleLivingDiagram(host, opts = {}) {
   if (!host || typeof window === 'undefined') return false;
-  if (instance && instance.host !== host) destroyLivingDiagram();
+  if (instance && instance.host !== host) {
+    // Host replaced under an open diagram (React innerHTML swap):
+    // a toggle tap means CLOSE — rebuilding fresh would reopen it
+    // and the button could never disable. forceOpen rebuilds open.
+    if (instance.open && !opts.forceOpen) {
+      instance.close();
+      destroyLivingDiagram();
+      return false;
+    }
+    destroyLivingDiagram();
+  }
   if (!instance) instance = build(host, opts);
   if (!instance) return false;
   if (instance.open && !opts.forceOpen) instance.close();
-  else instance.openAt(opts.chapter, !!opts.land);
+  else instance.openAt(opts.chapter, !!opts.land, opts.invoker || null);
   return instance.open;
 }
 
@@ -437,7 +452,7 @@ function build(host, opts) {
     };
     if (node.codeText) {
       mkBtn('Copy code', () => {
-        (navigator.clipboard?.writeText(node.codeText) || Promise.reject())
+        clipboardWrite(node.codeText)
           .then(() => status('Code copied')).catch(() => status('Copy unavailable'));
       });
     }
@@ -450,13 +465,14 @@ function build(host, opts) {
       });
     }
     mkBtn('Share chapter', () => {
+      const chapter = effectiveChapter();
       const url = `${window.location.origin}${window.location.pathname}`
-        + `?mode=story&chapter=${node.n}&diagram=1#chapter-${node.n}`;
-      (navigator.clipboard?.writeText(url) || Promise.reject())
+        + `?mode=story&chapter=${chapter}&diagram=1#chapter-${chapter}`;
+      clipboardWrite(url)
         .then(() => status('Chapter link copied')).catch(() => status(url));
     });
     const read = doc.createElement('a');
-    read.href = node.anchor;
+    read.href = chapterOverride ? `#chapter-${chapterOverride}` : node.anchor;
     read.textContent = 'Read chapter';
     actions.append(read);
     card.append(actions);
@@ -466,13 +482,38 @@ function build(host, opts) {
     card.append(st);
     countUp();
   }
-  function select(i, { camera = true } = {}) {
+  // Merged tail: opening/syncing at a chapter past the cap keeps
+  // that chapter as the effective (URL/share/sync) chapter even
+  // though the selected node is the merged last node.
+  let chapterOverride = null;
+  const effectiveChapter = () => chapterOverride || nodes[selected].n;
+  function select(i, { camera = true, chapter = null, silent = false } = {}) {
     selected = Math.min(nodes.length - 1, Math.max(0, i));
+    const ch = Number(chapter);
+    chapterOverride = Number.isFinite(ch) && ch > nodes[selected].n
+      && nodes[selected].mergedTitles?.length ? Math.floor(ch) : null;
     syncSelection();
     renderCard();
     if (camera) cameraTo(selected);
-    if (api.open) syncUrl(true);
+    if (api.open && !silent) {
+      syncUrl(true);
+      doc.dispatchEvent(new CustomEvent('deh-chapter-change', {
+        detail: { chapter: effectiveChapter(), source: 'diagram' },
+      }));
+    }
   }
+  // Companion -> diagram: apply silently (camera only, no page
+  // scroll, no re-dispatch). This engine is the single URL writer
+  // for chapter/hash while open: sweep-driven changes write here;
+  // explicit companion nav already wrote mode=story+chapter+hash.
+  const onChapterChange = (e) => {
+    if (!api.open || e.detail?.source === 'diagram') return;
+    const ch = Number(e.detail?.chapter);
+    if (!Number.isFinite(ch) || ch < 1) return;
+    select(Math.floor(ch) - 1, { chapter: ch, silent: true });
+    if (!e.detail.explicit) syncUrl(true);
+  };
+  doc.addEventListener('deh-chapter-change', onChapterChange);
   // URL is state: open/select write diagram+chapter, close removes
   // diagram (mode/chapter kept). replaceState: no hashchange, so
   // deeplink landing never re-fires from our own writes.
@@ -481,8 +522,8 @@ function build(host, opts) {
       const url = new URL(window.location.href);
       if (open) {
         url.searchParams.set('diagram', '1');
-        url.searchParams.set('chapter', String(nodes[selected].n));
-        url.hash = `chapter-${nodes[selected].n}`;
+        url.searchParams.set('chapter', String(effectiveChapter()));
+        url.hash = `chapter-${effectiveChapter()}`;
       } else {
         url.searchParams.delete('diagram');
         // Close in Read must not reload into Story via leftover
@@ -595,6 +636,8 @@ function build(host, opts) {
   // stopPropagation keeps panel/scrolly bubble handlers from firing.
   const onEsc = (e) => {
     if (e.key !== 'Escape' || !api.open) return;
+    // Zoom modal is topmost: its Esc closes zoom only, diagram stays.
+    if (doc.querySelector('.auto-story-zoom, .ds-overlay')) return;
     e.stopPropagation();
     api.close();
   };
@@ -602,26 +645,45 @@ function build(host, opts) {
   const onResize = () => { if (api.open) { layout(); cameraTo(selected, false); } };
   window.addEventListener('resize', onResize, { passive: true });
 
+  let invoker = null;
+  // Place preservation when the host sits above the viewport
+  // (opened deep in the article): compensate the layout shift on
+  // the first chapter heading at/below the viewport top.
+  const captureAnchor = () => {
+    if (host.getBoundingClientRect().top >= 0) return null;
+    for (const el of $$(doc, '[data-auto-story-heading], .ds-chapter')) {
+      const top = el.getBoundingClientRect().top;
+      if (top >= 0) return { el, top };
+    }
+    return null;
+  };
+  const restoreAnchor = (anchor) => {
+    if (!anchor?.el.isConnected) return;
+    const delta = anchor.el.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  };
   const api = {
     host, open: false,
-    openAt(chapter, land = false) {
+    openAt(chapter, land = false, invokerEl = null) {
+      if (invokerEl) invoker = invokerEl;
+      const anchor = api.open || land ? null : captureAnchor();
       host.hidden = false;
       host.classList.add('is-open');
       api.open = true;
       layout();
       const target = Number(chapter);
-      const idx = Number.isFinite(target) && target >= 1
+      const valid = Number.isFinite(target) && target >= 1;
+      const idx = valid
         ? Math.min(nodes.length - 1, Math.floor(target) - 1) : selected;
       cam.s = window.innerWidth < 640 ? 0.95 : 0.9;
-      select(idx, { camera: false });
+      select(idx, { camera: false, chapter: valid ? target : null });
       cameraTo(idx, false);
-      syncToggles(true);
-      // Deeplink lands the DIAGRAM in view (chapter-heading landing
-      // left it off-screen above — live defect); manual open keeps
-      // it in view too (companion reserve removal shifts layout).
-      // Companion pauses non-sticky while open, nothing covers it.
-      const hostTop = host.getBoundingClientRect().top;
-      if (land || hostTop < 56 || hostTop > window.innerHeight * 0.5) {
+      syncToggles(true, false); // select() already wrote the URL
+      restoreAnchor(anchor);
+      // Only a deeplink land scrolls the diagram into view; a
+      // manual open deep in the article preserves the reader's
+      // place (anchor compensation above), never yanks to the top.
+      if (land) {
         let cancelled = false;
         const onGesture = () => { cancelled = true; };
         window.addEventListener('wheel', onGesture, { passive: true, once: true });
@@ -641,17 +703,27 @@ function build(host, opts) {
       }
     },
     close() {
+      // Idempotent resync: a Close/Esc after any pressed/boot desync
+      // must still clear fill/aria/URL, never early-return stuck on.
+      if (!api.open) { syncToggles(false); return; }
+      const anchor = captureAnchor();
       stopReplay();
       api.open = false;
       host.classList.remove('is-open');
       host.hidden = true;
       syncToggles(false);
+      restoreAnchor(anchor);
+      const back = invoker?.isConnected && invoker.getClientRects().length
+        ? invoker
+        : $$(doc, '[data-living-diagram-toggle]').find((b) => b.getClientRects().length);
+      back?.focus({ preventScroll: true });
     },
     destroy() {
       stopReplay();
       cancelAnimationFrame(countRaf);
       window.removeEventListener('keydown', onEsc, true);
       window.removeEventListener('resize', onResize);
+      doc.removeEventListener('deh-chapter-change', onChapterChange);
       host.replaceChildren();
       host.classList.remove('is-open');
       host.hidden = true;
@@ -669,8 +741,11 @@ function build(host, opts) {
     // they can never overlap diagram toolbar/canvas/selected node or
     // the mode buttons/Hide on phone.
     doc.body.classList.toggle('deh-diagram-open', on);
+    // Boot class fills the toggle pre-engine; it must follow the
+    // real open state or the button stays filled after close.
+    doc.documentElement.classList.toggle('deh-boot-diagram', on);
     if (url) syncUrl(on);
-    doc.dispatchEvent(new CustomEvent('deh-living-diagram', { detail: { open: on } }));
+    doc.dispatchEvent(new CustomEvent('deh-living-diagram', { detail: { open: on, host } }));
   }
   layout();
   select(0, { camera: false });

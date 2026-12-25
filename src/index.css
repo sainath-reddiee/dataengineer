@@ -102,6 +102,10 @@
   --deh-ink-body: #33302B;
   --deh-ink-muted: #5E584F;
   --deh-ink-faint: #77705F;
+  /* Header bottom border: ink rule in light; in dark --deh-ink
+     inverts to cream, so the header needs its own token or the
+     rule glows. Header consumes var(--deh-header-border). */
+  --deh-header-border: #1B1A17;
   /* Legacy slate/blue + status ramps (tailwind.config.js), RGB triplets so
      opacity modifiers (bg-slate-800/50) keep working via <alpha-value>.
      Light = the inverted editorial values shipped before; html.dark below
@@ -187,6 +191,7 @@ html.dark {
   --deh-ink-body: #F1EBE2;
   --deh-ink-muted: #D8D1C4;
   --deh-ink-faint: #C4BDB0;
+  --deh-header-border: #3A352E;
   --deh-legacy-50: 246 241 232; /* #F6F1E8 */
   --deh-legacy-100: 241 235 226; /* #F1EBE2 */
   --deh-legacy-200: 228 222 211; /* #E4DED3 */
@@ -1637,7 +1642,10 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
   text-decoration: none;
 }
 
+/* Unscoped .article-code selectors included: zoom/diagram clones
+   live outside .article-content and must keep the dark panel. */
 .article-content .article-code-pre,
+.article-code .article-code-pre,
 .article-content .article-code pre {
   margin: 0;
   padding: 0.75rem 0 0.85rem;
@@ -1701,6 +1709,7 @@ html.js .article-code.is-long .article-code-expand {
 }
 
 .article-content .article-code-pre code,
+.article-code .article-code-pre code,
 .article-content .article-code pre code {
   display: block;
   width: max-content;
@@ -2411,7 +2420,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   .run-sql-btn,
   .wrap-code-btn,
   .article-code-expand {
-    min-height: 32px !important;
+    min-height: 44px !important;
     min-width: auto !important;
   }
 
@@ -2440,7 +2449,9 @@ ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 /* deh-tool-trim: code/tables never clip silently on phones */
 pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 @media (max-width: 640px) {
-  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
+  /* Generated code scrolls sideways (gutter sticky); wrapping it
+     here broke line rows. Bare pre still wraps. */
+  pre:not(.article-code-pre) { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
   table { max-width: 100%; }
 }
 

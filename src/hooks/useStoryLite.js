@@ -40,11 +40,25 @@ export function useStoryLite(refOrDeps, maybeDeps) {
  * the true value in aria-label and aria-hide the animated digits, so
  * assistive tech never hears an intermediate number.
  */
-export function useCountUp(target, duration = 900) {
+export function useCountUp(target, duration = 900, gateRef = null) {
   const safe = Number.isFinite(target) ? Math.round(target) : 0;
   const [shown, setShown] = useState(() => (motionOff() ? safe : 0));
   const fromRef = useRef(shown);
+  // Optional gate: below-fold counts wait until their row is seen
+  // (mount-time count-up finished long before the reader arrived).
+  const [gateOpen, setGateOpen] = useState(() => !gateRef
+    || typeof IntersectionObserver === 'undefined');
   useEffect(() => {
+    if (gateOpen) return undefined;
+    if (!gateRef?.current) { setGateOpen(true); return undefined; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setGateOpen(true); io.disconnect(); }
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+    io.observe(gateRef.current);
+    return () => io.disconnect();
+  }, [gateOpen, gateRef]);
+  useEffect(() => {
+    if (!gateOpen) return undefined;
     if (motionOff() || duration <= 0) {
       fromRef.current = safe;
       setShown(safe);
@@ -64,7 +78,7 @@ export function useCountUp(target, duration = 900) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [safe, duration]);
+  }, [safe, duration, gateOpen]);
   return shown;
 }
 

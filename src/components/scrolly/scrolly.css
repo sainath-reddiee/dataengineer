@@ -746,6 +746,8 @@ html.dark .deh-scrolly {
 .ds-mode{display:flex;align-items:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .ds-mode button{border:1px solid var(--ds-border);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
 .ds-mode button.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
+/* Tools-row Diagram toggle: same is-on fill as the mode bar. */
+.deh-scrolly .ds-toggle.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 .ds-mode-hint{font-size:12px;opacity:.65}
 .ds-anchor{display:block;height:0;scroll-margin-top:calc(var(--ds-header) + var(--ds-dots-live) + 12px)}
 /* Read: final state first — stages visible by default; .ds-pre (added by
@@ -780,10 +782,7 @@ html.dark .deh-scrolly {
 .ds-esc-hint{font-family:var(--font-mono,monospace);font-size:11px;color:var(--ds-faint);white-space:nowrap}
 @media (max-width:899px){.ds-esc-hint{display:none}}
 .ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;max-width:92vw;overflow-wrap:anywhere;text-align:center}
-.ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.ds-overlay-card{background:var(--ds-panel);color:inherit;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88svh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.ds-zoom-card{max-width:860px;font-size:1.08em}
-.ds-overlay-title{font:700 18px/1.3 inherit;margin:0 0 12px}
+/* Overlay geometry: final block at end of file. */
 .ds-map-row{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ds-border);padding:11px 4px;font:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage,.ds-read .ds-grid .ds-stage.ds-pre{opacity:1;transform:none;transition:none}}
 @media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-esc-hint,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}
@@ -803,7 +802,79 @@ body.deh-diagram-open .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:a
 /* Pre-hydration boot state for flagship mode buttons. */
 html.deh-boot-story .ds-mode button:first-child.is-on{background:transparent;border-color:var(--ds-border);color:inherit}
 html.deh-boot-story .ds-mode button:nth-child(2){background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
-html.deh-boot-diagram .ds-mode [data-living-diagram-toggle]{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
+html.deh-boot-diagram .ds-mode [data-living-diagram-toggle],html.deh-boot-diagram .ds-tools [data-living-diagram-toggle]{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 
+/* Read-mode per-stage tools live INSIDE the flex-column stage card:
+   .ds-tools' flex:1 1 100% (for the dots bar row) would claim the
+   card's full height here. Pin to natural height at the card top,
+   buttons natural width, right-aligned. */
+.ds-stage-tools{flex:0 0 auto;width:100%;justify-content:flex-end;padding:0 0 8px;margin:0}
+.ds-stage-tools .ds-toggle{flex:0 0 auto;padding:0 14px}
 .ds-tools .ds-toggle[aria-label="Hide story visual"],
 .ds-tools .ds-toggle[aria-label="Show story visual"]{flex:0 0 auto;padding:0 14px}
+
+/* ---- Static = Read geometry + boot/coarse/print residuals ----
+   The SSG static story (and any pre-engine render) is the Read
+   default: single column desktop, chapter -> stage mobile, no
+   58svh pacing. Keyed on :not(.ds-anim) so it holds even for
+   cached static HTML without .ds-read; Story geometry is the
+   engine's .ds-anim only. */
+@media (min-width:900px){
+  .deh-scrolly:not(.ds-anim) .ds-grid{display:block;max-width:44rem;margin-inline:auto}
+  .deh-scrolly:not(.ds-anim) .ds-chapter{min-height:0;padding:1.5rem 0 .25rem}
+  .deh-scrolly:not(.ds-anim) .ds-stage{min-height:0;margin:.6rem 0 1.5rem;padding:1rem 1.1rem}
+}
+@media (max-width:899px){
+  .deh-scrolly:not(.ds-anim) .ds-grid .ds-chapter{order:calc(var(--ds-i,0)*2)}
+  .deh-scrolly:not(.ds-anim) .ds-grid .ds-stage{order:calc(var(--ds-i,0)*2 + 1)}
+  .deh-scrolly:not(.ds-anim) .ds-chapter{min-height:0;padding:1.25rem 0 .25rem}
+  .deh-scrolly:not(.ds-anim) .ds-stage{min-height:0;margin:.5rem 0 1.25rem}
+}
+/* Diagram host boot reserve (mirrors auto-story.css): empty host
+   reserves final height; filled/closed host is engine-governed. */
+.deh-scrolly .living-diagram-host{--deh-diagram-reserve:668px}
+@media (max-width:640px){.deh-scrolly .living-diagram-host{--deh-diagram-reserve:660px}}
+.deh-scrolly .living-diagram-host.is-open:empty,
+html.deh-boot-diagram .deh-scrolly .living-diagram-host:empty{
+  display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve);
+}
+body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-dots,
+body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:auto}
+/* Print + focus: Read stages never print/tab in their pre state. */
+.ds-read .ds-grid .ds-stage:focus-within{opacity:1!important;transform:none!important;transition:none!important}
+@media print{
+  .deh-scrolly .ds-grid .ds-stage,.deh-scrolly .ds-chapter{
+    opacity:1!important;transform:none!important;min-height:0!important;
+  }
+  .deh-scrolly .living-diagram-host{display:none!important}
+}
+/* Coarse pointers: dots, tools and mode buttons are 44px. */
+@media (pointer:coarse){
+  .deh-scrolly .ds-dot{width:44px;min-width:44px;height:44px;min-height:44px}
+  .ds-mode button{min-height:44px}
+  .ds-tools .ds-toggle,.ds-tools-btn{height:44px;min-height:44px;max-height:44px}
+  .deh-scrolly .ds-toggle{min-height:44px}
+}
+
+/* ---- Zoom/map overlays (25 Dec: Close stranded at the bottom
+   under the stage). Header row pins title + 44px Close at the top;
+   body scrolls. Backdrop tap, Esc and focus trap are in the
+   engine. Stage loses its 300px min-height/centring in zoom so
+   the artifact starts at the top, compact. ---- */
+.ds-overlay{position:fixed;inset:0;z-index:95;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.ds-overlay-card{box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(100svh - 24px);overflow:hidden;background:var(--ds-panel);color:inherit;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.ds-zoom-card{max-width:920px}
+.ds-overlay-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ds-border)}
+.ds-overlay-title{flex:1 1 auto;min-width:0;margin:0;font:700 17px/1.3 inherit;overflow-wrap:anywhere}
+.deh-scrolly .ds-overlay-close{flex:none;min-width:44px;min-height:44px;height:44px;background:#a63d17;border-color:#a63d17;color:#fff}
+.ds-overlay-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px}
+.ds-zoom-card .ds-stage{min-height:0;margin:0;padding:1rem;justify-content:flex-start}
+.ds-zoom-card .ds-table{font-size:13px;line-height:1.5}
+.ds-zoom-card .ds-stage-title{font-size:13.5px}
+.ds-zoom-card .ds-stage-caption{font-size:14px;line-height:1.55}
+@media (max-width:640px){
+  .ds-overlay{padding:8px}
+  .ds-overlay-card{max-height:calc(100svh - 16px);border-radius:14px}
+  .ds-overlay-body{padding:10px}
+  .ds-zoom-card .ds-stage{padding:.8rem}
+}

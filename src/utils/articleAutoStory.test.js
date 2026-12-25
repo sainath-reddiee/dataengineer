@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   applyAutoStory,
+  applyAutoStoryBootState,
   extractAutoStory,
   numericTokens,
   renderAutoStoryShellHtml,
@@ -57,7 +58,12 @@ test('shell is complete without JS and clones carry no ids/buttons/links', () =>
   assert.match(shellHtml, /Chapter 01\/05/);
   assert.match(shellHtml, /All 5 chapters/);
   assert.equal((shellHtml.match(/data-auto-story-tick=/g) || []).length, 5);
-  assert.doesNotMatch(shellHtml, /<button[^>]*>Copy/);
+  // The stage clone carries no interactive bits; the shell's own
+  // tools Copy (data-auto-story-copy) is chrome, not clone content.
+  const artifact = shellHtml.match(/<div class="auto-story-artifact"[\s\S]*?<\/figure><\/div>/)?.[0] || '';
+  assert.ok(artifact, 'shell stage artifact present');
+  assert.doesNotMatch(artifact, /<button/);
+  assert.equal((shellHtml.match(/data-auto-story-copy/g) || []).length, 1);
   assert.doesNotMatch(shellHtml, /id="code-1"/);
   // Tagging: headings + artifact chapters only (beat chapter untagged).
   assert.equal((html.match(/data-auto-story-heading=/g) || []).length, 5);
@@ -126,4 +132,19 @@ test('countArtifacts: code/table figures are not figures', () => {
     + '<img src="/standalone.png">';
   assert.deepEqual(countArtifacts(html), { code: 1, tables: 1, figures: 2 });
   assert.deepEqual(countArtifacts('<p>plain</p>'), { code: 0, tables: 0, figures: 0 });
+});
+
+test('boot state flips shell to final Story/Diagram paint, idempotent', () => {
+  const { shellHtml } = applyAutoStory(ARTICLE);
+  const boot = applyAutoStoryBootState(shellHtml, { story: true, diagram: true });
+  assert.match(boot, /data-auto-mode="read" aria-pressed="false"/);
+  assert.match(boot, /data-auto-mode="story" aria-pressed="true" class="is-on"/);
+  assert.match(boot, /<aside class="auto-story is-story-open"/);
+  assert.match(boot, /data-living-diagram-toggle aria-pressed="true" class="is-on"/);
+  assert.match(boot, /<section class="living-diagram-host is-open" data-living-diagram-host aria-label/);
+  assert.equal(applyAutoStoryBootState(boot, { story: true, diagram: true }), boot);
+  assert.equal(applyAutoStoryBootState(shellHtml), shellHtml);
+  // Parser boot script never survives a re-extract (idempotent SSG).
+  const withScript = `${shellHtml}<script data-deh-boot-shell>flip()</script>`;
+  assert.doesNotMatch(stripAutoStory(withScript), /data-deh-boot-shell/);
 });

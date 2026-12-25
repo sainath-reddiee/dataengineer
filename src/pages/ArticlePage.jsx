@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- exports helpers/hooks alongside components on purpose */
 // src/pages/ArticlePage.jsx - ENHANCED WITH BREADCRUMBS, SEO, AND PHASE 4 READER POLISH
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, AlertCircle, RefreshCw } from 'lucide-react';
@@ -54,7 +54,7 @@ import { extractArticleChapters, injectChapterKickers } from '@/utils/articleSto
 // dynamic import after paint/idle below. A registered Tier 2/3 story
 // yields (registeredStory), announcements/sponsored stay plain.
 // See docs/storytelling-system.md (Tier auto-panel).
-import { applyAutoStory } from '@/utils/articleAutoStory';
+import { applyAutoStory, applyAutoStoryBootState } from '@/utils/articleAutoStory';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
@@ -386,7 +386,14 @@ function splitArticleHtmlAtScrolly(html, meta) {
       const end = sectionEnd + '</section>'.length;
       return {
         before: html.slice(0, start),
-        staticHtml: html.slice(start, end),
+        // Static = Read geometry (single column, chapter -> stage),
+        // even if this HTML came from an older SSG cache without it.
+        staticHtml: html.slice(start, end).replace(
+          /<section\b([^>]*\bdata-scrolly-story\b[^>]*)>/i,
+          (tag, attrs) => (/\bds-(?:read|anim)\b/.test(attrs)
+            ? tag
+            : `<section${attrs.replace(/\sclass="([^"]*)"/i, ' class="$1 ds-read"')}>`)
+        ),
         after: html.slice(end),
       };
     }
@@ -573,17 +580,44 @@ function loadScrolly(meta) {
 // must restore on mount, not at idle / near-viewport: the reader
 // asked for Story explicitly, and a late engine mount lands the
 // scroll/active chapter after layout has already settled elsewhere.
+// A chapter deeplink is a positive integer only: ?chapter=0/abc/-1
+// must not boot Story (the engine would clamp it to chapter 1 and
+// the reader lands in a mode they never asked for).
+const VALID_CHAPTER = /^[1-9]\d*$/;
 function storyRestoreUrgent() {
   if (typeof window === 'undefined') return false;
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'story') return true;
-    if (params.get('chapter')) return true;
+    if (VALID_CHAPTER.test(params.get('chapter') || '')) return true;
     if (params.get('diagram') === '1') return true; // Living Diagram deeplink
-    if (/#(?:chapter-|ds-[^#]*-ch-)\d+/.test(window.location.hash)) return true;
+    if (/#(?:chapter-|ds-[^#]*-ch-)[1-9]\d*/.test(window.location.hash)) return true;
     return params.get('mode') !== 'read'
       && window.localStorage.getItem('deh-story-mode') === 'story';
   } catch { return false; }
+}
+
+// Cold-load boot state for the regular shell, read from the same
+// URL/preference the head bootstrap used (plus its html classes and
+// the early-tap diagram flag). The shell string is flipped to its
+// final Story/Diagram paint before first React render, so Read
+// never flashes and the panel/host geometry is final (CLS 0).
+function autoStoryBootState() {
+  if (typeof window === 'undefined') return { story: false, diagram: false };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    let pref = null;
+    try { pref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
+    const story = mode === 'story'
+      || (mode !== 'read' && (VALID_CHAPTER.test(params.get('chapter') || '')
+        || /#chapter-[1-9]\d*/.test(window.location.hash)
+        || pref === 'story'));
+    const diagram = params.get('diagram') === '1'
+      || window.__dehDiagramWanted === true
+      || document.documentElement.classList.contains('deh-boot-diagram');
+    return { story, diagram };
+  } catch { return { story: false, diagram: false }; }
 }
 
 const ScrollyGate = ({ meta, staticHtml }) => {
@@ -1041,9 +1075,28 @@ const ArticlePage = () => {
   // a chunk failure keeps the static shell (ticks/prev/next anchors
   // and the all-chapters list still work) and must not trip the
   // stale-chunk reload. Cleanup unwires on route/content change.
-  const autoShellHtml = autoStory.shellHtml;
+  const autoShellHtml = useMemo(
+    () => applyAutoStoryBootState(autoStory.shellHtml, autoStoryBootState()),
+    // Re-read the URL on slug change: an SPA hop to a deeplinked
+    // article must boot in Story, not inherit the previous mode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [autoStory.shellHtml, slug]
+  );
   // Mode toggle renders above the prose (body column), not inside the
   // pointer-events:none host in the side margin; host keeps the panel.
+  // Boot diagram: body class drives companion-pause CSS; the SSG
+  // parser script sets it, the React shell flip cannot (string only).
+  useLayoutEffect(() => {
+    if (!autoShellHtml) return undefined;
+    const boot = autoStoryBootState();
+    if (boot.diagram) document.body.classList.add('deh-diagram-open');
+    return () => {
+      if (!document.querySelector('[data-living-diagram-host] .ld')) {
+        document.body.classList.remove('deh-diagram-open');
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoShellHtml, slug]);
   const autoAsideAt = autoShellHtml.indexOf('<aside');
   const autoModeBarHtml = autoAsideAt > 0 ? autoShellHtml.slice(0, autoAsideAt) : '';
   const autoPanelHtml = autoAsideAt > 0 ? autoShellHtml.slice(autoAsideAt) : autoShellHtml;
@@ -1132,7 +1185,14 @@ const ArticlePage = () => {
     };
   }, [slug, processedHtml, post?.title]);
 
-  const parkedSsgHtml = useSsgArticleFallback(slug);
+  const parkedSsgRaw = useSsgArticleFallback(slug);
+  // Parked SSG HTML paints before the post loads; flip its shell to
+  // boot state too (its parser script is inert via innerHTML).
+  const parkedSsgHtml = useMemo(
+    () => (parkedSsgRaw ? applyAutoStoryBootState(parkedSsgRaw, autoStoryBootState()) : parkedSsgRaw),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [parkedSsgRaw, slug]
+  );
   const [ladderHrefs, setLadderHrefs] = useState([]);
 
   if ((loading && !post) || ((error || !post) && parkedSsgHtml)) {
@@ -1322,10 +1382,12 @@ const ArticlePage = () => {
                   onClick={(event) => {
                     const btn = event.target.closest?.('[data-auto-mode]');
                     if (!btn) return;
+                    // Post-engine, engine delegation owns the switch
+                    // outright — mirroring here would double-write
+                    // pressed state/URL against the engine's own.
+                    if (document.querySelector('[data-auto-story-init]')) return;
                     // Pre-engine tap: flip pressed state now and
                     // persist; engine init applies the preference.
-                    // Post-engine, engine delegation owns the switch
-                    // (this handler only mirrors pressed state).
                     try { window.localStorage.setItem('deh-story-mode', btn.dataset.autoMode); } catch { /* private mode */ }
                     btn.parentElement?.querySelectorAll('[data-auto-mode]').forEach((b) => {
                       const on = b === btn;

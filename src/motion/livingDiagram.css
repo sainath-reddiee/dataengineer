@@ -63,3 +63,33 @@ html.dark .ld{--ld-rust:#e2a487}
 /* Mini-map: label takes its own row on phone so 44px circles never
    squeeze into ovals beside it. */
 @media (max-width:640px){.ld-minimap-label{flex:1 1 100%}}
+/* Card artifact code (25 Dec zoom audit): clone lives outside
+   .article-content, so it needs its own dark panel — same
+   #181715 + AA token palette as index.css .article-code.
+   Scrolls inside the card cap instead of clipping right/bottom;
+   gutter narrow, line rows compact (code white-space:normal
+   kills blank rows between line rows). */
+.ld-card-artifact{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:280px}
+.ld-card-artifact:has(>figure.article-code,>pre){padding:0;background:#181715;border-color:#2e2b26}
+.ld-card-artifact figure.article-code,.ld-card-artifact .article-code{width:100%;max-width:100%;margin:0;background:#181715;border:0;border-radius:0;overflow:hidden;color:#ece6db}
+.ld-card-artifact pre{margin:0;background:#181715;color:#ece6db;font-family:var(--font-mono,ui-monospace,monospace);font-size:12.5px;line-height:1.5;white-space:pre!important;overflow:auto!important;max-height:280px;scrollbar-width:thin;scrollbar-color:#57534a #181715}
+.ld-card-artifact pre:not(.article-code-pre){padding:12px 14px}
+.ld-card-artifact .article-code-pre{background:#181715;padding:.6rem 0}
+.ld-card-artifact pre code{display:block;width:max-content;min-width:100%;padding:0;background:transparent;color:#ece6db;font:inherit;white-space:pre}
+.ld-card-artifact .article-code-pre code,.ld-card-artifact pre:has(.article-code-line) code{white-space:normal}
+.ld-card-artifact .article-code-line{display:flex;align-items:baseline;width:max-content;min-width:100%;min-height:1.5em;line-height:1.5;padding-right:14px}
+.ld-card-artifact .article-code-gutter{display:block;position:sticky;left:0;z-index:1;flex:0 0 2.2rem;padding:0 .5rem 0 .35rem;background:#181715;color:#a8a090;border-right:1px solid rgba(250,248,244,.14);text-align:right;user-select:none;font-variant-numeric:tabular-nums}
+.ld-card-artifact .article-code-src{flex:0 0 auto;min-width:0;padding-left:.7rem;white-space:pre;color:#ece6db}
+.ld-card-artifact .tok-kw{color:#f0a47f;font-weight:500}
+.ld-card-artifact .tok-var{color:#e5c07b}
+.ld-card-artifact .tok-comment{color:#a39c8e;font-style:italic}
+.ld-card-artifact .tok-num{color:#c3a6e8}
+.ld-card-artifact .tok-key{color:#9cc7e8}
+.ld-card-artifact .tok-str{color:#a8d5a2}
+.ld-card-artifact .tok-flag{color:#e2a487}
+.ld-card-artifact .article-code-bar{margin:0;background:#22201c;color:#b8b0a2}
+.ld-card-artifact .article-code-lede,.ld-card-artifact .article-code-caption{margin:0;padding:.45rem .9rem;background:#1d1b18;color:#c8c0b3;font-size:12.5px;line-height:1.45;text-align:left}
+.ld-card-artifact table{width:max-content;min-width:100%;border-collapse:collapse;line-height:1.45}
+.ld-card-artifact th,.ld-card-artifact td{max-width:300px;padding:7px 9px;border:1px solid var(--ld-border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.ld .ld-card-artifact .article-code.is-long .article-code-pre{max-height:280px!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
+.ld-card-artifact .article-code.is-long::after{content:none!important}

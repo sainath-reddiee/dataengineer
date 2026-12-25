@@ -12,10 +12,15 @@ let searchPrefetched = false;
 const prefetchSearch = () => {
   if (searchPrefetched) return;
   searchPrefetched = true;
-  import('@/components/SearchModal').catch(() => {});
+  // On failure (dropped connection, stale chunk after a deploy) clear
+  // the flag so the next hover/focus retries instead of never again.
+  const retry = () => {
+    searchPrefetched = false;
+  };
+  import('@/components/SearchModal').catch(retry);
   import('@/lib/siteSearch')
     .then((mod) => mod.prefetchSiteSearchIndex())
-    .catch(() => {});
+    .catch(retry);
 };
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
@@ -121,6 +126,7 @@ const Header = () => {
   const sectionsRef = useRef(null);
   const sectionsTimeout = useRef(null);
   const menuButtonRef = useRef(null);
+  const sectionsButtonRef = useRef(null);
 
   const visibleSiteLinks = SITE_LINKS.filter(
     (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
@@ -137,10 +143,15 @@ const Header = () => {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setIsSearchOpen(true);
-      }
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      const target = event.target;
+      const editable =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (editable) return; // Ctrl-K belongs to the field/editor
+      event.preventDefault();
+      setIsSearchOpen(true);
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -154,6 +165,13 @@ const Header = () => {
     };
     const handleEscape = (event) => {
       if (event.key !== 'Escape') return;
+      // Panel unmounts on close: if focus was inside it, land back on
+      // the Sections button instead of dropping to <body>. Esc pressed
+      // elsewhere must not steal focus.
+      const panel = document.getElementById('sections-panel');
+      if (panel?.contains(document.activeElement)) {
+        sectionsButtonRef.current?.focus();
+      }
       setSectionsOpen(false);
       setMobileMenuOpen((open) => {
         if (open) menuButtonRef.current?.focus();
@@ -172,6 +190,7 @@ const Header = () => {
   useEffect(() => {
     setSectionsOpen(false);
     setMobileMenuOpen(false);
+    setIsSearchOpen(false);
     setHeaderHidden(false);
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
   }, [currentPath]);
@@ -194,7 +213,10 @@ const Header = () => {
       const delta = y - lastY;
       lastY = y;
       setHeaderElevated(y > 80);
-      if (y < 80 || headerLockedRef.current) {
+      const focusInside =
+        sectionsRef.current?.contains(document.activeElement) &&
+        document.activeElement !== document.body;
+      if (y < 80 || headerLockedRef.current || focusInside) {
         accumulated = 0;
         setHeaderHidden(false);
         return;
@@ -233,6 +255,8 @@ const Header = () => {
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
     sectionsTimeout.current = setTimeout(() => {
       sectionsTimeout.current = null;
+      const panel = document.getElementById('sections-panel');
+      if (panel?.contains(document.activeElement)) return;
       setSectionsOpen(false);
     }, 140);
   };
@@ -247,7 +271,8 @@ const Header = () => {
     <header
       ref={sectionsRef}
       onFocus={() => setHeaderHidden(false)}
-      className={`sticky top-0 z-40 border-b border-ink bg-paper transition-transform duration-[180ms] ease-out motion-reduce:transition-none ${
+      style={{ borderColor: 'var(--deh-header-border)' }}
+      className={`sticky top-0 z-40 border-b bg-paper transition-transform duration-[180ms] ease-out motion-reduce:transition-none ${
         headerHidden ? 'pointer-events-none -translate-y-full' : 'translate-y-0'
       } ${
         headerElevated && !headerHidden
@@ -349,6 +374,7 @@ const Header = () => {
 
           <div onMouseEnter={openSections} onMouseLeave={closeSections}>
             <button
+              ref={sectionsButtonRef}
               type="button"
               aria-expanded={isSectionsOpen}
               aria-haspopup="true"

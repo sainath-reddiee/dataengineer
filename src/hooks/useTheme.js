@@ -5,13 +5,21 @@ const STORAGE_KEY = 'deh-theme';
 // The same rule runs pre-paint in the <head> bootstrap of index.html and of
 // every SSG shell (scripts/generateStaticPagesIncremental.js) so there is
 // no light/dark flash — keep all three in sync.
-export function getStoredTheme() {
+// The explicit user choice only (null = follow the OS). Listeners
+// need the distinction: OS changes apply only while this is null.
+export function getExplicitTheme() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === 'dark' || stored === 'light') return stored;
   } catch {
-    /* private mode — fall through to the system preference */
+    /* private mode */
   }
+  return null;
+}
+
+export function getStoredTheme() {
+  const explicit = getExplicitTheme();
+  if (explicit) return explicit;
   if (typeof window !== 'undefined' && window.matchMedia) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'

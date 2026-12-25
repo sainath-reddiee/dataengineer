@@ -204,7 +204,7 @@ try {
 }
 hard(
   'SSG wired through auto-story extractor (shell bake + tagged html)',
-  /from\s*'\.\.\/src\/utils\/articleAutoStory\.js'/.test(ssg) && /auto\.shellHtml \+ auto\.html/.test(ssg)
+  /from\s*'\.\.\/src\/utils\/articleAutoStory\.js'/.test(ssg) && /auto\.shellHtml \+ (?:AUTO_STORY_BOOT_SCRIPT_HTML \+ )?auto\.html/.test(ssg)
 );
 hard(
   'ArticlePage wired through auto-story extractor with registry yield',

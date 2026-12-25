@@ -28,7 +28,7 @@
   --term-rust: #BC4B26;
   --term-teal: #267065;
   --term-amber: #96620F;
-  --term-green: #4C7A3F;
+  --term-green: #3F6B33;
   --term-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo,
     Consolas, monospace;
   position: relative;
@@ -150,9 +150,10 @@ button.deh-term-tab { cursor: pointer; }
   gap: 7px; padding: 6px 11px;
   border: 1px solid var(--term-line); border-radius: 8px;
   background: var(--term-ide); color: var(--term-ink);
-  font-family: var(--term-mono); font-size: 12px; cursor: pointer;
+  font-family: var(--term-mono); font-size: 12px; cursor: default;
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
+button.deh-term-copy { cursor: pointer; }
 .deh-term-copy:hover { border-color: var(--term-rust); }
 .deh-term-copy:focus-visible {
   outline: 3px solid var(--term-rust); outline-offset: 2px;
@@ -174,11 +175,12 @@ button.deh-term-tab { cursor: pointer; }
   gap: 7px; padding: 6px 12px;
   border: 1px solid var(--term-line); border-radius: 8px;
   background: var(--term-ide); color: var(--term-ink);
-  font-family: var(--term-mono); font-size: 12px; cursor: pointer;
+  font-family: var(--term-mono); font-size: 12px; cursor: default;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
+button.deh-term-run { cursor: pointer; }
 .deh-term-run:hover { border-color: var(--term-rust); }
 .deh-term-run:focus-visible {
   outline: 3px solid var(--term-rust); outline-offset: 2px;
@@ -376,4 +378,16 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
     animation: none !important;
   }
   .deh-term-copy, .deh-term-run, .deh-term-tab { transition: none; }
+}
+
+/* Mobile: long code/command lines scroll horizontally inside
+   their box instead of ellipsising away (hidden content). The
+   slot height is fixed, so this shifts nothing. pan-x+pan-y on
+   the scrollers lets the gesture scroll the line; tab swipe
+   still owns the tab bar/gutter. */
+@media (max-width:640px){
+  .deh-term-code{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;scrollbar-width:thin}
+  .deh-term-code-line{width:max-content;min-width:100%;overflow:visible;text-overflow:clip}
+  .deh-term-body{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;scrollbar-width:thin}
+  .deh-term-line{width:max-content;min-width:100%;overflow:visible;text-overflow:clip}
 }

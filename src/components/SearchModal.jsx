@@ -118,6 +118,7 @@ const SearchModal = ({ isOpen, onClose }) => {
   const panelRef = useRef(null);
   const listRef = useRef(null);
   const previouslyFocused = useRef(null);
+  const portalRef = useRef(null);
   const navigate = useNavigate();
 
   const ensureIndex = useCallback(() => {
@@ -146,6 +147,15 @@ const SearchModal = ({ isOpen, onClose }) => {
     setActiveIndex(0);
     setRecent(loadRecent());
     ensureIndex();
+    // aria-modal must be real: everything outside the portal goes
+    // inert so Tab/AT cannot reach the page behind the palette.
+    // (Captured above, before inert blurs the opener.)
+    const inerted = [];
+    for (const el of document.body.children) {
+      if (el === portalRef.current || el.inert) continue;
+      el.inert = true;
+      inerted.push(el);
+    }
     const focusTimer = setTimeout(() => inputRef.current?.focus(), 30);
     const { body, documentElement } = document;
     const previousBody = body.style.overflow;
@@ -154,6 +164,7 @@ const SearchModal = ({ isOpen, onClose }) => {
     documentElement.style.overflow = 'hidden';
     return () => {
       clearTimeout(focusTimer);
+      for (const el of inerted) el.inert = false;
       body.style.overflow = previousBody;
       documentElement.style.overflow = previousHtml;
       const target = previouslyFocused.current;
@@ -183,6 +194,20 @@ const SearchModal = ({ isOpen, onClose }) => {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
+
+  // Refocus guard: if focus somehow lands outside the panel while
+  // open (element added after the inert pass, browser chrome return),
+  // pull it back to the input instead of stranding it behind the veil.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onFocusIn = (event) => {
+      const panel = panelRef.current;
+      if (!panel || panel.contains(event.target)) return;
+      inputRef.current?.focus();
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [isOpen]);
 
   const searching = query.trim().length >= 2;
 
@@ -226,7 +251,17 @@ const SearchModal = ({ isOpen, onClose }) => {
   );
 
   const flatItems = searching ? result?.flat || [] : idleItems;
-  const activeItem = flatItems[Math.min(activeIndex, Math.max(flatItems.length - 1, 0))];
+  // Clamp: results can shrink under a stale index (recent cleared,
+  // index landing) — aria-activedescendant must never name a row
+  // that is not rendered.
+  const clampedIndex = flatItems.length
+    ? Math.min(activeIndex, flatItems.length - 1)
+    : 0;
+  const activeItem = flatItems[clampedIndex];
+
+  useEffect(() => {
+    if (activeIndex > clampedIndex) setActiveIndex(clampedIndex);
+  }, [activeIndex, clampedIndex]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -240,7 +275,7 @@ const SearchModal = ({ isOpen, onClose }) => {
     listRef.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex, flatItems.length]);
+  }, [clampedIndex, flatItems.length]);
 
   const go = useCallback(
     (item) => {
@@ -263,13 +298,16 @@ const SearchModal = ({ isOpen, onClose }) => {
   const onInputKeyDown = (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActiveIndex((prev) => Math.min(prev + 1, Math.max(flatItems.length - 1, 0)));
+      setActiveIndex(Math.min(clampedIndex + 1, Math.max(flatItems.length - 1, 0)));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActiveIndex((prev) => Math.max(prev - 1, 0));
-    } else if (event.key === 'Enter' && activeItem) {
+      setActiveIndex(Math.max(clampedIndex - 1, 0));
+    } else if (event.key === 'Enter') {
       event.preventDefault();
-      go(activeItem);
+      // One typed character is not a search yet: Enter must not open
+      // a recent/popular row the user never asked for.
+      if (query.trim().length === 1) return;
+      if (activeItem) go(activeItem);
     }
     // Escape lives in onPanelKeyDown so it closes from anywhere in the
     // panel (chips, clear, close button), not just the input.
@@ -285,16 +323,19 @@ const SearchModal = ({ isOpen, onClose }) => {
       return;
     }
     if (event.key !== 'Tab' || !panelRef.current) return;
-    const focusables = panelRef.current.querySelectorAll(
-      'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-    );
+    const focusables = [
+      ...panelRef.current.querySelectorAll(
+        'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+      ),
+    ].filter((el) => el.getClientRects().length > 0);
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    const inside = panelRef.current.contains(document.activeElement);
+    if (event.shiftKey && (!inside || document.activeElement === first)) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+    } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
       event.preventDefault();
       first.focus();
     }
@@ -321,7 +362,9 @@ const SearchModal = ({ isOpen, onClose }) => {
   const showError = indexState.status === 'error';
   const showEmpty = searching && indexState.status === 'ready' && result && result.flat.length === 0;
   const liveMessage = !searching
-    ? ''
+    ? query.trim().length === 1
+      ? 'Type one more character to search'
+      : ''
     : showLoading
       ? 'Loading search index'
       : showEmpty
@@ -332,7 +375,7 @@ const SearchModal = ({ isOpen, onClose }) => {
 
   const renderRow = (item, index) => {
     const Icon = SECTION_ICON[item.section] || FileText;
-    const active = index === activeIndex;
+    const active = index === clampedIndex;
     return (
       <div
         key={`${item.href}-${index}`}
@@ -342,6 +385,7 @@ const SearchModal = ({ isOpen, onClose }) => {
         data-active={active}
         onMouseEnter={() => setActiveIndex(index)}
         onMouseDown={(event) => {
+          if (event.button !== 0) return; // right/middle click is not a pick
           event.preventDefault();
           go(item);
         }}
@@ -375,7 +419,7 @@ const SearchModal = ({ isOpen, onClose }) => {
   let flatCursor = -1;
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000]">
+    <div ref={portalRef} className="fixed inset-0 z-[10000]">
       <style>{`@keyframes deh-search-in{from{opacity:0;transform:translateY(10px) scale(0.99)}to{opacity:1;transform:none}}@keyframes deh-veil-in{from{opacity:0}to{opacity:1}}`}</style>
       <div
         className="absolute inset-0 bg-[rgba(27,26,23,0.55)] backdrop-blur-[2px] motion-safe:animate-[deh-veil-in_260ms_ease-out]"
@@ -402,7 +446,7 @@ const SearchModal = ({ isOpen, onClose }) => {
               aria-controls={listboxRendered ? 'deh-search-listbox' : undefined}
               aria-autocomplete="list"
               aria-activedescendant={
-                listboxRendered && activeItem ? `deh-search-option-${activeIndex}` : undefined
+                listboxRendered && activeItem ? `deh-search-option-${clampedIndex}` : undefined
               }
               aria-label="Search articles, tools, glossary and more"
               value={query}
@@ -538,7 +582,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                 {result.groups.map((group) => (
                   <div key={group.section} role="group" aria-label={SECTION_LABEL[group.section]}>
                     {section === 'all' && (
-                      <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
+                      <p aria-hidden="true" className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
                         {SECTION_LABEL[group.section]}
                       </p>
                     )}
@@ -553,26 +597,31 @@ const SearchModal = ({ isOpen, onClose }) => {
 
             {!searching && !showError && (
               <div className="py-1.5">
+                {/* Recent header + Clear sit OUTSIDE the listbox: a
+                    button inside role=listbox is invalid and unreachable
+                    in the combobox pattern. Visuals unchanged. */}
+                {recent.length > 0 && (
+                  <div className="flex items-center justify-between px-3 pb-1 pt-3 sm:px-4">
+                    <p aria-hidden="true" className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Recent
+                    </p>
+                    <button
+                      type="button"
+                      onClick={clearRecent}
+                      className="inline-flex min-h-11 items-center rounded px-2 py-2 text-[11px] font-medium text-ink-faint hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
                 <div id="deh-search-listbox" role="listbox" aria-label="Recent and popular">
                   {recent.length > 0 && (
                     <div role="group" aria-label="Recent">
-                      <div className="flex items-center justify-between px-3 pb-1 pt-3 sm:px-4">
-                        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500">
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Recent
-                        </p>
-                        <button
-                          type="button"
-                          onClick={clearRecent}
-                          className="inline-flex min-h-11 items-center rounded px-2 py-2 text-[11px] font-medium text-ink-faint hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
-                        >
-                          Clear
-                        </button>
-                      </div>
                       {idleItems.slice(0, recent.length).map((item, i) => renderRow(item, i))}
                     </div>
                   )}
                   <div role="group" aria-label="Popular">
-                    <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
+                    <p aria-hidden="true" className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
                       <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" /> Popular
                     </p>
                     {idleItems.slice(recent.length).map((item, i) => renderRow(item, recent.length + i))}
