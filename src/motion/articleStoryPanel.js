@@ -120,6 +120,8 @@ export function initArticleStoryPanel(root, opts = {}) {
   };
   const pref = readPref();
   applyCollapsed(pref ? pref !== 'open' : window.innerWidth < 1180);
+  let mode = 'read';
+  const modeBar = doc.querySelector('[data-auto-mode-bar]');
 
   const total = headings.length;
   const artifacts = new Map($$(doc, '[data-auto-story-stage]')
@@ -275,7 +277,7 @@ export function initArticleStoryPanel(root, opts = {}) {
   // sits below the sticky sheet on narrow widths (panel bottom) and
   // at 38% viewport for the desktop side panel.
   function sweep() {
-    if (destroyed || panel.classList.contains('is-hidden')) return;
+    if (destroyed || mode !== 'story' || panel.classList.contains('is-hidden')) return;
     if (performance.now() < suppressUntil) return;
     const panelRect = panel.getBoundingClientRect();
     const stickySheet = window.innerWidth < 1180;
@@ -306,7 +308,7 @@ export function initArticleStoryPanel(root, opts = {}) {
   // sheet. The engine owns the live value (collapse/hide change it);
   // auto-story.css carries the static defaults for no-JS anchors.
   function syncOffset() {
-    const sheet = window.innerWidth < 1180 && !panel.classList.contains('is-hidden');
+    const sheet = mode === 'story' && window.innerWidth < 1180 && !panel.classList.contains('is-hidden');
     const offset = sheet
       ? panel.getBoundingClientRect().height + 72
       : 96;
@@ -342,10 +344,17 @@ export function initArticleStoryPanel(root, opts = {}) {
       queueSweep();
       return;
     }
-    if (event.target.closest?.('[data-auto-story-hide]')) {
-      panel.classList.add('is-hidden');
-      writePref('closed');
-      syncOffset();
+    if (event.target.closest?.('[data-auto-story-hide],[data-auto-story-exit]')) {
+      applyMode('read', { preserve: true });
+      return;
+    }
+    const tool = event.target.closest?.('[data-auto-story-replay],[data-auto-story-zoom],[data-auto-story-copy],[data-auto-story-run],[data-auto-story-share]');
+    if (tool) {
+      if (tool.hasAttribute('data-auto-story-replay')) goTo(1, event);
+      else if (tool.hasAttribute('data-auto-story-run')) { const n = current; current = 0; setActive(n, { announce: true }); }
+      else if (tool.hasAttribute('data-auto-story-zoom')) openZoom();
+      else if (tool.hasAttribute('data-auto-story-copy')) copyStage();
+      else shareChapter();
       return;
     }
     const nav = event.target.closest?.('[data-auto-story-prev],[data-auto-story-next]');
@@ -364,9 +373,131 @@ export function initArticleStoryPanel(root, opts = {}) {
   };
   panel.addEventListener('click', onPanelClick);
 
+
+  function toast(text) {
+    let el = doc.querySelector('.auto-story-toast');
+    if (!el) { el = doc.createElement('p'); el.className = 'auto-story-toast'; el.setAttribute('role', 'status'); doc.body.append(el); }
+    el.textContent = text;
+    el.classList.add('is-on');
+    setTimeout(() => el.classList.remove('is-on'), 2600);
+  }
+  function shareChapter() {
+    const url = `${window.location.origin}${window.location.pathname}?mode=story#chapter-${current}`;
+    (navigator.clipboard?.writeText(url) || Promise.reject())
+      .then(() => toast('Chapter link copied')).catch(() => toast(url));
+  }
+  function copyStage() {
+    const layer = stageBox.querySelector('.auto-story-layer.is-active');
+    (navigator.clipboard?.writeText(layer?.innerText || '') || Promise.reject())
+      .then(() => toast('Stage copied')).catch(() => toast('Copy unavailable'));
+  }
+  let zoomEl = null;
+  function openZoom() {
+    closeZoom();
+    zoomEl = doc.createElement('div');
+    zoomEl.className = 'auto-story-zoom';
+    zoomEl.setAttribute('role', 'dialog');
+    zoomEl.setAttribute('aria-modal', 'true');
+    const card = doc.createElement('div');
+    card.className = 'auto-story-zoom-card';
+    const layer = stageBox.querySelector('.auto-story-layer.is-active');
+    if (layer) card.append(sanitizeClone(layer));
+    const close = doc.createElement('button');
+    close.type = 'button'; close.textContent = 'Close (Esc)';
+    close.addEventListener('click', closeZoom);
+    card.append(close);
+    zoomEl.append(card);
+    zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) closeZoom(); });
+    doc.body.append(zoomEl);
+  }
+  function closeZoom() { zoomEl?.remove(); zoomEl = null; }
+  function applyMode(next, { preserve = false } = {}) {
+    mode = next;
+    panel.classList.toggle('is-story-open', next === 'story');
+    panel.classList.toggle('is-hidden', next !== 'story');
+    doc.body.classList.toggle('deh-story-mode', next === 'story');
+    try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
+    modeBar?.querySelectorAll('[data-auto-mode]').forEach((btn) => {
+      const on = btn.dataset.autoMode === next;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    syncOffset();
+    if (next === 'story') { applyCollapsed(false); setActive(current, { instant: true }); queueSweep(); }
+    else if (preserve) headings[current - 1]?.scrollIntoView({ block: 'start' });
+  }
+  const onModeClick = (event) => {
+    const btn = event.target.closest?.('[data-auto-mode]');
+    if (btn) applyMode(btn.dataset.autoMode, { preserve: btn.dataset.autoMode === 'read' });
+  };
+  modeBar?.addEventListener('click', onModeClick);
+  const onKey = (event) => {
+    if (event.key !== 'Escape') return;
+    if (zoomEl) closeZoom();
+    else if (mode === 'story') applyMode('read', { preserve: true });
+  };
+  window.addEventListener('keydown', onKey);
+
+
+  const inlineStages = $$(doc, '[data-inline-stage]');
+  const stageIO = typeof IntersectionObserver !== 'undefined' && !motionOff()
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            stageIO.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18 })
+    : null;
+  for (const stage of inlineStages) {
+    stage.classList.add('inline-stage');
+    const bar = doc.createElement('span');
+    bar.className = 'inline-stage-bar';
+    const label = doc.createElement('span');
+    label.textContent = `Stage ${pad2(Number(stage.dataset.inlineStage) || 0)} · ${KIND_LABEL[stage.dataset.autoStoryKind] || 'Stage'}`;
+    const replay = doc.createElement('button');
+    replay.type = 'button'; replay.textContent = '↻ Replay';
+    replay.addEventListener('click', () => {
+      stage.classList.remove('is-inview');
+      void stage.offsetHeight;
+      stage.classList.add('is-inview');
+    });
+    const zoom = doc.createElement('button');
+    zoom.type = 'button'; zoom.textContent = '⤢ Zoom';
+    zoom.addEventListener('click', () => {
+      closeZoom();
+      zoomEl = doc.createElement('div');
+      zoomEl.className = 'auto-story-zoom';
+      zoomEl.setAttribute('role', 'dialog');
+      const card = doc.createElement('div');
+      card.className = 'auto-story-zoom-card';
+      card.append(sanitizeClone(stage));
+      const close = doc.createElement('button');
+      close.type = 'button'; close.textContent = 'Close (Esc)';
+      close.addEventListener('click', closeZoom);
+      card.append(close);
+      zoomEl.append(card);
+      zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) closeZoom(); });
+      doc.body.append(zoomEl);
+    });
+    bar.append(label, replay, zoom);
+    stage.prepend(bar);
+    if (stageIO) { stage.classList.add('stage-armed'); stageIO.observe(stage); }
+    else stage.classList.add('is-inview');
+  }
+
   syncChrome(current);
+  const params = new URLSearchParams(window.location.search);
+  let modePref = null;
+  try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
+  const hashMatch = window.location.hash.match(/#chapter-(\d+)/);
+  if (hashMatch) current = Math.min(total, Math.max(1, Number(hashMatch[1]) || 1));
+  applyMode(params.get('mode') === 'story' || (params.get('mode') !== 'read' && modePref === 'story') ? 'story' : 'read');
+  if (hashMatch && mode === 'story') {
+    setTimeout(() => headings[current - 1]?.scrollIntoView({ block: 'start' }), 300);
+  }
   syncOffset();
-  queueSweep();
 
   return () => {
     destroyed = true;
@@ -374,6 +505,12 @@ export function initArticleStoryPanel(root, opts = {}) {
     window.removeEventListener('scroll', queueSweep);
     window.removeEventListener('resize', queueSweep);
     panel.removeEventListener('click', onPanelClick);
+    modeBar?.removeEventListener('click', onModeClick);
+    window.removeEventListener('keydown', onKey);
+    stageIO?.disconnect();
+    closeZoom();
+    doc.body.classList.remove('deh-story-mode');
+    panel.classList.remove('is-story-open');
     clearTimeout(morphTimer);
     panel.classList.remove('is-enhanced', 'is-collapsed', 'is-hidden');
     delete panel.dataset.autoStoryInit;

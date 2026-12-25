@@ -431,3 +431,21 @@ visible and selectable.
 | Kill switch | `SCROLLY_ENABLED=false` reverts every tier-2/3 article to plain (SSG injects nothing, React loads nothing, strip hides); mini outside 2–3 chapters and unknown slugs resolve to `null` | registry unit check |
 | Homepage strip | Flagship only; a mini never appears even with strip fields present, and a flagship already on the front page is excluded | registry unit check + I12 |
 | Fallback | Missing JSON / renamed anchor / malformed story → warning + plain article, publish never blocked | SSG code paths above |
+
+## B+C hybrid (owner pick, 25 Dec 2026)
+
+Supersedes the always-on sticky panel and the collapsible-peek redesign:
+
+- **B — Inline Chapter Stages (default everywhere).** Zero sticky panel.
+  Each chapter's artifact is tagged `data-inline-stage` and renders as an
+  inline stage card in the prose flow, animating once on enter (row/list
+  stagger, replay + zoom per stage). 3px reading progress hairline;
+  desktop margin TOC rail. Future posts inherit automatically from the
+  extractor; prose is never covered, so the black-visual class of bug is
+  eliminated in the default path.
+- **C — Story/Read toggle (flagship/mini + auto-story articles).**
+  ▤ Read is the clean default; ✦ Story is explicit opt-in and only then
+  mounts the Concept-8 single sticky morphing stage. Esc exits with place
+  preserved, `?mode=story#chapter-N` share links land in Story at that
+  chapter, preference remembered (`deh-story-mode`), chapter map,
+  prev/next, replay, zoom, copy/run and count-ups in Story.

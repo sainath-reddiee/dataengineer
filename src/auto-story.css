@@ -598,3 +598,35 @@ html.dark .auto-story { --as-rust: #e2a487; }
   /* The article is complete without its companion. */
   .auto-story { display: none !important; }
 }
+
+/* B+C hybrid (owner pick 25 Dec): Read default = inline stages, zero
+   sticky panel. Story opt-in reveals the morphing companion. */
+.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+html.js .auto-mode-bar{display:flex}
+.auto-mode-bar button{border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
+.auto-mode-bar button.is-on{background:#b4552d;border-color:#b4552d;color:#fff}
+.auto-mode-hint{font-size:12px;opacity:.65}
+html.js .auto-story:not(.is-story-open){display:none}
+.auto-story-tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--auto-line,#e7e0d4)}
+.auto-story-tools button{border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:600 12px/1.2 inherit;cursor:pointer;min-height:32px}
+.auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
+.auto-story-toast.is-on{opacity:1}
+.auto-story-zoom{position:fixed;inset:0;z-index:97;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.auto-story-zoom-card{background:var(--auto-card,#fffdf8);color:inherit;border-radius:16px;padding:20px;max-width:860px;width:100%;max-height:88svh;overflow:auto;font-size:1.06em}
+.auto-story-zoom-card>button{margin-top:14px;border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;cursor:pointer;font:600 13px/1 inherit}
+/* Inline stage card (B): the artifact itself, final geometry reserved. */
+.inline-stage{position:relative;border:1px solid var(--auto-line,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--auto-card,rgba(255,253,248,.55));max-width:100%;overflow-x:auto}
+.inline-stage-bar{display:flex;align-items:center;gap:8px;font:700 11px/1.4 inherit;letter-spacing:.08em;text-transform:uppercase;color:#b4552d;margin-bottom:10px}
+.inline-stage-bar button{margin-left:auto;border:1px solid var(--auto-line,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:600 11px/1.2 inherit;cursor:pointer;text-transform:none;letter-spacing:0;min-height:28px}
+.inline-stage-bar button+button{margin-left:0}
+.inline-stage.stage-armed:not(.is-inview) tbody tr,.inline-stage.stage-armed:not(.is-inview) li{opacity:0;transform:translateY(8px)}
+.inline-stage.is-inview tbody tr,.inline-stage.is-inview li{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.inline-stage.is-inview tbody tr:nth-child(2){transition-delay:.12s}
+.inline-stage.is-inview tbody tr:nth-child(3){transition-delay:.24s}
+.inline-stage.is-inview tbody tr:nth-child(4){transition-delay:.36s}
+.inline-stage.is-inview tbody tr:nth-child(5){transition-delay:.48s}
+.inline-stage.is-inview tbody tr:nth-child(n+6){transition-delay:.6s}
+@media (prefers-reduced-motion: reduce){.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important}}
+.inline-stage-bar{flex-wrap:nowrap}
+.inline-stage-bar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inline-stage-bar button{height:28px;min-height:28px;padding:0 10px;border-radius:999px;width:auto;flex:none}

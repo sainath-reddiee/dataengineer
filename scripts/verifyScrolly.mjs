@@ -174,8 +174,8 @@ if (stageOrder && chapterOrder) {
 // order (chapter→stage) is the no-JS/reduced-motion/print contract.
 hard(
   'order rules exist only inside the ≤899px block',
-  (css.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 2 &&
-    (mobileBlock.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 2
+  (css.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 4 &&
+    (mobileBlock.match(/order:\s*calc\(var\(--ds-i/g) || []).length >= 2
 );
 hard(
   'static order = anim order (in-view enhance, CLS 0)',

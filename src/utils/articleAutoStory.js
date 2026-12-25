@@ -86,8 +86,9 @@ const SKIP_TAGS = new Set([
  */
 export function stripAutoStory(html) {
   return String(html || '')
+    .replace(/<div\b[^>]*\bdata-auto-mode-bar\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
     .replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>[\s\S]*?<\/aside>\s*/gi, '')
-    .replace(/\sdata-auto-story-(?:stage|kind|heading)\s*=\s*["'][^"']*["']/gi, '');
+    .replace(/\sdata-(?:auto-story-(?:stage|kind|heading)|inline-stage)\s*=\s*["'][^"']*["']/gi, '');
 }
 
 /**
@@ -388,7 +389,7 @@ export function tagAutoStoryArtifacts(html, story) {
       const tagEnd = base.indexOf('>', at);
       const tagName = (base.slice(at + 1, tagEnd).match(/^[a-z][a-z0-9-]*/i) || [''])[0];
       inserts.push([at + 1 + tagName.length,
-        ` data-auto-story-stage="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
+        ` data-auto-story-stage="${chapter.number}" data-inline-stage="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
     }
   }
   let out = base;
@@ -450,7 +451,11 @@ export function renderAutoStoryShellHtml(story) {
     + `<span class="auto-story-all-index">${pad2(c.number)}</span>`
     + `<span class="auto-story-all-label">${escapeHtmlText(c.heading)}</span></a></li>`
   )).join('');
-  return `<aside class="auto-story" data-auto-story data-auto-story-total="${total}" data-auto-story-current="1" aria-label="Article story companion">`
+  const modeBar = '<div class="auto-mode-bar" data-auto-mode-bar role="group" aria-label="Reading mode">'
+    + '<button type="button" data-auto-mode="read" aria-pressed="true" class="is-on">▤ Read</button>'
+    + '<button type="button" data-auto-mode="story" aria-pressed="false">✦ Story</button>'
+    + '<span class="auto-mode-hint">Inline stages · Story pins a morphing stage</span></div>';
+  return modeBar + `<aside class="auto-story" data-auto-story data-auto-story-total="${total}" data-auto-story-current="1" aria-label="Article story companion">`
     + '<div class="auto-story-head">'
     + '<p class="auto-story-kicker">Story companion</p>'
     + `<p class="auto-story-bar-title" data-auto-story-bar-title>${escapeHtmlText(first.heading)}</p>`
@@ -464,6 +469,14 @@ export function renderAutoStoryShellHtml(story) {
     + `<a class="auto-story-prev is-disabled" data-auto-story-prev href="#${escapeHtmlText(first.id)}" aria-disabled="true"><span aria-hidden="true">←</span> Prev</a>`
     + `<details class="auto-story-all"><summary>All ${total} chapters</summary><ol>${all}</ol></details>`
     + `<a class="auto-story-next" data-auto-story-next href="#${escapeHtmlText(chapters[1].id)}">Next <span aria-hidden="true">→</span></a>`
+    + '</div>'
+    + '<div class="auto-story-tools">'
+    + '<button type="button" data-auto-story-replay>↻ Replay</button>'
+    + '<button type="button" data-auto-story-zoom>⤢ Zoom</button>'
+    + '<button type="button" data-auto-story-copy>Copy</button>'
+    + '<button type="button" data-auto-story-run>▶ Run</button>'
+    + '<button type="button" data-auto-story-share>⧉ Share chapter</button>'
+    + '<button type="button" data-auto-story-exit>✕ Exit story</button>'
     + '</div>'
     + '<p class="auto-story-live" data-auto-story-live aria-live="polite"></p>'
     + '</aside>';

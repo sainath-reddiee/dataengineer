@@ -155,11 +155,18 @@ export default function ScrollyStory({ story }) {
   // Mobile starts as a slim peek bar (dots + chapter + Show visual);
   // desktop side panel starts open. The reader's choice is remembered.
   const [panelOpen, setPanelOpen] = useState(true);
+  // B+C: Read default inline; Story opt-in sticky morph.
+  const [mode, setMode] = useState('read');
+  const [mapOpen, setMapOpen] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+  const [shareNote, setShareNote] = useState('');
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const jumpLockRef = useRef(null);
   const valid = isValidStory(story);
   const chapters = valid ? story.chapters : [];
+  const storyActive = enhanced && mode === 'story';
 
   const setActiveBoth = (index) => {
     if (activeRef.current === index) return;
@@ -181,6 +188,20 @@ export default function ScrollyStory({ story }) {
     let pref = null;
     try { pref = window.localStorage.getItem('deh-story-panel'); } catch { /* private mode */ }
     setPanelOpen(pref ? pref === 'open' : !window.matchMedia('(max-width: 899px)').matches);
+    const params = new URLSearchParams(window.location.search);
+    let modePref = null;
+    try { modePref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
+    const urlMode = params.get('mode');
+    if (urlMode === 'story' || (urlMode !== 'read' && modePref === 'story')) setMode('story');
+    const hashMatch = window.location.hash.match(/#(?:chapter-|ds-[^#]*-ch-)(\d+)/);
+    if (hashMatch) {
+      const idx = Math.min(chapters.length - 1, Math.max(0, Number(hashMatch[1]) - 1));
+      activeRef.current = idx;
+      setActive(idx);
+      if (urlMode === 'story') {
+        window.setTimeout(() => chapterRefs.current[idx]?.scrollIntoView({ block: 'start' }), 350);
+      }
+    }
     setEnhanced(true);
     const onMotionChange = (event) => {
       setReducedMotion(event.matches);
@@ -201,7 +222,7 @@ export default function ScrollyStory({ story }) {
   // sized as 42svh minus it, so dots+sheet always total ~42svh however
   // the full chapter title wraps.
   useEffect(() => {
-    if (!enhanced || !sectionRef.current) return undefined;
+    if (!storyActive || !sectionRef.current) return undefined;
     const section = sectionRef.current;
     const header = [...document.querySelectorAll('header')].find(
       (el) => !section.contains(el) && /(^|\s)sticky(\s|$)/.test(el.className || '')
@@ -239,7 +260,7 @@ export default function ScrollyStory({ story }) {
       section.style.removeProperty('--ds-top');
       section.style.removeProperty('--ds-dots-live');
     };
-  }, [enhanced]);
+  }, [storyActive]);
 
   // Active chapter from chapter positions. An IntersectionObserver on the
   // chapters plus an rAF-throttled scroll/resize sweep both run the same
@@ -263,7 +284,7 @@ export default function ScrollyStory({ story }) {
       }
       const mobile = window.matchMedia('(max-width: 899px)').matches;
       let line = window.innerHeight * 0.52;
-      if (enhanced && panelOpen && mobile && stageWrapRef.current) {
+      if (storyActive && panelOpen && mobile && stageWrapRef.current) {
         line = stageWrapRef.current.getBoundingClientRect().bottom + 140;
       }
       let next = 0;
@@ -303,12 +324,12 @@ export default function ScrollyStory({ story }) {
       window.removeEventListener('touchmove', cancelLock);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valid, enhanced, panelOpen, chapters.length]);
+  }, [valid, storyActive, panelOpen, chapters.length]);
 
   // KPI count-up on the active layer only (never under reduced motion:
   // the final value is already the rendered text).
   useEffect(() => {
-    if (!enhanced || reducedMotion || !sectionRef.current) return undefined;
+    if (!storyActive || reducedMotion || !sectionRef.current) return undefined;
     const stage = sectionRef.current.querySelector(
       `.ds-stage-layer[data-ds-index="${active}"]`
     );
@@ -346,7 +367,75 @@ export default function ScrollyStory({ story }) {
       document.removeEventListener('visibilitychange', onVisibility);
       finish();
     };
-  }, [enhanced, reducedMotion, active]);
+  }, [storyActive, reducedMotion, active, replayKey]);
+
+
+  const setModePersist = (next) => {
+    setMode(next);
+    if (next === 'story') setPanelOpen(true);
+    try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
+  };
+  const exitStory = () => {
+    const idx = activeRef.current;
+    setModePersist('read');
+    setMapOpen(false);
+    setZoomOpen(false);
+    window.requestAnimationFrame(() => {
+      chapterRefs.current[idx]?.scrollIntoView({ block: 'start' });
+    });
+  };
+  const shareChapter = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?mode=story#chapter-${activeRef.current + 1}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareNote('Link copied');
+    } catch {
+      setShareNote(url);
+    }
+    window.setTimeout(() => setShareNote(''), 2600);
+  };
+  const copyStage = async () => {
+    const stage = stageWrapRef.current?.querySelector(`.ds-stage-layer[data-ds-index="${activeRef.current}"]`);
+    try {
+      await navigator.clipboard.writeText(stage?.innerText || '');
+      setShareNote('Stage copied');
+    } catch { setShareNote('Copy unavailable'); }
+    window.setTimeout(() => setShareNote(''), 2600);
+  };
+
+  // Esc exits Story (place preserved); overlays close first.
+  useEffect(() => {
+    if (!storyActive) return undefined;
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      if (zoomOpen) setZoomOpen(false);
+      else if (mapOpen) setMapOpen(false);
+      else exitStory();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyActive, zoomOpen, mapOpen]);
+
+  // Read mode inline stages animate once on enter (B system).
+  useEffect(() => {
+    if (!enhanced || mode !== 'read' || !sectionRef.current) return undefined;
+    const stages = [...sectionRef.current.querySelectorAll('.ds-grid .ds-stage')];
+    if (!('IntersectionObserver' in window) || reducedMotion) {
+      stages.forEach((el) => el.classList.add('is-inview'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-inview');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18 });
+    stages.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [enhanced, mode, reducedMotion]);
 
   if (!valid) return null;
 
@@ -363,7 +452,7 @@ export default function ScrollyStory({ story }) {
     const headerH = window.innerWidth >= 1024 ? 66 : 56;
     const chapterTop = node.getBoundingClientRect().top + window.scrollY;
     let targetY;
-    if (enhanced) {
+    if (storyActive) {
       const dotsH = dotsRef.current ? dotsRef.current.offsetHeight : 56;
       const sheetH = mobile && panelOpen && stageWrapRef.current ? stageWrapRef.current.offsetHeight : 0;
       // Scrolling down hides the site header; scrolling up reveals it.
@@ -399,7 +488,7 @@ export default function ScrollyStory({ story }) {
   return (
     <section
       ref={sectionRef}
-      className={`deh-scrolly${enhanced ? ' ds-anim' : ''}${reducedMotion ? ' ds-reduced' : ''}${enhanced && !panelOpen ? ' ds-closed' : ''}`}
+      className={`deh-scrolly${storyActive ? ' ds-anim' : ''}${enhanced && mode === 'read' ? ' ds-read' : ''}${reducedMotion ? ' ds-reduced' : ''}${storyActive && !panelOpen ? ' ds-closed' : ''}`}
       data-scrolly-story={story.slug}
       aria-label={story.title ? String(story.title) : 'Scrollytelling story'}
     >
@@ -407,6 +496,13 @@ export default function ScrollyStory({ story }) {
         {story.kicker ? <p className="ds-kicker">{String(story.kicker)}</p> : null}
         {story.title ? <p className="ds-title">{String(story.title)}</p> : null}
         {story.standfirst ? <p className="ds-standfirst">{String(story.standfirst)}</p> : null}
+        {enhanced ? (
+          <div className="ds-mode" role="group" aria-label="Reading mode">
+            <button type="button" aria-pressed={mode === 'read'} className={mode === 'read' ? 'is-on' : ''} onClick={() => setModePersist('read')}>▤ Read</button>
+            <button type="button" aria-pressed={mode === 'story'} className={mode === 'story' ? 'is-on' : ''} onClick={() => setModePersist('story')}>✦ Story</button>
+            <span className="ds-mode-hint">{mode === 'story' ? 'Esc exits · place kept' : 'Inline stages · nothing pinned'}</span>
+          </div>
+        ) : null}
       </header>
 
       <nav
@@ -438,7 +534,20 @@ export default function ScrollyStory({ story }) {
             {chapters[active]?.heading || ''}
           </span>
         </span>
-        {enhanced ? (
+        {storyActive ? (
+          <span className="ds-tools">
+            <button type="button" className="ds-toggle" onClick={() => jumpTo(Math.max(0, active - 1))} aria-label="Previous chapter">← Prev</button>
+            <button type="button" className="ds-toggle" onClick={() => jumpTo(Math.min(chapters.length - 1, active + 1))} aria-label="Next chapter">Next →</button>
+            <button type="button" className="ds-toggle" onClick={() => setMapOpen(true)}>☰ Chapters</button>
+            <button type="button" className="ds-toggle" onClick={() => { setReplayKey((k) => k + 1); jumpTo(0); }}>↻ Replay</button>
+            <button type="button" className="ds-toggle" onClick={() => setZoomOpen(true)}>⤢ Zoom</button>
+            <button type="button" className="ds-toggle" onClick={copyStage}>Copy</button>
+            <button type="button" className="ds-toggle" onClick={() => setReplayKey((k) => k + 1)}>▶ Run</button>
+            <button type="button" className="ds-toggle" onClick={shareChapter}>⧉ Share chapter</button>
+            <button type="button" className="ds-toggle" onClick={exitStory}>✕ Exit story</button>
+          </span>
+        ) : null}
+        {storyActive ? (
           <button
             type="button"
             className="ds-toggle"
@@ -460,7 +569,7 @@ export default function ScrollyStory({ story }) {
         </span>
       </nav>
 
-      {enhanced ? (
+      {storyActive ? (
         /* Single sticky stage container: every stage is a layer stacked
            inside it, only the active layer visible. Chapters are the only
            in-flow pacing column, so killing the old per-chapter stage
@@ -471,7 +580,7 @@ export default function ScrollyStory({ story }) {
           <div className="ds-chapters">
             {chapters.map((chapter, i) => renderChapter(chapter, i))}
           </div>
-          <div ref={stageWrapRef} className="ds-stagewrap">
+          <div key={replayKey} ref={stageWrapRef} className="ds-stagewrap">
             {chapters.map((chapter, i) => (
               <figure
                 key={chapter.id || i}
@@ -508,6 +617,30 @@ export default function ScrollyStory({ story }) {
           ))}
         </div>
       )}
+      {shareNote ? <p className="ds-share-note" role="status">{shareNote}</p> : null}
+      {mapOpen ? (
+        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Chapter map" onClick={() => setMapOpen(false)}>
+          <div className="ds-overlay-card" onClick={(e) => e.stopPropagation()}>
+            <p className="ds-overlay-title">Chapters</p>
+            {chapters.map((chapter, i) => (
+              <button key={chapter.id || i} type="button" className="ds-map-row" onClick={() => { setMapOpen(false); jumpTo(i); }}>
+                <span>{i + 1}</span><span>{chapter.heading}</span>
+                <span>{i === active ? '● reading' : i < active ? '✓ read' : ''}</span>
+              </button>
+            ))}
+            <button type="button" className="ds-toggle" onClick={() => setMapOpen(false)}>Close (Esc)</button>
+          </div>
+        </div>
+      ) : null}
+      {zoomOpen && chapters[active] ? (
+        <div className="ds-overlay" role="dialog" aria-modal="true" aria-label="Stage zoom" onClick={() => setZoomOpen(false)}>
+          <div className="ds-overlay-card ds-zoom-card" onClick={(e) => e.stopPropagation()}>
+            <p className="ds-overlay-title">{chapters[active].heading}</p>
+            <figure className="ds-stage ds-active"><Stage stage={chapters[active].stage} /></figure>
+            <button type="button" className="ds-toggle" onClick={() => setZoomOpen(false)}>Close (Esc)</button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
