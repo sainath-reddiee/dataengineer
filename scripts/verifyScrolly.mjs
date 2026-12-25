@@ -97,7 +97,7 @@ hard(
 // ---- SSG wiring ------------------------------------------------------------
 const ssg = read('scripts/generateStaticPagesIncremental.js') || '';
 const templateVersion = Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1] || 0);
-hard(`SSG template version >= 38 (found ${templateVersion || 'none'})`, templateVersion >= 38);
+hard(`SSG template version >= 40 (found ${templateVersion || 'none'})`, templateVersion >= 40);
 hard('SSG imports registry meta', /from '\.\.\/src\/data\/scrolly\/index\.js'/.test(ssg));
 hard('SSG inject is try/catch-wrapped', /function injectStaticScrolly[\s\S]{0,200}try \{/.test(ssg));
 hard('SSG story JSON rides pageData into cache hash', /scrollyStory:/.test(ssg));
@@ -118,6 +118,107 @@ hard('css caps mobile sheet at 52svh incl. dots', /52svh/.test(css));
 hard('css honours prefers-reduced-motion', /prefers-reduced-motion: reduce/.test(css));
 hard('css has print stacked layout', /@media print/.test(css));
 hard('css has no scroll-snap/lock', !/scroll-snap|overflow:\s*hidden[^}]*body/.test(css));
+
+// ---- Mobile animated order (stage before its chapter, ≤899px) -------------
+// Root cause of the never-seen sticky sheet: DOM chapter→stage meant the
+// observer activated chapter i+1 while stage i+1 was still offscreen
+// below it, fading the pinned stage i to a blank sheet. The fix is
+// CSS-led flex order from an inline --ds-i on BOTH nodes. Assert the
+// wiring end to end and simulate the resulting visual sequence.
+const mobileBlock = (() => {
+  const start = css.indexOf('@media (max-width: 899px)');
+  if (start < 0) return '';
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return css.slice(start, i + 1);
+    }
+  }
+  return '';
+})();
+hard('css has a ≤899px block', mobileBlock.length > 0);
+hard(
+  'mobile .ds-anim grid is flex column',
+  /\.deh-scrolly\.ds-anim \.ds-grid\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(mobileBlock)
+);
+const stageOrder = mobileBlock.match(
+  /\.deh-scrolly\.ds-anim \.ds-stage\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\)/
+);
+const chapterOrder = mobileBlock.match(
+  /\.deh-scrolly\.ds-anim \.ds-chapter\s*\{\s*order:\s*calc\(var\(--ds-i,\s*0\)\s*\*\s*(\d+)\s*\+\s*(\d+)\)/
+);
+hard('mobile animated stage order = --ds-i * 2', Boolean(stageOrder) && stageOrder[1] === '2');
+hard(
+  'mobile animated chapter order = --ds-i * 2 + 1',
+  Boolean(chapterOrder) && chapterOrder[1] === '2' && chapterOrder[2] === '1'
+);
+// Simulate: visual sequence must be stage0, chapter0, stage1, chapter1…
+// (each sheet immediately before its chapter, sheets ascending so the
+// sticky crossfade stack works), for a 5-chapter story.
+if (stageOrder && chapterOrder) {
+  const seq = [];
+  for (let i = 0; i < 5; i += 1) {
+    seq.push({ kind: 'stage', i, order: i * Number(stageOrder[1]) });
+    seq.push({ kind: 'chapter', i, order: i * Number(chapterOrder[1]) + Number(chapterOrder[2]) });
+  }
+  const visual = [...seq].sort((a, b) => a.order - b.order)
+    .map((n) => `${n.kind[0]}${n.i}`).join(' ');
+  hard(
+    `simulated mobile visual order is s0 c0 s1 c1 s2 c2 s3 c3 s4 c4 (got ${visual})`,
+    visual === 's0 c0 s1 c1 s2 c2 s3 c3 s4 c4'
+  );
+}
+// The reorder must be animated-only and mobile-only: static reading
+// order (chapter→stage) is the no-JS/reduced-motion/print contract.
+hard(
+  'order rules exist only inside the ≤899px block',
+  (css.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 2 &&
+    (mobileBlock.match(/order:\s*calc\(var\(--ds-i/g) || []).length === 2
+);
+hard(
+  'no static (non-.ds-anim) stage/chapter order rule',
+  !/\.deh-scrolly \.ds-(stage|chapter)\s*\{\s*order:/.test(css)
+);
+hard(
+  'print resets order to DOM sequence',
+  /@media print[\s\S]*order:\s*0/.test(css)
+);
+// --ds-i must be set inline on both nodes by BOTH renderers, or the
+// calc() falls back to 0 and every pair collapses to order 0/1.
+hard(
+  'engine sets --ds-i on chapter and stage',
+  (engine.match(/'--ds-i': i/g) || []).length >= 2
+);
+hard(
+  'SSG renderStaticScrolly sets --ds-i on chapter and stage',
+  (ssg.match(/--ds-i:\$\{i\}/g) || []).length >= 2
+);
+
+// ---- Live-path static fallback + signpost ----------------------------------
+// Reduced motion / no-IO / failed load with no SSG static HTML must
+// render story content (JSON only, never the engine), never an empty div.
+hard('ArticlePage has a static fallback renderer', /function ScrollyStaticFallback/.test(articlePage));
+hard(
+  'fallback renders closed stage vocabulary table|kpi|bars',
+  /stage\.type === 'table'/.test(articlePage) &&
+    /stage\.type === 'kpi'/.test(articlePage) &&
+    /stage\.type === 'bars'/.test(articlePage)
+);
+hard(
+  'gate never returns an empty div',
+  !/return <div ref=\{hostRef\} \/>/.test(articlePage)
+);
+hard(
+  'fallback loads story JSON without the engine',
+  /loadFallback/.test(articlePage) && /setFallbackStory\(story\)/.test(articlePage)
+);
+hard(
+  'article-top signpost links to the gate host anchor',
+  /href=\{`#ds-\$\{scrollyMeta\.slug\}`\}/.test(articlePage) &&
+    /const hostId = `ds-\$\{meta\.slug\}`/.test(articlePage)
+);
 
 // ---- Story data: warnings only, never gates --------------------------------
 const STAGE_TYPES = new Set(['table', 'kpi', 'bars']);

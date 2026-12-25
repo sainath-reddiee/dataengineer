@@ -1,5 +1,7 @@
 // src/pages/HomePage.jsx - U2 AC3-lite front page (24 Dec 2026).
-// Ink cover -> three doors (Start/Roadmaps/Practice daily, Articles
+// Ink cover -> interactive story strip (scrolly registry, hidden when
+// SCROLLY_ENABLED is off or the story is already lead/ledger) -> three
+// doors (Start/Roadmaps/Practice daily, Articles
 // first) -> start-here path -> lead article + numbered latest
 // ledger (each article exactly once, Weekly issues excluded) ->
 // learn-next ladder (Articles -> Concept -> Interview/Practice ->
@@ -24,6 +26,7 @@ import {
   selectWeekly,
 } from '@/data/homeData';
 import { formatStoryDate, plainExcerpt } from '../components/editorial/storyMeta';
+import { selectHomepageStory } from '@/data/scrolly';
 
 const DarkNewsletterBlock = React.lazy(
   () => import('@/components/hybrid/DarkNewsletterBlock')
@@ -164,6 +167,9 @@ const HomePage = () => {
       ? { issue: homeCounts.latestWeekly.issue, post: homeCounts.latestWeekly }
       : null);
   const leadExcerpt = lead ? storyExcerpt(lead) : '';
+  // Flagship scrolly entry point; deduped against lead/ledger so the
+  // story title never appears twice on the front page.
+  const story = selectHomepageStory([lead?.slug, ...ledger.map((post) => post.slug)]);
 
   return (
     <>
@@ -181,6 +187,36 @@ const HomePage = () => {
         <Hero />
 
         <div className="mx-auto deh-frame px-4 sm:px-6">
+          {/* Interactive story strip: Weekly-strip grammar (rust rule,
+              paper-300 ground, serif title, pill CTA), single column on
+              mobile. Metadata from the scrolly registry; no counts. */}
+          {story && (
+            <section
+              data-home-option-a="react"
+              id="interactive-story"
+              aria-label="Interactive story"
+              className="mt-10 grid items-center gap-5 border-b border-paper-600 border-t-[3px] border-t-rust-500 bg-paper-300 px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10"
+            >
+              <div>
+                <p className="kicker">{story.kicker}</p>
+                <h2 className="mb-2.5 mt-2.5 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[34px]">
+                  {story.title}
+                </h2>
+                <p className="max-w-xl text-base leading-relaxed text-ink-body">
+                  {story.standfirst}
+                </p>
+              </div>
+              <div className="flex flex-col items-stretch gap-2">
+                <Link
+                  to={story.href}
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-rust-500 px-6 py-3.5 text-[15px] font-bold text-paper transition-colors hover:bg-rust-600"
+                >
+                  Scroll the join →
+                </Link>
+              </div>
+            </section>
+          )}
+
           {/* Three doors: entry by intent, Articles first. No counts,
               no pricing — everything behind each door is free. */}
           <section data-home-option-a="react" id="doors" aria-label="Three ways in" className="pt-10">

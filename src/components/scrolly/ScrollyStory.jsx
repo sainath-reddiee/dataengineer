@@ -269,6 +269,11 @@ export default function ScrollyStory({ story }) {
         </span>
       </nav>
 
+      {/* DOM order stays chapter→stage (reading order for static, print
+          and assistive tech). --ds-i lets the ≤899px animated layout
+          reorder visually to stage→chapter per pair (scrolly.css), so
+          the sticky sheet is already pinned when its chapter activates
+          instead of fading in below the fold after it. */}
       <div className="ds-grid">
         {chapters.map((chapter, i) => (
           <React.Fragment key={chapter.id || i}>
@@ -277,7 +282,7 @@ export default function ScrollyStory({ story }) {
               className={`ds-chapter${enhanced && active === i ? ' ds-active' : ''}`}
               id={`ds-${story.slug}-ch-${i + 1}`}
               data-ds-index={i}
-              style={{ gridRow: i + 1 }}
+              style={{ gridRow: i + 1, '--ds-i': i }}
             >
               <p className="ds-chapter-kicker">Chapter {i + 1} of {chapters.length}</p>
               <p className="ds-chapter-heading">{String(chapter.heading)}</p>
@@ -290,7 +295,7 @@ export default function ScrollyStory({ story }) {
                 enhanced && i < active ? ' ds-was' : ''
               }${enhanced && i > active ? ' ds-next' : ''}`}
               data-ds-index={i}
-              style={{ gridRow: i + 1, zIndex: 20 + i }}
+              style={{ gridRow: i + 1, zIndex: 20 + i, '--ds-i': i }}
               aria-hidden={enhanced && active !== i ? 'true' : undefined}
             >
               <Stage stage={chapter.stage} />

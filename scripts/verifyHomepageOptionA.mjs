@@ -160,6 +160,33 @@ ok('front page article slots == 4 (lead + 3 ledger)', slugs.length === 4,
 ok('no Weekly issue in lead/ledger',
   !slugs.some((s) => s.startsWith('data-stack-weekly-')), slugs.join(','));
 
+// --- Interactive story strip (scrolly registry) ------------------------------
+// Present once, before Pick a door, deep-linking to the story anchor —
+// unless SCROLLY_ENABLED is off or the story slug already occupies a
+// lead/ledger slot (dedupe). The hash href is outside the census regex
+// above by design; assert it explicitly here so it cannot regress away.
+const scrollyRegistry = read('src/data/scrolly/index.js');
+const storyEnabled = /export const SCROLLY_ENABLED\s*=\s*true/.test(scrollyRegistry);
+const storySlug = (scrollyRegistry.match(/slug:\s*'([^']+)'/) || [])[1] || '';
+const storyTitle = (scrollyRegistry.match(/title:\s*'([^']+)'/) || [])[1] || '';
+const storyHref = (scrollyRegistry.match(/href:\s*'([^']+)'/) || [])[1] || '';
+const storyExpected = storyEnabled && storySlug && !slugs.includes(storySlug);
+const storyCtaCount = storyHref
+  ? count(new RegExp(`href="[^"]*${storyHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'gi'), html)
+  : 0;
+if (storyExpected) {
+  ok('interactive story strip title once', headingCount(storyTitle) === 1,
+    `${headingCount(storyTitle)}x`);
+  ok('interactive story strip before Pick a door',
+    text.indexOf('Interactive story') > -1 &&
+    text.indexOf('Interactive story') < text.indexOf('Pick a door'));
+  ok('interactive story CTA deep link once', storyCtaCount === 1, `${storyCtaCount}x`);
+} else {
+  ok('interactive story strip hidden (kill switch or deduped)',
+    storyCtaCount === 0 && !text.includes('Scroll the join'),
+    `enabled=${storyEnabled} slug=${storySlug} census=${slugs.join(',')}`);
+}
+
 // --- No inventory counts (U2) ----------------------------------------------
 // Slice HTML from a section's <h2> to the next <h2> so numerals in article
 // excerpts/dates elsewhere cannot false-fail the no-counts checks.

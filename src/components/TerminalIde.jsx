@@ -1,24 +1,25 @@
 // src/components/TerminalIde.jsx - Terminal IDE hero (mixed-final
-// Layer B, Phase 2, 24 Dec 2026). Cream IDE on the ink cover, below
-// the CTAs, above the byline. Imported by Hero.jsx only, so the
-// component + terminal.css ride the lazy HomePage chunk.
+// Layer B, Phase 2, 24 Dec 2026; real file tabs 25 Dec 2026).
+// Cream IDE on the ink cover, below the CTAs, above the byline.
+// Imported by Hero.jsx only, so the component + terminal.css ride
+// the lazy HomePage chunk.
 //
 // Final-state-first: the default render IS the rested run, so
 // prerender, no-JS, reduced motion and save-data all show the
 // finished IDE with zero layout shift (slot height is reserved in
-// terminal.css; the SSG shell in index.html mirrors this markup).
-// On a real load the sequence replays once per session
-// (sessionStorage deh-term-played, set when play starts), starting
-// after the hero cinema (~+950ms from its stamp), pausing while
-// offscreen or the tab is hidden. Too-late mounts stay rested:
-// no cinema stamp this session (cinema already seen, so the hero
-// is rested and the terminal must not replay alone) or mounting
-// >2.5s after the stamp (late hydration would empty the rested
-// SSG terminal the reader already saw and retype it). Any tap or
-// focus inside snaps to the rested state. Tabs are visual only
-// (the whole IDE is
-// aria-hidden behind an sr-only summary); Copy is the one real
-// control and lives outside the aria-hidden subtree.
+// terminal.css; the SSG shell in index.html mirrors this markup
+// with non-focusable span tabs). On a real load the terminal
+// sequence replays once per session (sessionStorage
+// deh-term-played), after the hero cinema, pausing offscreen or
+// hidden; too-late mounts stay rested. Any tap or focus inside
+// snaps the terminal to the rested state.
+//
+// Tabs are real controls (APG tab pattern, automatic activation,
+// roving tabindex): role=tablist/tab/tabpanel, arrows/Home/End.
+// Only the decorative chrome is aria-hidden (titlebar, terminal
+// pane, status bar) — no focusable element sits inside an
+// aria-hidden subtree; an sr-only summary covers the terminal run.
+// Copy copies the active file. Default tab: models/orders.sql.
 //
 // Story order is the logical pipeline order: Airflow trigger ->
 // dbt run -> Snowflake query -> Airflow success. Numbers reconcile:
@@ -45,24 +46,106 @@ const FINAL_LINES = [
 ];
 const FINAL_STATUS = '✓ orders_pipeline succeeded';
 
+// The three pipeline files, 7 lines each. A line is a list of
+// tokens: a plain string, or [class, text] for syntax colour
+// (k keyword, s string, n number, f function, c comment).
+// copyText is derived from the same tokens, so Copy can never
+// drift from what is on screen. short is the mobile tab label
+// (all three tabs stay visible at 320px; the full path is the
+// tab's aria-label and shows in the titlebar when active).
+const plainText = (lines) =>
+  lines
+    .map((line) =>
+      line.map((tok) => (Array.isArray(tok) ? tok[1] : tok)).join('')
+    )
+    .join('\n');
+const FILES = [
+  {
+    id: 'pipeline', name: 'pipeline.py', short: 'pipeline.py', lang: 'Python',
+    lines: [
+      [['c', '# extract orders from the API into staging']],
+      [['k', 'import'], ' requests'],
+      [['k', 'from'], ' snowflake.connector ', ['k', 'import'], ' connect'],
+      [['k', 'def'], ' ', ['f', 'load_orders'], '():'],
+      ['    rows = requests.', ['f', 'get'], '(API_URL, timeout=', ['n', '30'], ').', ['f', 'json'], '()'],
+      ['    ', ['k', 'with'], ' ', ['f', 'connect'], '(**SNOWFLAKE) ', ['k', 'as'], ' conn:'],
+      ['        conn.', ['f', 'cursor'], '().', ['f', 'executemany'], '(INSERT_SQL, rows)'],
+    ],
+  },
+  {
+    id: 'orders', name: 'models/orders.sql', short: 'orders.sql', lang: 'SQL',
+    lines: [
+      [['c', '-- orders by region · last 90 days']],
+      [['k', 'select'], ' region, ', ['f', 'count'], '(*) ', ['k', 'as'], ' orders,'],
+      ['       ', ['f', 'sum'], '(amount) ', ['k', 'as'], ' revenue'],
+      [['k', 'from'], ' {{ ', ['f', 'ref'], '(', ['s', "'stg_orders'"], ') }}'],
+      [['k', 'where'], ' ordered_at >= ', ['f', 'current_date'], '() - ', ['n', '90']],
+      ['  ', ['k', 'and'], ' status = ', ['s', "'completed'"]],
+      [['k', 'group by'], ' region ', ['k', 'order by'], ' revenue ', ['k', 'desc']],
+    ],
+  },
+  {
+    id: 'dag', name: 'dags/orders_pipeline.py', short: 'dag.py', lang: 'Python',
+    lines: [
+      [['k', 'from'], ' airflow ', ['k', 'import'], ' DAG'],
+      [['k', 'from'], ' airflow.operators.bash ', ['k', 'import'], ' BashOperator'],
+      [['k', 'from'], ' airflow.operators.python ', ['k', 'import'], ' PythonOperator'],
+      [['k', 'from'], ' pipeline ', ['k', 'import'], ' load_orders'],
+      [['k', 'with'], ' ', ['f', 'DAG'], '(', ['s', '"orders_pipeline"'], ', schedule=', ['s', '"@daily"'], ') ', ['k', 'as'], ' dag:'],
+      ['    extract = ', ['f', 'PythonOperator'], '(task_id=', ['s', '"extract"'], ', python_callable=load_orders)'],
+      ['    extract >> ', ['f', 'BashOperator'], '(task_id=', ['s', '"dbt"'], ', bash_command=', ['s', '"dbt run --select orders"'], ')'],
+    ],
+  },
+].map((file) => ({ ...file, copyText: plainText(file.lines) }));
+
 const TerminalIde = () => {
   // frame === null is the rested final state; during play it is
   // { lines, status } built up beat by beat.
   const [frame, setFrame] = useState(null);
   const [copied, setCopied] = useState(false);
+  // Active file tab; orders.sql is the default, as in the shell.
+  // switched gates the 120ms code crossfade so first paint (and
+  // the shell -> React swap) never animates.
+  const [activeIdx, setActiveIdx] = useState(1);
+  const [switched, setSwitched] = useState(false);
   const rootRef = useRef(null);
-  const codeRef = useRef(null);
+  const tabRefs = useRef([]);
   const tokenRef = useRef(null);
   const visibleRef = useRef(true);
   // Survives StrictMode's simulated unmount so the remount can
   // restart a sequence whose session cap was already consumed.
   const playRef = useRef({ started: false, done: false });
   const copyTimer = useRef(0);
+  const active = FILES[activeIdx];
 
   const snapToRest = () => {
     if (tokenRef.current) tokenRef.current.cancelled = true;
     playRef.current.done = true;
     setFrame(null);
+  };
+
+  const selectFile = (idx, focus = false) => {
+    if (idx !== activeIdx) {
+      setActiveIdx(idx);
+      setSwitched(true);
+      setCopied(false);
+    }
+    if (focus && tabRefs.current[idx]) tabRefs.current[idx].focus();
+  };
+
+  // APG tabs keyboard: arrows cycle, Home/End jump; selection
+  // follows focus (automatic activation), so the focused tab is
+  // always the active one and activeIdx is the right base.
+  const onTabKeyDown = (e) => {
+    let next = null;
+    if (e.key === 'ArrowRight') next = (activeIdx + 1) % FILES.length;
+    else if (e.key === 'ArrowLeft')
+      next = (activeIdx + FILES.length - 1) % FILES.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = FILES.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    selectFile(next, true);
   };
 
   useEffect(() => {
@@ -193,10 +276,7 @@ const TerminalIde = () => {
 
   const onCopy = async () => {
     try {
-      const text = codeRef.current
-        ? codeRef.current.innerText.trim()
-        : '';
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(active.copyText);
       setCopied(true);
       window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
@@ -215,60 +295,96 @@ const TerminalIde = () => {
       className="deh-term-slot deh-hc-fade"
       style={{ '--deh-hc-delay': '940ms' }}
       data-playing={frame ? '' : undefined}
+      data-tab-switched={switched ? '' : undefined}
       onPointerDown={snapToRest}
       onFocus={snapToRest}
     >
       <p className="deh-term-sr">
-        Terminal summary: the Airflow orders_pipeline DAG is triggered,
-        dbt builds the orders model successfully (PASS=1 in 4.21
+        Example pipeline files: pipeline.py extracts orders,
+        models/orders.sql builds them with dbt, and
+        dags/orders_pipeline.py orchestrates the run. Terminal
+        summary: the Airflow orders_pipeline DAG is triggered, dbt
+        builds the orders model successfully (PASS=1 in 4.21
         seconds), a Snowflake query returns orders and revenue for
         AMER, APAC and EMEA totalling $436,200, and the pipeline
         succeeds.
       </p>
-      <div className="deh-term-ide" aria-hidden="true">
-        <div className="deh-term-title">
+      <div className="deh-term-ide">
+        <div className="deh-term-title" aria-hidden="true">
           {['r', 'y', 'g'].map((c) => (
             <span key={c} className={`deh-term-dot deh-term-dot-${c}`} />
           ))}
           <span className="deh-term-path">
-            dataengineerhub — <b>models/orders.sql</b>
+            dataengineerhub — <b>{active.name}</b>
           </span>
         </div>
-        <div className="deh-term-tabbar">
-          {['pipeline.py', 'models/orders.sql', 'dags/orders_pipeline.py'].map(
-            (tab, i) => (
-              <span
-                key={tab}
-                className={
-                  i === 1 ? 'deh-term-tab deh-term-tab-on' : 'deh-term-tab'
-                }
-              >
-                {tab}
+        <div
+          className="deh-term-tabbar"
+          role="tablist"
+          aria-label="Pipeline files"
+          onKeyDown={onTabKeyDown}
+        >
+          {FILES.map((file, i) => (
+            <button
+              key={file.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`deh-term-tab-${file.id}`}
+              aria-selected={i === activeIdx}
+              aria-controls="deh-term-panel"
+              aria-label={file.name}
+              tabIndex={i === activeIdx ? 0 : -1}
+              className={
+                i === activeIdx
+                  ? 'deh-term-tab deh-term-tab-on'
+                  : 'deh-term-tab'
+              }
+              onClick={() => selectFile(i)}
+            >
+              <span className="deh-term-tab-full" aria-hidden="true">
+                {file.name}
               </span>
-            )
-          )}
+              <span className="deh-term-tab-short" aria-hidden="true">
+                {file.short}
+              </span>
+            </button>
+          ))}
         </div>
-        <div className="deh-term-editor">
-          <div className="deh-term-gutter">
+        <div
+          className="deh-term-editor"
+          role="tabpanel"
+          id="deh-term-panel"
+          aria-labelledby={`deh-term-tab-${active.id}`}
+          tabIndex={0}
+        >
+          <div className="deh-term-gutter" aria-hidden="true">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
               <div key={n}>{n}</div>
             ))}
           </div>
-          <div className="deh-term-code" ref={codeRef}>
-            <div className="deh-term-code-line"><span className="deh-term-c">-- orders by region · last 90 days</span></div>
-            <div className="deh-term-code-line"><span className="deh-term-k">select</span> region, <span className="deh-term-f">count</span>(*) <span className="deh-term-k">as</span> orders,</div>
-            <div className="deh-term-code-line">       <span className="deh-term-f">sum</span>(amount) <span className="deh-term-k">as</span> revenue</div>
-            <div className="deh-term-code-line"><span className="deh-term-k">from</span> {'{{'} <span className="deh-term-f">ref</span>(<span className="deh-term-s">'stg_orders'</span>) {'}}'}</div>
-            <div className="deh-term-code-line"><span className="deh-term-k">where</span> ordered_at &gt;= <span className="deh-term-f">current_date</span>() - <span className="deh-term-n">90</span></div>
-            <div className="deh-term-code-line">  <span className="deh-term-k">and</span> status = <span className="deh-term-s">'completed'</span></div>
-            <div className="deh-term-code-line"><span className="deh-term-k">group by</span> region <span className="deh-term-k">order by</span> revenue <span className="deh-term-k">desc</span></div>
+          <div className="deh-term-code" key={active.id}>
+            {active.lines.map((line, li) => (
+              <div key={li} className="deh-term-code-line">
+                {line.map((tok, ti) =>
+                  Array.isArray(tok) ? (
+                    <span key={ti} className={`deh-term-${tok[0]}`}>
+                      {tok[1]}
+                    </span>
+                  ) : (
+                    tok
+                  )
+                )}
+              </div>
+            ))}
           </div>
         </div>
-        <div className="deh-term-pane">
+        <div className="deh-term-pane" aria-hidden="true">
           <div className="deh-term-head">
             <span className="deh-term-head-on">Terminal</span>
-            <span>Problems 0</span>
-            <span>Output</span>
+            <span className="deh-term-head-note">orders_pipeline</span>
           </div>
           <div className="deh-term-body">
             {lines.map(([kind, text], i) => (
@@ -300,7 +416,7 @@ const TerminalIde = () => {
             ))}
           </div>
         </div>
-        <div className="deh-term-status">
+        <div className="deh-term-status" aria-hidden="true">
           <span>⎇ main</span>
           <span>
             <span className="deh-term-run-dot" />
@@ -312,7 +428,7 @@ const TerminalIde = () => {
           <span className="deh-term-status-sp" />
           <span className="deh-term-status-hide">Ln 7, Col 1</span>
           <span className="deh-term-status-hide">UTF-8</span>
-          <span>SQL</span>
+          <span>{active.lang}</span>
         </div>
       </div>
       <button
@@ -320,7 +436,7 @@ const TerminalIde = () => {
         className={
           copied ? 'deh-term-copy deh-term-copy-done' : 'deh-term-copy'
         }
-        aria-label="Copy orders.sql"
+        aria-label={`Copy ${active.name}`}
         onClick={onCopy}
       >
         <span aria-hidden="true">{copied ? '✓' : '⧉'}</span>
@@ -329,7 +445,7 @@ const TerminalIde = () => {
         </span>
       </button>
       <span className="deh-term-sr" aria-live="polite">
-        {copied ? 'Copied' : ''}
+        {copied ? `Copied ${active.name}` : ''}
       </span>
     </div>
   );

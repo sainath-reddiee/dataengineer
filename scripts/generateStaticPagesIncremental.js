@@ -20,7 +20,7 @@ import { getArticleDiagram } from '../src/data/articleDiagrams.js';
 import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 // Phase 3 scrollytelling registry (metadata + kill switch only; story JSON
 // is read from disk below, at build time, for flagship slugs only).
-import { getScrollyMeta } from '../src/data/scrolly/index.js';
+import { getScrollyMeta, selectHomepageStory } from '../src/data/scrolly/index.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
@@ -5130,7 +5130,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 39; // 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 40; // 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5547,12 +5547,12 @@ function renderStaticScrolly(story) {
     `<a class="ds-dot" href="#ds-${esc(story.slug)}-ch-${i + 1}" aria-label="Chapter ${i + 1}: ${esc(chapter.heading)}"><i aria-hidden="true"></i></a>`
   ).join('');
   const body = chapters.map((chapter, i) =>
-    `<div class="ds-chapter" id="ds-${esc(story.slug)}-ch-${i + 1}" data-ds-index="${i}" style="grid-row:${i + 1}">`
+    `<div class="ds-chapter" id="ds-${esc(story.slug)}-ch-${i + 1}" data-ds-index="${i}" style="grid-row:${i + 1};--ds-i:${i}">`
     + `<p class="ds-chapter-kicker">Chapter ${i + 1} of ${chapters.length}</p>`
     + `<p class="ds-chapter-heading">${esc(chapter.heading)}</p>`
     + chapter.body.map((paragraph) => `<p class="ds-body">${esc(paragraph)}</p>`).join('')
     + '</div>'
-    + `<figure class="ds-stage" data-ds-index="${i}" style="grid-row:${i + 1};z-index:${20 + i}">`
+    + `<figure class="ds-stage" data-ds-index="${i}" style="grid-row:${i + 1};z-index:${20 + i};--ds-i:${i}">`
     + renderScrollyStageStatic(chapter.stage)
     + '</figure>'
   ).join('');
@@ -6928,6 +6928,10 @@ ${relativeModulePreload}
 // - No category grouping/counts, no author/topics blocks, no
 //   "technologies" stat. Weekly/Reference/Tools/newsletter sections live
 //   in the index.html fallback (and in React), not duplicated here.
+// - Interactive story strip first (after the ink hero, before Pick a
+//   door), mirroring React: registry metadata, hidden when
+//   SCROLLY_ENABLED is off, deduped against lead/ledger. It is a
+//   <section>, never a nested <div> (next rule).
 // - Markup has no nested <div> so the caller's idempotent replace regex
 //   can remove a previous injection exactly.
 function isWeeklySummary(article) {
@@ -6964,9 +6968,17 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
               <a href="https://dataengineerhub.blog/articles/${article.slug}/">${escapeHtml(article.title)}</a>
               ${article.excerpt ? `<p>${escapeHtml(article.excerpt)}</p>` : ''}
             </li>`;
+  const story = selectHomepageStory([lead.slug, ...ledger.map((post) => post.slug)]);
+  const storyStrip = story ? `
+          <section class="deh-story-strip" aria-label="Interactive story">
+            <p class="deh-kicker">${escapeHtml(story.kicker)}</p>
+            <h2>${escapeHtml(story.title)}</h2>
+            <p>${escapeHtml(story.standfirst)}</p>
+            <p><a class="deh-story-cta" href="https://dataengineerhub.blog${escapeHtml(story.href)}">Scroll the join &rarr;</a></p>
+          </section>` : '';
 
   return `
-        <div class="deh-section deh-front" data-home-option-a="ssg">
+        <div class="deh-section deh-front" data-home-option-a="ssg">${storyStrip}
           <h2>Pick a door</h2>
           <p>Three ways in, Articles first. Everything behind each door is free.</p>
           <ul>

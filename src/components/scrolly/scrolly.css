@@ -455,6 +455,26 @@ html.dark .deh-scrolly {
     overflow: hidden;
     box-shadow: 0 10px 24px rgba(27, 26, 23, 0.14);
   }
+  /* Animated mobile order: stage BEFORE its chapter. DOM order is
+     chapter→stage (static/print reading order), but animated that put
+     each sheet a full chapter below its activation point: the observer
+     activated chapter i+1 while stage i+1 was still offscreen under
+     the chapter text, so the pinned stage i faded out to a blank
+     sheet and the sticky panel was effectively never seen. Flex order
+     via the inline --ds-i (set on both nodes by the engine and the SSG
+     renderer) makes the visual sequence stage0, chapter0, stage1,
+     chapter1…: each sheet sticks first, its chapter scrolls beneath
+     it, and the next sheet arrives immediately above its own chapter,
+     crossfading over the pinned one (inline z-index 20+i). Static
+     layout is untouched — same boxes, same total height, so the CLS
+     geometry contract holds; only the animated sequence changes, and
+     enhancement is gated 600px before the viewport. */
+  .deh-scrolly.ds-anim .ds-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .deh-scrolly.ds-anim .ds-stage { order: calc(var(--ds-i, 0) * 2); }
+  .deh-scrolly.ds-anim .ds-chapter { order: calc(var(--ds-i, 0) * 2 + 1); }
   .deh-scrolly .ds-kpi-value { font-size: 26px; }
   /* Compact enough that the tallest stage (6-row table) fits the sheet
      at 390x844 without clipping; shorter viewports clip the caption
@@ -478,6 +498,9 @@ html.dark .deh-scrolly {
   }
   .deh-scrolly.ds-anim .ds-chapter,
   .deh-scrolly.ds-anim .ds-stage { opacity: 1 !important; transform: none !important; }
+  /* Belt-and-braces: if .ds-anim is somehow present under reduced
+     motion, drop the mobile flex reorder too — plain DOM stack. */
+  .deh-scrolly.ds-anim .ds-grid { display: block; }
 }
 
 /* Print: the complete static story, figures in order, no chrome, no
@@ -486,7 +509,12 @@ html.dark .deh-scrolly {
 @media print {
   .deh-scrolly { background: none; border-top: 1px solid #999; }
   .deh-scrolly .ds-dots { display: none; }
-  .deh-scrolly .ds-grid { display: block; }
+  /* Specificity must beat the ≤899px .ds-anim flex reorder when a
+     narrow enhanced story is printed: back to DOM chapter→stage. */
+  .deh-scrolly .ds-grid,
+  .deh-scrolly.ds-anim .ds-grid { display: block; }
+  .deh-scrolly .ds-grid .ds-chapter,
+  .deh-scrolly .ds-grid .ds-stage { order: 0; }
   .deh-scrolly .ds-grid .ds-chapter {
     min-height: 0;
     opacity: 1;

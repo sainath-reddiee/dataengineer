@@ -349,8 +349,11 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
 // to the registry anchor heading and a reserved-geometry placeholder holds
 // the space until the story loads. Missing anchor = plain article.
 // Failsafe: reduced motion or no IntersectionObserver is static-only —
-// the static stack when present, otherwise nothing additive. The engine
-// and story are never downloaded and no blank placeholder is left behind.
+// the SSG static stack when present; on the live path the story JSON
+// alone (never the engine) is loaded and rendered as a plain static
+// fallback, so those readers get the same chapters/figures. A failed
+// engine/story load degrades the same way. The gate never renders an
+// empty div: worst case is a short honest note and the plain article.
 // ============================================================================
 const scrollyStoryLoaders = import.meta.glob('../data/scrolly/*.json');
 
@@ -389,14 +392,154 @@ function splitArticleHtmlAtScrolly(html, meta) {
   return null;
 }
 
+// A scrolly chunk failure must degrade to the static stack, NOT trigger
+// the stale-chunk reload in main.jsx (vite:preloadError /
+// unhandledrejection). reloadForStaleChunk() reloads once per session
+// keyed on sessionStorage 'chunk_reload_at'; holding that flag for the
+// duration of an import makes its handler stand down, the rejection
+// reaches the caller's catch, and the flag is restored afterwards so
+// genuine stale chunks still recover. Returns a release function.
+function holdStaleChunkReload() {
+  let priorFlag = null;
+  let flagHeld = false;
+  try {
+    priorFlag = window.sessionStorage.getItem('chunk_reload_at');
+    if (!priorFlag) {
+      window.sessionStorage.setItem('chunk_reload_at', String(Date.now()));
+      flagHeld = true;
+    }
+  } catch {
+    // Storage unavailable: proceed; worst case is the normal reload.
+  }
+  return () => {
+    if (!flagHeld) return;
+    try {
+      if (!priorFlag) window.sessionStorage.removeItem('chunk_reload_at');
+    } catch {
+      // ignore
+    }
+  };
+}
+
+// Plain static rendering of a story for readers who cannot or should
+// not get the animated engine on the live path (reduced motion, no
+// IntersectionObserver, engine chunk failed). Same chapters, same stage
+// data, article typography only — no scrolly.css, no animation, reading
+// order chapter→stage. Stage vocabulary stays closed: table | kpi |
+// bars; an unknown type renders its title/caption and nothing else.
+function ScrollyStaticFallback({ story }) {
+  const chapters = Array.isArray(story?.chapters) ? story.chapters : [];
+  return (
+    <section
+      aria-label={story?.title ? String(story.title) : 'Scrollytelling story'}
+      className="my-10 border-y-2 border-ink bg-paper-300 px-5 py-6"
+    >
+      {story?.kicker ? (
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-rust-600">
+          {String(story.kicker)}
+        </p>
+      ) : null}
+      {story?.title ? (
+        <p className="font-serif text-[26px] font-semibold leading-tight text-ink">
+          {String(story.title)}
+        </p>
+      ) : null}
+      {story?.standfirst ? (
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
+          {String(story.standfirst)}
+        </p>
+      ) : null}
+      {chapters.map((chapter, i) => {
+        const stage = chapter?.stage || {};
+        return (
+          <div key={chapter?.id || i} className="mt-8">
+            <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">
+              Chapter {i + 1} of {chapters.length}
+            </p>
+            <p className="mb-2 font-serif text-[21px] font-semibold leading-snug text-ink">
+              {String(chapter?.heading || '')}
+            </p>
+            {(Array.isArray(chapter?.body) ? chapter.body : []).map((paragraph, j) => (
+              <p key={j} className="mb-3 text-[16px] leading-relaxed text-ink-body">
+                {String(paragraph)}
+              </p>
+            ))}
+            <figure className="mt-4 border border-paper-500 bg-paper-50 px-4 py-4">
+              {stage.title ? (
+                <p className="mb-3 font-mono text-[12.5px] font-semibold text-ink">
+                  {String(stage.title)}
+                </p>
+              ) : null}
+              {stage.type === 'table' ? (
+                <table>
+                  <thead>
+                    <tr>
+                      {(Array.isArray(stage.columns) ? stage.columns : []).map((column, j) => (
+                        <th key={j} scope="col">{String(column)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(Array.isArray(stage.rows) ? stage.rows : []).map((row, j) => (
+                      <tr key={j}>
+                        {(Array.isArray(row?.cells) ? row.cells : []).map((cell, k) => (
+                          <td key={k}>
+                            {String(cell)}
+                            {k === 0 && row?.note ? ` (${String(row.note)})` : ''}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : null}
+              {stage.type === 'kpi' || stage.type === 'bars' ? (
+                <ul className="space-y-2">
+                  {(Array.isArray(stage.items) ? stage.items : []).map((item, j) => (
+                    <li key={j} className="text-[15px] leading-relaxed text-ink-body">
+                      <span className="text-ink-muted">{String(item?.label ?? '')}: </span>
+                      <strong className="text-ink">
+                        {String(item?.display ?? item?.value ?? '')}
+                      </strong>
+                      {item?.truth != null ? (
+                        <span className="text-ink-faint"> (truth: {String(item.truth)})</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {stage.footer ? (
+                <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-muted">
+                  {String(stage.footer)}
+                </p>
+              ) : null}
+              {stage.caption ? (
+                <figcaption className="mt-3 text-[13.5px] leading-relaxed text-ink-muted">
+                  {String(stage.caption)}
+                </figcaption>
+              ) : null}
+            </figure>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 const ScrollyGate = ({ meta, staticHtml }) => {
   const hostRef = useRef(null);
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(false);
+  // Live-path static fallback story (JSON only, no engine) for
+  // reduced-motion / no-IO / failed-load readers; fallbackFailed means
+  // even the JSON could not load and the honest note renders instead.
+  const [fallbackStory, setFallbackStory] = useState(null);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
   // Static-only failsafe, decided before first paint so the reserved
   // placeholder never renders for these readers: reduced motion or no
   // IntersectionObserver. Static HTML (SSG path) stays as the finished
-  // experience; on the live path there is nothing additive to show.
+  // experience; on the live path the fallback effect below loads the
+  // story JSON and renders it statically.
   const [staticOnly, setStaticOnly] = useState(() => {
     if (typeof window === 'undefined') return false;
     const reduced = typeof window.matchMedia === 'function' &&
@@ -407,9 +550,9 @@ const ScrollyGate = ({ meta, staticHtml }) => {
   useEffect(() => {
     const host = hostRef.current;
     if (!host || loaded || failed || staticOnly) return undefined;
-    // Reduced motion never downloads the engine or story, with or
-    // without static HTML: the stacked figures (or the plain article
-    // on the live path) are the finished experience.
+    // Reduced motion never downloads the engine, with or without static
+    // HTML: the SSG stacked figures are the finished experience, and on
+    // the live path the fallback effect renders the story statically.
     const reduced = typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced && staticHtml) { setStaticOnly(true); return undefined; }
@@ -421,24 +564,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     let cancelled = false;
     let idleId = 0;
     const load = async () => {
-      // A scrolly chunk failure must degrade to the static stack, NOT
-      // trigger the stale-chunk reload in main.jsx (vite:preloadError /
-      // unhandledrejection). reloadForStaleChunk() reloads once per
-      // session keyed on sessionStorage 'chunk_reload_at'; holding that
-      // flag for the duration of this import makes its handler stand
-      // down, the rejection reaches our catch below, and the flag is
-      // restored afterwards so genuine stale chunks still recover.
-      let priorFlag = null;
-      let flagHeld = false;
-      try {
-        priorFlag = window.sessionStorage.getItem('chunk_reload_at');
-        if (!priorFlag) {
-          window.sessionStorage.setItem('chunk_reload_at', String(Date.now()));
-          flagHeld = true;
-        }
-      } catch {
-        // Storage unavailable: proceed; worst case is the normal reload.
-      }
+      const releaseReloadHold = holdStaleChunkReload();
       try {
         const loader = scrollyStoryLoaders[`../data/scrolly/${meta.slug}.json`];
         if (!loader) throw new Error(`No scrolly story data for ${meta.slug}`);
@@ -457,13 +583,7 @@ const ScrollyGate = ({ meta, staticHtml }) => {
         console.warn('[scrolly] story failed to load, keeping static article', err);
         if (!cancelled) setFailed(true);
       } finally {
-        if (flagHeld) {
-          try {
-            if (!priorFlag) window.sessionStorage.removeItem('chunk_reload_at');
-          } catch {
-            // ignore
-          }
-        }
+        releaseReloadHold();
       }
     };
 
@@ -491,25 +611,104 @@ const ScrollyGate = ({ meta, staticHtml }) => {
     };
   }, [meta, staticHtml, loaded, failed, staticOnly]);
 
+  // Live-path static fallback: reduced motion, no IntersectionObserver,
+  // or a failed engine/story load, with no SSG static HTML to show.
+  // Load the story JSON alone (the engine is never downloaded for
+  // reduced-motion readers; after an engine-chunk failure the JSON
+  // chunk usually still loads) and render it statically. Not IO-gated:
+  // these readers may have no IntersectionObserver at all.
+  useEffect(() => {
+    if (loaded || staticHtml || fallbackStory || fallbackFailed) return undefined;
+    if (!failed && !staticOnly) return undefined;
+    let cancelled = false;
+    const loadFallback = async () => {
+      const releaseReloadHold = holdStaleChunkReload();
+      try {
+        const loader = scrollyStoryLoaders[`../data/scrolly/${meta.slug}.json`];
+        if (!loader) throw new Error(`No scrolly story data for ${meta.slug}`);
+        const storyModule = await loader();
+        const story = storyModule?.default || storyModule;
+        if (!story?.chapters?.length) {
+          throw new Error(`Malformed scrolly story for ${meta.slug}`);
+        }
+        if (!cancelled) setFallbackStory(story);
+      } catch (err) {
+        console.warn('[scrolly] static fallback failed to load, keeping plain article', err);
+        if (!cancelled) setFallbackFailed(true);
+      } finally {
+        releaseReloadHold();
+      }
+    };
+    loadFallback();
+    return () => {
+      cancelled = true;
+    };
+  }, [meta, staticHtml, loaded, failed, staticOnly, fallbackStory, fallbackFailed]);
+
+  // Anchor target for the article-top signpost; present in every state
+  // so the link never dangles. scroll-mt clears the fixed header.
+  const hostId = `ds-${meta.slug}`;
   if (loaded) {
     const { Component, story } = loaded;
     return (
-      <div ref={hostRef}>
+      <div ref={hostRef} id={hostId} className="scroll-mt-24">
         <Component story={story} />
       </div>
     );
   }
   if (staticHtml) {
-    return <div ref={hostRef} dangerouslySetInnerHTML={{ __html: staticHtml }} />;
+    return (
+      <div
+        ref={hostRef}
+        id={hostId}
+        className="scroll-mt-24"
+        dangerouslySetInnerHTML={{ __html: staticHtml }}
+      />
+    );
   }
-  // Failed load or static-only failsafe with no static HTML: render
-  // nothing additive rather than a blank reserved placeholder.
-  if (failed || staticOnly) return <div ref={hostRef} />;
+  if (fallbackStory) {
+    return (
+      <div ref={hostRef} id={hostId} className="scroll-mt-24">
+        <ScrollyStaticFallback story={fallbackStory} />
+      </div>
+    );
+  }
+  // Failed load or static-only failsafe with no static HTML yet: never
+  // an empty div. While the fallback JSON loads, say so in reserved
+  // geometry; if even that failed, a short honest note — the story is
+  // additive and nothing else in the article depends on it.
+  if (failed || staticOnly) {
+    if (fallbackFailed) {
+      return (
+        <div ref={hostRef} id={hostId} className="scroll-mt-24">
+          <p className="my-8 border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
+            The story “{meta.title}” could not load in this browser.
+            Nothing else in this article depends on it — please read on.
+          </p>
+        </div>
+      );
+    }
+    return (
+      <div
+        ref={hostRef}
+        id={hostId}
+        className="scroll-mt-24"
+        data-scrolly-placeholder={meta.slug}
+        style={{ minHeight: 'min(2200px, 300vh)' }}
+      >
+        <p className="py-6 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-faint">
+          Loading the story: {meta.title}…
+        </p>
+      </div>
+    );
+  }
   // Live path only: reserve approximate static-story geometry so the
   // enhancement (gated 600px before the viewport) shifts nothing visible.
   return (
     <div
       ref={hostRef}
+      id={hostId}
+      className="scroll-mt-24"
       aria-hidden="true"
       data-scrolly-placeholder={meta.slug}
       style={{ minHeight: 'min(2200px, 300vh)' }}
@@ -923,6 +1122,23 @@ const ArticlePage = () => {
             </div>
 
             <div className="article-spread-body">
+              {/* Flagship signpost: only when the split found the story's
+                  anchor, so the jump target (ScrollyGate host) exists. */}
+              {scrollyMeta && scrollySplit && (
+                <p className="mb-6 border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">
+                    Interactive story
+                  </span>{' '}
+                  This article includes a scroll-through worked example,{' '}
+                  <a
+                    href={`#ds-${scrollyMeta.slug}`}
+                    className="font-semibold text-rust-600 underline decoration-rust-200 underline-offset-2"
+                  >
+                    “{scrollyMeta.title}”
+                  </a>{' '}
+                  — jump straight to it, or read on and meet it in place.
+                </p>
+              )}
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
               <TableOfContents headings={headings} placement="strip" />
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">

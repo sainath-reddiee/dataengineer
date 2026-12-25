@@ -37,7 +37,9 @@ function walk(dir, out = []) {
 // flagship route loads exactly one story, so the largest story JSON
 // counts (all stories are listed). Caps are ceilings, not targets:
 // ~10% headroom over actuals on 25 Dec 2026 (core-only 4472B,
-// home 26055B, article 18742B, flagship 35716B).
+// home 30211B, article 18742B, flagship ~36kB). Home cap raised
+// 29000 -> 33000 on 25 Dec 2026 for the real terminal file tabs
+// (FILES data for 3 files + APG tab logic in TerminalIde.jsx).
 const BUCKETS = {
   core: ['src/motion/haptics.js', 'src/motion/ambient.js', 'src/motion/feedback.js'],
   home: ['src/motion/heroMotion.js', 'src/components/TerminalIde.jsx'],
@@ -45,7 +47,7 @@ const BUCKETS = {
   flagship: ['src/components/scrolly/ScrollyStory.jsx', 'src/data/scrolly/index.js'],
 };
 const ROUTES = { other: [['core'], 5000], tools: [['core'], 5000],
-  practice: [['core'], 5000], home: [['core', 'home'], 29000],
+  practice: [['core'], 5000], home: [['core', 'home'], 33000],
   article: [['core', 'article'], 20500],
   flagship: [['core', 'article', 'flagship'], 39500] };
 const fileBytes = new Map();
@@ -201,6 +203,89 @@ if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 33)
 if ((gen.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length !== 3)
   fail('THEME_TOGGLE_HTML must stay x3 in SSG templates');
 ok('No haptics/reduce-motion settings UI; template version current');
+// 6. Terminal IDE tabs are real controls, not decoration (25 Dec
+// 2026: they were aria-hidden spans that did nothing, and the
+// third tab was display:none on mobile). Guard the APG pattern,
+// the aria restructure (no focusable inside aria-hidden), the
+// mobile all-three-visible rule, and shell parity (non-focusable
+// span tabs, same 562/518 geometry).
+const termJsx = read(join(root, 'src/components/TerminalIde.jsx'));
+const termCss = read(join(root, 'src/terminal.css'));
+const shell = read(join(root, 'index.html'));
+for (const name of ['pipeline.py', 'models/orders.sql', 'dags/orders_pipeline.py'])
+  if (!termJsx.includes(`name: '${name}'`)) fail(`TerminalIde FILES missing ${name}`);
+if ((termJsx.match(/^ {6}\[/gm) || []).length !== 21)
+  fail('TerminalIde FILES must hold 3 files x 7 code lines (21 token lines)');
+if (!termJsx.includes('copyText: plainText(file.lines)'))
+  fail('TerminalIde copyText must derive from the displayed lines');
+if (!/writeText\(active\.copyText\)/.test(termJsx))
+  fail('Copy must copy the active file (active.copyText)');
+if (!termJsx.includes('aria-label={`Copy ${active.name}`}'))
+  fail('Copy aria-label must name the active file');
+if (!termJsx.includes('<span>{active.lang}</span>'))
+  fail('status bar must echo the active file language');
+if (!/useState\(1\)/.test(termJsx)
+  || !(termJsx.indexOf("'pipeline.py'") < termJsx.indexOf("'models/orders.sql'")
+    && termJsx.indexOf("'models/orders.sql'") < termJsx.indexOf("'dags/orders_pipeline.py'")))
+  fail('default active tab must be models/orders.sql (FILES[1])');
+if (!/<button[\s\S]{0,600}?role="tab"/.test(termJsx))
+  fail('terminal tabs must be real <button role="tab"> elements');
+if (/<span[^>]*deh-term-tab[ "']/.test(termJsx.replace(/deh-term-tab-(full|short)/g, '')))
+  fail('terminal tab class must not return to a decorative span');
+for (const token of ['role="tablist"', 'role="tabpanel"', 'aria-selected=',
+  'aria-controls="deh-term-panel"', 'aria-labelledby={`deh-term-tab-${active.id}`}',
+  'tabIndex={i === activeIdx ? 0 : -1}', "'ArrowRight'", "'ArrowLeft'",
+  "'Home'", "'End'"])
+  if (!termJsx.includes(token)) fail(`TerminalIde tab pattern missing: ${token}`);
+// aria-hidden only on decorative chrome; never on the IDE root,
+// and no button/tabIndex inside the titlebar or terminal pane.
+const jsxHidden = [...termJsx.matchAll(/className="deh-term-([\w-]+)" aria-hidden="true"/g)]
+  .map((m) => m[1]);
+for (const cls of jsxHidden)
+  if (!['title', 'gutter', 'pane', 'status', 'tab-full', 'tab-short'].includes(cls))
+    fail(`TerminalIde aria-hidden on unexpected .deh-term-${cls}`);
+for (const cls of ['title', 'pane', 'status'])
+  if (!jsxHidden.includes(cls)) fail(`TerminalIde .deh-term-${cls} must be aria-hidden`);
+if (/deh-term-ide" aria-hidden/.test(termJsx) || /deh-term-ide" aria-hidden/.test(shell))
+  fail('IDE root must not be aria-hidden (tabs/panel/Copy live inside it)');
+const seg = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
+for (const [label, part] of [
+  ['titlebar', seg(termJsx, 'className="deh-term-title"', 'className="deh-term-tabbar"')],
+  ['terminal pane', seg(termJsx, 'className="deh-term-pane"', 'className="deh-term-status"')],
+])
+  if (/<button|tabIndex/.test(part))
+    fail(`focusable element inside aria-hidden ${label}`);
+if (/Problems 0|>Output</.test(termJsx) || /Problems 0|>Output</.test(shell))
+  fail('pane head fake tabs (Problems/Output) must stay removed');
+// CSS: button reset + touch + focus + crossfade + mobile flex.
+for (const [re, m] of [
+  [/\.deh-term-tab \{[^}]*appearance: none/, 'tab button reset'],
+  [/\.deh-term-tab \{[^}]*cursor: pointer/, 'tab cursor pointer'],
+  [/\.deh-term-tab \{[^}]*touch-action: manipulation/, 'tab touch-action'],
+  [/\.deh-term-tab \{[^}]*min-height: 44px/, 'tab 44px hit area'],
+  [/\.deh-term-tab:focus-visible/, 'tab focus-visible ring'],
+  [/\.deh-term-tab:not\(\.deh-term-tab-on\):active/, 'tab active feedback'],
+  [/deh-term-code-in 120ms/, 'code crossfade 120ms'],
+  [/prefers-reduced-motion[\s\S]*data-tab-switched\] \.deh-term-code/,
+    'crossfade reduced-motion guard'],
+  [/\.deh-term-tab-full \{ display: none; \}/, 'mobile short labels'],
+  [/\.deh-term-tab \{[^}]*flex: 1 1 0/, 'mobile tabs flex'],
+]) if (!re.test(termCss)) fail(`terminal.css: ${m}`);
+if (/deh-term-tab:last-child/.test(termCss) || /deh-term-tab:last-child/.test(shell))
+  fail('mobile must not hide the last tab (deh-term-tab:last-child)');
+// Shell parity: span tabs (non-focusable, no tab roles), short
+// labels present, geometry unchanged at 562/518 in both files.
+const shellTabbar = seg(shell, '<div class="deh-term-tabbar">', '<div class="deh-term-editor">');
+if (/<button|tabindex|role="tab/.test(shellTabbar))
+  fail('shell tabs must stay non-focusable spans (no button/tabindex/role)');
+if ((shellTabbar.match(/<span class="deh-term-tab[ "]/g) || []).length !== 3)
+  fail('shell must render exactly 3 span tabs');
+for (const short of ['>orders.sql</span>', '>dag.py</span>'])
+  if (!shellTabbar.includes(short)) fail(`shell tab short label missing: ${short}`);
+for (const [label, s] of [['terminal.css', termCss], ['index.html shell', shell]])
+  for (const geo of ['562px', '518px'])
+    if (!s.includes(geo)) fail(`${label}: reserved geometry ${geo} missing`);
+ok('Terminal tabs: real buttons, APG pattern, aria restructure, shell parity');
 console.log(`\nMotion system: ${failures} failure(s)`);
 if (failures) process.exit(1);
 console.log('✅ Motion system guardrails passed');

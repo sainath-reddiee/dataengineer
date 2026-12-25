@@ -159,6 +159,8 @@ const faqQuestions = (faqs, n = 2) => (faqs || []).slice(0, n).map((f) => f.ques
 // SEO refresh tranche 1 (24 Dec 2026): secondary terms for refreshed
 // pages, keywords field only (wsD search budget: <=60 chars/page).
 const REFRESH_KEYWORDS = {
+  // Flagship scrolly: homepage strip phrases land on the article.
+  'grain-and-join-fanout-sql-duplicate-rows-metrics': 'interactive story scroll the join',
   'open-semantic-interchange-snowflake-ai-problem-solved': 'apache ossie ossie yaml osi snowflake semantic view import',
   'airflow-vs-prefect': 'airflow vs prefect pricing prefect cloud pricing migration airflow 3',
   'dbt-projects-snowflake-structure': 'dbt project structure dbt project layout dbt on snowflake',
