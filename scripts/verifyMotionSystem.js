@@ -328,7 +328,7 @@ for (const [re, m] of [
 if (/deh-term-tab:last-child/.test(termCss) || /deh-term-tab:last-child/.test(shell))
   fail('mobile must not hide the last tab (deh-term-tab:last-child)');
 // Shell parity: span tabs (non-focusable, no tab roles), short
-// labels present, geometry unchanged at 562/518 in both files.
+// labels present, geometry unchanged at 562/588 in both files.
 const shellTabbar = seg(shell, '<div class="deh-term-tabbar">', '<div class="deh-term-editor">');
 if (/<button|tabindex|role="tab/.test(shellTabbar))
   fail('shell tabs must stay non-focusable spans (no button/tabindex/role)');
@@ -337,7 +337,7 @@ if ((shellTabbar.match(/<span class="deh-term-tab[ "]/g) || []).length !== 3)
 for (const short of ['>orders.sql</span>', '>dag.py</span>'])
   if (!shellTabbar.includes(short)) fail(`shell tab short label missing: ${short}`);
 for (const [label, s] of [['terminal.css', termCss], ['index.html shell', shell]])
-  for (const geo of ['562px', '518px'])
+  for (const geo of ['562px', '588px'])
     if (!s.includes(geo)) fail(`${label}: reserved geometry ${geo} missing`);
 ok('Terminal tabs: real buttons, APG pattern, aria restructure, shell parity');
 // 7. Auto-story panel wiring (Concept-8): extractor static (shell
@@ -449,6 +449,12 @@ ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
     && panelSrc.includes('card.append(head, body)'));
   need('zoom wrap toggle wired', panelSrc.includes("card.classList.toggle('is-wrap')")
     && zoomCss.includes('.auto-story-zoom-card.is-wrap .article-code-src'));
+  need('zoom wrap OFF h-scroll outranks mirror', zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) .article-code-src')
+    && zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) pre code'));
+  need('companion clip fade+Expand', zoomCss.includes('.auto-story-stage.is-clipped::after')
+    && panelSrc.includes('data-auto-story-expand') && panelSrc.includes('syncStageClip'));
+  need('terminal output wraps', termCss.includes('.deh-term-line') && termCss.includes('white-space: pre-wrap')
+    && !termCss.includes('.deh-term-line{width:max-content'));
   need('zoom backdrop tap + Esc + focus trap kept',
     panelSrc.includes('if (e.target === zoomEl) closeZoom()')
     && panelSrc.includes("event.key !== 'Escape'") && panelSrc.includes("e.key !== 'Tab'"));

@@ -80,6 +80,13 @@ for (const [section, slug, title] of payload.docs) {
   if (!title || !slug) check(`doc has title+slug (${section})`, false, JSON.stringify([section, slug, title]));
 }
 check('no duplicate hrefs', duplicates === 0, `${duplicates} duplicates`);
+const ENTITY = /&(?:#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/i;
+const entityDocs = payload.docs.filter(([, , title, excerpt, headings, keywords, body]) =>
+  [title, excerpt, headings, keywords, body].some((v) => ENTITY.test(v || '')));
+check('no HTML entities in any search field', entityDocs.length === 0, entityDocs.map((d) => d[1]).join(','));
+const dpdp = payload.docs.find(([, slug]) => slug === 'india-dpdp-act-data-engineers-consent-purpose-erasure-design');
+check('hex apostrophe decoded (DPDP excerpt)', Boolean(dpdp?.[3].startsWith("India's DPDP Act")), dpdp?.[3]);
+check('no x27 body-token debris', !payload.docs.some((d) => /(?:^| )x27(?: |$)/.test(d[6] || '')));
 for (const item of POPULAR) {
   const found = payload.docs.some(([section, slug]) =>
     (slug.startsWith('/') ? slug : `${{ article: '/articles', weekly: '/articles', concept: '/concepts', glossary: '/glossary', compare: '/compare', howto: '/how-to', errors: '/errors', reference: '/reference', cheatsheet: '/cheatsheets', tool: '/tools', practice: '/practice' }[section]}/${slug}`) === item.href
