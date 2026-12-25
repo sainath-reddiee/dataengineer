@@ -155,6 +155,7 @@ export default function ScrollyStory({ story }) {
   const storyActive = enhanced && mode === 'story';
 
   const noteTimer = useRef(0);
+  const modeAnchorRef = useRef(null);
   const note = (msg) => {
     setShareNote(msg);
     window.clearTimeout(noteTimer.current);
@@ -364,6 +365,10 @@ export default function ScrollyStory({ story }) {
 
 
   const setModePersist = (next) => {
+    // Anchor the toggle: mode layout shift must not move it out of
+    // view (Read jump left toggle off-screen, looked broken).
+    const bar = sectionRef.current?.querySelector('.ds-mode');
+    modeAnchorRef.current = bar ? bar.getBoundingClientRect().top : null;
     setMode(next);
     if (next === 'story') {
       setPanelOpen(true);
@@ -371,15 +376,22 @@ export default function ScrollyStory({ story }) {
     }
     try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ }
   };
+  useLayoutEffect(() => {
+    if (modeAnchorRef.current == null) return;
+    const bar = sectionRef.current?.querySelector('.ds-mode');
+    if (bar) {
+      const delta = bar.getBoundingClientRect().top - modeAnchorRef.current;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+    modeAnchorRef.current = null;
+  }, [mode, panelOpen]);
+
   const exitStory = () => {
     const idx = activeRef.current;
     setModePersist('read');
     setMapOpen(false);
     setZoomOpen(false);
     note('Read mode — place kept');
-    window.requestAnimationFrame(() => {
-      chapterRefs.current[idx]?.scrollIntoView({ block: 'start' });
-    });
   };
   const shareChapter = async () => {
     // Anchor target is the chapter element itself (id ds-<slug>-ch-N).

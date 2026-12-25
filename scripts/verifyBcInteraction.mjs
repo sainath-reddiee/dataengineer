@@ -243,6 +243,19 @@ async function runRegular(browser, base, vp) {
       `bar=${s.barPointerEvents} button=${s.storyBtnPointerEvents}`);
     const landingCls = await cls(page);
     check(scope, 'CLS approx on landing <= 0.25', landingCls <= 0.25, `cls=${landingCls.toFixed(3)}`);
+    const tableFit = await page.evaluate(() => {
+      const t = document.querySelector('table[data-inline-stage="1"]');
+      if (!t) return null;
+      const tr = t.getBoundingClientRect();
+      const last = t.querySelector('thead th:last-child')?.getBoundingClientRect();
+      return { sw: t.scrollWidth, cw: t.clientWidth, left: Math.round(tr.left),
+        right: Math.round(tr.right), lastRight: last ? Math.round(last.right) : null,
+        lastText: t.querySelector('thead th:last-child')?.textContent.trim() };
+    });
+    check(scope, 'Read inline Chapter1 table fits, no clipped last column/internal scroll',
+      Boolean(tableFit) && tableFit.sw <= tableFit.cw + 1
+        && tableFit.lastRight !== null && tableFit.lastRight <= tableFit.right + 1,
+      JSON.stringify(tableFit));
     await checkOverflow(page, scope, 'read');
     await shot(page, scope, 'read');
 
@@ -370,6 +383,29 @@ async function runRegular(browser, base, vp) {
     check(scope, 'preference persists: Read stays Read after reload',
       !s.panelVisible && s.panelDisplay === 'none' && s.pref === 'read');
 
+    // Repeated toggle: visible state flips, toggle stays in view.
+    for (let i = 0; i < 3; i += 1) {
+      for (const m of ['story', 'read']) {
+        const btn = await page.$(`[data-auto-mode="${m}"]`);
+        if (btn) await tapOrClick(page, vp, btn);
+        await sleep(500);
+        const tv = await page.evaluate((mode) => {
+          const bar = document.querySelector('[data-auto-mode-bar]');
+          const r = bar?.getBoundingClientRect();
+          const pressed = document.querySelector(`[data-auto-mode="${mode}"]`)?.getAttribute('aria-pressed');
+          const panel = document.querySelector('[data-auto-story]');
+          return { top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null,
+            vh: window.innerHeight, pressed,
+            storyOpen: panel?.classList.contains('is-story-open') };
+        }, m);
+        check(scope, `repeated toggle ${i + 1} -> ${m}: state flips, toggle in view`,
+          tv.pressed === 'true' && tv.storyOpen === (m === 'story')
+            && tv.top !== null && tv.bottom > 56 && tv.top < tv.vh,
+          JSON.stringify(tv));
+      }
+    }
+    await shot(page, scope, 'toggle-repeat');
+
     // Deep link landing (overrides Read preference).
     await page.goto(`${base}${REGULAR}?mode=story#chapter-2`,
       { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -387,6 +423,21 @@ async function runRegular(browser, base, vp) {
     check(scope, '?mode=story#chapter-2 lands in Story at chapter 2',
       landed && s.panelVisible && h2Top !== null && h2Top > -300 && h2Top < vp.height,
       `current=${s.current} heading2Top=${h2Top}`);
+    const codeVisible = await page.evaluate(() => {
+      const art = document.querySelector('[data-auto-story] .auto-story-layer.is-active .auto-story-artifact');
+      const fig = art?.querySelector('figure,.article-code,pre');
+      const line = art?.querySelector('.article-code-line,.article-code-src,code');
+      const op = (el) => (el ? getComputedStyle(el).opacity : null);
+      return { text: (art?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+        len: (art?.innerText || '').trim().length,
+        figOpacity: op(fig), lineOpacity: op(line),
+        armed: Boolean(art?.querySelector('.story-armed,.stage-armed,.qm-type')),
+        h: art ? Math.round(art.getBoundingClientRect().height) : 0 };
+    });
+    check(scope, 'deeplink Chapter2 pinned Code renders final code immediately (no Replay)',
+      codeVisible.len > 80 && codeVisible.figOpacity === '1'
+        && codeVisible.lineOpacity === '1' && !codeVisible.armed && codeVisible.h > 40,
+      JSON.stringify(codeVisible));
     await checkOverflow(page, scope, 'deeplink');
     await shot(page, scope, 'deeplink');
     await page.goto(`${base}${REGULAR}?chapter=2`,
@@ -593,6 +644,29 @@ async function runFlagship(browser, base, vp) {
     s = await flagshipState(page);
     check(scope, 'preference persists: Read stays Read after reload',
       s.isRead && !s.wrapVisible && s.pref === 'read');
+
+    for (let i = 0; i < 3; i += 1) {
+      for (const m of ['Story', 'Read']) {
+        const btn = await findButton(page, '.deh-scrolly .ds-mode button', new RegExp(m));
+        if (btn) await tapOrClick(page, vp, btn);
+        await sleep(500);
+        const tv = await page.evaluate((label) => {
+          const bar = document.querySelector('.deh-scrolly .ds-mode');
+          const r = bar?.getBoundingClientRect();
+          const btns = [...document.querySelectorAll('.deh-scrolly .ds-mode button')];
+          const pressed = btns.find((b) => b.textContent.includes(label))?.getAttribute('aria-pressed');
+          return { top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null,
+            vh: window.innerHeight, pressed,
+            ds: document.querySelector('.deh-scrolly')?.className };
+        }, m);
+        check(scope, `repeated toggle ${i + 1} -> ${m}: state flips, toggle in view`,
+          tv.pressed === 'true'
+            && (m === 'Story' ? /ds-anim/.test(tv.ds) : /ds-read/.test(tv.ds))
+            && tv.top !== null && tv.bottom > 56 && tv.top < tv.vh,
+          JSON.stringify(tv));
+      }
+    }
+    await shot(page, scope, 'toggle-repeat');
 
     // Deep link landing (overrides Read preference).
     await page.goto(`${base}${FLAGSHIP}?mode=story#chapter-2`,

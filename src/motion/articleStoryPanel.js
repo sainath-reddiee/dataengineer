@@ -26,10 +26,15 @@ function sanitizeClone(node) {
       }
     }
     if (el.tagName === 'IMG') el.removeAttribute('loading');
+    // Clone final state only: strip pre-reveal armed classes
+    // (deeplink code stayed opacity:0 until Replay, 25 Dec).
+    el.classList?.remove('story-armed', 'story-unit-member', 'story-unit-kicker',
+      'story-unit-head', 'story-unit-artifact', 'story-enter', 'is-in', 'story-in',
+      'stage-armed', 'is-inview', 'qm-armed', 'qm-seq', 'qm-host');
   };
   strip(clone);
   for (const el of $$ (clone, '*')) strip(el);
-  for (const el of $$(clone, 'script,style,iframe,object,embed,form,button,input,select,textarea,noscript,template')) {
+  for (const el of $$(clone, 'script,style,iframe,object,embed,form,button,input,select,textarea,noscript,template,.qm-type,.qm-pill')) {
     el.remove();
   }
   // Unwrap links: preview only, the chapter keeps the real link.
@@ -74,8 +79,6 @@ export function initArticleStoryPanel(root, opts = {}) {
   panel.dataset.autoStoryInit = '1';
   panel.classList.add('is-enhanced');
 
-  // Reading-first: peek bar below side-companion width, choice
-  // remembered; desktop companion starts open unless closed before.
   const PREF_KEY = 'deh-story-panel';
   const readPref = () => {
     try { return window.localStorage.getItem(PREF_KEY); } catch { return null; }
@@ -399,25 +402,32 @@ export function initArticleStoryPanel(root, opts = {}) {
   }
   function closeZoom() { zoomEl?.remove(); zoomEl = null; }
   function applyMode(next, { preserve = false, write = false } = {}) {
+    // Preserve place: anchor mode bar, compensate sheet-height
+    // shift; never jump to a chapter (toggle vanished, 25 Dec).
+    const anchor = preserve ? (modeBar || panel) : null;
+    const anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
     mode = next;
     panel.classList.toggle('is-story-open', next === 'story');
     panel.classList.toggle('is-hidden', next !== 'story');
     doc.body.classList.toggle('deh-story-mode', next === 'story');
     if (write) { try { window.localStorage.setItem('deh-story-mode', next); } catch { /* private mode */ } }
-    modeBar?.querySelectorAll('[data-auto-mode]').forEach((btn) => {
+    doc.querySelectorAll('[data-auto-mode]').forEach((btn) => {
       const on = btn.dataset.autoMode === next;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     });
     syncOffset(); syncTop();
     if (next === 'story') { applyCollapsed(false); setActive(current, { instant: true }); queueSweep(); }
-    else if (preserve) headings[current - 1]?.scrollIntoView({ block: 'start' });
+    if (anchor && anchorTop != null) {
+      const delta = anchor.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    }
   }
   const onModeClick = (event) => {
     const btn = event.target.closest?.('[data-auto-mode]');
-    if (btn) applyMode(btn.dataset.autoMode, { preserve: btn.dataset.autoMode === 'read', write: true });
+    if (btn) applyMode(btn.dataset.autoMode, { preserve: true, write: true });
   };
-  modeBar?.addEventListener('click', onModeClick);
+  doc.addEventListener('click', onModeClick);
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
     if (zoomEl) closeZoom();
@@ -561,7 +571,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     window.removeEventListener('scroll', queueSweep);
     window.removeEventListener('resize', queueSweep);
     panel.removeEventListener('click', onPanelClick);
-    modeBar?.removeEventListener('click', onModeClick);
+    doc.removeEventListener('click', onModeClick);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('hashchange', onHashChange);
     stageIO?.disconnect();

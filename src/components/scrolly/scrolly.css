@@ -787,3 +787,5 @@ html.dark .deh-scrolly {
 .ds-map-row{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ds-border);padding:11px 4px;font:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage,.ds-read .ds-grid .ds-stage.ds-pre{opacity:1;transform:none;transition:none}}
 @media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-esc-hint,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}
+
+.ds-mode{scroll-margin-top:76px;position:relative;z-index:31}

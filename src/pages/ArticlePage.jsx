@@ -1060,22 +1060,20 @@ const ArticlePage = () => {
         const host = document.querySelector('.auto-story-host');
         cleanup = engine.initArticleStoryPanel(host || document);
       } catch (err) {
+        if (!cancelled && !load.retried) {
+          load.retried = true;
+          window.setTimeout(load, 800);
+          return;
+        }
         console.warn('[auto-story] panel engine failed to load, keeping static shell', err);
       } finally {
         releaseReloadHold();
       }
     };
-    rafId = requestAnimationFrame(() => {
-      const isMobile = typeof window.matchMedia === 'function'
-        && window.matchMedia('(max-width: 899px)').matches;
-      if (isMobile || storyRestoreUrgent()) {
-        load();
-      } else if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(load, { timeout: 1200 });
-      } else {
-        idleId = window.setTimeout(load, 200);
-      }
-    });
+    // Load promptly on every viewport: the Read/Story buttons are
+    // visible in the shell, an idle-delayed engine left them dead
+    // to early taps (owner: buttons don't work, 25 Dec).
+    rafId = requestAnimationFrame(load);
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
@@ -1319,7 +1317,23 @@ const ArticlePage = () => {
 
             <div className="article-spread-body">
               {autoModeBarHtml && (
-                <div dangerouslySetInnerHTML={{ __html: autoModeBarHtml }} />
+                <div
+                  onClick={(event) => {
+                    const btn = event.target.closest?.('[data-auto-mode]');
+                    if (!btn) return;
+                    // Pre-engine tap: flip pressed state now and
+                    // persist; engine init applies the preference.
+                    // Post-engine, engine delegation owns the switch
+                    // (this handler only mirrors pressed state).
+                    try { window.localStorage.setItem('deh-story-mode', btn.dataset.autoMode); } catch { /* private mode */ }
+                    btn.parentElement?.querySelectorAll('[data-auto-mode]').forEach((b) => {
+                      const on = b === btn;
+                      b.classList.toggle('is-on', on);
+                      b.setAttribute('aria-pressed', String(on));
+                    });
+                  }}
+                  dangerouslySetInnerHTML={{ __html: autoModeBarHtml }}
+                />
               )}
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
               {/* The panel carries ticks + all-chapters, so it
