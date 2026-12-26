@@ -233,7 +233,7 @@ function CodeSection({ section }) {
             type="button"
             aria-label="Copy code"
             onClick={async (e) => { const btn = e.currentTarget; if (await copyText(section.code)) { setCopied(true); copyFeedback(btn); setTimeout(() => setCopied(false), 1600); } }}
-            className={`inline-flex min-h-[32px] items-center rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4] qm-copy-btn${copied ? ' is-copied' : ''}`}
+            className={`inline-flex min-h-[44px] items-center rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4] qm-copy-btn${copied ? ' is-copied' : ''}`}
           >
             {copied ? 'Copied' : 'Copy'}
           </button>

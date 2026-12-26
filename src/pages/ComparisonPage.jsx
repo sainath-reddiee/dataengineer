@@ -650,7 +650,7 @@ const ComparisonPage = () => {
                                                 key={i}
                                                 className="deh-measure group rounded-xl border border-paper-500 bg-paper-50 p-5 open:border-rust-500/40"
                                             >
-                                                <summary className="flex cursor-pointer items-start justify-between gap-4 font-semibold text-ink">
+                                                <summary className="flex min-h-[44px] cursor-pointer items-center items-start justify-between gap-4 font-semibold text-ink">
                                                     <span className="flex-1">{faq.question}</span>
                                                     <ChevronRight className="h-5 w-5 flex-shrink-0 text-rust-500 transition-transform group-open:rotate-90" />
                                                 </summary>

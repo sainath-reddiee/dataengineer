@@ -766,6 +766,7 @@ export default function ToolsHubPage() {
 
         {/* Pipeline spine promoted under the hero (U2 T4): where a tool
             sits in the stack, before the catalogue wall. */}
+        {!query.trim() && (
         <div className="mx-auto deh-frame px-4 sm:px-6">
           {/* How the tools connect: stage tiles link to filtered views
               instead of re-listing tool names. */}
@@ -809,6 +810,7 @@ export default function ToolsHubPage() {
 
         </div>
 
+        )}
         {/* Filter rail + results. Articles stays first above the rail. */}
         <div id="tools-results" ref={resultsRef} className="mx-auto deh-frame scroll-mt-24 px-4 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)] xl:gap-12">

@@ -269,6 +269,14 @@ const Header = () => {
     setMobileMenuOpen(false);
   }, [isSearchOpen]);
 
+  // Mobile menu locks background scroll (search already does).
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [isMenuOpen]);
+
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
     if (headerLockedRef.current) applyHeaderHidden(false, { force: true });

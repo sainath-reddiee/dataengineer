@@ -61,7 +61,7 @@ const SupportModal = ({ isOpen, onClose }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 z-[10000]"
+            className="fixed inset-0 z-[10000]" style={{ background: 'rgba(20,16,12,0.65)' }}
           />
           <motion.div
             ref={dialogRef}
@@ -72,9 +72,9 @@ const SupportModal = ({ isOpen, onClose }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="fixed bottom-0 left-0 z-[10001] flex w-[100dvw] max-h-[100dvh] items-end justify-center sm:inset-0 sm:w-auto sm:items-center sm:p-4"
+            className="pointer-events-none fixed bottom-0 left-0 z-[10001] flex w-[100dvw] max-h-[100dvh] items-end justify-center sm:inset-0 sm:w-auto sm:items-center sm:p-4"
           >
-            <div className="w-full max-w-lg max-h-[92dvh] sm:max-h-[88vh] bg-[#161411] border border-[#3A352E] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="pointer-events-auto w-full max-w-lg max-h-[92dvh] sm:max-h-[88vh] bg-[#161411] border border-[#3A352E] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
               {/* Drag handle — mobile bottom sheet affordance */}
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="h-1 w-10 rounded-full bg-[#5A5348]" />

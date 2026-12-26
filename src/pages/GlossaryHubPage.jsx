@@ -289,7 +289,7 @@ export function GlossaryHubPage() {
                   return (
                     <button key={letter} type="button" aria-pressed={active}
                       onClick={() => toggle('letter', letter)}
-                      className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border px-2 text-sm font-bold transition-colors ${active
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-2 text-sm font-bold transition-colors ${active
                         ? 'border-ink bg-ink text-paper'
                         : 'border-paper-500 bg-paper-50 text-ink-body hover:border-rust-400 hover:text-rust-600'}`}>
                       {letter}

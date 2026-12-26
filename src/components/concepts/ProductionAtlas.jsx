@@ -149,7 +149,7 @@ function ConceptCard({ node, primers, facet, showChapter = false }) {
       <h3 className="font-serif text-[22px] font-semibold leading-tight">
         <Link
           to={primary.url}
-          className="text-ink decoration-rust-500 decoration-2 underline-offset-4 hover:text-rust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
+          className="inline-flex min-h-[44px] items-center text-ink decoration-rust-500 decoration-2 underline-offset-4 hover:text-rust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
         >
           {node.name}
         </Link>
@@ -159,7 +159,7 @@ function ConceptCard({ node, primers, facet, showChapter = false }) {
         <Link
           to={primary.url}
           aria-label={`${primary.label}: ${node.name}`}
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-rust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-bold text-rust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
         >
           {primary.label} <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Link>

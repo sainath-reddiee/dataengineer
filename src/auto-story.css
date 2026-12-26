@@ -58,7 +58,7 @@ html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;colo
 .inline-stage-bar[data-inline-bar] button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:0}
 .inline-stage-bar button+button{margin-left:0}
 html:not(.js) .inline-stage-bar button{display:none}
-.inline-stage{position:relative;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);overflow-x:auto}
+.inline-stage,[data-inline-stage]{position:relative;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);overflow-x:auto}
 .inline-stage img,.inline-stage svg,.inline-stage video{max-width:100%!important;height:auto}
 .inline-stage pre,.inline-stage table{max-width:100%}
 figure.inline-stage.article-code{padding:0;overflow:hidden}
@@ -151,7 +151,7 @@ html.deh-boot-diagram .living-diagram-host:empty{
 
 /* Coarse pointers: mode/inline controls are 44px tap targets. */
 @media (pointer:coarse){
-  .inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}
+  .inline-stage-bar[data-inline-bar] button{height:44px;min-height:44px;padding:0 14px}
   .auto-mode-bar button{min-height:44px}
 }
 

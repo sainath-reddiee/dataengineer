@@ -108,7 +108,7 @@ const CopyButton = ({ text, label = 'Copy code' }) => {
   const face = 'col-start-1 row-start-1 inline-flex items-center gap-1 motion-safe:transition motion-safe:duration-300';
   return (
     <button type="button" aria-label={label} onClick={onCopy} data-copied={copied || undefined}
-      className={`qm-copy-btn inline-flex min-h-[32px] min-w-[84px] items-center justify-center rounded-full border px-2.5 text-[12px] font-semibold motion-safe:transition-colors ${copied ? 'is-copied border-[#5CB887]/70 text-[#BFE3CF]' : 'border-[#3A352E] text-[#F1EBE2]'}`}>
+      className={`qm-copy-btn inline-flex min-h-[44px] min-w-[84px] items-center justify-center rounded-full border px-2.5 text-[12px] font-semibold motion-safe:transition-colors ${copied ? 'is-copied border-[#5CB887]/70 text-[#BFE3CF]' : 'border-[#3A352E] text-[#F1EBE2]'}`}>
       <span aria-hidden="true" className="inline-grid">
         <span className={`${face} ${copied ? 'opacity-0 motion-safe:-translate-y-2' : 'opacity-100'}`}>
           <Copy className="h-3.5 w-3.5" />Copy

@@ -1433,6 +1433,8 @@ html.dark .article-tldr li {
   color: var(--deh-ink-body);
 }
 
+html.dark .article-content table,html.dark .prose table{background:rgba(38,34,28,.92);box-shadow:none}
+html.dark .article-content th,html.dark .prose th{background:#2e2a23;color:#f4efe4}
 html.dark .article-content h1,
 html.dark .article-content h2,
 html.dark .article-content h3,

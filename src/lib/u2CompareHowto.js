@@ -191,9 +191,9 @@ export function howtoContract(guide, platformLabel) {
   const steps = Array.isArray(guide?.steps) ? guide.steps : [];
   // Result = the short answer's closing sentence (the outcome/check),
   // so the contract does not repeat the standfirst's opening sentence.
-  const sentences = cleanMd(guide?.shortAnswer).split(/(?<=[.!?])\s+/).filter(Boolean);
   return {
-    result: sentences.length > 1 ? sentences[sentences.length - 1] : (steps.length ? cleanMd(steps[steps.length - 1].title) : ''),
+    // Never repeat a standfirst sentence verbatim (owner duplication defect).
+    result: steps.length ? cleanMd(steps[steps.length - 1].title) : '',
     prerequisites: steps.length
       ? `${platformLabel || guide.platform} access, starting with ${cleanMd(steps[0].title).replace(/\.$/, '').toLowerCase()}`
       : `${platformLabel || guide?.platform} access`,
