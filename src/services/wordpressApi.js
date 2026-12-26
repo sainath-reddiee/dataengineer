@@ -113,15 +113,40 @@ class WordPressAPI {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
 
+        // Content-Type: application/json on a bodyless GET makes the
+        // request non-simple, forcing a CORS preflight (OPTIONS) before
+        // every read — and from a non-allowlisted local/preview origin
+        // that preflight is what the browser blocks on. Only send it
+        // when there is a body to describe or the method is non-GET.
+        // Accept is CORS-safelisted, so it never triggers a preflight.
+        // Bodies that type themselves (FormData/URLSearchParams/Blob)
+        // must keep the browser-set Content-Type (multipart boundary,
+        // form encoding), so never override those with JSON either.
+        const headers = {
+          'Accept': 'application/json',
+          ...options.headers,
+        };
+        const hasBody = options.body !== undefined && options.body !== null && options.body !== '';
+        const selfTypedBody = hasBody && (
+          (typeof FormData !== 'undefined' && options.body instanceof FormData) ||
+          (typeof URLSearchParams !== 'undefined' && options.body instanceof URLSearchParams) ||
+          (typeof Blob !== 'undefined' && options.body instanceof Blob)
+        );
+        const callerSetContentType = Object.keys(headers)
+          .some((key) => key.toLowerCase() === 'content-type');
+        if (!callerSetContentType && !selfTypedBody &&
+            (hasBody || (method !== 'GET' && method !== 'HEAD'))) {
+          headers['Content-Type'] = 'application/json';
+        }
+
+        const restOptions = { ...options };
+        delete restOptions.headers;
         const response = await fetch(`${this.baseURL}${endpoint}`, {
           mode: 'cors',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            ...options.headers,
-          },
+          ...restOptions,
+          method,
+          headers,
           signal: controller.signal,
-          ...options,
         });
 
         clearTimeout(timeoutId);

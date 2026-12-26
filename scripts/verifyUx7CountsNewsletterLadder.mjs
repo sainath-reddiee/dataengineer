@@ -1,7 +1,9 @@
 // UX7 subset B verifier (24 Dec 2026): no public counts in Header /
-// SearchModal, exactly one DarkNewsletterBlock on articles hub and
-// practice detail (none via Layout/Footer), next-step ladder on
-// reference/errors/how-to detail + PracticeQuizPage, SSG ladder parity.
+// SearchModal, exactly one DarkNewsletterBlock on articles hub,
+// article detail and practice detail (announcements 0, none via
+// Layout/Footer), next-step ladder on reference/errors/how-to detail
+// + PracticeQuizPage, SSG ladder + article-newsletter parity and the
+// dist article/announcement newsletter census.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,8 +40,22 @@ check('SearchModal: footer total removed',
 // --- (5) exactly one newsletter, none via layout ---
 const layout = read('src/components/Layout.jsx');
 const footer = read('src/components/Footer.jsx');
-check('Layout renders no newsletter block', !layout.includes('<DarkNewsletterBlock'));
-check('Footer renders no newsletter block', !footer.includes('<DarkNewsletterBlock'));
+check('Layout renders no newsletter block',
+  !layout.includes('<DarkNewsletterBlock') && !layout.includes('EmailDigestBanner'));
+check('Footer renders no newsletter block',
+  !footer.includes('<DarkNewsletterBlock') && !footer.includes('EmailDigestBanner'));
+
+const article = read('src/pages/ArticlePage.jsx');
+check('Article detail: exactly one DarkNewsletterBlock, source article_detail, no light banner',
+  count(article, '<DarkNewsletterBlock') === 1 &&
+  article.includes('<DarkNewsletterBlock source="article_detail" />') &&
+  !article.includes('EmailDigestBanner'));
+const articleEnd = article.slice(article.indexOf('End of article stays short'));
+const articleOrder = ['{!isAnnouncement && (', '<ArticleSeries',
+  'mx-auto mt-10 max-w-2xl lg:max-w-[784px]', '<DarkNewsletterBlock source="article_detail" />',
+  '<NextStepLadder'].map((needle) => articleEnd.indexOf(needle));
+check('Article detail: announcement-gated, prose-width wrapper, series -> newsletter -> ladder',
+  articleOrder.every((idx, i) => idx > -1 && (i === 0 || idx > articleOrder[i - 1])));
 
 const articles = read('src/pages/AllArticlesPage.jsx');
 check('Articles hub: exactly one DarkNewsletterBlock',
@@ -103,8 +119,63 @@ check('PracticeQuizPage: ladder rungs concepts/cheatsheets/practice, no counts',
 const ssg = read('scripts/generateStaticPagesIncremental.js');
 check('SSG: reference/errors ladder mirrors React (u2LadderHTML)',
   ssg.includes("if (kind === 'errors' || kind === 'reference') body += u2LadderHTML(kind, kind, guide.slug);"));
-check('SSG: template version bumped past 21 for ladder parity',
-  Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 22);
+check('SSG: template version bumped to >= 63 for article newsletter rebuild',
+  Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 63);
+check('SSG article: announcement-gated, dedupe-guarded hybridNewsletterHTML',
+  ssg.includes('const articleNewsletterHtml = isAnnouncement || /class="hybrid-newsletter"/.test(crawlerBody + articleFaqHtml)') &&
+  ssg.includes(': hybridNewsletterHTML();'));
+check('SSG article: newsletter inserted exactly once, before the ladder',
+  count(ssg, '${articleNewsletterHtml}') === 1 &&
+  ssg.indexOf('${articleNewsletterHtml}') > -1 &&
+  ssg.indexOf('${articleNewsletterHtml}') < ssg.indexOf('const ladder = nextStepLadderHTML(slug)'));
+check('SSG article: scoped hybrid-news CSS capped at prose width',
+  ssg.includes('.deh-mag .hybrid-newsletter { max-width: 784px;') &&
+  ssg.includes('.deh-mag .hybrid-news-cta {'));
+
+// --- dist census: articles exactly one newsletter before the ladder,
+// announcements 0, footer 0. The scoped-CSS marker distinguishes a
+// post-63 build from a stale dist: no marker anywhere = pre-63 dist,
+// census skipped (rebuild owed); marker on some but not all article
+// pages = partial rebuild, which fails. Announcement/footer zero is
+// an invariant in both cohorts, so it is always checked.
+const distDetailPages = (section) => {
+  const dir = path.join(root, 'dist', section);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(dir, entry.name, 'index.html'))
+    .filter((file) => fs.existsSync(file))
+    .map((file) => ({ file, html: fs.readFileSync(file, 'utf8') }));
+};
+const censusMarker = '.deh-mag .hybrid-newsletter { max-width: 784px;';
+const distArticles = distDetailPages('articles');
+const distAnnouncements = distDetailPages('announcements');
+const footerSlice = (html) => {
+  const idx = html.indexOf('<footer class="site-footer">');
+  return idx === -1 ? '' : html.slice(idx);
+};
+if (!distArticles.length) {
+  console.log('SKIP dist article newsletter census (not built)');
+} else {
+  check(`dist census: footer newsletter 0 on all ${distArticles.length} article pages`,
+    distArticles.every(({ html }) => count(footerSlice(html), 'class="hybrid-newsletter"') === 0));
+  const marked = distArticles.filter(({ html }) => html.includes(censusMarker));
+  if (!marked.length) {
+    console.log(`SKIP dist article newsletter census (${distArticles.length} pages, pre-63 stale dist — rebuild owed)`);
+  } else {
+    check(`dist census: post-63 marker on all ${distArticles.length} article pages (no partial rebuild)`,
+      marked.length === distArticles.length);
+    check(`dist census: exactly one newsletter on all ${distArticles.length} article pages`,
+      distArticles.every(({ html }) => count(html, 'class="hybrid-newsletter"') === 1));
+    check('dist census: newsletter before ladder on all article pages',
+      distArticles.every(({ html }) =>
+        html.indexOf('class="hybrid-newsletter"') > -1 &&
+        html.indexOf('class="hybrid-newsletter"') < html.indexOf('class="u2-ladder"')));
+  }
+}
+check(`dist census: newsletter 0 on all ${distAnnouncements.length} announcement pages`,
+  distAnnouncements.every(({ html }) => count(html, 'class="hybrid-newsletter"') === 0 &&
+    count(footerSlice(html), 'class="hybrid-newsletter"') === 0));
 
 console.log(`verifyUx7CountsNewsletterLadder: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

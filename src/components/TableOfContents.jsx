@@ -187,7 +187,7 @@ const TableOfContents = ({ headings = [], chapters = null, placement = 'both' })
                   )}
                   {chapter.interactive && (
                     <span className="article-story-chip">
-                      Interactive story{chapter.interactiveTitle ? `: ${chapter.interactiveTitle}` : ''}
+                      Interactive chapters{chapter.interactiveTitle ? `: ${chapter.interactiveTitle}` : ''}
                     </span>
                   )}
                 </a>
@@ -221,7 +221,7 @@ const TableOfContents = ({ headings = [], chapters = null, placement = 'both' })
                       <span className="article-toc-index">{stageLabel(chapter.number - 1)}</span>
                       <span className="article-toc-label">{chapter.heading}</span>
                       {chapter.interactive && (
-                        <span className="article-story-chip">Interactive story</span>
+                        <span className="article-story-chip">Interactive chapters</span>
                       )}
                     </a>
                   </li>

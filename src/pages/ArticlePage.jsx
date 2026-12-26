@@ -47,13 +47,13 @@ import { getScrollyMeta } from '@/data/scrolly';
 // H2 story spine (visible chapters/beats on every article); same
 // extractor the SSG bakes with, so React and static HTML agree.
 import { extractArticleChapters, injectChapterKickers } from '@/utils/articleStory';
-// Concept-8 auto-story companion panel (every article): the extractor
-// is static so the shell renders synchronously at the start of the
-// body (SSG bakes the identical shell; applyAutoStory is idempotent,
-// so hydration never doubles it). Only the morph engine is lazy —
-// dynamic import after paint/idle below. A registered Tier 2/3 story
-// yields (registeredStory), announcements/sponsored stay plain.
-// See docs/storytelling-system.md (Tier auto-panel).
+// Regular-article Read/Diagram shell (every article): the extractor
+// is static so the shell (Read + Diagram + diagram host, no Story)
+// renders synchronously at the start of the body (SSG bakes the
+// identical shell; applyAutoStory is idempotent, so hydration never
+// doubles it). Only the controller engine is lazy — dynamic import
+// after paint below. A registered Tier 2/3 story yields
+// (registeredStory), announcements/sponsored stay plain.
 import { applyAutoStory, applyAutoStoryBootState } from '@/utils/articleAutoStory';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
@@ -62,7 +62,12 @@ const InteractiveDiagram = React.lazy(() => import('@/components/diagrams/Intera
 const AdPlacement = React.lazy(() => import('../components/AdPlacement'));
 const AudioReader = React.lazy(() => import('@/components/AudioReader'));
 const GiscusComments = React.lazy(() => import('@/components/GiscusComments'));
-const EmailDigestBanner = React.lazy(() => import('@/components/EmailDigestBanner'));
+// Canonical dark Weekly block (same component as every hub/detail page);
+// lazy so it stays out of the article initial bundle. Rendered once,
+// in-flow after the series block and before the next-step ladder,
+// announcements excluded. SSG mirror: hybridNewsletterHTML() gated the
+// same way in generateStaticPagesIncremental.js.
+const DarkNewsletterBlock = React.lazy(() => import('@/components/hybrid/DarkNewsletterBlock'));
 const AuthorBioCard = React.lazy(() => import('@/components/AuthorBioCard'));
 const CiteThisArticle = React.lazy(() => import('@/components/CiteThisArticle'));
 const SponsorPlacement = React.lazy(() => import('@/components/SponsorPlacement'));
@@ -754,13 +759,12 @@ function loadScrolly(meta) {
   return scrollyLoadCache.get(meta.slug);
 }
 
-// Deeplink (?mode=story / #chapter-N) or a saved Story preference
-// must restore on mount, not at idle / near-viewport: the reader
-// asked for Story explicitly, and a late engine mount lands the
-// scroll/active chapter after layout has already settled elsewhere.
-// A chapter deeplink is a positive integer only: ?chapter=0/abc/-1
-// must not boot Story (the engine would clamp it to chapter 1 and
-// the reader lands in a mode they never asked for).
+// A chapter/diagram deeplink (including legacy ?mode=story) must
+// restore on mount, not at idle / near-viewport: a late engine
+// mount lands the scroll/active chapter after layout has already
+// settled elsewhere. A chapter deeplink is a positive integer
+// only: ?chapter=0/abc/-1 must not force a landing. No saved
+// preference is consulted — regular articles are always Read.
 const VALID_CHAPTER = /^[1-9]\d*$/;
 function storyRestoreUrgent() {
   if (typeof window === 'undefined') return false;
@@ -769,33 +773,25 @@ function storyRestoreUrgent() {
     if (params.get('mode') === 'story') return true;
     if (VALID_CHAPTER.test(params.get('chapter') || '')) return true;
     if (params.get('diagram') === '1') return true; // Living Diagram deeplink
-    if (/#(?:chapter-|ds-[^#]*-ch-)[1-9]\d*/.test(window.location.hash)) return true;
-    return params.get('mode') !== 'read'
-      && window.localStorage.getItem('deh-story-mode') === 'story';
+    return /#(?:chapter-|ds-[^#]*-ch-)[1-9]\d*/.test(window.location.hash);
   } catch { return false; }
 }
 
-// Cold-load boot state for the regular shell, read from the same
-// URL/preference the head bootstrap used (plus its html classes and
+// Cold-load boot state for the regular shell: diagram only, read
+// from the URL the head bootstrap used (plus its html class and
 // the early-tap diagram flag). The shell string is flipped to its
-// final Story/Diagram paint before first React render, so Read
-// never flashes and the panel/host geometry is final (CLS 0).
+// final Diagram paint before first React render, so the host
+// geometry is final (CLS 0); Read is always on, legacy Story
+// state in a baked shell is normalised away by the flip.
 function autoStoryBootState() {
-  if (typeof window === 'undefined') return { story: false, diagram: false };
+  if (typeof window === 'undefined') return { diagram: false };
   try {
     const params = new URLSearchParams(window.location.search);
-    const mode = params.get('mode');
-    let pref = null;
-    try { pref = window.localStorage.getItem('deh-story-mode'); } catch { /* private mode */ }
-    const story = mode === 'story'
-      || (mode !== 'read' && (VALID_CHAPTER.test(params.get('chapter') || '')
-        || /#chapter-[1-9]\d*/.test(window.location.hash)
-        || pref === 'story'));
     const diagram = params.get('diagram') === '1'
       || window.__dehDiagramWanted === true
       || document.documentElement.classList.contains('deh-boot-diagram');
-    return { story, diagram };
-  } catch { return { story: false, diagram: false }; }
+    return { diagram };
+  } catch { return { diagram: false }; }
 }
 
 const ScrollyGate = ({ meta, staticHtml }) => {
@@ -1006,10 +1002,17 @@ const ArticlePage = () => {
   const isAnnouncement = useLocation().pathname.startsWith('/announcements/');
   const { post, loading, error, refetch } = usePost(slug);
 
-  // Prefetch the lazy deep-links chunk in parallel with the post fetch
-  // so the below-article block does not pop in after the body renders.
+  // Prefetch the lazy deep-links + newsletter chunks in parallel with
+  // the post fetch so the below-article blocks do not pop in after the
+  // body renders. The newsletter especially: hydration parks the SSG
+  // hybrid block, and without the prefetch the Suspense fallback (null)
+  // left a zero-newsletter gap until the chunk arrived (observed
+  // 0.5-1s locally, longer under load — exactly-one must hold).
   useEffect(() => {
-    if (!isAnnouncement) import('@/components/ArticleToolDeepLinks').catch(() => {});
+    if (!isAnnouncement) {
+      import('@/components/ArticleToolDeepLinks').catch(() => {});
+      import('@/components/hybrid/DarkNewsletterBlock').catch(() => {});
+    }
   }, [isAnnouncement]);
 
   useEffect(() => {
@@ -1126,9 +1129,10 @@ const ArticlePage = () => {
     article.querySelectorAll?.(
       '.article-content figure:not(.article-code):not([data-story])',
     ).forEach((figure) => {
-      // Never arm the auto-story panel's cloned stage figure: it is a
-      // preview inside a fixed stage box, not prose to reveal.
-      if (!figure.closest('[data-scrolly-story]') && !figure.closest('[data-auto-story]')) {
+      // Never arm a cloned stage figure (diagram card / legacy
+      // shell): it is a preview, not prose to reveal.
+      if (!figure.closest('[data-scrolly-story]') && !figure.closest('[data-auto-story]')
+        && !figure.closest('[data-living-diagram-host]')) {
         figure.setAttribute('data-story', '');
       }
     });
@@ -1215,12 +1219,10 @@ const ArticlePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- interactiveStory derives from scrollyMeta
     [processedHtml, scrollyMeta, isAnnouncement]
   );
-  // Auto-story companion panel: shell + tagged artifacts from the
-  // kickered body. Yield rule — a registered mini/flagship owns the
-  // spectacle; announcements and sponsored-tagged posts stay plain.
-  // The shell renders as a direct grid child of .article-spread
-  // (side companion >=1180px, sticky sheet below; see auto-story.css)
-  // and supersedes the beats strip, whose chapters/ticks it carries.
+  // Read/Diagram shell + tagged artifacts from the kickered body.
+  // Yield rule — a registered mini/flagship owns the spectacle;
+  // announcements and sponsored-tagged posts stay plain. The shell
+  // renders in the body column above the prose.
   const isSponsoredTagged = (post?.tags || []).some(
     (t) => String(typeof t === 'string' ? t : (t?.slug || t?.name || '')).toLowerCase() === 'sponsored'
   );
@@ -1237,7 +1239,7 @@ const ArticlePage = () => {
   const bodyHtml = autoStory.html;
   // Magazine annotation (lede drop cap + pull quotes) on the final
   // body string, before the diagram/scrolly splits so both halves
-  // keep it. Class-only change: Read/Story/Diagram are untouched.
+  // keep it. Class-only change: Read/Diagram are untouched.
   const magBodyHtml = useMemo(() => applyMagazineBody(bodyHtml), [bodyHtml]);
   const headings = useMemo(() => extractHeadings(bodyHtml), [bodyHtml]);
   // Diagram split on kickered/tagged HTML so chapter numbering stays
@@ -1251,22 +1253,18 @@ const ArticlePage = () => {
     [magBodyHtml, scrollyMeta]
   );
 
-  // Lazy auto-story engine: after paint, at idle on desktop and
-  // promptly on mobile (idle can starve on a busy phone). The shell
-  // is already the final geometry, so enhancement shifts nothing;
-  // a chunk failure keeps the static shell (ticks/prev/next anchors
-  // and the all-chapters list still work) and must not trip the
+  // Lazy Read/Diagram controller: after paint. The shell is already
+  // the final geometry, so enhancement shifts nothing; a chunk
+  // failure keeps the static shell and must not trip the
   // stale-chunk reload. Cleanup unwires on route/content change.
   const autoShellHtml = useMemo(
     () => applyAutoStoryBootState(autoStory.shellHtml, autoStoryBootState()),
-    // Re-read the URL on slug change: an SPA hop to a deeplinked
-    // article must boot in Story, not inherit the previous mode.
+    // Re-read the URL on slug change: an SPA hop to a diagram
+    // deeplink must boot with the diagram open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [autoStory.shellHtml, slug]
   );
-  // Mode toggle renders above the prose (body column), not inside the
-  // pointer-events:none host in the side margin; host keeps the panel.
-  // Boot diagram: body class drives companion-pause CSS; the SSG
+  // Boot diagram: body class drives diagram-open CSS; the SSG
   // parser script sets it, the React shell flip cannot (string only).
   useLayoutEffect(() => {
     if (!autoShellHtml) return undefined;
@@ -1279,9 +1277,6 @@ const ArticlePage = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoShellHtml, slug]);
-  const autoAsideAt = autoShellHtml.indexOf('<aside');
-  const autoModeBarHtml = autoAsideAt > 0 ? autoShellHtml.slice(0, autoAsideAt) : '';
-  const autoPanelHtml = autoAsideAt > 0 ? autoShellHtml.slice(autoAsideAt) : autoShellHtml;
   useEffect(() => {
     if (!autoShellHtml) return undefined;
     let cancelled = false;
@@ -1293,7 +1288,7 @@ const ArticlePage = () => {
       try {
         const engine = await import('@/motion/articleStoryPanel');
         if (cancelled) return;
-        const host = document.querySelector('.auto-story-host');
+        const host = document.querySelector('[data-auto-mode-bar]');
         cleanup = engine.initArticleStoryPanel(host || document);
       } catch (err) {
         if (!cancelled && !load.retried) {
@@ -1301,12 +1296,12 @@ const ArticlePage = () => {
           window.setTimeout(load, 800);
           return;
         }
-        console.warn('[auto-story] panel engine failed to load, keeping static shell', err);
+        console.warn('[auto-story] controller failed to load, keeping static shell', err);
       } finally {
         releaseReloadHold();
       }
     };
-    // Load promptly on every viewport: the Read/Story buttons are
+    // Load promptly on every viewport: the Read/Diagram buttons are
     // visible in the shell, an idle-delayed engine left them dead
     // to early taps (owner: buttons don't work, 25 Dec).
     rafId = requestAnimationFrame(load);
@@ -1369,7 +1364,8 @@ const ArticlePage = () => {
 
   const parkedSsgRaw = useSsgArticleFallback(slug);
   // Parked SSG HTML paints before the post loads; flip its shell to
-  // boot state too (its parser script is inert via innerHTML).
+  // boot state too (its parser script is inert via innerHTML, and
+  // any legacy Story shell in it is normalised to Read/Diagram).
   const parkedSsgHtml = useMemo(
     () => (parkedSsgRaw ? applyAutoStoryBootState(parkedSsgRaw, autoStoryBootState()) : parkedSsgRaw),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1558,47 +1554,42 @@ const ArticlePage = () => {
               )}
             </div>
 
-            {/* Auto-story companion: direct grid child of the spread.
-                >=1180px it is the sticky side panel (rail hidden);
-                below, the host shares the body cell and the body
-                reserves the sheet height, so the sticky sheet travels
-                the whole article without overlaying the first screen.
-                Shell HTML is identical to the SSG bake. */}
-            {autoStory.shellHtml && (
-              <div
-                className="auto-story-host"
-                dangerouslySetInnerHTML={{ __html: autoPanelHtml }}
-              />
-            )}
-
             <div className="article-spread-body">
-              {autoModeBarHtml && (
+              {autoShellHtml && (
                 <div
                   onClick={(event) => {
-                    const btn = event.target.closest?.('[data-auto-mode]');
+                    const btn = event.target.closest?.('[data-auto-mode="read"]');
                     if (!btn) return;
-                    // Post-engine, engine delegation owns the switch
-                    // outright — mirroring here would double-write
-                    // pressed state/URL against the engine's own.
+                    // Post-engine, controller delegation owns Read
+                    // (closes the diagram) outright.
                     if (document.querySelector('[data-auto-story-init]')) return;
-                    // Pre-engine tap: flip pressed state now and
-                    // persist; engine init applies the preference.
-                    try { window.localStorage.setItem('deh-story-mode', btn.dataset.autoMode); } catch { /* private mode */ }
-                    btn.parentElement?.querySelectorAll('[data-auto-mode]').forEach((b) => {
-                      const on = b === btn;
-                      b.classList.toggle('is-on', on);
-                      b.setAttribute('aria-pressed', String(on));
+                    // Pre-engine Read tap: cancel any early diagram
+                    // request and canonicalise the URL (no mode, no
+                    // diagram; chapter/hash preserved). Nothing is
+                    // persisted — regular articles are always Read.
+                    window.__dehDiagramWanted = false;
+                    try {
+                      const url = new URL(window.location.href);
+                      url.searchParams.delete('mode');
+                      url.searchParams.delete('diagram');
+                      window.history.replaceState(null, '', url);
+                    } catch { /* file:// */ }
+                    document.documentElement.classList.remove('deh-boot-story', 'deh-boot-diagram');
+                    document.body.classList.remove('deh-story-mode', 'deh-diagram-open');
+                    document.querySelectorAll('[data-living-diagram-toggle]').forEach((b) => {
+                      b.classList.remove('is-on');
+                      b.setAttribute('aria-pressed', 'false');
                     });
+                    const host = document.querySelector('[data-living-diagram-host]');
+                    if (host) { host.hidden = true; host.classList.remove('is-open'); }
+                    btn.classList.add('is-on');
+                    btn.setAttribute('aria-pressed', 'true');
                   }}
-                  dangerouslySetInnerHTML={{ __html: autoModeBarHtml }}
+                  dangerouslySetInnerHTML={{ __html: autoShellHtml }}
                 />
               )}
               <KeyTakeaways items={keyTakeaways} title={takeawaysTitle} />
-              {/* The panel carries ticks + all-chapters, so it
-                  supersedes the beats strip when present. */}
-              {!autoStory.story && (
-                <TableOfContents headings={headings} chapters={storyChapters} placement="strip" />
-              )}
+              <TableOfContents headings={headings} chapters={storyChapters} placement="strip" />
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
@@ -1729,9 +1720,11 @@ const ArticlePage = () => {
               </Suspense>
             </div>
 
-            <Suspense fallback={null}>
-              <EmailDigestBanner />
-            </Suspense>
+            <div className="mx-auto mt-10 max-w-2xl lg:max-w-[784px]">
+              <Suspense fallback={null}>
+                <DarkNewsletterBlock source="article_detail" />
+              </Suspense>
+            </div>
 
             <Suspense fallback={null}>
               <NextStepLadder slug={slug} onRungs={setLadderHrefs} />

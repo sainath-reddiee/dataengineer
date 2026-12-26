@@ -98,12 +98,40 @@ assert(articlePage.includes('format=webp'), 'Inline Photon images must request W
 assert(lazyImage.includes('aspectRatio'), 'LazyImage must reserve aspectRatio to prevent CLS');
 assert(lazyImage.includes("format: 'webp'"), 'LazyImage must request WebP');
 
-// 4. Fewer CTAs and promos inside articles; one newsletter prompt at the end, no popups
+// 4. Fewer CTAs and promos inside articles; exactly one non-blocking
+// newsletter at the end (canonical DarkNewsletterBlock, React + SSG),
+// announcements 0, footer/layout 0, no popups
 const layout = readFileSync(join(root, 'src/components/Layout.jsx'), 'utf8');
+const footer = readFileSync(join(root, 'src/components/Footer.jsx'), 'utf8');
 const ssg = readFileSync(join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
+const countOf = (text, needle) => text.split(needle).length - 1;
 assert(!articlePage.includes('RecommendedCourses'), 'ArticlePage must not render affiliate course promo grids');
-assert(articlePage.includes('<EmailDigestBanner />'), 'ArticlePage must include one newsletter prompt at the end');
+assert(countOf(articlePage, '<DarkNewsletterBlock') === 1, 'ArticlePage must render exactly one DarkNewsletterBlock');
+assert(articlePage.includes('<DarkNewsletterBlock source="article_detail" />'), 'Article newsletter must use canonical source="article_detail"');
+assert(!articlePage.includes('EmailDigestBanner'), 'ArticlePage must not render the light EmailDigestBanner alongside the canonical block');
+// Order + announcement gate: inside the !isAnnouncement end-of-article
+// block, series -> newsletter (prose-width wrapper) -> ladder.
+const articleEnd = articlePage.slice(articlePage.indexOf('End of article stays short'));
+const endOrder = ['{!isAnnouncement && (', '<ArticleSeries', 'mx-auto mt-10 max-w-2xl lg:max-w-[784px]', '<DarkNewsletterBlock source="article_detail" />', '<NextStepLadder']
+  .map((needle) => articleEnd.indexOf(needle));
+assert(endOrder.every((idx, i) => idx > -1 && (i === 0 || idx > endOrder[i - 1])),
+  'Article newsletter must sit in the !isAnnouncement end block, prose-width wrapped, after series and before the ladder');
 assert(!layout.includes('<NewsletterPopup'), 'Layout must not mount a newsletter popup');
+assert(!layout.includes('<DarkNewsletterBlock') && !layout.includes('EmailDigestBanner'), 'Layout must render no newsletter block');
+assert(!footer.includes('<DarkNewsletterBlock') && !footer.includes('EmailDigestBanner'), 'Footer must render no newsletter block');
+// SSG mirror: gated + dedupe-guarded hybridNewsletterHTML inserted once,
+// before the ladder; scoped CSS capped at prose width; template >= 63
+// so cached article shells rebuild.
+assert(ssg.includes('const articleNewsletterHtml = isAnnouncement || /class="hybrid-newsletter"/.test(crawlerBody + articleFaqHtml)'),
+  'SSG article newsletter must be announcement-gated and dedupe-guarded against an in-body block');
+assert(countOf(ssg, '${articleNewsletterHtml}') === 1, 'SSG must insert the article newsletter exactly once');
+assert(ssg.indexOf('${articleNewsletterHtml}') > -1 &&
+  ssg.indexOf('${articleNewsletterHtml}') < ssg.indexOf('const ladder = nextStepLadderHTML(slug)'),
+  'SSG article newsletter must come before the next-step ladder');
+assert(ssg.includes('.deh-mag .hybrid-newsletter { max-width: 784px;'),
+  'SSG article newsletter CSS must be scoped to .deh-mag and capped at 784px prose width');
+assert(Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 63,
+  'PSEO_TEMPLATE_VERSION must be >= 63 so article shells rebuild with the newsletter');
 assert(!ssg.includes('class="calculator-promo"'), 'Static article HTML must not inject pre-body calculator promo banners');
 assert(!ssg.includes('class="related-tools"'), 'Static article HTML must not inject pre-body tool promo lists');
 

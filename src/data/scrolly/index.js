@@ -20,7 +20,7 @@ export const SCROLLY_STORIES = [
     anchorHeading: 'A worked example, with the arithmetic shown',
     chapterCount: 5,
     // Homepage strip fields (flagship only; mini entries omit them).
-    kicker: 'Interactive story · SQL & data modeling',
+    kicker: 'Interactive chapters · SQL & data modeling',
     standfirst:
       'Three orders joined to shipments, step by step — watch SUM invent revenue that was never there, and check the arithmetic as you scroll.',
     href: '/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/#a-worked-example-with-the-arithmetic-shown',

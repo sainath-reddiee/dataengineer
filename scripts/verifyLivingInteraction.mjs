@@ -100,6 +100,7 @@ async function setupPage(page, vp, base, requests, theme = 'light', blockRe = nu
   try { await page.browserContext().overridePermissions(base, ['clipboard-read', 'clipboard-write']); } catch { /* status fallback */ }
 }
 async function tapEl(page, vp, handle) {
+  if (!handle) return false;
   await handle.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const centre = r.top + r.height / 2;
@@ -155,8 +156,20 @@ const state = (page) => page.evaluate(() => {
     cardKicker: document.querySelector('.ld-card-kicker')?.textContent || '',
     cardTitle: document.querySelector('.ld-card-title')?.textContent || '',
     replayLabel: document.querySelector('[data-ld-replay]')?.textContent.trim() || '',
-    storyOpen: document.body.classList.contains('deh-story-mode')
-      || !!document.querySelector('.deh-scrolly.ds-anim'),
+    storyChrome: [...document.querySelectorAll(
+      '[data-auto-mode="story"], aside.auto-story, .auto-story-tools')]
+      .some((el) => el.getClientRects().length > 0)
+      || document.body.classList.contains('deh-story-mode')
+      || document.documentElement.classList.contains('deh-boot-story'),
+    readPressed: document.querySelector('[data-auto-mode="read"]')
+      ?.getAttribute('aria-pressed'),
+    modeLabels: (() => {
+      const bar = document.querySelector('[data-auto-mode-bar]')
+        || document.querySelector('[data-auto-mode="read"]')?.closest('div,nav,section');
+      return bar ? [...bar.querySelectorAll('button')]
+        .filter((b) => b.getClientRects().length)
+        .map((b) => b.textContent.trim()) : [];
+    })(),
     scrollY: window.scrollY,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     url: window.location.href,
@@ -166,12 +179,6 @@ const state = (page) => page.evaluate(() => {
     diagramChapter: (() => {
       const m = sel?.getAttribute('aria-label')?.match(/^Chapter (\d+):/);
       return m ? Number(m[1]) : null;
-    })(),
-    companionChapter: (() => {
-      const panel = document.querySelector('[data-auto-story]');
-      if (panel) return Number(panel.dataset.autoStoryCurrent || 0) || null;
-      const layer = document.querySelector('.ds-stagewrap .ds-stage-layer.ds-active');
-      return layer ? Number(layer.dataset.dsIndex) + 1 : null;
     })(),
     urlChapter: (() => {
       const q = new URLSearchParams(location.search).get('chapter');
@@ -194,11 +201,6 @@ const state = (page) => page.evaluate(() => {
       const b = document.querySelector('[data-living-diagram-toggle]');
       return b ? getComputedStyle(b).backgroundColor : null;
     })(),
-    panelH: (() => {
-      const panel = document.querySelector('[data-auto-story].is-story-open')
-        || document.querySelector('.ds-stagewrap');
-      return panel ? Math.round(panel.getBoundingClientRect().height) : 0;
-    })(),
     dotWH: [...document.querySelectorAll('.ld-dot')].map((d) => {
       const r = d.getBoundingClientRect(); return [r.width, r.height];
     }),
@@ -215,57 +217,45 @@ const state = (page) => page.evaluate(() => {
       const vpR = rect(viewport);
       const barR = rect(document.querySelector('.ld-bar'));
       const selR = rect(sel);
-      const companionR = rect(document.querySelector('.auto-story.is-story-open')
-        || document.querySelector('.deh-scrolly.ds-anim .ds-stagewrap'));
-      const dotsR = rect(document.querySelector('.deh-scrolly.ds-anim .ds-dots'));
-      const hideR = rect(document.querySelector('.auto-story-collapse')
-        || [...document.querySelectorAll('.ds-tools .ds-toggle')]
-          .find((b) => /^(Hide|Show)$/.test(b.textContent.trim())));
-      const modeBtns = [...document.querySelectorAll('[data-auto-mode], .ds-mode button')]
-        .map(rect).filter(Boolean);
+      const modeBarR = rect(document.querySelector('[data-auto-mode-bar]')
+        || document.querySelector('[data-auto-mode="read"]')?.closest('div,nav,section'));
+      const modeBtns = [...document.querySelectorAll(
+        '[data-auto-mode], [data-living-diagram-toggle]')].map(rect).filter(Boolean);
       return {
         host: hostR, viewport: vpR, bar: barR, sel: selR,
         selCentreDelta: selR && vpR
           ? Math.abs((selR.left + selR.right) / 2 - (vpR.left + vpR.right) / 2) : 9999,
         selInside: !!selR && !!vpR && selR.left >= vpR.left - 1 && selR.right <= vpR.right + 1
           && selR.top >= vpR.top - 1 && selR.bottom <= vpR.bottom + 1,
-        companionOverlapsDiagram: overlaps(companionR, barR) || overlaps(companionR, vpR)
-          || overlaps(dotsR, barR) || overlaps(dotsR, vpR),
-        modeOverlapsHide: modeBtns.some((r) => overlaps(r, hideR)),
-        hideWH: hideR ? [hideR.width, hideR.height] : null,
+        modeBarOverlapsDiagram: overlaps(modeBarR, barR) || overlaps(modeBarR, vpR),
+        modeBtnsOverlap: modeBtns.some((r, i) => modeBtns.some(
+          (o, j) => j > i && overlaps(r, o))),
       };
     })(),
   };
 });
 const RUST_FILL = /rgb\(166, 61, \d+\)|rgb\(180, 68, 31\)|rgb\(226, 164, 135\)/;
-async function checkTrio(page, scope, label, expected = null) {
+async function checkPair(page, scope, label, expected = null) {
   const s = await state(page);
-  const trio = [s.companionChapter, s.diagramChapter, s.urlChapter];
-  const ok = trio.every((v) => v != null && v === trio[0])
-    && (expected == null || trio[0] === expected);
-  check(scope, `companion==diagram==URL ${label}`, ok,
-    `companion=${trio[0]} diagram=${trio[1]} url=${trio[2]}${expected ? ` expected=${expected}` : ''}`);
+  const ok = s.diagramChapter != null && s.diagramChapter === s.urlChapter
+    && (expected == null || s.diagramChapter === expected)
+    && !s.storyChrome;
+  check(scope, `diagram==URL, no Story chrome ${label}`, ok,
+    `diagram=${s.diagramChapter} url=${s.urlChapter}`
+    + `${expected ? ` expected=${expected}` : ''} storyChrome=${s.storyChrome}`);
   return s;
 }
 async function findZoomButton(page) {
-  const find = () => page.evaluateHandle(() => [...document.querySelectorAll('.ds-tools button, .ds-stage-tools button')]
-    .find((b) => /Zoom/.test(b.textContent)) || null);
-  let handle = await find();
-  if (!(await handle.evaluate((el) => Boolean(el)))) {
-    const tools = await page.evaluateHandle(() => [...document.querySelectorAll('button')]
-      .find((b) => /^Tools/.test(b.textContent.trim())) || null);
-    if (await tools.evaluate((el) => Boolean(el))) {
-      await tools.asElement().click().catch(() => {});
-      await sleep(500);
-      handle = await find();
-    }
-  }
+  // Inline-stage Zoom in Read (regular) or flagship stage-tools Zoom.
+  const inline = await page.$('[data-inline-zoom]');
+  if (inline) return inline;
+  const handle = await page.evaluateHandle(() => [...document.querySelectorAll('.ds-stage-tools button')]
+    .find((b) => /zoom/i.test(b.textContent)) || null);
   return handle.asElement();
 }
-// Toggle parity: EVERY Diagram toggle (mode bar + tools row) agrees
-// with host/boot/body/URL — is-on rust fill + aria-pressed=true when
-// open, plain + false when closed. Owner defect: button not
-// disabling/enabling like Read/Story.
+// Toggle parity: the Diagram toggle agrees with host/boot/body/URL
+// — is-on rust fill + aria-pressed=true when open, plain + false
+// when closed, exactly like Read.
 async function checkToggleParity(page, scope, label, open) {
   const s = await state(page);
   const visible = s.toggles.filter((t) => t.visible);
@@ -304,14 +294,17 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
   try {
     await setupPage(page, vp, base, requests, theme);
     await page.goto(base + route, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const toggleSel = surface === 'regular'
-      ? '[data-auto-mode-bar] [data-living-diagram-toggle]'
-      : '.ds-mode [data-living-diagram-toggle]';
-    const toggleReady = await waitFor(page, (sel) => !!document.querySelector(sel), toggleSel);
-    check(scope, 'Diagram button present beside Read/Story', toggleReady);
+    const toggleSel = '[data-living-diagram-toggle]';
+    const toggleReady = await waitFor(page, (sel) => !!document.querySelector(sel)
+      && !!document.querySelector('[data-auto-mode="read"]'), toggleSel);
+    check(scope, 'Diagram button present beside Read (Read+Diagram only)', toggleReady);
+    check(scope, 'mode bar exact labels [▤ Read, ◈ Diagram], no Story chrome',
+      JSON.stringify((await state(page)).modeLabels) === JSON.stringify(['▤ Read', '◈ Diagram'])
+      && !(await state(page)).storyChrome,
+      JSON.stringify((await state(page)).modeLabels));
     check(scope, `html.dark matches theme=${theme}`,
       (await state(page)).dark === (theme === 'dark'));
-    await sleep(1200); // panel/scrolly enhance; diagram must stay unloaded
+    await sleep(1200); // Read enhance; diagram must stay unloaded
     let s = await state(page);
     check(scope, 'Read unchanged: diagram closed, no nodes', !s.hostOpen && s.nodes === 0);
     check(scope, 'no livingDiagram chunk before opt-in',
@@ -335,13 +328,14 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     await shot(page, scope, 'diagram-open');
     // Node tap -> chapter card.
     const node2 = (await page.$$('.ld-node'))[1];
-    const node2Title = await node2.evaluate((el) => el.querySelector('.ld-node-title').textContent);
+    const node2Title = node2
+      ? await node2.evaluate((el) => el.querySelector('.ld-node-title').textContent) : '';
     await tapEl(page, vp, node2);
     await sleep(300);
     s = await state(page);
     check(scope, 'tap node 2 opens its chapter card', s.cardTitle === node2Title, s.cardKicker);
-    // Companion syncs only in Story; in Read the URL+diagram pair is
-    // authoritative (companion hidden). Trio asserted in runSync.
+    // URL+diagram pair is authoritative in Read. Pair asserted
+    // throughout runSync.
     s = await state(page);
     check(scope, 'node tap: diagram==URL chapter 2',
       s.diagramChapter === 2 && s.urlChapter === 2,
@@ -418,63 +412,66 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     await sleep(500);
     s = await state(page);
     check(scope, 'vertical scroll passes through diagram', s.scrollY > yBefore + 40, `${yBefore} -> ${s.scrollY}`);
-    // Esc closes diagram before Story exit.
-    const storySel = surface === 'regular' ? '[data-auto-mode="story"]' : '.ds-mode button:nth-child(2)';
-    const storyBtn = await page.$(storySel);
-    if (storyBtn) await tapEl(page, vp, storyBtn);
-    await sleep(600);
-    s = await state(page);
-    check(scope, 'Story + diagram both open (orthogonal)', s.storyOpen && s.hostOpen,
-      `story=${s.storyOpen} diagram=${s.hostOpen}`);
-    check(scope, 'URL syncs mode=story', s.url.includes('mode=story'), s.url);
+    // Mode bar never overlaps the diagram; Esc closes the diagram.
     await page.evaluate(() => document.querySelector('[data-living-diagram-host]')
       ?.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await sleep(400);
     s = await state(page);
-    check(scope, 'companion/dots never overlap diagram toolbar/canvas',
-      !s.geom.companionOverlapsDiagram, JSON.stringify(s.geom));
-    check(scope, 'mode buttons never overlap Hide', !s.geom.modeOverlapsHide);
-    await shot(page, scope, 'story-diagram-stacking');
+    check(scope, 'mode bar never overlaps diagram toolbar/canvas',
+      !s.geom.modeBarOverlapsDiagram, JSON.stringify(s.geom));
+    check(scope, 'mode buttons never overlap each other', !s.geom.modeBtnsOverlap);
+    await shot(page, scope, 'read-diagram-stacking');
     await page.keyboard.press('Escape');
     await sleep(300);
     s = await state(page);
-    check(scope, 'Esc closes diagram first, Story stays', !s.hostOpen && s.storyOpen);
-    check(scope, 'URL removes diagram on close', !s.url.includes('diagram='), s.url);
-    await page.keyboard.press('Escape');
-    await sleep(300);
+    check(scope, 'Esc closes diagram, Read stays', !s.hostOpen
+      && s.readPressed === 'true' && !s.storyChrome);
+    check(scope, 'URL removes diagram on Esc close', !s.url.includes('diagram='), s.url);
+    // Reopen, then Read tap closes it too.
+    await tapEl(page, vp, await page.$('[data-living-diagram-toggle]'));
+    await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
+      && !document.querySelector('[data-living-diagram-host]')?.hidden);
+    await tapEl(page, vp, await page.$('[data-auto-mode="read"]'));
+    await sleep(500);
     s = await state(page);
-    check(scope, 'second Esc exits Story', !s.storyOpen);
-    check(scope, 'URL syncs mode=read on exit', s.url.includes('mode=read'), s.url);
+    check(scope, 'Read tap closes diagram', !s.hostOpen
+      && s.readPressed === 'true' && !s.url.includes('diagram='),
+      `hostOpen=${s.hostOpen} url=${s.url}`);
     check(scope, 'no horizontal overflow', s.overflow <= 1, `overflow=${s.overflow}`);
-    // Deeplink: diagram + chapter 2 in Story.
+    // Legacy deeplink: mode=story + diagram=1 lands Read + diagram.
     await page.goto(`${base}${route}?mode=story&chapter=2&diagram=1#chapter-2`,
       { waitUntil: 'domcontentloaded', timeout: 60000 });
     const deep = await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
       && document.querySelector('.ld-node.is-selected')?.getAttribute('aria-label')?.startsWith('Chapter 2:'));
     s = await state(page);
-    check(scope, 'deeplink &diagram=1 opens selected chapter 2', deep && s.hostOpen, s.selectedLabel);
+    check(scope, 'legacy deeplink &diagram=1 opens selected chapter 2 in Read',
+      deep && s.hostOpen && s.readPressed === 'true' && !s.storyChrome,
+      s.selectedLabel);
+    check(scope, 'legacy deeplink URL normalised (no mode=story)',
+      !s.url.includes('mode=story'), s.url);
     await sleep(900); // land retries settle; NO manual scroll here
     s = await state(page);
     check(scope, 'deeplink lands diagram in view (not heading)',
       s.geom.host && s.geom.host.top >= -4 && s.geom.host.top < 844
       && s.geom.bar && s.geom.bar.top >= 0 && s.geom.bar.bottom <= 900,
       `hostTop=${Math.round(s.geom.host?.top ?? -999)} barTop=${Math.round(s.geom.bar?.top ?? -999)}`);
-    check(scope, 'boot state Story+Diagram (no Read flash)', s.bootStory && s.bootDiagram);
+    check(scope, 'boot state Diagram only (no Story boot class)',
+      !s.bootStory && s.bootDiagram);
     check(scope, 'deeplink selected node centred + inside',
       s.geom.selInside && s.geom.selCentreDelta <= 12,
       `delta=${Math.round(s.geom.selCentreDelta)} inside=${s.geom.selInside}`);
     await shot(page, scope, 'deeplink');
-    // Close in Read + reload must not resurrect Story/Diagram.
-    await page.keyboard.press('Escape');
-    await sleep(300);
+    // Close + reload must not resurrect Story/Diagram.
     await page.keyboard.press('Escape');
     await sleep(300);
     s = await state(page);
-    check(scope, 'close syncs URL mode=read, no diagram', s.url.includes('mode=read') && !s.url.includes('diagram='), s.url);
+    check(scope, 'close syncs URL: no diagram, no mode=story',
+      !s.url.includes('diagram=') && !s.url.includes('mode=story'), s.url);
     await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(1500);
     s = await state(page);
-    check(scope, 'reload after close stays Read, diagram closed', !s.storyOpen && !s.hostOpen);
+    check(scope, 'reload after close stays Read, diagram closed',
+      !s.storyChrome && !s.hostOpen && s.readPressed === 'true');
     check(scope, 'no page errors', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 300));
   } catch (err) {
     check(scope, 'run completed', false, String(err).slice(0, 300));
@@ -485,8 +482,8 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
 }
 
 
-// Cold-load deeplink first-paint frames + full companion/diagram/URL
-// sync trio + close paths + mode-switch place + invalid chapter.
+// Cold-load legacy deeplink first-paint frames + diagram/URL sync
+// pair + close paths (Close/Esc/toggle/Read) + invalid chapter.
 async function runSync(browser, base, vp, surface, route, theme) {
   const scope = `sync-${surface}-${vp.name}-${theme}`;
   const context = await browser.createBrowserContext();
@@ -500,24 +497,23 @@ async function runSync(browser, base, vp, surface, route, theme) {
     await page.evaluateOnNewDocument(() => {
       window.__ldFrames = [];
       const record = () => {
-        const bar = document.querySelector('[data-auto-mode-bar], .ds-mode');
+        const bar = document.querySelector('[data-auto-mode-bar]')
+          || document.querySelector('[data-auto-mode="read"]')?.closest('div,nav,section');
         if (bar && window.__ldFrames.length < 900) {
-          const btn = (sel) => bar.querySelector(sel);
-          const read = btn('[data-auto-mode="read"]') || bar.querySelector('button');
-          const story = btn('[data-auto-mode="story"]') || bar.querySelectorAll('button')[1];
-          const diagram = btn('[data-living-diagram-toggle]');
-          const panel = document.querySelector('[data-auto-story]')
-            || document.querySelector('.ds-stagewrap');
+          const read = bar.querySelector('[data-auto-mode="read"]');
+          const diagram = bar.querySelector('[data-living-diagram-toggle]');
           const host = document.querySelector('[data-living-diagram-host]');
           window.__ldFrames.push({
             readPressed: read?.getAttribute('aria-pressed'),
-            storyPressed: story?.getAttribute('aria-pressed'),
+            readOn: read?.classList.contains('is-on'),
             diagramPressed: diagram?.getAttribute('aria-pressed'),
-            readBg: read ? getComputedStyle(read).backgroundColor : null,
-            storyBg: story ? getComputedStyle(story).backgroundColor : null,
-            diagramBg: diagram ? getComputedStyle(diagram).backgroundColor : null,
-            panelH: panel && getComputedStyle(panel).display !== 'none'
-              ? Math.round(panel.getBoundingClientRect().height) : 0,
+            diagramOn: diagram?.classList.contains('is-on'),
+            labels: [...bar.querySelectorAll('button')]
+              .filter((b) => b.getClientRects().length)
+              .map((b) => b.textContent.trim()),
+            storyChrome: [...document.querySelectorAll(
+              '[data-auto-mode="story"], aside.auto-story, .auto-story-tools')]
+              .some((el) => el.getClientRects().length > 0),
             hostH: host ? Math.round(host.getBoundingClientRect().height) : 0,
             bootStory: document.documentElement.classList.contains('deh-boot-story'),
             bootDiagram: document.documentElement.classList.contains('deh-boot-diagram'),
@@ -538,131 +534,141 @@ async function runSync(browser, base, vp, surface, route, theme) {
     });
     check(scope, 'cold deeplink lands diagram chapter 2', landed);
     check(scope, 'first-paint frames captured', frames.length >= 3, `frames=${frames.length}`);
-    const readFlash = frames.filter((f) => f.readPressed === 'true'
-      && RUST_FILL.test(f.readBg || ''));
-    check(scope, 'no Read flash (aria+filled) in any first-paint frame',
-      readFlash.length === 0, `flashFrames=${readFlash.length}/${frames.length}`);
-    const storyUnfilled = frames.filter((f) => f.storyBg && !RUST_FILL.test(f.storyBg)
-      && f.storyPressed !== 'true');
-    check(scope, 'Story filled/pressed from first control frame',
-      frames.length > 0 && storyUnfilled.length === 0,
-      `unfilled=${storyUnfilled.length}/${frames.length} first=${JSON.stringify(frames[0])}`);
-    const panelHeights = [...new Set(frames.map((f) => f.panelH).filter((h) => h > 0))];
-    check(scope, 'panel height stable first-paint -> settled (no jump)',
-      panelHeights.length >= 1
-        && Math.max(...panelHeights) - Math.min(...panelHeights) <= 2,
-      `heights=${panelHeights.join(',')}`);
-    if (surface === 'regular') {
-      const expected = vp.width >= 1180 ? 600 : Math.min(375, Math.round(vp.height * 0.445));
-      check(scope, 'desktop/mobile panel final height (not 375 desktop squeeze)',
-        panelHeights.every((h) => Math.abs(h - expected) <= 2),
-        `heights=${panelHeights.join(',')} expected~${expected}`);
-    }
-    await checkTrio(page, scope, 'after cold deeplink', 2);
+    const storyFrames = frames.filter((f) => f.storyChrome || f.bootStory
+      || f.labels.some((l) => /story/i.test(l)));
+    check(scope, 'no Story chrome/boot in any first-paint frame',
+      storyFrames.length === 0,
+      `storyFrames=${storyFrames.length}/${frames.length} first=${JSON.stringify(frames[0])}`);
+    const diagramUnfilled = frames.filter((f) => f.diagramPressed !== 'true');
+    check(scope, 'Diagram pressed from first control frame (deeplink boot)',
+      frames.length > 0 && diagramUnfilled.length === 0,
+      `unpressed=${diagramUnfilled.length}/${frames.length}`);
+    const diagramNotOn = frames.filter((f) => !f.diagramOn);
+    check(scope, 'Diagram is-on from first control frame (deeplink boot)',
+      frames.length > 0 && diagramNotOn.length === 0,
+      `notOn=${diagramNotOn.length}/${frames.length}`);
+    const readOff = frames.filter((f) => f.readPressed !== 'true' || !f.readOn);
+    check(scope, 'Read pressed + is-on in every first-paint frame',
+      frames.length > 0 && readOff.length === 0,
+      `readOff=${readOff.length}/${frames.length}`);
+    const hostHeights = [...new Set(frames.map((f) => f.hostH).filter((h) => h > 0))];
+    check(scope, 'diagram host height reserved first-paint -> settled (no jump)',
+      hostHeights.length >= 1
+        && Math.max(...hostHeights) - Math.min(...hostHeights) <= 2,
+      `heights=${hostHeights.join(',')}`);
+    await checkPair(page, scope, 'after cold deeplink', 2);
     await shot(page, scope, 'deeplink');
 
     // Node tap -> 3, minimap -> 1, arrows -> 2 then 1.
     await tapEl(page, vp, (await page.$$('.ld-node'))[2]);
     await sleep(600);
-    await checkTrio(page, scope, 'after node tap', 3);
+    await checkPair(page, scope, 'after node tap', 3);
     await tapEl(page, vp, (await page.$$('.ld-dot'))[0]);
     await sleep(600);
-    await checkTrio(page, scope, 'after minimap select', 1);
+    await checkPair(page, scope, 'after minimap select', 1);
     await page.evaluate(() => document.querySelector('[data-ld-viewport]')?.focus());
     await page.keyboard.press('ArrowRight');
     await sleep(600);
-    await checkTrio(page, scope, 'after ArrowRight', 2);
+    await checkPair(page, scope, 'after ArrowRight', 2);
     await page.keyboard.press('ArrowLeft');
     await sleep(600);
-    await checkTrio(page, scope, 'after ArrowLeft', 1);
-    // Replay advances trio together.
+    await checkPair(page, scope, 'after ArrowLeft', 1);
+    // Replay advances diagram+URL together.
     await tapEl(page, vp, await page.$('[data-ld-replay]'));
     const replayed = await waitFor(page, () => {
       const sel = document.querySelector('.ld-node.is-selected')?.getAttribute('aria-label') || '';
       return !sel.startsWith('Chapter 1:');
     }, null, 6000);
     await sleep(300);
-    let s = await checkTrio(page, scope, 'during replay');
+    let s = await checkPair(page, scope, 'during replay');
     check(scope, 'replay advanced past chapter 1', replayed && s.diagramChapter >= 2,
       `diagram=${s.diagramChapter}`);
     if (s.replayLabel.includes('Stop')) await tapEl(page, vp, await page.$('[data-ld-replay]'));
     await sleep(400);
-    await checkTrio(page, scope, 'after replay stop');
+    await checkPair(page, scope, 'after replay stop');
 
-    // Companion prev/next/tick (regular) or dots+tools (flagship).
-    if (surface === 'regular') {
-      await page.evaluate(() => document.querySelector('[data-auto-story]')
-        ?.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      await sleep(400);
-      const cur = (await state(page)).companionChapter;
-      await tapEl(page, vp, await page.$('[data-auto-story-next]'));
-      await sleep(1200);
-      await checkTrio(page, scope, 'after companion Next', Math.min(cur + 1, 99) === cur + 1 ? cur + 1 : cur);
-      await tapEl(page, vp, await page.$('[data-auto-story-prev]'));
-      await sleep(1200);
-      await checkTrio(page, scope, 'after companion Prev', cur);
-      await tapEl(page, vp, (await page.$$('[data-auto-story-tick]'))[3]);
-      await sleep(1200);
-      await checkTrio(page, scope, 'after companion tick 4', 4);
-      // Scroll prose to chapter 2 heading: sweep drives trio.
-      await page.evaluate(() => {
-        const h = document.querySelector('[data-auto-story-heading="2"]');
-        window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' });
-      });
-      await sleep(1000);
-      await checkTrio(page, scope, 'after companion scroll to ch2', 2);
-    } else {
-      await tapEl(page, vp, (await page.$$('.ds-dot'))[2]);
-      await sleep(1200);
-      await checkTrio(page, scope, 'after flagship dot 3', 3);
-      await page.evaluate(() => {
-        const ch = document.querySelector('.ds-chapter[data-ds-index="1"]');
-        window.scrollTo({ top: ch.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.35, behavior: 'instant' });
-      });
-      await sleep(1000);
-      await checkTrio(page, scope, 'after flagship scroll to ch2', 2);
-    }
+    // Scrolling the prose must not move the diagram selection
+    // (no companion sweep any more); diagram==URL stays put.
+    await tapEl(page, vp, (await page.$$('.ld-dot'))[1]);
+    await sleep(600);
+    await checkPair(page, scope, 'after minimap select 2', 2);
+    await page.evaluate(() => {
+      const h = document.querySelector('[data-chapter-heading="3"], [data-auto-story-heading="3"], h2');
+      if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' });
+    });
+    await sleep(1000);
+    await checkPair(page, scope, 'after prose scroll (selection unmoved)', 2);
 
-    // Mode switch at deep chapter keeps place (heading delta).
-    const headingSel = surface === 'regular'
-      ? '[data-auto-story-heading="2"]' : '.ds-chapter[data-ds-index="1"]';
-    const readSel = surface === 'regular' ? '[data-auto-mode="read"]' : '.ds-mode button';
-    // Bring the mode bar into view BEFORE measuring: tapEl's own
-    // scroll-to-control is not a mode-switch layout shift.
+    // Read tap at a deep chapter closes the diagram and keeps place.
+    const readSel = '[data-auto-mode="read"]';
     await page.evaluate((sel) => document.querySelector(sel)
       ?.scrollIntoView({ block: 'center', behavior: 'instant' }), readSel);
     await sleep(500);
-    const topBefore = await page.evaluate((sel) => document.querySelector(sel)
-      ?.getBoundingClientRect().top, headingSel);
+    const headingTop = () => page.evaluate(() => {
+      const h = document.querySelector('[data-chapter-heading="2"], [data-auto-story-heading="2"]');
+      return h ? h.getBoundingClientRect().top : null;
+    });
+    const topBefore = await headingTop();
+    const placeBefore = await page.evaluate((sel) => {
+      const host = document.querySelector('[data-living-diagram-host]');
+      return {
+        scrollY: window.scrollY,
+        hostH: host?.getBoundingClientRect().height || 0,
+        hostMargin: host ? parseFloat(getComputedStyle(host).marginBottom) || 0 : 0,
+        barTop: document.querySelector(sel)?.getBoundingClientRect().top ?? null,
+      };
+    }, readSel);
     await tapEl(page, vp, await page.$(readSel));
     await sleep(800);
-    const topAfter = await page.evaluate((sel) => document.querySelector(sel)
-      ?.getBoundingClientRect().top, headingSel);
+    const topAfter = await headingTop();
+    const placeAfter = await page.evaluate((sel) => ({
+      scrollY: window.scrollY,
+      barTop: document.querySelector(sel)?.getBoundingClientRect().top ?? null,
+    }), readSel);
     s = await state(page);
-    check(scope, 'mode switch to Read at deep chapter keeps heading place',
-      topBefore != null && topAfter != null && Math.abs(topAfter - topBefore) <= 90,
-      `headingTop ${Math.round(topBefore)} -> ${Math.round(topAfter)}`);
-    check(scope, 'diagram+URL chapter survive Read switch',
-      s.hostOpen && s.diagramChapter === 2 && s.urlChapter === 2,
-      `diagram=${s.diagramChapter} url=${s.urlChapter} open=${s.hostOpen}`);
-    const storySel = surface === 'regular' ? '[data-auto-mode="story"]' : '.ds-mode button:nth-child(2)';
-    await tapEl(page, vp, await page.$(storySel));
-    await sleep(800);
-    await checkTrio(page, scope, 'after mode switch back to Story', 2);
-
+    // Place contract: the reader tapped Read at the mode bar
+    // (bar in view, host top below it), so the VIEWPORT anchor
+    // is the bar — it and scrollY must not move. The chapter
+    // heading thousands of px below the fold cannot stay
+    // pixel-identical when the ~1k host collapses (scrollY
+    // cannot go below 0 to compensate); it must shift up by
+    // the collapsed footprint (host height + margin, less
+    // margin-collapse variance vs the following block).
+    // Partial compensation toward that heading (the old rule:
+    // shift = footprint - scrollY) threw the bar offscreen —
+    // barTop/scrollY stability plus near-full-footprint
+    // heading shift catch both that and any extra jump.
+    // (Deep-prose close with the host above the viewport
+    // still compensates the below-host heading.)
+    const footprint = placeBefore.hostH + placeBefore.hostMargin;
+    const barShift = placeBefore.barTop == null || placeAfter.barTop == null
+      ? 9999 : Math.abs(placeAfter.barTop - placeBefore.barTop);
+    const scrollShift = Math.abs(placeAfter.scrollY - placeBefore.scrollY);
+    const headingShift = topBefore == null || topAfter == null
+      ? null : topBefore - topAfter;
+    check(scope, 'Read tap closes diagram, mode-bar place kept (viewport anchor)',
+      !s.hostOpen && s.readPressed === 'true' && !s.url.includes('diagram=')
+      && barShift <= 2 && scrollShift <= 2
+      && (headingShift == null
+        || (headingShift >= footprint - 24 && headingShift <= footprint + 3)),
+      `hostOpen=${s.hostOpen} barTop ${Math.round(placeBefore.barTop ?? -999)} -> ${Math.round(placeAfter.barTop ?? -999)} scrollY ${Math.round(placeBefore.scrollY)} -> ${Math.round(placeAfter.scrollY)} headingTop ${Math.round(topBefore ?? -999)} -> ${Math.round(topAfter ?? -999)} footprint=${Math.round(footprint)} url=${s.url}`);
+    // Reopen for the zoom/close-path checks below.
+    await tapEl(page, vp, await page.$('[data-living-diagram-toggle]'));
+    await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
+      && !document.querySelector('[data-living-diagram-host]')?.hidden);
+    await sleep(500);
+    await checkPair(page, scope, 'after Diagram reopen');
 
     // Code/stage zoom modal: readable contrast, sane line-height,
     // nothing clipped by card/gutter (owner 17:19 screenshot).
-    const zoomBtn = surface === 'regular'
-      ? await page.$('[data-auto-story-zoom]')
-      : await findZoomButton(page);
+    const zoomBtn = await findZoomButton(page);
     check(scope, 'zoom button found', Boolean(zoomBtn));
     if (zoomBtn) {
       await tapEl(page, vp, zoomBtn);
       await sleep(700);
       const zoom = await page.evaluate(() => {
-        const dlg = document.querySelector('.auto-story-zoom, .ds-overlay[aria-label="Stage zoom"]');
-        const card = dlg?.querySelector('.auto-story-zoom-card, .ds-zoom-card') || dlg;
+        const dlg = document.querySelector('.auto-story-zoom, .ds-overlay, [role="dialog"]');
+        const card = dlg;
         if (!dlg || !card) return { open: false };
         const parse = (c) => {
           const m = String(c).match(/rgba?\(([^)]+)\)/);
@@ -746,9 +752,11 @@ async function runSync(browser, base, vp, surface, route, theme) {
       await shot(page, scope, 'zoom');
       await page.keyboard.press('Escape');
       await sleep(500);
-      check(scope, 'Esc closes zoom, diagram+story stay',
-        await page.evaluate(() => !document.querySelector('.auto-story-zoom, .ds-overlay[aria-label="Stage zoom"]'))
-          && (await state(page)).hostOpen);
+      check(scope, 'Esc closes zoom, diagram stays open in Read',
+        await page.evaluate(() => !document.querySelector(
+          '.auto-story-zoom, .ds-overlay'))
+          && (await state(page)).hostOpen
+          && !(await state(page)).storyChrome);
     }
 
     // Close paths: Close button, Esc, toggle — toggle unfilled after.
@@ -771,8 +779,9 @@ async function runSync(browser, base, vp, surface, route, theme) {
     await page.keyboard.press('Escape');
     await sleep(500);
     s = await state(page);
-    check(scope, 'Esc closes diagram, Story stays, toggle unfilled',
-      !s.hostOpen && s.storyOpen && s.togglePressed === 'false'
+    check(scope, 'Esc closes diagram, Read stays, toggle unfilled',
+      !s.hostOpen && !s.storyChrome && s.readPressed === 'true'
+        && s.togglePressed === 'false'
         && !RUST_FILL.test(s.toggleBg || ''),
       `pressed=${s.togglePressed} bg=${s.toggleBg}`);
     await checkToggleParity(page, scope, 'after Esc', false);
@@ -787,9 +796,9 @@ async function runSync(browser, base, vp, surface, route, theme) {
       !s.hostOpen && s.togglePressed === 'false' && !RUST_FILL.test(s.toggleBg || ''),
       `pressed=${s.togglePressed} bg=${s.toggleBg}`);
     await checkToggleParity(page, scope, 'after toggle close', false);
-    // Repeated Diagram tap toggles on/off like Read/Story (owner
-    // screenshot): 5 sequential taps from closed, full parity +
-    // companion trio every tap, then 5 rapid-fire clicks.
+    // Repeated Diagram tap toggles on/off like Read: 5 sequential
+    // taps from closed, full parity every tap (+ diagram==URL while
+    // open), then 5 rapid-fire clicks.
     for (let tap = 1; tap <= 5; tap += 1) {
       const wantOpen = tap % 2 === 1;
       await tapEl(page, vp, await page.$(toggleSel));
@@ -800,7 +809,7 @@ async function runSync(browser, base, vp, surface, route, theme) {
       }, wantOpen);
       await sleep(400);
       await checkToggleParity(page, scope, `tap ${tap}/5`, wantOpen);
-      await checkTrio(page, scope, `after tap ${tap}/5`);
+      if (wantOpen) await checkPair(page, scope, `after tap ${tap}/5`);
     }
     // Rapid-fire: 5 clicks with no settle between (async import /
     // queue must not drop or double a tap) — open -> closed.
@@ -810,27 +819,11 @@ async function runSync(browser, base, vp, surface, route, theme) {
     }, toggleSel);
     await sleep(900);
     await checkToggleParity(page, scope, 'rapid-fire 5 clicks', false);
-    await checkTrio(page, scope, 'after rapid-fire close');
-    if (surface === 'flagship') {
-      // Tools-row Diagram: same fill/aria parity, toggles both ways.
-      let toolsToggle = await page.$('.ds-tools [data-living-diagram-toggle]');
-      for (let attempt = 0; attempt < 3 && !toolsToggle; attempt += 1) {
-        const toolsBtn = await page.$('.ds-tools-btn');
-        if (toolsBtn) await tapEl(page, vp, toolsBtn);
-        await sleep(500);
-        toolsToggle = await page.$('.ds-tools [data-living-diagram-toggle]');
-      }
-      check(scope, 'tools-row Diagram toggle present', !!toolsToggle);
-      if (toolsToggle) {
-        await tapEl(page, vp, toolsToggle);
-        await sleep(600);
-        await checkToggleParity(page, scope, 'tools-row tap open', true);
-        await checkTrio(page, scope, 'after tools-row open');
-        await tapEl(page, vp, await page.$('.ds-tools [data-living-diagram-toggle]'));
-        await sleep(600);
-        await checkToggleParity(page, scope, 'tools-row tap close', false);
-      }
-    }
+    // Exactly one Diagram toggle exists (mode bar only; the old
+    // companion/flagship tools-row toggle is removed with Story).
+    check(scope, 'exactly one Diagram toggle (mode bar only)',
+      (await state(page)).toggles.length === 1,
+      `toggles=${(await state(page)).toggles.length}`);
     // Rapid-fire taps: 5 quick toggles land ON, one more lands OFF,
     // pressed/visual/URL/host never desync mid-flight.
     for (let i = 0; i < 5; i += 1) {
@@ -859,16 +852,18 @@ async function runSync(browser, base, vp, surface, route, theme) {
       const ok = await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3);
       await sleep(900);
       s = await state(page);
-      check(scope, `invalid chapter=${bad}: diagram opens at chapter 1, trio sane`,
-        ok && s.hostOpen && s.diagramChapter === 1 && s.companionChapter === 1,
-        `diagram=${s.diagramChapter} companion=${s.companionChapter} url=${s.url}`);
+      check(scope, `invalid chapter=${bad}: diagram opens at chapter 1 in Read, no Story`,
+        ok && s.hostOpen && s.diagramChapter === 1 && !s.storyChrome
+          && !s.url.includes('mode=story'),
+        `diagram=${s.diagramChapter} url=${s.url}`);
     }
     await page.evaluate(() => { try { localStorage.removeItem('deh-story-mode'); } catch { /* ignore */ } });
     await page.goto(`${base}${route}?chapter=abc`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(1800);
     s = await state(page);
     check(scope, 'chapter=abc without mode: Read default, diagram closed',
-      !s.storyOpen && !s.hostOpen, `story=${s.storyOpen} diagram=${s.hostOpen}`);
+      !s.storyChrome && !s.hostOpen && s.readPressed === 'true',
+      `storyChrome=${s.storyChrome} diagram=${s.hostOpen}`);
     check(scope, 'no horizontal overflow', s.overflow <= 1, `overflow=${s.overflow}`);
     check(scope, 'no page errors', pageErrors.length === 0,
       pageErrors.join(' | ').slice(0, 300));
@@ -880,37 +875,50 @@ async function runSync(browser, base, vp, surface, route, theme) {
   }
 }
 
-// Pre-engine bootstrap parity (regular shell): panel chunk blocked,
-// deeplink diagram=1 paints ON; first tap must DISABLE (flipping
-// the undefined __dehDiagramWanted alone stayed on + left the blank
-// host reserve), and every tap after flips fill/aria/host/URL.
-async function runBootstrap(browser, base, vp, route) {
-  const scope = `bootstrap-regular-${vp.name}`;
+// Pre-engine bootstrap parity (regular + flagship static shell):
+// controller/scrolly + diagram engine chunks blocked so the
+// bootstrap owns the static Read/Diagram bar; legacy deeplink
+// diagram=1 paints ON in Read, first Diagram tap must DISABLE,
+// every tap after flips fill/aria/host/URL, Read tap closes.
+async function runBootstrap(browser, base, vp, surface, route) {
+  const scope = `bootstrap-${surface}-${vp.name}`;
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   const requests = [];
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(String(err)));
   try {
-    await setupPage(page, vp, base, requests, 'light', /articleStoryPanel/);
+    await setupPage(page, vp, base, requests, 'light', /livingDiagram|articleStoryPanel|ScrollyStory/);
     await page.goto(`${base}${route}?mode=story&chapter=2&diagram=1#chapter-2`,
       { waitUntil: 'domcontentloaded', timeout: 60000 });
     const ready = await waitFor(page,
-      () => !!document.querySelector('[data-auto-mode-bar] [data-living-diagram-toggle]'));
-    check(scope, 'shell Diagram button present pre-engine', ready);
-    await sleep(1000); // React shell flips boot state; panel blocked
-    check(scope, 'panel engine really blocked (bootstrap owns toggle)',
-      await page.evaluate(() => !document.querySelector('[data-auto-story-init]')));
+      () => !!document.querySelector('[data-living-diagram-toggle]')
+        && !!document.querySelector('[data-auto-mode="read"]'));
+    check(scope, 'shell Read+Diagram present pre-engine', ready);
+    await sleep(1000); // shell flips boot state; engine blocked
+    check(scope, 'diagram engine really blocked (bootstrap owns toggle)',
+      await page.evaluate(() => document.querySelectorAll('.ld-node').length === 0
+        && ![...document.querySelectorAll('[data-auto-mode="story"], aside.auto-story')]
+          .some((el) => el.getClientRects().length > 0)));
     await checkToggleParity(page, scope, 'deeplink boot', true);
     for (let tap = 1; tap <= 5; tap += 1) {
       const wantOpen = tap % 2 === 0; // from ON: off,on,off,on,off
       await tapEl(page, vp,
-        await page.$('[data-auto-mode-bar] [data-living-diagram-toggle]'));
+        await page.$('[data-living-diagram-toggle]'));
       await sleep(350);
       const s = await checkToggleParity(page, scope, `early tap ${tap}/5`, wantOpen);
       check(scope, `early tap ${tap}/5 wanted flag syncs`, s.wanted === wantOpen,
         `wanted=${s.wanted}`);
     }
+    // Early Read tap closes an early-opened diagram too.
+    await tapEl(page, vp, await page.$('[data-living-diagram-toggle]'));
+    await sleep(350);
+    await checkToggleParity(page, scope, 'early reopen before Read', true);
+    await tapEl(page, vp, await page.$('[data-auto-mode="read"]'));
+    await sleep(350);
+    const sRead = await checkToggleParity(page, scope, 'early Read tap closes', false);
+    check(scope, 'early Read tap wanted flag cleared', sRead.wanted === false,
+      `wanted=${sRead.wanted}`);
     check(scope, 'no page errors', pageErrors.length === 0,
       pageErrors.join(' | ').slice(0, 300));
   } catch (err) {
@@ -941,7 +949,10 @@ try {
       await runSurface(browser, base, vp, 'flagship', FLAGSHIP, theme);
       await runSync(browser, base, vp, 'regular', REGULAR, theme);
       await runSync(browser, base, vp, 'flagship', FLAGSHIP, theme);
-      if (theme === 'light') await runBootstrap(browser, base, vp, REGULAR);
+      if (theme === 'light') {
+        await runBootstrap(browser, base, vp, 'regular', REGULAR);
+        await runBootstrap(browser, base, vp, 'flagship', FLAGSHIP);
+      }
     }
   }
 } finally {

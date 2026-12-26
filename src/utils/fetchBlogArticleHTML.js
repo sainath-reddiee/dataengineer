@@ -3,7 +3,12 @@
 // document for SEO analysis. This bypasses the SPA shell problem where fetch()
 // returns the empty index.html instead of rendered article content.
 
-const WP_API = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+import { WORDPRESS_API_URL } from '../apiConfig.js';
+
+// Same DEV-relative base as wordpressApi/apiConfig: in dev this is a
+// same-origin /wp-json path via the Vite proxy, not a cross-origin
+// call from a non-allowlisted local origin.
+const WP_API = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
 
 /**
  * If the URL is a blog article, fetches from WordPress API and returns

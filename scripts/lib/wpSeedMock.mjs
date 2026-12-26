@@ -53,13 +53,21 @@ export function answerWpRequest(req) {
   else if (/\/media\//.test(u.pathname)) body = {};
   else body = [];
   if (req.method() === 'OPTIONS') {
+    // Mirror dehub_send_cors_headers() in functions.php (methods,
+    // allowed/exposed headers, max-age) so a preflight that passes
+    // here would also pass against production — e.g. the newsletter
+    // POST with Content-Type: application/json. The one deliberate
+    // divergence is Allow-Origin: production echoes an allowlisted
+    // origin, while the harness serves from 127.0.0.1 on a random
+    // port (never allowlisted), so the offline mock answers '*'.
     req.respond({
       status: 204,
       headers: {
         'access-control-allow-origin': '*',
-        'access-control-allow-methods': 'GET, OPTIONS',
-        'access-control-allow-headers': 'content-type, accept, authorization',
+        'access-control-allow-methods': 'GET, POST, OPTIONS, PUT, PATCH, DELETE',
+        'access-control-allow-headers': 'Authorization, Content-Type, X-WP-Nonce, X-Requested-With, Cache-Control, Pragma',
         'access-control-max-age': '86400',
+        'access-control-expose-headers': 'X-WP-Total, X-WP-TotalPages',
       },
       body: '',
     }).catch(() => {});

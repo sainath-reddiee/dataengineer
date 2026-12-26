@@ -6,8 +6,10 @@
 // nothing is authored or invented. Pan surface touch-action:pan-y
 // (vertical page scroll passes; the mock's scroll trap is
 // banned). Not persisted: no storage reads/writes here. Esc closes
-// the diagram before Story exit (capture-phase). Reduced motion:
-// instant camera, no packets, instant count-ups.
+// the diagram (capture-phase; a zoom modal above it wins). URLs
+// are canonical and carry no mode: share/open is
+// ?diagram=1&chapter=N#chapter-N, close/read is ?chapter=N#chapter-N.
+// Reduced motion: instant camera, no packets, instant count-ups.
 import './livingDiagram.css';
 import { motionOff } from './haptics.js';
 import { firstSentence } from '../utils/articleStory.js';
@@ -311,7 +313,7 @@ function build(host, opts) {
     cam.s = Math.min(2, viewport.clientWidth / NODE_W, Math.max(0.8, cam.s));
     // Loose bounds: every node (incl. first/last, top/bottom zigzag)
     // must be centreable — the old 24/12 clamps left edge nodes
-    // off-centre and clipped under the companion (25 Dec phone).
+    // off-centre and clipped on phone (25 Dec).
     cam.x = Math.min(vw - 80, Math.max(80 - worldW * cam.s, cam.x));
     cam.y = Math.min(vh - 60, Math.max(60 - WORLD_H * cam.s, cam.y));
     viewport.scrollLeft = 0; viewport.scrollTop = 0;
@@ -467,13 +469,59 @@ function build(host, opts) {
     mkBtn('Share chapter', () => {
       const chapter = effectiveChapter();
       const url = `${window.location.origin}${window.location.pathname}`
-        + `?mode=story&chapter=${chapter}&diagram=1#chapter-${chapter}`;
+        + `?diagram=1&chapter=${chapter}#chapter-${chapter}`;
       clipboardWrite(url)
         .then(() => status('Chapter link copied')).catch(() => status(url));
     });
     const read = doc.createElement('a');
     read.href = chapterOverride ? `#chapter-${chapterOverride}` : node.anchor;
     read.textContent = 'Read chapter';
+    read.addEventListener('click', (event) => {
+      // Read chapter: close the diagram and land on the chapter in
+      // Read. preventDefault keeps the hashchange path (which would
+      // re-enter through the controller) out of it; the href stays
+      // as the no-handler fallback anchor.
+      event.preventDefault();
+      const chapter = effectiveChapter();
+      const target = doc.querySelector(`[data-auto-story-heading="${chapter}"]`)
+        || $$(doc, '.deh-scrolly .ds-chapter')[chapter - 1]
+        || doc.getElementById((node.anchor || '').replace(/^#/, ''))
+        || doc.getElementById(`chapter-${chapter}`);
+      api.close();
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('mode');
+        url.searchParams.delete('diagram');
+        url.searchParams.set('chapter', String(chapter));
+        url.hash = `chapter-${chapter}`;
+        window.history.replaceState(null, '', url);
+      } catch { /* file:// */ }
+      doc.dispatchEvent(new CustomEvent('deh-chapter-change', {
+        detail: { chapter, source: 'diagram', explicit: true },
+      }));
+      if (!target?.isConnected) return;
+      const land = () => {
+        const top = target.getBoundingClientRect().top;
+        if (Math.abs(top - 96) <= 10) return;
+        window.scrollTo({
+          top: Math.max(0, Math.round(top + window.scrollY - 96)),
+          behavior: 'instant',
+        });
+      };
+      const far = Math.abs(target.getBoundingClientRect().top) > window.innerHeight * 1.2;
+      if (motionOff() || far) {
+        land();
+        requestAnimationFrame(land); // host collapse may shift layout
+      } else {
+        window.scrollTo({
+          top: Math.max(0, Math.round(
+            target.getBoundingClientRect().top + window.scrollY - 96)),
+          behavior: 'smooth',
+        });
+      }
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
     actions.append(read);
     card.append(actions);
     const st = doc.createElement('p');
@@ -499,44 +547,36 @@ function build(host, opts) {
     if (api.open && !silent) {
       syncUrl(true);
       doc.dispatchEvent(new CustomEvent('deh-chapter-change', {
-        detail: { chapter: effectiveChapter(), source: 'diagram' },
+        detail: { chapter: effectiveChapter(), source: 'diagram', explicit: true },
       }));
     }
   }
-  // Companion -> diagram: apply silently (camera only, no page
-  // scroll, no re-dispatch). This engine is the single URL writer
-  // for chapter/hash while open: sweep-driven changes write here;
-  // explicit companion nav already wrote mode=story+chapter+hash.
+  // External chapter changes -> diagram: EXPLICIT only (dot nav /
+  // Read-chapter landings). Prose scroll sweeps are non-explicit
+  // and must never move an explicit diagram selection — nearest
+  // chapter is used only to choose the chapter at initial open.
+  // Applied silently (camera only, no page scroll, no re-dispatch).
   const onChapterChange = (e) => {
-    if (!api.open || e.detail?.source === 'diagram') return;
+    if (!api.open || e.detail?.source === 'diagram' || !e.detail?.explicit) return;
     const ch = Number(e.detail?.chapter);
     if (!Number.isFinite(ch) || ch < 1) return;
     select(Math.floor(ch) - 1, { chapter: ch, silent: true });
-    if (!e.detail.explicit) syncUrl(true);
+    syncUrl(true);
   };
   doc.addEventListener('deh-chapter-change', onChapterChange);
-  // URL is state: open/select write diagram+chapter, close removes
-  // diagram (mode/chapter kept). replaceState: no hashchange, so
-  // deeplink landing never re-fires from our own writes.
+  // URL is state, canonical and mode-free: open/select write
+  // ?diagram=1&chapter=N#chapter-N; close removes diagram (and any
+  // legacy mode) and preserves the chapter as a Read landing
+  // ?chapter=N#chapter-N. replaceState: no hashchange, so deeplink
+  // landing never re-fires from our own writes.
   function syncUrl(open) {
     try {
       const url = new URL(window.location.href);
-      if (open) {
-        url.searchParams.set('diagram', '1');
-        url.searchParams.set('chapter', String(effectiveChapter()));
-        url.hash = `chapter-${effectiveChapter()}`;
-      } else {
-        url.searchParams.delete('diagram');
-        // Close in Read must not reload into Story via leftover
-        // chapter/hash (chapter alone forces Story restore).
-        const storyActive = doc.body.classList.contains('deh-story-mode')
-          || !!doc.querySelector('.deh-scrolly.ds-anim');
-        if (!storyActive) {
-          url.searchParams.delete('chapter');
-          url.searchParams.set('mode', 'read');
-          url.hash = '';
-        }
-      }
+      url.searchParams.delete('mode');
+      if (open) url.searchParams.set('diagram', '1');
+      else url.searchParams.delete('diagram');
+      url.searchParams.set('chapter', String(effectiveChapter()));
+      url.hash = `chapter-${effectiveChapter()}`;
       window.history.replaceState(null, '', url);
     } catch { /* file:// */ }
   }
@@ -633,11 +673,13 @@ function build(host, opts) {
     else if (k === '-' || k === '_') { e.preventDefault(); zoomSelected(1 / 1.2); }
     else if (k === '0') { e.preventDefault(); resetCamera(); }
   });
-  // Esc closes the diagram BEFORE Story exit: capture phase +
-  // stopPropagation keeps panel/scrolly bubble handlers from firing.
+  // Esc closes the diagram: capture phase + stopPropagation keeps
+  // controller/scrolly bubble handlers from also acting on it.
   const onEsc = (e) => {
     if (e.key !== 'Escape' || !api.open) return;
-    // Zoom modal is topmost: its Esc closes zoom only, diagram stays.
+    // Zoom modal is topmost: do NOT stopPropagation — the zoom's
+    // own bubble-phase Esc handler (controller / ScrollyStory)
+    // closes zoom only and the diagram stays open.
     if (doc.querySelector('.auto-story-zoom, .ds-overlay')) return;
     e.stopPropagation();
     api.close();
@@ -662,6 +704,28 @@ function build(host, opts) {
     if (!anchor?.el.isConnected) return;
     const delta = anchor.el.getBoundingClientRect().top - anchor.top;
     if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  };
+  // Close anchor: first chapter heading BELOW the host. Closing
+  // collapses ~host-height above it; without compensation that
+  // content jumps up by the host height. Compensate ONLY when
+  // the host top is above the viewport (reader deep in prose,
+  // mode bar offscreen): the below-host content is the visible
+  // place to keep. When the host top is in view the reader just
+  // tapped Read/Diagram at the mode bar — the bar is the place,
+  // it must not move; compensating toward a heading thousands
+  // of px below the fold scrolls the page up (clamped at 0) and
+  // throws the bar offscreen for only partial heading keeping.
+  // Below-host content collapsing up into view is the visible,
+  // expected motion there.
+  const captureCloseAnchor = () => {
+    const hostRect = host.getBoundingClientRect();
+    for (const el of $$(doc, '[data-auto-story-heading], .ds-chapter')) {
+      const top = el.getBoundingClientRect().top;
+      if (top < hostRect.bottom - 2) continue;
+      if (hostRect.top < 0) return { el, top };
+      return null;
+    }
+    return null;
   };
   const api = {
     host, open: false,
@@ -707,7 +771,7 @@ function build(host, opts) {
       // Idempotent resync: a Close/Esc after any pressed/boot desync
       // must still clear fill/aria/URL, never early-return stuck on.
       if (!api.open) { syncToggles(false); return; }
-      const anchor = captureAnchor();
+      const anchor = captureCloseAnchor();
       stopReplay();
       api.open = false;
       host.classList.remove('is-open');
@@ -737,10 +801,9 @@ function build(host, opts) {
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     }
-    // Stacking contract: while the diagram is open the pinned Story
-    // companion/dots pause non-sticky (CSS body.deh-diagram-open) so
-    // they can never overlap diagram toolbar/canvas/selected node or
-    // the mode buttons/Hide on phone.
+    // Stacking contract: body.deh-diagram-open lets CSS keep any
+    // pinned chrome from overlapping the diagram toolbar/canvas/
+    // selected node or the mode buttons on phone.
     doc.body.classList.toggle('deh-diagram-open', on);
     // Boot class fills the toggle pre-engine; it must follow the
     // real open state or the button stays filled after close.

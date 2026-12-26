@@ -1,5 +1,5 @@
 // src/App.jsx - FIXED VERSION
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation, Link, Navigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -402,9 +402,80 @@ const RouteChangeTracker = ({ onRouteChange }) => {
   return null;
 };
 
+// Where focus should land when the focused element sits inside a
+// static shell node that is about to be removed: the equivalent
+// React header control when there is a visible one (same href, the
+// theme toggle, the Sections mega-panel button for /#sections),
+// otherwise #main-content. Never <body> by default.
+// Self-contained on purpose: scripts/verifyMobilePerf.js extracts
+// and exercises these exact functions against a stub DOM.
+function staticShellFocusTarget(active) {
+  const header = document.querySelector('#root header');
+  const visible = (el) => !!el && el.getClientRects().length > 0;
+  if (header) {
+    if (active.hasAttribute && active.hasAttribute('data-deh-theme-toggle')) {
+      const toggle = Array.from(header.querySelectorAll('button')).find(
+        (b) => /^Switch to /.test(b.getAttribute('aria-label') || '') && visible(b)
+      );
+      if (toggle) return toggle;
+    }
+    const href = active.getAttribute ? active.getAttribute('href') : null;
+    if (href) {
+      try {
+        const url = new URL(href, window.location.href);
+        const path = url.pathname.replace(/\/+$/, '') || '/';
+        const match = Array.from(header.querySelectorAll('a[href]')).find((a) => {
+          const link = new URL(a.getAttribute('href'), window.location.href);
+          return ((link.pathname.replace(/\/+$/, '') || '/') === path)
+            && link.hash === url.hash && visible(a);
+        });
+        if (match) return match;
+        if (url.hash === '#sections') {
+          const sections = Array.from(header.querySelectorAll('button')).find(
+            (b) => (b.textContent || '').trim() === 'Sections' && visible(b)
+          );
+          if (sections) return sections;
+        }
+      } catch { /* unparseable href: fall through to main */ }
+    }
+  }
+  return document.getElementById('main-content');
+}
+
+// Remove the index.html static shell from the DOM once React has
+// mounted (pre-paint, from App's layout effect): the React header
+// replaces the static nav/spacer on every route, and off-home the
+// static hero has no React counterpart, so it goes too. On home
+// the hero is left for Hero.jsx, which removes it in its own
+// layout effect when the React cover mounts — removing it here
+// could leave a hero-less frame if HomePage is still suspended,
+// and the body.react-loaded shell CSS remains the fallback that
+// hides any shell node this never reaches. CSS-hiding alone left
+// a duplicate nav + H1 in the DOM for the whole session.
+function retireStaticShell() {
+  const isHome = (window.location.pathname.replace(/\/+$/, '') || '/') === '/';
+  const ids = isHome
+    ? ['deh-static-nav', 'deh-static-spacer']
+    : ['deh-static-nav', 'deh-static-spacer', 'deh-static-hero'];
+  const shells = ids.map((id) => document.getElementById(id)).filter(Boolean);
+  if (shells.length === 0) return;
+  const active = document.activeElement;
+  const target = active && shells.some((s) => s.contains(active))
+    ? staticShellFocusTarget(active)
+    : null;
+  shells.forEach((s) => s.remove());
+  if (target) target.focus({ preventScroll: true });
+}
+
 function App() {
   const { debugMode } = useApiDebugger();
   const [routeAnnouncement, setRouteAnnouncement] = useState('');
+
+  // Pre-paint: retire the static nav/spacer (and the static hero
+  // off-home) now that the React header is in the DOM.
+  useLayoutEffect(() => {
+    retireStaticShell();
+  }, []);
 
   useEffect(() => {
     // Signal that React has actually mounted and rendered

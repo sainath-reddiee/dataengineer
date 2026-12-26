@@ -1,36 +1,19 @@
-/* auto-story.css — companion panel + inline stages. Shell geometry is
-   final (CLS 0); SSG mirror in SHELL_UX_CSS. >=1180px side companion,
-   below sticky top sheet (Story mode only; Read = inline stages). */
+/* auto-story.css — Read + Diagram shell: mode bar, inline stages,
+   diagram host, zoom. There is no Story mode and no sticky
+   companion panel; Read (inline stages in the prose flow) is the
+   article, Diagram is the opt-in atlas beside it. Shell geometry
+   is final (CLS 0); SSG mirror in SHELL_UX_CSS. */
 
-.auto-story {
-  --as-rust: #b4441f;
-  --as-panel: var(--deh-paper-50, #fff);
-  --as-band: var(--deh-paper-300, #f4f0e8);
-  --as-border: var(--deh-paper-500, #e4ded3);
-  --as-ink: var(--deh-ink, #1b1a17);
-  --as-muted: var(--deh-ink-muted, #5e584f);
-  --as-faint: var(--deh-ink-faint, #77705f);
-  box-sizing: border-box;
-  position: sticky;
-  top: var(--as-top, 56px); /* header h-14; engine syncs 0 when header auto-hides */
-  z-index: 30; /* under header z-40, above prose */
-  display: flex;
-  flex-direction: column;
-  height: min(375px, 54svh);
-  margin: 0 0 1.75rem;
-  padding: 0.7rem 0.9rem 0.55rem;
-  background: var(--as-panel);
-  border: 1px solid var(--as-border);
-  border-top: 2px solid var(--as-ink);
-  box-shadow: 0 14px 28px -18px rgba(27, 26, 23, 0.45);
-  color: var(--as-ink);
-  font-family: var(--font-sans, system-ui, sans-serif);
-}
-html.dark .auto-story { --as-rust: #e2a487; }
-.auto-story *, .auto-story *::before, .auto-story *::after { box-sizing: border-box; }
-.auto-story.is-hidden { display: none; }
-@media (min-width: 1024px) { .auto-story { top: 66px; } }
+/* Legacy guard: cached pre-removal HTML may still carry the
+   companion aside / Story button until it is re-extracted or
+   hydrated — neither ever paints. Keyed by element/attribute,
+   never position (Diagram is the second mode-bar button now). */
+aside.auto-story,
+[data-auto-mode="story"],
+.ds-mode [data-ds-mode="story"] { display: none !important; }
 
+/* Shell host (mode bar + diagram host) as a spread grid child.
+   Placement matches the pre-removal Read state exactly. */
 .auto-story-host {
   grid-column: 2;
   grid-row: 2;
@@ -40,551 +23,35 @@ html.dark .auto-story { --as-rust: #e2a487; }
   z-index: 30;
   pointer-events: none;
 }
-.auto-story-host > .auto-story, .auto-story-host > .auto-mode-bar { pointer-events: auto; }
-.auto-story-host > .auto-story { margin: 0; }
-@media (max-width: 1179px) {
-  .auto-story { height: min(375px, 54svh); }
-  .auto-story:not(.is-enhanced),
-  .auto-story.is-collapsed { height: auto; }
-  .auto-story:not(.is-enhanced) .auto-story-ticks,
-  .auto-story:not(.is-enhanced) .auto-story-stage,
-  .auto-story:not(.is-enhanced) .auto-story-foot { display: none; }
-  .auto-story:not(.is-enhanced) .auto-story-bar-title {
-    display: block;
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-    font-family: var(--font-serif, Georgia, serif);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-  .auto-story:not(.is-enhanced) .auto-story-kicker { display: none; }
-  /* Read default reserves nothing: no blank gap above prose. */
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open.is-collapsed) > .article-spread-body {
-    padding-top: calc(4.5rem + 1.75rem);
-  }
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open:not(.is-collapsed):not(.is-hidden)) > .article-spread-body {
-    padding-top: calc(min(375px, 54svh) + 1.75rem);
-  }
-}
-
-/* Side companion: taller stage, same fixed-geometry contract. */
+.auto-story-host > .auto-mode-bar,
+.auto-story-host > .living-diagram-host { pointer-events: auto; }
 @media (min-width: 1180px) {
-  .auto-story {
-    top: 84px;
-    height: min(600px, calc(100dvh - 108px));
-    margin-bottom: 0;
-  }
-  .article-spread > .auto-story,
   .article-spread > .auto-story-host {
     grid-column: 3;
     grid-row: 2;
     justify-self: start;
-    width: min(22rem, calc(100% - 2rem));
-    margin-left: 2rem;
-  }
-  .auto-story-host > .auto-story { width: 100%; }
-  /* The companion carries ticks + all-chapters; the TOC rail would
-     duplicate it in the same margin. */
-  .article-spread:has(> .auto-story.is-story-open) .article-spread-rail,
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-spread-rail { display: none; }
-  .article-spread > .auto-story-host:not(:has(.auto-story.is-story-open)) {
-    width: auto; margin-left: 0;
-  }
-  /* SSG shell (no spread grid pre-hydration): the shell sits at the
-     start of .article-body; pull it into the right margin at the
-     same geometry React will use, negative margin-bottom lets the
-     prose start beside it instead of below a 600px block. */
-  .seo-content .article-body > .auto-story.is-story-open {
-    width: min(22rem, calc((100vw - 42rem) / 2 - 3.5rem));
-    margin-left: calc(100% + 2rem);
-    margin-bottom: calc(-1 * min(600px, calc(100dvh - 108px)));
-  }
-  .auto-story-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 42rem) minmax(300px, 360px);
-    gap: 3rem;
-    align-items: start;
-    justify-content: center;
-  }
-    .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content figure.article-code,
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content > pre,
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content .u2-table-frame,
-  .article-spread:has(> .auto-story-host .auto-story.is-story-open) .article-content > table,
-  .article-spread:has(> .auto-story.is-story-open) .article-content figure.article-code,
-  .article-spread:has(> .auto-story.is-story-open) .article-content > pre,
-  .article-spread:has(> .auto-story.is-story-open) .article-content .u2-table-frame,
-  .article-spread:has(> .auto-story.is-story-open) .article-content > table {
-    width: min(var(--deh-breakout, 784px), calc(100% + 56px));
-    margin-left: calc(100% - min(var(--deh-breakout, 784px), calc(100% + 56px)));
-    margin-right: 0;
+    width: auto;
+    margin-left: 0;
   }
 }
-@media (max-width: 640px) {
-  /* 360px/52dvh + compact chrome below: at 320px with head+ticks+
-     tools+foot the artifact row was ~50px — code clone showed as a
-     black bar under the title (screenshot audit, 25 Dec). */
-  .auto-story { height: min(375px, 54svh); padding: 0.55rem 0.75rem 0.4rem; }
-}
+[data-auto-story-heading] { scroll-margin-top: 96px; }
 
-.auto-story.is-collapsed { height: auto; }
-.auto-story.is-collapsed .auto-story-ticks,
-.auto-story.is-collapsed .auto-story-stage,
-.auto-story.is-collapsed .auto-story-foot,
-.auto-story.is-collapsed .auto-story-tools { display: none; }
-.auto-story-bar-title { display: none; }
-.auto-story.is-collapsed .auto-story-bar-title {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.auto-story.is-collapsed .auto-story-kicker { display: none; }
-
-/* ---- Head ---- */
-.auto-story-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-}
-.auto-story-kicker {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--as-rust);
-}
-.auto-story-count {
-  margin: 0;
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  color: var(--as-muted);
-  font-variant-numeric: tabular-nums;
-}
-.auto-story-collapse, .auto-story-hide {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  margin: -0.4rem -0.35rem -0.4rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--as-muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Clear labelled toggle: the reader always sees how to get the visual
-   back / put it away (engine swaps Show/Hide text). */
-.auto-story-collapse {
-  width: auto;
-  min-width: 64px;
-  padding: 0 0.8rem;
-  border: 1px solid var(--as-border);
-  border-radius: 999px;
-  background: var(--as-band);
-  color: var(--as-rust);
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-.auto-story-hide { margin-right: -0.55rem; }
-/* No dead controls without JS, and no shift when the engine lands. */
-.auto-story:not(.is-enhanced) .auto-story-collapse,
-.auto-story:not(.is-enhanced) .auto-story-hide { visibility: hidden; }
-.auto-story-collapse:focus-visible, .auto-story-hide:focus-visible,
-.auto-story-tick:focus-visible, .auto-story-prev:focus-visible,
-.auto-story-next:focus-visible, .auto-story-all summary:focus-visible,
-.auto-story-all a:focus-visible {
-  outline: 2px solid var(--as-rust);
-  outline-offset: -2px;
-}
-
-/* ---- Ticks (chapter segments, 44px tap targets) ---- */
-.auto-story-ticks {
-  display: flex;
-  gap: 3px;
-  margin: 0.15rem 0 0.35rem;
-}
-.auto-story-tick {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 44px;
-  margin: -0.65rem 0;
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.auto-story-tick i {
-  display: block;
-  width: 100%;
-  height: 3px;
-  background: var(--as-border);
-  transition: background 300ms ease, transform 300ms ease;
-}
-.auto-story-tick.is-done i { background: var(--as-faint); }
-.auto-story-tick.is-active i { background: var(--as-rust); transform: scaleY(1.8); }
-
-/* ---- Stage (fixed box, morphing layers) ---- */
-.auto-story-stage {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  border-top: 1px solid var(--as-border);
-  border-bottom: 1px solid var(--as-border);
-  background: var(--as-band);
-}
-.auto-story-layer {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  /* Chapter label + kind chip share the first row, full title
-     below, stage takes the rest — a stacked header clipped the
-     mobile artifact to a sliver (final screenshot audit). */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  align-items: center;
-  padding: 0.65rem 0.8rem;
-  opacity: 1;
-  transform: none;
-  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.auto-story-layer.is-entering { opacity: 0; transform: translateY(18px); }
-.auto-story-stage[data-direction="back"] .auto-story-layer.is-entering { transform: translateY(-18px); }
-.auto-story-layer.is-leaving { opacity: 0; transform: translateY(-14px); pointer-events: none; }
-.auto-story-stage[data-direction="back"] .auto-story-layer.is-leaving { transform: translateY(14px); }
-.auto-story-chapter {
-  grid-column: 1;
-  grid-row: 1;
-  margin: 0;
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--as-rust);
-}
-/* Full wrapping titles — never ellipsised, at any width. */
-.auto-story-title {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin: 0.2rem 0 0;
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.28;
-  overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-}
-@media (min-width: 1180px) { .auto-story-title { font-size: 22px; -webkit-line-clamp: 3; line-clamp: 3; } }
-@media (max-width: 640px) {
-  .auto-story-title { font-size: 17px; line-height: 1.22; }
-  .auto-story-layer { padding: 0.5rem 0.65rem; }
-  .auto-story-artifact { margin-top: 0.35rem; }
-  .auto-story-sentence { margin-top: 0.4rem; font-size: 14.5px; }
-}
-.auto-story-kind {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  margin: 0;
-  border: 1px solid var(--as-border);
-  border-radius: 999px;
-  padding: 0.1rem 0.55rem;
-  background: var(--as-panel);
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--as-muted);
-}
-.auto-story-sentence {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  align-self: start;
-  margin: 0.35rem 0 0;
-  font-size: 15.5px;
-  line-height: 1.55;
-  color: var(--deh-ink-body, #33302b);
-  overflow: hidden;
-  /* No mask-image here: iOS Safari composites masked sticky/transformed
-     layers as a solid black rectangle (phone defect, 25 Dec — visual
-     area black ch01-04, transient glimpse then black). Clip plainly. */
-}
-.auto-story-num { color: var(--as-rust); font-variant-numeric: tabular-nums; }
-
-.auto-story-artifact {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  align-self: stretch;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  margin-top: 0.55rem;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.5;
-  background: var(--as-band);
-  color: var(--as-ink);
-  /* mask-image removed — iOS black-rectangle compositing bug, above. */
-}
-.auto-story-artifact > * { margin: auto 0 !important; max-width: 100%; width: 100%; }
-.auto-story-artifact figure { margin: 0; }
-.auto-story-artifact img, .auto-story-artifact video, .auto-story-artifact svg {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  max-height: 100%;
-  height: auto;
-  object-fit: contain;
-  margin: 0 auto;
-}
-.auto-story-artifact figcaption {
-  margin-top: 0.45rem;
-  font-size: 12.5px;
-  font-style: normal;
-  line-height: 1.45;
-  text-align: left;
-  color: var(--as-muted);
-}
-.auto-story-artifact figure.article-code,
-.auto-story-artifact .article-code {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0;
-  margin: 0 !important;
-  background: #181715;
-  border: 1px solid #2e2b26;
-  border-top: 2px solid #b4441f;
-  border-radius: 6px;
-  overflow: hidden;
-  color: #e8e2d4;
-}
-.auto-story-artifact .article-code-pre {
-  overflow: hidden !important;
-  max-height: none !important;
-  mask-image: none !important;
-  -webkit-mask-image: none !important;
-}
-.auto-story-artifact .article-code-pre code,
-.auto-story-artifact pre code {
-  display: block;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: 100%;
-  white-space: pre;
-  overflow-wrap: normal;
-  word-break: normal;
-  font-size: 11.5px; line-height: 1.5;
-}
-.auto-story-artifact .article-code-line {
-  width: max-content !important;
-  min-width: 100% !important;
-  max-width: none;
-  min-height: 1.5em; line-height: 1.5; font-size: 11.5px;
-  padding-right: 0.7rem;
-}
-.auto-story-artifact .article-code-src {
-  flex: 0 0 auto;
-  min-width: 0;
-  white-space: pre;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-.auto-story-artifact .article-code-expand,
-.auto-story-artifact .article-code-actions { display: none !important; }
-.auto-story-artifact .article-code-bar {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  margin: 0;
-  padding: 0.4rem 0.7rem;
-  background: #22201c;
-  border-bottom: 1px solid #302d28;
-  font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
-  color: #b8b0a2;
-}
-.auto-story-artifact .article-code-lede { display: none; }
-.auto-story-artifact pre {
-  margin: 0;
-  padding: 0.6rem 0.7rem;
-  overflow: hidden;
-  background: #181715;
-  color: #e8e2d4;
-  font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.auto-story-artifact pre code { font: inherit; background: none; }
-.auto-story-artifact .article-code-gutter { display: none; }
-.auto-story-artifact table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-  background: var(--as-panel);
-}
-.auto-story-artifact th, .auto-story-artifact td {
-  border: 1px solid var(--as-border);
-  padding: 0.35rem 0.5rem;
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-.auto-story-artifact th { background: var(--as-band); font-weight: 600; }
-.auto-story-artifact ul, .auto-story-artifact ol {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-.auto-story-artifact li { margin: 0.3rem 0; }
-.auto-story-artifact p { margin: 0.4rem 0; }
-
-/* ---- Foot: prev / all chapters / next ---- */
-.auto-story-foot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 44px;
-}
-.auto-story-prev, .auto-story-next {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-  padding: 0 0.4rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--as-ink);
-  text-decoration: none;
-}
-.auto-story-prev.is-disabled, .auto-story-next.is-disabled {
-  color: var(--as-faint);
-  pointer-events: none;
-}
-.auto-story-all { position: static; }
-.auto-story-all summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.4rem;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--as-muted);
-}
-.auto-story-all summary::-webkit-details-marker { display: none; }
-.auto-story-all ol {
-  position: absolute;
-  left: -0.9rem;
-  right: -0.9rem;
-  bottom: calc(100% + 0.55rem);
-  max-height: min(46dvh, 380px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0;
-  padding: 0.4rem 0;
-  list-style: none;
-  background: var(--as-panel);
-  border: 1px solid var(--as-border);
-  border-top: 2px solid var(--as-ink);
-  box-shadow: 0 -14px 28px -18px rgba(27, 26, 23, 0.45);
-  z-index: 5;
-}
-.auto-story-all a {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
-  color: var(--as-muted);
-  text-decoration: none;
-}
-.auto-story-all a:hover { color: var(--as-ink); background: var(--as-band); }
-.auto-story-all-index {
-  flex: none;
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  color: var(--as-rust);
-}
-.auto-story-all-label { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
-
-.auto-story-live {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-[data-auto-story-heading] { scroll-margin-top: var(--auto-story-scroll-offset, 96px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .auto-story-layer, .auto-story-tick i { transition: none !important; }
-  .auto-story-layer.is-entering, .auto-story-layer.is-leaving {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media print {
-  /* The article is complete without its companion. */
-  .auto-story { display: none !important; }
-}
-
-/* B+C hybrid: Read default = inline stages, zero sticky panel.
-   Story opt-in reveals the morphing companion. Panel hidden until
-   .is-story-open even without JS (never a sticky blocker; inline
-   stages + prose remain complete). */
+/* ---- Mode bar: Read + Diagram ---- */
 .auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:29;pointer-events:auto}
 html.js .auto-mode-bar{display:flex}
 /* Valid longhands, not `font:600 13px/1 inherit` — that shorthand is
    invalid (inherit is only valid alone) and was dropped whole, so
-   mode/tools/inline buttons inherited the 18-19px magazine body
-   size and their labels ellipsized. html.js/.auto-story prefixes
-   also outrank the SSG critical mirror inlined after the bundle. */
-html.js .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:36px}
+   mode/inline buttons inherited the 18-19px magazine body
+   size and their labels ellipsized. The html.js prefix
+   also outranks the SSG critical mirror inlined after the bundle. */
+html.js .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:44px}
 /* is-on must outrank the strengthened bases above/below, or the
    ON toggle loses its rust fill (parity defect). */
 html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
-.auto-story.is-story-open .auto-story-tools button[type="button"].is-on,html.deh-boot-diagram .auto-story.is-story-open .auto-story-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
 .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
-.auto-story:not(.is-story-open){display:none}
-/* Tools: one compact scroll row, never wraps over the stage. */
-/* is-story-open + [type] outrank the SSG mirror's
-   .auto-story.is-story-open .auto-story-tools button{flex:1 1
-   min(21%,72px)} (inlined after the bundle; equal specificity
-   there forced equal 50px buttons and ellipsized Diagram). */
-.auto-story .auto-story-tools{display:flex;gap:6px;flex-wrap:wrap;overflow:visible;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4);box-sizing:border-box;max-width:100%}
-.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 30%;min-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;letter-spacing:0;padding-left:6px!important;padding-right:6px!important;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:-.01em;cursor:pointer;min-height:44px;padding:5px 2px}
-
-@media (max-width:1179px){.auto-story .auto-story-tools button:nth-child(4){display:none}}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
-/* Zoom overlay geometry/code panel: final block at end of file. */
+
 /* Inline stage: dark bar is a sibling BEFORE the artifact (baked by
    the extractor, space reserved); artifact card joins flush below. */
 .inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
@@ -612,80 +79,14 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 .inline-stage.is-inview tbody tr:nth-child(5){transition-delay:.48s}
 .inline-stage.is-inview tbody tr:nth-child(n+6){transition-delay:.6s}
 @media (prefers-reduced-motion: reduce){.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important}}
-
-/* Panel artifact visibility (25 Dec screenshot: code clone = black
-   bar under chapter title on mobile, inline snippet fine). Causes:
-   320px sheet minus head/ticks/tools/foot left ~50px artifact row,
-   and margin:auto centering clipped the clone. Fix: taller sheet,
-   compact chrome, code/table clones top-aligned and filling the
-   artifact row (first lines/rows visible, rest clipped plainly).
-   .is-story-open specificity also beats the SSG shell mirror. */
-@media (max-width: 1179px) {
-  .auto-story.is-story-open { height: min(375px, 54svh); }
-  .auto-story.is-story-open .auto-story-tools { padding: 6px 0 0; }
-  .auto-story.is-story-open .auto-story-foot { min-height: 40px; }
-  .auto-story.is-story-open .auto-story-prev,
-  .auto-story.is-story-open .auto-story-next,
-  .auto-story.is-story-open .auto-story-all summary { min-height: 40px; }
-  .auto-story.is-story-open .auto-story-ticks { margin: 0.05rem 0 0.2rem; }
-}
-.auto-story-artifact[data-kind="code"] > *,
-.auto-story-artifact[data-kind="table"] > * {
-  margin: 0 !important;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-.auto-story-artifact[data-kind="code"] figure.article-code,
-.auto-story-artifact[data-kind="code"] .article-code {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.auto-story-artifact .article-code-bar {
-  flex: none;
-  min-height: 0;
-  padding: 0.28rem 0.65rem;
-  font-size: 10.5px;
-}
-.auto-story-artifact[data-kind="code"] pre,
-.auto-story-artifact[data-kind="code"] .article-code-pre {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden !important;
-  padding: 0.45rem 0.65rem;
-  font-size: 11px;
-  line-height: 1.45;
-}
-.auto-story-artifact[data-kind="table"] table { font-size: 11.5px; }
-.auto-story-artifact[data-kind="table"] th,
-.auto-story-artifact[data-kind="table"] td { padding: 0.26rem 0.42rem; }
-/* Zoom shows the whole artifact, not the clipped preview slice:
-   see the zoom block at the end of this file. */
-
-.auto-story-artifact .article-code-bar,.auto-story-artifact .article-code-caption{display:none!important}
-
-/* Desktop side companion: 4 + 3 in two rows (basis 22% x4, then
-   Share/Diagram/Exit share row 2; Diagram widest for its label).
-   Mobile grow ratios reset so rows stay even. */
-@media (min-width:1180px){.auto-story .auto-story-tools{flex-wrap:wrap}.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 22%}.auto-story.is-story-open .auto-story-tools button:nth-child(1),.auto-story.is-story-open .auto-story-tools button:nth-child(2),.auto-story.is-story-open .auto-story-tools button:nth-child(3),.auto-story.is-story-open .auto-story-tools button:nth-child(4),.auto-story.is-story-open .auto-story-tools button:nth-child(5),.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex:1.4 1 34%}}
 /* Reveal scale would misalign stage vs its header bar. */
 .inline-stage.story-armed{transform:translateY(14px)}
 table.inline-stage{display:block;overflow-x:auto}
 .inline-stage:not(table):not(pre){overflow-x:clip}
 figure.inline-stage.article-code{overflow:hidden}
-
-/* Final B+C residuals (25 Dec phone): pinned clone renders final
-   state on landing (armed classes stripped in sanitizeClone; CSS
-   belt-and-braces), and Read inline stage tables fit the card on
-   mobile — article th/td min-width:7.5rem clipped the last column
-   into internal sideways scroll. */
-.auto-story-artifact .story-armed,.auto-story-artifact .stage-armed,
-.auto-story-artifact .story-unit-member{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
-.auto-story-artifact .stage-armed tbody tr,.auto-story-artifact .stage-armed li{opacity:1!important;transform:none!important}
-.auto-story-artifact .qm-type,.auto-story-artifact .qm-pill,.auto-story-stage .auto-story-artifact .qm-schema{display:none!important}
-html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:none!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
-.auto-story-artifact th,.auto-story-artifact td{min-width:0!important}
+/* Read inline stage tables fit the card on mobile — article
+   th/td min-width:7.5rem clipped the last column into internal
+   sideways scroll. */
 @media (max-width:640px){
   .inline-stage table,[data-inline-stage] table{display:table;width:100%!important;min-width:0!important;table-layout:fixed;overflow-x:visible}
   table.inline-stage,table[data-inline-stage]{overflow-x:visible}
@@ -693,86 +94,25 @@ html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:
   .inline-stage table th,.inline-stage table td,[data-inline-stage] table th,[data-inline-stage] table td{min-width:0!important;padding:8px;overflow-wrap:anywhere}
 }
 
-@media (max-width:640px){
-  .auto-story-head{min-height:40px}
-  .auto-story.is-story-open .auto-story-tools button{min-height:44px}
-  .auto-story.is-story-open .auto-story-foot{min-height:36px}
-  .auto-story.is-story-open .auto-story-prev,.auto-story.is-story-open .auto-story-next,
-  .auto-story.is-story-open .auto-story-all summary{min-height:36px}
-  .auto-story-title{font-size:16px}
-}
-
 .auto-mode-bar{scroll-margin-top:76px;position:relative;z-index:29}
 /* Living Diagram static footprint only: hidden host, zero reserve.
    Engine CSS (livingDiagram.css) loads with the lazy chunk on opt-in. */
 .living-diagram-host{display:none}
 .living-diagram-host.is-open{display:block;margin:0 0 18px}
-
-/* Living Diagram open: pinned companion pauses non-sticky so it can
-   never overlap diagram toolbar/canvas/selected node, and mode
-   buttons never slide under Hide (25 Dec phone defects). Restored
-   on close. Desktop side companion (>=1180) is in its own column. */
-@media (max-width:1179px){
-  body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}
-}
-/* Hide/Show pill geometry: global button min-height stretched it. */
-.auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px;flex:none}
-.auto-story-hide{width:44px;min-width:44px;max-width:44px;aspect-ratio:1}
-/* Pre-hydration boot state (html.deh-boot-story / deh-boot-diagram
-   set pre-paint from URL+preference): no Read flash when Story or
-   Diagram was requested/restored. Engine classes take over on init. */
-html.deh-boot-story .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1B1A17)}
-html.deh-boot-story .auto-mode-bar [data-auto-mode="story"]{background:#a63d17;border-color:#a63d17;color:#fff}
+/* Pre-hydration boot state (html.deh-boot-diagram set pre-paint
+   from ?diagram=1): the Diagram toggle paints pressed and the
+   empty host reserves its final height; engine takes over on
+   init, close removes .is-open + restores hidden so the reserve
+   can never reopen it. */
 html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
-
-.auto-story-collapse{min-width:0;height:40px;min-height:40px;max-height:40px;padding:0 12px}
-/* Boot Story: shell companion paints pre-hydration (no pop-in). */
-html.deh-boot-story .auto-story:not(.is-story-open){display:flex}
-@media (max-width:1179px){
-  html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-story-open)) > .article-spread-body{padding-top:calc(min(375px,54svh) + 1.75rem)}
-}
-
-/* ---- Cold-load boot geometry + audit residuals (25 Dec) ----
-   Boot Story/Diagram paints final state pre-engine: full panel
-   (ticks/stage/foot visible, kicker not bar-title), diagram host
-   reserves its final height while empty. The SSG parser script /
-   ArticlePage flip is-on/aria/is-story-open/is-open in the DOM;
-   these rules cover the frames before that flip and the parked
-   SSG fallback. SHELL_UX_CSS mirrors this block. */
-.living-diagram-host{--deh-diagram-reserve:636px}
-@media (max-width:640px){.living-diagram-host{--deh-diagram-reserve:624px}}
+.living-diagram-host{--deh-diagram-reserve:886px}
+@media (max-width:640px){.living-diagram-host{--deh-diagram-reserve:1005px}}
 /* Empty host = boot/early-tap reserve only. Once the engine fills
    it (.ld inside) its own geometry governs; close removes
    .is-open + restores hidden, so this can never reopen it. */
 .living-diagram-host.is-open:empty,
 html.deh-boot-diagram .living-diagram-host:empty{
   display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve);
-}
-html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54svh)}
-@media (max-width:1179px){
-  html.deh-boot-story .auto-story:not(.is-enhanced):not(.is-collapsed){height:min(375px,54svh)}
-  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-ticks{display:flex}
-  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-stage{display:block}
-  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-foot{display:flex}
-  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-bar-title{display:none}
-  html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-kicker{display:block}
-  /* Diagram open (boot or engine): companion pauses non-sticky and
-     the body reserve collapses — keyed on the open host itself so
-     it self-clears on close (html.deh-boot-diagram outlives it). */
-  body:has(.living-diagram-host.is-open) .auto-story.is-story-open{position:relative;top:auto}
-}
-@media (min-width:1180px){
-  /* Same specificity as the boot rule above (:not counts) or the
-     375px sheet height wins forever on desktop and the artifact
-     row collapses to a black bar (25 Dec verify). */
-  html.deh-boot-story .auto-story:not(.is-hidden){height:min(600px,calc(100dvh - 108px))}
-  .seo-content .article-body > .auto-story.is-story-open,
-  html.deh-boot-story .seo-content .article-body > .auto-story:not(.is-hidden){
-    width:min(22rem,calc((100vw - 42rem) / 2 - 3.5rem));
-    margin-left:calc(100% + 2rem);
-    margin-bottom:calc(-1 * min(600px,calc(100dvh - 108px)));
-  }
-  html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-hidden)) .article-spread-rail{display:none}
 }
 
 /* Inline stages: print + keyboard focus always get final state.
@@ -786,7 +126,7 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
   opacity:1!important;transform:none!important;transition:none!important;animation:none!important;
 }
 @media print{
-  .auto-story,.auto-mode-bar,.living-diagram-host{display:none!important}
+  aside.auto-story,.auto-mode-bar,.living-diagram-host{display:none!important}
   .inline-stage,.inline-stage tbody tr,.inline-stage li,
   .inline-stage pre,.inline-stage figure,.inline-stage img,
   .inline-beat p{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
@@ -817,19 +157,10 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
   .inline-beat.is-inview p{animation:none!important}
 }
 
-/* Coarse pointers: every story control is a 44px tap target.
-   Panel height is fixed, so taller foot/tools only shrink the
-   stage row — boot and engine geometry stay identical. */
+/* Coarse pointers: mode/inline controls are 44px tap targets. */
 @media (pointer:coarse){
   .inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}
   .auto-mode-bar button{min-height:44px}
-  .auto-story-tools button{min-height:44px}
-  .auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px}
-  .auto-story-foot{min-height:44px}
-  .auto-story-prev,.auto-story-next,.auto-story-all summary{min-height:44px}
-  .auto-story-ticks{overflow-x:auto;scrollbar-width:none}
-  .auto-story-ticks::-webkit-scrollbar{display:none}
-  .auto-story-tick{flex:1 0 44px;min-width:44px;height:44px}
 }
 
 /* ---- Zoom overlay (25 Dec owner screenshot: light syntax on white,
@@ -838,34 +169,28 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
    outside .article-content, so index.css code rules scoped to
    .article-content (dark pre, code white-space:normal killing the
    blank rows between line rows, type size) never applied; the
-   inline clone also kept the 3.7rem gutter the panel preview
+   inline clone also kept the 3.7rem gutter the stage preview
    hides. This block is self-contained for every clone shape:
-   panel layer (.auto-story-artifact), inline figure.article-code,
-   bare <pre>, table, figure, beat. Code palette = index.css
+   inline figure.article-code, bare <pre>, table, figure, beat. Code palette = index.css
    .article-code tokens on #181715, all >=4.5:1 (AA; asserted in
    verifyMotionSystem). Default = horizontal scroll; Wrap toggle
    (.is-wrap on the card) wraps instead. ---- */
 .auto-story-zoom{position:fixed;inset:0;z-index:500;background:rgba(20,16,12,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .auto-story-zoom-card{box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:920px;max-height:calc(100svh - 24px);overflow:hidden;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:16px}
 .auto-story-zoom-card *,.auto-story-zoom-card *::before,.auto-story-zoom-card *::after{box-sizing:border-box}
-.auto-story-zoom-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--deh-paper-500,#e4ded3);background:var(--deh-paper-50,#fffdf8)}
+.auto-story-zoom-head{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--deh-paper-500,#e4ded3);background:var(--deh-paper-50,#fffdf8)}
 .auto-story-zoom-title{flex:1 1 auto;min-width:0;margin:0;font:600 15px/1.3 var(--font-sans,system-ui,sans-serif);overflow-wrap:anywhere}
 .auto-story-zoom-head button{flex:none;min-width:44px;min-height:44px;height:44px;padding:0 16px;border:1px solid var(--deh-paper-500,#ddd5c6);border-radius:999px;background:transparent;color:inherit;cursor:pointer;font:600 13px/1 var(--font-sans,system-ui,sans-serif)}
 .auto-story-zoom-head button[aria-pressed="true"]{background:#1c1917;border-color:#1c1917;color:#fff}
 .auto-story-zoom-head .auto-story-zoom-close{background:#a63d17;border-color:#a63d17;color:#fff}
 .auto-story-zoom-head button:focus-visible{outline:3px solid #b4441f;outline-offset:2px}
-.auto-story-zoom-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px}
-.auto-story-zoom-body .auto-story-layer{position:static}
-.auto-story-zoom-body .auto-story-chapter,.auto-story-zoom-body .auto-story-kind,.auto-story-zoom-body .auto-story-title{display:none}
-.auto-story-zoom-body .auto-story-artifact{overflow:visible;height:auto;max-height:none}
-.auto-story-zoom-body .auto-story-artifact>*{margin:0!important}
+.auto-story-zoom-body{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px}
 .auto-story-zoom-body img,.auto-story-zoom-body svg,.auto-story-zoom-body video{max-width:100%;height:auto}
 /* Code: one dark panel whatever the clone shape. */
 .auto-story-zoom-card figure.article-code,.auto-story-zoom-card .article-code{width:100%;max-width:100%;height:auto;margin:0;background:#181715;border:1px solid #2e2b26;border-top:2px solid #b4441f;border-radius:8px;overflow:hidden;color:#ece6db}
 .auto-story-zoom-card pre{margin:0;background:#181715;color:#ece6db;font-family:var(--font-mono,ui-monospace,monospace);font-size:13.5px;line-height:1.5;white-space:pre!important;overflow:auto!important;max-height:min(68svh,720px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#57534a #181715}
 .auto-story-zoom-card pre:not(.article-code-pre){padding:14px 16px;border-radius:8px}
-.auto-story-zoom-card .article-code-pre,.auto-story-zoom-card .auto-story-artifact[data-kind="code"] .article-code-pre{background:#181715;padding:.7rem 0;overflow:auto!important;max-height:min(68svh,720px)}
-.auto-story-zoom-card .auto-story-artifact[data-kind="code"] figure.article-code{height:auto;overflow:hidden}
+.auto-story-zoom-card .article-code-pre{background:#181715;padding:.7rem 0;overflow:auto!important;max-height:min(68svh,720px)}
 .auto-story-zoom-card pre code{display:block;width:max-content;min-width:100%;padding:0;background:transparent;color:#ece6db;font:inherit;white-space:pre}
 .auto-story-zoom-card .article-code-pre code,.auto-story-zoom-card pre:has(.article-code-line) code{white-space:normal}
 .auto-story-zoom-card .article-code-line{display:flex;align-items:baseline;width:max-content;min-width:100%;max-width:none;min-height:1.5em;line-height:1.5;padding-right:16px}
@@ -883,39 +208,14 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
 /* Wrap toggle: OFF = horizontal scroll, ON = wrap. :not(.is-wrap)
    outranks preview + SSG mirror wrap rules emitted after bundle. */
 .auto-story-zoom-card:not(.is-wrap) pre{white-space:pre!important;overflow:auto!important;overflow-wrap:normal;word-break:normal}
-.auto-story-zoom-card:not(.is-wrap) .auto-story-artifact pre{overflow:auto!important}
 .auto-story-zoom-card:not(.is-wrap) pre code{width:max-content!important;min-width:100%!important;max-width:none!important;white-space:pre;overflow-wrap:normal;word-break:normal}
 .auto-story-zoom-card:not(.is-wrap) .article-code-pre code,.auto-story-zoom-card:not(.is-wrap) pre:has(.article-code-line) code{white-space:normal}
 .auto-story-zoom-card:not(.is-wrap) .article-code-line{width:max-content!important;min-width:100%!important;max-width:none!important}
 .auto-story-zoom-card:not(.is-wrap) .article-code-src{flex:0 0 auto;white-space:pre;overflow-wrap:normal;word-break:normal}
-.auto-story-zoom-card.is-wrap pre{white-space:pre-wrap!important;overflow-wrap:anywhere}
-.auto-story-zoom-card.is-wrap pre code{width:auto!important;min-width:0!important;max-width:100%!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.auto-story-zoom-card.is-wrap pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.auto-story-zoom-card.is-wrap pre code{width:auto!important;min-width:0!important;max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
 .auto-story-zoom-card.is-wrap .article-code-line{width:auto!important;min-width:0!important;max-width:100%!important}
-.auto-story-zoom-card.is-wrap .article-code-src{flex:1 1 auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-/* Companion clip affordance: gradient overlay (never mask-image,
-   iOS black-rectangle bug) + Expand pill opening zoom. */
-.auto-story-layer.is-clipped{padding-bottom:50px}
-.auto-story-stage.is-clipped::after{content:"";position:absolute;left:0;right:0;bottom:50px;height:40px;background:linear-gradient(to bottom,transparent,var(--as-band) 78%);pointer-events:none;z-index:2}
-/* Short phones (<=700px tall): compact stage chrome so a clipped
-   code artifact still shows >=2 whole lines above Expand instead
-   of a 1-line sliver (weekly ch7, 390x660). Panel height unchanged. */
-@media (max-width:1179px) and (max-height:700px){
-  /* .auto-story prefix outranks the SSG mirror's equal-specificity
-     layer/title rules inlined after the bundle (they also defeat
-     the max-height:720px title clamp below). */
-  .auto-story .auto-story-layer{padding:.4rem .65rem}
-  .auto-story .auto-story-layer.is-clipped{padding-bottom:50px}
-  .auto-story .auto-story-title{font-size:15px;line-height:1.2;-webkit-line-clamp:1;line-clamp:1}
-  .auto-story .auto-story-artifact{margin-top:.25rem}
-  .auto-story .auto-story-artifact pre{padding:.45rem .7rem}
-}
-.auto-story-stage.is-clipped:has(.auto-story-layer.is-active .auto-story-artifact[data-kind="code"])::after{background:linear-gradient(to bottom,rgba(24,23,21,0),#181715 78%)}
-.auto-story-expand{position:absolute;right:8px;bottom:6px;z-index:3;min-height:44px;padding:0 16px;border:1px solid var(--as-border);border-radius:999px;background:var(--as-panel);color:var(--as-ink);cursor:pointer;font:600 13px/1 var(--font-sans,system-ui,sans-serif);box-shadow:0 6px 16px -8px rgba(27,26,23,.5)}
-.auto-story-expand[hidden]{display:none}
-.auto-story-expand:focus-visible{outline:3px solid var(--as-rust);outline-offset:2px}
-.auto-story-layer.is-clipped .auto-story-sentence{align-self:start;margin-top:.35rem}
-.auto-story-layer.is-clipped .auto-story-artifact{margin-top:0}
-.auto-story-layer.is-clipped .auto-story-artifact>*{margin-top:0!important;margin-bottom:0!important}
+.auto-story-zoom-card.is-wrap .article-code-src{flex:1 1 auto;min-width:0;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word}
 /* Tables/figures/beats in zoom: scroll, never clip. */
 .auto-story-zoom-card table{width:max-content;min-width:100%;max-width:none;border-collapse:collapse;font-size:13.5px;line-height:1.45;background:var(--deh-paper-50,#fffdf8)}
 .auto-story-zoom-card th,.auto-story-zoom-card td{min-width:0;max-width:340px;padding:8px 10px;border:1px solid var(--deh-paper-500,#e4ded3);text-align:left;vertical-align:top;overflow-wrap:anywhere}
@@ -933,4 +233,3 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
 .auto-story-zoom .auto-story-zoom-card .article-code.is-long .article-code-pre{max-height:min(68svh,720px)!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
 .auto-story-zoom-card .article-code.is-long::after{content:none!important}
 
-@media (max-height:720px){.auto-story-title{-webkit-line-clamp:1;line-clamp:1}}

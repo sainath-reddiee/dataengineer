@@ -1,10 +1,19 @@
-/* scrolly.css — shared by SSG static story (inlined, flagship only) and
-   the React engine. Default = complete static figures (no-JS/SEO/print);
-   .ds-anim = one sticky stage, layers morph in place; .ds-read = single
-   reading column, inline stages visible by default. Mobile pinned stack
-   (dots bar + sheet) totals <=44svh — tightened from the old 46svh cap;
-   static sheet reserve is 42svh. --ds-top/--ds-dots-live are engine-synced
-   (live header offset / measured bar height). Transform/opacity only. */
+/* scrolly.css — shared by the SSG static worked example (inlined,
+   flagship only) and the React engine. Read + Diagram only: there
+   is no Story mode and no sticky morphing stage. Default =
+   complete static figures (no-JS/SEO/print); .ds-read = single
+   reading column, inline stages visible by default, progress dots
+   in a static bar. --ds-dots-live is engine-synced (measured bar
+   height). Transform/opacity only. */
+
+/* Legacy guard: cached pre-removal HTML may still carry a Story
+   button / Hide-visual toggle until re-extracted or hydrated —
+   neither ever paints. Keyed by attribute, never position
+   (Diagram is the second mode-bar button now). */
+.ds-mode [data-ds-mode="story"],
+.ds-mode [data-auto-mode="story"],
+.ds-tools .ds-toggle[aria-label="Hide story visual"],
+.ds-tools .ds-toggle[aria-label="Show story visual"] { display: none !important; }
 
 .deh-scrolly {
   --ds-rust: #a63d14;
@@ -17,7 +26,7 @@
   --ds-ink: var(--deh-ink, #1b1a17);
   --ds-muted: var(--deh-ink-muted, #5e584f);
   --ds-faint: var(--deh-ink-faint, #77705f);
-  /* Sticky offsets; --ds-top/--ds-dots-live engine-synced. */
+  /* Bar offsets; --ds-dots-live engine-synced. */
   --ds-header: 56px;
   --ds-top: var(--ds-header);
   --ds-dots: 60px;
@@ -51,7 +60,7 @@ html.dark .deh-scrolly {
 }
 .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after { box-sizing: border-box; }
 
-/* ---- Story head (chapter headings are styled <p>, never h2/h3: TOC) ---- */
+/* ---- Worked-example head (chapter headings are styled <p>, never h2/h3: TOC) ---- */
 .deh-scrolly .ds-kicker {
   margin: 0 0 0.5rem;
   font-family: var(--font-mono, monospace);
@@ -75,7 +84,7 @@ html.dark .deh-scrolly {
   color: var(--ds-muted);
 }
 
-/* ---- Progress dots: full-bleed opaque sticky bar, full wrapping title ---- */
+/* ---- Progress dots: full-bleed opaque bar, full wrapping title ---- */
 .deh-scrolly .ds-dots {
   position: relative;
   display: flex;
@@ -202,15 +211,6 @@ html.dark .deh-scrolly {
   -webkit-tap-highlight-color: transparent;
 }
 .deh-scrolly .ds-toggle:focus-visible { outline: 2px solid var(--ds-rust); outline-offset: -2px; }
-/* Closed: peek bar only, plain readable prose. */
-.deh-scrolly.ds-closed .ds-stagewrap { display: none !important; }
-.deh-scrolly.ds-closed .ds-layout { display: block !important; }
-.deh-scrolly.ds-closed .ds-chapter {
-  min-height: 0 !important;
-  opacity: 1 !important;
-  transform: none !important;
-  padding: 1.25rem 0 0.5rem;
-}
 .deh-scrolly .ds-progress-track {
   position: absolute;
   left: 0;
@@ -436,66 +436,6 @@ html.dark .deh-scrolly {
 .deh-scrolly .ds-bar-wrong .ds-bar-fill { background: var(--ds-rust); }
 .deh-scrolly .ds-bar-true .ds-bar-fill { background: var(--ds-true); }
 
-/* ---- Animated: one sticky stage, stacked morphing layers ---- */
-.deh-scrolly.ds-anim .ds-dots {
-  position: sticky;
-  top: var(--ds-top);
-  z-index: 35;
-  transition: top 0.18s ease-out;
-}
-.deh-scrolly.ds-anim .ds-stagewrap {
-  position: sticky;
-  z-index: 30;
-  transition: top 0.18s ease-out;
-}
-.deh-scrolly.ds-anim .ds-stage-layer {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  min-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(30px) scale(0.965);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.72s;
-}
-.deh-scrolly.ds-anim .ds-stage-layer.ds-was {
-  transform: translateY(-30px) scale(0.965);
-}
-.deh-scrolly.ds-anim .ds-stage-layer.ds-active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-  transition-delay: 0s;
-  z-index: 2;
-}
-.deh-scrolly.ds-anim .ds-chapter {
-  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.deh-scrolly.ds-anim .ds-chapter:not(.ds-active) {
-  opacity: 0.45;
-  transform: translateY(8px);
-}
-.deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
-.deh-scrolly.ds-anim .ds-stage-layer .ds-kpi {
-  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill {
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-table tbody tr,
-.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-kpi {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.deh-scrolly.ds-anim .ds-stage-layer:not(.ds-active) .ds-bar-fill { transform: scaleX(0); }
-
 @media (min-width: 900px) {
   .deh-scrolly {
     --ds-panel-h: min(540px, calc(100svh - var(--ds-header) - var(--ds-dots-live) - 32px));
@@ -519,35 +459,6 @@ html.dark .deh-scrolly {
     grid-column: 2;
     margin: 0;
     min-height: var(--ds-panel-h);
-  }
-  /* Animated: chapters left, sticky panel right, viewport breakout. */
-  .deh-scrolly.ds-anim .ds-layout {
-    display: grid;
-    grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
-    column-gap: 2rem;
-    align-items: start;
-    margin-top: 1rem;
-    width: min(1080px, calc(100vw - 48px));
-    margin-left: calc((100% - min(1080px, calc(100vw - 48px))) / 2);
-  }
-  .deh-scrolly.ds-anim.ds-closed .ds-layout {
-    width: auto;
-    margin-left: 0;
-  }
-  .deh-scrolly.ds-anim .ds-chapters { grid-column: 1; min-width: 0; }
-  .deh-scrolly.ds-anim .ds-chapter {
-    min-height: max(58svh, var(--ds-panel-h));
-  }
-  .deh-scrolly.ds-anim .ds-stagewrap {
-    grid-column: 2;
-    top: calc(var(--ds-top) + var(--ds-dots-live) + 16px);
-    height: var(--ds-panel-h);
-    min-width: 0;
-  }
-  .deh-scrolly.ds-anim .ds-stage-layer {
-    justify-content: center;
-    justify-content: safe center;
-    box-shadow: 0 18px 34px -18px rgba(27, 26, 23, 0.35);
   }
 }
 /* 900-1100px: smaller mono so column names fit. */
@@ -620,90 +531,19 @@ html.dark .deh-scrolly {
   .deh-scrolly .ds-stage-caption { font-size: 12px; line-height: 1.5; }
   .deh-scrolly .ds-stage-footer { font-size: 11.5px; margin-top: 0.45rem; padding-top: 0.4rem; }
 
-  /* Animated mobile: opaque sticky sheet under the dots bar;
-     dots+sheet <=44svh via measured --ds-dots-live. */
-  .deh-scrolly.ds-anim .ds-layout {
-    display: flex;
-    flex-direction: column;
-  }
-  .deh-scrolly.ds-anim .ds-stagewrap {
-    order: -1;
-    top: calc(var(--ds-top) + var(--ds-dots-live));
-    height: min(260px, calc(38svh - var(--ds-dots-live)));
-    margin: 0 calc(-1 * var(--ds-pad-x));
-    padding: 0 var(--ds-pad-x);
-    background-color: var(--ds-band);
-  }
-  .deh-scrolly.ds-anim .ds-stage-layer {
-    left: var(--ds-pad-x);
-    right: var(--ds-pad-x);
-    padding: 0.5rem 0.75rem;
-    border-radius: 0 0 6px 6px;
-    box-shadow: 0 14px 22px -10px rgba(27, 26, 23, 0.35);
-    /* Centre short stages in the sheet. */
-    justify-content: center;
-    justify-content: safe center;
-  }
-  .deh-scrolly.ds-anim .ds-chapters { min-width: 0; }
-  .deh-scrolly.ds-anim .ds-chapter {
-    min-height: min(58svh, calc(100svh - 38svh - 28px));
-    padding: 1.25rem 0 1rem;
-  }
-  /* Compact vocabulary fits the sheet; footer yields here only
-     (repeated in caption/body; static keeps it). */
-  .deh-scrolly.ds-anim .ds-stage-title { font-size: 11.5px; margin-bottom: 0.4rem; }
-  .deh-scrolly.ds-anim .ds-table { line-height: 1.25; }
-  .deh-scrolly.ds-anim .ds-table th { padding: 0.2rem 0.35rem; }
-  .deh-scrolly.ds-anim .ds-table td { padding: 0.16rem 0.35rem; }
-  .deh-scrolly.ds-anim .ds-flag {
-    margin-top: 0.12rem;
-    padding: 0.04rem 0.32rem;
-    font-size: 8px;
-    line-height: 1.25;
-    letter-spacing: 0.01em;
-  }
-  .deh-scrolly.ds-anim .ds-stage-footer { display: none; }
-  .deh-scrolly.ds-anim figure.ds-stage .ds-stage-caption {
-    margin-top: 0.55rem;
-    font-size: 11.5px;
-    line-height: 1.45;
-    padding-top: 0.4rem;
-  }
-  .deh-scrolly.ds-anim .ds-kpis { gap: 0.5rem; }
-  .deh-scrolly.ds-anim .ds-kpi { padding: 0.55rem 0.65rem; }
-  .deh-scrolly.ds-anim .ds-kpi-label { font-size: 10.5px; }
-  .deh-scrolly.ds-anim .ds-kpi-value { font-size: 24px; }
-  .deh-scrolly.ds-anim .ds-kpi-truth { font-size: 11.5px; }
-  .deh-scrolly.ds-anim .ds-bar-row { margin-bottom: 0.65rem; }
-  .deh-scrolly.ds-anim .ds-bar-head { font-size: 12.5px; margin-bottom: 0.3rem; }
-  .deh-scrolly.ds-anim .ds-bar-value { font-size: 20px; }
-  .deh-scrolly.ds-anim .ds-bar-track { height: 12px; }
 }
-
-/* Reduced motion: same sticky panel, instant swaps, fully opaque. */
+/* Reduced motion: no transitions/animations, fully opaque. */
 @media (prefers-reduced-motion: reduce) {
   .deh-scrolly *, .deh-scrolly *::before, .deh-scrolly *::after {
     transition: none !important;
     animation: none !important;
   }
-  .deh-scrolly.ds-anim .ds-stage-layer { transform: none !important; }
-  .deh-scrolly.ds-anim .ds-chapter {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }
-
-/* Print: complete static story, no chrome or pacing geometry. */
+/* Print: complete static worked example, no chrome or pacing geometry. */
 @media print {
   .deh-scrolly { background: none; border-top: 1px solid #999; }
   .deh-scrolly .ds-dots { display: none; }
-  .deh-scrolly .ds-grid,
-  .deh-scrolly.ds-anim .ds-layout { display: block; }
+  .deh-scrolly .ds-grid { display: block; }
   .deh-scrolly .ds-grid .ds-chapter,
   .deh-scrolly .ds-grid .ds-stage { order: 0; }
   .deh-scrolly .ds-chapter {
@@ -714,15 +554,7 @@ html.dark .deh-scrolly {
     transform: none;
   }
   .deh-scrolly .ds-chapter::before { font-size: 24px; }
-  .deh-scrolly.ds-anim .ds-stagewrap {
-    position: static;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    background: none;
-  }
-  .deh-scrolly .ds-stage,
-  .deh-scrolly.ds-anim .ds-stage-layer {
+  .deh-scrolly .ds-stage {
     position: static;
     display: block;
     min-height: 0;
@@ -736,15 +568,11 @@ html.dark .deh-scrolly {
     box-shadow: none;
     break-inside: avoid;
   }
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-table tbody tr,
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-kpi,
-  .deh-scrolly.ds-anim .ds-stage-layer .ds-bar-fill { opacity: 1; transform: none; }
-  .deh-scrolly.ds-anim .ds-stage-footer { display: block; }
 }
-
-/* B+C hybrid: Read default (single column, inline stages); Story opt-in. */
+/* Read + Diagram: Read is the single-column inline-stage
+   article; Diagram is the opt-in atlas beside it. */
 .ds-mode{display:flex;align-items:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
-.ds-mode button{border:1px solid var(--ds-border);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
+.ds-mode button{border:1px solid var(--ds-border);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:44px}
 .ds-mode button.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 /* Tools-row Diagram toggle: same is-on fill as the mode bar. */
 .deh-scrolly .ds-toggle.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
@@ -760,7 +588,7 @@ html.dark .deh-scrolly {
 .ds-read .ds-stage{min-height:0}
 @media (min-width:900px){
   /* Desktop Read: one reading column, compact inline stages — no
-     two-column 58svh pacing gaps (that geometry is Story/static only). */
+     two-column 58svh pacing gaps. */
   .deh-scrolly.ds-read .ds-grid{display:block;max-width:44rem;margin-inline:auto}
   .deh-scrolly.ds-read .ds-chapter{min-height:0;padding:1.5rem 0 .25rem}
   .deh-scrolly.ds-read .ds-stage{margin:.6rem 0 1.5rem;padding:1rem 1.1rem}
@@ -770,38 +598,26 @@ html.dark .deh-scrolly {
   .ds-read .ds-grid .ds-stage{order:calc(var(--ds-i,0)*2 + 1)}
   .deh-scrolly.ds-read .ds-chapter{min-height:0;padding:1.25rem 0 .25rem}
   .deh-scrolly.ds-read .ds-stage{margin:.5rem 0 1.25rem}
-  /* Slim story bar: dots+title+Tools on one row. */
-  .deh-scrolly.ds-anim .ds-dots{padding-top:.25rem;padding-bottom:.45rem;row-gap:.35rem}
-  .deh-scrolly.ds-anim .ds-dot{height:38px;min-height:38px}
 }
-/* Story tools: wrap fully visible (no hidden scroll row, nothing cut
+/* Stage tools: wrap fully visible (no hidden scroll row, nothing cut
    off); collapsible via the Tools toggle, closed by default. */
 .ds-tools{flex:1 1 100%;display:flex;gap:5px;flex-wrap:wrap;overflow:visible;box-sizing:border-box;max-width:100%;padding:2px 0 4px;margin:0}
 .ds-tools .ds-toggle{flex:1 1 18%;min-width:0;justify-content:center;text-align:center}
 .ds-tools .ds-toggle,.ds-tools-btn{min-height:40px;padding:0 .4rem;font-size:11.5px;white-space:nowrap}
-.ds-esc-hint{font-family:var(--font-mono,monospace);font-size:11px;color:var(--ds-faint);white-space:nowrap}
-@media (max-width:899px){.ds-esc-hint{display:none}}
 .ds-share-note{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;max-width:92vw;overflow-wrap:anywhere;text-align:center}
 /* Overlay geometry: final block at end of file. */
 .ds-map-row{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ds-border);padding:11px 4px;font:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion: reduce){.ds-read .ds-grid .ds-stage,.ds-read .ds-grid .ds-stage.ds-pre{opacity:1;transform:none;transition:none}}
-@media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-esc-hint,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}
-
+@media print{.ds-mode,.ds-tools,.ds-tools-btn,.ds-share-note,.ds-overlay{display:none!important}.ds-read .ds-grid .ds-stage{opacity:1;transform:none}}
 .ds-mode{scroll-margin-top:76px;position:relative;z-index:29}
-
-/* Living Diagram open: sticky dots/stage pause non-sticky so they
-   never overlap diagram toolbar/canvas/selected node or mode/Hide. */
-body.deh-diagram-open .deh-scrolly.ds-anim .ds-dots,
-body.deh-diagram-open .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:auto}
-/* Hide/tools pill geometry: no stretched ovals from global button
+/* Tools pill geometry: no stretched ovals from global button
    min-height/flex. */
 .deh-scrolly .ds-toggle{flex:0 0 auto;height:44px;min-height:44px;max-height:44px}
 .ds-tools .ds-toggle{flex:1 1 18%;height:44px;min-height:44px;max-height:44px}
 .deh-scrolly .ds-dot-num{flex:0 0 27px;aspect-ratio:1}
 @media (max-width:899px){.deh-scrolly .ds-dot-num{flex-basis:25px}}
-/* Pre-hydration boot state for flagship mode buttons. */
-html.deh-boot-story .ds-mode button:first-child.is-on{background:transparent;border-color:var(--ds-border);color:inherit}
-html.deh-boot-story .ds-mode button:nth-child(2){background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
+/* Pre-hydration boot state: Diagram toggle paints pressed on
+   ?diagram=1 (attribute-keyed; Diagram is button two now). */
 html.deh-boot-diagram .ds-mode [data-living-diagram-toggle],html.deh-boot-diagram .ds-tools [data-living-diagram-toggle]{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 
 /* Read-mode per-stage tools live INSIDE the flex-column stage card:
@@ -810,36 +626,35 @@ html.deh-boot-diagram .ds-mode [data-living-diagram-toggle],html.deh-boot-diagra
    buttons natural width, right-aligned. */
 .ds-stage-tools{flex:0 0 auto;width:100%;justify-content:flex-end;padding:0 0 8px;margin:0}
 .ds-stage-tools .ds-toggle{flex:0 0 auto;padding:0 14px}
-.ds-tools .ds-toggle[aria-label="Hide story visual"],
-.ds-tools .ds-toggle[aria-label="Show story visual"]{flex:0 0 auto;padding:0 14px}
-
 /* ---- Static = Read geometry + boot/coarse/print residuals ----
-   The SSG static story (and any pre-engine render) is the Read
-   default: single column desktop, chapter -> stage mobile, no
-   58svh pacing. Keyed on :not(.ds-anim) so it holds even for
-   cached static HTML without .ds-read; Story geometry is the
-   engine's .ds-anim only. */
+   The SSG static worked example (and any pre-engine render) is
+   the Read default: single column desktop, chapter -> stage
+   mobile, no 58svh pacing. Plain .deh-scrolly selectors so it
+   holds even for cached static HTML without .ds-read. */
 @media (min-width:900px){
-  .deh-scrolly:not(.ds-anim) .ds-grid{display:block;max-width:44rem;margin-inline:auto}
-  .deh-scrolly:not(.ds-anim) .ds-chapter{min-height:0;padding:1.5rem 0 .25rem}
-  .deh-scrolly:not(.ds-anim) .ds-stage{min-height:0;margin:.6rem 0 1.5rem;padding:1rem 1.1rem}
+  .deh-scrolly .ds-grid{display:block;max-width:44rem;margin-inline:auto}
+  .deh-scrolly .ds-chapter{min-height:0;padding:1.5rem 0 .25rem}
+  .deh-scrolly .ds-stage{min-height:0;margin:.6rem 0 1.5rem;padding:1rem 1.1rem}
 }
 @media (max-width:899px){
-  .deh-scrolly:not(.ds-anim) .ds-grid .ds-chapter{order:calc(var(--ds-i,0)*2)}
-  .deh-scrolly:not(.ds-anim) .ds-grid .ds-stage{order:calc(var(--ds-i,0)*2 + 1)}
-  .deh-scrolly:not(.ds-anim) .ds-chapter{min-height:0;padding:1.25rem 0 .25rem}
-  .deh-scrolly:not(.ds-anim) .ds-stage{min-height:0;margin:.5rem 0 1.25rem}
+  .deh-scrolly .ds-grid .ds-chapter{order:calc(var(--ds-i,0)*2)}
+  .deh-scrolly .ds-grid .ds-stage{order:calc(var(--ds-i,0)*2 + 1)}
+  .deh-scrolly .ds-chapter{min-height:0;padding:1.25rem 0 .25rem}
+  .deh-scrolly .ds-stage{min-height:0;margin:.5rem 0 1.25rem}
 }
-/* Diagram host boot reserve (mirrors auto-story.css): empty host
-   reserves final height; filled/closed host is engine-governed. */
-.deh-scrolly .living-diagram-host{--deh-diagram-reserve:636px}
-@media (max-width:640px){.deh-scrolly .living-diagram-host{--deh-diagram-reserve:624px}}
+/* Diagram host boot reserve (mirrors auto-story.css + SSG shell +
+   index bootstrap + livingDiagram.css settled height): empty host
+   reserves the SAME final height as the settled diagram
+   (886px desktop / 1005px mobile) on flagship too — the stale
+   636/624 values here out-specified every mirror and jumped
+   624->1005 / 636->886 on engine fill. Filled/closed host is
+   engine-governed. */
+.deh-scrolly .living-diagram-host{--deh-diagram-reserve:886px}
+@media (max-width:640px){.deh-scrolly .living-diagram-host{--deh-diagram-reserve:1005px}}
 .deh-scrolly .living-diagram-host.is-open:empty,
 html.deh-boot-diagram .deh-scrolly .living-diagram-host:empty{
   display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve);
 }
-body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-dots,
-body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-stagewrap{position:relative;top:auto}
 /* Print + focus: Read stages never print/tab in their pre state. */
 .ds-read .ds-grid .ds-stage:focus-within{opacity:1!important;transform:none!important;transition:none!important}
 @media print{
@@ -850,7 +665,7 @@ body:has(.living-diagram-host.is-open) .deh-scrolly.ds-anim .ds-stagewrap{positi
 }
 /* Coarse pointers: dots, tools and mode buttons are 44px. */
 @media (pointer:coarse){
-  .deh-scrolly .ds-dot,.deh-scrolly.ds-anim .ds-dot,.deh-scrolly.ds-read .ds-dot{width:44px;min-width:44px;height:44px;min-height:44px}
+  .deh-scrolly .ds-dot,.deh-scrolly.ds-read .ds-dot{width:44px;min-width:44px;height:44px;min-height:44px}
   .ds-mode button{min-height:44px}
   .ds-tools .ds-toggle,.ds-tools-btn{height:44px;min-height:44px;max-height:44px}
   .deh-scrolly .ds-toggle{min-height:44px}

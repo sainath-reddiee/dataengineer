@@ -52,18 +52,15 @@ test('stage kinds are picked verbatim per chapter', () => {
   assert.ok(story.chapters[4].stage.numbers.includes('1,200 rows'));
 });
 
-test('shell is complete without JS and clones carry no ids/buttons/links', () => {
+test('shell is Read + Diagram + host only: no Story/aside/tools', () => {
   const { shellHtml, html } = applyAutoStory(ARTICLE);
-  assert.match(shellHtml, /data-auto-story /);
-  assert.match(shellHtml, /Chapter 01\/05/);
-  assert.match(shellHtml, /All 5 chapters/);
-  assert.equal((shellHtml.match(/data-auto-story-tick=/g) || []).length, 5);
-  // The stage clone carries no interactive bits; the shell's own
-  // tools Copy (data-auto-story-copy) is chrome, not clone content.
-  const artifact = shellHtml.match(/<div class="auto-story-artifact"[\s\S]*?<\/figure><\/div>/)?.[0] || '';
-  assert.ok(artifact, 'shell stage artifact present');
-  assert.doesNotMatch(artifact, /<button/);
-  assert.equal((shellHtml.match(/data-auto-story-copy/g) || []).length, 1);
+  assert.match(shellHtml, /data-auto-mode-bar/);
+  assert.match(shellHtml, /data-auto-mode="read" aria-pressed="true" class="is-on"/);
+  assert.match(shellHtml, /data-living-diagram-toggle aria-pressed="false"/);
+  assert.match(shellHtml, /<section class="living-diagram-host" data-living-diagram-host hidden/);
+  assert.doesNotMatch(shellHtml, /data-auto-mode="story"|✦ Story|<aside|data-auto-story[ >]/);
+  assert.doesNotMatch(shellHtml, /data-auto-story-(tick|goto|prev|next|replay|run|zoom|copy|share|exit|hide|collapse)/);
+  assert.doesNotMatch(shellHtml, /auto-story-(stage|layer|artifact|tools|ticks)/);
   assert.doesNotMatch(shellHtml, /id="code-1"/);
   // Tagging: headings + artifact chapters only (beat chapter untagged).
   assert.equal((html.match(/data-auto-story-heading=/g) || []).length, 5);
@@ -134,16 +131,32 @@ test('countArtifacts: code/table figures are not figures', () => {
   assert.deepEqual(countArtifacts('<p>plain</p>'), { code: 0, tables: 0, figures: 0 });
 });
 
-test('boot state flips shell to final Story/Diagram paint, idempotent', () => {
+test('boot state flips Diagram only, legacy Story ignored/stripped, idempotent', () => {
   const { shellHtml } = applyAutoStory(ARTICLE);
   const boot = applyAutoStoryBootState(shellHtml, { story: true, diagram: true });
-  assert.match(boot, /data-auto-mode="read" aria-pressed="false"/);
-  assert.match(boot, /data-auto-mode="story" aria-pressed="true" class="is-on"/);
-  assert.match(boot, /<aside class="auto-story is-story-open"/);
+  // Read stays on; no Story button/aside is ever produced.
+  assert.match(boot, /data-auto-mode="read" aria-pressed="true" class="is-on"/);
+  assert.doesNotMatch(boot, /data-auto-mode="story"|<aside/);
   assert.match(boot, /data-living-diagram-toggle aria-pressed="true" class="is-on"/);
   assert.match(boot, /<section class="living-diagram-host is-open" data-living-diagram-host aria-label/);
   assert.equal(applyAutoStoryBootState(boot, { story: true, diagram: true }), boot);
   assert.equal(applyAutoStoryBootState(shellHtml), shellHtml);
+  // Diagram off normalises a booted shell back to hidden host.
+  assert.equal(applyAutoStoryBootState(boot), shellHtml);
+  // A legacy baked shell (Story button + companion aside + Story
+  // hint) degrades to Read/Diagram, diagram request preserved.
+  const legacy = '<div class="auto-mode-bar" data-auto-mode-bar>'
+    + '<button type="button" data-auto-mode="read" aria-pressed="false">▤ Read</button>'
+    + '<button type="button" data-auto-mode="story" aria-pressed="true" class="is-on">✦ Story</button>'
+    + '<button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button>'
+    + '<span class="auto-mode-hint">Inline stages · Story pins a morphing stage</span></div>'
+    + '<section class="living-diagram-host" data-living-diagram-host hidden></section>'
+    + '<aside class="auto-story is-story-open" data-auto-story><p>companion</p></aside>';
+  const degraded = applyAutoStoryBootState(legacy, { story: true, diagram: true });
+  assert.doesNotMatch(degraded, /data-auto-mode="story"|<aside|Story pins/);
+  assert.match(degraded, /data-auto-mode="read" aria-pressed="true" class="is-on"/);
+  assert.match(degraded, /data-living-diagram-toggle aria-pressed="true" class="is-on"/);
+  assert.match(degraded, /living-diagram-host is-open/);
   // Parser boot script never survives a re-extract (idempotent SSG).
   const withScript = `${shellHtml}<script data-deh-boot-shell>flip()</script>`;
   assert.doesNotMatch(stripAutoStory(withScript), /data-deh-boot-shell/);

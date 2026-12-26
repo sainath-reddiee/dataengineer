@@ -2,7 +2,9 @@
 // Homepage is a front, so it gets the ink cover; reading pages get
 // the editorial head instead. Text only, paints fast. One
 // proposition, no inventory counts, Articles-first CTAs. The static
-// shell in index.html renders the same cover before hydration.
+// shell in index.html renders the same cover before hydration and
+// is removed from the DOM (not just CSS-hidden) in the layout
+// effect below, so the page never carries two heroes/H1s.
 //
 // Hero cinema + ambient packets (mixed-final Layer A): masked
 // headline lines, fade-up beats, drawn underline, lineage curves
@@ -23,6 +25,44 @@ import TerminalIde from './TerminalIde.jsx';
 const useIsoLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
+// Retire the index.html static hero now that the React hero is in
+// the DOM. Runs pre-paint (layout effect), so there is no frame
+// with both covers and no gap with neither. The shell CSS
+// (body.react-loaded #deh-static-hero) stays as a fallback for
+// routes/states where this component never mounts. If keyboard
+// focus had already landed inside the shell (fast tabber during
+// load), move it to the matching React hero link instead of
+// dropping it to <body> when the node is removed.
+// Self-contained on purpose: scripts/verifyMobilePerf.js extracts
+// and exercises this exact function against a stub DOM.
+function retireStaticHero(heroEl) {
+  const shell = document.getElementById('deh-static-hero');
+  if (!shell || shell === heroEl) return;
+  const active = document.activeElement;
+  let target = null;
+  if (active && shell.contains(active)) {
+    const href = active.getAttribute ? active.getAttribute('href') : null;
+    if (href && heroEl) {
+      try {
+        const path = new URL(href, window.location.href).pathname.replace(/\/+$/, '') || '/';
+        target = Array.from(heroEl.querySelectorAll('a[href]')).find((a) => {
+          const linkPath = new URL(a.getAttribute('href'), window.location.href)
+            .pathname.replace(/\/+$/, '') || '/';
+          return linkPath === path;
+        }) || null;
+      } catch { /* unparseable href: fall through to first CTA */ }
+    }
+    if (!target && heroEl) {
+      target = heroEl.querySelectorAll('a[href]')[0] || heroEl;
+    }
+  }
+  shell.remove();
+  if (target) {
+    if (target === heroEl) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+}
+
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale
   // dateline that then mismatches on hydration.
@@ -40,7 +80,10 @@ const Hero = () => {
     );
   }, []);
 
-  useIsoLayoutEffect(() => initHeroMotion(heroRef.current), []);
+  useIsoLayoutEffect(() => {
+    retireStaticHero(heroRef.current);
+    return initHeroMotion(heroRef.current);
+  }, []);
 
   return (
     <section

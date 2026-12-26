@@ -25,9 +25,10 @@ import { getScrollyMeta, selectHomepageStory } from '../src/data/scrolly/index.j
 // story-in-four-beats replacing the TOC strip). Kill switch + degrade
 // (<3 chapters) live in the module; see docs/storytelling-system.md.
 import { ARTICLE_STORY_ENABLED, MIN_CHAPTERS, extractArticleChapters, injectChapterKickers, renderStoryBeatsHtml } from '../src/utils/articleStory.js';
-// Concept-8 auto-story companion panel: same extractor React runs.
-// Shell baked at the start of the body + artifacts tagged; a
-// registered Tier 2/3 story yields, announcements/sponsored plain.
+// Read + Diagram shell: same extractor React runs. Shell baked at
+// the start of the body is the mode bar + diagram host only (no
+// companion aside); artifacts tagged as inline stages. A
+// registered Tier 2/3 worked example yields, sponsored plain.
 import { applyAutoStory } from '../src/utils/articleAutoStory.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
@@ -183,14 +184,22 @@ const THEME_BOOTSTRAP_HTML = `    <script>(function(){var K='deh-theme';function
 // Silent motion/haptics (no settings UI): haptics always on where supported,
 // reduced motion follows OS prefers-reduced-motion only; stored toggle
 // values from the removed footer switches are ignored. Theme tap buzz only.
-const MOTION_BOOTSTRAP_HTML = `    <script>document.documentElement.classList.add('js');(function(){try{var q=new URLSearchParams(location.search);var m=q.get('mode');var pref=null;try{pref=localStorage.getItem('deh-story-mode');}catch(e){}if(m==='story'||(m!=='read'&&((/^[1-9]\d*$/.test(q.get('chapter')||'')||/#chapter-[1-9]\d*/.test(location.hash))||pref==='story')))document.documentElement.classList.add('deh-boot-story');if(q.get('diagram')==='1')document.documentElement.classList.add('deh-boot-diagram');}catch(e){}})();document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-auto-mode]'):null;if(!b||document.querySelector('[data-auto-story-init]'))return;var m=b.getAttribute('data-auto-mode');try{localStorage.setItem('deh-story-mode',m);}catch(err){}try{var u=new URL(location.href);u.searchParams.set('mode',m);history.replaceState(null,'',u);}catch(err){}document.documentElement.classList.toggle('deh-boot-story',m==='story');var bs=document.querySelectorAll('[data-auto-mode]');for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-auto-mode')===m;bs[i].classList.toggle('is-on',on);bs[i].setAttribute('aria-pressed',on?'true':'false');}});document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-living-diagram-toggle]'):null;if(!b||document.querySelector('[data-auto-story-init]')||document.querySelector('.ds-mode')||document.querySelector('[data-living-diagram-host] .ld'))return;var on=!(window.__dehDiagramWanted||document.documentElement.classList.contains('deh-boot-diagram')||b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-on'));window.__dehDiagramWanted=on;try{var u2=new URL(location.href);if(on)u2.searchParams.set('diagram','1');else u2.searchParams.delete('diagram');history.replaceState(null,'',u2);}catch(err){}document.documentElement.classList.toggle('deh-boot-diagram',on);var bs=document.querySelectorAll('[data-living-diagram-toggle]');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('is-on',on);bs[i].setAttribute('aria-pressed',on?'true':'false');}var h=document.querySelector('[data-living-diagram-host]');if(h){h.hidden=!on;h.classList.toggle('is-open',on);}if(document.body)document.body.classList.toggle('deh-diagram-open',on);});document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(t&&t.closest('[data-deh-theme-toggle]')&&navigator.vibrate)try{navigator.vibrate(10);}catch(err){}});</script>`;
-// Parser script emitted immediately after the auto-story shell in
-// article bodies: flips the baked Read shell to final Story/Diagram
-// DOM state (is-on/aria/is-story-open/is-open) before the rest of
-// the article parses/paints, so a restored/deeplinked mode never
-// flashes Read. Head bootstrap set html.deh-boot-*; CSS reserves
-// panel/host geometry. stripAutoStory removes this on re-extract.
-const AUTO_STORY_BOOT_SCRIPT_HTML = `<script data-deh-boot-shell>(function(){try{var r=document.documentElement;var story=r.classList.contains('deh-boot-story');var diagram=r.classList.contains('deh-boot-diagram');if(!story&&!diagram)return;function flip(b,on){b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');}if(story){var bs=document.querySelectorAll('[data-auto-mode]');for(var i=0;i<bs.length;i++)flip(bs[i],bs[i].getAttribute('data-auto-mode')==='story');var panel=document.querySelector('[data-auto-story]');if(panel){panel.classList.add('is-story-open');panel.classList.remove('is-hidden');}}if(diagram){var ts=document.querySelectorAll('[data-living-diagram-toggle]');for(var j=0;j<ts.length;j++)flip(ts[j],true);var host=document.querySelector('[data-living-diagram-host]');if(host){host.hidden=false;host.classList.add('is-open');}if(document.body)document.body.classList.add('deh-diagram-open');}}catch(e){}})();</script>`;
+const MOTION_BOOTSTRAP_HTML = `    <script>document.documentElement.classList.add('js');(function(){try{var q=new URLSearchParams(location.search);if(q.get('mode')==='story'){q.delete('mode');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);}catch(e){}}if(q.get('diagram')==='1')document.documentElement.classList.add('deh-boot-diagram');}catch(e){}})();(function(){var raf=0;function owned(){return document.querySelector('[data-auto-story-init],[data-ds-mode-init],[data-living-diagram-host] .ld');}function sync(){raf=0;var b=document.querySelector('[data-living-diagram-toggle]');if(!b||owned())return;var on=!!(window.__dehDiagramWanted||document.documentElement.classList.contains('deh-boot-diagram'));var h=document.querySelector('[data-living-diagram-host]');if(!h){h=document.createElement('section');h.className='living-diagram-host';h.setAttribute('data-living-diagram-host','');h.setAttribute('aria-label','Living diagram');var bar=b.closest('.ds-mode,[data-auto-mode-bar]')||b;var anchor=bar.closest('header')||bar;if(anchor.parentNode)anchor.parentNode.insertBefore(h,anchor.nextSibling);}if(h.hidden===on)h.hidden=!on;if(h.classList.contains('is-open')!==on)h.classList.toggle('is-open',on);var bs=document.querySelectorAll('[data-living-diagram-toggle]');for(var i=0;i<bs.length;i++){if(bs[i].classList.contains('is-on')!==on)bs[i].classList.toggle('is-on',on);if(bs[i].getAttribute('aria-pressed')!==String(on))bs[i].setAttribute('aria-pressed',String(on));}if(document.body&&document.body.classList.contains('deh-diagram-open')!==on)document.body.classList.toggle('deh-diagram-open',on);}function flip(){if(!(window.__dehDiagramWanted||document.documentElement.classList.contains('deh-boot-diagram')))return;var bs=document.querySelectorAll('[data-living-diagram-toggle]');for(var i=0;i<bs.length;i++){if(!bs[i].classList.contains('is-on'))bs[i].classList.add('is-on');if(bs[i].getAttribute('aria-pressed')!=='true')bs[i].setAttribute('aria-pressed','true');}var rs=document.querySelectorAll('[data-auto-mode="read"]');for(var j=0;j<rs.length;j++){if(!rs[j].classList.contains('is-on'))rs[j].classList.add('is-on');if(rs[j].getAttribute('aria-pressed')!=='true')rs[j].setAttribute('aria-pressed','true');}var h=document.querySelector('[data-living-diagram-host]');if(h){if(h.hidden)h.hidden=false;if(!h.classList.contains('is-open'))h.classList.add('is-open');}if(document.body&&!document.body.classList.contains('deh-diagram-open'))document.body.classList.add('deh-diagram-open');}function queue(){if(!raf)raf=requestAnimationFrame(sync);}window.__dehEnsureDiagramHost=sync;try{new MutationObserver(function(){flip();queue();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}document.addEventListener('DOMContentLoaded',queue);})();document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;var b=t.closest('[data-living-diagram-toggle]');var r=b?null:t.closest('[data-auto-mode="read"]');if(!b&&!r)return;if(document.querySelector('[data-auto-story-init]')||document.querySelector('[data-living-diagram-host] .ld')||(b||r).closest('[data-ds-mode-init]'))return;var on=b?!(window.__dehDiagramWanted||document.documentElement.classList.contains('deh-boot-diagram')||b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-on')):false;window.__dehDiagramWanted=on;try{var u2=new URL(location.href);u2.searchParams.delete('mode');if(on)u2.searchParams.set('diagram','1');else u2.searchParams.delete('diagram');history.replaceState(null,'',u2);}catch(err){}document.documentElement.classList.toggle('deh-boot-diagram',on);var bs=document.querySelectorAll('[data-living-diagram-toggle]');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('is-on',on);bs[i].setAttribute('aria-pressed',on?'true':'false');}var rs=document.querySelectorAll('[data-auto-mode="read"]');for(var j=0;j<rs.length;j++){rs[j].classList.add('is-on');rs[j].setAttribute('aria-pressed','true');}var h=document.querySelector('[data-living-diagram-host]');if(h){var anchor=null;if(!on&&!h.hidden){var hr=h.getBoundingClientRect();var hs=document.querySelectorAll('[data-auto-story-heading],.ds-chapter');for(var k=0;k<hs.length;k++){var top=hs[k].getBoundingClientRect().top;if(top<hr.bottom-2)continue;if(hr.top<0)anchor={el:hs[k],top:top};break;}}h.hidden=!on;h.classList.toggle('is-open',on);if(anchor){var d=anchor.el.getBoundingClientRect().top-anchor.top;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'});}}if(document.body)document.body.classList.toggle('deh-diagram-open',on);if(window.__dehEnsureDiagramHost)window.__dehEnsureDiagramHost();},true);document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(t&&t.closest('[data-deh-theme-toggle]')&&navigator.vibrate)try{navigator.vibrate(10);}catch(err){}});</script>`;
+// Parser script emitted immediately after the Read + Diagram shell
+// (mode bar + diagram host) in article bodies: flips the baked
+// shell to final Diagram DOM state (is-on/aria/is-open, Read stays
+// pressed) before the rest of the article parses/paints, so a
+// deeplinked diagram never flashes closed. It is NOT sufficient
+// alone: the parser can yield for a rendering update between the
+// flagship ds-mode bar and this script (one unpressed control frame
+// on mobile, host not yet parsed), so the head bootstrap's
+// MutationObserver flip() also runs as a microtask the moment the
+// toggle is inserted — before any rAF/paint — and this script is
+// the belt-and-braces host opener. Head bootstrap set
+// html.deh-boot-diagram; CSS reserves host geometry. Legacy
+// ?mode=story degrades to Read in the head bootstrap (no Story
+// mode, no stored preference).
+const DIAGRAM_BOOT_SCRIPT_HTML = `<script data-deh-boot-shell>(function(){try{if(!document.documentElement.classList.contains('deh-boot-diagram'))return;var ts=document.querySelectorAll('[data-living-diagram-toggle]');for(var j=0;j<ts.length;j++){ts[j].classList.add('is-on');ts[j].setAttribute('aria-pressed','true');}var rs=document.querySelectorAll('[data-auto-mode="read"]');for(var k=0;k<rs.length;k++){rs[k].classList.add('is-on');rs[k].setAttribute('aria-pressed','true');}var host=document.querySelector('[data-living-diagram-host]');if(host){host.hidden=false;host.classList.add('is-open');}if(document.body)document.body.classList.add('deh-diagram-open');}catch(e){}})();</script>`;
 const THEME_TOGGLE_HTML = `<button type="button" class="deh-theme-toggle" data-deh-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode"><svg class="deh-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="deh-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
 const COFFEE_LINK_HTML = `<a class="deh-coffee-link deh-coffee-shell" href="/support/" aria-label="Buy me a coffee — support DataEngineer Hub" title="Support DataEngineer Hub"><svg class="deh-coffee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="deh-coffee-steam deh-coffee-steam-a" d="M8 2.5c0 1-1 1.4-1 2.5"/><path class="deh-coffee-steam deh-coffee-steam-b" d="M12 2.5c0 1-1 1.4-1 2.5"/><g class="deh-coffee-cup"><path d="M4 9h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 21h14"/></g></svg></a>`;
 const COFFEE_CSS = `.deh-coffee-shell{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;margin-left:4px;border-radius:8px;color:#B4441F;text-decoration:none}.deh-coffee-shell:hover{color:#9C3A1A}.deh-coffee-shell:focus-visible{outline:2px solid #B4441F;outline-offset:2px}.deh-coffee-shell svg{width:20px;height:20px}.deh-coffee-steam{opacity:0;animation:deh-coffee-steam 1.6s ease-out 3}.deh-coffee-steam-b{animation-delay:.35s}.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:focus-visible .deh-coffee-steam{animation:deh-coffee-steam 1.6s ease-out 2}.deh-coffee-link:hover .deh-coffee-cup{animation:deh-coffee-wiggle .5s ease-in-out 1;transform-origin:50% 80%}@keyframes deh-coffee-steam{0%{opacity:0;transform:translateY(1.5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-2.5px)}}@keyframes deh-coffee-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}@media (prefers-reduced-motion:reduce){.deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-steam,.deh-coffee-link:hover .deh-coffee-cup{animation:none!important;opacity:0}}`;
@@ -396,95 +405,52 @@ const SHELL_UX_CSS = `
       .article-story-all summary{cursor:pointer;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--deh-ink-soft,#4A453C);padding:.35rem 0;min-height:44px}
       .article-story-all .article-toc-strip-list{list-style:none;margin:.4rem 0 0;padding:0}
       .article-story-all .article-toc-strip-list a{display:flex;align-items:baseline;gap:.55rem;padding:.4rem 0 .4rem .75rem;color:var(--deh-ink-faint,#7A7264);text-decoration:none}
-      /* Auto-story companion critical mirror (src/auto-story.css):
-         shell geometry is final pre-hydration (CLS 0); the bundle
-         CSS carries artifact-inner detail. Panel = start of body,
-         sticky sheet <1180px, side companion >=1180px. */
-      .auto-story{--as-rust:#B4441F;box-sizing:border-box;position:sticky;top:56px;z-index:30;display:flex;flex-direction:column;height:min(375px,54svh);margin:0 0 1.75rem;padding:.7rem .9rem .55rem;background:var(--deh-paper-50,#fff);border:1px solid var(--deh-paper-500,#E4DED3);border-top:2px solid var(--deh-ink,#1B1A17);box-shadow:0 14px 28px -18px rgba(27,26,23,.45);color:var(--deh-ink,#1B1A17);font-family:var(--font-sans,system-ui,sans-serif)}
-      .auto-story *,.auto-story *::before,.auto-story *::after{box-sizing:border-box}
-      .auto-story.is-hidden,.auto-story:not(.is-story-open){display:none}.auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:31;pointer-events:auto}html.js .auto-mode-bar{display:flex}.auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1B1A17);border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}.auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}.auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5E584F)}.living-diagram-host{display:none}.living-diagram-host.is-open{display:block;margin:0 0 18px}@media(max-width:1179px){body.deh-diagram-open .auto-story.is-story-open{position:relative;top:auto}}html.deh-boot-story .auto-story:not(.is-story-open){display:flex}html.deh-boot-story .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1B1A17)}html.deh-boot-story .auto-mode-bar [data-auto-mode="story"],html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}.auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px}.auto-story-tools{display:flex;gap:6px;flex-wrap:wrap;overflow:visible;box-sizing:border-box;max-width:100%;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4)}.auto-story-tools button{flex:1 1 30%;min-width:64px;white-space:nowrap;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 4px;font:600 11.5px/1.2 inherit;cursor:pointer;min-height:44px}.inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 monospace;letter-spacing:.08em;text-transform:uppercase}.inline-stage-bar button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font:600 11px/1.2 inherit;cursor:pointer;text-transform:none;letter-spacing:0}.inline-stage-bar button+button{margin-left:0}html:not(.js) .inline-stage-bar button{display:none}.inline-stage,[data-inline-stage]{box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1B1A17);overflow-x:auto}figure.inline-stage.article-code,figure[data-inline-stage].article-code{padding:0;overflow:hidden}table[data-inline-stage]{display:block;overflow-x:auto}[data-inline-stage] img,[data-inline-stage] svg{max-width:100%!important;height:auto}.inline-stage-bar+.inline-stage,.inline-stage-bar+[data-inline-stage]{margin-top:0!important;border-radius:0 0 14px 14px}ul.inline-stage,ol.inline-stage{padding-left:2.2rem}.inline-beat{padding:0 0 14px;overflow:hidden}.inline-beat .inline-stage-bar{margin:0;border:0;border-radius:0}.inline-beat p{margin:0;padding:0 16px;line-height:1.6}.inline-beat .inline-beat-title{padding-top:12px;font-family:var(--font-serif,Georgia,serif);font-size:18px;font-weight:600;line-height:1.3}
-      @media(min-width:1024px){.auto-story{top:66px}}
-      @media(max-width:640px){.auto-story{height:min(375px,54svh);padding:.55rem .75rem .4rem}.auto-story-title{font-size:17px;line-height:1.22}.auto-story-layer{padding:.5rem .65rem}}
-      @media(min-width:1180px){.auto-story{top:84px;height:min(600px,calc(100dvh - 108px));margin-bottom:0}.seo-content .article-body>.auto-story.is-story-open{width:min(22rem,calc((100vw - 42rem)/2 - 3.5rem));margin-left:calc(100% + 2rem);margin-bottom:calc(-1 * min(600px,calc(100dvh - 108px)))}}
-      @media(max-width:1179px){.auto-story:not(.is-enhanced){height:auto}.auto-story:not(.is-enhanced) .auto-story-ticks,.auto-story:not(.is-enhanced) .auto-story-stage,.auto-story:not(.is-enhanced) .auto-story-foot{display:none}.auto-story:not(.is-enhanced) .auto-story-bar-title{display:block;flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-serif,Georgia,serif);font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.auto-story:not(.is-enhanced) .auto-story-kicker{display:none}}
-      .auto-story.is-collapsed{height:auto}
-      .auto-story.is-collapsed .auto-story-ticks,.auto-story.is-collapsed .auto-story-stage,.auto-story.is-collapsed .auto-story-foot,.auto-story.is-collapsed .auto-story-tools{display:none}
-      .auto-story-bar-title{display:none}
-      .auto-story.is-collapsed .auto-story-bar-title{display:block;flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-serif,Georgia,serif);font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-      .auto-story.is-collapsed .auto-story-kicker{display:none}
-      .auto-story-head{display:flex;align-items:center;gap:.5rem;min-height:44px}
-      .auto-story-kicker{flex:1 1 auto;min-width:0;margin:0;font-family:monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--as-rust)}
-      .auto-story-count{margin:0;font-family:monospace;font-size:12px;color:var(--deh-ink-muted,#5E584F)}
-      .auto-story-collapse,.auto-story-hide{flex:none;width:44px;height:44px;margin:-.4rem -.35rem -.4rem 0;border:0;background:transparent;color:var(--deh-ink-muted,#5E584F);font-size:18px;line-height:1;cursor:pointer}
-      .auto-story-collapse{width:auto;min-width:64px;padding:0 .8rem;border:1px solid var(--deh-paper-500,#E4DED3);border-radius:999px;background:var(--deh-paper-300,#F4F0E8);color:var(--as-rust);font-family:monospace;font-size:12px;font-weight:700}
-      .auto-story:not(.is-enhanced) .auto-story-collapse,.auto-story:not(.is-enhanced) .auto-story-hide{visibility:hidden}
-      .auto-story-ticks{display:flex;gap:3px;margin:.15rem 0 .35rem}
-      .auto-story-tick{flex:1 1 0;min-width:0;height:44px;margin:-.65rem 0;display:flex;align-items:center;text-decoration:none}
-      .auto-story-tick i{display:block;width:100%;height:3px;background:var(--deh-paper-500,#E4DED3)}
-      .auto-story-tick.is-done i{background:var(--deh-ink-faint,#77705F)}
-      .auto-story-tick.is-active i{background:var(--as-rust);transform:scaleY(1.8)}
-      .auto-story-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-top:1px solid var(--deh-paper-500,#E4DED3);border-bottom:1px solid var(--deh-paper-500,#E4DED3);background:var(--deh-paper-300,#F4F0E8)}
-      .auto-story-layer{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);align-items:center;padding:.65rem .8rem;opacity:1;transform:none}
-      .auto-story-chapter{grid-column:1;grid-row:1;margin:0;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--as-rust)}
-      .auto-story-title{grid-column:1/-1;grid-row:2;margin:.2rem 0 0;font-family:var(--font-serif,Georgia,serif);font-size:19px;font-weight:600;line-height:1.28;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-      @media(min-width:1180px){.auto-story-title{font-size:22px}}
-      .auto-story-kind{grid-column:2;grid-row:1;justify-self:end;margin:0;border:1px solid var(--deh-paper-500,#E4DED3);border-radius:999px;padding:.1rem .55rem;background:var(--deh-paper-50,#fff);font-family:monospace;font-size:11px;color:var(--deh-ink-muted,#5E584F)}
-      .auto-story-sentence{grid-column:1/-1;grid-row:3;align-self:start;margin:.35rem 0 0;font-size:15.5px;line-height:1.55;overflow:hidden}
-      .auto-story-num{color:var(--as-rust)}
-      .auto-story-artifact{grid-column:1/-1;grid-row:3;align-self:stretch;min-height:0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-top:.55rem;overflow:hidden;font-size:13px;line-height:1.5}
-      .auto-story-artifact>*{margin:auto 0!important;max-width:100%;width:100%}
-      .auto-story-artifact img,.auto-story-artifact video,.auto-story-artifact svg{display:block;max-width:100%;max-height:100%;height:auto;object-fit:contain;margin:0 auto}
-      .auto-story-artifact figure.article-code,.auto-story-artifact .article-code{width:100%!important;max-width:100%!important;margin:0!important;overflow:hidden;background:#181715;color:#E8E2D4}
-      .auto-story-artifact .article-code-pre{overflow:hidden!important;max-height:none!important;mask-image:none!important;-webkit-mask-image:none!important}
-      .auto-story-artifact .article-code-line{width:auto!important;min-width:0!important;max-width:100%}
-      .auto-story-artifact .article-code-src{flex:0 0 auto;min-width:0;white-space:pre}.auto-story-stage .auto-story-artifact .qm-schema{display:none!important}
-      .auto-story-artifact pre{margin:0;padding:.6rem .7rem;overflow:hidden;background:#181715;color:#E8E2D4;font-family:monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-      .auto-story-artifact pre code{display:block;width:auto!important;min-width:0!important;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-      .auto-story-artifact table{width:100%;border-collapse:collapse;font-size:12.5px}
-      .auto-story-artifact th,.auto-story-artifact td{border:1px solid var(--deh-paper-500,#E4DED3);padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere}
-      .auto-story-artifact .story-armed,.auto-story-artifact .stage-armed,.auto-story-artifact .story-unit-member{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.auto-story-artifact .qm-type,.auto-story-artifact .qm-pill{display:none!important}html.js .auto-story-artifact .article-code.is-long .article-code-pre{max-height:none!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}.auto-story-artifact th,.auto-story-artifact td{min-width:0!important}
-      @media(max-width:640px){.auto-story-head{min-height:40px}.auto-story.is-story-open .auto-story-tools button{min-height:44px;flex:1 1 30%}.auto-story.is-story-open .auto-story-foot{min-height:36px}.auto-story-title{font-size:16px}}
+      /* Read + Diagram shell critical mirror (src/auto-story.css):
+         mode bar + diagram host + inline stages, final geometry
+         pre-hydration (CLS 0). Legacy guard: a cached companion
+         aside / Story button from pre-removal HTML never paints. */
+      aside.auto-story,[data-auto-mode="story"],.ds-mode [data-ds-mode="story"]{display:none!important}
+      .auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:31;pointer-events:auto;scroll-margin-top:76px}
+      html.js .auto-mode-bar{display:flex}
+      .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:44px}
+      .auto-mode-bar button.is-on,html.deh-boot-diagram .auto-mode-bar [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
+      .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5E584F)}
+      .living-diagram-host{display:none}
+      .living-diagram-host.is-open{display:block;margin:0 0 18px}
+      .inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font-family:monospace;font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.08em;text-transform:uppercase}
+      .inline-stage-bar button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:0}
+      .inline-stage-bar button+button{margin-left:0}
+      html:not(.js) .inline-stage-bar button{display:none}
+      .inline-stage,[data-inline-stage]{box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1B1A17);overflow-x:auto}
+      figure.inline-stage.article-code,figure[data-inline-stage].article-code{padding:0;overflow:hidden}
+      table[data-inline-stage]{display:block;overflow-x:auto}
+      [data-inline-stage] img,[data-inline-stage] svg{max-width:100%!important;height:auto}
+      .inline-stage-bar+.inline-stage,.inline-stage-bar+[data-inline-stage]{margin-top:0!important;border-radius:0 0 14px 14px}
+      ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
+      .inline-beat{padding:0 0 14px;overflow:hidden}
+      .inline-beat .inline-stage-bar{margin:0;border:0;border-radius:0}
+      .inline-beat p{margin:0;padding:0 16px;line-height:1.6}
+      .inline-beat .inline-beat-title{padding-top:12px;font-family:var(--font-serif,Georgia,serif);font-size:18px;font-weight:600;line-height:1.3}
       @media(max-width:640px){.inline-stage table,[data-inline-stage] table{display:table;width:100%!important;min-width:0!important;table-layout:fixed;overflow-x:visible}table.inline-stage,table[data-inline-stage]{overflow-x:visible}table.inline-stage th,table.inline-stage td,table[data-inline-stage] th,table[data-inline-stage] td,.inline-stage table th,.inline-stage table td,[data-inline-stage] table th,[data-inline-stage] table td{min-width:0!important;padding:8px;overflow-wrap:anywhere}}
-      .auto-story-foot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
-      .auto-story-prev,.auto-story-next{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:0 .4rem;font-family:monospace;font-size:12px;color:var(--deh-ink,#1B1A17);text-decoration:none}
-      .auto-story-prev.is-disabled,.auto-story-next.is-disabled{color:var(--deh-ink-faint,#77705F);pointer-events:none}
-      .auto-story-all summary{display:inline-flex;align-items:center;min-height:44px;padding:0 .4rem;cursor:pointer;list-style:none;font-family:monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--deh-ink-muted,#5E584F)}
-      .auto-story-all ol{position:absolute;left:-.9rem;right:-.9rem;bottom:calc(100% + .55rem);max-height:min(46dvh,380px);overflow-y:auto;margin:0;padding:.4rem 0;list-style:none;background:var(--deh-paper-50,#fff);border:1px solid var(--deh-paper-500,#E4DED3);border-top:2px solid var(--deh-ink,#1B1A17);z-index:5}
-      .auto-story-all a{display:flex;align-items:baseline;gap:.55rem;min-height:44px;padding:.45rem .9rem;color:var(--deh-ink-muted,#5E584F);text-decoration:none}
-      .auto-story-all-index{flex:none;font-family:monospace;font-size:11px;color:var(--as-rust)}
-      .auto-story-all-label{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-      .auto-story-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-      [data-auto-story-heading]{scroll-margin-top:var(--auto-story-scroll-offset,96px)}
-      /* SSG article-body typography must not inflate the panel. */
-      .seo-content .article-body .auto-story p{margin-bottom:0}
-      .seo-content .article-body .auto-story ul,.seo-content .article-body .auto-story ol{margin-left:0;margin-bottom:0}
-      .seo-content .article-body .auto-story a{color:inherit;border-bottom:0}
-      .seo-content .article-body .auto-story img{margin:0 auto;box-shadow:none;border-radius:0}
-      .seo-content .article-body .auto-story figure{margin:0}
-      @media(prefers-reduced-motion:reduce){.auto-story-layer,.auto-story-tick i{transition:none!important}}
-      @media print{.auto-story{display:none!important}}
-      /* Boot geometry + diagram reserve/open + collapse parity
-         (mirror of src/auto-story.css cold-load block): final
-         panel/host geometry pre-engine, no Read flash, CLS 0. */
-      .living-diagram-host{--deh-diagram-reserve:636px}
-      @media(max-width:640px){.living-diagram-host{--deh-diagram-reserve:624px}}
-      .living-diagram-host.is-open:empty,html.deh-boot-diagram .living-diagram-host:empty{display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve)}
-      html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54svh)}
-      @media(max-width:1179px){html.deh-boot-story .auto-story:not(.is-enhanced):not(.is-collapsed){height:min(375px,54svh)}html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-ticks{display:flex}html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-stage{display:block}html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-foot{display:flex}html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-bar-title{display:none}html.deh-boot-story .auto-story:not(.is-enhanced) .auto-story-kicker{display:block}body:has(.living-diagram-host.is-open) .auto-story.is-story-open{position:relative;top:auto}html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-story-open):not(.is-hidden)) > .article-spread-body{padding-top:calc(min(375px,54svh) + 1.75rem)}}
-      @media(min-width:1180px){html.deh-boot-story .auto-story:not(.is-hidden){height:min(600px,calc(100dvh - 108px))}html.deh-boot-story .seo-content .article-body>.auto-story:not(.is-hidden){width:min(22rem,calc((100vw - 42rem)/2 - 3.5rem));margin-left:calc(100% + 2rem);margin-bottom:calc(-1 * min(600px,calc(100dvh - 108px)))}html.deh-boot-story .article-spread:has(> .auto-story-host .auto-story:not(.is-hidden)) .article-spread-rail{display:none}}
-      .auto-story-collapse{min-width:0;height:40px;min-height:40px;max-height:40px;padding:0 12px}
-      /* Flagship ds-mode critical + boot pressed state (React mounts
-         it; bundle scrolly.css may lag first paint on SPA hops). */
+      [data-auto-story-heading]{scroll-margin-top:96px}
+      /* Diagram host boot reserve: empty host reserves final height;
+         filled/closed host is engine-governed. */
+      .living-diagram-host{--deh-diagram-reserve:886px}
+      @media(max-width:640px){.living-diagram-host{--deh-diagram-reserve:1005px}}
+      body .living-diagram-host.is-open:empty,html.deh-boot-diagram body .living-diagram-host:empty{display:block;margin:0 0 18px;min-height:var(--deh-diagram-reserve)}
+      /* Flagship ds-mode critical + diagram boot pressed state (React
+         mounts it; bundle scrolly.css may lag first paint on SPA hops).
+         Diagram is the second button now — keyed by attribute, never
+         nth-child, so it cannot be mistaken for the removed Story. */
       .ds-mode{display:flex;align-items:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap;scroll-margin-top:76px;position:relative;z-index:29}
-      .ds-mode button{border:1px solid var(--deh-paper-500,#e4ded3);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
+      .ds-mode button{border:1px solid var(--deh-paper-500,#e4ded3);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:44px}
       .ds-mode button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
       .ds-mode-hint{font-size:12px;opacity:.65}
-      html.deh-boot-story .ds-mode button:first-child.is-on{background:transparent;border-color:var(--deh-paper-500,#e4ded3);color:inherit}
-      html.deh-boot-story .ds-mode button:nth-child(2),html.deh-boot-diagram .ds-mode [data-living-diagram-toggle],.ds-tools [data-living-diagram-toggle].is-on,html.deh-boot-diagram .ds-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
+      html.deh-boot-diagram .ds-mode [data-living-diagram-toggle],.ds-tools [data-living-diagram-toggle].is-on,html.deh-boot-diagram .ds-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
       /* Inline stages print/focus final state + coarse tap targets. */
       .inline-stage:focus-within,.inline-stage:focus-within tbody tr,.inline-stage:focus-within li{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
       @media print{.auto-mode-bar,.living-diagram-host{display:none!important}.inline-stage,.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}.inline-stage-bar button{display:none!important}}
-      @media(pointer:coarse){.inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}.auto-mode-bar button,.ds-mode button{min-height:44px}.auto-story-tools button{min-height:44px}.auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px}.auto-story-foot{min-height:44px}.auto-story-prev,.auto-story-next,.auto-story-all summary{min-height:44px}.auto-story-ticks{overflow-x:auto;scrollbar-width:none}.auto-story-tick{flex:1 0 44px;min-width:44px;height:44px}}
+      @media(pointer:coarse){.inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}.auto-mode-bar button,.ds-mode button{min-height:44px}}
 `;
 // Option C Magazine (25 Dec 2026): src/magazine.css inlined whole into
 // the static article shell (scrolly.css precedent — one source, no
@@ -5308,7 +5274,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 62; // 62: companion tools wrap 2 rows no overlap + Exit diagram-off; 61: compact guest disclosure chip+details all guest articles; 60: Option C Magazine SSG mirror (deh-mag article, mag-head/kicker/title/standfirst-dedupe/byline, mag-lede/mag-pull, magazine.css inlined in article shell, TL;DR preserveOverflow + announcement no-elevate) — cache must rebuild articles; 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive story chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 68; // 68: Living first-paint — head-bootstrap MutationObserver microtask flip() presses Diagram (aria/is-on, Read stays pressed, host open) on toggle insertion, closing the parser-yield frame between flagship ds-mode bar and its boot script (index.html mirror); 67: Living Diagram residuals — flagship host reserve 886/1005 in scrolly.css (was stale 636/624 overriding mirrors), bootstrap ensure/sync host when React swap drops it (toggle parity pre-engine), close anchor only when host above viewport (mode bar in view stays); 66: Living Diagram interaction fixes — flagship ds-mode parser boot flip (Diagram pressed first frame), early-tap bootstrap owns static Read/Diagram (capture, React/controller guards), host reserve = fixed settled height 886/1005; 65: former-flagship SSG bakes Read+Diagram bar+host; 64: Story mode removed — Read inline stages + Diagram only (shell = mode bar + diagram host, legacy ?mode=story degrades to Read, no stored story preference, homepage strip relabelled worked example, sqlite guest-editorial patch removed so exactly one guest chip) — cache must rebuild articles; 63: article detail exactly one hybrid newsletter before ladder (announcements 0, dedupe-guarded, scoped .deh-mag hybrid-news CSS capped 784px prose width) — cache must rebuild articles; 62: companion tools wrap 2 rows no overlap + Exit diagram-off; 61: compact guest disclosure chip+details all guest articles; 60: Option C Magazine SSG mirror (deh-mag article, mag-head/kicker/title/standfirst-dedupe/byline, mag-lede/mag-pull, magazine.css inlined in article shell, TL;DR preserveOverflow + announcement no-elevate) — cache must rebuild articles; 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive-chapter chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5734,7 +5700,8 @@ function renderStaticScrolly(story) {
     + renderScrollyStageStatic(chapter.stage)
     + '</figure>'
   ).join('');
-  // Inline the engine stylesheet (flagship page only) so the static story
+  // Inline the engine stylesheet (flagship page only) so the static
+  // worked example
   // is styled and geometry-reserved at first paint, before any JS. The
   // React chunk carries the same file; one source, no drift.
   let styleTag = '';
@@ -5745,16 +5712,24 @@ function renderStaticScrolly(story) {
     );
     styleTag = `<style data-scrolly-css>${css}</style>`;
   } catch (err) {
-    console.warn(`⚠️ [scrolly] scrolly.css unreadable (${err.message}); static story ships unstyled`);
+    console.warn(`⚠️ [scrolly] scrolly.css unreadable (${err.message}); static worked example ships unstyled`);
   }
   return styleTag
-    + `<section class="deh-scrolly ds-read" data-scrolly-story="${esc(story.slug)}" aria-label="${esc(story.title || 'Scrollytelling story')}">`
+    + `<section class="deh-scrolly ds-read" data-scrolly-story="${esc(story.slug)}" aria-label="${esc(story.title || 'Interactive worked example')}">`
     + '<header class="ds-head">'
     + (story.kicker ? `<p class="ds-kicker">${esc(story.kicker)}</p>` : '')
     + (story.title ? `<p class="ds-title">${esc(story.title)}</p>` : '')
     + (story.standfirst ? `<p class="ds-standfirst">${esc(story.standfirst)}</p>` : '')
+    + '<div class="ds-mode" role="group" aria-label="Reading mode"><button type="button" data-auto-mode="read" aria-pressed="true" class="is-on">▤ Read</button><button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button><span class="ds-mode-hint">Inline stages · nothing pinned</span></div>'
+    // Parser boot flip (flagship equivalent of the regular shell
+    // script): Diagram pressed in the first frame the bar paints
+    // on a ?diagram=1 deeplink, host unhidden/reserved before the
+    // chapters parse. Idempotent; no-op without deh-boot-diagram.
+    + DIAGRAM_BOOT_SCRIPT_HTML
     + '</header>'
-    + `<nav class="ds-dots" aria-label="Story chapters">${dots}<span class="ds-progress-label">${chapters.length} chapters</span></nav>`
+    + '<section class="living-diagram-host" data-living-diagram-host hidden aria-label="Living diagram"></section>'
+    + DIAGRAM_BOOT_SCRIPT_HTML
+    + `<nav class="ds-dots" aria-label="Worked-example chapters">${dots}<span class="ds-progress-label">${chapters.length} chapters</span></nav>`
     + `<div class="ds-grid">${body}</div>`
     + '</section>';
 }
@@ -6190,7 +6165,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
 
   // H2 story spine (Layer A kickers in-body + Layer B beats replacing
   // the TOC strip above). Same extractor as React; a registered story
-  // marks its anchor chapter with the Interactive story chip instead
+  // marks its anchor chapter with the worked-example chip instead
   // of the deleted flagship signpost. Kill switch off / announcements /
   // <MIN_CHAPTERS chapters = plain article with the legacy TOC.
   let magazineApplied = false;
@@ -6204,24 +6179,24 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
       if (chapters.length >= MIN_CHAPTERS) {
         crawlerBody = injectChapterKickers(crawlerBody, { interactive });
         tocHtml = renderStoryBeatsHtml(chapters) || tocHtml;
-        // Auto-story companion panel (Concept-8, every article):
-        // shell at the start of the body + tagged artifacts, same
-        // extractor/order as React so hydration re-derives the
+        // Read + Diagram shell (every article): mode bar + diagram
+        // host at the start of the body + inline-stage artifacts,
+        // same extractor/order as React so hydration re-derives the
         // identical shell (idempotent, never doubled). Registered
         // mini/flagship yields; sponsored-tagged posts stay plain
-        // (announcements never enter this block). The panel carries
-        // ticks + all-chapters, so it supersedes the beats strip.
+        // (announcements never enter this block). The shell
+        // supersedes the beats strip.
         if (!isSponsoredTagged) {
           const auto = applyAutoStory(crawlerBody, {
             registeredStory: !!scrollyMeta,
             interactive,
           });
-          if (auto.story) {
+          if (auto.shellHtml) {
             // Magazine annotation on the body only, before the shell is
             // prepended — React applies it to autoStory.html with the
             // shell as a separate grid child; tagging the combined
             // string would miss the lede and could tag shell clones.
-            crawlerBody = auto.shellHtml + AUTO_STORY_BOOT_SCRIPT_HTML + applyMagazineBody(auto.html);
+            crawlerBody = auto.shellHtml + DIAGRAM_BOOT_SCRIPT_HTML + applyMagazineBody(auto.html);
             magazineApplied = true;
             tocHtml = '';
           }
@@ -6303,6 +6278,17 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
             <p style="font-family:monospace;font-size:13px;word-break:break-word;">${escapeHtml(citeFormats.apa)}</p>
             <p style="font-family:monospace;font-size:13px;word-break:break-word;">${escapeHtml(citeFormats.markdown)}</p>
           </section>`;
+
+  // Exactly one non-blocking newsletter on article detail, mirroring
+  // React's DarkNewsletterBlock source="article_detail" slot (after the
+  // article, before the next-step ladder). Announcements get none.
+  // Dedupe guard: if the authored body/FAQ already carries a
+  // hybrid-newsletter block, that one stands and ours is skipped, so
+  // the page never ships two. Scoped .deh-mag hybrid-news CSS below
+  // caps it at prose width (784px) instead of the hub 1180/1304px.
+  const articleNewsletterHtml = isAnnouncement || /class="hybrid-newsletter"/.test(crawlerBody + articleFaqHtml)
+    ? ''
+    : hybridNewsletterHTML();
 
   const authorJsonLdObject = isAnnouncement
     ? {
@@ -6903,6 +6889,17 @@ ${CONSENT_MODE_V2_HTML}
       ${THEME_VARS_CSS}${SHELL_UX_CSS}
       /* Option C Magazine, inlined after .seo-content rules so it wins first paint. */
       ${MAGAZINE_CSS}
+      /* Article-detail newsletter (hybridNewsletterHTML, before the
+         ladder): scoped to .deh-mag and capped at prose width so it
+         never takes the hub/detail-shell 1180/1304px frame. Mirrors
+         React's max-w-2xl lg:max-w-[784px] wrapper. */
+      .deh-mag .hybrid-newsletter { max-width: 784px; margin: 3rem auto 0; background: #1B1A17; border-radius: 16px; padding: 2.6rem 2rem; text-align: center; box-sizing: border-box; }
+      .deh-mag .hybrid-news-kicker { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.75rem; font-weight: 700; color: #C98A6B; margin: 0 0 0.8rem; }
+      .deh-mag .hybrid-news-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.9rem; line-height: 1.2; color: #FAF8F4; margin: 0 auto 0.8rem; max-width: 640px; }
+      .deh-mag .hybrid-news-copy { color: #EFD9CC; line-height: 1.7; max-width: 620px; margin: 0 auto 1.5rem; }
+      .deh-mag .hybrid-news-cta { display: inline-block; background: #B4441F; color: #fff !important; text-decoration: none; font-weight: 650; padding: 0.8rem 1.7rem; border-radius: 999px; }
+      .deh-mag .hybrid-news-cta:hover { background: #9C3A1A; text-decoration: none !important; }
+      @media (max-width: 768px) { .deh-mag .hybrid-newsletter { padding: 2rem 1.2rem; } .deh-mag .hybrid-news-title { font-size: 1.5rem; } }
       /* Site Nav — static bar (Header B): in normal flow, scrolls away */
       .site-nav {
         background: rgba(246, 242, 235, 0.95);
@@ -7085,6 +7082,7 @@ ${wasUpdated ? `              <span>·</span>
           <!-- Auto Ads placement hint (no manual slot). Safe no-op when Auto Ads is on. -->
           <div class="auto-ads-placement" style="min-height: 1px;" aria-hidden="true"></div>`}
           
+          ${articleNewsletterHtml}
           ${isAnnouncement ? '<p style="margin-top:2.5rem;"><a href="/announcements/" style="color:#B4441F;">More sponsored announcements</a> · <a href="/articles/" style="color:#B4441F;">Read the tutorials</a></p>' : (() => { const ladder = nextStepLadderHTML(slug); return ladder.html + curatedLinksHTML('/articles/' + slug + '/', ladder.hrefs); })()}
           ${relatedArticles.length > 0 ? `
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
@@ -7319,7 +7317,7 @@ ${relativeModulePreload}
 // - No category grouping/counts, no author/topics blocks, no
 //   "technologies" stat. Weekly/Reference/Tools/newsletter sections live
 //   in the index.html fallback (and in React), not duplicated here.
-// - Interactive story strip first (after the ink hero, before Pick a
+// - Interactive worked-example strip first (after the ink hero, before Pick a
 //   door), mirroring React: registry metadata, hidden when
 //   SCROLLY_ENABLED is off, deduped against lead/ledger. It is a
 //   <section>, never a nested <div> (next rule).
@@ -7361,11 +7359,11 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
             </li>`;
   const story = selectHomepageStory([lead.slug, ...ledger.map((post) => post.slug)]);
   const storyStrip = story ? `
-          <section class="deh-story-strip" aria-label="Interactive story">
+          <section class="deh-story-strip" aria-label="Interactive worked example">
             <p class="deh-kicker">${escapeHtml(story.kicker)}</p>
             <h2>${escapeHtml(story.title)}</h2>
             <p>${escapeHtml(story.standfirst)}</p>
-            <p><a class="deh-story-cta" href="https://dataengineerhub.blog${escapeHtml(story.href)}">Scroll the join &rarr;</a></p>
+            <p><a class="deh-story-cta" href="https://dataengineerhub.blog${escapeHtml(story.href)}">Open the worked example &rarr;</a></p>
           </section>` : '';
 
   return `

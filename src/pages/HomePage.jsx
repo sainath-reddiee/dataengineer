@@ -1,5 +1,5 @@
 // src/pages/HomePage.jsx - U2 AC3-lite front page (24 Dec 2026).
-// Ink cover -> interactive story strip (scrolly registry, hidden when
+// Ink cover -> interactive chapters strip (scrolly registry, hidden when
 // SCROLLY_ENABLED is off or the story is already lead/ledger) -> three
 // doors (Start/Roadmaps/Practice daily, Articles
 // first) -> start-here path -> lead article + numbered latest
@@ -187,14 +187,14 @@ const HomePage = () => {
         <Hero />
 
         <div className="mx-auto deh-frame px-4 sm:px-6">
-          {/* Interactive story strip: Weekly-strip grammar (rust rule,
+          {/* Interactive chapters strip: Weekly-strip grammar (rust rule,
               paper-300 ground, serif title, pill CTA), single column on
               mobile. Metadata from the scrolly registry; no counts. */}
           {story && (
             <section
               data-home-option-a="react"
-              id="interactive-story"
-              aria-label="Interactive story"
+              id="interactive-chapters"
+              aria-label="Interactive chapters"
               className="mt-10 grid items-center gap-5 border-b border-paper-600 border-t-[3px] border-t-rust-500 bg-paper-300 px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10"
             >
               <div>

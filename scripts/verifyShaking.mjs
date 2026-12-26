@@ -2,13 +2,16 @@
 // (25 Dec 2026). Two layers, no browser needed:
 //  1. Static: Header publishes one visibility source of truth
 //     (data-header-hidden + --deh-header-h + deh-header-visibility);
-//     story sheet + run-bar derive from it and no longer sample the
-//     header class/rect on scroll (the one-flip-behind inversion).
+//     the run-bar derives from it and no longer samples the header
+//     class/rect on scroll (the one-flip-behind inversion). Story
+//     removal (26 Dec 2026): the companion sheet is gone, so this
+//     probe also asserts no story sheet/panel code remains to
+//     reintroduce a second, flip-behind top offset.
 //  2. Logic: reversal amplitude sweep through the exact hysteresis
 //     algorithm, with thresholds/dwell parsed from Header.jsx so the
 //     probe fails if someone retunes them back into flip-flop range.
 // Run: node scripts/verifyShaking.mjs
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +19,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const header = read('src/components/Header.jsx');
 const runbar = read('src/components/ReadingProgressBar.jsx');
-const panel = read('src/motion/articleStoryPanel.js');
 
 let failures = 0;
 const check = (name, ok) => {
@@ -33,13 +35,15 @@ check('Header re-publishes after transition (settle timer + transitionend)',
 check('Run-bar derives from published state', runbar.includes('dataset.headerHidden')
   && runbar.includes("addEventListener('deh-header-visibility'"));
 check('Run-bar no longer samples header rect', !runbar.includes("querySelector('header')"));
-const syncTop = panel.slice(panel.indexOf('function syncTop()'),
-  panel.indexOf('function sweep()'));
-check('Sheet syncTop derives from published state', syncTop.includes('dataset.headerHidden')
-  && panel.includes("addEventListener('deh-header-visibility', onHeaderVisibility)"));
-check('Sheet syncTop no longer samples header rect bottom', !syncTop.includes('bottom <= 1'));
-check('Sheet desktop companion untouched (>=1180 clears inline top)',
-  syncTop.includes('window.innerWidth >= 1180') && syncTop.includes("removeProperty('top')"));
+// Story removal: no companion sheet syncing its top from scroll.
+const panelPath = join(root, 'src/motion/articleStoryPanel.js');
+const panel = existsSync(panelPath) ? read('src/motion/articleStoryPanel.js') : '';
+check('companion story panel gone or harmless stub (no syncTop/sheet)',
+  !panel.includes('function syncTop') && !panel.includes('is-story-open')
+  && !/<aside[^>]*data-auto-story/.test(panel));
+check('run-bar is the only header-derived top offset',
+  runbar.includes('dataset.headerHidden')
+  && !runbar.includes('auto-story') && !runbar.includes('deh-scrolly'));
 
 // --- 2. Hysteresis logic sweep ---------------------------------------
 const hideAfter = Number(header.match(/y > 120 && accumulated > (\d+)/)?.[1]);
@@ -106,14 +110,13 @@ for (const amp of [3, 5, 9, 14]) {
   check(`continued up after dwell reveals (flips=${after.flips})`,
     after.flips === 2 && after.hidden === false);
 }
-// Rest state after a single flip + stop: derived tops match the
-// published state (the old code left sheet/run-bar inverted here).
+// Rest state after a single flip + stop: derived run-bar top matches
+// the published state (the old code left it inverted here).
 {
   const { hidden } = simulate([{ y: 1000, t: 0 }, { y: 1040, t: 100 }]);
-  const sheetTop = hidden ? 0 : 56;
   const runbarTop = hidden ? 0 : 57;
-  check(`flip + stop: header hidden, sheet top ${sheetTop}, run-bar top ${runbarTop}`,
-    hidden && sheetTop === 0 && runbarTop === 0);
+  check(`flip + stop: header hidden, run-bar top ${runbarTop} (no sheet)`,
+    hidden && runbarTop === 0);
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll shaking checks passed.');

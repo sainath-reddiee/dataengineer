@@ -163,7 +163,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
  * Extract body chapters from article HTML.
  * opts.interactive: { anchorHeading, href, title } for a registered
  * Tier 2/3 story — the chapter whose heading matches carries the
- * "Interactive story" chip (this replaces the old flagship signpost).
+ * "Interactive chapters" chip (this replaces the old flagship signpost).
  * Returns [] when the kill switch is off or input is unusable; callers
  * degrade below MIN_CHAPTERS.
  */
@@ -273,7 +273,7 @@ export function chapterKickerHtml(chapter) {
     ? `<span class="article-chapter-artifacts">${escapeHtmlText(chapter.artifactLabel)}</span>`
     : '';
   const interactive = chapter.interactive
-    ? `<a class="article-story-chip" href="${escapeHtmlText(chapter.interactiveHref)}">Interactive story${chapter.interactiveTitle ? `: ${escapeHtmlText(chapter.interactiveTitle)}` : ''}</a>`
+    ? `<a class="article-story-chip" href="${escapeHtmlText(chapter.interactiveHref)}">Interactive chapters${chapter.interactiveTitle ? `: ${escapeHtmlText(chapter.interactiveTitle)}` : ''}</a>`
     : '';
   return `<p class="article-chapter-kicker" data-story-spine="chapter" data-chapter="${chapter.number}">`
     + `<span class="article-chapter-label">${chapter.label}</span>`
@@ -341,7 +341,7 @@ export function renderStoryBeatsHtml(chapters) {
       ? `<span class="article-story-beat-sentence">${escapeHtmlText(chapter.firstSentence)}</span>`
       : '')
     + (chapter.interactive
-      ? `<span class="article-story-chip">Interactive story${chapter.interactiveTitle ? `: ${escapeHtmlText(chapter.interactiveTitle)}` : ''}</span>`
+      ? `<span class="article-story-chip">Interactive chapters${chapter.interactiveTitle ? `: ${escapeHtmlText(chapter.interactiveTitle)}` : ''}</span>`
       : '')
     + '</a></li>'
   )).join('');
@@ -349,7 +349,7 @@ export function renderStoryBeatsHtml(chapters) {
     `<li><a href="#${escapeHtmlText(chapter.id)}">`
     + `<span class="article-toc-index">${pad2(chapter.number)}</span>`
     + `<span class="article-toc-label">${escapeHtmlText(chapter.heading)}</span>`
-    + (chapter.interactive ? '<span class="article-story-chip">Interactive story</span>' : '')
+    + (chapter.interactive ? '<span class="article-story-chip">Interactive chapters</span>' : '')
     + '</a></li>'
   )).join('');
   return `<nav class="article-story-beats" data-story="beats" data-story-spine="beats" aria-label="The story in ${word} beats">`

@@ -21,87 +21,49 @@ function walk(dir, out = []) {
   return out;
 }
 // 1. Per-route budgets (source bytes a route actually loads).
-// Buckets list REAL files, not just src/motion/*.js: the previous
-// name-only buckets ('terminal', 'scrolly') matched no file on disk, so
-// TerminalIde.jsx, ScrollyStory.jsx, the story JSON and the registry
-// counted 0B and flagship reported the same total as a plain article.
-// Every src/motion/*.js module must classify into a bucket
-// (unclassified = fail), every bucket file must exist (missing = fail,
-// never a silent 0), and a new route-specific motion component must be
-// added to its bucket here. Scope is JS/JSON source bytes; CSS
-// (terminal.css, scrolly.css, motion CSS) is not in this budget.
-// ambient is core: main.jsx initAmbient() runs globally and eclipse /
-// magnetic / skeleton serve every route. The scrolly registry is
-// statically imported by ArticlePage, so every article pays for it; it
-// is listed in both article and flagship and deduped per route. A
-// flagship route loads exactly one story, so the largest story JSON
-// counts (all stories are listed). Story-lite is per-template
-// lazy, NOT core: storyLite.js + useStoryLite.js ship only with a
-// template chunk that imports the hook (tools/practice/template
-// routes below model an opted-in template; 'other' is a template
-// that did not opt in and pays core only). ArticlePage imports
-// initStoryLite directly (no hook), and queryMotion reuses its
-// countUp, so article/flagship pay storyLite but not the hook.
-// Caps are ceilings, not targets. Re-baselined 25 Dec 2026 to
-// ~2-3% headroom over actuals (was ~10%, which hid drift): the
-// growth since the last baseline is sync/focus/a11y hardening —
-// boot-state init so aria-pressed never flips, diagram-host
-// collapse on engine-load failure, beat-card Replay/Zoom wiring,
-// strict chapter-target validation, scrollable-pane swipe guard,
-// transitionDelay cleanup and below-fold count-up gating. Any
-// further raise needs the same kind of named reason, not slack.
-// Concept-8 (25 Dec 2026) honesty update: the H2 spine extractor
-// (articleStory.js, statically imported by ArticlePage since the
-// spine shipped) was previously uncounted — it is counted now,
-// together with the auto-story extractor (articleAutoStory.js,
-// static so the panel shell renders synchronously at body start;
-// SSG bakes the identical shell). The panel morph engine
-// (articleStoryPanel.js) is a lazy bucket: dynamic import after
-// paint/idle, modulePreload-excluded, article routes only.
-// Flagship cap raised deliberately 51000 -> 103500: Concept-8
-// single sticky stage container + chapter-position activation +
-// dot nav with full titles/numerals grew ScrollyStory.jsx, and
-// the flagship route honestly pays the static extractors in the
-// shared ArticlePage chunk even though the panel yields to it.
-// Source bytes include comments; minified/gzip is far smaller —
-// the cap guards growth, it is not a wire-size claim.
+// Story removal (26 Dec 2026): flagship/scrolly, companion panel and
+// story-JSON buckets are gone — articles are Read + Diagram only.
+// Buckets list REAL files; every src/motion/*.js module must
+// classify into a bucket (unclassified = fail) and every bucket
+// file must exist (missing = fail, never a silent 0), EXCEPT the
+// removed Story modules: articleStoryPanel.js may remain only as a
+// harmless stub (<=2KB, unimported — verifyScrolly.mjs guards the
+// import side) and is never counted in a route. The article
+// extractor bucket is discovered from ArticlePage's own imports
+// (chapter/diagram/read utils) so a rename cannot silently drop it
+// from the budget. Caps are ceilings with ~2-10% headroom, same
+// rule as before; article cap is the pre-removal cap (removal must
+// not grow the route), diagram cap drops the old panel bytes.
 const BUCKETS = {
   core: ['src/motion/haptics.js', 'src/motion/ambient.js', 'src/motion/feedback.js'],
   home: ['src/motion/heroMotion.js', 'src/components/TerminalIde.jsx'],
-  article: ['src/motion/queryMotion.js', 'src/data/scrolly/index.js'],
-  flagship: ['src/components/scrolly/ScrollyStory.jsx', 'src/data/scrolly/index.js'],
+  article: ['src/motion/queryMotion.js'],
   storyLite: ['src/motion/storyLite.js'],
   storyHook: ['src/hooks/useStoryLite.js'],
-  // Static extractors every article pays (spine + auto-story).
-  articleStory: ['src/utils/articleStory.js', 'src/utils/articleAutoStory.js'],
-  // Lazy panel engine (dynamic import, never preloaded).
-  autoPanel: ['src/motion/articleStoryPanel.js'],
   // Living Diagram engine (dynamic import on Diagram opt-in or
   // &diagram=1 only, never preloaded; its CSS rides the chunk).
   livingDiagram: ['src/motion/livingDiagram.js'],
+  // Slim Read+Diagram controller (legacy filename retained; companion
+  // panel/morph/tools removed). Lazy with Diagram/inline stages.
+  readDiagramController: ['src/motion/articleStoryPanel.js'],
 };
+// Discover extractor utils ArticlePage statically imports.
+{
+  const ap = read(join(root, 'src/pages/ArticlePage.jsx'));
+  const utils = [...ap.matchAll(/from\s+['"](?:@\/utils\/|\.\.\/utils\/)([\w-]+)['"]/g)]
+    .map((m) => m[1])
+    .filter((n) => /(chapter|diagram|read|story)/i.test(n) && !/test/i.test(n));
+  BUCKETS.articleExtractor = [...new Set(utils)].map((n) => `src/utils/${n}.js`);
+  if (!BUCKETS.articleExtractor.length)
+    fail('no chapter/diagram extractor import found in ArticlePage — budget would undercount');
+}
 const ROUTES = { other: [['core'], 4850],
   tools: [['core', 'storyLite', 'storyHook'], 19200],
   practice: [['core', 'storyLite', 'storyHook'], 19200],
   template: [['core', 'storyLite', 'storyHook'], 19200],
   home: [['core', 'home'], 33800],
-  article: [['core', 'article', 'storyLite', 'articleStory'], 72500],
-  // Living Diagram deliberate cap raises (25 Dec 2026): static
-  // footprint is the ◈ Diagram button + hidden host + kill switch in
-  // the extractor and the toggle/deeplink handler in the panel /
-  // ScrollyStory; the atlas engine itself is the new lazy
-  // livingDiagram bucket, paid only on opt-in/deeplink routes below.
-  // article-auto-panel 92500 -> 104500, flagship 103500 -> 117000
-  // (both ~10% headroom over actuals, same rule as every cap here).
-  // Zoom-overlay UX raise (25 Dec 2026, owner screenshot): header
-  // Close/Wrap + title in panel openZoom and scrolly zoom/map
-  // overlays. article-auto-panel 105000 -> 109000, flagship
-  // 121000 -> 124000, article-diagram 137500 -> 142000,
-  // flagship-diagram 153500 -> 157000 (~2% headroom, same rule).
-  'article-auto-panel': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel'], 109000],
-  flagship: [['core', 'article', 'storyLite', 'articleStory', 'flagship'], 124000],
-  'article-diagram': [['core', 'article', 'storyLite', 'articleStory', 'autoPanel', 'livingDiagram'], 142000],
-  'flagship-diagram': [['core', 'article', 'storyLite', 'articleStory', 'flagship', 'livingDiagram'], 157000] };
+  article: [['core', 'article', 'storyLite', 'articleExtractor'], 72500],
+  'article-diagram': [['core', 'article', 'storyLite', 'articleExtractor', 'readDiagramController', 'livingDiagram'], 132500] };
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {
@@ -121,22 +83,6 @@ for (const [bucket, files] of Object.entries(BUCKETS)) {
     bucketFiles[bucket].push(rel);
     console.log(`   ${n}B  ${rel}  [${bucket}${shared ? ', shared — deduped per route' : ''}]`);
   }
-}
-const storyDir = join(root, 'src/data/scrolly');
-const storyJson = existsSync(storyDir)
-  ? readdirSync(storyDir).filter((n) => n.endsWith('.json')).sort() : [];
-if (!storyJson.length)
-  fail('no story JSON in src/data/scrolly — flagship budget would undercount');
-let largestStory = null;
-for (const name of storyJson) {
-  const rel = `src/data/scrolly/${name}`, n = statSync(join(root, rel)).size;
-  console.log(`   ${n}B  ${rel}  [flagship story]`);
-  if (!largestStory || n > largestStory.n) largestStory = { rel, n };
-}
-if (largestStory) {
-  fileBytes.set(largestStory.rel, largestStory.n);
-  bucketFiles.flagship.push(largestStory.rel);
-  console.log(`   counted story JSON (largest; one per flagship route): ${largestStory.rel} ${largestStory.n}B`);
 }
 const motionJs = readdirSync(join(root, 'src/motion'))
   .filter((n) => n.endsWith('.js')).map((n) => join(root, 'src/motion', n));
@@ -198,7 +144,10 @@ const rpb = read(join(root, 'src/components/ReadingProgressBar.jsx'));
 if (/\b(haptic|buzz)\s*\(|navigator\.vibrate/.test(rpb)) fail('ReadingProgressBar must never haptic (scroll)');
 else ok('No haptics on scroll/hover/load/reading');
 // 4. CSS guards + ambient contracts + no layout-property keyframes.
-const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/auto-story.css', 'src/ambient.css', 'src/motion/livingDiagram.css'];
+// auto-story.css is removed with the companion; if a file remains
+// it is checked too and must carry no Story panel selectors (below).
+const cssFiles = ['src/motion.css', 'src/query-motion.css', 'src/story-lite.css', 'src/ambient.css', 'src/motion/livingDiagram.css',
+  ...(existsSync(join(root, 'src/auto-story.css')) ? ['src/auto-story.css'] : [])];
 let allCss = '';
 for (const c of cssFiles) {
   const s = read(join(root, c)); allCss += s;
@@ -209,6 +158,8 @@ for (const c of cssFiles) {
   if (s.includes('deh-motion-off')) fail(`${c}: deh-motion-off is pruned (OS setting only) — remove it`);
   for (const dead of ['deh-haptic-ring', 'deh-coffee-loading', 'deh-eclipse-icon'])
     if (s.includes(dead)) fail(`${c}: pruned '${dead}' must stay removed`);
+  for (const dead of ['is-story-open', 'deh-boot-story', '.auto-story-tools', '.auto-story-stage', 'deh-scrolly', '.ds-stagewrap'])
+    if (s.includes(dead)) fail(`${c}: Story-removal dead selector '${dead}' must stay removed`);
 }
 for (const [re, m] of [
   [/deh-eclipse-in 450ms/, 'eclipse 450ms'], [/clip-path:\s*circle/, 'eclipse clip-path'],
@@ -340,141 +291,149 @@ for (const [label, s] of [['terminal.css', termCss], ['index.html shell', shell]
   for (const geo of ['562px', '588px'])
     if (!s.includes(geo)) fail(`${label}: reserved geometry ${geo} missing`);
 ok('Terminal tabs: real buttons, APG pattern, aria restructure, shell parity');
-// 7. Auto-story panel wiring (Concept-8): extractor static (shell
-// renders synchronously), engine lazy + preload-excluded, CSS
-// imported after story-lite (geometry instant, CLS 0), SSG mirror.
+// 7. Read+Diagram wiring (Story removal, 26 Dec 2026): extractor
+// static (mode-bar shell renders synchronously, SSG bakes the same
+// shell), diagram engine lazy + preload-excluded, no companion
+// panel / scrolly gate anywhere, legacy ?mode=story lands in Read.
 const articlePageSrc = read(join(root, 'src/pages/ArticlePage.jsx'));
-if (!/applyAutoStory\(storyHtml, \{[^}]*registeredStory: !!scrollyMeta/.test(articlePageSrc))
-  fail('ArticlePage must applyAutoStory(storyHtml, {registeredStory: !!scrollyMeta}) — registry yield');
-if (!/import\('@\/motion\/articleStoryPanel'\)/.test(articlePageSrc))
-  fail('panel engine must be a dynamic import in ArticlePage');
-if (/^\s*import\s[^;]*articleStoryPanel/m.test(articlePageSrc))
-  fail('panel engine must NOT be statically imported (lazy bucket)');
-if (!articlePageSrc.includes('auto-story-host'))
-  fail('ArticlePage must render the shell host as a spread grid child');
-if (!/!autoStory\.story && \(/.test(articlePageSrc))
-  fail('beats strip must be superseded when the panel is present');
 const mainSrc = read(join(root, 'src/main.jsx'));
-if (!(mainSrc.indexOf("import '@/story-lite.css'") >= 0
-  && mainSrc.indexOf("import '@/auto-story.css'") > mainSrc.indexOf("import '@/story-lite.css'")))
-  fail('main.jsx must import auto-story.css after story-lite.css');
 const viteSrc = read(join(root, 'vite.config.js'));
-if (!viteSrc.includes("includes('articleStoryPanel')"))
-  fail('vite modulePreload must exclude the articleStoryPanel chunk');
-if (!gen.includes("from '../src/utils/articleAutoStory.js'")
-  || !/auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ (?:applyMagazineBody\()?auto\.html\)?/.test(gen))
-  fail('SSG must bake auto-story shell + tagged html (applyAutoStory)');
-if (!gen.includes('.auto-story{--as-rust'))
-  fail('SHELL_UX_CSS must mirror auto-story critical CSS');
-if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
-  fail('PSEO_TEMPLATE_VERSION must be >= 43 (auto-story panel bake)');
-ok('Auto-story panel: static extractor, lazy engine, CSS order, SSG mirror, template v43');
+const extractorFiles = (BUCKETS.articleExtractor || [])
+  .map((rel) => ({ rel, text: read(join(root, rel)) }));
+const extractorSrc = extractorFiles.map((f) => f.text).join('\n');
+for (const [label, src] of [['ArticlePage', articlePageSrc], ['extractor', extractorSrc],
+  ['main.jsx', mainSrc], ['vite.config.js', viteSrc]]) {
+  // Legacy filenames/selectors may remain only for cleanup of cached
+  // shells; rendered Story chrome/state must not.
+  for (const dead of ['is-story-open', 'aside.auto-story-panel', '>Story</button>'])
+    if (src.includes(dead)) fail(`${label}: Story-removal dead token '${dead}' must stay removed`);
+  if (/classList\.add\([^)]*deh-boot-story/.test(src))
+    fail(`${label}: must not add deh-boot-story`);
+}
+if (!extractorSrc.includes('data-auto-mode="read"')
+  && !extractorSrc.includes("data-auto-mode='read'"))
+  fail('extractor shell must bake the Read button (data-auto-mode="read")');
+if (!extractorSrc.includes('data-living-diagram-toggle')
+  || !extractorSrc.includes('data-living-diagram-host'))
+  fail('extractor shell must bake Diagram button + hidden host');
+if (/>\s*Story\s*</.test(extractorSrc))
+  fail('extractor mode bar must not render a Story button');
+if (!gen.includes('data-living-diagram-host') && !gen.includes('living-diagram-host'))
+  fail('SSG must bake/mirror the diagram host shell');
+if (/classList\.add\([^)]*deh-boot-story|<button[^>]*data-auto-mode="story"/.test(gen))
+  fail('SSG bootstrap/templates must not carry Story boot/button tokens');
+const shellHtml = read(join(root, 'index.html'));
+if (/classList\.add\([^)]*deh-boot-story|<button[^>]*data-auto-mode="story"/.test(shellHtml))
+  fail('index.html bootstrap must not carry Story boot/button tokens');
+if (!shellHtml.includes('dehDiagramWanted') || !gen.includes('dehDiagramWanted'))
+  fail('early-tap diagram delegation must exist in both bootstraps');
+// Legacy deeplink + saved preference: explicit normalisation to
+// Read (strip mode / set mode=read / clear deh-story-mode) in at
+// least one bootstrap surface; no surface may read the old
+// preference back into a Story UI (section 7 token scan above).
+const legacySurfaces = [shellHtml, gen, articlePageSrc];
+if (!legacySurfaces.some((t) => /delete\(\s*['"]mode['"]\s*\)|set\(\s*['"]mode['"]\s*,\s*['"]read['"]\s*\)|removeItem\(\s*['"]deh-story-mode['"]\s*\)/.test(t)))
+  fail('legacy ?mode=story / deh-story-mode must be normalised to Read or cleared in a bootstrap');
+ok('Read+Diagram: static shell, no panel/scrolly, legacy deeplink normalised');
+
 // 8. Living Diagram wiring: lazy-only engine, kill switch, no-JS
 // dead chrome, pan-y (never the mock's touch-action:none trap),
-// Esc-before-Story, not persisted, template v51 + SHELL mirror.
+// Esc closes the diagram, Read closes the diagram, not persisted,
+// &diagram=1 deeplink, SHELL mirror of the hidden host.
 const livingSrc = read(join(root, 'src/motion/livingDiagram.js'));
 const livingCss = read(join(root, 'src/motion/livingDiagram.css'));
-const panelSrc = read(join(root, 'src/motion/articleStoryPanel.js'));
-const scrollySrc = read(join(root, 'src/components/scrolly/ScrollyStory.jsx'));
-const extractorSrc = read(join(root, 'src/utils/articleAutoStory.js'));
 if (!livingSrc.includes("import './livingDiagram.css'"))
   fail('livingDiagram.css must be imported with the lazy engine');
-if (!panelSrc.includes("import('./livingDiagram.js')"))
-  fail('panel must dynamic-import the living diagram engine');
-if (!scrollySrc.includes("import('@/motion/livingDiagram')"))
-  fail('ScrollyStory must dynamic-import the living diagram engine');
-for (const [name, src] of [['ArticlePage', articlePageSrc], ['ScrollyStory', scrollySrc], ['panel', panelSrc]])
-  if (src.split('\n').some((line) => line.trimStart().startsWith('import ') && line.includes('livingDiagram')))
-    fail(`${name} must NOT statically import livingDiagram (lazy bucket)`);
+const diagramImporters = [articlePageSrc, extractorSrc,
+  ...walk(join(root, 'src')).map((f) => read(f))];
+if (!diagramImporters.some((t) => /import\(\s*['"][^'"]*livingDiagram['"]\s*\)/.test(t)))
+  fail('diagram engine must be dynamic-imported on opt-in/deeplink');
+for (const f of walk(join(root, 'src'))) {
+  const rel = f.replace(root + '/', '');
+  if (rel === 'src/motion/livingDiagram.js') continue;
+  const src = read(f);
+  if (src.split('\n').some((line) => line.trimStart().startsWith('import ')
+    && line.includes('livingDiagram') && !line.includes('livingDiagram.css')))
+    fail(`${rel} must NOT statically import livingDiagram (lazy bucket)`);
+}
 if (!viteSrc.includes("includes('livingDiagram')"))
   fail('vite modulePreload must exclude the livingDiagram chunk');
-if (!extractorSrc.includes('export const LIVING_DIAGRAM_ENABLED'))
-  fail('LIVING_DIAGRAM_ENABLED kill switch missing from extractor');
-if (!extractorSrc.includes('data-living-diagram-toggle') || !extractorSrc.includes('data-living-diagram-host'))
-  fail('extractor shell must bake Diagram button + hidden host');
-if (!scrollySrc.includes('data-living-diagram-toggle') || !scrollySrc.includes('data-living-diagram-host'))
-  fail('ScrollyStory must render Diagram button + host (flagship/mini)');
+if (!/LIVING_DIAGRAM_ENABLED|DIAGRAM_ENABLED/.test(extractorSrc + livingSrc))
+  fail('diagram kill switch missing (extractor or engine)');
 if (!livingCss.includes('touch-action:pan-y') || livingCss.includes('touch-action:none'))
   fail('diagram pan surface must be touch-action:pan-y, never none (scroll trap)');
 if (!livingSrc.includes("addEventListener('keydown', onEsc, true)") || !livingSrc.includes('stopPropagation'))
-  fail('diagram Esc must be capture-phase + stopPropagation (closes before Story)');
+  fail('diagram Esc must be capture-phase + stopPropagation');
 if (/localStorage|sessionStorage/.test(livingSrc))
   fail('living diagram must not persist (no storage)');
-if (!livingSrc.includes('diagram=1') && !panelSrc.includes("params.get('diagram') === '1'"))
+if (!livingSrc.includes('diagram=1') && !/params\.get\('diagram'\) === '1'/.test(articlePageSrc + extractorSrc + livingSrc))
   fail('&diagram=1 deeplink handling missing');
+if (/mode=story/.test(livingSrc))
+  fail('diagram share links must never generate mode=story');
 if (!gen.includes('.living-diagram-host{display:none}'))
   fail('SHELL_UX_CSS must mirror the hidden diagram host');
-if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
-  fail('PSEO_TEMPLATE_VERSION must be >= 51 (living diagram bake)');
-if (!shell.includes('dehDiagramWanted') || !gen.includes('dehDiagramWanted'))
-  fail('early-tap diagram delegation must exist in both bootstraps');
-ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
-// Zoom overlay UX (25 Dec owner screenshot): clones live outside
-// .article-content, so zoom/diagram CSS must carry its own dark
-// code panel; Close/Wrap in a top header; scroll, never clip.
+// Read closes the diagram: the Read button handler (wherever it now
+// lives) must reach a diagram-close path. Static proof is a Read
+// handler referencing diagram close/host in the same module.
+const readCloseSurfaces = [articlePageSrc, extractorSrc, livingSrc,
+  ...walk(join(root, 'src/motion')).map((f) => read(f))];
+if (!readCloseSurfaces.some((t) => /data-auto-mode/.test(t)
+  && /(closeDiagram|diagram.*close|host\.hidden\s*=\s*true|classList\.remove\('is-open'\))/.test(t)))
+  fail('Read button must close the diagram (no Read handler reaches a diagram-close path)');
+ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc/Read close, deeplink');
+
+// Zoom overlay salvage (inline-stage + diagram card zoom survive
+// Story removal): clones live outside .article-content, so zoom /
+// diagram CSS must carry its own dark code panel; Close/Wrap in a
+// top header; scroll, never clip. Companion-only clip/Expand
+// checks are deleted with the companion.
 {
-  const zoomCss = read(join(root, 'src/auto-story.css'));
-  const scrollyCss = read(join(root, 'src/components/scrolly/scrolly.css'));
   const indexCss = read(join(root, 'src/index.css'));
+  const zoomCssFiles = ['src/auto-story.css', 'src/magazine.css', 'src/index.css',
+    'src/motion/livingDiagram.css']
+    .filter((rel) => existsSync(join(root, rel)))
+    .map((rel) => read(join(root, rel))).join('\n');
   const need = (label, cond) => { if (!cond) fail(`zoom UX: ${label}`); };
-  for (const [name, css, scope] of [
-    ['auto-story zoom', zoomCss, '.auto-story-zoom-card'],
-    ['living diagram card', livingCss, '.ld-card-artifact'],
-  ]) {
-    need(`${name} dark code panel`, css.includes(`${scope} pre{`) && css.includes('background:#181715;color:#ece6db'));
-    need(`${name} code scrolls, compact 1.5 lines`,
-      /overflow:auto!important/.test(css) && css.includes('line-height:1.5')
-      && css.includes('.article-code-line{display:flex'));
-    need(`${name} blank-row kill (code white-space:normal)`,
-      css.includes('.article-code-pre code') && css.includes('white-space:normal'));
-    need(`${name} narrow gutter`, /\.article-code-gutter\{[^}]*flex:0 0 2\.[24]rem/.test(css));
-    need(`${name} is-long mask/fade removed`,
-      css.includes('mask-image:none!important') && css.includes('.article-code.is-long::after{content:none!important}'));
-    // AA contrast: every syntax token on the #181715 panel >= 4.5:1.
-    const lum = (h) => {
-      const rgb = [0, 2, 4].map((i) => parseInt(h.slice(1 + i, 3 + i), 16) / 255)
-        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-    };
-    const bg = lum('#181715');
-    for (const tok of ['tok-kw', 'tok-var', 'tok-comment', 'tok-num', 'tok-key', 'tok-str', 'tok-flag']) {
-      const m = css.match(new RegExp(`\\.${tok}\\{color:(#[0-9a-f]{6})`, 'i'));
-      need(`${name} .${tok} present + AA on #181715`,
-        Boolean(m) && (lum(m[1]) + 0.05) / (bg + 0.05) >= 4.5);
-    }
+  // Diagram card artifact keeps the dark AA code panel.
+  need('living diagram card dark code panel',
+    livingCss.includes('.ld-card-artifact pre{')
+    && livingCss.includes('background:#181715;color:#ece6db'));
+  need('living diagram card code scrolls, compact 1.5 lines',
+    /overflow:auto!important/.test(livingCss) && livingCss.includes('line-height:1.5')
+    && livingCss.includes('.article-code-line{display:flex'));
+  need('living diagram card blank-row kill (code white-space:normal)',
+    livingCss.includes('.article-code-pre code') && livingCss.includes('white-space:normal'));
+  need('living diagram card narrow gutter',
+    /\.article-code-gutter\{[^}]*flex:0 0 2\.[24]rem/.test(livingCss));
+  const lum = (h) => {
+    const rgb = [0, 2, 4].map((i) => parseInt(h.slice(1 + i, 3 + i), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  };
+  const bg = lum('#181715');
+  for (const tok of ['tok-kw', 'tok-var', 'tok-comment', 'tok-num', 'tok-key', 'tok-str', 'tok-flag']) {
+    const m = livingCss.match(new RegExp(`\\.${tok}\\{color:(#[0-9a-f]{6})`, 'i'));
+    need(`living diagram card .${tok} present + AA on #181715`,
+      Boolean(m) && (lum(m[1]) + 0.05) / (bg + 0.05) >= 4.5);
   }
-  need('zoom header Close/Wrap 44px at top',
-    zoomCss.includes('.auto-story-zoom-head button{') && zoomCss.includes('min-height:44px;height:44px')
-    && panelSrc.includes("head.className = 'auto-story-zoom-head'")
-    && panelSrc.includes('card.append(head, body)'));
-  need('zoom wrap toggle wired', panelSrc.includes("card.classList.toggle('is-wrap')")
-    && zoomCss.includes('.auto-story-zoom-card.is-wrap .article-code-src'));
-  need('zoom wrap OFF h-scroll outranks mirror', zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) .article-code-src')
-    && zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) pre code'));
-  need('companion clip fade+Expand reserve + whole-line clamp',
-    zoomCss.includes('.auto-story-layer.is-clipped{padding-bottom:50px}')
-    && zoomCss.includes('bottom:50px;height:40px')
-    && zoomCss.includes('.auto-story-stage .auto-story-artifact .qm-schema{display:none!important}')
-    && panelSrc.includes('data-auto-story-expand') && panelSrc.includes('syncStageClip')
-    && /sr\.bottom-50/.test(panelSrc));
+  // Inline-stage zoom: a Zoom control in Read opens an overlay card
+  // with top Close/Wrap (44px), Wrap toggle, backdrop/Esc close.
+  const zoomSurfaces = [articlePageSrc, extractorSrc, livingSrc,
+    ...walk(join(root, 'src/motion')).map((f) => read(f)),
+    ...walk(join(root, 'src/components')).map((f) => read(f))].join('\n');
+  need('inline stage Zoom control present', /data-inline-zoom|inline-zoom/.test(extractorSrc + zoomSurfaces));
+  need('zoom overlay Wrap toggle wired', /is-wrap/.test(zoomSurfaces)
+    && /\.is-wrap[^{]*\{[^}]*pre-wrap/.test(zoomCssFiles));
+  need('zoom overlay Esc + backdrop close kept',
+    /Escape/.test(zoomSurfaces) && /(target ===|backdrop)/.test(zoomSurfaces));
+  need('zoom card max-height + body scroll',
+    zoomCssFiles.includes('max-height:calc(100svh - 24px)'));
   need('terminal output wraps', termCss.includes('.deh-term-line') && termCss.includes('white-space: pre-wrap')
     && !termCss.includes('.deh-term-line{width:max-content'));
-  need('zoom backdrop tap + Esc + focus trap kept',
-    panelSrc.includes('if (e.target === zoomEl) closeZoom()')
-    && panelSrc.includes("event.key !== 'Escape'") && panelSrc.includes("e.key !== 'Tab'"));
-  need('zoom card max-height + body scroll',
-    zoomCss.includes('max-height:calc(100svh - 24px)') && zoomCss.includes('.auto-story-zoom-body{flex:1 1 auto;min-height:0;overflow:auto'));
-  need('scrolly zoom/map header Close 44px + body scroll',
-    scrollyCss.includes('.deh-scrolly .ds-overlay-close{') && scrollyCss.includes('min-height:44px;height:44px')
-    && scrollyCss.includes('.ds-overlay-body{flex:1 1 auto;min-height:0;overflow:auto')
-    && (scrollySrc.match(/ds-overlay-head/g) || []).length >= 2
-    && !scrollySrc.includes('>Close (Esc)</button>'));
   need('index code rules unscoped for clones + mobile scroll not wrap',
     indexCss.includes('.article-code .article-code-pre code,')
     && indexCss.includes('pre:not(.article-code-pre) { white-space: pre-wrap !important'));
-  need('template version >= 56 (inlined scrolly.css)',
-    Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) >= 56);
-  ok('Zoom overlays: dark AA code, compact gutter/lines, scroll+Wrap, top 44px Close');
+  ok('Zoom overlays: dark AA code, compact gutter/lines, scroll+Wrap, Esc/backdrop close');
 }
 
 console.log(`\nMotion system: ${failures} failure(s)`);

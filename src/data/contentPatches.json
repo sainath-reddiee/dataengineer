@@ -624,16 +624,6 @@
     ],
     "updatedAt": "2026-12-24T00:00:00.000Z"
   },
-  "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction": {
-    "patches": [
-      {
-        "id": "guest-editorial-label-20261224",
-        "op": "prepend",
-        "html": "<p><strong>Guest editorial — unpaid.</strong> Written by Viorel Ciprian Brisc and published after editorial review. It was not paid for, and links to the author's company are marked nofollow. Our <a href=\"/editorial-standards/\">editorial standards</a> apply.</p>"
-      }
-    ],
-    "updatedAt": "2026-12-24T00:00:00.000Z"
-  },
   "dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake": {
     "updatedAt": "2026-12-24T00:00:00.000Z",
     "patches": [

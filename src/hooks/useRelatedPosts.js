@@ -1,7 +1,11 @@
 // src/hooks/useRelatedPosts.js
 import { useState, useEffect } from 'react';
+import { WORDPRESS_API_URL } from '../apiConfig.js';
 
-const API_BASE_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+// Same DEV-relative base as wordpressApi/apiConfig: in dev this is a
+// same-origin /wp-json path via the Vite proxy, not a cross-origin
+// call from a non-allowlisted local origin.
+const API_BASE_URL = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
 
 /**
  * Hook to fetch related posts based on category and tags

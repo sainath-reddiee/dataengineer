@@ -72,12 +72,41 @@ assert(vite.includes('restore-deferred-css'), 'prerender must not put homepage C
 assert(deferCss.includes('export function deferRenderBlockingStylesheets'), 'shared CSS defer helper must exist');
 assert(main.includes("import('./pages/HomePage')"), 'homepage chunk must start loading before createRoot');
 assert(main.includes('waitForStylesheets'), 'React must wait for deferred CSS before replacing #root');
-assert(indexHtml.includes('body.react-loaded #deh-static-hero') && (home.match(/<Hero \/>/g) || []).length === 1,
-  'static hero must hide once React loads, leaving exactly one H1');
-// Static hero is retired by App adding body.react-loaded (shell CSS
-// hides #deh-static-hero), not by HomePage reusing the node.
-assert(app.includes("classList.add('react-loaded')"), 'App must retire the static hero after React renders');
-assert(indexHtml.includes('body.react-loaded #deh-static-hero'), 'shell CSS must hide the static hero once React loads');
+assert((home.match(/<Hero \/>/g) || []).length === 1,
+  'HomePage must render exactly one React Hero');
+// Static shell retirement (26 Dec 2026): CSS-hiding alone left a
+// duplicate nav + hero/H1 in the DOM for the whole session. Hero
+// removes #deh-static-hero in its layout effect (pre-paint, once
+// the React cover exists); App removes the static nav/spacer on
+// mount and the static hero too off-home, where no React hero
+// mounts. The shell CSS stays as the fallback for states where
+// neither runs (chunk failure, error boundary).
+assert(hero.includes("document.getElementById('deh-static-hero')") && hero.includes('shell.remove()'),
+  'Hero must remove #deh-static-hero from the DOM, not just hide it');
+assert(hero.indexOf('retireStaticHero(heroRef.current)') !== -1
+  && hero.indexOf('retireStaticHero(heroRef.current)') < hero.indexOf('initHeroMotion(heroRef.current)'),
+  'Hero layout effect must retire the static hero before hero motion syncs');
+assert(/useIsoLayoutEffect\(\(\) => \{\s*retireStaticHero/.test(hero),
+  'static hero removal must run in the Hero layout effect (pre-paint)');
+for (const id of ['deh-static-nav', 'deh-static-spacer', 'deh-static-hero']) {
+  assert(app.includes(`'${id}'`), `App shell retirement must cover #${id}`);
+}
+assert(/useLayoutEffect\(\(\) => \{\s*retireStaticShell\(\);/.test(app),
+  'App must retire the static shell in a mount layout effect (pre-paint)');
+assert(app.includes("? ['deh-static-nav', 'deh-static-spacer']"),
+  'App must leave the home static hero for Hero.jsx (no hero-less frame while HomePage suspends)');
+// Focus inside a shell node must be handed to its React
+// equivalent, not dropped to <body> on remove().
+for (const [src, label] of [[hero, 'Hero'], [app, 'App']]) {
+  assert(src.includes('document.activeElement') && src.includes('.contains(active)')
+    && src.includes('focus({ preventScroll: true })'),
+  `${label} shell retirement must preserve focus held inside the shell`);
+}
+assert(app.includes("classList.add('react-loaded')"), 'App must still flag react-loaded for the shell CSS fallback');
+assert(indexHtml.includes('body.react-loaded #deh-static-nav, body.react-loaded #deh-static-hero, body.react-loaded #deh-static-spacer'),
+  'shell CSS fallback must still hide nav/hero/spacer once React loads');
+assert(indexHtml.includes('html:not(.deh-on-home) #deh-static-hero'),
+  'shell CSS fallback must still hide the static hero off-home');
 assert(
   indexHtml.includes('adsbygoogle.js?client=ca-pub-') && indexHtml.includes('setTimeout(inject, 2500)'),
   'AdSense must stay in HTML but load after first paint for humans'
@@ -120,4 +149,135 @@ assert(!prerendered.includes('framer-motion-abc.js'), 'homepage cleaner must dro
 assert(!prerendered.includes('<script async src="https://pagead2'), 'homepage cleaner must drop the injected ads tag');
 assert(prerendered.includes('var src = "https://pagead2'), 'delayed AdSense loader string must stay in HTML');
 
-console.log('✅ Mobile performance: cookie banner is first-paint, hero stays light on phones');
+// --- Rendered-DOM check: run the exact shipped retirement helpers
+// (extracted from Hero.jsx/App.jsx) against a stub DOM, so the
+// duplicate-shell removal and focus hand-off are behaviour-checked
+// without a browser harness. Helpers must stay self-contained
+// top-level function declarations for this extraction.
+function extractFn(src, name) {
+  const start = src.indexOf(`function ${name}(`);
+  const end = start === -1 ? -1 : src.indexOf('\n}\n', start);
+  assert(start !== -1 && end !== -1,
+    `${name} must stay a self-contained top-level function for the stub-DOM check`);
+  return src.slice(start, end + 2);
+}
+class StubEl {
+  constructor(tag, attrs = {}, children = []) {
+    this.tagName = tag.toUpperCase();
+    this.attrs = attrs;
+    this.children = children;
+    this.parent = null;
+    this.removed = false;
+    this.focused = false;
+    this.textContent = attrs.text || '';
+    children.forEach((c) => { c.parent = this; });
+  }
+  getAttribute(name) { return name in this.attrs ? this.attrs[name] : null; }
+  hasAttribute(name) { return name in this.attrs; }
+  contains(el) { for (let n = el; n; n = n.parent) if (n === this) return true; return false; }
+  remove() {
+    this.removed = true;
+    if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
+    this.parent = null;
+  }
+  focus() { this.focused = true; }
+  getClientRects() { return this.attrs.hidden ? [] : [{}]; }
+  querySelectorAll(sel) {
+    const want = sel.replace('[href]', '').toUpperCase();
+    const out = [];
+    const walk = (node) => {
+      for (const c of node.children) {
+        if (c.tagName === want && (!sel.includes('[href]') || c.hasAttribute('href'))) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+}
+const el = (tag, attrs, children) => new StubEl(tag, attrs, children);
+function shellFixture() {
+  const navArticles = el('a', { href: 'https://dataengineerhub.blog/articles/' });
+  const navSections = el('a', { href: 'https://dataengineerhub.blog/#sections' });
+  const navToggle = el('button', { 'data-deh-theme-toggle': '', 'aria-label': 'Switch to dark mode' });
+  const nav = el('nav', { id: 'deh-static-nav' }, [navArticles, navSections, navToggle]);
+  const spacer = el('div', { id: 'deh-static-spacer' });
+  const heroCta = el('a', { href: '/articles/' });
+  const heroInterview = el('a', { href: '/interview-prep/' });
+  const heroShell = el('section', { id: 'deh-static-hero' }, [heroCta, heroInterview]);
+  const headerArticles = el('a', { href: '/articles' });
+  const headerSections = el('button', { text: 'Sections' });
+  const headerToggle = el('button', { 'aria-label': 'Switch to dark mode' });
+  const header = el('header', {}, [headerArticles, headerSections, headerToggle]);
+  const main = el('main', { id: 'main-content' });
+  const reactHeroCta = el('a', { href: '/articles' });
+  const reactHero = el('section', {}, [reactHeroCta]);
+  return {
+    nav, spacer, heroShell, heroCta, heroInterview, navArticles, navSections, navToggle,
+    header, headerArticles, headerSections, headerToggle, main, reactHero, reactHeroCta,
+  };
+}
+function stubEnv(f, pathname, active) {
+  const byId = {
+    'deh-static-nav': f.nav, 'deh-static-spacer': f.spacer,
+    'deh-static-hero': f.heroShell, 'main-content': f.main,
+  };
+  return [
+    { activeElement: active, getElementById: (id) => byId[id] || null,
+      querySelector: (sel) => (sel === '#root header' ? f.header : null) },
+    { location: { href: 'https://dataengineerhub.blog' + pathname, pathname } },
+  ];
+}
+const heroRetire = new Function('document', 'window',
+  `${extractFn(hero, 'retireStaticHero')}; return retireStaticHero;`);
+const shellRetire = new Function('document', 'window',
+  `${extractFn(app, 'staticShellFocusTarget')}\n${extractFn(app, 'retireStaticShell')}; return retireStaticShell;`);
+
+{ // Hero: focused shell CTA hands focus to the matching React CTA.
+  const f = shellFixture();
+  heroRetire(...stubEnv(f, '/', f.heroCta))(f.reactHero);
+  assert(f.heroShell.removed, 'Hero must remove the static hero node');
+  assert(f.reactHeroCta.focused, 'focus in static hero must move to the matching React hero link');
+}
+{ // Hero: no focus inside -> remove without stealing focus.
+  const f = shellFixture();
+  heroRetire(...stubEnv(f, '/', null))(f.reactHero);
+  assert(f.heroShell.removed && !f.reactHeroCta.focused && !f.reactHero.focused,
+    'Hero must not steal focus when the static hero was not focused');
+}
+{ // App on home: nav/spacer go, hero stays for Hero.jsx, nav focus maps across.
+  const f = shellFixture();
+  shellRetire(...stubEnv(f, '/', f.navArticles))();
+  assert(f.nav.removed && f.spacer.removed, 'App must remove static nav + spacer on home');
+  assert(!f.heroShell.removed, 'App must leave the home static hero for Hero.jsx');
+  assert(f.headerArticles.focused, 'focus in static nav must move to the React header link');
+}
+{ // App on home: static /#sections maps to the Sections button.
+  const f = shellFixture();
+  shellRetire(...stubEnv(f, '/', f.navSections))();
+  assert(f.headerSections.focused, 'focus on static Sections link must move to the React Sections button');
+}
+{ // App off-home: hero goes too; its CTA focus maps to the header
+// equivalent, and a hero link with no header equivalent lands on main.
+  const f = shellFixture();
+  shellRetire(...stubEnv(f, '/articles/example', f.heroCta))();
+  assert(f.nav.removed && f.spacer.removed && f.heroShell.removed,
+    'App must remove nav + spacer + hero off-home');
+  assert(f.headerArticles.focused, 'focus in the off-home static hero must move to the header equivalent');
+  const g = shellFixture();
+  shellRetire(...stubEnv(g, '/articles/example', g.heroInterview))();
+  assert(g.main.focused, 'focus with no header equivalent must land on #main-content');
+}
+{ // App off-home: static theme toggle maps to the React toggle.
+  const f = shellFixture();
+  shellRetire(...stubEnv(f, '/tools', f.navToggle))();
+  assert(f.headerToggle.focused, 'focus on static theme toggle must move to the React theme toggle');
+}
+{ // App: no focus inside -> no focus steal.
+  const f = shellFixture();
+  shellRetire(...stubEnv(f, '/tools', null))();
+  assert(f.nav.removed && f.heroShell.removed && !f.main.focused && !f.headerArticles.focused,
+    'App shell retirement must not steal focus when the shell was not focused');
+}
+
+console.log('✅ Mobile performance: cookie banner is first-paint, hero stays light on phones, static shell retired from DOM');

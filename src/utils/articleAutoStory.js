@@ -1,9 +1,12 @@
-// Auto-story extractor: chapters = H2 spine (articleStory.js); each
-// stage is a verbatim artifact (code/table/figure/list/numbers) or a
-// beat (verbatim heading + sentence). Nothing authored. One extractor,
-// SSG + React (idempotent: stripAutoStory removes prior shell/tags/
-// inline bars/beat cards). Yields to registered Tier2/3 stories and
-// announcements; AUTO_STORY_ENABLED=false reverts to plain article.
+// Chapter/stage extractor for regular articles: chapters = H2 spine
+// (articleStory.js); each stage is a verbatim artifact (code/table/
+// figure/list/numbers) or a beat (verbatim heading + sentence) used
+// by the inline stages and the Living Diagram. Nothing authored.
+// One extractor, SSG + React (idempotent: stripAutoStory removes
+// prior shell/tags/inline bars/beat cards). Yields to registered
+// Tier2/3 stories and announcements; AUTO_STORY_ENABLED=false
+// reverts to a plain article. There is no Story mode on regular
+// articles: the shell is Read + Diagram + diagram host only.
 import {
   ARTICLE_STORY_ENABLED,
   MIN_CHAPTERS,
@@ -358,108 +361,44 @@ export function tagAutoStoryArtifacts(html, story) {
   return out;
 }
 
-function sentenceHtml(sentence, numbers) {
-  let out = escapeHtmlText(sentence);
-  for (const token of [...new Set(numbers || [])].sort((a, b) => b.length - a.length)) {
-    const escaped = escapeHtmlText(token).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    out = out.replace(new RegExp(`(?<![\\d.,])${escaped}(?![\\d])`, 'g'),
-      `<strong class="auto-story-num">${escapeHtmlText(token)}</strong>`);
-  }
-  return out;
-}
-
-// A first-chapter artifact this large would bloat every SSG page; the
-// shell falls back to the beat and the engine clones the real stage
-// on enhance (fixed stage box, so the swap shifts nothing).
-const SHELL_STAGE_MAX_BYTES = 32768;
-
-/** One stage layer — the exact markup the engine builds per chapter. */
-export function autoStoryLayerHtml(chapter, { shell = false } = {}) {
-  const { stage } = chapter;
-  const useArtifact = stage.html && (!shell || stage.html.length <= SHELL_STAGE_MAX_BYTES);
-  const body = useArtifact
-    ? `<div class="auto-story-artifact" data-kind="${stage.kind}" aria-hidden="true">${stage.html}</div>`
-    : `<p class="auto-story-sentence">${sentenceHtml(stage.sentence || chapter.firstSentence || '', stage.numbers)}</p>`;
-  return `<div class="auto-story-layer is-active" data-auto-story-layer data-chapter="${chapter.number}">`
-    + `<p class="auto-story-chapter">${chapter.label}</p>`
-    + `<p class="auto-story-title">${escapeHtmlText(chapter.heading)}</p>`
-    + `<p class="auto-story-kind">${escapeHtmlText(stage.label)}</p>`
-    + body + '</div>';
-}
-
-/** Shell: mode bar + panel (hidden until Story opt-in; no-JS safe). */
+/** Shell: Read + Diagram + diagram host only (no Story/aside/tools). */
 export function renderAutoStoryShellHtml(story) {
   if (!story || !Array.isArray(story.chapters) || story.chapters.length < AUTO_STORY_MIN_CHAPTERS) {
     return '';
   }
-  const { chapters, total } = story;
-  const first = chapters[0];
-  const ticks = chapters.map((c) => (
-    `<a class="auto-story-tick${c.number === 1 ? ' is-active' : ''}" data-auto-story-tick="${c.number}"`
-    + ` href="#${escapeHtmlText(c.id)}" aria-label="Chapter ${c.number}: ${escapeHtmlText(c.heading)}"`
-    + `${c.number === 1 ? ' aria-current="true"' : ''}><i aria-hidden="true"></i></a>`
-  )).join('');
-  const all = chapters.map((c) => (
-    `<li><a data-auto-story-goto="${c.number}" href="#${escapeHtmlText(c.id)}">`
-    + `<span class="auto-story-all-index">${pad2(c.number)}</span>`
-    + `<span class="auto-story-all-label">${escapeHtmlText(c.heading)}</span></a></li>`
-  )).join('');
   const modeBar = '<div class="auto-mode-bar" data-auto-mode-bar role="group" aria-label="Reading mode">'
     + '<button type="button" data-auto-mode="read" aria-pressed="true" class="is-on">▤ Read</button>'
-    + '<button type="button" data-auto-mode="story" aria-pressed="false">✦ Story</button>'
     + (LIVING_DIAGRAM_ENABLED
       ? '<button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button>'
       : '')
-    + '<span class="auto-mode-hint">Inline stages · Story pins a morphing stage</span></div>'
+    + `<span class="auto-mode-hint">Inline stages${LIVING_DIAGRAM_ENABLED ? ' · Diagram maps the chapters' : ''}</span></div>`
     // Diagram host: in-flow below the mode bar, hidden until opt-in
     // (html.js mode bar only, so no-JS sees no dead chrome). The lazy
     // engine fills it; closed it reserves nothing and covers no prose.
     + (LIVING_DIAGRAM_ENABLED
       ? '<section class="living-diagram-host" data-living-diagram-host hidden aria-label="Living diagram"></section>'
       : '');
-  return modeBar + `<aside class="auto-story" data-auto-story data-auto-story-total="${total}" data-auto-story-current="1" aria-label="Article story companion">`
-    + '<div class="auto-story-head">'
-    + '<p class="auto-story-kicker">Story companion</p>'
-    + `<p class="auto-story-bar-title" data-auto-story-bar-title>${escapeHtmlText(first.heading)}</p>`
-    + `<p class="auto-story-count" aria-hidden="true"><span data-auto-story-current-label>01</span>/${pad2(total)}</p>`
-    + '<button type="button" class="auto-story-collapse" data-auto-story-collapse aria-expanded="true" aria-label="Collapse story companion"><span aria-hidden="true">–</span></button>'
-    + '<button type="button" class="auto-story-hide" data-auto-story-hide aria-label="Hide story companion"><span aria-hidden="true">×</span></button>'
-    + '</div>'
-    + `<nav class="auto-story-ticks" aria-label="Chapters">${ticks}</nav>`
-    + `<div class="auto-story-stage" data-auto-story-stage-box>${autoStoryLayerHtml(first, { shell: true })}</div>`
-    + '<div class="auto-story-foot">'
-    + `<a class="auto-story-prev is-disabled" data-auto-story-prev href="#${escapeHtmlText(first.id)}" aria-disabled="true"><span aria-hidden="true">←</span> Prev</a>`
-    + `<details class="auto-story-all"><summary>All ${total} chapters</summary><ol>${all}</ol></details>`
-    + `<a class="auto-story-next" data-auto-story-next href="#${escapeHtmlText(chapters[1].id)}">Next <span aria-hidden="true">→</span></a>`
-    + '</div>'
-    + '<div class="auto-story-tools">'
-    + '<button type="button" data-auto-story-replay>Replay</button>'
-    + '<button type="button" data-auto-story-run>Run</button>'
-    + '<button type="button" data-auto-story-zoom>Zoom</button>'
-    + '<button type="button" data-auto-story-copy>Copy</button>'
-    + '<button type="button" data-auto-story-share aria-label="Share chapter">Share</button>'
-    + (LIVING_DIAGRAM_ENABLED
-      ? '<button type="button" data-living-diagram-toggle aria-pressed="false">◈ Diagram</button>'
-      : '')
-    + '<button type="button" data-auto-story-exit aria-label="Exit story">Exit</button>'
-    + '</div>'
-    + '<p class="auto-story-live" data-auto-story-live aria-live="polite"></p>'
-    + '</aside>';
+  return modeBar;
 }
 
 /**
  * Cold-load boot state for the shell string (React path; the SSG
- * parser script mirrors this in the DOM). Story/Diagram requested
- * or restored must paint in its final state — Read is-on/aria, a
- * hidden panel and a collapsed diagram host would flash for one
- * frame and then jump when the engine mounts. Pure string flip:
- * is-on + aria-pressed on mode/diagram buttons, is-story-open on
- * the panel, is-open + unhidden on the diagram host (CSS reserves
- * its final height while empty). Idempotent.
+ * parser script mirrors this in the DOM). A requested/restored
+ * diagram must paint in its final state — a hidden host would flash
+ * for one frame and then jump when the engine mounts. Legacy Story
+ * state is ignored and normalised away: any baked Story button /
+ * companion aside / Story hint is stripped and Read is forced on,
+ * so an old SSG shell degrades to Read (+ Diagram when requested).
+ * Pure string flip; idempotent.
  */
-export function applyAutoStoryBootState(html, { story = false, diagram = false } = {}) {
-  if (!html || (!story && !diagram)) return html || '';
-  let out = String(html);
+export function applyAutoStoryBootState(html, { diagram = false } = {}) {
+  if (!html) return html || '';
+  let out = String(html)
+    .replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>[\s\S]*?<\/aside>\s*/gi, '')
+    .replace(/<button\b[^>]*\bdata-auto-mode="story"[^>]*>[\s\S]*?<\/button>/gi, '')
+    .replace(/(<span\b[^>]*\bclass="[^"]*\bauto-mode-hint\b[^"]*"[^>]*>)([\s\S]*?)(<\/span>)/gi,
+      (m, open, text, close) => (/story/i.test(text)
+        ? `${open}Inline stages · Diagram maps the chapters${close}` : m));
   const flipButton = (tag, on) => {
     let next = tag.replace(/\saria-pressed="[^"]*"/i, ` aria-pressed="${on}"`);
     if (!/\saria-pressed=/i.test(next)) next = next.replace(/>$/, ` aria-pressed="${on}">`);
@@ -471,29 +410,23 @@ export function applyAutoStoryBootState(html, { story = false, diagram = false }
     else if (value) next = next.replace(/>$/, ` class="${value}">`);
     return next;
   };
-  if (story) {
-    out = out.replace(/<button\b[^>]*\bdata-auto-mode="(read|story)"[^>]*>/gi,
-      (tag, mode) => flipButton(tag, mode === 'story'));
-    out = out.replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>/i, (tag) => {
-      if (/\bis-story-open\b/.test(tag)) return tag;
-      return /\sclass="[^"]*"/i.test(tag)
-        ? tag.replace(/\sclass="([^"]*)"/i, (m, cls) => ` class="${cls.replace(/\bis-hidden\b/g, '').trim()} is-story-open"`)
-        : tag.replace(/>$/, ' class="is-story-open">');
-    });
-  }
-  if (diagram) {
-    out = out.replace(/<button\b[^>]*\bdata-living-diagram-toggle\b[^>]*>/gi,
-      (tag) => flipButton(tag, true));
-    out = out.replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>/i, (tag) => {
-      let next = tag.replace(/\shidden(?=[\s>])/i, '');
-      if (!/\bis-open\b/.test(next)) {
-        next = /\sclass="[^"]*"/i.test(next)
-          ? next.replace(/\sclass="([^"]*)"/i, ' class="$1 is-open"')
-          : next.replace(/>$/, ' class="is-open">');
-      }
-      return next;
-    });
-  }
+  out = out.replace(/<button\b[^>]*\bdata-auto-mode="read"[^>]*>/gi,
+    (tag) => flipButton(tag, true));
+  out = out.replace(/<button\b[^>]*\bdata-living-diagram-toggle\b[^>]*>/gi,
+    (tag) => flipButton(tag, !!diagram));
+  out = out.replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>/i, (tag) => {
+    let next = diagram
+      ? tag.replace(/\shidden(?=[\s>])/i, '')
+      : (/\shidden(?=[\s>])/i.test(tag) ? tag
+        : tag.replace(/\bdata-living-diagram-host\b/i, 'data-living-diagram-host hidden'));
+    const cls = next.match(/\sclass="([^"]*)"/i);
+    const names = new Set((cls ? cls[1] : '').split(/\s+/).filter(Boolean));
+    if (diagram) names.add('is-open'); else names.delete('is-open');
+    const value = [...names].join(' ');
+    if (cls) next = next.replace(/\sclass="[^"]*"/i, value ? ` class="${value}"` : '');
+    else if (value) next = next.replace(/>$/, ` class="${value}">`);
+    return next;
+  });
   return out;
 }
 

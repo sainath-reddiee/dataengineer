@@ -1,12 +1,19 @@
 #!/usr/bin/env node
-// Targeted residuals: zoom Wrap on/off, companion clip Expand,
-// terminal output wrap. Mobile390 + desktop1440, screenshots.
+// Targeted residuals after Story removal (26 Dec 2026): terminal
+// output wrap, inline-stage zoom Wrap on/off in Read, diagram card
+// code, and legacy ?mode=story deeplink landing in Read with no
+// Story chrome. Companion clip/Expand checks are deleted with the
+// companion. Mobile390 + desktop1440 + mobileShort, screenshots.
+// NOT in build:verify (headless browser). Run after a rebuild:
+//   npm run build && node scripts/verifyResidualInteraction.mjs
 import fs from 'fs'; import http from 'http'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { answerWpRequest } from './lib/wpSeedMock.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(root, 'dist');
 const SHOTS = process.env.RESIDUAL_SHOTS || path.resolve(root, '..', 'deh-residual-fix-screenshots');
+const ARTICLE = process.env.RESIDUAL_ARTICLE
+  || '/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/';
 fs.mkdirSync(SHOTS, { recursive: true });
 const MIME = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.wasm':'application/wasm','.xml':'application/xml','.txt':'text/plain' };
 const server = http.createServer((req,res)=>{
@@ -24,6 +31,42 @@ const puppeteer=(await import('puppeteer')).default;
 const browser=await puppeteer.launch({args:['--no-sandbox']});
 let pass=0,fail=0;const check=(s,l,ok,d='')=>{console.log(`${ok?'✅':'❌'} [${s}] ${l} ${d}`);ok?pass++:fail++;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Story-negative + Read/Diagram state snapshot (shared contract).
+const modeState=(page)=>page.evaluate(()=>{
+  const bar=document.querySelector('[data-auto-mode-bar]')
+    || document.querySelector('[data-auto-mode="read"]')?.closest('div,nav,section');
+  const labels=bar?[...bar.querySelectorAll('button')]
+    .filter(b=>b.getClientRects().length).map(b=>b.textContent.trim()):[];
+  const host=document.querySelector('[data-living-diagram-host]');
+  return {labels,url:location.href,
+    mode:new URLSearchParams(location.search).get('mode'),
+    diagram:new URLSearchParams(location.search).get('diagram'),
+    storyBtn:!!document.querySelector('[data-auto-mode="story"]'),
+    panel:!!document.querySelector('[data-auto-story],.deh-scrolly,.auto-story-tools'),
+    bootStory:document.documentElement.classList.contains('deh-boot-story'),
+    bodyStory:document.body.classList.contains('deh-story-mode'),
+    readPressed:document.querySelector('[data-auto-mode="read"]')?.getAttribute('aria-pressed'),
+    hostOpen:!!host&&!host.hidden&&host.classList.contains('is-open'),
+    nodes:document.querySelectorAll('.ld-node').length};
+});
+const tap=async(page,vp,handle)=>{
+  if(!handle)return false;
+  // Never scrollIntoView a fixed-overlay control (zoom head): it
+  // scrolls the page/zoom body behind it and the tap coordinates
+  // land on the code clone. Same for anything already in view.
+  await handle.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const inView=r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;
+    if(!inView&&!el.closest('.auto-story-zoom'))el.scrollIntoView({block:'center',behavior:'instant'});
+  }).catch(()=>{});
+  await sleep(300);
+  const c=await handle.evaluate(el=>{const r=el.getBoundingClientRect();
+    return{x:r.left+r.width/2,y:r.top+r.height/2,
+      inView:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};}).catch(()=>null);
+  if(c?.inView){if(vp.isMobile)await page.touchscreen.tap(c.x,c.y);else await page.mouse.click(c.x,c.y);}
+  else if(vp.isMobile)await handle.tap();else await handle.click();
+  return true;
+};
 for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:true},{name:'desktop1440',width:1440,height:900,isMobile:false,hasTouch:false},{name:'mobileShort390',width:390,height:660,isMobile:true,hasTouch:true}]){
   const page=await browser.newPage(); await page.setViewport(vp);
   await page.setRequestInterception(true);
@@ -47,78 +90,106 @@ for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:t
   check(vp.name,'terminal no bottom clip',Boolean(term)&&term.sh<=term.ch+1,JSON.stringify(term));
   await page.evaluate(()=>document.querySelector('.deh-term-slot')?.scrollIntoView());
   await sleep(300); await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-terminal.png`)});
-  // Article story: companion clip + zoom wrap
-  await page.goto(base+'/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/?mode=story&chapter=2#chapter-2',{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
-  await page.waitForSelector('[data-auto-story-zoom]',{timeout:20000}).catch(()=>{});
+
+  // Legacy deeplink: ?mode=story&chapter=2#chapter-2 lands Read,
+  // no Story chrome, URL normalised away from mode=story.
+  await page.goto(`${base}${ARTICLE}?mode=story&chapter=2#chapter-2`,{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
   await sleep(1500);
-  // Force a genuinely clipped sentence, then resize triggers sync.
-  await page.evaluate(()=>{
-    const s=document.querySelector('.auto-story-layer.is-active .auto-story-sentence');
-    if(s)s.textContent='Checkpoint '.repeat(220);
-    window.dispatchEvent(new Event('resize'));
-  });
-  await sleep(600);
-  const clip=await page.evaluate(()=>{
-    const stage=document.querySelector('.auto-story-stage');
-    const pill=document.querySelector('[data-auto-story-expand]');
-    const body=document.querySelector('.auto-story-layer.is-active .auto-story-sentence,.auto-story-layer.is-active .auto-story-artifact');
-    return {stageClipped:stage?.classList.contains('is-clipped'),pillHidden:pill?.hidden,
-      pillH:pill?.getBoundingClientRect().height,hasBody:Boolean(body),
-      fade:stage?getComputedStyle(stage,'::after').backgroundImage:null};
-  });
-  console.log(`[${vp.name}] clip state`,JSON.stringify(clip));
-  check(vp.name,'companion Expand pill visible >=44 + fade',clip.hasBody&&(!clip.stageClipped?clip.pillHidden===true:clip.pillHidden===false&&clip.pillH>=44&&/gradient/.test(clip.fade||'')),JSON.stringify(clip));
-  await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-companion-clip.png`)});
-  // Weekly preview: whole lines, Expand reserve, code visible.
-  for(const ch of [1,7]){
-    await page.goto(base+`/articles/data-stack-weekly-2-inventory-is-not-authority/?mode=story&chapter=${ch}#chapter-${ch}`,{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
-    await sleep(1600);
-    const g=await page.evaluate(()=>{
-      const stage=document.querySelector('.auto-story-stage'),body=document.querySelector('.auto-story-layer.is-active .auto-story-sentence,.auto-story-layer.is-active .auto-story-artifact'),pill=document.querySelector('[data-auto-story-expand]');
-      if(!stage||!body)return null;
-      const sr=stage.getBoundingClientRect(),br=body.getBoundingClientRect(),pr=pill?.getBoundingClientRect();
-      let rects=[];
-      if(body.classList.contains('auto-story-sentence')){const rg=document.createRange();rg.selectNodeContents(body);rects=[...rg.getClientRects()];}
-      else rects=[...body.querySelectorAll('.article-code-line')].map(el=>el.getBoundingClientRect());
-      const lines=rects.filter(r=>r.height>0).map(r=>({top:r.top,bottom:r.bottom}));
-      const clipBottom=br.bottom;
-      const visible=lines.filter(l=>l.bottom<=clipBottom+0.5&&l.top>=br.top-0.5);
-      const straddle=lines.filter(l=>l.top<clipBottom-0.5&&l.bottom>clipBottom+0.5);
-      const tools=[...document.querySelectorAll('.auto-story-tools button')].map(b=>({t:b.textContent.trim(),fit:b.scrollWidth<=b.clientWidth+1,sw:b.scrollWidth,cw:b.clientWidth,h:b.getBoundingClientRect().height}));
-      return {kind:body.dataset.kind||'beat',stageH:sr.height,bodyH:br.height,bodyBottom:br.bottom,stageBottom:sr.bottom,
-        clipped:stage.classList.contains('is-clipped'),pillHidden:pill?.hidden,pillTop:pr?.top,pillBottom:pr?.bottom,
-        visibleLines:visible.length,straddle:straddle.length,totalLines:lines.length,
-        expandOverlap:pr&&!pill.hidden?visible.some(l=>l.bottom>pr.top+0.5):false,
-        fade:getComputedStyle(stage,'::after').backgroundImage,fadeBottom:getComputedStyle(stage,'::after').bottom,
-        tools,toolsFit:tools.filter(t=>t.h>0).every(t=>t.fit&&t.h>=44)};
+  let m=await modeState(page);
+  check(vp.name,'legacy ?mode=story lands Read+Diagram bar only',
+    JSON.stringify(m.labels)===JSON.stringify(['▤ Read','◈ Diagram'])
+    && !m.storyBtn&&!m.panel&&!m.bootStory&&!m.bodyStory
+    && m.readPressed==='true'&&!m.hostOpen,
+    JSON.stringify(m));
+  check(vp.name,'legacy deeplink URL normalised (no mode=story)',
+    m.mode!=='story',m.url);
+  await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-legacy-read.png`)});
+
+  // Inline-stage zoom in Read: Wrap off/on/off. Every selector is
+  // scoped to the zoom overlay/head: article code bars carry their
+  // own visible "Wrap" (.wrap-code-btn) behind the overlay, and a
+  // global text search tapped that covered button instead (zoom
+  // never toggled; injection silently no-oped on desktop).
+  const zoomHandle=await page.evaluateHandle(()=>[...document.querySelectorAll('[data-inline-zoom]')]
+    .find(b=>b.closest('.inline-stage-bar')?.nextElementSibling?.querySelector?.('pre')
+      || b.closest('[data-inline-stage]')?.querySelector?.('pre'))||document.querySelector('[data-inline-zoom]'));
+  const zoomBtn=zoomHandle.asElement();
+  check(vp.name,'inline stage Zoom control present in Read',Boolean(zoomBtn));
+  if(zoomBtn){
+    await tap(page,vp,zoomBtn);
+    await sleep(700);
+    const cardState=()=>page.evaluate(()=>{
+      const card=document.querySelector('.auto-story-zoom-card');
+      const head=card?.querySelector('.auto-story-zoom-head');
+      const wrap=head?.querySelector('[data-auto-story-zoom-wrap]')
+        ||[...(head?.querySelectorAll('button')||[])]
+          .find(b=>b.textContent.trim()==='Wrap');
+      const pre=card?.querySelector('pre');
+      const src=pre?.querySelector('.article-code-src')||pre?.querySelector('code');
+      if(!card||!pre)return null;
+      const wr=wrap?.getBoundingClientRect();
+      const hit=wr?document.elementFromPoint(wr.left+wr.width/2,wr.top+wr.height/2):null;
+      return {ws:src?getComputedStyle(src).whiteSpace:getComputedStyle(pre).whiteSpace,
+        preWs:getComputedStyle(pre).whiteSpace,
+        sw:pre.scrollWidth,cw:pre.clientWidth,ox:getComputedStyle(pre).overflowX,
+        hasWrap:Boolean(wrap),wrapPressed:wrap?.getAttribute('aria-pressed'),
+        wrapH:wr?Math.round(wr.height):0,wrapHit:hit===wrap,
+        isWrap:card.classList.contains('is-wrap'),
+        close:[...(head?.querySelectorAll('button')||[])]
+          .some(b=>/Close/.test(b.textContent.trim())&&b.getClientRects().length)};
     });
-    console.log(`[${vp.name}] weekly ch${ch}`,JSON.stringify(g));
-    check(vp.name,`weekly ch${ch} whole lines + Expand reserve + tools fit`,Boolean(g)&&g.visibleLines>=2&&g.straddle===0&&!g.expandOverlap&&g.toolsFit&&(!g.clipped||(g.pillHidden===false&&/gradient/.test(g.fade||''))),JSON.stringify(g));
-    const panel=await page.$('.auto-story'); if(panel)await panel.screenshot({path:path.join(SHOTS,`residual-${vp.name}-weekly-ch${ch}.png`)});
+    let z=await cardState();
+    check(vp.name,'zoom overlay opens with code + Wrap + Close',
+      Boolean(z)&&z.hasWrap&&z.close&&z.wrapH>=44&&z.wrapHit
+      &&z.wrapPressed==='false'&&!z.isWrap,JSON.stringify(z));
+    if(z){
+      // Long line inside the measured zoom <pre> so wrap state is
+      // measurable at both widths (src span, else bare code).
+      const injected=await page.evaluate(()=>{
+        const pre=document.querySelector('.auto-story-zoom-card pre');
+        const src=pre?.querySelector('.article-code-src')||pre?.querySelector('code');
+        if(!src)return false;
+        src.textContent='select '+'x'.repeat(220);
+        return true;
+      });
+      await sleep(200);
+      z=await cardState();
+      check(vp.name,'zoom Wrap OFF: pre + h-scroll',
+        injected&&z.ws==='pre'&&z.sw>z.cw+50&&z.wrapPressed==='false'&&!z.isWrap,
+        JSON.stringify(z));
+      const zoomWrap=()=>page.evaluateHandle(()=>
+        document.querySelector('.auto-story-zoom-head [data-auto-story-zoom-wrap]')
+        ||[...document.querySelectorAll('.auto-story-zoom-head button')]
+          .find(b=>b.textContent.trim()==='Wrap')||null);
+      await tap(page,vp,(await zoomWrap()).asElement()); await sleep(300);
+      z=await cardState();
+      check(vp.name,'zoom Wrap ON: pre-wrap, no h-scroll',
+        z.ws==='pre-wrap'&&z.preWs==='pre-wrap'&&z.sw<=z.cw+1
+        &&z.wrapPressed==='true'&&z.isWrap,JSON.stringify(z));
+      await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-zoom-wrap.png`)});
+      await tap(page,vp,(await zoomWrap()).asElement()); await sleep(300);
+      z=await cardState();
+      check(vp.name,'zoom Wrap OFF again',
+        z.ws==='pre'&&z.sw>z.cw+50&&z.wrapPressed==='false'&&!z.isWrap,
+        JSON.stringify(z));
+      await page.keyboard.press('Escape'); await sleep(400);
+      const zoomGone=await page.evaluate(()=>!document.querySelector('.auto-story-zoom'));
+      check(vp.name,'Esc closes zoom overlay',zoomGone);
+    }
   }
-  await page.goto(base+'/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/?mode=story&chapter=2#chapter-2',{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
+
+  // Diagram tap opens, Read tap closes (Read+Diagram only contract).
+  await page.goto(base+ARTICLE,{waitUntil:'networkidle2',timeout:60000}).catch(()=>{});
   await sleep(1200);
-  const zoomBtn=await page.$('[data-auto-story-zoom]');
-  if(zoomBtn){await zoomBtn.evaluate(el=>el.scrollIntoView({block:'center'}));await sleep(300);
-    const c=await zoomBtn.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};});
-    if(vp.isMobile)await page.touchscreen.tap(c.x,c.y);else await page.mouse.click(c.x,c.y);}
-  await sleep(700);
-  const hasPre=await page.evaluate(()=>Boolean(document.querySelector('.auto-story-zoom-card pre')));
-  if(hasPre){
-    // Long line so wrap state is measurable at both widths.
-    await page.evaluate(()=>{const src=document.querySelector('.auto-story-zoom-card .article-code-src');if(src)src.textContent='select '+'x'.repeat(220);});
-    await sleep(200);
-    const off=await page.evaluate(()=>{const pre=document.querySelector('.auto-story-zoom-card pre');const src=document.querySelector('.auto-story-zoom-card .article-code-src');return{ws:src?getComputedStyle(src).whiteSpace:getComputedStyle(pre).whiteSpace,sw:pre.scrollWidth,cw:pre.clientWidth,ox:getComputedStyle(pre).overflowX};});
-    check(vp.name,'zoom Wrap OFF: pre + h-scroll',off.ws==='pre'&&off.sw>off.cw+50,JSON.stringify(off));
-    const wrapBtn=await page.evaluateHandle(()=>[...document.querySelectorAll('.auto-story-zoom-head button')].find(b=>b.textContent.trim()==='Wrap'));
-    await wrapBtn.asElement()?.click(); await sleep(300);
-    const on=await page.evaluate(()=>{const pre=document.querySelector('.auto-story-zoom-card pre');const src=document.querySelector('.auto-story-zoom-card .article-code-src');return{ws:src?getComputedStyle(src).whiteSpace:getComputedStyle(pre).whiteSpace,sw:pre.scrollWidth,cw:pre.clientWidth};});
-    check(vp.name,'zoom Wrap ON: pre-wrap, no h-scroll',on.ws==='pre-wrap'&&on.sw<=on.cw+1,JSON.stringify(on));
-    await page.screenshot({path:path.join(SHOTS,`residual-${vp.name}-zoom-wrap.png`)});
-    await wrapBtn.asElement()?.click(); await sleep(300);
-    const off2=await page.evaluate(()=>{const pre=document.querySelector('.auto-story-zoom-card pre');const src=document.querySelector('.auto-story-zoom-card .article-code-src');return{ws:src?getComputedStyle(src).whiteSpace:getComputedStyle(pre).whiteSpace,sw:pre.scrollWidth,cw:pre.clientWidth};});
-    check(vp.name,'zoom Wrap OFF again',off2.ws==='pre'&&off2.sw>off2.cw+50,JSON.stringify(off2));
-  } else check(vp.name,'zoom code present',false,'no pre in zoom');
+  await tap(page,vp,await page.$('[data-living-diagram-toggle]'));
+  await page.waitForFunction(()=>document.querySelectorAll('.ld-node').length>=3,{timeout:20000}).catch(()=>{});
+  await sleep(500);
+  m=await modeState(page);
+  check(vp.name,'tap Diagram opens atlas in Read',m.hostOpen&&m.nodes>=3&&m.diagram==='1',JSON.stringify(m));
+  await tap(page,vp,await page.$('[data-auto-mode="read"]'));
+  await sleep(600);
+  m=await modeState(page);
+  check(vp.name,'tap Read closes diagram',!m.hostOpen&&m.diagram==null&&m.readPressed==='true',JSON.stringify(m));
   check(vp.name,'no page errors',errs.length===0,errs.join(';').slice(0,200));
   await page.close();
 }

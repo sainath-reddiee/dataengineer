@@ -23,7 +23,8 @@
  * Popular must not repeat them), NO inventory counts (U2 no-counts rule,
  * 24 Dec 2026: no "Browse all N", no reference total/per-section counts,
  * no tools count), no stale 119/120+/technologies, exactly one
- * newsletter heading, sitemap size + no AdSense-gated URLs, gate closed.
+ * newsletter heading, sitemap size + no AdSense-gated URLs, gate closed,
+ * and (Story removal) no Interactive-story strip / ?mode=story link.
  * Prerendered state also carries the U2 ink cover + learn-next ladder.
  */
 import fs from 'node:fs';
@@ -160,32 +161,16 @@ ok('front page article slots == 4 (lead + 3 ledger)', slugs.length === 4,
 ok('no Weekly issue in lead/ledger',
   !slugs.some((s) => s.startsWith('data-stack-weekly-')), slugs.join(','));
 
-// --- Interactive story strip (scrolly registry) ------------------------------
-// Present once, before Pick a door, deep-linking to the story anchor —
-// unless SCROLLY_ENABLED is off or the story slug already occupies a
-// lead/ledger slot (dedupe). The hash href is outside the census regex
-// above by design; assert it explicitly here so it cannot regress away.
-const scrollyRegistry = read('src/data/scrolly/index.js');
-const storyEnabled = /export const SCROLLY_ENABLED\s*=\s*true/.test(scrollyRegistry);
-const storySlug = (scrollyRegistry.match(/slug:\s*'([^']+)'/) || [])[1] || '';
-const storyTitle = (scrollyRegistry.match(/title:\s*'([^']+)'/) || [])[1] || '';
-const storyHref = (scrollyRegistry.match(/href:\s*'([^']+)'/) || [])[1] || '';
-const storyExpected = storyEnabled && storySlug && !slugs.includes(storySlug);
-const storyCtaCount = storyHref
-  ? count(new RegExp(`href="[^"]*${storyHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'gi'), html)
-  : 0;
-if (storyExpected) {
-  ok('interactive story strip title once', headingCount(storyTitle) === 1,
-    `${headingCount(storyTitle)}x`);
-  ok('interactive story strip before Pick a door',
-    text.indexOf('Interactive story') > -1 &&
-    text.indexOf('Interactive story') < text.indexOf('Pick a door'));
-  ok('interactive story CTA deep link once', storyCtaCount === 1, `${storyCtaCount}x`);
-} else {
-  ok('interactive story strip hidden (kill switch or deduped)',
-    storyCtaCount === 0 && !text.includes('Scroll the join'),
-    `enabled=${storyEnabled} slug=${storySlug} census=${slugs.join(',')}`);
-}
+// --- No Story strip (Story removal, 26 Dec 2026) ---------------------------
+// Articles are Read + Diagram only: the homepage must not carry an
+// Interactive-story strip, a ?mode=story deep link, or scrolly chrome,
+// and must not read the removed scrolly registry.
+ok('no Interactive story strip', !/Interactive story/.test(text));
+const htmlNoScriptStyle = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+ok('no ?mode=story deep link on homepage', !/[?&]mode=story/.test(htmlNoScriptStyle));
+ok('no scrolly chrome on homepage',
+  !/data-scrolly|deh-scrolly|data-auto-mode="story"|deh-boot-story/.test(htmlNoScriptStyle));
+ok('no chapter deeplink CTA on homepage', !/href="[^"]*#chapter-\d+"/.test(htmlNoScriptStyle));
 
 // --- No inventory counts (U2) ----------------------------------------------
 // Slice HTML from a section's <h2> to the next <h2> so numerals in article

@@ -9,6 +9,20 @@ import { cleanHomepagePaintHtml, deferRenderBlockingStylesheets } from './script
 
 const PuppeteerRenderer = vitePrerender.PuppeteerRenderer;
 
+// Same-origin /wp-json proxy to the WordPress host, shared by the dev
+// server and `vite preview`. functions.php only allowlists the prod
+// apex/www/app origins plus localhost:3000/5173, so a local or preview
+// origin (e.g. localhost:4173) calling app.dataengineerhub.blog
+// directly is blocked by CORS; relative /wp-json requests proxied
+// here never leave the origin, so no CORS check applies.
+const WP_JSON_PROXY = {
+  '/wp-json': {
+    target: 'https://app.dataengineerhub.blog',
+    changeOrigin: true,
+    secure: false,
+  }
+};
+
 export default defineConfig({
   plugins: [
     react({
@@ -373,19 +387,17 @@ export default defineConfig({
     hmr: {
       overlay: true
     },
-    proxy: {
-      '/wp-json': {
-        target: 'https://app.dataengineerhub.blog',
-        changeOrigin: true,
-        secure: false,
-      }
-    }
+    proxy: WP_JSON_PROXY
   },
 
   preview: {
     port: 4173,
     strictPort: true,
     host: true,
-    open: true
+    open: true,
+    // Mirror the dev server proxy (see WP_JSON_PROXY above): preview
+    // runs on localhost:4173, which is not in the functions.php CORS
+    // allowlist, so relative /wp-json requests must be proxied.
+    proxy: WP_JSON_PROXY
   }
 });
