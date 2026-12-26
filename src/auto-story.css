@@ -578,9 +578,9 @@ html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;colo
    .auto-story.is-story-open .auto-story-tools button{flex:1 1
    min(21%,72px)} (inlined after the bundle; equal specificity
    there forced equal 50px buttons and ellipsized Diagram). */
-.auto-story .auto-story-tools{display:flex;gap:3px;flex-wrap:nowrap;overflow:visible;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4);box-sizing:border-box;max-width:100%}
-.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10px!important;letter-spacing:-.02em;padding-left:1px!important;padding-right:1px!important;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:-.01em;cursor:pointer;min-height:44px;padding:5px 2px}
-.auto-story.is-story-open .auto-story-tools button:nth-child(1){flex-grow:5.2}.auto-story.is-story-open .auto-story-tools button:nth-child(2){flex-grow:3.3}.auto-story.is-story-open .auto-story-tools button:nth-child(3){flex-grow:4.4}.auto-story.is-story-open .auto-story-tools button:nth-child(4){flex-grow:4}.auto-story.is-story-open .auto-story-tools button:nth-child(5){flex-grow:4.5}.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex-grow:7.9}.auto-story.is-story-open .auto-story-tools button:nth-child(7){flex-grow:3.4}
+.auto-story .auto-story-tools{display:flex;gap:6px;flex-wrap:wrap;overflow:visible;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4);box-sizing:border-box;max-width:100%}
+.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 30%;min-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;letter-spacing:0;padding-left:6px!important;padding-right:6px!important;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:-.01em;cursor:pointer;min-height:44px;padding:5px 2px}
+
 @media (max-width:1179px){.auto-story .auto-story-tools button:nth-child(4){display:none}}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
@@ -668,7 +668,7 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 /* Desktop side companion: 4 + 3 in two rows (basis 22% x4, then
    Share/Diagram/Exit share row 2; Diagram widest for its label).
    Mobile grow ratios reset so rows stay even. */
-@media (min-width:1180px){.auto-story .auto-story-tools{flex-wrap:wrap}.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 22%}.auto-story.is-story-open .auto-story-tools button:nth-child(1),.auto-story.is-story-open .auto-story-tools button:nth-child(2),.auto-story.is-story-open .auto-story-tools button:nth-child(3),.auto-story.is-story-open .auto-story-tools button:nth-child(4),.auto-story.is-story-open .auto-story-tools button:nth-child(5),.auto-story.is-story-open .auto-story-tools button:nth-child(7){flex-grow:1}.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex:1.4 1 34%}}
+@media (min-width:1180px){.auto-story .auto-story-tools{flex-wrap:wrap}.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 22%}.auto-story.is-story-open .auto-story-tools button:nth-child(1),.auto-story.is-story-open .auto-story-tools button:nth-child(2),.auto-story.is-story-open .auto-story-tools button:nth-child(3),.auto-story.is-story-open .auto-story-tools button:nth-child(4),.auto-story.is-story-open .auto-story-tools button:nth-child(5),.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex:1.4 1 34%}}
 /* Reveal scale would misalign stage vs its header bar. */
 .inline-stage.story-armed{transform:translateY(14px)}
 table.inline-stage{display:block;overflow-x:auto}

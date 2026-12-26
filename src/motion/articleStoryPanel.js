@@ -425,6 +425,8 @@ export function initArticleStoryPanel(root, opts = {}) {
       return;
     }
     if (event.target.closest?.('[data-auto-story-hide],[data-auto-story-exit]')) {
+      const host = doc.querySelector('[data-living-diagram-host]');
+      if (host && host.classList.contains('is-open') && !host.hidden) toggleDiagram();
       applyMode('read', { preserve: true, write: true });
       return;
     }
