@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { safeExternalUrl } from '@/utils/safeUrl';
-import { isSpamGuestUrl } from '@/utils/guestLinkPolicy';
+import { isSpamGuestUrl, isFirstPartyFollowHref } from '@/utils/guestLinkPolicy';
 import {
   isBlogOwner,
   contributorRole,
@@ -93,7 +93,7 @@ function ContributorCard({ user, index, featured = false }) {
   const github = safeExternalUrl(user.meta?.github_url);
   const websiteRaw = safeExternalUrl(user.url);
   const website = websiteRaw && !( !owner && isSpamGuestUrl(websiteRaw)) ? websiteRaw : null;
-  const externalRel = owner ? 'noopener noreferrer' : 'nofollow noopener noreferrer';
+  const externalRel = (url) => (owner || isFirstPartyFollowHref(url) ? 'noopener noreferrer' : 'nofollow noopener noreferrer');
   const jobTitle = contributorRole(user);
   const bio = decodeHtml(user.description || (owner ? 'Data Engineer building scalable data pipelines, cloud warehouses, and modern analytics solutions.' : ''));
   const profileTo = owner ? OWNER_PROFILE_PATH : '/contributors/';
@@ -159,7 +159,7 @@ function ContributorCard({ user, index, featured = false }) {
       {/* Social + CTA */}
       <div className={`relative flex items-center gap-2 flex-wrap mt-auto pt-2 ${owner ? 'border-t border-amber-400/20' : 'border-t border-slate-700/30'} ${featured && owner ? 'md:w-full' : ''}`}>
         {linkedin && (
-          <a href={linkedin} target="_blank" rel={externalRel}
+          <a href={linkedin} target="_blank" rel={externalRel(linkedin)}
             aria-label={`${user.name} on LinkedIn`}
             className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-400 hover:text-blue-300 transition-all">
             <Linkedin className="h-3.5 w-3.5" />
@@ -167,21 +167,21 @@ function ContributorCard({ user, index, featured = false }) {
         )}
         {twitter && (
           <a href={twitter}
-            target="_blank" rel={externalRel}
+            target="_blank" rel={externalRel(twitter)}
             aria-label={`${user.name} on Twitter`}
             className="p-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 text-sky-400 hover:text-sky-300 transition-all">
             <Twitter className="h-3.5 w-3.5" />
           </a>
         )}
         {github && (
-          <a href={github} target="_blank" rel={externalRel}
+          <a href={github} target="_blank" rel={externalRel(github)}
             aria-label={`${user.name} on GitHub`}
             className="p-1.5 rounded-lg bg-slate-600/30 hover:bg-slate-600/50 border border-slate-500/30 text-gray-300 hover:text-white transition-all">
             <Github className="h-3.5 w-3.5" />
           </a>
         )}
         {website && (
-          <a href={website} target="_blank" rel={externalRel}
+          <a href={website} target="_blank" rel={externalRel(website)}
             aria-label={`${user.name}'s website`}
             className="p-1.5 rounded-lg bg-slate-600/30 hover:bg-slate-600/50 border border-slate-500/30 text-gray-300 hover:text-white transition-all">
             <Globe className="h-3.5 w-3.5" />

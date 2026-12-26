@@ -1,6 +1,8 @@
 // Guest-article outbound-link policy (owner, 26 Dec 2026): on guest
 // articles, spam links are stripped entirely and every surviving
-// external link is nofollow — guest editorial is unpaid, so links are
+// external link is nofollow — except first-party stackpile.dev links
+// (owner's own tools, exempted 26 Dec 2026, stay follow). Guest
+// editorial is unpaid, so links are
 // NOT labelled sponsored unless they were already sponsored in the
 // source or point at the guest author's own site (commercial
 // self-promotion, matching the guest-disclosure chip copy).
@@ -14,6 +16,19 @@ const SITE_HOSTS = new Set([
   'www.dataengineerhub.blog',
   'app.dataengineerhub.blog',
 ]);
+
+// First-party hosts exempt from guest nofollow (owner, 26 Dec 2026):
+// stackpile.dev companion-tool links on guest articles stay follow.
+// Exact host only — guestLinkHost strips www., so www.stackpile.dev
+// is covered but subdomains (api.stackpile.dev) and lookalikes
+// (stackpile.dev.evil.com) are not. Spam/hidden stripping still
+// applies before this exemption is consulted.
+const FIRST_PARTY_FOLLOW_HOSTS = new Set(['stackpile.dev']);
+
+/** True when a guest-article outbound link is first-party follow. */
+export function isFirstPartyFollowHref(href) {
+  return FIRST_PARTY_FOLLOW_HOSTS.has(guestLinkHost(href));
+}
 
 // Hosts confirmed as spam on a guest article and stripped on sight.
 // proaccess.me: grey-market reseller of discounted/EDU premium
@@ -77,7 +92,9 @@ export function isSpamGuestUrl(href) {
  *    kept so the sentence still reads, bare-URL anchor text dropped);
  *  - every surviving external anchor gets rel with nofollow + noopener
  *    (existing rel tokens preserved; sponsored added only for links to
- *    the author's own host, which are commercial self-promotion);
+ *    the author's own host, which are commercial self-promotion),
+ *    except first-party stackpile.dev links, which stay follow
+ *    (nofollow/sponsored/ugc tokens removed, noopener kept);
  *  - internal links are returned byte-identical.
  */
 export function cleanGuestArticleLinks(html, { authorHost = '' } = {}) {
@@ -102,9 +119,15 @@ export function cleanGuestArticleLinks(html, { authorHost = '' } = {}) {
       const tokens = new Set(
         (relMatch ? relMatch[2] : '').split(/\s+/).filter(Boolean).map((t) => t.toLowerCase())
       );
-      tokens.add('nofollow');
+      if (isFirstPartyFollowHref(href)) {
+        tokens.delete('nofollow');
+        tokens.delete('sponsored');
+        tokens.delete('ugc');
+      } else {
+        tokens.add('nofollow');
+        if (ownHost && guestLinkHost(href) === ownHost) tokens.add('sponsored');
+      }
       tokens.add('noopener');
-      if (ownHost && guestLinkHost(href) === ownHost) tokens.add('sponsored');
       const rel = ` rel="${[...tokens].join(' ')}"`;
       const cleanedAttrs = relMatch ? attrs.replace(relMatch[0], '') : attrs;
       return `<a${cleanedAttrs}${rel}>${inner}</a>`;

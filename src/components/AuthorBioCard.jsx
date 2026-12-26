@@ -6,6 +6,7 @@
 
 import { Link } from 'react-router-dom';
 import { authorCardModel, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
+import { isFirstPartyFollowHref } from '@/utils/guestLinkPolicy';
 
 const AuthorBioCard = ({ author }) => {
   const model = authorCardModel(author);
@@ -37,7 +38,7 @@ const AuthorBioCard = ({ author }) => {
             {links.map((link) => (
               <li key={link.label}>
                 {link.external ? (
-                  <a href={link.href} target="_blank" rel="nofollow noopener noreferrer">
+                  <a href={link.href} target="_blank" rel={isFirstPartyFollowHref(link.href) ? 'noopener noreferrer' : 'nofollow noopener noreferrer'}>
                     {link.label}
                   </a>
                 ) : (
