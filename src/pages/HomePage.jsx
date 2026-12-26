@@ -45,7 +45,7 @@ const TOOL_DOMAIN_LABELS = {
 };
 
 const SectionHead = ({ title, actionText, actionLink }) => (
-  <div className="mb-6 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
+  <div data-deh-reveal className="deh-sec-head mb-6 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
     <h2 className="font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px] lg:text-[42px]">
       {title}
     </h2>
@@ -85,7 +85,7 @@ const leadImage = (post) =>
 // essay is the lead so the figure can never describe a different article.
 const StreamsOffsetDiagram = () => (
   <figure
-    className="mt-7 border border-paper-600 bg-paper-50 px-5 py-5 sm:px-7"
+    data-deh-parallax className="deh-lead-diagram mt-7 border border-paper-600 bg-paper-50 px-5 py-5 sm:px-7"
     aria-label="Diagram: a source table feeds a stream; only a consuming transaction advances the stream offset"
   >
     <svg viewBox="0 0 640 150" width="100%" role="img" className="hidden text-ink sm:block">
@@ -220,7 +220,7 @@ const HomePage = () => {
           {/* Three doors: entry by intent, Articles first. No counts,
               no pricing — everything behind each door is free. */}
           <section data-home-option-a="react" id="doors" aria-label="Three ways in" className="pt-10">
-            <p className="u2-kicker">Three ways in</p>
+            <p data-deh-reveal className="u2-kicker deh-kick-rule">Three ways in</p>
             <h2 className="mb-6 mt-2 font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px] lg:text-[42px]">
               Pick a door
             </h2>
@@ -330,7 +330,7 @@ const HomePage = () => {
                   {lead.slug === 'snowflake-streams-offset-how-they-work' ? (
                     <StreamsOffsetDiagram />
                   ) : leadImage(lead) ? (
-                    <figure className="deh-lead-figure mt-7 hidden overflow-hidden border border-paper-600 bg-paper-300 lg:block">
+                    <figure data-deh-parallax className="deh-lead-figure mt-7 hidden overflow-hidden border border-paper-600 bg-paper-300 lg:block">
                       <img
                         src={leadImage(lead)}
                         alt={lead.imageAlt || ''}
@@ -370,9 +370,9 @@ const HomePage = () => {
                   return (
                     <li
                       key={post.slug}
-                      className="grid grid-cols-[44px_minmax(0,1fr)] gap-2 border-b border-paper-500 py-5 first:pt-1"
+                      className="deh-ledger-row grid grid-cols-[58px_minmax(0,1fr)] gap-2 border-b border-paper-500 py-5 first:pt-1 sm:grid-cols-[72px_minmax(0,1fr)]"
                     >
-                      <span className="font-serif text-[26px] italic leading-tight text-rust-500">
+                      <span aria-hidden="true" className="deh-ghost font-serif italic">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <div>
@@ -407,7 +407,7 @@ const HomePage = () => {
               Articles first, then Concept, Interview/Practice, Tool.
               Section fronts only — no extra article slots here. */}
           <section data-home-option-a="react" id="learn-next" aria-label="Learn next, by path" className="u2-ladder">
-            <p className="u2-kicker">Where to go next</p>
+            <p data-deh-reveal className="u2-kicker deh-kick-rule">Where to go next</p>
             <h2>Learn next, by path</h2>
             <ol>
               {[

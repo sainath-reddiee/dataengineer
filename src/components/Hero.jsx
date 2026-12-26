@@ -63,6 +63,59 @@ function retireStaticHero(heroEl) {
   }
 }
 
+// Editorial Cinema topic ticker (26 Dec 2026): real section fronts
+// only, duplicated once for the marquee loop (duplicate hidden from
+// AT and tab order). Pauses on hover/focus/touch via CSS; reduced
+// motion renders it static. Mirrored in the index.html shell.
+const TICKER_ITEMS = [
+  ['Articles', '/articles'],
+  ['Concepts', '/concepts'],
+  ['How-to guides', '/how-to'],
+  ['Glossary', '/glossary'],
+  ['Comparisons', '/compare'],
+  ['Error guides', '/errors'],
+  ['Reference', '/reference'],
+  ['Cheatsheets', '/cheatsheets'],
+  ['Tools', '/tools'],
+  ['Interview prep', '/interview-prep'],
+  ['Practice', '/practice'],
+  ['Roadmaps', '/roadmaps'],
+  ['Data Stack Weekly', '/weekly'],
+];
+
+const TopicTicker = () => {
+  const [paused, setPaused] = useState(false);
+  return (
+  <nav
+    aria-label="Browse by section"
+    data-paused={paused || undefined}
+    className="deh-ticker deh-hc-fade"
+    style={{ '--deh-hc-delay': '1180ms' }}
+  >
+    <div className="deh-ticker-track">
+      {[false, true].map((dup) => (
+        <ul key={String(dup)} aria-hidden={dup || undefined}>
+          {TICKER_ITEMS.map(([label, href]) => (
+            <li key={href}>
+              <Link to={href} tabIndex={dup ? -1 : undefined}>{label}</Link>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+    <button
+      type="button"
+      className="deh-ticker-toggle"
+      aria-pressed={paused}
+      aria-label={paused ? 'Play topic ticker' : 'Pause topic ticker'}
+      onClick={() => setPaused((v) => !v)}
+    >
+      {paused ? 'Play' : 'Pause'}
+    </button>
+  </nav>
+  );
+};
+
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale
   // dateline that then mismatches on hydration.
@@ -178,6 +231,7 @@ const Hero = () => {
           By <Link to="/about" className="font-semibold text-[#F6F1E8] underline decoration-[#5A5348] underline-offset-2 hover:text-[#E8936F]">Sainath Reddy</Link> · Data engineer
         </p>
       </div>
+      <TopicTicker />
     </section>
   );
 };

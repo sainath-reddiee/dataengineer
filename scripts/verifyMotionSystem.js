@@ -61,7 +61,7 @@ const ROUTES = { other: [['core'], 4850],
   tools: [['core', 'storyLite', 'storyHook'], 19200],
   practice: [['core', 'storyLite', 'storyHook'], 19200],
   template: [['core', 'storyLite', 'storyHook'], 19200],
-  home: [['core', 'home'], 33800],
+  home: [['core', 'home'], 36500], // 26 Dec Editorial Cinema: rule-draw reveals + lead parallax in heroMotion (+~1.9KB source, lazy home chunk only)
   article: [['core', 'article', 'storyLite', 'articleExtractor'], 72500],
   'article-diagram': [['core', 'article', 'storyLite', 'articleExtractor', 'readDiagramController', 'livingDiagram'], 132500] };
 const fileBytes = new Map();
@@ -211,7 +211,7 @@ ok('No haptics/reduce-motion settings UI; template version current');
 // third tab was display:none on mobile). Guard the APG pattern,
 // the aria restructure (no focusable inside aria-hidden), the
 // mobile all-three-visible rule, and shell parity (non-focusable
-// span tabs, same 562/518 geometry).
+// span tabs, same 500/538 geometry).
 const termJsx = read(join(root, 'src/components/TerminalIde.jsx'));
 const termCss = read(join(root, 'src/terminal.css'));
 const shell = read(join(root, 'index.html'));
@@ -279,7 +279,7 @@ for (const [re, m] of [
 if (/deh-term-tab:last-child/.test(termCss) || /deh-term-tab:last-child/.test(shell))
   fail('mobile must not hide the last tab (deh-term-tab:last-child)');
 // Shell parity: span tabs (non-focusable, no tab roles), short
-// labels present, geometry unchanged at 562/588 in both files.
+// labels present, geometry unchanged at 500/538 in both files.
 const shellTabbar = seg(shell, '<div class="deh-term-tabbar">', '<div class="deh-term-editor">');
 if (/<button|tabindex|role="tab/.test(shellTabbar))
   fail('shell tabs must stay non-focusable spans (no button/tabindex/role)');
@@ -288,7 +288,7 @@ if ((shellTabbar.match(/<span class="deh-term-tab[ "]/g) || []).length !== 3)
 for (const short of ['>orders.sql</span>', '>dag.py</span>'])
   if (!shellTabbar.includes(short)) fail(`shell tab short label missing: ${short}`);
 for (const [label, s] of [['terminal.css', termCss], ['index.html shell', shell]])
-  for (const geo of ['562px', '588px'])
+  for (const geo of ['500px', '538px'])
     if (!s.includes(geo)) fail(`${label}: reserved geometry ${geo} missing`);
 ok('Terminal tabs: real buttons, APG pattern, aria restructure, shell parity');
 // 7. Read+Diagram wiring (Story removal, 26 Dec 2026): extractor

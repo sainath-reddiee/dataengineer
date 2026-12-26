@@ -131,3 +131,50 @@ html.deh-hero-cinema .deh-hc-fade {
     transition: none !important;
   }
 }
+
+/* ---- Editorial Cinema (homepage C, 26 Dec 2026) ----
+   Ticker, section rule draws, ghost numerals, lead parallax.
+   Final state is natural state; JS arms reveals/parallax only,
+   reduced motion is instant/static, transform/opacity only. */
+.deh-ticker{position:relative;z-index:2;overflow:hidden;height:52px;margin-top:34px;border-top:1px solid rgba(246,241,232,.18);background:rgba(246,241,232,.03)}
+.deh-ticker::before,.deh-ticker::after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
+.deh-ticker::before{left:0;background:linear-gradient(90deg,var(--u2-cover,#1B1A17),transparent)}
+.deh-ticker::after{right:0;background:linear-gradient(-90deg,var(--u2-cover,#1B1A17),transparent)}
+.deh-ticker-track{display:flex;width:max-content;will-change:transform;animation:deh-ticker-marquee 38s linear infinite;animation-delay:calc(-1 * var(--deh-hc-offset,0ms))}
+.deh-ticker:hover .deh-ticker-track,.deh-ticker:focus-within .deh-ticker-track,.deh-ticker:active .deh-ticker-track{animation-play-state:paused}
+@keyframes deh-ticker-marquee{to{transform:translateX(-50%)}}
+.deh-ticker ul{display:flex;margin:0;padding:0;list-style:none}
+.deh-ticker li{display:flex;align-items:center;gap:24px;padding:0 12px 0 24px;white-space:nowrap}
+.deh-ticker li::after{content:"◆";font-size:7px;color:#E8936F}
+.deh-ticker a{display:inline-flex;align-items:center;min-height:44px;font-family:Georgia,'Source Serif 4',serif;font-size:16px;color:#E8E0D2;text-decoration:none}
+.deh-ticker a:hover{color:#E8936F;font-style:italic}
+.deh-ticker a:focus-visible{outline:3px solid #E8936F;outline-offset:-3px}
+.deh-sec-head{position:relative}
+.deh-sec-head::after{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:#B4441F;transform:scaleX(0);transform-origin:0 50%}
+html.dark .deh-sec-head::after{background:#E8936F}
+.deh-kick-rule{position:relative;padding-bottom:8px}
+.deh-kick-rule::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:2px;background:#B4441F;transform:scaleX(0);transform-origin:0 50%}
+html.dark .deh-kick-rule::after{background:#E8936F}
+.deh-rv-armed{opacity:0;transform:translateY(22px);transition:opacity 750ms ease,transform 750ms cubic-bezier(.22,1,.36,1)}
+.deh-rv-armed.deh-rv-in{opacity:1;transform:translateY(0)}
+.deh-rv-armed::after{transition:transform 900ms cubic-bezier(.22,1,.36,1) 120ms}
+.deh-rv-armed.deh-rv-in::after{transform:scaleX(1)}
+.deh-ghost{font-size:clamp(40px,6vw,62px);line-height:.95;color:transparent;-webkit-text-stroke:1.5px #C4B096;transition:color .35s ease,-webkit-text-stroke-color .35s ease,transform .4s cubic-bezier(.22,1,.36,1)}
+html.dark .deh-ghost{-webkit-text-stroke-color:#6E6252}
+.deh-ledger-row:hover .deh-ghost,.deh-ledger-row:focus-within .deh-ghost{color:#B4441F;-webkit-text-stroke-color:#B4441F;transform:translateX(5px) rotate(-2deg)}
+html.dark .deh-ledger-row:hover .deh-ghost,html.dark .deh-ledger-row:focus-within .deh-ghost{color:#E8936F;-webkit-text-stroke-color:#E8936F}
+@supports not (-webkit-text-stroke:1px black){.deh-ghost{color:#B4441F}}
+.deh-lead-figure img{transform:scale(1.09) translateY(var(--deh-px,0px));will-change:transform}
+.deh-lead-diagram svg{transform:translateY(calc(var(--deh-px,0px)/2));will-change:transform}
+@media (prefers-reduced-motion:reduce){
+  .deh-ticker-track{animation:none!important}
+  .deh-rv-armed{opacity:1!important;transform:none!important;transition:none!important}
+  .deh-rv-armed::after{transform:scaleX(1);transition:none!important}
+  .deh-ghost{transition:none}
+  .deh-lead-figure img,.deh-lead-diagram svg{transform:none!important}
+}
+
+.deh-ticker[data-paused] .deh-ticker-track{animation-play-state:paused}
+.deh-ticker-toggle{position:absolute;right:0;top:0;z-index:3;height:52px;min-width:64px;padding:0 12px;border:0;border-left:1px solid rgba(246,241,232,.18);background:var(--u2-cover,#1B1A17);color:#E8E0D2;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.deh-ticker-toggle:hover{color:#E8936F}
+.deh-ticker-toggle:focus-visible{outline:3px solid #E8936F;outline-offset:-3px}

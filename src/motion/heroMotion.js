@@ -241,15 +241,61 @@ function initStagger() {
   };
 }
 
+// Editorial Cinema: rule-draw reveals + lead parallax (JS-armed,
+// transform/opacity only, IO once, failsafe, +-14px rAF passive).
+function initCinemaSections() {
+  const heads = [...document.querySelectorAll('[data-deh-reveal]')];
+  heads.forEach((el) => el.classList.add('deh-rv-armed'));
+  const reveal = (el) => el.classList.add('deh-rv-in');
+  let io = null;
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { heads.forEach((h) => { if (h.getBoundingClientRect().top < window.innerHeight) reveal(h); }); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    heads.forEach((el) => io.observe(el));
+  } else heads.forEach(reveal);
+  const timer = window.setTimeout(() => heads.forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) reveal(el);
+  }), 2600);
+  const px = [...document.querySelectorAll('[data-deh-parallax]')];
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const vh = window.innerHeight || 1;
+    for (const el of px) {
+      const r = el.getBoundingClientRect();
+      const y = Math.max(-14, Math.min(14, -((r.top + r.height / 2 - vh / 2) / vh) * 28));
+      el.style.setProperty('--deh-px', `${y.toFixed(1)}px`);
+    }
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  if (px.length) {
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  }
+  return () => {
+    io?.disconnect();
+    window.clearTimeout(timer);
+    if (raf) cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    heads.forEach((el) => el.classList.remove('deh-rv-armed', 'deh-rv-in'));
+    px.forEach((el) => el.style.removeProperty('--deh-px'));
+  };
+}
+
 export function initHeroMotion(hero) {
   if (!hero || typeof window === 'undefined') return () => {};
   syncCinema();
   if (reducedMotion()) return () => {}; // instant final state, silently
   const stopPackets = initPackets(hero);
   const stopStagger = initStagger();
+  const stopCinema = initCinemaSections();
   return () => {
     stopPackets();
     stopStagger();
+    stopCinema();
   };
 }
 

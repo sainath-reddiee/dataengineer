@@ -8,17 +8,17 @@
    no-JS, reduced motion, save-data). JS only replays a tab's run
    inside the reserved box. Geometry is exact at every breakpoint so
    the slot, the IDE and the shell are the same height (CLS 0):
-   desktop 40+44+168+(32+245+1 pane border)+30 = 560px + 2px IDE
-   border = 562px; mobile wrapped output 36+44+152+(30+293+1)+30 = 586 + 2 = 588px.
+   Editorial Cinema compact (26 Dec 2026): desktop 32+44+144+(32+219+1 pane border)+26 = 498px + 2px IDE
+   border = 500px; mobile wrapped output 32+44+134+(30+269+1)+26 = 536 + 2 = 538px.
    The editor is the flex absorber, so any sub-pixel rounding lands
    there instead of opening a gap above the pane. Copy overlays the
    tab bar, Run overlays the pane head; neither takes layout space. */
 
 .deh-term-slot {
-  --term-h: 562px;
-  --term-title: 40px;
-  --term-editor: 168px;
-  --term-run-top: 247px;
+  --term-h: 500px;
+  --term-title: 32px;
+  --term-editor: 144px;
+  --term-run-top: 215px;
   --term-ide: #FFFAF0;
   --term-bar: #F3EAD9;
   --term-line: #E9DDC7;
@@ -34,7 +34,7 @@
   position: relative;
   max-width: 920px;
   height: var(--term-h);
-  margin: 36px auto 28px;
+  margin: 24px auto 20px;
   text-align: left;
 }
 /* Dark cover: the IDE stays cream for pop against the near-black
@@ -197,7 +197,7 @@ button.deh-term-run { cursor: pointer; }
 .deh-term-editor {
   flex: 1 1 var(--term-editor); min-height: 0;
   display: flex;
-  font-size: 13px; line-height: 20px; color: var(--term-code);
+  font-size: 13px; line-height: 18px; color: var(--term-code);
   touch-action: pan-y;
 }
 .deh-term-editor:focus-visible {
@@ -205,14 +205,14 @@ button.deh-term-run { cursor: pointer; }
 }
 .deh-term-gutter {
   flex: none; width: 44px;
-  padding: 14px 12px 0 0;
+  padding: 9px 12px 0 0;
   text-align: right; font-size: 12px; color: var(--term-muted);
   opacity: 0.6; user-select: none;
   border-right: 1px solid var(--term-line);
 }
 .deh-term-code {
   flex: 1; min-width: 0;
-  padding: 14px 18px 0;
+  padding: 9px 18px 0;
   overflow: hidden;
 }
 .deh-term-code-line {
@@ -262,11 +262,11 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .deh-term-body {
-  height: 245px;
-  padding: 5px 16px;
+  height: 219px;
+  padding: 5px 16px 4px;
   overflow-x: hidden; overflow-y: auto;
   scrollbar-width: thin; touch-action: pan-y;
-  font-size: 12.5px; line-height: 19.5px; color: var(--term-code);
+  font-size: 12.5px; line-height: 17.5px; color: var(--term-code);
 }
 .deh-term-line {
   white-space: pre-wrap; overflow-wrap: anywhere;
@@ -292,7 +292,7 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
 
 /* status bar */
 .deh-term-status {
-  flex: none; height: 30px;
+  flex: none; height: 26px;
   display: flex; align-items: center; gap: 16px;
   padding: 0 14px;
   background: #B4441F; color: #FFF3E6;
@@ -320,9 +320,9 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
 /* mobile: wrapped output reserved worst tab (588) */
 @media (max-width: 640px) {
   .deh-term-slot {
-    --term-h: 588px; --term-title: 36px;
-    --term-editor: 152px; --term-run-top: 226px;
-    margin-top: 30px;
+    --term-h: 538px; --term-title: 32px;
+    --term-editor: 134px; --term-run-top: 204px;
+    margin-top: 22px;
   }
   /* All three tabs stay visible: short labels, flex shares sized
      to label length (pipeline.py / orders.sql / dag.py), centred.
@@ -338,17 +338,17 @@ html.dark .deh-term-slot .deh-term-pane { background: #F3E7CC; }
   .deh-term-tab-short { display: inline; }
   .deh-term-copy { min-width: 44px; padding: 6px 9px; }
   .deh-term-copy-lbl { display: none; }
-  .deh-term-editor { font-size: 12px; line-height: 18px; }
-  .deh-term-gutter { width: 36px; padding-top: 13px; }
-  .deh-term-code { padding: 13px 12px 0; }
+  .deh-term-editor { font-size: 12px; line-height: 16.5px; }
+  .deh-term-gutter { width: 36px; padding-top: 9px; }
+  .deh-term-code { padding: 9px 12px 0; }
   .deh-term-head { height: 30px; padding-right: 86px; }
   /* Note + Run + Terminal cannot share a phone-width head; the
      status bar already carries the per-tab result. */
   .deh-term-head-note { display: none; }
   .deh-term-run { min-width: 66px; padding: 6px 9px; }
   .deh-term-body {
-    height: 293px; padding: 6px 12px;
-    font-size: 11px; line-height: 17.5px;
+    height: 269px; padding: 6px 12px 7px;
+    font-size: 11px; line-height: 16px;
   }
   /* Branch + stack label + Ln/UTF-8 go; tighter gap/font so the
      per-tab result and language never clip. */
