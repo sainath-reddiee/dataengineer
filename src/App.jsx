@@ -9,6 +9,7 @@ import { recordReferralIfAny } from '@/utils/aiReferralTracker';
 import { recordEngagementRoute, bootstrapEngagementListeners } from '@/utils/engagementTracker';
 import { useApiDebugger } from '@/hooks/useApiDebugger';
 import CookieConsent from '@/components/CookieConsent';
+import FocusReader from '@/components/FocusReader';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 // Lazy load pages for code splitting.
 // ArticlePage is eagerly imported so AdSense human reviewers never see
@@ -529,6 +530,7 @@ function App() {
   return (
     <ErrorBoundary>
       <MobileOptimization />
+      <FocusReader />
       <RouteChangeTracker onRouteChange={setRouteAnnouncement} />
       <div
         role="status"

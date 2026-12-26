@@ -8,7 +8,7 @@ const roots=['articles','how-to','compare','concepts','glossary','cheatsheets','
 let pages=0,beats=0,bars=0,orphanBars=0,stagePages=0;
 const walk=d=>{if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name==='index.html'){const h=fs.readFileSync(f,'utf8');pages++;beats+=(h.match(/<div[^>]*data-inline-beat|inline-beat-title/g)||[]).length;const bs=[...h.matchAll(/data-inline-bar/g)];bars+=bs.length;if(bs.length)stagePages++;
  // orphan: bar not immediately followed (after </span>) by element with data-inline-stage
- for(const m of h.matchAll(/data-inline-bar="(\d+)"[\s\S]*?<\/span>\s*<([a-z0-9]+)([^>]*)>/gi)){if(!/data-inline-stage/.test(m[3]))orphanBars++;}}}};
+ for(const m of h.matchAll(/data-inline-bar="(\d+)">(?:<span[^>]*>[\s\S]*?<\/span>)?[\s\S]*?<\/span>\s*<([a-z0-9]+)([^>]*)>/gi)){if(!/data-inline-stage/.test(m[3]))orphanBars++;}}}};
 const byRoot={};for(const r of roots){const b={pages,beats,bars,orphanBars};walk(path.join(DIST,r));byRoot[r]={pages:pages-b.pages,beats:beats-b.beats,bars:bars-b.bars,orphans:orphanBars-b.orphanBars};}
 console.log('census by type:',JSON.stringify(byRoot));
 ok(beats===0,`census ${pages} pages: 0 beat/duplicate cards (got ${beats})`);

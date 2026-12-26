@@ -16,7 +16,7 @@ const Breadcrumbs = ({ breadcrumbs, className = '' }) => {
                     const isLast = index === breadcrumbs.length - 1;
 
                     return (
-                        <li key={crumb.url} className="flex min-w-0 max-w-full flex-nowrap items-center">
+                        <li key={crumb.url} className={`min-w-0 max-w-full flex-nowrap items-center ${isLast ? 'hidden sm:flex' : 'flex'}`}>
                             {index > 0 && <span className="mx-2 text-ink-faint" aria-hidden="true">/</span>}
 
                             {isLast ? (

@@ -62,11 +62,13 @@ export function stripAutoStory(html) {
   return String(html || '')
     .replace(/<script\b[^>]*\bdata-deh-boot-shell\b[^>]*>[\s\S]*?<\/script>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-inline-beat\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
-    .replace(/<span\b[^>]*\bdata-inline-bar\b[^>]*>[\s\S]*?<\/span>\s*/gi, '')
+    // Bar contains a nested label span: match through its buttons
+    // to the bar's own close, not the label's (duplicate bars).
+    .replace(/<span\b[^>]*\bdata-inline-bar\b[^>]*>(?:<span\b[^>]*>[\s\S]*?<\/span>)?[\s\S]*?<\/span>\s*/gi, '')
     .replace(/<div\b[^>]*\bdata-auto-mode-bar\b[^>]*>[\s\S]*?<\/div>\s*/gi, '')
     .replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>[\s\S]*?<\/section>\s*/gi, '')
     .replace(/<aside\b[^>]*\bdata-auto-story\b[^>]*>[\s\S]*?<\/aside>\s*/gi, '')
-    .replace(/\sdata-(?:auto-story-(?:stage|kind|heading)|inline-stage)\s*=\s*["'][^"']*["']/gi, '');
+    .replace(/\sdata-(?:auto-story-(?:stage|kind|heading)|inline-(?:stage|chapter))\s*=\s*["'][^"']*["']/gi, '');
 }
 
 /** Sanitise a stage clone: no ids/interactive/handlers/styles; links unwrap. */
@@ -325,9 +327,16 @@ export function extractAutoStory(html, opts = {}) {
  * 26 Dec. Inline stage only for a real distinct artifact
  * (code/table/figure/list/numbers). html must be story.sourceHtml.
  */
-const stageBarHtml = (n) => `<span class="inline-stage-bar" data-inline-bar="${n}">Stage ${pad2(n)}`
-  + '<button type="button" data-inline-replay>Replay</button>'
-  + '<button type="button" data-inline-zoom>Zoom</button></span>';
+// Inline stage only for a real distinct artifact. List/numbers
+// chapters keep their stage for the Diagram, but boxing a prose
+// paragraph or a plain list in a generic Stage card is the
+// template filler the owner rejected (26 Dec census: 106 numbers
+// prose stages median 75 words + 186 list stages of 1,146 bars).
+export const INLINE_STAGE_KINDS = new Set(['code', 'table', 'figure']);
+const stageBarHtml = (seq, kind) => `<span class="inline-stage-bar" data-inline-bar="${seq}">`
+  + `<span class="inline-stage-label">${autoStoryKindLabel(kind)} · ${pad2(seq)}</span>`
+  + '<button type="button" data-inline-replay aria-label="Replay stage animation">↻ Replay</button>'
+  + '<button type="button" data-inline-zoom aria-label="Zoom stage">⤢ Zoom</button></span>';
 
 export function tagAutoStoryArtifacts(html, story) {
   if (!story || !Array.isArray(story.chapters)) return stripAutoStory(html);
@@ -336,17 +345,23 @@ export function tagAutoStoryArtifacts(html, story) {
   if (!active) return stripAutoStory(html);
   const base = source || active.sourceHtml;
   const inserts = [];
+  // Sequential inline numbering: chapter numbers left gaps
+  // (220/322 articles, first stage often "Stage 03") which read
+  // as missing/broken stages. Inline stages count 01..N.
+  let seq = 0;
   for (const chapter of active.chapters) {
     inserts.push([chapter.headingOffset + 3, ` data-auto-story-heading="${chapter.number}"`]);
-    if (chapter.stage.tagOffset >= 0) {
+    if (chapter.stage.tagOffset >= 0 && INLINE_STAGE_KINDS.has(chapter.stage.kind)) {
+      seq += 1;
       const at = chapter.stage.tagOffset;
       const tagEnd = base.indexOf('>', at);
       const tagName = (base.slice(at + 1, tagEnd).match(/^[a-z][a-z0-9-]*/i) || [''])[0];
-      inserts.push([at, stageBarHtml(chapter.number)]);
+      inserts.push([at, stageBarHtml(seq, chapter.stage.kind)]);
       inserts.push([at + 1 + tagName.length,
-        ` data-auto-story-stage="${chapter.number}" data-inline-stage="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
+        ` data-auto-story-stage="${chapter.number}" data-inline-stage="${seq}" data-inline-chapter="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
     }
-    // else: prose-only chapter — clean magazine heading, no card.
+    // else: prose/list/numbers chapter — clean magazine heading,
+    // no generic card, no duplicated prose.
   }
   let out = base;
   for (const [at, text] of inserts.sort((a, b) => b[0] - a[0])) {

@@ -63,7 +63,7 @@ const ROUTES = { other: [['core'], 4850],
   template: [['core', 'storyLite', 'storyHook'], 19200],
   home: [['core', 'home'], 36500], // 26 Dec Editorial Cinema: rule-draw reveals + lead parallax in heroMotion (+~1.9KB source, lazy home chunk only)
   article: [['core', 'article', 'storyLite', 'articleExtractor'], 72500],
-  'article-diagram': [['core', 'article', 'storyLite', 'articleExtractor', 'readDiagramController', 'livingDiagram'], 132500] };
+  'article-diagram': [['core', 'article', 'storyLite', 'articleExtractor', 'readDiagramController', 'livingDiagram'], 133500] }; // 26 Dec: delegated Replay/Zoom taps + duplicate-bar dedupe + early-tap queue in controller (lazy article chunk only)
 const fileBytes = new Map();
 const bucketFiles = {};
 for (const [bucket, files] of Object.entries(BUCKETS)) {

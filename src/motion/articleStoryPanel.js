@@ -222,7 +222,13 @@ export function initArticleStoryPanel(root, opts = {}) {
 
   // Legacy cached beat cards duplicate heading+prose: remove, never enhance.
   $$(doc, '[data-inline-beat], .inline-beat').forEach((n) => n.remove());
-  const inlineStages = $$(doc, '[data-inline-stage]');
+  // Inline stages: ONE delegated document handler, never per-button
+  // listeners. React/WP hydration can replace the article body
+  // after this engine inits; per-button handlers died with the old
+  // nodes and Replay/Zoom went dead on the owner's phone (26 Dec).
+  // Delegation resolves bar->stage at tap time, so swapped-in
+  // stages work with no re-init. Legacy list/numbers stages (old
+  // cached HTML) lose their generic bar in place.
   const stageIO = typeof IntersectionObserver !== 'undefined' && !motionOff()
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -234,35 +240,131 @@ export function initArticleStoryPanel(root, opts = {}) {
       }, { threshold: 0, rootMargin: '0px 0px -10% 0px' })
     : null;
   const inlineBars = [];
-  for (const stage of inlineStages) {
+  const INLINE_KINDS = new Set(['code', 'table', 'figure']);
+  function armStage(stage) {
+    if (!INLINE_KINDS.has(stage.dataset.autoStoryKind)) {
+      const prev = stage.previousElementSibling;
+      if (prev?.hasAttribute('data-inline-bar')) prev.remove();
+      stage.removeAttribute('data-inline-stage');
+      stage.classList.remove('inline-stage', 'stage-armed');
+      return;
+    }
     stage.classList.add('inline-stage');
-    let barEl = stage.querySelector?.(':scope > [data-inline-bar]')
-      || stage.previousElementSibling;
+    let barEl = stage.previousElementSibling;
+    if (!barEl?.hasAttribute('data-inline-bar')) {
+      // A wrapper/hydration swap may have moved the stage away
+      // from its baked bar: reuse that bar (move it flush)
+      // instead of minting a duplicate and orphaning the old one.
+      const existing = doc.querySelector(
+        `[data-inline-bar="${stage.dataset.inlineStage}"]`);
+      if (existing) {
+        stage.before(existing);
+        barEl = existing;
+      }
+    }
     if (!barEl?.hasAttribute('data-inline-bar')) {
       barEl = doc.createElement('span');
       barEl.className = 'inline-stage-bar';
       barEl.dataset.inlineBar = stage.dataset.inlineStage || '';
-      barEl.textContent = `Stage ${pad2(Number(stage.dataset.inlineStage) || 0)}`;
-      barEl.insertAdjacentHTML('beforeend',
-        '<button type="button" data-inline-replay>↻ Replay</button>'
-        + '<button type="button" data-inline-zoom>⤢ Zoom</button>');
+      barEl.innerHTML = `<span class="inline-stage-label">${KIND_LABEL[stage.dataset.autoStoryKind] || 'Stage'} · ${pad2(Number(stage.dataset.inlineStage) || 0)}</span>`
+        + '<button type="button" data-inline-replay aria-label="Replay stage animation">↻ Replay</button>'
+        + '<button type="button" data-inline-zoom aria-label="Zoom stage">⤢ Zoom</button>';
       stage.before(barEl);
       inlineBars.push(barEl); // only engine-created bars are cleaned up
     }
-    barEl.querySelector('[data-inline-replay]')?.addEventListener('click', () => {
-      stage.classList.remove('is-inview');
-      void stage.offsetHeight;
-      requestAnimationFrame(() => requestAnimationFrame(
-        () => stage.classList.add('is-inview')));
-    });
-    const inlineZoomBtn = barEl.querySelector('[data-inline-zoom]');
-    inlineZoomBtn?.addEventListener('click', () => {
-      const n = Number(stage.dataset.inlineStage) || current;
-      openZoom(stage, inlineZoomBtn, headingText(n));
-    });
-    if (stageIO) { stage.classList.add('stage-armed'); stageIO.observe(stage); }
-    else stage.classList.add('is-inview');
+    if (!stage.dataset.stageArmed) {
+      stage.dataset.stageArmed = '1';
+      if (stageIO && !stage.classList.contains('is-inview')) {
+        stage.classList.add('stage-armed');
+        stageIO.observe(stage);
+      } else stage.classList.add('is-inview');
+    }
   }
+  function scanStages() {
+    $$(doc, '[data-inline-stage]').forEach(armStage);
+    // Dedupe: one bar per stage sequence; orphans (not flush
+    // before a stage) are dead chrome — remove them.
+    const seen = new Set();
+    for (const barEl of $$(doc, '[data-inline-bar]')) {
+      const key = barEl.dataset.inlineBar;
+      const flush = barEl.nextElementSibling?.hasAttribute('data-inline-stage');
+      if (!flush || seen.has(key)) { barEl.remove(); continue; }
+      seen.add(key);
+    }
+  }
+  scanStages();
+  // Body swaps (hydration, SPA hops) bring fresh stages: arm them.
+  let scanQueued = false;
+  const stageMO = typeof MutationObserver !== 'undefined'
+    ? new MutationObserver(() => {
+        if (scanQueued || destroyed) return;
+        scanQueued = true;
+        requestAnimationFrame(() => { scanQueued = false; if (!destroyed) scanStages(); });
+      })
+    : null;
+  stageMO?.observe(doc.body, { childList: true, subtree: true });
+
+  function replayStage(stage, btn) {
+    // Visible restart for every kind: drop final state, force
+    // reflow, re-add next frame; button shows progress so a tap
+    // never looks dead even under reduced motion.
+    stage.classList.add('inline-stage', 'stage-armed');
+    stage.classList.remove('is-inview');
+    stage.classList.add('is-replaying');
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.replayLabel = btn.textContent;
+      btn.textContent = '↻ Replaying…';
+    }
+    void stage.offsetHeight;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      stage.classList.add('is-inview');
+      setTimeout(() => {
+        stage.classList.remove('is-replaying');
+        if (btn?.isConnected) {
+          btn.disabled = false;
+          btn.textContent = btn.dataset.replayLabel || '↻ Replay';
+        }
+      }, motionOff() ? 60 : 750);
+    }));
+  }
+  function stageForButton(btn) {
+    const barEl = btn.closest('[data-inline-bar]');
+    let stage = barEl?.nextElementSibling;
+    if (stage && !stage.hasAttribute('data-inline-stage')) {
+      stage = barEl.parentElement?.querySelector(
+        `[data-inline-stage="${barEl.dataset.inlineBar}"]`);
+    }
+    return stage || null;
+  }
+  function onStageTap(e) {
+    const t = e.target?.closest ? e.target : null;
+    if (!t || destroyed) return;
+    const replayBtn = t.closest('[data-inline-replay]');
+    const zoomBtn = replayBtn ? null : t.closest('[data-inline-zoom]');
+    if (!replayBtn && !zoomBtn) return;
+    const stage = stageForButton(replayBtn || zoomBtn);
+    if (!stage) return;
+    e.preventDefault();
+    if (replayBtn) replayStage(stage, replayBtn);
+    else {
+      const n = Number(stage.dataset.inlineChapter
+        || stage.dataset.autoStoryStage) || current;
+      openZoom(stage, zoomBtn, headingText(n));
+    }
+  }
+  doc.addEventListener('click', onStageTap);
+  // Pre-engine tap queued by the head bootstrap (SSG shell buttons
+  // are visible before this lazy chunk loads): honour it now.
+  try {
+    const queued = window.__dehStageTap;
+    if (queued) {
+      window.__dehStageTap = null;
+      const btn = $$(doc, queued.action === 'zoom'
+        ? '[data-inline-zoom]' : '[data-inline-replay]')[queued.index || 0];
+      if (btn) btn.click();
+    }
+  } catch { /* queue is best-effort */ }
 
   // ---- Living Diagram toggle: queue + parity ----
   // Rapid taps flip `diagramDesired` synchronously and paint
@@ -569,8 +671,13 @@ export function initArticleStoryPanel(root, opts = {}) {
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('hashchange', onHashChange);
     stageIO?.disconnect();
+    stageMO?.disconnect();
+    doc.removeEventListener('click', onStageTap);
     for (const barEl of inlineBars) barEl.remove();
-    for (const stage of inlineStages) stage.classList.remove('inline-stage', 'stage-armed', 'is-inview');
+    for (const stage of $$(doc, '[data-inline-stage]')) {
+      stage.classList.remove('inline-stage', 'stage-armed', 'is-inview', 'is-replaying');
+      delete stage.dataset.stageArmed;
+    }
     closeZoom(false);
     doc.body.classList.remove('deh-story-mode', 'deh-diagram-open');
     doc.documentElement.classList.remove('deh-boot-story', 'deh-boot-diagram');

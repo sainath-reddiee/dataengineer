@@ -48,6 +48,8 @@ html.js .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);back
 /* is-on must outrank the strengthened bases above/below, or the
    ON toggle loses its rust fill (parity defect). */
 html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
+/* Diagram open: only Diagram reads active; Read stays the way back. */
+body.deh-diagram-open .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1b1a17)}
 .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
@@ -55,7 +57,8 @@ html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;colo
 /* Inline stage: dark bar is a sibling BEFORE the artifact (baked by
    the extractor, space reserved); artifact card joins flush below. */
 .inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
-.inline-stage-bar[data-inline-bar] button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:0}
+.inline-stage-bar .inline-stage-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inline-stage-bar[data-inline-bar] button{flex:none;height:44px;min-height:44px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:0}
 .inline-stage-bar button+button{margin-left:0}
 html:not(.js) .inline-stage-bar button{display:none}
 .inline-stage,[data-inline-stage]{position:relative;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);overflow-x:auto}
@@ -136,7 +139,7 @@ html.deh-boot-diagram .living-diagram-host:empty{
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line,
 .inline-stage.is-inview[data-auto-story-kind="code"] > pre,
 .inline-stage.is-inview[data-auto-story-kind="figure"] :is(img,svg,video,figcaption),
-.inline-stage.is-inview[data-auto-story-kind="numbers"]{
+.inline-stage.is-inview[data-auto-story-kind="table"]{
   animation:inline-stage-enter .55s cubic-bezier(.22,1,.36,1) both;
 }
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(2){animation-delay:.06s}
@@ -146,9 +149,11 @@ html.deh-boot-diagram .living-diagram-host:empty{
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(n+6){animation-delay:.3s}
 @media (prefers-reduced-motion:reduce){
   .inline-stage.is-inview :is(pre,img,svg,video,figcaption,.article-code-line),
-  .inline-stage.is-inview[data-auto-story-kind="numbers"]{animation:none!important}
+  .inline-stage.is-inview[data-auto-story-kind="table"]{animation:none!important}
 }
 
+.inline-stage-bar button:disabled{opacity:.75;cursor:wait}
+.inline-stage.is-replaying{outline:2px solid rgba(163,61,23,.45);outline-offset:2px}
 /* Coarse pointers: mode/inline controls are 44px tap targets. */
 @media (pointer:coarse){
   .inline-stage-bar[data-inline-bar] button{height:44px;min-height:44px;padding:0 14px}
