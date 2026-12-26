@@ -5,8 +5,29 @@
       "title": "Data Stack Weekly #2: Inventory Is Not Authority",
       "excerpt": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.",
       "date": "2026-12-25T19:30:00",
-      "category": "Articles",
-      "tags": [],
+      "category": "dbt",
+      "tags": [
+        {
+          "slug": "data-stack-weekly",
+          "name": "Data Stack Weekly"
+        },
+        {
+          "slug": "data-engineering-2",
+          "name": "Data Engineering"
+        },
+        {
+          "slug": "snowflake",
+          "name": "Snowflake"
+        },
+        {
+          "slug": "dbt",
+          "name": "dbt"
+        },
+        {
+          "slug": "airflow",
+          "name": "Airflow"
+        }
+      ],
       "image": "https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-featured.svg",
       "imageAlt": "",
       "author": "Sainath Reddy",
@@ -454,7 +475,7 @@
       "readTime": "10 min read"
     }
   ],
-  "generatedAt": "2026-12-25T14:02:18.461Z",
+  "generatedAt": "2026-12-26T12:57:56.901Z",
   "articles": 314,
   "reference": {
     "concepts": 101,
@@ -497,9 +518,9 @@
     }
   ],
   "latestWeekly": {
-    "slug": "data-stack-weekly-1-airflow-snowflake-dbt",
-    "title": "Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models",
-    "issue": 1,
-    "href": "/articles/data-stack-weekly-1-airflow-snowflake-dbt"
+    "slug": "data-stack-weekly-2-inventory-is-not-authority",
+    "title": "Data Stack Weekly #2: Inventory Is Not Authority",
+    "issue": 2,
+    "href": "/articles/data-stack-weekly-2-inventory-is-not-authority"
   }
 }

@@ -99,41 +99,32 @@ ok('no stale hero tagline', !/written from real incidents, not vendor docs/i.tes
 const headingCount = (label) =>
   count(new RegExp(`<h2[^>]*>\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h2>`, 'gi'), html);
 for (const label of ['Lead article', 'Latest articles',
-  'What changed in the data stack this week', 'Reference library', 'Tools']) {
+  'What changed in the data stack this week', 'Tools', 'Find your way in']) {
   ok(`heading "${label}" once`, headingCount(label) === 1, `${headingCount(label)}x`);
 }
-const order = ['Lead article', 'Latest articles',
-  'What changed in the data stack this week', 'Reference library',
-  'Browse all tools', 'One email on Friday'];
+const order = state === 'prerendered'
+  ? ['Lead article', 'Latest articles',
+    'What changed in the data stack this week', 'One email on Friday',
+    'Browse all tools', 'Find your way in']
+  : ['Lead article', 'Latest articles', 'Find your way in',
+    'What changed in the data stack this week', 'Browse all tools',
+    'One email on Friday'];
 const idx = order.map((s) => text.indexOf(s));
 ok('Option A sections present in order',
   idx.every((v, i) => v > -1 && (i === 0 || v > idx[i - 1])), idx.join(','));
 ok('old prerender-only blocks gone', !/Topics & reference hubs|About the author/.test(text));
 
-// --- Three doors + what's-free (24 Dec 2026, beat-DataLane) ---------------
-// Doors enter by intent, Articles first, before the lead article.
-// What's-free states the boundary with no pricing and no Pro tier.
-ok('heading "Pick a door" once', headingCount('Pick a door') === 1,
-  `${headingCount('Pick a door')}x`);
+// --- Chip directory + trust strip (26 Dec 2026, crisp SaaS A) -------------
+ok('old directory blocks gone', !/Pick a door|Learn next, by path|Pillars & practice|Reference library/.test(text));
 ok('heading "What\'s free here" once', headingCount("What's free here") === 1,
   `${headingCount("What's free here")}x`);
-// 'Start with the articles' is also the hero CTA (shell + React, before the
-// doors section) — search door labels after the 'Pick a door' heading.
-const doorAt = text.indexOf('Pick a door');
-const doorIdx = ['Pick a door', 'Start with the articles',
-  'Follow a roadmap by role', 'Practice a little, daily', 'Lead article']
-  .map((s, i) => (i === 0 ? doorAt : text.indexOf(s, doorAt)));
-ok('three doors in order before lead article',
-  doorIdx.every((v, i) => v > -1 && (i === 0 || v > doorIdx[i - 1])),
-  doorIdx.join(','));
-for (const href of ['/articles', '/roadmaps', '/practice']) {
-  ok(`door link ${href} present`,
+for (const href of ['/articles', '/roadmaps', '/practice', '/concepts', '/interview-prep', '/tools']) {
+  ok(`directory link ${href} present`,
     new RegExp(`href="[^"]*${href}/?"`).test(html));
 }
 const freeIdx = text.indexOf("What's free here");
-const letterIdx = text.indexOf('One email on Friday');
-ok("what's-free before newsletter block",
-  freeIdx > -1 && letterIdx > freeIdx, `${freeIdx},${letterIdx}`);
+const dirIdx = text.indexOf('Find your way in');
+ok("trust strip after directory", dirIdx > -1 && freeIdx > dirIdx, `${dirIdx},${freeIdx}`);
 const freeText = sectionText("What's free here");
 ok("what's-free section found", freeText.length > 0);
 ok("what's-free: no pricing, no Pro tier",
@@ -149,9 +140,11 @@ ok('no category-grouped seo-articles block', !/class="[^"]*\bseo-articles\b/.tes
 // title (or listing extra articles) fails here by design — dedupe there.
 // Batch B pillars block (2 deliberate article inbound links) is excluded
 // from the Option A lead+ledger census; asserted present separately below.
-const pillarsBlock = (html.match(/<h2>Pillars &amp; practice<\/h2>[\s\S]*?<\/ul>/i) || [''])[0];
-ok('Batch B pillars block present', pillarsBlock.length > 0);
-const htmlNoPillars = html.replace(pillarsBlock, '');
+const pillarsBlock = (html.match(/<h2[^>]*>\s*Find your way in\s*<\/h2>[\s\S]*?(?=<h2[^>]*>\s*What's free here)/i) || [''])[0];
+ok('chip directory block present', pillarsBlock.length > 0);
+const htmlNoPillars = html.replace(pillarsBlock, '')
+  .replace(/href="[^"]*\/articles\/data-stack-weekly-[^"]*"/gi, 'href="/weekly/"')
+  .replace(/Interactive chapters[\s\S]*?Open the worked example[^<]*<\/a>/i, '');
 const slugs = [...htmlNoPillars.matchAll(/href="[^"]*\/articles\/([a-z0-9-]+)\/?"/gi)].map((m) => m[1]);
 const dupes = slugs.filter((s, i) => slugs.indexOf(s) !== i);
 ok('no duplicate article titles/links', dupes.length === 0,
@@ -187,8 +180,8 @@ ok('Browse all articles, no count', /Browse all articles/.test(text) &&
   !/Browse all \d+ articles/.test(text));
 ok('no stale 119/120+ counts', !/\b119\+?\b|\b120\+/.test(text));
 ok('no technologies stat', !/technologies/i.test(text));
-const refText = sectionText('Reference library');
-ok('reference section found for count scoping', refText.length > 0);
+const refText = sectionText('Find your way in');
+ok('directory section found for count scoping', refText.length > 0);
 ok('no reference total 1,115', !/1,115/.test(refText));
 for (const n of ['359', '200', '150', '140', '90', '75']) {
   ok(`no reference count ${n} in Reference section`,
@@ -200,11 +193,10 @@ ok('no tools count in Tools section',
   !/\b\d+ (free |live )?tools\b/i.test(toolsText), toolsText.slice(0, 80));
 if (state === 'prerendered') {
   ok('U2 ink cover present', /class="u2-cover"/.test(html));
-  ok('U2 learn-next ladder present', /Learn next, by path/.test(text));
-  const ladderIdx = ['Read the production notes', 'Pin down the concept underneath',
-    'Say it the way interviewers ask', 'Drill it closed-book', 'Do it in the browser']
-    .map((t) => text.indexOf(t));
-  ok('ladder order Articles<Concept<Interview<Practice<Tool',
+  ok('chip directory present', /Find your way in/.test(text));
+  const ladderIdx = ['Articles', 'Concepts', 'Interview prep', 'Timed practice', 'Free tools']
+    .map((t) => text.indexOf(t, text.indexOf('Find your way in')));
+  ok('directory destinations present',
     ladderIdx.every((v, i) => v > -1 && (i === 0 || v > ladderIdx[i - 1])),
     ladderIdx.join(','));
 }

@@ -123,19 +123,23 @@ const CopyButton = ({ text, label = 'Copy code' }) => {
 };
 
 const CodeBlock = ({ example, storyIndex }) => (
-  <figure {...(storyIndex != null ? storyProps('pop', storyIndex) : {})}
-    className="deh-codeblock my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
-    <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
-      <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
-      <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<CopyButton text={example.code || ''} /></span>
-    </figcaption>
-    <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]">
-      <code className="whitespace-pre">{example.code}</code>
-    </pre>
+  <>
+    <figure {...(storyIndex != null ? storyProps('pop', storyIndex) : {})}
+      className="deh-codeblock my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
+        <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
+        <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<CopyButton text={example.code || ''} /></span>
+      </figcaption>
+      {/* Wrap, never clip: every character visible without sideways
+          scrolling (owner SCD page, 26 Dec 2026). Copy stays exact. */}
+      <pre className="article-code-pre overflow-x-auto whitespace-pre-wrap p-4 font-mono text-[12.5px] leading-relaxed text-[#F1EBE2] [overflow-wrap:break-word] [word-break:break-word] sm:text-[13px]">
+        <code className="whitespace-pre-wrap [overflow-wrap:anywhere]">{example.code}</code>
+      </pre>
+    </figure>
     {example.explanation && (
-      <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
+      <p className="-mt-2 hyphens-none text-[15px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{example.explanation}</p>
     )}
-  </figure>
+  </>
 );
 
 const SectionList = ({ heading, items, numbered = false, story, storyOffset = 0 }) =>

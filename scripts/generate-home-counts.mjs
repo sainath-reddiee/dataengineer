@@ -102,7 +102,7 @@ const manifest = {
   tools: routedTools().length,
   homeTools: pickHomeTools(TOOLS),
   latestWeekly: (() => {
-    const weekly = weeklyFromCatalog(articles);
+    const weekly = weeklyFromCatalog([...articles, ...seedPosts]);
     return weekly
       ? { slug: weekly.post.slug, title: weekly.post.title, issue: weekly.issue, href: weekly.href }
       : null;

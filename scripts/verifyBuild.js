@@ -701,9 +701,12 @@ async function verifyBuild() {
       /data-home-option-a="(?:react|ssg)"/i.test(homepageContent) &&
       />\s*Lead article\s*</i.test(homepageContent) &&
       />\s*Latest articles\s*</i.test(homepageContent);
-    // Batch B pillars block adds 2 deliberate article inbound links;
-    // the Option A census (lead + 3 ledger) excludes that block.
-    const homepageNoPillars = homepageContent.replace(/<h2>Pillars &amp; practice<\/h2>[\s\S]*?<\/ul>/i, '');
+    // Chip directory + Weekly band + interactive one-liner carry
+    // deliberate article inbound links; census excludes them.
+    const homepageNoPillars = homepageContent
+      .replace(/<h2[^>]*>\s*Find your way in\s*<\/h2>[\s\S]*?(?=<h2[^>]*>\s*What's free here)/i, '')
+      .replace(/href="https:\/\/dataengineerhub\.blog\/articles\/data-stack-weekly-[^"]*"/gi, 'href="/weekly/"')
+      .replace(/Interactive chapters[\s\S]*?Open the worked example[^<]*<\/a>/i, '');
     const homepageArticleLinks = new Set(
       [...homepageNoPillars.matchAll(/href="https:\/\/dataengineerhub\.blog\/articles\/([^"#?/]+)\/?"/gi)]
         .map((match) => match[1])

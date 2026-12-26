@@ -64,7 +64,7 @@ ok('no counts: tools count gone', !home.includes('formatCount(homeCounts.tools)'
   !shell.includes('120 live tools'));
 ok('no counts: header nav labels', !header.includes('ENTRIES') &&
   !header.includes('homeCounts'));
-ok('homepage learn-next ladder', home.includes('Learn next, by path') &&
+ok('homepage chip directory order', home.includes('Find your way in') &&
   home.indexOf("href: '/articles'") < home.indexOf("href: '/concepts'") &&
   home.indexOf("href: '/concepts'") < home.indexOf("href: '/interview-prep'") &&
   home.indexOf("href: '/practice'") < home.indexOf("href: '/tools'"));

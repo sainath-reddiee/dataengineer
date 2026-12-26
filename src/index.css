@@ -2523,7 +2523,7 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scro
 @media (max-width: 640px) {
   /* Generated code scrolls sideways (gutter sticky); wrapping it
      here broke line rows. Bare pre still wraps. */
-  pre:not(.article-code-pre) { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
+  pre:not(.article-code-pre) { white-space: pre-wrap !important; overflow-wrap: break-word; word-break: break-word; }
   table { max-width: 100%; }
 }
 
@@ -4067,3 +4067,26 @@ html.dark .deh-concept-article .u2-verdict tr.u2-here :is(th, td) {
    dark first paint: SSG shell containers must not stay cream under light text. */
 .breadcrumb-item.breadcrumb-current{overflow:visible!important;white-space:normal;overflow-wrap:anywhere}
 html.dark .seo-content,html.dark .deh-reading,html.dark .u2-prose{background:transparent}
+
+/* Crisp SaaS homepage + code accuracy (26 Dec 2026).
+   Hero compacted (ink cinema kept); code blocks wrap every
+   character visible, break out on desktop, pull to prose edge
+   inside numbered steps on mobile. */
+.u2-cover { padding: 28px 42px 32px; }
+@media (max-width: 700px) { .u2-cover { padding: 20px 20px 24px; } }
+.deh-codeblock pre, .deh-codeblock pre code {
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;
+}
+@media (max-width: 767px) {
+  .u2t2-step .deh-codeblock {
+    margin-left: -3.25rem; width: calc(100% + 3.25rem); max-width: calc(100vw - 2rem);
+  }
+}
+@media (min-width: 1024px) {
+  .deh-reading .deh-codeblock {
+    --deh-bo: min(var(--deh-breakout, 784px), calc(100vw - 4rem));
+    width: var(--deh-bo); max-width: none;
+    margin-left: calc((100% - var(--deh-bo)) / 2);
+    margin-right: calc((100% - var(--deh-bo)) / 2);
+  }
+}

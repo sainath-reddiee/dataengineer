@@ -55,8 +55,8 @@ assert(hero.includes('<h1'), 'Homepage masthead must keep the page h1');
 assert(hero.includes('Sainath Reddy') && hero.includes('to="/about"'), 'Masthead should credit the author and link About');
 assert(hero.includes('Start with the articles'), 'Masthead primary action should lead with Articles (owner priority)');
 
-// Homepage (three-door AC3): doors by intent, lead article, what's-free.
-assert(home.includes('id="doors"'), 'Homepage should open with the three doors');
+// Homepage (crisp SaaS A): lead first, chip directory, what's-free.
+assert(home.includes('id="sections"') && home.includes('Find your way in'), 'Homepage should carry the chip directory');
 assert(home.includes('title="Lead article"'), 'Homepage should surface the lead article');
 assert(home.includes('id="whats-free"'), 'Homepage should keep the what\'s-free section');
 assert(!home.includes('FeaturedToolsRail') && !home.includes('FeaturedPosts') && !home.includes('TrendingPosts'), 'Homepage stays a masthead, a lead, and one ledger');

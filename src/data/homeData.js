@@ -138,7 +138,9 @@ export function selectWeekly(posts, totalPosts) {
 
 /** Seed/fallback: newest Weekly entry in src/data/pseo/articles.json order. */
 export function weeklyFromCatalog(articles) {
-  const entry = (articles || []).find((a) => isWeeklyPost(a));
+  const entry = (articles || [])
+    .filter((a) => isWeeklyPost(a))
+    .sort((a, b) => (weeklyIssueNumber(b) ?? -1) - (weeklyIssueNumber(a) ?? -1))[0];
   if (!entry) return null;
   return {
     post: entry,
