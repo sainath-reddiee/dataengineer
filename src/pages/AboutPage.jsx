@@ -8,10 +8,10 @@ import { getPersonSchema, getBreadcrumbSchema, getFAQSchema, SITE_CONFIG } from 
 import { OWNER_AVATAR_URL } from '@/lib/contributorIdentity';
 
 const PRACTICE = [
-  { title: 'Production, daily', items: 'Snowflake (incl. Cortex, Iceberg, SCD-2), dbt, Apache Airflow, SQL, SodaCL data quality' },
-  { title: 'Earlier production', items: 'Oracle PL/SQL, Informatica, Talend, Autosys, Snowpipe / Streams / Tasks' },
-  { title: 'Building in', items: 'Python, Snowpark, agent tooling for data platforms' },
-  { title: 'Adjacent — labelled', items: 'AWS (S3, Glue, Athena), Spark / Kafka, Databricks, BigQuery — decision-level, never dressed up as production ownership' },
+  { title: 'In production now', items: 'Snowflake (Cortex, Iceberg, SCD-2), dbt, Apache Airflow, SQL and SodaCL data-quality checks.' },
+  { title: 'Earlier production', items: 'Oracle PL/SQL, Informatica, Talend, Autosys and Snowflake Snowpipe, Streams and Tasks.' },
+  { title: 'Building in', items: 'Python, Snowpark, custom data tools and agent tooling for data platforms.' },
+  { title: 'Adjacent — decision-level', items: 'AWS (S3, Glue, Athena), Spark, Kafka, Databricks and BigQuery. Familiar enough to choose between them — not production ownership.' },
 ];
 
 const AGENTS = [
@@ -117,10 +117,25 @@ const AboutPage = () => (
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-[15px] text-ink-muted">
-            Writing covers Snowflake deep dives, Airflow and dbt workflows, data modeling,
-            Python for pipelines, and streaming. <Link to="/articles" className={linkClass}>Browse all articles →</Link>
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-muted">
+            I write Snowflake deep dives, practical dbt and Airflow workflows, data modeling,
+            and Python pipeline patterns I’m building and testing.{' '}
+            <Link to="/articles" className={linkClass}>Browse all articles →</Link>
           </p>
+          <a
+            href="https://stackpile.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 block rounded-2xl border-2 border-ink bg-paper-100 p-5 transition hover:bg-paper-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500 focus-visible:ring-offset-2"
+          >
+            <span className="font-mono text-[11px] uppercase tracking-wide text-rust-600">Also building</span>
+            <span className="mt-1 block font-serif text-xl font-semibold text-ink">Stackpile ↗</span>
+            <span className="mt-1 block text-[15px] leading-relaxed text-ink-body">
+              Custom tools for data work — data-engineering utilities and pipelines that run
+              on-device in your browser, without uploading your files.
+            </span>
+            <span className="mt-3 block text-[15px] font-semibold text-rust-600">Visit stackpile.dev →</span>
+          </a>
         </Section>
 
         <Section id="agents-built" title="Agents built">
