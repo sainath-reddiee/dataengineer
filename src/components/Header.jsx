@@ -217,6 +217,8 @@ const Header = () => {
   const searchOpenRef = useRef(false);
   const sectionsSuppressRef = useRef(false);
   const menuButtonRef = useRef(null);
+  const menuPanelRef = useRef(null);
+  const menuCloseRef = useRef(null);
   const sectionsButtonRef = useRef(null);
 
   const isSectionActive = SECTIONS.some(
@@ -358,6 +360,35 @@ const Header = () => {
     };
   }, [isMenuOpen, currentPath]);
 
+  // Menu dialog behaviour: initial focus on Close, Tab trapped inside
+  // the panel, resize across the desktop breakpoint closes (overlay is
+  // lg:hidden — otherwise body stays scroll-locked with no visible menu).
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    menuCloseRef.current?.focus({ preventScroll: true });
+    const onResize = () => { if (window.innerWidth >= 1024) setMobileMenuOpen(false); };
+    const onTab = (event) => {
+      if (event.key !== 'Tab' || !menuPanelRef.current) return;
+      const focusables = menuPanelRef.current.querySelectorAll(
+        'a[href], button:not([disabled])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    };
+    window.addEventListener('resize', onResize);
+    document.addEventListener('keydown', onTab);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('keydown', onTab);
+    };
+  }, [isMenuOpen]);
+
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
     if (headerLockedRef.current) applyHeaderHidden(false, { force: true });
@@ -446,6 +477,10 @@ const Header = () => {
   };
 
   const closeMenu = () => setMobileMenuOpen(false);
+  const closeMenuAndRefocus = () => {
+    setMobileMenuOpen(false);
+    requestAnimationFrame(() => menuButtonRef.current?.focus({ preventScroll: true }));
+  };
 
   return (
     // Smart sticky header: in normal flow (no CLS, no spacer), sticks to
@@ -728,11 +763,13 @@ const Header = () => {
         <div className="fixed inset-0 z-[90] lg:hidden">
           <button
             type="button"
-            aria-label="Close menu"
-            onClick={closeMenu}
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={closeMenuAndRefocus}
             className="absolute inset-0 h-full w-full cursor-default bg-[rgba(27,26,23,0.45)]"
           />
           <div
+            ref={menuPanelRef}
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
@@ -742,8 +779,9 @@ const Header = () => {
           <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-paper-500 bg-paper px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6">
             <span className="font-serif text-[17px] font-semibold text-ink">Menu</span>
             <button
+              ref={menuCloseRef}
               type="button"
-              onClick={closeMenu}
+              onClick={closeMenuAndRefocus}
               aria-label="Close menu"
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-3 text-[15px] font-semibold text-ink transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
             >
