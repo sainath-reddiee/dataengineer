@@ -89,7 +89,7 @@ assert(playground.includes("searchParams.get('sql')"), 'Playground should accept
 assert(playground.includes("pane === 'editor'"), 'Playground should tab Editor/Results on phones');
 assert(cta.includes("to: '/tools'"), 'In-article explore rail should keep Free Tools');
 assert(header.includes('<span>Tools</span>') || header.includes('{item.name}'), 'Mobile header Tools shortcut must be labeled, not icon-only');
-assert(header.includes("{ name: 'Tools', path: '/tools'") && header.includes('<SectionTile'), 'Mobile menu should list the Tools section tile');
+assert(header.includes("{ name: 'Tools', path: '/tools'") && header.includes('<CompactMenuTile'), 'Mobile menu should list the Tools compact menu tile');
 assert(/px-4 py-8 sm:px-6 sm:py-1[46]/.test(hub), 'Tools hub hero should stay short on phones (py-8 mobile)');
 assert(readFileSync(join(root, 'src/hooks/useCopyCodeButtons.js'), 'utf8').includes('playgroundSqlHref'), 'Article SQL blocks should deep-link the playground');
 // Tool shell v3 (19 Dec 2026) bans sticky/floating elements, so the old

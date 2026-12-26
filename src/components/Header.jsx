@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BookOpen, Bookmark, CheckCircle2, ChevronDown, ChevronRight, Heart, Info, Lightbulb, List, Mail, Map, Megaphone, Menu, MessagesSquare, Newspaper, PenLine, Scale, Search, Wrench, X, Zap } from 'lucide-react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
 const SearchModal = lazy(() => import('@/components/SearchModal'));
 // Warm the palette on intent (hover/focus of a search button): the lazy
@@ -80,13 +80,50 @@ const SECTIONS = [
 // Desktop mega-panel grid: Weekly gets the dark column instead of a cell.
 const MEGA_SECTIONS = SECTIONS.filter((item) => item.path !== '/weekly');
 
-// Site rows under the tiles (sections already have tiles; Articles too).
-const SITE_LINKS = [
-  { name: 'Roadmaps', path: '/roadmaps' },
-  { name: 'Interview Prep', path: '/interview-prep' },
-  { name: 'Practice Tests', path: '/practice' },
-  { name: 'Write for us', path: '/contribute' },
-  { name: 'Reading list', path: '/reading-list' },
+
+// Concept A compact grouped index (owner pick, 26 Dec 2026): every
+// destination exactly once — Weekly only in the strip above the groups,
+// Interview Prep only under Practice & tools (the old tile + site-row
+// duplicate is gone). Icons are decorative; labels carry the meaning.
+const MENU_GROUPS = [
+  {
+    title: 'Learn',
+    items: [
+      { name: 'Articles', path: '/articles', Icon: Newspaper },
+      { name: 'Concepts', path: '/concepts', Icon: Lightbulb },
+      { name: 'Glossary', path: '/glossary', Icon: BookOpen },
+      { name: 'Compare', path: '/compare', Icon: Scale },
+      { name: 'How-to', path: '/how-to', Icon: ArrowRight },
+      { name: 'Errors', path: '/errors', Icon: AlertTriangle },
+      { name: 'Reference', path: '/reference', Icon: List },
+      { name: 'Cheatsheets', path: '/cheatsheets', Icon: Zap },
+    ],
+  },
+  {
+    title: 'Practice & tools',
+    items: [
+      { name: 'Tools', path: '/tools', Icon: Wrench },
+      { name: 'Interview Prep', path: '/interview-prep', Icon: MessagesSquare },
+      { name: 'Roadmaps', path: '/roadmaps', Icon: Map },
+      { name: 'Practice Tests', path: '/practice', Icon: CheckCircle2 },
+    ],
+  },
+  {
+    title: 'Read & write',
+    items: [
+      { name: 'Write for us', path: '/contribute', Icon: PenLine },
+      { name: 'Reading list', path: '/reading-list', Icon: Bookmark },
+    ],
+  },
+  {
+    title: 'Site',
+    items: [
+      { name: 'About', path: '/about', Icon: Info },
+      { name: 'Advertise', path: '/advertise', Icon: Megaphone },
+      { name: 'Support', path: '/support', Icon: Heart },
+      { name: 'Contact', path: '/contact', Icon: Mail },
+    ],
+  },
 ];
 
 // Editorial nav: plain text links; the current page gets a rust underline.
@@ -182,9 +219,6 @@ const Header = () => {
   const menuButtonRef = useRef(null);
   const sectionsButtonRef = useRef(null);
 
-  const visibleSiteLinks = SITE_LINKS.filter(
-    (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
-  );
   const isSectionActive = SECTIONS.some(
     (item) => item.path !== '/articles' && item.path !== '/tools' && item.path !== '/weekly' && isPathActive(currentPath, item.path)
   );
@@ -717,7 +751,7 @@ const Header = () => {
               Close
             </button>
           </div>
-          <div className="mx-auto deh-frame px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6">
+          <div className="mx-auto deh-frame px-3.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-2.5 sm:px-6">
             <button
               type="button"
               onMouseEnter={prefetchSearch}
@@ -736,82 +770,59 @@ const Header = () => {
               <span className="flex-1">Search articles, glossary, tools…</span>
             </button>
 
-            <div className="mt-5 flex items-baseline justify-between">
-              <p className="kicker">Friday digest</p>
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">Free · Fridays</p>
-            </div>
-            {/* Explicit hexes: the card stays dark in both themes. */}
-            <div className="mt-2.5 flex items-center gap-4 rounded-[10px] bg-[#161411] p-4 text-[#F6F1E8]">
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
-                  Data Stack Weekly
-                </p>
-                <p className="mt-1.5 font-serif text-xl font-semibold leading-snug">
-                  What changed in the data stack this week.
-                </p>
-              </div>
-              <Link
-                to="/weekly"
-                onClick={closeMenu}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-rust-500 px-4 text-sm font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600"
-              >
-                Subscribe free
-              </Link>
-            </div>
-
-            <div className="mt-5">
-              <p className="kicker">Sections</p>
-            </div>
-
-            {/* Articles first, full-width featured tile. */}
-            <SectionTile
-              item={SECTIONS[0]}
-              active={isPathActive(currentPath, SECTIONS[0].path)}
+            {/* Weekly exactly once: compact dark strip (Concept A). */}
+            <Link
+              to="/weekly"
               onClick={closeMenu}
-              featured
-            />
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              {SECTIONS.slice(1).map((item, i, arr) => (
-                <div key={item.path} className={i === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : ''}>
-                  <SectionTile
-                    item={item}
-                    active={isPathActive(currentPath, item.path)}
-                    onClick={closeMenu}
-                  />
-                </div>
-              ))}
-            </div>
+              aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
+              className="mt-2 flex min-h-11 items-center gap-3 rounded-xl bg-[#161411] px-3.5 py-2.5 text-[#F6F1E8] transition-colors hover:bg-[#241f19] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500"
+            >
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-rust-300">
+                Weekly
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                Data Stack Weekly
+              </span>
+              <span className="hidden font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#D8D1C4] min-[380px]:inline">
+                Free · Fridays
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
 
-            <div className="mt-4">
-              {visibleSiteLinks.map((item) => (
-                <MenuRow
-                  key={item.path}
-                  item={item}
-                  active={isPathActive(currentPath, item.path)}
-                  onClick={closeMenu}
-                  trailing={
-                    item.path === '/reading-list' && readingListCount > 0 ? (
-                      <span className="rounded-full bg-rust-100 px-2 py-0.5 text-[11px] font-bold text-rust-700">
-                        {readingListCount} saved
-                      </span>
-                    ) : undefined
-                  }
-                />
-              ))}
-              <div className="flex min-h-12 items-center gap-1 border-b border-paper-400/60 px-1 text-[15px] font-medium text-ink-soft">
-                <Link to="/about" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">About</Link>
-                <span aria-hidden="true" className="text-ink-faint">·</span>
-                <Link to="/advertise" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Advertise</Link>
-                <span aria-hidden="true" className="text-ink-faint">·</span>
-                <Link to="/support" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Support</Link>
-                <span aria-hidden="true" className="text-ink-faint">·</span>
-                <Link to="/contact" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Contact</Link>
-              </div>
-            </div>
+            {MENU_GROUPS.map((group) => {
+              const items = group.items.filter(
+                (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
+              );
+              if (!items.length) return null;
+              return (
+                <section key={group.title} className="mt-3.5" aria-label={group.title}>
+                  <h2 className="px-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                    {group.title}
+                  </h2>
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                    {items.map((item) => (
+                      <CompactMenuTile
+                        key={item.path}
+                        item={item}
+                        active={isPathActive(currentPath, item.path)}
+                        onClick={closeMenu}
+                        trailing={
+                          item.path === '/reading-list' && readingListCount > 0 ? (
+                            <span className="rounded-full bg-rust-100 px-1.5 py-0.5 text-[10px] font-bold text-rust-700">
+                              {readingListCount}
+                            </span>
+                          ) : undefined
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
 
             {/* Coffee at the end of the menu (not pinned/sticky). The theme
                 toggle lives in the bar beside search, not in here. */}
-            <div className="mt-4 flex gap-2.5">
+            <div className="mt-3.5 flex gap-2.5">
               <SupportButton
                 variant="menuCta"
                 label="Buy me a coffee"
@@ -834,59 +845,37 @@ const Header = () => {
   );
 };
 
-// 2-column tile (Header B): serif title, descriptor, mono count top-right.
-// Selected tile inverts to ink with rust "● YOU ARE HERE" — clean in both
-// themes because ink/paper vars swap. Min height keeps targets ≥44px.
-const SectionTile = ({ item, active, onClick, featured = false }) => (
-  <Link
-    to={item.path}
-    onClick={onClick}
-    aria-current={active ? 'page' : undefined}
-    aria-label={item.path === '/tools' ? 'Free tools' : undefined}
-    className={`relative block min-h-[74px] rounded-[10px] border px-4 py-3.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 ${
-      featured ? 'mt-2.5' : ''
-    } ${
-      active
-        ? 'border-ink bg-ink text-paper'
-        : 'border-paper-500 bg-paper-50 text-ink hover:border-rust-300 active:bg-paper-300'
-    }`}
-  >
-    {item.count && (
-      <span
+// Compact grouped-index tile (Concept A, owner pick 26 Dec 2026):
+// one-line label + icon + chevron, 44px target, active state inverts.
+// No descriptors — the group heading carries the context.
+const CompactMenuTile = ({ item, active, onClick, trailing }) => {
+  const { Icon } = item;
+  return (
+    <Link
+      to={item.path}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      aria-label={item.path === '/tools' ? 'Free tools' : undefined}
+      data-menu-dest={item.path}
+      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-[14.5px] font-semibold tracking-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 ${
+        active
+          ? 'border-ink bg-ink text-paper'
+          : 'border-paper-500 bg-paper-50 text-ink hover:border-rust-300 active:bg-paper-300'
+      }`}
+    >
+      <Icon
+        className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-rust-300 dark:text-rust-600' : 'text-rust-600 dark:text-rust-300'}`}
         aria-hidden="true"
-        className={`absolute right-4 top-3.5 font-mono text-[11px] ${
-          active ? 'text-rust-300 dark:text-rust-600' : 'text-ink-faint'
-        }`}
-      >
-        {item.count}
-      </span>
-    )}
-    <span className={`block pr-10 font-serif font-semibold tracking-tight ${featured ? 'text-[24px]' : 'text-[19px]'}`}>
-      {item.name}
-    </span>
-    <span className={`mt-0.5 block text-[12.5px] leading-snug ${active ? 'opacity-75' : 'text-ink-muted'}`}>
-      {item.descriptor}
-    </span>
-    {active && (
-      <span className="mt-2 block font-mono text-[9.5px] uppercase tracking-[0.14em] text-rust-300 dark:text-rust-600">
-        ● You are here
-      </span>
-    )}
-  </Link>
-);
-
-const MenuRow = ({ item, active, onClick, trailing }) => (
-  <Link
-    to={item.path}
-    onClick={onClick}
-    aria-current={active ? 'page' : undefined}
-    className={`flex min-h-12 items-center gap-3 border-b border-paper-400/60 px-1 text-[15px] font-medium transition-colors ${
-      active ? 'text-rust-600' : 'text-ink-soft hover:text-ink'
-    }`}
-  >
-    <span className="flex-1">{item.name}</span>
-    {trailing || <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />}
-  </Link>
-);
+      />
+      <span className="min-w-0 flex-1 truncate">{item.name}</span>
+      {trailing || (
+        <ChevronRight
+          className={`h-4 w-4 shrink-0 ${active ? 'opacity-70' : 'text-ink-faint'}`}
+          aria-hidden="true"
+        />
+      )}
+    </Link>
+  );
+};
 
 export default Header;

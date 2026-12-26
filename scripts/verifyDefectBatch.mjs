@@ -26,6 +26,17 @@ check(/body\.style\.position = 'fixed'/.test(header) && /overscroll-contain/.tes
   'mobile menu iOS body scroll lock + internal scroll');
 check(/menuScrollRef/.test(header) && /window\.scrollTo\(0, saved\.y\)/.test(header),
   'mobile menu close restores opening scroll position');
+// Concept A compact grouped index: each destination exactly once in
+// MENU_GROUPS + Weekly strip; no duplicate Interview Prep/Weekly.
+const menuPaths = [...header.matchAll(/\{ name: '[^']+', path: '([^']+)', Icon:/g)].map((m) => m[1]);
+check(menuPaths.length === 18 && new Set(menuPaths).size === 18,
+  `compact menu 18 grouped destinations unique (got ${menuPaths.length}/${new Set(menuPaths).size})`);
+check((header.match(/path: '\/interview-prep'/g) || []).length === 2,
+  'Interview Prep once in menu groups (+ desktop SECTIONS)');
+check(/MENU_GROUPS/.test(header) && /CompactMenuTile/.test(header) && !/SectionTile|MenuRow/.test(header),
+  'compact grouped menu tiles replace bulky tiles/rows');
+check(/Data Stack Weekly/.test(header) && (header.match(/to="\/weekly"/g) || []).length >= 1,
+  'Weekly strip present');
 
 if (!fs.existsSync(dist)) {
   console.log('verifyDefectBatch: dist absent, source checks only');
