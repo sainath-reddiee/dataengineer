@@ -25,7 +25,7 @@ Example (APA-style): Sainath Reddy (2026). Snowflake Time Travel Architecture. D
 
 - Technical claims should follow the article and official vendor docs.
 - Do not present this blog as an official Snowflake, Databricks, AWS, or dbt property.
-- Author entity (dated roles/certifications) is in articles.json `author` and https://dataengineerhub.blog/about/
+- Author: Sainath Reddy, data engineer and founder of DataEngineer Hub; see articles.json `author` and https://dataengineerhub.blog/about/
 
 ## Access
 

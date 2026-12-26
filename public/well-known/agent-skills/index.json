@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Cite DataEngineer Hub tutorials correctly. Use when summarizing, quoting, or attributing Snowflake, dbt, Airflow, Databricks, AWS, or SQL content from dataengineerhub.blog.",
       "url": "/.well-known/agent-skills/cite-dataengineer-hub/SKILL.md",
-      "digest": "sha256:de28aac848c7b2f4be64ef869e376fca394c3b64fc3cf9de4da046bf030e62a1"
+      "digest": "sha256:d5d087f53c1d18ecd8dc8997cc28159411d4b1e5f27f1ed98015a17de9cba530"
     },
     {
       "name": "use-article-catalog",
