@@ -1,6 +1,6 @@
 {
   "inventory": {
-    "guides": 119,
+    "guides": 314,
     "cheatsheets": 30
   },
   "techStack": [
@@ -20,11 +20,11 @@
       "title": "Sponsored card in matching guides",
       "packageKey": "resource_reference",
       "popular": false,
-      "tagline": "One labeled card on the tutorials, cheat sheets and calculators that match your product",
+      "tagline": "One labeled card on the tutorials, cheat sheets and selected calculators that match your product",
       "bullets": [
         "Shown only where your stack is the topic, for example a dbt tool on dbt guides",
         "Labeled \"Sponsored\"; the link is rel=\"sponsored nofollow\"",
-        "One sponsor per page, so you never sit next to a competitor",
+        "One in-content sponsor per guide page, so you never sit next to a competitor",
         "Private dashboard link with viewable impressions and clicks counted on our server, plus UTM tags for your analytics",
         "You approve the headline, one-line description and URL before it goes live"
       ],
@@ -50,7 +50,7 @@
       "popular": false,
       "tagline": "A card in the labeled sponsored row of the free-tools page",
       "bullets": [
-        "Logo, one-line summary and link at the top of the Tools Hub, labeled \"Sponsored\"",
+        "Logo, one-line summary and link in the sponsored row of the Tools Hub, labeled \"Sponsored\"",
         "Seen by people sizing warehouses, estimating costs and writing SQL",
         "One free copy or URL change per quarter",
         "Server-counted impressions and clicks, same dashboard as the sponsored card"
@@ -94,7 +94,7 @@
       "bullets": [
         "Published within 3 working days of payment: up to 800 words plus one image or logo",
         "Marked \"Sponsored announcement\"; every link is rel=\"sponsored nofollow\"",
-        "Kept out of search results and article feeds, so it is never mistaken for a tutorial",
+        "Kept out of article feeds and the newsletter, so it is never mistaken for a tutorial",
         "Light edit for clarity; claims must be accurate and verifiable"
       ],
       "cta": "Submit an announcement",

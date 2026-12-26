@@ -22,7 +22,7 @@ const NEWSLETTER = {
   title: 'Newsletter mention (waitlist)',
   price: '$19 per issue',
   desc:
-    'One short, labeled mention in the email readers get when a new article is published. The list is still small, so this is a waitlist: nothing is charged until your issue is scheduled, and you will see the subscriber count first.',
+    'One short, labeled mention in the Data Stack Weekly email. The list is still small, so this is a waitlist: nothing is charged until your issue is scheduled, and you will see the subscriber count first.',
   cta: 'Join the waitlist',
 };
 
@@ -30,14 +30,14 @@ const STEPS = [
   ['Tell me about the product', 'Use the form below or email. A link and one line on who it helps is enough to start.'],
   ['I check the fit', 'Data-engineering tools, courses and services only. You get a yes or a short no within two working days.'],
   ['Pay by card or invoice', 'By card through the secure checkout (Dodo Payments, receipt included; applicable tax is added at checkout) or a PayPal invoice. If it is not a fit, or you cancel before go-live, you get a full refund.'],
-  ['Live within 48 hours', 'You get the live URL, UTM-tagged links and a private dashboard link with server-counted impressions and clicks.'],
+  ['Go live after you approve', 'Cards and listings go live once you approve the copy; announcements publish within 3 working days of payment. Card and listing sponsors get the live URL, UTM-tagged links and a private dashboard with server-counted impressions and clicks.'],
 ];
 
 const RULES = [
   'Every paid placement is labeled "Sponsored" and links use rel="sponsored nofollow".',
   'No dofollow links, link insertions or "guest post + DA" packages.',
   'No casino, gambling, CBD, crypto trading, loans, adult content, unrelated niches, or products I would not use myself.',
-  'One sponsor per page. Sponsors never get a say in what articles say.',
+  'One in-content sponsor per guide page. Sponsors never get a say in what articles say.',
 ];
 
 const FAQS = [
@@ -64,7 +64,7 @@ const FAQS = [
   {
     question: 'Can I cancel?',
     answer:
-      'Yes. Cancel before go-live for a full refund. Monthly cards do not auto-renew; I email before the end date.',
+      'Yes. Cancel before go-live for a full refund. Once a placement is live it is not refundable, except a pro-rata refund if I remove a 12-month card or listing early. Monthly cards do not auto-renew; I email before the end date.',
   },
   {
     question: 'Do you publish press releases?',
@@ -73,7 +73,7 @@ const FAQS = [
   },
   {
     question: 'I want to write a guest article. Is that advertising?',
-    answer: 'No. Editorial contributions are by invitation only — we do not accept unsolicited guest posts and never guarantee links, placement or publication. See Write for us. Brands that want a labeled placement should use this form and contact us for sponsored rates.',
+    answer: 'No. Editorial contributions are by invitation only and never guarantee links, placement or publication — see Write for us. Brands that want a labeled placement should use the options above; the co-authored integration guide is the sponsored-article format.',
   },
 ];
 
@@ -92,14 +92,13 @@ function priceLine(opp) {
 }
 
 const PACKAGE_OPTIONS = [
-  { value: 'sponsored_content', label: 'Sponsored article / announcement (contact for rates)' },
   ...OPPORTUNITIES.map((o) => ({ value: o.packageKey, label: `${o.title} (${priceLine(o)})` })),
   { value: NEWSLETTER.packageKey, label: `${NEWSLETTER.title} (${NEWSLETTER.price})` },
   { value: 'other', label: 'Something else' },
 ];
 
 const linkClass = 'text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500';
-const inputClass = 'mt-1 w-full rounded border border-paper-500 bg-paper-50 px-3 py-2.5 text-[15px] text-ink outline-none focus:border-ink';
+const inputClass = 'mt-1 min-h-11 w-full rounded border border-paper-500 bg-paper-50 px-3 py-2.5 text-[16px] text-ink outline-none focus:border-ink';
 
 const Section = ({ id, title, children }) => (
   <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t-2 border-ink pt-4">
@@ -152,7 +151,10 @@ const AdvertisePage = () => {
     e.preventDefault();
     if (!formData.email || !formData.name) return;
     // Honeypot, too-fast and duplicate submissions are dropped quietly.
-    if (checkSpam({ ...formData, email: formData.email.trim().toLowerCase() }).blocked) return;
+    if (checkSpam({ ...formData, email: formData.email.trim().toLowerCase() }).blocked) {
+      setError(`That looked like an automated or duplicate submission, so it was not sent. Email ${SPONSOR_CONTACT_EMAIL} instead and I will reply the same way.`);
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -201,19 +203,19 @@ const AdvertisePage = () => {
   };
 
   const facts = [
-    [`${articleCount}+`, 'published guides'],
+    [`${articleCount}+`, 'published articles'],
     ['120', 'free tools'],
     ['101', 'concepts'],
     ['1995', 'practice questions'],
     ...(subscribers !== null ? [[String(subscribers), 'newsletter subscribers']] : []),
-    ['1', 'author, who reads every sponsor request'],
+    ['1', 'person runs it and reads every sponsor request'],
   ];
 
   return (
     <>
       <MetaTags
         title="Advertise on DataEngineer Hub"
-        description="Labeled placements on DataEngineer Hub: sponsored articles and announcements (contact for rates), sponsored cards, Tools Hub listings and co-authored integration guides for data-engineering products."
+        description="Labeled placements on DataEngineer Hub at published rates: sponsored cards, Tools Hub listings, co-authored integration guides and sponsored announcements for data-engineering products."
       />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(getFAQSchema(FAQS))}</script>
@@ -228,7 +230,7 @@ const AdvertisePage = () => {
             </h1>
             <div className="mt-5 space-y-4 font-serif text-[19px] leading-relaxed text-ink-body">
               <p>
-                This is a small, specialist site written by one working data engineer. Readers come here to fix a
+                This is a small, specialist site run by one working data engineer. Readers come here to fix a
                 Snowflake bill, debug a dbt or Airflow build, compare warehouses, practise for an interview or learn a concept properly, which makes them a good audience for
                 tools and courses that genuinely help with that work.
               </p>
@@ -237,7 +239,11 @@ const AdvertisePage = () => {
                 small and honest than quote numbers the site cannot back up.
               </p>
             </div>
-            <dl className="mt-8 grid grid-cols-2 gap-y-4 border-y border-paper-500 py-5 sm:grid-cols-4">
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
+              <a href="#options" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">See options and prices</a>
+              <a href="#inquiry" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">Send an inquiry</a>
+            </p>
+            <dl className="mt-8 grid grid-cols-2 gap-y-4 border-y border-paper-500 py-5 sm:grid-cols-3">
               {facts.map(([value, label]) => (
                 <div key={label}>
                   <dt className="sr-only">{label}</dt>
@@ -317,19 +323,16 @@ const AdvertisePage = () => {
           <Section id="sponsored" title="Sponsored content">
             <div className="space-y-4 text-[16px] leading-relaxed text-ink-body">
               <p>
-                Brands can reach our readers through clearly labelled sponsored articles and
-                announcements. Sponsored pieces are marked “Sponsored”, edited to our
-                standards, and never disguised as editorial. Editorial contributions, by
-                contrast, are by invitation only — sponsorship never buys a byline, a link
-                promise, or a say in what our tutorials say.
+                The sponsored-article format here is the co-authored integration guide above: a real
+                tutorial using your product, marked “Sponsored” at the top, written and edited by me —
+                never disguised as editorial, and never a byline or link promise. Announcements are the
+                press-release format. There are no link insertions, dofollow packages or SEO guest posts.
               </p>
-              <p>Formats: sponsored article, sponsored insertion in an existing guide, announcement, and Tools Hub listing — all labelled Sponsored, edited to our standards.</p>
               <p>
-                Rates for sponsored content are not published here —{' '}
-                <a href="#inquiry" className={linkClass}>contact us for rates</a> with your
-                product, audience and the topic you have in mind, or email{' '}
-                <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={linkClass}>{SPONSOR_CONTACT_EMAIL}</a>.
-                We refuse casino, gambling, CBD and unrelated niches.
+                The package rates above are published and fixed. Anything outside them is quoted per
+                brief — <a href="#inquiry" className={linkClass}>send an inquiry</a> with your product,
+                audience and the topic you have in mind. Editorial contributions are separate and by
+                invitation only: see <Link to="/contribute" className={linkClass}>Write for us</Link>.
               </p>
             </div>
           </Section>
@@ -364,11 +367,11 @@ const AdvertisePage = () => {
                 <input {...honeypotProps} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm text-ink-muted">
-                    Your name
+                    Your name *
                     <input required name="name" value={formData.name} onChange={handleChange} className={inputClass} autoComplete="name" />
                   </label>
                   <label className="block text-sm text-ink-muted">
-                    Work email
+                    Work email *
                     <input required type="email" name="email" value={formData.email} onChange={handleChange} className={inputClass} autoComplete="email" />
                   </label>
                   <label className="block text-sm text-ink-muted">
@@ -377,7 +380,7 @@ const AdvertisePage = () => {
                   </label>
                   <label className="block text-sm text-ink-muted">
                     Website
-                    <input name="website" value={formData.website} onChange={handleChange} className={inputClass} placeholder="https://" />
+                    <input type="url" inputMode="url" autoComplete="url" name="website" value={formData.website} onChange={handleChange} className={inputClass} placeholder="https://" />
                   </label>
                 </div>
                 <label className="block text-sm text-ink-muted">
@@ -409,7 +412,7 @@ const AdvertisePage = () => {
             <div className="divide-y divide-paper-500 border-b border-paper-500">
               {FAQS.map(({ question, answer }) => (
                 <details key={question} className="group py-4">
-                  <summary className="cursor-pointer list-none font-serif text-lg font-semibold text-ink marker:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center font-serif text-lg font-semibold text-ink marker:hidden">
                     <span className="mr-2 font-mono text-rust-600 group-open:hidden">+</span>
                     <span className="mr-2 hidden font-mono text-rust-600 group-open:inline">−</span>
                     {question}
@@ -421,7 +424,7 @@ const AdvertisePage = () => {
           </Section>
 
           <p className="text-[15px] text-ink-muted">
-            Writing a tutorial rather than buying a placement? Editorial contributions are by invitation only: see{' '}
+            Writing a tutorial rather than buying a placement? See{' '}
             <Link to="/contribute" className={linkClass}>Write for us</Link>.
           </p>
         </div>
