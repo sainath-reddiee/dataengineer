@@ -18,7 +18,7 @@ function yearOf(date) {
 export function citationFormats({ title, slug, url, author = 'Sainath Reddy', date } = {}) {
   const canonical = url || articleUrl(slug);
   const year = yearOf(date);
-  const bibKey = `reddy${year}${String(slug || title || 'dataengineerhub').replace(/[^a-z0-9]/gi, '').slice(0, 24).toLowerCase()}`;
+  const bibKey = `${String(author).trim().split(/\s+/).pop().toLowerCase().replace(/[^a-z]/g, '') || 'reddy'}${year}${String(slug || title || 'dataengineerhub').replace(/[^a-z0-9]/gi, '').slice(0, 24).toLowerCase()}`;
   return {
     apa: `${author} (${year}). ${title}. DataEngineer Hub. ${canonical}`,
     markdown: `[${title}](${canonical}) — ${author}, DataEngineer Hub`,

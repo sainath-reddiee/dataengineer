@@ -157,8 +157,8 @@ export default function ScrollyStory({ story }) {
   // immediately on an open request (boot/wanted included, before
   // the engine chunk loads) and follows the engine on close so
   // its close can compensate reader place. They reconverge on
-  // every settle. Read stays pressed throughout — it is the
-  // mode; Diagram is opt-in.
+  // every settle. Exactly one of Read/Diagram is pressed:
+  // Diagram open -> Diagram pressed, Read not (and vice versa).
   const [diagramPressed, setDiagramPressed] = useState(bootDiagramOpen);
   const diagramDesiredRef = useRef(bootDiagramOpen());
   const diagramSeqRef = useRef(0);
@@ -692,12 +692,11 @@ export default function ScrollyStory({ story }) {
         {story.standfirst ? <p className="ds-standfirst">{String(story.standfirst)}</p> : null}
         {enhanced ? (
           <div className="ds-mode" data-ds-mode-init="1" role="group" aria-label="Reading mode">
-            {/* Read is always the mode (pressed even with the
-                diagram open, matching regular articles); tapping
-                it closes the diagram. data-ds-mode-init marks the
-                React-owned bar so the pre-engine bootstrap tap
-                handler never double-toggles it. */}
-            <button type="button" data-auto-mode="read" aria-pressed="true" className="is-on" onClick={onRead}>▤ Read</button>
+            {/* Exactly one pressed: Read when diagram closed,
+                Diagram when open; tapping Read closes the diagram.
+                data-ds-mode-init marks the React-owned bar so the
+                pre-engine bootstrap tap handler never double-toggles. */}
+            <button type="button" data-auto-mode="read" aria-pressed={!diagramPressed} className={!diagramPressed ? 'is-on' : ''} onClick={onRead}>▤ Read</button>
             {LIVING_DIAGRAM_ENABLED ? (
               <button type="button" data-living-diagram-toggle aria-pressed={diagramPressed} className={diagramPressed ? 'is-on' : ''} onClick={(e) => toggleDiagram(false, undefined, false, e.currentTarget)}>◈ Diagram</button>
             ) : null}

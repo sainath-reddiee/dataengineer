@@ -60,7 +60,6 @@ const ASK_AI = [
 const AGENTS = [
   { name: 'llms.txt', href: '/llms.txt' },
   { name: 'llms-full.txt', href: '/llms-full.txt' },
-  { name: 'articles.json', href: '/articles.json' },
   { name: 'sitemap', href: '/sitemap-index.xml' },
   { name: 'RSS', href: '/rss.xml' },
   { name: 'robots', href: '/robots.txt' },
@@ -73,8 +72,8 @@ const SOCIALS = [
 
 const kicker = 'font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500 dark:text-rust-300';
 const colLink =
-  'group flex min-h-11 items-center justify-between gap-3 rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
-const plainLink = 'inline-flex min-h-11 items-center rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
+  'group flex min-h-11 whitespace-nowrap items-center justify-between gap-3 rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
+const plainLink = 'inline-flex min-h-11 whitespace-nowrap items-center rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
 // mailto: must not open a blank tab; only http(s) gets _blank.
 const extProps = (href) =>
   href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
@@ -171,51 +170,45 @@ const Footer = () => (
 
 
         <nav aria-label="Interview tracks" className="mt-4 border-t border-paper-500 pt-4 lg:mt-10 lg:pt-8">
-          <p className={`${kicker} mb-1.5 lg:mb-3`}>Interview tracks</p>
-          <p className="flex flex-wrap gap-x-4 gap-y-0 text-[14.5px] lg:text-[15px]">
+          <p className="flex flex-nowrap items-center gap-x-4 overflow-x-auto text-[14.5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:text-[15px]">
+            <span className={`${kicker} sticky left-0 shrink-0 bg-paper-300 pr-2`}>Interview tracks</span>
             {[['Snowflake', '/interview-prep/snowflake'], ['dbt', '/interview-prep/dbt'], ['SQL', '/interview-prep/sql'], ['Airflow', '/interview-prep/airflow'], ['Python', '/interview-prep/python'], ['Modelling & DQ', '/interview-prep/modelling-dq'], ['AWS', '/interview-prep/aws'], ['Spark & Kafka', '/interview-prep/spark-kafka'], ['System design', '/interview-prep/system-design'], ['Behavioural', '/interview-prep/behavioural'], ['India hiring', '/interview-prep/india'], ['Question bank', '/interview-prep/questions'], ['Drill', '/interview-prep/drill']].map(([name, href]) => (
-              <Link key={href} to={href} className="inline-flex min-h-11 items-center text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
+              <Link key={href} to={href} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
             ))}
           </p>
         </nav>
 
-        {/* Ask-AI + agents strip — adapted from Stackpile footer */}
-        <div className="mt-4 grid gap-4 border-t border-paper-500 pt-4 lg:mt-10 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">
-          <div>
-            <p className={`${kicker} mb-1.5 lg:mb-3`}>Ask AI about DataEngineer Hub</p>
-            <div className="flex flex-wrap gap-2">
-              {ASK_AI.map((l) => (
-                <a key={l.name} href={l.href} target="_blank" rel="noopener noreferrer"
-                   className="inline-flex min-h-11 items-center gap-1 rounded-full border border-paper-500 bg-paper px-4 text-sm font-semibold text-ink-body transition-colors hover:border-rust-300 hover:text-rust-600">
-                  {l.name}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className={`${kicker} mb-1.5 lg:mb-3`}>For agents &amp; feeds</p>
-            <p className="flex flex-wrap gap-x-4 gap-y-0 font-mono text-[12.5px] lg:gap-x-5 lg:text-[13px]">
-              {AGENTS.map((l) => (
-                <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-ink-muted underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</a>
-              ))}
-            </p>
-          </div>
+        {/* Ask-AI + agents: one line rail, label + providers + feeds */}
+        <div className="mt-4 border-t border-paper-500 pt-4 lg:mt-10 lg:pt-8">
+          <nav aria-label="Ask AI about DataEngineer Hub" className="flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-3">
+            <span className={`${kicker} sticky left-0 shrink-0 bg-paper-300 pr-1`}><span className="lg:hidden">Ask AI</span><span className="hidden lg:inline">Ask AI about DataEngineer Hub</span></span>
+            {ASK_AI.map((l) => (
+              <a key={l.name} href={l.href} target="_blank" rel="noopener noreferrer"
+                 className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-paper-500 bg-paper px-3 text-sm font-semibold text-ink-body transition-colors hover:border-rust-300 hover:text-rust-600 lg:px-4">
+                {l.name}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ))}
+            <span className={`${kicker} ml-3 shrink-0`}>For agents &amp; feeds</span>
+            {AGENTS.map((l) => (
+              <a key={l.href} href={l.href} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 font-mono text-[12.5px] text-ink-muted underline-offset-4 hover:text-rust-600 hover:underline lg:text-[13px]">{l.name}</a>
+            ))}
+          </nav>
         </div>
       </div>
 
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
       <div className="border-t border-paper-500">
-        <div className="mx-auto flex deh-frame flex-col items-center gap-1 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-4 lg:text-left">
-          <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-0 lg:order-2 lg:justify-start">
+        <div className="mx-auto deh-frame px-4 py-3 text-left text-xs text-ink-muted sm:px-6 lg:py-4">
+          <nav aria-label="Legal" className="flex flex-nowrap items-center gap-x-4 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {LEGAL.map((l) => (
-              <Link key={l.href} to={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>
+              <Link key={l.href} to={l.href} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>
             ))}
-            <button onClick={() => openPrivacySettings()} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">Privacy settings</button>
-            <button onClick={() => { revokeConsent(); window.location.reload(); }} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-rust-600 hover:underline">
+            <button onClick={() => openPrivacySettings()} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 underline-offset-4 hover:text-rust-600 hover:underline">Privacy settings</button>
+            <button onClick={() => { revokeConsent(); window.location.reload(); }} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 underline-offset-4 hover:text-rust-600 hover:underline">
               Do not sell or share my personal information
             </button>
           </nav>
-          <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
+          <p className="mt-1 text-[11.5px] leading-relaxed lg:whitespace-nowrap lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
         </div>
       </div>
     </div>

@@ -86,7 +86,7 @@ export function CodeBlock({ code, filename }) {
           </button>
         )}
       </div>
-      <pre className="max-h-[480px] overflow-auto rounded-xl border border-paper-600 bg-paper p-4 text-xs leading-relaxed text-ink">{code}</pre>
+      <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-paper-600 bg-paper p-4 font-mono text-xs leading-relaxed text-ink [overflow-wrap:anywhere]">{code}</pre>
     </div>
   );
 }

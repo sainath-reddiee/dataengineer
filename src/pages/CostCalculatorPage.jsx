@@ -240,6 +240,9 @@ const NumberInput = ({ value, onChange, min = 0, step = 1 }) => (
 const Toggle = ({ checked, onChange, label }) => (
   <button
     type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
     onClick={() => onChange(!checked)}
     className={`flex items-center justify-between w-full px-4 py-3 rounded-xl border transition-colors ${
       checked
@@ -247,7 +250,7 @@ const Toggle = ({ checked, onChange, label }) => (
         : 'bg-slate-700/30 border-slate-600 text-gray-300'
     }`}
   >
-    <span className="text-sm font-medium">{label}</span>
+    <span className="text-sm font-medium" aria-hidden="true">{label}</span>
     <span
       className={`w-10 h-6 rounded-full relative transition-colors ${
         checked ? 'bg-blue-500' : 'bg-slate-600'

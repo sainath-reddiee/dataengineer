@@ -986,7 +986,12 @@ export function buildPracticeTopicPages() {
     const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
     for (const topic of topics) {
       const items = questions.filter((q) => q.topicSlug === topic.slug);
-      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong>${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}<br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
+      const list = items.map((q) => {
+        const answer = (q.options || [])
+          .filter((o) => (q.correctIds || []).includes(typeof o === 'string' ? '' : o.id))
+          .map((o) => (typeof o === 'string' ? o : (o.text || o.label || ''))).filter(Boolean).join('; ');
+        return `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong>${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}<details><summary>Reveal answer &amp; explanation</summary>${answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : ''}<p>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</p></details></li>`;
+      }).join('\n');
       pages.push({
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,
@@ -994,7 +999,7 @@ export function buildPracticeTopicPages() {
           content: `
       <h1>${escapeHtml(topic.name)}</h1>
       <p>${escapeHtml(topic.description || '')}</p>
-      <p>Part of the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a>. Attempt these in the interactive quiz for scoring; explanations are shown here for study.</p>
+      <p>Part of the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a>. Attempt these in the interactive quiz for scoring; each answer and explanation is behind its Reveal control here.</p>
 ${relatedListHtml(topicRelated(topic))}
       <ol>
 ${list}
@@ -1042,10 +1047,11 @@ export function buildPracticeQuestionPages() {
       if (!q.slug) continue;
       const options = (q.options || []).map((o) => {
         const text = typeof o === 'string' ? o : (o.text || o.label || '');
-        const id = typeof o === 'string' ? '' : (o.id || '');
-        const correct = (q.correctIds || []).includes(id);
-        return `        <li>${escapeHtml(text)}${correct ? ' <strong>(correct)</strong>' : ''}</li>`;
+        return `        <li>${escapeHtml(text)}</li>`;
       }).join('\n');
+      const answer = (q.options || [])
+        .filter((o) => (q.correctIds || []).includes(typeof o === 'string' ? '' : (o.id || '')))
+        .map((o) => (typeof o === 'string' ? o : (o.text || o.label || ''))).filter(Boolean).join('; ');
       pages.push({
         path: `/practice/${slug}/q/${q.slug}`,
         // Unique per question (slug-derived); the old topic-only title was
@@ -1059,8 +1065,11 @@ export function buildPracticeQuestionPages() {
       <ol>
 ${options}
       </ol>
+      <details><summary>Reveal answer &amp; explanation</summary>
+      ${answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : ''}
       <h2>Explanation</h2>
       <p>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</p>
+      </details>
       <p>Topic: <a href="/practice/${slug}/topics/${q.topicSlug}">${escapeHtml(topicName(q.topicSlug))}</a> · <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a> · <a href="/practice/${slug}/mock-exam">timed mock exam</a></p>
     `,
       });

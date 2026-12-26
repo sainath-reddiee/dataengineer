@@ -262,6 +262,7 @@ async function checkToggleParity(page, scope, label, open) {
   const ok = s.toggles.length >= 1 && visible.length >= 1
     && s.toggles.every((t) => t.pressed === String(open) && t.isOn === open)
     && visible.every((t) => RUST_FILL.test(t.bg) === open)
+    && s.readPressed === String(!open)
     && s.hostOpen === open && s.hostHidden === !open && s.hostIsOpen === open
     && s.bootDiagram === open && s.bodyDiagramOpen === open
     && (open ? s.urlDiagram === '1' : s.urlDiagram == null);
@@ -453,8 +454,8 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     const deep = await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
       && document.querySelector('.ld-node.is-selected')?.getAttribute('aria-label')?.startsWith('Chapter 2:'));
     s = await state(page);
-    check(scope, 'legacy deeplink &diagram=1 opens selected chapter 2 in Read',
-      deep && s.hostOpen && s.readPressed === 'true' && !s.storyChrome,
+    check(scope, 'legacy deeplink &diagram=1 opens selected chapter 2, Read unpressed',
+      deep && s.hostOpen && s.readPressed === 'false' && !s.storyChrome,
       s.selectedLabel);
     check(scope, 'legacy deeplink URL normalised (no mode=story)',
       !s.url.includes('mode=story'), s.url);
@@ -556,10 +557,12 @@ async function runSync(browser, base, vp, surface, route, theme) {
     check(scope, 'Diagram is-on from first control frame (deeplink boot)',
       frames.length > 0 && diagramNotOn.length === 0,
       `notOn=${diagramNotOn.length}/${frames.length}`);
-    const readOff = frames.filter((f) => f.readPressed !== 'true' || !f.readOn);
-    check(scope, 'Read pressed + is-on in every first-paint frame',
-      frames.length > 0 && readOff.length === 0,
-      `readOff=${readOff.length}/${frames.length}`);
+    // Diagram deeplink: exactly one pressed — Read must be OFF in
+    // every frame (never both true at first paint).
+    const readOn = frames.filter((f) => f.readPressed === 'true' || f.readOn);
+    check(scope, 'Read unpressed + not is-on in every first-paint frame (diagram deeplink)',
+      frames.length > 0 && readOn.length === 0,
+      `readOn=${readOn.length}/${frames.length}`);
     const hostHeights = [...new Set(frames.map((f) => f.hostH).filter((h) => h > 0))];
     check(scope, 'diagram host height reserved first-paint -> settled (no jump)',
       hostHeights.length >= 1

@@ -20,6 +20,7 @@ export async function copyTextToClipboard(text) {
       ta.style.top = '0';
       ta.style.left = '0';
       ta.style.opacity = '0';
+      ta.style.fontSize = '16px'; // iOS: no focus zoom
       document.body.appendChild(ta);
       ta.focus();
       ta.select();

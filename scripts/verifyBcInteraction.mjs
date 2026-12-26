@@ -305,9 +305,9 @@ async function runArticle(browser, base, vp, surface, route) {
     const opened = await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
       && !document.querySelector('[data-living-diagram-host]')?.hidden);
     s = await articleState(page);
-    check(scope, 'tap Diagram opens atlas in Read, URL diagram=1',
+    check(scope, 'tap Diagram opens atlas, Read unpressed (exactly one), URL diagram=1',
       opened && s.hostOpen && s.nodes >= 3 && s.url.includes('diagram=1')
-      && s.readPressed === 'true' && !s.storyChrome,
+      && s.readPressed === 'false' && s.diagramPressed === 'true' && !s.storyChrome,
       `nodes=${s.nodes} url=${s.url}`);
     await shot(page, scope, 'diagram');
     await tapOrClick(page, vp, await page.$('[data-auto-mode="read"]'));

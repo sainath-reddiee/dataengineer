@@ -170,6 +170,19 @@ html.deh-need-consent body { padding-bottom: var(--deh-consent-h, 60px); }
 @media (max-width: 640px) {
   html.deh-need-consent body { padding-bottom: var(--deh-consent-h, 132px); }
 }
+/* Additive with the Focus Reader status reserve (focus-reader.css):
+   consent + reader status stack, neither replaces the other. */
+html.deh-need-consent body:has(.deh-reader-status) {
+  padding-bottom: calc(var(--deh-consent-h, 60px) + var(--deh-reader-status-h, 52px) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 640px) {
+  html.deh-need-consent body:has(.deh-reader-status) {
+    padding-bottom: calc(var(--deh-consent-h, 132px) + var(--deh-reader-status-h, 52px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Dark overscroll: html itself carries the paper colour so rubber-
+   band / overscroll never flashes white in dark (or cream in light). */
+html { background: var(--deh-paper); }
 /* Privacy link in the static banner: 44px touch target without
    inflating the one-line card (negative block margin). */
 html.deh-need-consent #deh-cookie-banner a {
@@ -3103,12 +3116,19 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
 
 /* Track-compare table (interview hub): one row per track, honest depth
    label from the track voice, drill/practice/plan wiring. Scrolls sideways
-   on narrow screens instead of crushing columns. */
+   on narrow screens instead of crushing columns. border-collapse:
+   separate + spacing 0: collapse breaks the sticky Track column on
+   mobile Safari/Chrome (borders paint over / column detaches). */
+.ac-page, .ac-page .ac-col, .ac-page .ac-compare { min-width: 0; }
 .ac-page .ac-compare { margin-top: 74px; }
 .ac-page .ac-compare h2 { font-family: var(--font-serif); font-size: 30px; color: var(--ac-ink); }
 .ac-page .ac-compare .ac-compare-sub { margin-top: 10px; max-width: 720px; }
-.ac-page .ac-compare-scroll { overflow-x: auto; margin-top: 22px; border-top: 3px solid var(--ac-ink); }
-.ac-page .ac-compare table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+.ac-page .ac-compare-scroll { overflow-x: auto; min-width: 0; max-width: 100%; margin-top: 22px; border-top: 3px solid var(--ac-ink); }
+.ac-page .ac-compare table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-size: 14.5px; }
+@media (max-width: 640px) {
+  .ac-page .ac-compare table { min-width: 560px; }
+  .ac-page .ac-compare .ac-depth { white-space: normal; }
+}
 .ac-page .ac-compare th {
   font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .07em;
   text-transform: uppercase; color: var(--ac-muted); text-align: left;

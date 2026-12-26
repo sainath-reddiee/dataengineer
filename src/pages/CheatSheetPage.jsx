@@ -53,6 +53,7 @@ import {
 import { MIN_INDEXABLE_WORD_COUNT } from '@/data/thinTags';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import { cheatsheetCrossLinks } from '@/data/cheatsheetCrossLinks';
+import { batchBLinksFor } from '@/data/batchBInboundLinks';
 import { U2Ladder } from '@/components/U2Ladder.jsx';
 import { useStoryLite } from '@/hooks/useStoryLite.js';
 import { copyFeedback } from '@/motion/feedback';
@@ -442,6 +443,15 @@ export default function CheatSheetPage() {
       .filter((a) => !(relatedLinks || []).some((l) => l.href === a.href))
       .map((a) => ({ cluster: 'articles', href: a.href, title: a.anchor })),
   ];
+  // Batch B rows as an extra rung of the Keep-going block below
+  // (Layout-level block suppressed on cheatsheet detail), deduped.
+  const batchBHrefs = new Set([
+    ...relatedSheets.map((rs) => `/cheatsheets/${rs.slug}/`),
+    ...relatedTools.map((rt) => `/tools/${rt.slug}/`),
+    ...crossLinks.article.map((a) => a.href),
+  ]);
+  const batchBLinks = batchBLinksFor(`/cheatsheets/${sheet.slug}/`)
+    .filter((l) => !l.inPlace && !batchBHrefs.has(l.href));
   const canonicalUrl = canonicalFor(`/cheatsheets/${sheet.slug}`);
   const hubUrl = canonicalFor('/cheatsheets');
   const pageTitle = cheatsheetTitle(sheet);
@@ -697,7 +707,7 @@ export default function CheatSheetPage() {
                 )}
 
                 {/* Prose cross-link block — contextual internal linking for SEO + UX */}
-                {(relatedSheets.length > 0 || relatedTools.length > 0) && (
+                {(relatedSheets.length > 0 || relatedTools.length > 0 || batchBLinks.length > 0) && (
                   <section
                     data-story
                     className="rounded-2xl border border-paper-500 bg-paper-50 p-6"
@@ -738,6 +748,20 @@ export default function CheatSheetPage() {
                         </>
                       )}
                     </p>
+                    {batchBLinks.length > 0 && (
+                      <div className="mt-4" data-batch-b-links>
+                        <h3 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">Also — related reading</h3>
+                        <ul className="mt-2 space-y-1.5 text-[15px]">
+                          {batchBLinks.map((l) => (
+                            <li key={l.row || l.href}>
+                              <Link to={l.href.replace(/\/$/, '')} className="font-medium text-ink-body underline decoration-paper-600 underline-offset-2 hover:text-rust-600">
+                                {l.anchor}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </section>
                 )}
 

@@ -85,10 +85,14 @@ export function initArticleStoryPanel(root, opts = {}) {
   if (hint && /story/i.test(hint.textContent || '')) {
     hint.textContent = 'Inline stages · Diagram maps the chapters';
   }
-  const syncRead = () => {
+  // Exactly one pressed: Read iff diagram closed.
+  const syncRead = (diagramOn) => {
+    const on = diagramOn ?? Boolean(
+      doc.querySelector('[data-living-diagram-host].is-open:not([hidden])')
+      || doc.documentElement.classList.contains('deh-boot-diagram'));
     for (const btn of $$(doc, '[data-auto-mode="read"]')) {
-      btn.classList.add('is-on');
-      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.toggle('is-on', !on);
+      btn.setAttribute('aria-pressed', String(!on));
     }
   };
   syncRead();
@@ -185,8 +189,30 @@ export function initArticleStoryPanel(root, opts = {}) {
       return b;
     };
     if (body.querySelector('pre')) {
+      const copy = mkBtn('Copy', 'Copy code', async () => {
+        const lines = $$(body, '.article-code-src');
+        const text = (lines.length ? lines.map((el) => el.textContent).join('\n')
+          : body.querySelector('pre')?.innerText || '').replace(/\n$/, '');
+        let ok = false;
+        try { await navigator.clipboard.writeText(text); ok = true; } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.readOnly = true;
+          ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+          document.body.append(ta); ta.focus(); ta.select();
+          ta.setSelectionRange(0, text.length);
+          try { ok = document.execCommand('copy'); } catch { ok = false; }
+          ta.remove();
+        }
+        copy.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(() => { copy.textContent = 'Copy'; }, ok ? 1600 : 3200);
+      });
+      copy.dataset.autoStoryZoomCopy = '1';
       const wrap = mkBtn('Wrap', 'Wrap long code lines', () => {
-        wrap.setAttribute('aria-pressed', String(card.classList.toggle('is-wrap')));
+        const on = card.classList.toggle('is-wrap');
+        wrap.setAttribute('aria-pressed', String(on));
+        // Label names the action available now; pressed = wrapped.
+        wrap.textContent = on ? 'Scroll' : 'Wrap';
+        wrap.setAttribute('aria-label', on ? 'Scroll long code lines sideways' : 'Wrap long code lines');
       });
       // Distinct hook: article code bars also carry a "Wrap" button
       // (.wrap-code-btn) behind the overlay, so text alone cannot
@@ -377,6 +403,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     doc.querySelectorAll('[data-living-diagram-toggle]')
       .forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     doc.documentElement.classList.toggle('deh-boot-diagram', on);
+    syncRead(on);
   };
   const collapseDiagramHost = () => {
     const host = diagramHost();
@@ -394,7 +421,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     ?? Boolean(diagramHost()?.classList.contains('is-open') && !diagramHost()?.hidden);
   const paintDiagram = (on, chapter) => {
     setDiagramPressed(on);
-    syncRead();
+    syncRead(on);
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('mode');

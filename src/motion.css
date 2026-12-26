@@ -26,12 +26,14 @@
    smart header slides away on scroll down), transitioning in step.
    Gradient fill + checkpoint nodes at 25/50/75/100% that light when
    passed; visible only while the article element is on screen. No pill. */
-.deh-runbar{position:fixed;left:0;right:0;top:56px;z-index:39;height:3px;
-  background:var(--deh-pipe-line);pointer-events:none;opacity:0;
+.deh-runbar{position:fixed;left:0;right:0;top:56px;z-index:39;height:12px;
+  display:flex;align-items:center;
+  background:transparent;pointer-events:none;opacity:0;
   transition:opacity 200ms ease,top 180ms ease-out}
+.deh-runbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--deh-pipe-line)}
 @media (min-width:1024px){.deh-runbar{top:66px}}
 .deh-runbar.is-visible{opacity:1}
-.deh-runbar-fill{height:100%;transform-origin:left;transform:scaleX(0);
+.deh-runbar-fill{position:relative;height:3px;width:100%;transform-origin:left;transform:scaleX(0);
   background:linear-gradient(90deg,var(--deh-pipe-rust),var(--deh-pipe-amber),var(--deh-pipe-green));
   transition:transform 75ms ease-out}
 .deh-runbar-tick{position:absolute;top:50%;width:7px;height:7px;border-radius:2px;

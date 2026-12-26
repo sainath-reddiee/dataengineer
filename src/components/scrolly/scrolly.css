@@ -574,6 +574,7 @@ html.dark .deh-scrolly {
 .ds-mode{display:flex;align-items:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .ds-mode button{border:1px solid var(--ds-border);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:44px}
 .ds-mode button.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
+html.deh-boot-diagram .ds-mode [data-auto-mode="read"].is-on,body.deh-diagram-open .ds-mode [data-auto-mode="read"].is-on{background:transparent;border-color:var(--ds-border);color:inherit}
 /* Tools-row Diagram toggle: same is-on fill as the mode bar. */
 .deh-scrolly .ds-toggle.is-on{background:var(--ds-rust);border-color:var(--ds-rust);color:var(--ds-panel)}
 .ds-mode-hint{font-size:12px;opacity:.65}

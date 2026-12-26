@@ -293,7 +293,7 @@ html.dark .deh-mag {
   font-weight: 600;
   color: var(--mag-ink);
 }
-.deh-mag :is(.article-content, .article-body) code {
+.deh-mag :is(.article-content, .article-body) :not(pre) > code {
   padding: 0.05em 0.3em;
   font-size: 0.82em;
 }

@@ -20,6 +20,7 @@ html.deh-reader-sepia:not(.dark){
   --mag-paper:#F1E4C8;--mag-ink:#3B2E1B;--mag-body:#4A3B26;--mag-muted:#6E5B3E;
   --mag-faint:#857252;--mag-line:#D9C69C;--mag-rust:#8A4A12;
 }
+html.deh-reader-sepia:not(.dark){background:#F1E4C8;--deh-paper:#F1E4C8}
 html.deh-reader-sepia:not(.dark) body{background:#F1E4C8!important}
 html.deh-reader-sepia:not(.dark) main{background:transparent}
 
@@ -55,14 +56,10 @@ body.deh-focus :is(.ds-mode,.article-toc,[class*="toc-rail"],[class*="sponsor-ra
   opacity:0;pointer-events:none;
 }
 
-/* Progress hairline */
-.deh-reader-bar{position:fixed;inset:0 auto auto 0;height:3px;width:100%;z-index:80;pointer-events:none}
-.deh-reader-bar span{display:block;height:100%;background:var(--deh-reader-accent);transition:width .15s linear}
-
 /* Bottom status */
 .deh-reader-status{
   position:fixed;inset:auto 0 0 0;min-height:var(--deh-reader-status-h);z-index:70;
-  display:flex;align-items:center;gap:10px;padding:4px 12px;
+  display:flex;align-items:center;gap:10px;padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px));
   font-family:var(--font-sans,-apple-system,sans-serif);font-size:12px;color:var(--deh-reader-muted);
   background:color-mix(in srgb,var(--deh-reader-paper) 94%,transparent);
   backdrop-filter:blur(10px);border-top:1px solid var(--deh-reader-line);
@@ -96,8 +93,11 @@ body.deh-focus :is(.ds-mode,.article-toc,[class*="toc-rail"],[class*="sponsor-ra
 /* Reserve status height so footer/newsletter scroll clear;
    cookie banner (z-50) sits below reader status (z-70) but
    above content — stack banner above status when present. */
-body:has(.deh-reader-status){padding-bottom:var(--deh-reader-status-h)}
-html.deh-need-consent #deh-cookie-banner{bottom:var(--deh-reader-status-h)}
+body:has(.deh-reader-status){padding-bottom:calc(var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}
+html.deh-need-consent body:has(.deh-reader-status){padding-bottom:calc(var(--deh-consent-h,60px) + var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}
+@media (max-width:640px){html.deh-need-consent body:has(.deh-reader-status){padding-bottom:calc(var(--deh-consent-h,132px) + var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}}
+/* Consent stacks ABOVE the reader status, never covering it. */
+body:has(.deh-reader-status) #deh-cookie-banner{bottom:calc(var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}
 
 /* Chapter drawer */
 .deh-reader-scrim{position:fixed;inset:0;z-index:74;background:rgba(30,22,10,.42);border:0;cursor:pointer}
@@ -117,7 +117,8 @@ html.deh-need-consent #deh-cookie-banner{bottom:var(--deh-reader-status-h)}
   position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:99px;cursor:pointer;
   border:1px solid var(--deh-reader-line);background:var(--deh-reader-paper);color:var(--deh-reader-ink);
 }
-.deh-reader-toc{overflow:auto;padding:10px 12px 24px}
+.deh-reader-toc{overflow:auto;padding:10px 12px calc(24px + var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}
+html.deh-need-consent .deh-reader-toc{padding-bottom:calc(24px + var(--deh-consent-h,60px) + var(--deh-reader-status-h) + env(safe-area-inset-bottom,0px))}
 .deh-reader-toc button{
   display:flex;gap:12px;width:100%;min-height:44px;text-align:left;padding:11px 10px;
   border:0;border-radius:10px;background:none;cursor:pointer;
@@ -130,12 +131,26 @@ html.deh-need-consent #deh-cookie-banner{bottom:var(--deh-reader-status-h)}
 
 /* Aa panel */
 .deh-reader-aa{
-  position:fixed;right:14px;bottom:calc(var(--deh-reader-status-h) + 10px);z-index:76;
+  position:fixed;right:14px;z-index:76;
+  bottom:calc(var(--deh-reader-status-h) + 10px + env(safe-area-inset-bottom,0px));
   width:min(330px,calc(100vw - 28px));background:var(--deh-reader-card);
   border:1px solid var(--deh-reader-line);border-radius:16px;
   box-shadow:0 18px 50px rgba(50,38,15,.22);padding:16px;
   font-family:var(--font-sans,-apple-system,sans-serif);
+  max-height:calc(100dvh - var(--deh-reader-status-h) - 24px - env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overscroll-behavior:contain;
 }
+html.deh-need-consent .deh-reader-aa{
+  bottom:calc(var(--deh-consent-h,60px) + var(--deh-reader-status-h) + 10px + env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - var(--deh-consent-h,60px) - var(--deh-reader-status-h) - 24px - env(safe-area-inset-bottom,0px));
+}
+@media (max-width:640px){
+  html.deh-need-consent .deh-reader-aa{
+    bottom:calc(var(--deh-consent-h,132px) + var(--deh-reader-status-h) + 10px + env(safe-area-inset-bottom,0px));
+    max-height:calc(100dvh - var(--deh-consent-h,132px) - var(--deh-reader-status-h) - 24px - env(safe-area-inset-bottom,0px));
+  }
+}
+.deh-reader-aa-close{top:8px;right:8px}
 .deh-reader-aa h3{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--deh-reader-muted)}
 .deh-reader-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--deh-reader-line);font-size:13px;font-weight:600;color:var(--deh-reader-ink)}
 .deh-reader-seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
@@ -161,13 +176,13 @@ body.deh-focus .deh-reader-status,body.deh-focus footer:not(.deh-reader-status){
   transform:translateY(110%);
 }
 .deh-reader-exit-focus{
-  position:fixed;right:14px;bottom:14px;z-index:77;min-height:44px;padding:10px 16px;
+  position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:95;min-height:44px;padding:10px 16px;
   border-radius:99px;border:1px solid var(--deh-reader-line);cursor:pointer;
   background:var(--deh-reader-card);color:var(--deh-reader-ink);
   font:600 13px var(--font-sans,-apple-system,sans-serif);
   box-shadow:0 10px 30px rgba(50,38,15,.2);
 }
 @media (prefers-reduced-motion:reduce){
-  .deh-reader-drawer,.deh-reader-status,.deh-reader-bar span{transition:none}
+  .deh-reader-drawer,.deh-reader-status{transition:none}
 }
-@media print{.deh-reader-status,.deh-reader-bar,.deh-reader-drawer,.deh-reader-aa{display:none!important}}
+@media print{.deh-reader-status,.deh-reader-drawer,.deh-reader-aa,.deh-reader-exit-focus{display:none!important}}

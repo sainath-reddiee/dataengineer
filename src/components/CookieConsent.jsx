@@ -200,6 +200,7 @@ const CookieConsent = () => {
   return (
     <div
       ref={bannerRef}
+      id={STATIC_BANNER_ID}
       role="dialog"
       aria-label="Cookie consent"
       className="fixed bottom-0 left-0 right-0 z-[90] border-t border-ink bg-paper px-4 py-2"

@@ -396,7 +396,8 @@ export function renderAutoStoryShellHtml(story) {
  * diagram must paint in its final state — a hidden host would flash
  * for one frame and then jump when the engine mounts. Legacy Story
  * state is ignored and normalised away: any baked Story button /
- * companion aside / Story hint is stripped and Read is forced on,
+ * companion aside / Story hint is stripped and exactly one of
+ * Read/Diagram is pressed (Diagram iff requested),
  * so an old SSG shell degrades to Read (+ Diagram when requested).
  * Pure string flip; idempotent.
  */
@@ -420,7 +421,7 @@ export function applyAutoStoryBootState(html, { diagram = false } = {}) {
     return next;
   };
   out = out.replace(/<button\b[^>]*\bdata-auto-mode="read"[^>]*>/gi,
-    (tag) => flipButton(tag, true));
+    (tag) => flipButton(tag, !diagram));
   out = out.replace(/<button\b[^>]*\bdata-living-diagram-toggle\b[^>]*>/gi,
     (tag) => flipButton(tag, !!diagram));
   out = out.replace(/<section\b[^>]*\bdata-living-diagram-host\b[^>]*>/i, (tag) => {

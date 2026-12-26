@@ -9,8 +9,17 @@ const SKIP = new Set(['/']);
 
 export default function BatchBRelatedLinks() {
   const { pathname } = useLocation();
-  if (SKIP.has(pathname) || pathname.startsWith('/articles/')) return null;
-  const links = batchBLinksFor(pathname).filter((l) => !l.inPlace);
+  // Tool/cheatsheet detail pages own a Keep-going block and consume
+  // these rows as an extra rung there — rendering here too duplicated
+  // the heading (audit 26 Dec 2026).
+  if (SKIP.has(pathname) || pathname.startsWith('/articles/')
+    || /^\/(tools|cheatsheets)\/[^/]+\/?$/.test(pathname)) return null;
+  const seen = new Set();
+  const links = batchBLinksFor(pathname).filter((l) => {
+    if (l.inPlace || seen.has(l.href)) return false;
+    seen.add(l.href);
+    return true;
+  });
   if (!links.length) return null;
   return (
     <aside

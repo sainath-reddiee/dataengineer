@@ -808,6 +808,11 @@ function build(host, opts) {
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', String(on));
     }
+    // Exactly one pressed: Read is the inverse of Diagram.
+    for (const btn of $$(doc, '[data-auto-mode="read"]')) {
+      btn.classList.toggle('is-on', !on);
+      btn.setAttribute('aria-pressed', String(!on));
+    }
     // Stacking contract: body.deh-diagram-open lets CSS keep any
     // pinned chrome from overlapping the diagram toolbar/canvas/
     // selected node or the mode buttons on phone.

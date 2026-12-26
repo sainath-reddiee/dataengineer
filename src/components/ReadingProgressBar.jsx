@@ -86,7 +86,7 @@ const ReadingProgressBar = () => {
         <span
           key={t}
           className={`deh-runbar-tick${progress >= t - 0.005 ? ' is-passed' : ''}`}
-          style={{ left: `${t * 100}%` }}
+          style={{ left: `min(${t * 100}%, calc(100% - 6px))` }}
         />
       ))}
     </div>

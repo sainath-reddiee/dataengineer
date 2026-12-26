@@ -185,7 +185,7 @@ for(const vp of [{name:'mobile390',width:390,height:844,isMobile:true,hasTouch:t
   await page.waitForFunction(()=>document.querySelectorAll('.ld-node').length>=3,{timeout:20000}).catch(()=>{});
   await sleep(500);
   m=await modeState(page);
-  check(vp.name,'tap Diagram opens atlas in Read',m.hostOpen&&m.nodes>=3&&m.diagram==='1',JSON.stringify(m));
+  check(vp.name,'tap Diagram opens atlas, Read unpressed (exactly one)',m.hostOpen&&m.nodes>=3&&m.diagram==='1'&&m.readPressed==='false',JSON.stringify(m));
   await tap(page,vp,await page.$('[data-auto-mode="read"]'));
   await sleep(600);
   m=await modeState(page);

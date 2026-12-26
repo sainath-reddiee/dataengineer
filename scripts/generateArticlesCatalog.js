@@ -36,19 +36,21 @@ function main() {
     const analysis = analyzeKeyTakeaways(post.content?.rendered || '');
     const explicit = ['comment', 'heading', 'paragraph'].includes(analysis.source) ? analysis.items : [];
     if (explicit.length) withTakeaways += 1;
+    const guest = post.guest_author_details?.name || post._embedded?.author?.[0]?.name;
+    const authorName = guest && guest !== AUTHOR_ENTITY.name ? guest : AUTHOR_ENTITY.name;
     return {
       slug: post.slug,
       title,
       url,
-      author: AUTHOR_ENTITY.name,
-      authorUrl: AUTHOR_ENTITY.url,
+      author: authorName,
+      authorUrl: authorName === AUTHOR_ENTITY.name ? AUTHOR_ENTITY.url : null,
       datePublished: post.date ? post.date.split('T')[0] : null,
       dateModified: post.modified ? post.modified.split('T')[0] : null,
       summary: capText(post.excerpt?.rendered || stripText(post.content?.rendered || '').slice(0, 220)),
       categories: (post.categories || []).map((id) => catById.get(id)).filter(Boolean),
       tags: [...new Set((post.tags || []).map((id) => tagById.get(id)).filter(Boolean))],
       ...(explicit.length ? { takeaways: explicit } : {}),
-      citation: citationFormats({ title, slug: post.slug, url, date: post.date }),
+      citation: citationFormats({ title, slug: post.slug, url, author: authorName, date: post.date }),
     };
   }).sort((a, b) => String(b.datePublished).localeCompare(String(a.datePublished)));
 

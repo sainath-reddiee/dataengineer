@@ -131,11 +131,11 @@ test('countArtifacts: code/table figures are not figures', () => {
   assert.deepEqual(countArtifacts('<p>plain</p>'), { code: 0, tables: 0, figures: 0 });
 });
 
-test('boot state flips Diagram only, legacy Story ignored/stripped, idempotent', () => {
+test('boot state flips Diagram on / Read off (exactly one pressed), legacy Story ignored/stripped, idempotent', () => {
   const { shellHtml } = applyAutoStory(ARTICLE);
   const boot = applyAutoStoryBootState(shellHtml, { story: true, diagram: true });
-  // Read stays on; no Story button/aside is ever produced.
-  assert.match(boot, /data-auto-mode="read" aria-pressed="true" class="is-on"/);
+  // Exactly one pressed: Diagram on => Read off; no Story chrome.
+  assert.match(boot, /data-auto-mode="read" aria-pressed="false"(?! class="is-on")/);
   assert.doesNotMatch(boot, /data-auto-mode="story"|<aside/);
   assert.match(boot, /data-living-diagram-toggle aria-pressed="true" class="is-on"/);
   assert.match(boot, /<section class="living-diagram-host is-open" data-living-diagram-host aria-label/);
@@ -154,7 +154,7 @@ test('boot state flips Diagram only, legacy Story ignored/stripped, idempotent',
     + '<aside class="auto-story is-story-open" data-auto-story><p>companion</p></aside>';
   const degraded = applyAutoStoryBootState(legacy, { story: true, diagram: true });
   assert.doesNotMatch(degraded, /data-auto-mode="story"|<aside|Story pins/);
-  assert.match(degraded, /data-auto-mode="read" aria-pressed="true" class="is-on"/);
+  assert.match(degraded, /data-auto-mode="read" aria-pressed="false"(?! class="is-on")/);
   assert.match(degraded, /data-living-diagram-toggle aria-pressed="true" class="is-on"/);
   assert.match(degraded, /living-diagram-host is-open/);
   // Parser boot script never survives a re-extract (idempotent SSG).

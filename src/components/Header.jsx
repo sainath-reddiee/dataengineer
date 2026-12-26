@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
@@ -273,13 +274,27 @@ const Header = () => {
     setMobileMenuOpen(false);
   }, [isSearchOpen]);
 
-  // Mobile menu locks background scroll (search already does).
+  // Mobile menu locks background scroll (search already does) and
+  // closing returns to the exact scroll place it was opened from —
+  // the fixed overlay never grows the document, so nothing shifts;
+  // the restore only corrects drift (e.g. iOS rubber-banding), and
+  // only when the route did not change under it (link tap navigates).
+  const menuScrollRef = useRef(null);
   useEffect(() => {
     if (!isMenuOpen) return undefined;
+    menuScrollRef.current = { y: window.scrollY, path: currentPath };
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [isMenuOpen]);
+    return () => {
+      document.body.style.overflow = prev;
+      const saved = menuScrollRef.current;
+      menuScrollRef.current = null;
+      if (saved && saved.path === window.location.pathname
+        && Math.abs(window.scrollY - saved.y) > 1) {
+        window.scrollTo(0, saved.y);
+      }
+    };
+  }, [isMenuOpen, currentPath]);
 
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
@@ -639,16 +654,23 @@ const Header = () => {
         </div>
       )}
 
-      {/* Mobile menu: expands in flow under the static bar (pushes page
-          content down; the panel itself scrolls when taller than the viewport).
-          Search first, dark Weekly card, Articles featured tile, then the
-          2-column section tiles, site rows, coffee + theme at the end. */}
-      {isMenuOpen && (
+      {/* Mobile menu: FIXED viewport overlay directly under the bar,
+          portalled to <body> (the header's slide transform would
+          otherwise become its containing block). Visible instantly at
+          any scroll position — never document-anchored, never pushes
+          content, no scroll-to-top needed. The panel scrolls itself;
+          closing restores the exact scroll place (effect above).
+          Search first, dark Weekly card, Articles featured tile, then
+          the 2-column section tiles, site rows, coffee at the end. */}
+      {isMenuOpen && createPortal(
         <div
           id="mobile-menu"
-          className="max-h-[calc(100dvh_-_3.5rem_-_var(--deh-consent-h,0px))] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-x-0 bottom-[var(--deh-consent-h,0px)] top-14 z-[45] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper shadow-[0_24px_48px_rgba(27,26,23,0.18)] lg:hidden"
         >
-          <div className="mx-auto deh-frame px-4 pb-5 pt-4 sm:px-6">
+          <div className="mx-auto deh-frame px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6">
             <button
               type="button"
               onMouseEnter={prefetchSearch}
@@ -751,7 +773,8 @@ const Header = () => {
               />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {isSearchOpen && (

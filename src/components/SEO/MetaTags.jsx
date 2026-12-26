@@ -182,7 +182,7 @@ const MetaTags = ({
 
       {/* Mobile optimization */}
       <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-      <meta name="theme-color" content="#1e293b" />
+      {/* theme-color owned by shell bootstrap + applyTheme (light #EFEAE1 / dark #161411); a hardcoded MetaTags value fought both. */}
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

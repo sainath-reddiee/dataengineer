@@ -2,7 +2,7 @@
 // Lightweight A/B scenario compare primitive. Renders two tabs (A and B) that
 // swap which scenario is currently being edited, plus a diff summary row.
 // The parent owns both scenario state objects; this component is presentational.
-import { useCallback } from 'react';
+import { useCallback, useId } from 'react';
 import { GitCompare } from 'lucide-react';
 
 const ScenarioCompareToggle = ({
@@ -16,6 +16,7 @@ const ScenarioCompareToggle = ({
   labelA = 'Scenario A',
   labelB = 'Scenario B',
 }) => {
+  const labelId = useId();
   const delta = (totalB ?? 0) - (totalA ?? 0);
   const deltaPct = totalA ? (delta / totalA) * 100 : 0;
 
@@ -32,12 +33,13 @@ const ScenarioCompareToggle = ({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <GitCompare className="w-5 h-5 text-purple-400" aria-hidden="true" />
-          <span className="text-sm font-semibold text-white">Compare two scenarios</span>
+          <span id={labelId} className="text-sm font-semibold text-white">Compare two scenarios</span>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={enabled}
+          aria-labelledby={labelId}
           onClick={() => onToggle(!enabled)}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
             enabled ? 'bg-purple-600' : 'bg-slate-600'

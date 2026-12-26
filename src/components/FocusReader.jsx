@@ -7,6 +7,7 @@
 // identity, Read/Diagram, newsletter and guest chip untouched.
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { applyTheme } from '@/hooks/useTheme';
 
 const DETAIL_RE = /^\/(articles|how-to|compare|concepts|glossary|cheatsheets|errors|reference|guides|announcements)\/[^/]+\/?$/;
 const STORE_KEY = 'deh-focus-reader';
@@ -54,8 +55,13 @@ export default function FocusReader() {
     // Page default 'site': never clobber the site theme. Only an
     // explicit reader choice touches dark, synced to deh-theme.
     if (settings.page === 'dark' || settings.page === 'light') {
-      root.classList.toggle('dark', settings.page === 'dark');
+      // applyTheme (not a bare class toggle) so theme-color meta,
+      // color-scheme, static toggle aria and ThemeToggle instances
+      // all follow the reader page choice.
       try { localStorage.setItem('deh-theme', settings.page); } catch { /* private */ }
+      if (root.classList.contains('dark') !== (settings.page === 'dark')) {
+        applyTheme(settings.page);
+      }
     }
     try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch { /* private */ }
     return () => {
@@ -110,7 +116,7 @@ export default function FocusReader() {
     let moTimer = 0;
     const mo = new MutationObserver((records) => {
       const external = records.some((r) => !r.target.closest?.(
-        '.deh-reader-status,.deh-reader-drawer,.deh-reader-aa,.deh-reader-bar'));
+        '.deh-reader-status,.deh-reader-drawer,.deh-reader-aa'));
       if (!external) return;
       clearTimeout(moTimer);
       moTimer = setTimeout(() => { scan(); queue(); }, 350);
@@ -145,10 +151,6 @@ export default function FocusReader() {
 
   return (
     <>
-      <div className="deh-reader-bar" aria-hidden="true">
-        <span style={{ width: `${progress.pct}%` }} />
-      </div>
-
       {drawer && (
         <button type="button" className="deh-reader-scrim" aria-label="Close chapters"
           onClick={() => setDrawer(false)} />
@@ -184,8 +186,14 @@ export default function FocusReader() {
       </aside>
 
       {aa && (
+        <button type="button" className="deh-reader-scrim" aria-label="Close reading settings"
+          onClick={() => setAa(false)} />
+      )}
+      {aa && (
         <section className="deh-reader-aa" aria-label="Reading settings">
           <h3>Reading settings</h3>
+          <button type="button" className="deh-reader-close deh-reader-aa-close" aria-label="Close reading settings"
+            onClick={() => setAa(false)}>✕</button>
           <div className="deh-reader-row"><span>Font size</span>
             {seg('fs', [[17, 'A−'], [19, 'A'], [21, 'A+'], [23, 'A++']])}</div>
           <div className="deh-reader-row"><span>Typeface</span>

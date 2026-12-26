@@ -9,6 +9,7 @@
 import { Link } from 'react-router-dom';
 import { toolCrossLinks } from '@/data/toolCrossLinks';
 import { articlesForTool } from '@/data/toolArticleLinks';
+import { batchBLinksFor } from '@/data/batchBInboundLinks';
 
 const GROUPS = [
   ['article', 'Read — go deeper'],
@@ -23,9 +24,16 @@ export default function ToolCrossLinks({ slug, className = '' }) {
   const railHrefs = new Set(articlesForTool(slug).map((a) => `${a.href}/`));
   links.article = links.article.filter((l) => !railHrefs.has(l.href));
 
-  const groups = GROUPS.map(([key, label]) => ({ key, label, items: links[key] })).filter(
-    (g) => g.items.length > 0
-  );
+  // Batch B rows as an extra rung of THIS block (Layout-level block
+  // is suppressed on tool detail), href-deduped against every rung.
+  const shown = new Set(GROUPS.flatMap(([key]) => links[key].map((l) => l.href)));
+  const batchB = batchBLinksFor(`/tools/${slug}/`)
+    .filter((l) => !l.inPlace && !shown.has(l.href))
+    .map((l) => ({ href: l.href, anchor: l.anchor }));
+  const groups = [
+    ...GROUPS.map(([key, label]) => ({ key, label, items: links[key] })),
+    { key: 'batch-b', label: 'Also — related reading', items: batchB },
+  ].filter((g) => g.items.length > 0);
   if (!groups.length) return null;
 
   return (

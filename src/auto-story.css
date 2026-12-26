@@ -50,6 +50,7 @@ html.js .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);back
 html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
 /* Diagram open: only Diagram reads active; Read stays the way back. */
 body.deh-diagram-open .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1b1a17)}
+html.deh-boot-diagram .auto-mode-bar [data-auto-mode="read"].is-on{background:var(--deh-paper-50,#fff);border-color:var(--deh-paper-500,#ddd5c6);color:var(--deh-ink,#1b1a17)}
 .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}

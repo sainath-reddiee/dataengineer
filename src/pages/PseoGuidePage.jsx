@@ -14,6 +14,9 @@ import { firstSentence, assignCodeToSteps, howtoContract, stripFirstSentence, de
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
 import { copyText } from '@/utils/copyText';
+import { getParkedSsgContent } from '@/utils/ssgArticle';
+import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';
+import DOMPurify from 'dompurify';
 import { useStoryLite } from '@/hooks/useStoryLite';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
@@ -32,14 +35,17 @@ import { useStoryLite } from '@/hooks/useStoryLite';
 const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino', 'kafka', 'postgres', 'duckdb-batch4', 'spark-batch4', 'trino-batch4'];
 
 async function loadGuides(kind) {
+  // Chunk failures PROPAGATE: swallowing them as [] made a stale-deploy
+  // chunk 404 render as "Guide not found" for a guide that exists.
+  // Callers route chunk errors to reloadForStaleChunk / retry.
   if (kind === 'errors' || kind === 'reference') {
     const chunks = await Promise.all(
-      [kind, 'batch4'].map((f) => import(`@/data/pseo/${kind}/${f}.json`).then((m) => m.default).catch(() => []))
+      [kind, 'batch4'].map((f) => import(`@/data/pseo/${kind}/${f}.json`).then((m) => m.default))
     );
     return chunks.flat();
   }
   const chunks = await Promise.all(
-    HOWTO_FILES.map((p) => import(`@/data/pseo/howto/${p}.json`).then((m) => m.default).catch(() => []))
+    HOWTO_FILES.map((p) => import(`@/data/pseo/howto/${p}.json`).then((m) => m.default))
   );
   return chunks.flat();
 }
@@ -95,29 +101,32 @@ const storyProps = (kind, i = 0) => ({
 // motion-safe keeps it instant under prefers-reduced-motion. Feedback is
 // shown only when copyText confirms the clipboard actually received it.
 const CopyButton = ({ text, label = 'Copy code' }) => {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState('idle'); // idle | copied | failed
+  const copied = state === 'copied';
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   const onCopy = async () => {
-    if (await copyText(text || '')) {
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
-    }
+    const ok = await copyText(text || '');
+    setState(ok ? 'copied' : 'failed');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), ok ? 1600 : 3200);
   };
   const face = 'col-start-1 row-start-1 inline-flex items-center gap-1 motion-safe:transition motion-safe:duration-300';
   return (
     <button type="button" aria-label={label} onClick={onCopy} data-copied={copied || undefined}
       className={`qm-copy-btn inline-flex min-h-[44px] min-w-[84px] items-center justify-center rounded-full border px-2.5 text-[12px] font-semibold motion-safe:transition-colors ${copied ? 'is-copied border-[#5CB887]/70 text-[#BFE3CF]' : 'border-[#3A352E] text-[#F1EBE2]'}`}>
       <span aria-hidden="true" className="inline-grid">
-        <span className={`${face} ${copied ? 'opacity-0 motion-safe:-translate-y-2' : 'opacity-100'}`}>
+        <span className={`${face} ${state !== 'idle' ? 'opacity-0 motion-safe:-translate-y-2' : 'opacity-100'}`}>
           <Copy className="h-3.5 w-3.5" />Copy
         </span>
         <span className={`${face} ${copied ? 'story-copy-swap opacity-100' : 'opacity-0 motion-safe:translate-y-2'}`}>
           <Check className="h-3.5 w-3.5" />Copied
         </span>
+        <span className={`${face} ${state === 'failed' ? 'opacity-100' : 'opacity-0 motion-safe:translate-y-2'}`}>
+          <X className="h-3.5 w-3.5" />Copy failed
+        </span>
       </span>
-      <span role="status" className="sr-only">{copied ? 'Copied to clipboard' : ''}</span>
+      <span role="status" className="sr-only">{copied ? 'Copied to clipboard' : state === 'failed' ? 'Copy failed — select the text and copy manually' : ''}</span>
     </button>
   );
 };
@@ -132,7 +141,7 @@ const CodeBlock = ({ example, storyIndex }) => (
       </figcaption>
       {/* Wrap, never clip: every character visible without sideways
           scrolling (owner SCD page, 26 Dec 2026). Copy stays exact. */}
-      <pre className="article-code-pre overflow-x-auto whitespace-pre-wrap p-4 font-mono text-[12.5px] leading-relaxed text-[#F1EBE2] [overflow-wrap:break-word] [word-break:break-word] sm:text-[13px]">
+      <pre className="article-code-pre overflow-x-auto whitespace-pre-wrap p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:break-word] [word-break:break-word]">
         <code className="whitespace-pre-wrap [overflow-wrap:anywhere]">{example.code}</code>
       </pre>
     </figure>
@@ -227,7 +236,8 @@ export const PseoGuideHubPage = ({ kind }) => {
   const toggle=(k,list,v)=>setParam(k,(list.includes(v)?list.filter(x=>x!==v):[...list,v]).join(','));
   useEffect(() => {
     setLoaded(false);
-    loadGuides(kind).then((all) => { setGuides(all); setLoaded(true); });
+    loadGuides(kind).then((all) => { setGuides(all); setLoaded(true); })
+      .catch((err) => { if (isChunkLoadError(err)) reloadForStaleChunk(); setLoaded(true); });
   }, [kind]);
   const title = guideHubTitle(kind);
   const breadcrumbs = generateBreadcrumbs(`/${kind}`, title);
@@ -508,6 +518,8 @@ export const PseoGuidePage = ({ kind }) => {
   const [siblings, setSiblings] = useState([]);
   const [relatedLinks, setRelatedLinks] = useState(null);
   const [missing, setMissing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [facetMap, setFacetMap] = useState(null);
   const [guideLinks, setGuideLinks] = useState(null);
   const storyRef = useRef(null);
@@ -522,7 +534,16 @@ export const PseoGuidePage = ({ kind }) => {
   useEffect(() => { if (kind === 'errors' || kind === 'reference') loadFacetMap(kind).then(setFacetMap).catch(() => setFacetMap(new Map())); }, [kind]);
   const guideFacets = facetMap?.get(slug) || null;
   useEffect(() => {
+    // Slug/kind change: never show the previous guide (or its missing
+    // state) under the new URL while the corpus loads.
+    setGuide(null);
+    setMissing(false);
+    setLoadError(false);
+    setSiblings([]);
+    setRelatedLinks(null);
+    let cancelled = false;
     loadGuides(kind).then((all) => {
+      if (cancelled) return;
       const found = all.find((g) => g.slug === slug);
       if (found) {
         setGuide(found);
@@ -533,18 +554,57 @@ export const PseoGuidePage = ({ kind }) => {
         setSiblings(all);
         getResolvedRelated(kind, slug).then(setRelatedLinks).catch(() => setRelatedLinks([]));
       } else setMissing(true);
+    }).catch((err) => {
+      if (cancelled) return;
+      // Stale chunk after a deploy: one reload fetches fresh chunks.
+      // If reload is window-blocked (already tried), show retry —
+      // never "not found" for a load failure.
+      if (isChunkLoadError(err) && reloadForStaleChunk()) return;
+      setLoadError(true);
     });
-  }, [kind, slug]);
+    return () => { cancelled = true; };
+  }, [kind, slug, retryTick]);
 
-  if (missing) {
+  if (missing || loadError || !guide) {
+    // Parked SSG prose (cold load) stays on screen with its real H1;
+    // otherwise a skeleton H1 from the slug — never a blank/title-less
+    // page, and MetaTags keeps title/canonical correct throughout.
+    const parked = getParkedSsgContent(`/${kind}/${slug}`);
+    const slugTitle = String(slug || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     return (
-      <div className="bg-paper px-4 py-16 text-ink sm:px-6"><div className="mx-auto max-w-3xl">
-        <h1 className="font-serif text-3xl font-semibold text-ink">Guide not found</h1>
-        <p className="mt-3 text-ink-muted">Browse the <Link className="font-medium text-rust-600 underline underline-offset-2" to={`/${kind}`}>full list</Link>.</p>
-      </div></div>
+      <>
+        <MetaTags title={missing ? 'Guide not found' : fitLongTitle(slugTitle)}
+          description={guideHubDescription(kind)}
+          type="article" url={canonicalFor(`/${kind}/${slug}`)}
+          breadcrumbs={generateBreadcrumbs(`/${kind}/${slug}`, missing ? 'Guide not found' : slugTitle)} />
+        <div className="bg-paper px-4 py-16 text-ink sm:px-6"><div className="mx-auto max-w-3xl">
+          {parked && !missing ? (
+            <div className="seo-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(parked) }} />
+          ) : (
+            <>
+              <h1 className="font-serif text-3xl font-semibold text-ink">
+                {missing ? 'Guide not found' : slugTitle}
+              </h1>
+              {loadError ? (
+                <p className="mt-3 text-ink-muted">
+                  This guide failed to load.{' '}
+                  <button type="button" className="min-h-11 font-medium text-rust-600 underline underline-offset-2"
+                    onClick={() => { try { sessionStorage.removeItem('chunk_reload_at'); } catch { /* ignore */ } setRetryTick((n) => n + 1); }}>
+                    Retry
+                  </button>
+                  {' '}or browse the <Link className="font-medium text-rust-600 underline underline-offset-2" to={`/${kind}`}>full list</Link>.
+                </p>
+              ) : missing ? (
+                <p className="mt-3 text-ink-muted">Browse the <Link className="font-medium text-rust-600 underline underline-offset-2" to={`/${kind}`}>full list</Link>.</p>
+              ) : (
+                <p className="mt-3 text-ink-muted" role="status">Loading…</p>
+              )}
+            </>
+          )}
+        </div></div>
+      </>
     );
   }
-  if (!guide) return <div className="bg-paper px-4 py-16 text-ink-muted sm:px-6">Loading…</div>;
 
   const breadcrumbs = generateBreadcrumbs(`/${kind}/${slug}`, guide.title);
   const faqSchema = guide.faqs?.length ? {
@@ -664,7 +724,7 @@ export const PseoGuidePage = ({ kind }) => {
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
-                  <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]"><code className="whitespace-pre">{guide.errorMessage}</code></pre>
+                  <pre className="article-code-pre overflow-x-auto whitespace-pre-wrap p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere] [word-break:break-word]"><code className="whitespace-pre-wrap [overflow-wrap:anywhere]">{guide.errorMessage}</code></pre>
                 </div>
                 {guide.errorMessageSource && (
                   <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>
@@ -868,7 +928,7 @@ export const PseoGuidePage = ({ kind }) => {
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
-                  <pre className="article-code-pre overflow-x-auto whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:normal] [word-break:normal]"><code className="whitespace-pre">{guide.errorMessage}</code></pre>
+                  <pre className="article-code-pre overflow-x-auto whitespace-pre-wrap p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere] [word-break:break-word]"><code className="whitespace-pre-wrap [overflow-wrap:anywhere]">{guide.errorMessage}</code></pre>
                 </div>
                 {guide.errorMessageSource && (
                   <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>

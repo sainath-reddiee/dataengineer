@@ -240,9 +240,12 @@
     # homepages to AdSense — a repeated "low value content" rejection.
     # ========================================================================
     # /advertise/checkout is React-rendered and stays noindex (transactional).
+    # /reading-list has a real SSG shell (dist/reading-list/index.html,
+    # served by the /$1/index.html rule above); this allowlist entry is
+    # only the fallback if that file is ever missing from a deploy.
     # /announcements hub + details are SSG-prerendered real files (24 Dec 2026);
     # unknown announcement slugs must 404, not shell as homepage duplicates.
-    RewriteCond %{REQUEST_URI} ^/(admin|debug|sponsors/dashboard|advertise/checkout)(/|$) [NC]
+    RewriteCond %{REQUEST_URI} ^/(admin|debug|sponsors/dashboard|advertise/checkout|reading-list)(/|$) [NC]
     RewriteRule ^ /index.html [L]
 
 </IfModule>
