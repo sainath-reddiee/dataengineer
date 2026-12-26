@@ -36,9 +36,9 @@ export function getParkedSsgContent(pathname) {
   return parked.html;
 }
 
-export function getParkedSsgArticle(slug) {
+export function getParkedSsgArticle(slug, section = 'articles') {
   if (!slug) return '';
-  return getParkedSsgContent(`/articles/${slug}`);
+  return getParkedSsgContent(`/${section}/${slug}`);
 }
 
 /**
@@ -69,26 +69,30 @@ export function extractSeoContent(html) {
  * belonged to the previous route). Fetch the static /articles/{slug}/
  * document and reuse its .seo-content while WordPress loads.
  */
-export async function fetchSsgArticleHtml(slug) {
+export async function fetchSsgArticleHtml(slug, section = 'articles') {
   if (!slug || typeof fetch !== 'function') return '';
 
-  const parked = getParkedSsgArticle(slug);
+  const parked = getParkedSsgArticle(slug, section);
   if (parked) return parked;
 
-  if (fetchCache.has(slug)) return fetchCache.get(slug);
+  const cacheKey = `${section}/${slug}`;
+  if (fetchCache.has(cacheKey)) return fetchCache.get(cacheKey);
 
   const request = (async () => {
     try {
-      const res = await fetch(`/articles/${encodeURIComponent(slug)}/`, {
+      const res = await fetch(`/${section}/${encodeURIComponent(slug)}/`, {
         credentials: 'same-origin',
         headers: { Accept: 'text/html' },
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+          ? AbortSignal.timeout(8000)
+          : undefined,
       });
       if (!res.ok) return '';
       const html = await res.text();
       const extracted = extractSeoContent(html);
       if (extracted && typeof window !== 'undefined') {
         window[STORE_KEY] = {
-          path: `/articles/${slug}`,
+          path: `/${section}/${slug}`,
           html: extracted,
         };
       }
@@ -98,8 +102,11 @@ export async function fetchSsgArticleHtml(slug) {
     }
   })();
 
-  fetchCache.set(slug, request);
+  fetchCache.set(cacheKey, request);
   const result = await request;
-  fetchCache.set(slug, Promise.resolve(result));
+  // Cache successes only: a transient failure must not permanently lose
+  // the SSG fallback for the session.
+  if (result) fetchCache.set(cacheKey, Promise.resolve(result));
+  else fetchCache.delete(cacheKey);
   return result;
 }

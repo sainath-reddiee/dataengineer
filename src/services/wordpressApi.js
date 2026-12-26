@@ -111,7 +111,7 @@ class WordPressAPI {
         console.log('📡 API Request:', `${this.baseURL}${endpoint}`);
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
 
         // Content-Type: application/json on a bodyless GET makes the
         // request non-simple, forcing a CORS preflight (OPTIONS) before
@@ -149,9 +149,10 @@ class WordPressAPI {
           signal: controller.signal,
         });
 
-        clearTimeout(timeoutId);
-
+        // Timeout stays armed until the body is parsed below: a stalled
+        // body on mobile previously hung forever (headers arrived, clear).
         if (!response.ok) {
+          clearTimeout(timeoutId);
           const errorText = await response.text().catch(() => 'Unknown error');
           console.error('❌ API Error Response:', response.status, errorText);
 
@@ -167,7 +168,9 @@ class WordPressAPI {
         let data;
         try {
           data = await response.json();
+          clearTimeout(timeoutId);
         } catch (jsonError) {
+          clearTimeout(timeoutId);
           console.error('❌ Failed to parse JSON response:', jsonError);
           throw new Error('Invalid response format from server');
         }
@@ -280,6 +283,12 @@ class WordPressAPI {
 
       return post;
     } catch (error) {
+      // Seed-only articles (e.g. Weekly) exist locally: WP outage/CORS/
+      // timeout must serve the seed copy, not an error screen.
+      try {
+        const seedPost = (await this.getSeedOnlyPosts()).find((p) => p.slug === String(slug).trim());
+        if (seedPost) return this.transformPost(seedPost);
+      } catch { /* fall through to original error */ }
       console.error('❌ Error in getPostBySlug:', error);
       throw error;
     }

@@ -621,7 +621,7 @@ export const PseoGuidePage = ({ kind }) => {
         {/* Content column + slim right rail (desktop). Mobile is a single
             column in DOM order: content, Articles, sibling disclosure,
             other clusters, newsletter. Rail is not sticky/floating. */}
-        <div className="mx-auto grid deh-frame deh-frame--7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-14">
+        <div className="mx-auto grid grid-cols-1 deh-frame deh-frame--7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-14">
           {/* Content */}
           <article ref={storyRef} data-story-root="" className="deh-reading order-1 min-w-0 lg:col-start-1 lg:row-start-1">
             {/* The one breadcrumb line — kicker merged in, never repeated.

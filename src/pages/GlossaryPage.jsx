@@ -458,7 +458,7 @@ export function GlossaryPage() {
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
 
                         {/* Main Content */}
-                        <main className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+                        <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                                 {/* Detail v3: one breadcrumb, title immediately */}
                                 <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
                                     <Link to="/glossary" className="hover:underline">← Glossary</Link>
@@ -622,7 +622,7 @@ export function GlossaryPage() {
                                     </div>
                                 )}
 
-                        </main>
+                        </div>
 
                         <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">
                                 <U2Ladder rungs={[

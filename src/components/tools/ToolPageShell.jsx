@@ -657,7 +657,7 @@ export default function ToolPageShell({
 
         {/* Content + slim plain-text rail (desktop). Rail is not sticky. */}
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <main className="min-w-0">
+          <div className="min-w-0">
             {guide.map((section) => (
               <section key={section.h} id={slugifyHeading(section.h)} className="mb-10 scroll-mt-24">
                 <h2 className="mb-3 font-serif text-2xl font-semibold text-ink sm:text-[1.7rem]">
@@ -790,7 +790,7 @@ export default function ToolPageShell({
             {/* Audit cross-links: related tools, cheat sheet, go-deeper
                 article, deep reference (phase-filtered by the gate). */}
             <ToolCrossLinks slug={slug} className="mb-10" />
-          </main>
+          </div>
 
           <ToolDetailRail
             slug={slug}

@@ -4062,3 +4062,8 @@ html.dark :is(.deh-reading, .deh-concept-article) .u2-kicker {
 html.dark .deh-concept-article .u2-verdict tr.u2-here :is(th, td) {
   background: #2E211A;
 }
+
+/* 26 Dec crawl fixes: breadcrumb current item wraps instead of hard-clip;
+   dark first paint: SSG shell containers must not stay cream under light text. */
+.breadcrumb-item.breadcrumb-current{overflow:visible!important;white-space:normal;overflow-wrap:anywhere}
+html.dark .seo-content,html.dark .deh-reading,html.dark .u2-prose{background:transparent}

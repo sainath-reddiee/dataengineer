@@ -264,7 +264,7 @@ export default function InterviewTrackPage() {
               <TimeBoxPlans track={track} progress={progress} />
             )}
 
-            <main className="ac-col">
+            <div className="ac-col">
               {blockSections.map(({ block, bi, group, expanded, rest, startIndex }) => (
                 <section key={block.id} id={`block-${block.id}`} className="ac-block">
                   <div className="ac-block-head">
@@ -516,7 +516,7 @@ export default function InterviewTrackPage() {
                   })}
                 </section>
               )}
-            </main>
+            </div>
           </div>
 
           <div className="mt-16"><Newsletter /></div>

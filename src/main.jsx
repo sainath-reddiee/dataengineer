@@ -23,6 +23,7 @@ import { parkArticleBootstrapFromRoot } from '@/utils/articleBootstrap';
 // Vite fires this when a lazy chunk fails to load, which after a deploy means
 // this tab is running the previous build.
 if (typeof window !== 'undefined') {
+  window.__DEH_BOOTED__ = true;
   document.documentElement.classList.add('js');
   window.addEventListener('vite:preloadError', (event) => {
     if (reloadForStaleChunk()) event.preventDefault();
@@ -63,11 +64,15 @@ if (import.meta.env.DEV) {
   });
 }
 
-// Start the homepage chunk immediately so createRoot() does not wipe the
-// static hero and then sit on a Suspense bar until HomePage.js arrives.
-const homepageChunk = import('./pages/HomePage');
+// Start the homepage chunk immediately on '/' only so createRoot() does
+// not wipe the static hero and sit on a Suspense bar. On every other route
+// it was pure tax: fetch+parse competing with article hydration/taps, and
+// its stale-404 could reload a healthy article (26 Dec audit).
+const homepageChunk = window.location.pathname.replace(/\/+$/, '') === ''
+  ? import('./pages/HomePage').catch(() => null)
+  : Promise.resolve(null);
 
-function waitForStylesheets(timeoutMs = 1500) {
+function waitForStylesheets(timeoutMs = 350) {
   const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
   if (links.length === 0) return Promise.resolve();
   return new Promise((resolve) => {
@@ -136,7 +141,12 @@ const bootApp = () => {
   const start = () => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        initApp();
+        initApp().catch((err) => {
+          // Never blank the SSG page because boot failed: static HTML
+          // stays readable, reader can reload for interactive features.
+          console.error('Boot failed, keeping static page:', err);
+          document.body.classList.remove('react-loading');
+        });
       });
     });
   };

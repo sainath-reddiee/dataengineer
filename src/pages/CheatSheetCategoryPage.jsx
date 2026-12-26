@@ -358,7 +358,7 @@ export default function CheatSheetCategoryPage() {
         </header>
 
         {/* Sheets — stacked editorial cards, first sheet featured */}
-        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3">
             <h2 className="font-serif text-[28px] font-semibold leading-tight">
               All {category.name} cheat sheets
@@ -416,7 +416,7 @@ export default function CheatSheetCategoryPage() {
               )}
             </>
           )}
-        </main>
+        </div>
 
         {/* Substantive category copy — kept, moved below the usable list */}
         <section className="mx-auto deh-frame px-4 pb-12 sm:px-6">

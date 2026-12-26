@@ -143,7 +143,7 @@ export default function InterviewPrepHubPage() {
               ]} />
             </section>
 
-            <main className="ac-col">
+            <div className="ac-col">
               {GROUPS.map((group) => (
                 <section key={group.name} className="ac-group">
                   <div className="ac-group-head">
@@ -308,7 +308,7 @@ export default function InterviewPrepHubPage() {
                   </details>
                 ))}
               </section>
-            </main>
+            </div>
           </div>
 
           <div className="mt-16"><Newsletter /></div>

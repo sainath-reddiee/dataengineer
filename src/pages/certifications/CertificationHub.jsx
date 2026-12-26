@@ -89,7 +89,7 @@ const CertificationHub = () => {
             )}
           </aside>
           
-          <main className="w-full lg:w-3/4 xl:w-4/5">
+          <div className="w-full lg:w-3/4 xl:w-4/5">
             {error && (
               <div className="bg-red-900/50 text-red-300 p-6 rounded-lg flex flex-col items-center text-center">
                   <ServerCrash className="h-12 w-12 mb-4" />
@@ -131,7 +131,7 @@ const CertificationHub = () => {
                 )}
               </>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </>

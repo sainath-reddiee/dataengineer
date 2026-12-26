@@ -555,7 +555,7 @@ export default function CheatSheetPage() {
                 newsletter: main is display:contents below lg so the
                 sponsor (last in main on desktop) can order after the
                 full-frame ladder; lg:block restores the desktop cell. */}
-            <main className="contents min-w-0 lg:block lg:col-start-1 lg:row-start-1">
+            <div className="contents min-w-0 lg:block lg:col-start-1 lg:row-start-1">
               <div className="order-1 min-w-0">
                 {/* Detail v3: one breadcrumb, title immediately */}
                 <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
@@ -779,7 +779,7 @@ export default function CheatSheetPage() {
 
               </div>
               <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="order-3 mt-10" />
-            </main>
+            </div>
 
             <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">
               <U2Ladder rungs={[

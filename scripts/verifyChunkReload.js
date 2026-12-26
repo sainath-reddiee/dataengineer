@@ -22,6 +22,7 @@ globalThis.window = {
   sessionStorage: {
     getItem: (k) => (store.has(k) ? store.get(k) : null),
     setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
   },
   location: { reload: () => { reloads += 1; } },
 };
@@ -39,8 +40,11 @@ check('matcher ignores offline fetch', !isChunkLoadError(new Error('Failed to fe
 check('matcher ignores null', !isChunkLoadError(null));
 
 check('first stale-chunk error reloads', reloadForStaleChunk() === true && reloads === 1);
-check('second error same session does NOT reload (no loop)', reloadForStaleChunk() === false && reloads === 1);
-check('third error still does not reload', reloadForStaleChunk() === false && reloads === 1);
+check('immediate second error does NOT reload (no loop)', reloadForStaleChunk() === false && reloads === 1);
+// Second deploy in same long-lived tab: after the 60s window, recover again.
+store.set('chunk_reload_at', String(Date.now() - 61_000));
+check('stale flag (>60s) reloads again for next deploy', reloadForStaleChunk() === true && reloads === 2);
+check('fresh flag blocks loop again', reloadForStaleChunk() === false && reloads === 2);
 
 const main = fs.readFileSync(path.join(root, 'src', 'main.jsx'), 'utf8');
 check('main.jsx listens for vite:preloadError', main.includes("addEventListener('vite:preloadError'"));

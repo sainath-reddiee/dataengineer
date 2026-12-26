@@ -11,17 +11,21 @@ export function isChunkLoadError(error) {
   return error.name === 'ChunkLoadError' || CHUNK_ERROR.test(String(error.message || error));
 }
 
-// Returns true when a reload was started. Reload ONCE per session: the
-// sessionStorage flag survives the reload, so if the chunk still 404s on
-// the fresh build (missing for a reason a reload cannot fix) the error
-// surfaces normally instead of looping. Trade-off: a second deploy in the
-// same long-lived tab will not auto-reload again — the user sees the error
-// boundary / a manual refresh fixes it, which beats a reload loop.
+// Returns true when a reload was started. One reload per 60s window: the
+// timestamp survives the reload, so a chunk that still 404s on the fresh
+// build surfaces normally instead of looping — but a SECOND deploy in the
+// same long-lived tab (owner hit this 26 Dec after repeat pushes) recovers
+// again once the window passes, instead of landing on the error boundary.
+const RELOAD_WINDOW_MS = 60_000;
+
 export function reloadForStaleChunk() {
   if (typeof window === 'undefined') return false;
   try {
-    if (window.sessionStorage.getItem(KEY)) return false;
+    const last = Number(window.sessionStorage.getItem(KEY) || 0);
+    if (last && Date.now() - last < RELOAD_WINDOW_MS) return false;
     window.sessionStorage.setItem(KEY, String(Date.now()));
+    // Legacy second flag from App.jsx boundary — one system only now.
+    window.sessionStorage.removeItem?.('chunk_reload_attempted');
   } catch {
     return false;
   }

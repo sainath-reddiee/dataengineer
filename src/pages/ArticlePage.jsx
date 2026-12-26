@@ -56,6 +56,7 @@ import { extractArticleChapters, injectChapterKickers } from '@/utils/articleSto
 // (registeredStory), announcements/sponsored stay plain.
 import { applyAutoStory, applyAutoStoryBootState } from '@/utils/articleAutoStory';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
+import SilentBoundary from '@/components/SilentBoundary';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
 const InteractiveDiagram = React.lazy(() => import('@/components/diagrams/InteractiveDiagram'));
@@ -520,9 +521,9 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false, s
 
         <div className="ml-auto flex items-center gap-2">
           {!isAnnouncement && (
-            <Suspense fallback={null}>
+            <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
               <AudioReader content={safePost.content} title={safePost.title} />
-            </Suspense>
+            </Suspense></SilentBoundary>
           )}
           <Suspense fallback={<span className="inline-block h-10 w-10" />}>
             <SaveArticleButton slug={slug} title={safePost.title} />
@@ -1000,7 +1001,7 @@ const ArticlePage = () => {
   const { slug } = useParams();
   // /announcements/:slug renders paid press releases with this same view.
   const isAnnouncement = useLocation().pathname.startsWith('/announcements/');
-  const { post, loading, error, refetch } = usePost(slug);
+  const { post, loading, error, refresh: refetch } = usePost(slug);
 
   // Prefetch the lazy deep-links + newsletter chunks in parallel with
   // the post fetch so the below-article blocks do not pop in after the
@@ -1103,7 +1104,18 @@ const ArticlePage = () => {
         takeawaysTitle: analysis.label || 'TL;DR',
         articleFaqs: faqAnalysis.items,
       });
-    })();
+    })().catch((err) => {
+      // Enhancement pipeline failure must never leave an eternal skeleton:
+      // fall back to the raw (already server-sanitized) content body.
+      console.warn('Article processing fallback:', err?.message || err);
+      if (cancelled) return;
+      setLiveProcessed({
+        processedHtml: post.content,
+        keyTakeaways: [],
+        takeawaysTitle: 'TL;DR',
+        articleFaqs: [],
+      });
+    });
     return () => { cancelled = true; };
   }, [post?.content, post?.htmlReady, slug, isAnnouncement]);
 
@@ -1362,7 +1374,7 @@ const ArticlePage = () => {
     };
   }, [slug, processedHtml, post?.title]);
 
-  const parkedSsgRaw = useSsgArticleFallback(slug);
+  const parkedSsgRaw = useSsgArticleFallback(slug, true, isAnnouncement ? 'announcements' : 'articles');
   // Parked SSG HTML paints before the post loads; flip its shell to
   // boot state too (its parser script is inert via innerHTML, and
   // any legacy Story shell in it is normalised to Read/Diagram).
@@ -1548,9 +1560,9 @@ const ArticlePage = () => {
               )}
 
               {!isAnnouncement && (
-                <Suspense fallback={null}>
+                <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                   <PipelineInstrument post={safePost} slug={slug} />
-                </Suspense>
+                </Suspense></SilentBoundary>
               )}
             </div>
 
@@ -1602,9 +1614,9 @@ const ArticlePage = () => {
                 ) : diagramSplit ? (
                   <div className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}>
                     <div dangerouslySetInnerHTML={{ __html: diagramSplit.before }} />
-                    <Suspense fallback={null}>
+                    <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                       <InteractiveDiagram spec={diagramSpec} />
-                    </Suspense>
+                    </Suspense></SilentBoundary>
                     <div dangerouslySetInnerHTML={{ __html: diagramSplit.after }} />
                   </div>
                 ) : (
@@ -1647,20 +1659,20 @@ const ArticlePage = () => {
                 );
               })()}
               {!isAnnouncement && (
-                <Suspense fallback={null}>
+                <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                   <ArticleToolDeepLinks slug={slug} />
-                </Suspense>
+                </Suspense></SilentBoundary>
               )}
-              <Suspense fallback={null}>
+              <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                 <ArticleFaq items={articleFaqs} />
-              </Suspense>
+              </Suspense></SilentBoundary>
             </div>
 
             {!isAnnouncement && (
               <aside className="article-spread-left">
-                <Suspense fallback={null}>
+                <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                   <SponsorSideCard category={safePost.category} tags={safePost.tags} slug={slug} />
-                </Suspense>
+                </Suspense></SilentBoundary>
               </aside>
             )}
 
@@ -1671,9 +1683,9 @@ const ArticlePage = () => {
 
           <div className="article-spread-close">
             {!isAnnouncement && (
-              <Suspense fallback={null}>
+              <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                 <SponsorPlacement category={safePost.category} tags={safePost.tags} slug={slug} />
-              </Suspense>
+              </Suspense></SilentBoundary>
             )}
             {safePost.tags && safePost.tags.length > 0 && (
               <TagsList tags={safePost.tags} linkless={ADSENSE_REVIEW_MODE} />
@@ -1692,12 +1704,12 @@ const ArticlePage = () => {
               </p>
             ) : (
               <>
-                <Suspense fallback={null}>
+                <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                   <CiteThisArticle title={safePost.title} slug={slug} author={authorDisplayName} date={safePost.date} />
-                </Suspense>
-                <Suspense fallback={null}>
+                </Suspense></SilentBoundary>
+                <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                   <AuthorBioCard author={safePost.authorData} />
-                </Suspense>
+                </Suspense></SilentBoundary>
               </>
             )}
 
@@ -1715,35 +1727,35 @@ const ArticlePage = () => {
         {!isAnnouncement && (
           <>
             <div className="mx-auto mt-12 max-w-2xl lg:max-w-[784px]">
-              <Suspense fallback={null}>
+              <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                 <ArticleSeries slug={slug} category={safePost.category} />
-              </Suspense>
+              </Suspense></SilentBoundary>
             </div>
 
             <div className="mx-auto mt-10 max-w-2xl lg:max-w-[784px]">
-              <Suspense fallback={null}>
+              <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                 <DarkNewsletterBlock source="article_detail" />
-              </Suspense>
+              </Suspense></SilentBoundary>
             </div>
 
-            <Suspense fallback={null}>
+            <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
               <NextStepLadder slug={slug} onRungs={setLadderHrefs} />
-            </Suspense>
+            </Suspense></SilentBoundary>
 
-            <Suspense fallback={null}>
+            <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
               <CuratedRelatedLinks sourcePath={`/articles/${slug}/`} excludeHrefs={ladderHrefs} />
-            </Suspense>
+            </Suspense></SilentBoundary>
 
-            <Suspense fallback={null}>
+            <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
               <RelatedPosts currentPostId={safePost.id} category={safePost.category} />
-            </Suspense>
+            </Suspense></SilentBoundary>
           </>
         )}
 
         <div className="mx-auto max-w-2xl lg:max-w-[784px]">
-          <Suspense fallback={null}>
+          <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
             <GiscusComments />
-          </Suspense>
+          </Suspense></SilentBoundary>
         </div>
       </div>
     </div>

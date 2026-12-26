@@ -26,7 +26,10 @@ html.deh-reader-sepia:not(.dark) main{background:transparent}
 /* Book type + measure on article/detail prose */
 .deh-mag :is(.article-content,.article-body){
   font-size:var(--deh-reader-fs);line-height:var(--deh-reader-lh);
-  max-width:var(--deh-reader-measure);margin-inline:auto;
+  /* min(...,100%): grid-item article columns shrink-to-fit max-content
+     under auto margins — uncapped 64ch sized the column 570px on a 390px
+     phone and overflow-x:clip trimmed title/chips/error card (26 Dec). */
+  max-width:min(var(--deh-reader-measure),100%);margin-inline:auto;min-width:0;
 }
 .deh-mag :is(.article-content,.article-body) > p,
 .deh-mag :is(.article-content,.article-body) > div > p{line-height:var(--deh-reader-lh)}
@@ -38,7 +41,7 @@ html.deh-reader-sans .deh-mag :is(.article-content,.article-body){
 }
 /* Detail surfaces: Aa size/spacing/measure on prose blocks */
 main :is(.prose,.u2-prose,.detail-prose,.prose-deh,.deh-reading){
-  max-width:var(--deh-reader-measure);margin-inline:auto;
+  max-width:min(var(--deh-reader-measure),100%);margin-inline:auto;min-width:0;
 }
 main :is(.prose,.u2-prose,.detail-prose,.prose-deh,.deh-reading) :is(p,li){
   font-size:var(--deh-reader-fs);line-height:var(--deh-reader-lh);

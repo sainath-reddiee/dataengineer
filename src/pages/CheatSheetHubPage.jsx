@@ -539,7 +539,7 @@ export default function CheatSheetHubPage() {
           </section>
         )}
 
-        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           {showRail ? (
             <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
               <div>
@@ -568,7 +568,7 @@ export default function CheatSheetHubPage() {
               {listing}
             </>
           )}
-        </main>
+        </div>
 
         <section className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="max-w-3xl">

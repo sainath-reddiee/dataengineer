@@ -6,8 +6,8 @@ import { fetchSsgArticleHtml, getParkedSsgArticle } from '@/utils/ssgArticle';
  * have no parked snapshot for the new slug, so we fetch the static
  * article document in parallel with WordPress.
  */
-export function useSsgArticleFallback(slug, enabled = true) {
-  const parked = useMemo(() => getParkedSsgArticle(slug), [slug]);
+export function useSsgArticleFallback(slug, enabled = true, section = 'articles') {
+  const parked = useMemo(() => getParkedSsgArticle(slug, section), [slug, section]);
   const [fetched, setFetched] = useState('');
 
   useEffect(() => {
@@ -17,14 +17,14 @@ export function useSsgArticleFallback(slug, enabled = true) {
     }
 
     let cancelled = false;
-    fetchSsgArticleHtml(slug).then((html) => {
+    fetchSsgArticleHtml(slug, section).then((html) => {
       if (!cancelled) setFetched(html || '');
     });
 
     return () => {
       cancelled = true;
     };
-  }, [slug, parked, enabled]);
+  }, [slug, parked, enabled, section]);
 
   return parked || fetched;
 }

@@ -193,7 +193,7 @@ export default function ToolShell({
         <ToolExamples slug={slug} className="mt-10 lg:hidden" />
 
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <main className="min-w-0">
+          <div className="min-w-0">
             <section id="faq" className="scroll-mt-24">
               <h2 className="mb-4 font-serif text-2xl font-semibold text-ink sm:text-[1.7rem]">
                 Frequently asked questions
@@ -219,7 +219,7 @@ export default function ToolShell({
 
             {/* Audit cross-links as learning ladder (same block as ToolPageShell). */}
             <ToolCrossLinks slug={slug} className="mt-10" />
-          </main>
+          </div>
 
           <ToolDetailRail
             slug={slug}

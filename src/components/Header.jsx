@@ -10,6 +10,10 @@ const SearchModal = lazy(() => import('@/components/SearchModal'));
 // cache their promise, so repeat calls are free.
 let searchPrefetched = false;
 const prefetchSearch = () => {
+  // Touch tap synthesizes mouseenter/focus: don't download the 1.1MB search
+  // index in the tap path on mobile (26 Dec lag audit). Desktop hover only;
+  // search itself still loads on open.
+  if (typeof window !== 'undefined' && !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
   if (searchPrefetched) return;
   searchPrefetched = true;
   // On failure (dropped connection, stale chunk after a deploy) clear
@@ -316,7 +320,7 @@ const Header = () => {
       const y = Math.max(0, window.scrollY);
       const delta = y - lastY;
       lastY = y;
-      setHeaderElevated(y > 80);
+      setHeaderElevated((prev) => (prev === (y > 80) ? prev : y > 80));
       const focusInside =
         sectionsRef.current?.contains(document.activeElement) &&
         document.activeElement !== document.body;

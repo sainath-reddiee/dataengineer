@@ -10,6 +10,9 @@ import { recordEngagementRoute, bootstrapEngagementListeners } from '@/utils/eng
 import { useApiDebugger } from '@/hooks/useApiDebugger';
 import CookieConsent from '@/components/CookieConsent';
 import FocusReader from '@/components/FocusReader';
+import SilentBoundary from '@/components/SilentBoundary';
+import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';
+import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 // Lazy load pages for code splitting.
 // ArticlePage is eagerly imported so AdSense human reviewers never see
@@ -258,11 +261,7 @@ class RouteErrorBoundary extends React.Component {
   }
 
   static getDerivedStateFromError(error) {
-    // Detect chunk/module loading failures (stale cache, CDN 429, flaky network)
-    const message = String(error?.message || error || '');
-    const isChunkError = error?.name === 'ChunkLoadError' ||
-      /Failed to fetch dynamically imported module|Loading chunk|Loading CSS chunk|Importing a module script failed|error loading dynamically imported module|Failed to fetch/i.test(message);
-    return { hasError: true, error, isChunkError };
+    return { hasError: true, error, isChunkError: isChunkLoadError(error) };
   }
 
   componentDidCatch(error, errorInfo) {
@@ -271,19 +270,15 @@ class RouteErrorBoundary extends React.Component {
       window.Sentry.captureException(error, { extra: errorInfo });
     }
 
-    const message = String(error?.message || error || '');
-    const isChunkError = error?.name === 'ChunkLoadError' ||
-      /Failed to fetch dynamically imported module|Loading chunk|Importing a module script failed|error loading dynamically imported module/i.test(message);
-    if (isChunkError && !sessionStorage.getItem('chunk_reload_attempted')) {
-      sessionStorage.setItem('chunk_reload_attempted', '1');
-      window.location.reload();
-    }
+    // One shared, windowed stale-chunk recovery (chunkReload.js): a second
+    // deploy in a long-lived tab recovers too, loops still impossible.
+    if (isChunkLoadError(error)) reloadForStaleChunk();
   }
 
   handleRetry = () => {
     // For chunk errors, a hard reload is needed to get fresh asset URLs
     if (this.state.isChunkError) {
-      sessionStorage.removeItem('chunk_reload_attempted');
+      try { sessionStorage.removeItem('chunk_reload_at'); } catch { /* ignore */ }
       window.location.reload();
       return;
     }
@@ -292,6 +287,24 @@ class RouteErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      // Article/detail routes: parked SSG prose must never be replaced by
+      // an error screen. Show the saved version + slim reload notice.
+      const parked = typeof window !== 'undefined'
+        ? getParkedSsgContent(window.location.pathname)
+        : '';
+      if (parked) {
+        return (
+          <div className="container mx-auto max-w-4xl px-6 py-8">
+            <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+              <span>Showing the saved version of this page.</span>
+              <button onClick={() => window.location.reload()} className="font-semibold underline min-h-[44px]">
+                Reload for interactive features
+              </button>
+            </div>
+            <div className="article-content" dangerouslySetInnerHTML={{ __html: parked }} />
+          </div>
+        );
+      }
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-6">
           <div className="text-center max-w-lg">
@@ -342,9 +355,20 @@ class RouteErrorBoundary extends React.Component {
 // Helper: wraps a lazy page in Suspense + per-route error boundary
 const SafeRoute = ({ children, fallbackText = "Loading..." }) => {
   const location = useLocation();
+  // Cold-load lazy detail routes: keep parked SSG prose on screen while the
+  // chunk downloads instead of blanking to a 4px bar (26 Dec crawl P1).
+  const parked = getParkedSsgContent(location.pathname);
+  const fallback = parked ? (
+    <div className="container mx-auto max-w-4xl px-6 py-8">
+      <LoadingFallback text={fallbackText} />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: parked }} />
+    </div>
+  ) : (
+    <LoadingFallback text={fallbackText} />
+  );
   return (
     <RouteErrorBoundary key={location.pathname}>
-      <Suspense fallback={<LoadingFallback text={fallbackText} />}>
+      <Suspense fallback={fallback}>
         {children}
       </Suspense>
     </RouteErrorBoundary>
@@ -495,9 +519,9 @@ function App() {
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
     const prefetchTimer = !isMobile
       ? setTimeout(() => {
-          import('./pages/AllArticlesPage');
-          import('./pages/CategoryPage');
-          import('./pages/ToolsHubPage');
+          import('./pages/AllArticlesPage').catch(() => {});
+          import('./pages/CategoryPage').catch(() => {});
+          import('./pages/ToolsHubPage').catch(() => {});
         }, 3000)
       : null;
 
@@ -527,10 +551,51 @@ function App() {
     return () => clearTimeout(prefetchTimer);
   }, []);
 
+  // Intent prefetch (26 Dec 2026 tab-lag fix): touch has no hover, so the
+  // first mobile tap paid full chunk download+parse. pointerdown/touchstart
+  // on any internal link starts that route's chunk ~a tap-duration early;
+  // focus covers keyboard. Map is section-level, imports dedupe in browser.
+  useEffect(() => {
+    const loaders = [
+      [/^\/articles\/?$/, () => import('./pages/AllArticlesPage')],
+      [/^\/category\//, () => import('./pages/CategoryPage')],
+      [/^\/tools\/?$/, () => import('./pages/ToolsHubPage')],
+      [/^\/weekly\/?$/, () => import('./pages/WeeklyPage')],
+      [/^\/concepts(\/|$)/, () => import('./pages/ConceptsPage')],
+      [/^\/glossary(\/|$)/, () => import('./pages/GlossaryHubPage')],
+      [/^\/compare(\/|$)/, () => import('./pages/ComparisonHubPage')],
+      [/^\/cheatsheets(\/|$)/, () => import('./pages/CheatSheetHubPage')],
+      [/^\/interview-prep(\/|$)/, () => import('./pages/InterviewPrepHubPage')],
+      [/^\/practice(\/|$)/, () => import('./pages/PracticeHubPage')],
+      [/^\/support\/?$/, () => import('./pages/SupportPage')],
+      [/^\/about\/?$/, () => import('./pages/AboutPage')],
+    ];
+    const seen = new Set();
+    const onIntent = (event) => {
+      const link = event.target?.closest?.('a[href^="/"]');
+      if (!link) return;
+      let path;
+      try { path = new URL(link.href).pathname; } catch { return; }
+      if (seen.has(path)) return;
+      const hit = loaders.find(([re]) => re.test(path));
+      if (!hit) return;
+      seen.add(path);
+      hit[1]().catch(() => { seen.delete(path); });
+    };
+    document.addEventListener('pointerdown', onIntent, { passive: true, capture: true });
+    document.addEventListener('touchstart', onIntent, { passive: true, capture: true });
+    document.addEventListener('focusin', onIntent, { capture: true });
+    return () => {
+      document.removeEventListener('pointerdown', onIntent, { capture: true });
+      document.removeEventListener('touchstart', onIntent, { capture: true });
+      document.removeEventListener('focusin', onIntent, { capture: true });
+    };
+  }, []);
+
   return (
     <ErrorBoundary>
-      <MobileOptimization />
-      <FocusReader />
+      <SilentBoundary label="mobile-optimization"><MobileOptimization /></SilentBoundary>
+      <SilentBoundary label="focus-reader"><FocusReader /></SilentBoundary>
       <RouteChangeTracker onRouteChange={setRouteAnnouncement} />
       <div
         role="status"
@@ -544,7 +609,7 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<SafeRoute fallbackText="Loading Home..."><HomePage /></SafeRoute>} />
           <Route path="articles" element={<SafeRoute fallbackText="Loading Articles..."><AllArticlesPage /></SafeRoute>} />
-          <Route path="articles/:slug" element={<RouteErrorBoundary><ArticlePage /></RouteErrorBoundary>} />
+          <Route path="articles/:slug" element={<SafeRoute fallbackText="Loading Article..."><ArticlePage /></SafeRoute>} />
           <Route path="category/:categoryName" element={<SafeRoute fallbackText="Loading Category..."><CategoryPage /></SafeRoute>} />
           <Route path="tag" element={<SafeRoute fallbackText="Loading Tags..."><TagsArchivePage /></SafeRoute>} />
           <Route path="tag/:tagSlug" element={<SafeRoute fallbackText="Loading Tag..."><TagPage /></SafeRoute>} />
@@ -719,7 +784,7 @@ function App() {
           <Route path="advertise/checkout" element={<SafeRoute fallbackText="Loading checkout..."><AdvertiseCheckoutPage /></SafeRoute>} />
           {/* Paid press releases: labeled Sponsored section, SSG-prerendered details, rendered with the article view. */}
           <Route path="announcements" element={<SafeRoute fallbackText="Loading Announcements..."><AnnouncementsPage /></SafeRoute>} />
-          <Route path="announcements/:slug" element={<RouteErrorBoundary><ArticlePage /></RouteErrorBoundary>} />
+          <Route path="announcements/:slug" element={<SafeRoute fallbackText="Loading Announcement..."><ArticlePage /></SafeRoute>} />
           <Route path="sponsors/dashboard" element={<SafeRoute fallbackText="Loading Sponsor Dashboard..."><SponsorDashboardPage /></SafeRoute>} />
           {debugMode && (
             <Route path="debug" element={<SafeRoute fallbackText="Loading Debug..."><ApiDebugger /></SafeRoute>} />

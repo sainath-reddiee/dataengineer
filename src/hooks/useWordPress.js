@@ -280,7 +280,12 @@ export const usePost = (slug, enabled = true) => {
       const cached = sessionStorage.getItem(storageKey) || localStorage.getItem(storageKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (parsed?.post) return parsed.post;
+        const age = Date.now() - Number(parsed?.cachedAt || parsed?.timestamp || 0);
+        const shapeOk = parsed?.post && typeof parsed.post.content === 'string'
+          && typeof parsed.post.title === 'string';
+        if (shapeOk && age < 30 * 60 * 1000) return parsed.post;
+        // Stale/corrupt cache: evict so it cannot break this article forever.
+        try { sessionStorage.removeItem(storageKey); localStorage.removeItem(storageKey); } catch { /* ignore */ }
       }
     } catch {
       // ignore
@@ -327,8 +332,12 @@ export const usePost = (slug, enabled = true) => {
       } catch (err) {
         if (!isCancelled && requestId === currentRequestRef.current) {
           console.error(`❌ [Request #${requestId}] Error fetching post:`, err);
-          setError(err.message);
-          setPost(null);
+          // Keep any bootstrapped/cached copy on screen (stale-while-error);
+          // only surface the error when we have nothing to show.
+          setPost((prev) => {
+            if (!prev) setError(err.message);
+            return prev;
+          });
         }
       } finally {
         if (!isCancelled && requestId === currentRequestRef.current) {
@@ -349,6 +358,10 @@ export const usePost = (slug, enabled = true) => {
     if (!slug) return;
 
     wordpressApi.clearCache(`posts?slug=${slug}`);
+    try {
+      sessionStorage.removeItem(`deh_cached_post_${slug}`);
+      localStorage.removeItem(`deh_cached_post_${slug}`);
+    } catch { /* ignore */ }
     const requestId = ++currentRequestRef.current;
 
     try {
@@ -584,7 +597,7 @@ export const useRelatedPosts = (postId, categoryOrEnabled = true, maybeEnabled) 
             const categoryId = await wordpressApi.getCategoryIdBySlug(slug);
             const fallback = await wordpressApi.getPosts({
               categoryId,
-              perPage: 6,
+              per_page: 6,
               page: 1,
             });
             if (cancelled) return;

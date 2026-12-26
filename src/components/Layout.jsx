@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MetaTags from '@/components/SEO/MetaTags';
 import BatchBRelatedLinks from '@/components/BatchBRelatedLinks';
+import SilentBoundary from '@/components/SilentBoundary';
 
 // Lazy + route-gated (24 Dec 2026 perf sweep): ToolLineage only ever
 // renders on /tools/<slug>, but eager import pulled toolsCatalog
@@ -39,15 +40,19 @@ const Layout = () => {
           <Outlet />
           <BatchBRelatedLinks />
           {isToolDetail && (
-            <Suspense fallback={null}>
-              <ToolLineage />
-            </Suspense>
+            <SilentBoundary label="tool-lineage">
+              <Suspense fallback={null}>
+                <ToolLineage />
+              </Suspense>
+            </SilentBoundary>
           )}
         </main>
         <Footer />
-        <Suspense fallback={null}>
-          <Toaster />
-        </Suspense>
+        <SilentBoundary label="toaster">
+          <Suspense fallback={null}>
+            <Toaster />
+          </Suspense>
+        </SilentBoundary>
         {/* Detail v3 (19 Dec 2026): no floating buttons anywhere — the
             fixed back-to-top button is removed sitewide. */}
       </div>

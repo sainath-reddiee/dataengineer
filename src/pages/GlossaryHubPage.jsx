@@ -276,7 +276,7 @@ export function GlossaryHubPage() {
           </section>
         )}
 
-        <main className="mx-auto deh-frame px-4 pb-14 sm:px-6">
+        <div className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
             <FilterRail groups={groups} activeChips={chips} onClearAll={clearAll}
               sort={{ value: sort,
@@ -333,7 +333,7 @@ export function GlossaryHubPage() {
               )}
             </div>
           </div>
-        </main>
+        </div>
 
         <section className="mx-auto deh-frame px-4 pb-14 sm:px-6">
           <div className="max-w-3xl">

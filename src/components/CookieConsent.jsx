@@ -202,7 +202,7 @@ const CookieConsent = () => {
       ref={bannerRef}
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-ink bg-paper px-4 py-2"
+      className="fixed bottom-0 left-0 right-0 z-[90] border-t border-ink bg-paper px-4 py-2"
     >
       <div className="mx-auto flex deh-frame flex-wrap items-center gap-3">
         <p className="min-w-[12rem] flex-1 text-[13px] leading-snug text-ink-body">

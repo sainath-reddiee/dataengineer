@@ -93,7 +93,7 @@ function TallyRow({ row, total, index }) {
 
 // No legacy .prose class here: its unlayered rules beat these
 // arbitrary variants (heading margins/weight, code chip, pre bg).
-// Prose measure comes from .deh-reading on <main> (index.css);
+// Prose measure comes from .deh-reading on <div> (index.css);
 // pre/table below break out to the full column.
 const PROSE =
     'max-w-none text-[17px] leading-[1.75] text-ink-body ' +
@@ -340,7 +340,7 @@ const ComparisonPage = () => {
     const storyRef = useRef(null);
     // loading in deps: comparison resolves while the parked SSG shell is
     // still shown (storyRef null), so without it the effect never re-runs
-    // once <main> mounts and the reveal silently never arms.
+    // once <div> mounts and the reveal silently never arms.
     useStoryLite(storyRef, [slug, comparison?.slug, loading]);
 
     useEffect(() => {
@@ -543,7 +543,7 @@ const ComparisonPage = () => {
             <div className="min-h-screen bg-paper text-ink-body">
                 <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
-                        <main ref={storyRef} data-story-root="" className="deh-reading order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+                        <div ref={storyRef} data-story-root="" className="deh-reading order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                             {/* Detail v3: one breadcrumb, title immediately */}
                             <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-600 dark:text-[#E8936F]">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
@@ -697,7 +697,7 @@ const ComparisonPage = () => {
                                 </p>
                             </div>
 
-                        </main>
+                        </div>
 
                         {/* Full-frame close: ladder spans the frame below the grid */}
                         <div className="order-2 min-w-0 lg:col-span-2 lg:row-start-2">

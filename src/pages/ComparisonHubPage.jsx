@@ -233,7 +233,7 @@ export function ComparisonHubPage() {
             </FilterRail>
             </div>
 
-            <main ref={resultsRef} className="min-w-0 scroll-mt-24 pb-4">
+            <div ref={resultsRef} className="min-w-0 scroll-mt-24 pb-4">
               {!facets ? (
                 <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50" aria-busy="true">
                   {[...Array(6)].map((_, i) => (
@@ -298,7 +298,7 @@ export function ComparisonHubPage() {
                 Looking for a specific comparison?{' '}
                 <Link to="/contact" className="font-medium text-rust-600 underline-offset-2 hover:underline">Request it here</Link>.
               </p>
-            </main>
+            </div>
           </div>
 
           <div className="mb-16 mt-14">
