@@ -40,7 +40,7 @@ Updated: ${today}
 
 ## About This Site
 
-DataEngineer Hub is written by Sainath Reddy, a data engineer working in production on Snowflake, dbt, SQL and Airflow. That is the wedge: Snowflake cost and architecture, dbt production patterns, and data-quality gates are written from production use. Python API ingestion and AWS are lab-labelled where they appear, and Spark/Kafka coverage is decision-level — each page says which it is. Interview tracks separate say-as-is answers from traps and worked proof; practice questions are original, explained, and not leaked exam dumps.
+DataEngineer Hub is written by Sainath Reddy, a data engineer working in production on Snowflake, dbt, Airflow, SQL and SodaCL. That is the wedge: Snowflake cost and architecture, dbt production patterns, and SodaCL data-quality gates are written from production use. Earlier production: Oracle PL/SQL, Informatica, Talend. Building in: Python, Snowpark, custom tools and agent tooling. Adjacent, decision-level — not production ownership: AWS (S3, Glue, Athena), Spark, Kafka, Databricks and BigQuery. Azure is site coverage only, not author expertise. Each page says which label applies. Interview tracks separate say-as-is answers from traps and worked proof; practice questions are original, explained, and not leaked exam dumps.
 
 - [Author LinkedIn Profile](https://www.linkedin.com/in/sainathreddypogaku/): Professional experience and credentials
 - [About & Contact Page](${SITE_URL}/about/): Contact details and platform overview
@@ -63,15 +63,14 @@ Author: ${authorEntitySummary()}
 - dbt (data build tool) modeling and optimization
 - Real-time and batch processing architectures
 
-### Cloud Data Platforms
-- AWS: Lambda, Glue, S3, Redshift, Data Pipeline
-- Azure: Data Factory, Synapse Analytics, Databricks
-- Multi-cloud data architecture strategies
+### Cloud Data Platforms (adjacent, decision-level — not production ownership)
+- AWS: S3, Glue, Athena
+- Databricks, BigQuery, Spark, Kafka: decision-level comparisons and patterns
+- Azure: site coverage only (Data Factory, Synapse) — not author expertise
 
 ### Programming for Data Engineers
-- Python for data engineering (pandas, PySpark)
+- Python and Snowpark (building in), custom data tools, agent tooling
 - Advanced SQL techniques and optimization
-- Infrastructure as code for data platforms
 
 ## Category Directory
 
@@ -86,7 +85,7 @@ Author: ${authorEntitySummary()}
 
 Every section below is fully indexed in llms-full.txt and llm-sitemap.json (${total.toLocaleString('en-US')} indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
 
-- [Articles](${SITE_URL}/articles/): ${detail('articles')} long-form production tutorials
+- [Articles](${SITE_URL}/articles/): ${detail('articles')} long-form tutorials (honesty label per page)
 - [Practice Tests](${SITE_URL}/practice/): ${(counts.practice || 0).toLocaleString('en-US')} indexable pages — ${tracks} tracks, topic guides and ${questions} explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
 - [How-to Guides](${SITE_URL}/how-to/): ${detail('how-to')} step-by-step tasks with exact syntax
 - [Glossary](${SITE_URL}/glossary/): ${detail('glossary')} data-engineering terms defined plainly

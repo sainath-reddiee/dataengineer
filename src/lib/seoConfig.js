@@ -9,6 +9,8 @@
 // ============================================================================
 
 
+import { AUTHOR_ENTITY, authorPersonSchema } from './authorEntity.js';
+
 export const YOE = Math.max(5, new Date().getFullYear() - 2021);
 
 export const SITE_CONFIG = {
@@ -108,37 +110,10 @@ export function getOrganizationSchema() {
  * Generate Person schema for author page (E-E-A-T signal)
  */
 export function getPersonSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': `${SITE_CONFIG.url}/#author`,
-    name: SITE_CONFIG.author.name,
-    url: SITE_CONFIG.author.url,
-    image: `${SITE_CONFIG.url}/logo.png`,
-    jobTitle: 'Data Engineer',
-    // No worksFor/hasCredential/alumniOf: public author line is a concise
-    // practitioner statement, not an employer/certification dump.
-    sameAs: SITE_CONFIG.author.sameAs,
-    hasOccupation: {
-      '@type': 'Occupation',
-      name: 'Data Engineer',
-      occupationLocation: { '@type': 'Country', name: 'India' },
-      skills: 'Snowflake, dbt, Apache Airflow, SQL, SodaCL data quality, medallion modelling, ETL/ELT pipelines',
-    },
-    knowsAbout: [
-      'Data Engineering',
-      'Snowflake',
-      'Snowflake Cortex',
-      'dbt',
-      'Apache Airflow',
-      'SQL',
-      'Data Quality',
-      'Medallion Architecture',
-      'ETL/ELT Pipelines',
-      'Data Warehousing',
-    ],
-    description: 'Data engineer and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL and Airflow.',
-  };
+  // Single Person definition lives in authorEntity.js; SSG emitters
+  // render the same object so #author never carries contradictory
+  // knowsAbout sets.
+  return authorPersonSchema();
 }
 
 /**
@@ -220,12 +195,11 @@ export function getArticleSchema({
       width: SITE_CONFIG.ogImage.width,
       height: SITE_CONFIG.ogImage.height,
     },
-    author: {
-      '@type': 'Person',
-      name: author,
-      url: SITE_CONFIG.author.url,
-      sameAs: SITE_CONFIG.author.sameAs,
-    },
+    // Owner author is an @id reference to the one Person definition
+    // (About / SSG standalone), not a second Person block per article.
+    author: author === AUTHOR_ENTITY.name
+      ? { '@type': 'Person', '@id': AUTHOR_ENTITY.id, name: author, url: AUTHOR_ENTITY.url }
+      : { '@type': 'Person', name: author, url: SITE_CONFIG.author.url },
     publisher: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,

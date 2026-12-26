@@ -89,12 +89,13 @@ const HowToCitePage = () => (
         <Section id="cite-author" title="Who you are citing">
           <p className="text-[16px] leading-relaxed text-ink-body">
             <Link to="/about" className={linkClass}>{AUTHOR_ENTITY.name}</Link> is a data engineer
-            and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL and Airflow.
+            and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL, Airflow and SodaCL.
           </p>
           <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-            Production basis: Snowflake, dbt, SQL and Airflow. Python API ingestion and AWS are
-            lab-labelled where they appear; Spark and Kafka coverage is decision-level. Quote
-            the label with the claim. Corrections go to{' '}
+            In production now: Snowflake, dbt, Airflow, SQL and SodaCL. Earlier production:
+            Oracle PL/SQL, Informatica and Talend. Building in: Python, Snowpark, custom
+            tools and agent tooling. Adjacent, decision-level — not production ownership:
+            AWS, Spark, Kafka, Databricks and BigQuery. Quote the label with the claim. Corrections go to{' '}
             <a href={`mailto:${AUTHOR_ENTITY.email}`} className={linkClass}>{AUTHOR_ENTITY.email}</a>{' '}
             under our <Link to="/editorial-standards" className={linkClass}>editorial standards</Link>.
           </p>

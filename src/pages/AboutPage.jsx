@@ -1,6 +1,7 @@
 // src/pages/AboutPage.jsx — author page, crisp and de-duplicated.
 // One statement per fact: no employer timeline, no certification sections,
 // no repeated pitch/FAQ/credentials (owner direction, 26 Dec 2026).
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Linkedin, Mail } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -51,7 +52,15 @@ const Section = ({ id, title, children }) => (
 
 const linkClass = 'text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500';
 
-const AboutPage = () => (
+const AboutPage = () => {
+  // SSG shell already carries the one Person definition for crawlers;
+  // React renders the identical object, so drop the SSG copy on mount —
+  // mounted DOM keeps exactly one Person block. SPA arrival from a page
+  // without the SSG block still gets the React one.
+  useEffect(() => {
+    document.querySelectorAll('script[data-deh-person-ssg]').forEach((el) => el.remove());
+  }, []);
+  return (
   <>
     <MetaTags
       title="About Sainath Reddy — Data Engineer & DataEngineer Hub Founder"
@@ -175,6 +184,7 @@ const AboutPage = () => (
       </div>
     </div>
   </>
-);
+  );
+};
 
 export default AboutPage;

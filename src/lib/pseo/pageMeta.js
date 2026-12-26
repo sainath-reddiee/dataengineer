@@ -278,7 +278,7 @@ export function buildTechArticleSchema({
     description: truncateMetaDescription(description),
     url,
     image: OG_IMAGE,
-    author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url },
+    author: { '@type': 'Person', '@id': 'https://dataengineerhub.blog/#author', name: AUTHOR.name, url: AUTHOR.url },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,

@@ -34,6 +34,22 @@ check(llmSitemap.pages.length === total, 'llm-sitemap pages[] length == totalPag
 check(llmSitemap.howToCite === 'https://dataengineerhub.blog/how-to-cite/', 'llm-sitemap howToCite');
 check(!llmSitemap.author?.certifications && !llmSitemap.author?.timeline && /Founder/.test(llmSitemap.author?.role || ''), 'llm-sitemap author concise, no timeline/cert dump');
 check(!/Anblicks|Relanto|Cognizant|Hartford/.test(llms), 'llms.txt no employer/client dump');
+// Expertise labels aligned with About v82 tiers; adjacent tech never flat
+// expertise, Azure in no tier (Person knowsAbout single source).
+const expertise = llmSitemap.author?.expertise || [];
+check(expertise.map((e) => e.basis).join('|') === 'in production now|earlier production|building in|adjacent — decision-level, not production ownership',
+  'llm-sitemap expertise bases == About tiers');
+check(/SodaCL/.test(expertise[0]?.area || '') && /Databricks/.test(expertise[3]?.area || '') && !/Azure/.test(JSON.stringify(expertise)),
+  'expertise: SodaCL production, Databricks adjacent, Azure nowhere');
+const authorSrc = fs.readFileSync(path.join(root, 'src/lib/authorEntity.js'), 'utf8');
+const knowsAbout = authorSrc.match(/PERSON_KNOWS_ABOUT = \[([\s\S]*?)\]/)?.[1] || '';
+check(!/Azure|Databricks|BigQuery|Kafka|Spark|'AWS'/.test(knowsAbout) && /SodaCL/.test(knowsAbout),
+  'Person knowsAbout: production/earlier/building only, no Azure/adjacent');
+const ssgSrc = fs.readFileSync(path.join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
+check(!/"knowsAbout": \[[^\]]*Azure/.test(ssgSrc) && (ssgSrc.match(/authorPersonSchema\(\)/g) || []).length === 2,
+  'SSG Person blocks render single-source schema, no Azure knowsAbout');
+check(llms.includes('adjacent, decision-level') && llms.includes('Azure is site coverage only'),
+  'llms.txt adjacent/Azure labels honest');
 check(llmSitemap.pages.some((p) => p.url === 'https://dataengineerhub.blog/how-to-cite/'), 'llm-sitemap lists /how-to-cite/');
 
 // Sitemap children total + membership

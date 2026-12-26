@@ -79,6 +79,7 @@ export const generateGlossaryArticleSchema = (term) => {
         description: term.shortDefinition,
         author: {
             '@type': 'Person',
+            '@id': `${SITE_CONFIG.url}/#author`,
             name: SITE_CONFIG.author.name,
             url: SITE_CONFIG.author.url,
         },
@@ -221,6 +222,7 @@ export const generateComparisonSchema = (comparison) => {
         description: comparison.shortVerdict,
         author: {
             '@type': 'Person',
+            '@id': `${SITE_CONFIG.url}/#author`,
             name: SITE_CONFIG.author.name,
             url: SITE_CONFIG.author.url,
         },

@@ -484,6 +484,7 @@ export default function CheatSheetPage() {
     },
     author: {
       '@type': 'Person',
+      '@id': `${SITE_CONFIG.url}/#author`,
       name: SITE_CONFIG.author.name,
       url: SITE_CONFIG.author.url,
       sameAs: SITE_CONFIG.author.sameAs,
