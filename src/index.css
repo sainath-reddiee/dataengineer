@@ -2306,12 +2306,19 @@ img {
 }
 
 .prose:not(.article-content):not(:has(.article-content)) pre {
-  background: rgba(239, 234, 225, 0.8);
+  background: #201D19;
+  color: #F1EBE2;
   padding: 1.5rem;
   border-radius: 0.5rem;
   overflow-x: auto;
   margin: 1.5rem 0;
   contain: layout;
+}
+
+.prose:not(.article-content):not(:has(.article-content)) pre code {
+  background: transparent;
+  color: #F1EBE2;
+  padding: 0;
 }
 
 .prose:not(.article-content):not(:has(.article-content)) blockquote {
