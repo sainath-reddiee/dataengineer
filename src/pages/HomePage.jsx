@@ -398,15 +398,16 @@ const HomePage = () => {
                       <Link
                         to={row.href}
                         reloadDocument={row.article ? ADSENSE_REVIEW_MODE : undefined}
-                        className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-3.5 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto]"
+                        dir="ltr"
+                        className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-3.5 text-left sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto]"
                       >
-                        <span className="font-serif text-[19px] font-semibold tracking-tight text-ink group-hover:text-rust-600 sm:text-[21px]">
+                        <span className="col-start-1 row-start-1 justify-self-start text-left font-serif text-[19px] font-semibold tracking-tight text-ink group-hover:text-rust-600 sm:text-[21px]">
                           {row.name}
                         </span>
-                        <span className="col-span-2 mt-0.5 text-[14px] leading-relaxed text-ink-muted sm:col-span-1 sm:mt-0">
+                        <span className="col-span-2 col-start-1 row-start-2 mt-0.5 text-left text-[14px] leading-relaxed text-ink-muted sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mt-0">
                           {row.blurb}
                         </span>
-                        <span aria-hidden="true" className="row-start-1 font-bold text-rust-500 sm:row-auto">→</span>
+                        <span aria-hidden="true" className="col-start-2 row-start-1 justify-self-end font-bold text-rust-500 sm:col-start-3">→</span>
                       </Link>
                     </li>
                   ))}

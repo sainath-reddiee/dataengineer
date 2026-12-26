@@ -170,9 +170,7 @@ const Footer = () => (
         </div>
 
 
-        <details className="mt-4 border-t border-paper-500 pt-2 lg:mt-10 lg:pt-4">
-          <summary className="flex min-h-11 cursor-pointer items-center font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500 dark:text-rust-300">Interview tracks · Ask AI · Agents &amp; feeds</summary>
-        <nav aria-label="Interview tracks" className="pt-2">
+        <nav aria-label="Interview tracks" className="mt-4 border-t border-paper-500 pt-4 lg:mt-10 lg:pt-8">
           <p className={`${kicker} mb-1.5 lg:mb-3`}>Interview tracks</p>
           <p className="flex flex-wrap gap-x-4 gap-y-0 text-[14.5px] lg:text-[15px]">
             {[['Snowflake', '/interview-prep/snowflake'], ['dbt', '/interview-prep/dbt'], ['SQL', '/interview-prep/sql'], ['Airflow', '/interview-prep/airflow'], ['Python', '/interview-prep/python'], ['Modelling & DQ', '/interview-prep/modelling-dq'], ['AWS', '/interview-prep/aws'], ['Spark & Kafka', '/interview-prep/spark-kafka'], ['System design', '/interview-prep/system-design'], ['Behavioural', '/interview-prep/behavioural'], ['India hiring', '/interview-prep/india'], ['Question bank', '/interview-prep/questions'], ['Drill', '/interview-prep/drill']].map(([name, href]) => (
@@ -182,7 +180,7 @@ const Footer = () => (
         </nav>
 
         {/* Ask-AI + agents strip — adapted from Stackpile footer */}
-        <div className="mt-4 grid gap-4 border-t border-paper-500 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
+        <div className="mt-4 grid gap-4 border-t border-paper-500 pt-4 lg:mt-10 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">
           <div>
             <p className={`${kicker} mb-1.5 lg:mb-3`}>Ask AI about DataEngineer Hub</p>
             <div className="flex flex-wrap gap-2">
@@ -203,7 +201,6 @@ const Footer = () => (
             </p>
           </div>
         </div>
-        </details>
       </div>
 
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
