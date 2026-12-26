@@ -65,12 +65,20 @@ function when(sec) {
 }
 
 export default function JwtBase64DecoderPage() {
-  const [tab, setTab] = useState('jwt');
+  // Defaults must match the shell's worked example (base64-text in
+  // toolArticleLinks: "Base64-encode a label", already filled in,
+  // URL-safe on). The registry calls the tab "base64"; this page's
+  // tab id is "b64" — normalize so ?ex=base64-text (Reload this
+  // example) selects a real panel instead of blanking both.
+  const [tab, setTab] = useState('b64');
   const [token, setToken] = useState(SAMPLE_JWT);
   const [text, setText] = useState('data-engineer-hub');
-  const [urlSafe, setUrlSafe] = useState(false);
+  const [urlSafe, setUrlSafe] = useState(true);
   const [mode, setMode] = useState('encode');
-  useToolExample('jwt-base64-decoder', { tab: setTab, text: setText, mode: setMode, urlSafe: setUrlSafe });
+  useToolExample('jwt-base64-decoder', {
+    tab: (v) => setTab(v === 'base64' ? 'b64' : v),
+    text: setText, mode: setMode, urlSafe: setUrlSafe,
+  });
 
   const jwt = useMemo(() => {
     if (!token.trim()) return null;

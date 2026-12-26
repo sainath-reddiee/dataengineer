@@ -230,8 +230,9 @@ export function initArticleStoryPanel(root, opts = {}) {
       if(clipped){
         layer.classList.add('is-clipped');
         // Whole-line clamp: cut at the last line/row bottom that fits
-        // above the reserved Expand strip (56px), never mid-glyph.
-        const limit=sr.bottom-56;const bodyTop=body.getBoundingClientRect().top;
+        // above the reserved Expand strip (50px = 44px pill + 6px
+        // bottom offset), never mid-glyph.
+        const limit=sr.bottom-50;const bodyTop=body.getBoundingClientRect().top;
         let rects=[];
         if(body.classList.contains('auto-story-sentence')){
           const range=doc.createRange();range.selectNodeContents(body);
@@ -292,14 +293,48 @@ export function initArticleStoryPanel(root, opts = {}) {
     }, MORPH_MS + 60);
   }
 
+  // Derive the sticky sheet's top from the header's single published
+  // visibility state (<html data-header-hidden> + --deh-header-h, see
+  // Header.jsx) — never sample the header class/rect inside the
+  // scroll sweep: that read one flip behind (before React committed
+  // the new class) and jumped the sheet 56px the wrong way on every
+  // reversal (shaking fix, 25 Dec 2026). Header publishes
+  // synchronously on flip and re-publishes after its 180ms slide
+  // settles; the inline top transition glides the sheet in step.
+  // Inline style.top (not just --as-top) because auto-story.css pins
+  // top:66px at >=1024px, which would ignore the var at 1024-1179px.
+  // >=1180px desktop companion keeps its fixed CSS top untouched.
   function syncTop() {
-    if (window.innerWidth >= 1180) { panel.style.removeProperty('--as-top'); return; }
-    const header = [...doc.querySelectorAll('header')]
-      .find((el) => !panel.contains(el) && /(^|\s)sticky(\s|$)/.test(el.className || ''));
-    const hidden = header && (header.classList.contains('-translate-y-full')
-      || header.getBoundingClientRect().bottom <= 1);
-    panel.style.setProperty('--as-top', hidden ? '0px' : (window.innerWidth >= 1024 ? '66px' : '56px'));
+    if (window.innerWidth >= 1180) {
+      panel.style.removeProperty('--as-top');
+      panel.style.removeProperty('top');
+      panel.style.removeProperty('transition');
+      return;
+    }
+    const root = doc.documentElement;
+    let hidden = root.dataset.headerHidden === 'true';
+    if (root.dataset.headerHidden === undefined) {
+      // Header has not published yet (panel init raced it): fall back
+      // to the committed class once; the visibility event below
+      // re-syncs as soon as Header publishes.
+      const header = [...doc.querySelectorAll('header')]
+        .find((el) => !panel.contains(el) && /(^|\s)sticky(\s|$)/.test(el.className || ''));
+      hidden = Boolean(header?.classList.contains('-translate-y-full'));
+    }
+    const published = parseFloat(root.style.getPropertyValue('--deh-header-h'));
+    const height = Number.isFinite(published) && published > 0
+      ? published
+      : (window.innerWidth >= 1024 ? 66 : 56);
+    const top = hidden ? '0px' : `${height}px`;
+    const transition = motionOff() ? '' : 'top 180ms ease-out';
+    if (panel.style.transition !== transition) panel.style.transition = transition;
+    if (panel.style.getPropertyValue('--as-top') !== top) {
+      panel.style.setProperty('--as-top', top);
+    }
+    if (panel.style.top !== top) panel.style.top = top;
   }
+  const onHeaderVisibility = () => syncTop();
+  doc.addEventListener('deh-header-visibility', onHeaderVisibility);
   function sweep() {
     syncTop();
     if (destroyed || mode !== 'story' || panel.classList.contains('is-hidden')) return;
@@ -812,7 +847,10 @@ export function initArticleStoryPanel(root, opts = {}) {
     panel.classList.remove('is-enhanced', 'is-collapsed', 'is-hidden');
     delete panel.dataset.autoStoryInit;
     doc.documentElement.style.removeProperty('--auto-story-scroll-offset');
+    doc.removeEventListener('deh-header-visibility', onHeaderVisibility);
     panel.style.removeProperty('--as-top');
+    panel.style.removeProperty('top');
+    panel.style.removeProperty('transition');
     if (current !== 1) {
       current = 1;
       const layer = buildLayer(1);

@@ -362,7 +362,7 @@ const viteSrc = read(join(root, 'vite.config.js'));
 if (!viteSrc.includes("includes('articleStoryPanel')"))
   fail('vite modulePreload must exclude the articleStoryPanel chunk');
 if (!gen.includes("from '../src/utils/articleAutoStory.js'")
-  || !/auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ auto\.html/.test(gen))
+  || !/auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ (?:applyMagazineBody\()?auto\.html\)?/.test(gen))
   fail('SSG must bake auto-story shell + tagged html (applyAutoStory)');
 if (!gen.includes('.auto-story{--as-rust'))
   fail('SHELL_UX_CSS must mirror auto-story critical CSS');
@@ -452,11 +452,11 @@ ok('Living Diagram: lazy engine+CSS, kill switch, pan-y, Esc-first, v51');
   need('zoom wrap OFF h-scroll outranks mirror', zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) .article-code-src')
     && zoomCss.includes('.auto-story-zoom-card:not(.is-wrap) pre code'));
   need('companion clip fade+Expand reserve + whole-line clamp',
-    zoomCss.includes('.auto-story-layer.is-clipped{padding-bottom:56px}')
-    && zoomCss.includes('bottom:56px;height:40px')
+    zoomCss.includes('.auto-story-layer.is-clipped{padding-bottom:50px}')
+    && zoomCss.includes('bottom:50px;height:40px')
     && zoomCss.includes('.auto-story-stage .auto-story-artifact .qm-schema{display:none!important}')
     && panelSrc.includes('data-auto-story-expand') && panelSrc.includes('syncStageClip')
-    && panelSrc.includes('sr.bottom-56'));
+    && /sr\.bottom-50/.test(panelSrc));
   need('terminal output wraps', termCss.includes('.deh-term-line') && termCss.includes('white-space: pre-wrap')
     && !termCss.includes('.deh-term-line{width:max-content'));
   need('zoom backdrop tap + Esc + focus trap kept',

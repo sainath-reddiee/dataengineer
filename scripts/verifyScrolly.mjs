@@ -272,7 +272,7 @@ hard('vite modulePreload excludes articleStoryPanel chunk',
   /includes\('articleStoryPanel'\)/.test(viteConfig));
 hard('SSG bakes shell + tagged html and supersedes beats',
   /applyAutoStory\(crawlerBody/.test(ssg)
-  && /auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ auto\.html/.test(ssg)
+  && /auto\.shellHtml \+ AUTO_STORY_BOOT_SCRIPT_HTML \+ (?:applyMagazineBody\()?auto\.html\)?/.test(ssg)
   && /tocHtml = '';/.test(ssg));
 hard('SSG SHELL_UX_CSS mirrors auto-story critical CSS', /\.auto-story\{--as-rust/.test(ssg));
 hard('auto-story css: sticky sheet + >=1180 side companion + host reserve',
@@ -352,7 +352,7 @@ hard('C: Escape exits Story to Read, place preserved (regular)',
   && /applyMode\('read', \{[^}]*preserve: true/.test(autoEngine));
 hard('C: Share chapter copies ?mode=story#chapter-N (regular)',
   /data-auto-story-share/.test(autoExtractor) && /Share chapter/.test(autoExtractor)
-  && /\?mode=story&chapter=\$\{current\}#chapter-\$\{current\}/.test(autoEngine));
+  && /\?mode=story&chapter=\$\{(?:current|n)\}#chapter-\$\{(?:current|n)\}/.test(autoEngine));
 // Flagship surface: same contract in ScrollyStory + scrolly.css.
 hard('B+C flagship: mode init from boot/URL (read default), Read/Story toggle rendered',
   /useState\(bootStoryMode\)/.test(engine)

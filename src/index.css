@@ -89,6 +89,10 @@
   --font-serif: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* One prose measure for reading surfaces (how-to/compare/concept/
+     standfirst/verdict): fixed px, not ch — ch resolves per-element
+     font and ragged the concept right edge (audit defect 3). */
+  --deh-measure: 45rem; /* 720px */
   --deh-paper: #FAF8F4;
   --deh-paper-50: #FFFFFF;
   --deh-paper-100: #FDFCFA;
@@ -296,6 +300,8 @@ h1, h2, h3 {
   font-family: var(--font-serif);
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-wrap: balance;
+  hyphens: none;
 }
 
 a:focus-visible,
@@ -501,7 +507,7 @@ a:not([class]) {
 .article-tldr-kicker {
   margin: 0 0 0.85rem;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--deh-rust-text);
@@ -1419,7 +1425,6 @@ html.dark .prose,
 html.dark .article-content p,
 html.dark .article-content li,
 html.dark .article-content td,
-html.dark .article-content th,
 html.dark .article-content blockquote,
 html.dark .article-content figcaption,
 html.dark .article-tldr,
@@ -1442,6 +1447,13 @@ html.dark .prose h3,
 html.dark .prose h4,
 html.dark .prose strong {
   color: var(--deh-ink);
+}
+
+/* th keeps its rust identity in dark (defect 12: was flipping to
+   cream body colour); --deh-rust-text is #E8936F on dark paper. */
+html.dark .article-content th,
+html.dark .prose th {
+  color: var(--deh-rust-text);
 }
 
 html.dark .article-content code,
@@ -1492,7 +1504,7 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
   gap: 0.55rem;
   margin: 0 0 0.35rem;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #1B1A17;
 }
 
@@ -1533,7 +1545,7 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
   content: '+';
   float: right;
   color: var(--deh-rust-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .article-faq-item[open] summary::after {
@@ -1844,24 +1856,26 @@ html.js .article-code.is-long .article-code-expand {
   margin-bottom: 0;
 }
 
+/* No extra top margin: the heading's own margin-bottom is the
+   heading->text gap (was mb16 + mt12 = 28px vs ~74px above, defect 8). */
 .article-content h1 + p,
 .article-content h2 + p,
 .article-content h3 + p,
 .article-content h4 + p {
-  margin-top: 0.75rem;
+  margin-top: 0;
 }
 
 .article-content ul,
 .article-content ol {
   margin: 1.5rem 0;
-  padding-left: 2rem;
+  padding-left: 1.5rem;
   color: #3F3B35;
 }
 
 .article-content li {
   margin-bottom: 0.75rem;
   line-height: 1.7;
-  padding-left: 0.5rem;
+  padding-left: 0.25rem;
 }
 
 .article-content ul li {
@@ -1911,7 +1925,7 @@ html.js .article-code.is-long .article-code-expand {
 
 .article-content strong,
 .article-content b {
-  font-weight: 700;
+  font-weight: 600;
   color: #24221E;
 }
 
@@ -1923,7 +1937,10 @@ html.js .article-code.is-long .article-code-expand {
 
 .article-content code {
   background: #F1EDE5;
-  padding: 0.1rem 0.35rem;
+  padding: 0.08em 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  hyphens: none;
   border-radius: 0.2rem;
   font-size: 0.85em;
   color: #632511;
@@ -2021,6 +2038,7 @@ html.js .article-code.is-long .article-code-expand {
 
 .article-content table,
 .prose table {
+  font-variant-numeric: tabular-nums;
   width: 100%;
   border-collapse: collapse;
   margin: 2rem 0;
@@ -2066,7 +2084,7 @@ html.js .article-code.is-long .article-code-expand {
 .prose th {
   padding: 12px 16px;
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
   color: #B4441F;
   border-bottom: 2px solid rgba(180, 68, 31, 0.3);
   font-size: 0.95rem;
@@ -2248,33 +2266,44 @@ img {
 }
 
 
-.prose {
+/* Legacy .prose (pre-article-system). Scoped away from the article
+   system: ArticlePage renders .article-content inside a .prose
+   wrapper and CertificationDetail carries both classes, so the
+   unscoped rules below used to win over .article-content at equal
+   specificity by source order (p lh/mb, H2/H3 mt/weight, blockquote,
+   code, pre — audit defect 4). Non-article .prose surfaces (legal,
+   calculators, glossary) keep these values unchanged. */
+.prose:not(.article-content):not(:has(.article-content)) {
   margin: 0 auto;
   contain: layout;
 }
 
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+.prose:not(.article-content):not(:has(.article-content)) h1, .prose:not(.article-content):not(:has(.article-content)) h2, .prose:not(.article-content):not(:has(.article-content)) h3,
+.prose:not(.article-content):not(:has(.article-content)) h4, .prose:not(.article-content):not(:has(.article-content)) h5, .prose:not(.article-content):not(:has(.article-content)) h6 {
   color: hsl(var(--foreground));
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   margin-top: 2rem;
   margin-bottom: 1rem;
   contain: layout;
 }
 
-.prose p {
+.prose:not(.article-content):not(:has(.article-content)) p {
   margin-bottom: 1.5rem;
   line-height: 1.7;
 }
 
-.prose code {
+.prose:not(.article-content):not(:has(.article-content)) code {
   background: rgba(180, 68, 31, 0.1);
-  padding: 0.2rem 0.4rem;
+  padding: 0.08em 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  hyphens: none;
   border-radius: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 0.88em;
 }
 
-.prose pre {
+.prose:not(.article-content):not(:has(.article-content)) pre {
   background: rgba(239, 234, 225, 0.8);
   padding: 1.5rem;
   border-radius: 0.5rem;
@@ -2283,7 +2312,7 @@ img {
   contain: layout;
 }
 
-.prose blockquote {
+.prose:not(.article-content):not(:has(.article-content)) blockquote {
   border-left: 4px solid rgba(180, 68, 31, 0.5);
   padding-left: 1.5rem;
   margin: 1.5rem 0;
@@ -3423,9 +3452,9 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
   line-height: 1.3; color: var(--u2-ink); margin: 8px 0;
 }
 .u2-hub-card p { font-size: 14.5px; line-height: 1.6; color: var(--u2-muted); margin: 0; }
-.u2-hub-card .u2-hub-verb { margin-top: auto; padding-top: 14px; font-size: 13.5px; font-weight: 700; color: var(--u2-rust-text); }
+.u2-hub-card .u2-hub-verb { margin-top: auto; padding-top: 14px; font-size: 13.5px; font-weight: 600; color: var(--u2-rust-text); }
 /* Tables/code scroll inside their frame; the page never scrolls sideways. */
-.u2-table-frame { overflow-x: auto; }
+.u2-table-frame { overflow-x: auto; font-variant-numeric: tabular-nums; }
 .u2-table-frame table { border-collapse: collapse; width: 100%; }
 .u2-table-frame th {
   font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em;
@@ -3457,7 +3486,7 @@ html.dark .u2-cover { border: 1px solid var(--u2-line); }
    a token swap; class names are T2-scoped so this layer stacks after
    the T0 component layer without redefining it. */
 .u2t2-kicker {
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
   letter-spacing: .14em; text-transform: uppercase; color: var(--deh-rust-text); margin: 0;
 }
 html.dark .u2t2-kicker { color: #E8936F; }
@@ -3514,10 +3543,10 @@ html.dark .u2t2-verdict .u2t2-verdict-line strong { color: #E8936F; }
 .u2t2-winner-chip {
   display: inline-block; border: 1px solid #B4441F; color: var(--deh-rust-text);
   background: #FCF4EF; border-radius: 999px; padding: 2px 10px;
-  font-size: 13px; font-weight: 700; line-height: 1.4;
+  font-size: 13px; font-weight: 600; line-height: 1.4;
 }
 html.dark .u2t2-winner-chip { color: #E8936F; background: #2A1D16; }
-.u2t2-pick { font-weight: 700; color: var(--deh-ink); }
+.u2t2-pick { font-weight: 600; color: var(--deh-ink); }
 .u2t2-pick span { color: var(--deh-rust-text); }
 html.dark .u2t2-pick span { color: #E8936F; }
 
@@ -3629,13 +3658,13 @@ html.dark .u2t2-ladder ol a:hover .u2t2-rung-title { color: #E8936F; }
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem;
   font-size: 0.95rem; color: var(--deh-ink-muted);
 }
-.u2-tool-io b { color: var(--deh-ink); font-weight: 650; }
+.u2-tool-io b { color: var(--deh-ink); font-weight: 600; }
 .u2-tool-io .u2-tool-io-k {
-  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em;
   text-transform: uppercase; color: #B4441F;
 }
 html.dark .u2-tool-io .u2-tool-io-k { color: #E2A487; }
-.u2-tool-io .u2-tool-io-arrow { color: #B4441F; font-weight: 700; }
+.u2-tool-io .u2-tool-io-arrow { color: #B4441F; font-weight: 600; }
 html.dark .u2-tool-io .u2-tool-io-arrow { color: #E2A487; }
 .u2-tool-example {
   margin-top: 0.8rem; border: 1.5px dashed var(--deh-paper-600);
@@ -3644,7 +3673,7 @@ html.dark .u2-tool-io .u2-tool-io-arrow { color: #E2A487; }
   color: var(--deh-ink-muted);
 }
 .u2-tool-example b { color: var(--deh-ink); }
-.u2-tool-example a { color: #B4441F; font-weight: 650; text-underline-offset: 3px; }
+.u2-tool-example a { color: #B4441F; font-weight: 600; text-underline-offset: 3px; }
 html.dark .u2-tool-example a { color: #E2A487; }
 .u2-tool-steps {
   display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; list-style: none;
@@ -3665,7 +3694,7 @@ html.dark .u2-tool-steps .u2-tool-step-n { color: #E2A487; }
   margin: 0 0 1.1rem;
 }
 .u2-tool-verdict .u2-tool-verdict-k {
-  display: block; font-size: 0.68rem; font-weight: 800;
+  display: block; font-size: 0.68rem; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase; color: #B4441F;
   margin-bottom: 0.3rem;
 }
@@ -3689,7 +3718,7 @@ html.dark .u2-tool-verdict .u2-tool-verdict-k { color: #E2A487; }
 }
 html.dark .u2-tool-ladder > li::before { color: #E2A487; }
 .u2-tool-rung-k {
-  display: inline-block; font-size: 0.68rem; font-weight: 800;
+  display: inline-block; font-size: 0.68rem; font-weight: 600;
   letter-spacing: 0.13em; text-transform: uppercase; color: #B4441F;
   border: 1px solid var(--deh-paper-600); border-radius: 999px;
   padding: 0.12rem 0.55rem; margin-bottom: 0.35rem;
@@ -3700,7 +3729,7 @@ html.dark .u2-tool-rung-k { color: #E2A487; }
   padding: 0.8rem 1rem; font-size: 0.85rem; line-height: 1.55;
 }
 .u2-tool-preview .u2-tool-preview-k {
-  display: block; font-size: 0.65rem; font-weight: 800;
+  display: block; font-size: 0.65rem; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase; color: #E2A487;
   margin-bottom: 0.25rem;
 }
@@ -3873,11 +3902,14 @@ html.dark .kicker { color: #E8936F; }
   /* Concepts detail: article widens to the frame, prose children
      stay at reading measure centred, bottom blocks span wide. */
   .deh-concept-article.deh-concept-article { max-width: var(--deh-frame-max); padding-left: var(--deh-gutter); padding-right: var(--deh-gutter); }
-  .deh-concept-article > *:not(.deh-wide) { max-width: 72ch; margin-left: auto; margin-right: auto; }
+  .deh-concept-article > *:not(.deh-wide) { max-width: var(--deh-measure); margin-left: auto; margin-right: auto; }
   .deh-concept-article > .deh-wide { max-width: none; }
   .deh-concept-article .prose-deh pre {
     background: #1E1B17; color: #ECE6DB; border: 1px solid #464139;
     font-size: 0.875rem;
+    /* global pre{max-width:100%} capped the 784px breakout at the
+       720px measure, shifting it 32px left of centre (25 Dec audit) */
+    max-width: none;
     --deh-bo: min(var(--deh-breakout), calc(100% + 96px));
     width: var(--deh-bo);
     margin-left: calc((100% - var(--deh-bo)) / 2);
@@ -3901,4 +3933,130 @@ html.dark .kicker { color: #E8936F; }
 }
 @media (min-width: 1920px) {
   :root { --deh-gutter: 64px; }
+}
+
+/* ================================================================
+   TYPOGRAPHY SURFACES (audit defects 3/7/9/12, 25 Dec 2026).
+   How-to/compare (.deh-reading, applied in PseoGuidePage /
+   ComparisonPage) and concept (.deh-concept-article): prose caps
+   at --deh-measure (720px); tables, code blocks, card grids and
+   the contract/choose strips keep the full column as breakout.
+   ================================================================ */
+.deh-reading :is(h1, h2, h3, h4, p, li, blockquote, summary),
+.deh-reading aside,
+.deh-reading .u2-pullquote,
+.deh-reading .u2-fixfirst,
+.deh-reading .u2-verify,
+.deh-measure {
+  max-width: var(--deh-measure);
+}
+/* Text inside breakout boxes follows the box, not the measure:
+   code explanations, card/tally/contract/choose copy, table cells.
+   Step rows stay full-width so their code blocks break out; their
+   text caps at measure minus the 64px checkpoint spine. */
+.deh-reading :is(.deh-codeblock, .u2t2-contract, .u2t2-choose-card) :is(p, li, h3, h4),
+.deh-reading table :is(p, li),
+.deh-reading li:has(.story-seg-fill),
+.deh-reading .u2t2-step {
+  max-width: none;
+}
+.deh-reading .u2t2-step :is(h3, p) {
+  max-width: calc(var(--deh-measure) - 4rem);
+}
+/* Standfirst/verdict/pull-quote share the same measure token
+   (was 700/720px in three places). */
+/* Doubled class: u2t3.css loads after index.css and re-declares
+   .u2-standfirst at 700px. */
+.u2-standfirst.u2-standfirst, .u2t2-standfirst.u2t2-standfirst,
+.u2t2-verdict .u2t2-verdict-line,
+.u2t2-verdict .u2t2-verdict-sub {
+  max-width: var(--deh-measure);
+}
+/* Dark standfirst hierarchy (defect 12): --u2-muted resolves to
+   #D8D1C4 in dark, identical to article body. One step down
+   (#C4BDB0, still ~9:1 on dark paper); ink-cover standfirst
+   keeps its cover token. */
+html.dark .u2-standfirst { color: #C4BDB0; }
+html.dark .u2-cover .u2-standfirst { color: var(--u2-cover-body); }
+/* Pretty wrapping + hyphenation for running prose only (html
+   lang=en). Code, headings and tables never hyphenate. */
+.article-content :is(p, li),
+.deh-reading :is(p, li),
+.deh-concept-article :is(p, li),
+.u2-standfirst, .u2t2-standfirst,
+.u2t2-verdict-line, .u2t2-verdict-sub,
+.u2-pullquote-text {
+  text-wrap: pretty;
+}
+.article-content :is(p, li),
+.deh-concept-article .prose-deh :is(p, li),
+.deh-reading :is(p, li) {
+  hyphens: auto;
+}
+.deh-reading .deh-codeblock :is(p, li),
+.deh-reading .u2t2-checkpoint {
+  hyphens: none;
+}
+.article-content p { orphans: 2; widows: 2; }
+:is(.article-content, .deh-reading, .deh-concept-article) :is(code, pre, table, th, td) {
+  hyphens: none;
+}
+/* Tabular numerals wherever data sits in a table (defect 9);
+   article/.prose tables set it on the table above. */
+.deh-reading table, .deh-concept-article table {
+  font-variant-numeric: tabular-nums;
+}
+/* Concept tables break out like concept code (784px centred on
+   the 720px measure, desktop only). */
+@media (min-width: 1024px) {
+  .deh-concept-article .prose-deh table {
+    --deh-bo: min(var(--deh-breakout), calc(100% + 96px));
+    width: var(--deh-bo);
+    margin-left: calc((100% - var(--deh-bo)) / 2);
+    margin-right: calc((100% - var(--deh-bo)) / 2);
+  }
+}
+/* Post-dev surface audit fixes (25 Dec 2026, compare/how-to/
+   concepts/guides at 390 + 1440, light + dark):
+   1. Display copy never hyphenates — hyphens:auto on running prose
+      was breaking standfirst/verdict/pullquote/fix-first/contract/
+      choose words mid-word on mobile (feder-ates, off-set,
+      down-stream, execu-tor). */
+.deh-reading :is(.u2-standfirst, .u2t2-standfirst, .u2t2-verdict-line,
+  .u2t2-verdict-sub, .u2-pullquote-text, .u2-fixfirst p, .u2-verify p),
+.deh-reading :is(.u2t2-contract, .u2t2-choose-card) :is(p, li),
+.deh-concept-article :is(.u2-standfirst, .u2-pullquote-text) {
+  hyphens: none;
+}
+/* 2. Verdict/decision table row labels wrap: u2t3.css sets
+      .u2-verdict tbody th{white-space:nowrap}, so a long reference
+      step title took 260px of a 358px mobile column and squeezed
+      the definition cell to ~90px of clipped text. */
+:is(.deh-reading, .deh-concept-article) .u2-table-frame.u2-verdict tbody th {
+  white-space: normal;
+  overflow-wrap: break-word;
+  width: 34%;
+  vertical-align: top;
+}
+:is(.deh-reading, .deh-concept-article) .u2-table-frame.u2-verdict td {
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+/* 3. Dark kicker contrast: .u2-kicker (TL;DR/verdict/fix-first/
+      decision-table caption) stayed rust #B4441F on dark paper
+      (~3:1); lift to the same salmon as .u2t2-kicker in dark. */
+html.dark :is(.deh-reading, .deh-concept-article) .u2-kicker {
+  color: #E8936F;
+}
+/* 4. Concept code panel is dark in both themes at every width:
+      [&_pre]:bg-ink/text-paper tokens flip in dark, giving a cream
+      panel on mobile dark (desktop already overrode it above). */
+.deh-concept-article .prose-deh pre {
+  background: #201D19;
+  color: #F1EBE2;
+}
+/* 5. Canonical "you are here" row in dark: the rust-tint token
+      rendered the label cell near-white against the dark row. */
+html.dark .deh-concept-article .u2-verdict tr.u2-here :is(th, td) {
+  background: #2E211A;
 }

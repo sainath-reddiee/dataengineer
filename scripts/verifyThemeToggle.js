@@ -116,7 +116,7 @@ for (const [name, src] of [['index.css', indexCss], ['index.html', indexHtml], [
     '--deh-status-amber-300:']) {
     assert(src.includes(v), `${name} must mirror theme var ${v}`);
   }
-  assert(src.includes('html.deh-need-consent body { padding-bottom: 60px; }'),
+  assert(/html\.deh-need-consent body \{ padding-bottom: (?:60px|var\(--deh-consent-h, 60px\)); \}/.test(src),
     `${name} must reserve banner height so footer legal clears it`);
 }
 for (const [name, src] of [['index.html', indexHtml], ['SSG generator', ssg]]) {

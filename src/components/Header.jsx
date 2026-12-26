@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
@@ -119,6 +119,47 @@ const Header = () => {
   // up; elevated = shadow once past the top of the page.
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerElevated, setHeaderElevated] = useState(false);
+  // Single source of truth for header visibility (shaking fix,
+  // 25 Dec 2026): every flip is published synchronously — before the
+  // React commit that starts the 180ms slide — as
+  // <html data-header-hidden> + --deh-header-h (bar height, 56/66px)
+  // + a 'deh-header-visibility' event. The sticky story sheet and the
+  // reading run-bar derive their top from that published state, never
+  // by sampling the header's class/rect on scroll (which read one
+  // flip behind and jumped them 56px the wrong way). A settle
+  // re-publish after the transition (timer + transitionend) lets
+  // consumers re-sync idempotently once the slide finishes.
+  const headerHiddenRef = useRef(false);
+  const headerLastFlipAtRef = useRef(0);
+  const headerSettleTimerRef = useRef(null);
+  const publishHeaderState = useCallback((hidden) => {
+    const root = document.documentElement;
+    const height = window.innerWidth >= 1024 ? 66 : 56;
+    root.dataset.headerHidden = hidden ? 'true' : 'false';
+    root.style.setProperty('--deh-header-h', `${height}px`);
+    document.dispatchEvent(new CustomEvent('deh-header-visibility', {
+      detail: { hidden, height },
+    }));
+  }, []);
+  // Returns true when the flip was applied. Scroll-driven flips are
+  // dwell-gated (300ms minimum between flips, so a direction reversal
+  // cannot flip-flop); forced reveals (near top, menu/modal lock,
+  // keyboard focus, route change) always apply immediately.
+  const applyHeaderHidden = useCallback((next, { force = false } = {}) => {
+    if (headerHiddenRef.current === next) return false;
+    const now = performance.now();
+    if (!force && now - headerLastFlipAtRef.current < 300) return false;
+    headerHiddenRef.current = next;
+    headerLastFlipAtRef.current = now;
+    publishHeaderState(next);
+    setHeaderHidden(next);
+    if (headerSettleTimerRef.current) clearTimeout(headerSettleTimerRef.current);
+    headerSettleTimerRef.current = setTimeout(() => {
+      headerSettleTimerRef.current = null;
+      publishHeaderState(headerHiddenRef.current);
+    }, 200);
+    return true;
+  }, [publishHeaderState]);
   const headerLockedRef = useRef(false);
   headerLockedRef.current =
     isMenuOpen || isSectionsOpen || isSearchOpen;
@@ -202,9 +243,9 @@ const Header = () => {
     setSectionsOpen(false);
     setMobileMenuOpen(false);
     setIsSearchOpen(false);
-    setHeaderHidden(false);
+    applyHeaderHidden(false, { force: true });
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
-  }, [currentPath]);
+  }, [currentPath, applyHeaderHidden]);
 
   // Opening search closes the Sections panel + mobile menu outright
   // (Ctrl+K over a hover-open panel left it mounted behind the
@@ -230,12 +271,34 @@ const Header = () => {
 
   // Reveal whenever a menu/modal locks the header open.
   useEffect(() => {
-    if (headerLockedRef.current) setHeaderHidden(false);
-  }, [isMenuOpen, isSectionsOpen, isSearchOpen]);
+    if (headerLockedRef.current) applyHeaderHidden(false, { force: true });
+  }, [isMenuOpen, isSectionsOpen, isSearchOpen, applyHeaderHidden]);
+
+  // Publish the initial state (and re-publish the bar height when a
+  // resize crosses the 1024px breakpoint) so sheet/run-bar consumers
+  // never have to guess. Unmount removes the published state rather
+  // than leaving a stale hidden flag behind.
+  useEffect(() => {
+    publishHeaderState(headerHiddenRef.current);
+    const onResize = () => publishHeaderState(headerHiddenRef.current);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (headerSettleTimerRef.current) clearTimeout(headerSettleTimerRef.current);
+      delete document.documentElement.dataset.headerHidden;
+      document.documentElement.style.removeProperty('--deh-header-h');
+    };
+  }, [publishHeaderState]);
 
   // Hide on scroll down, reveal on scroll up. Always visible near the
-  // top (<80px); accumulated-delta thresholds avoid jitter from small
-  // scroll wobble; rAF-throttled passive listener.
+  // top (<80px); rAF-throttled passive listener. Hysteresis (shaking
+  // fix): accumulated delta must exceed +24px to hide and -16px to
+  // reveal (was +8/-4, so a ~9px reversal flip-flopped the bar), plus
+  // the 300ms dwell in applyHeaderHidden. A dwell-blocked flip keeps
+  // its accumulated delta, so continued scrolling in that direction
+  // still flips once the dwell expires; stopping leaves the bar as-is
+  // instead of shaking. Reveal-on-scroll-up feel is preserved: a
+  // genuine upward flick accumulates past -16px immediately.
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY);
     let accumulated = 0;
@@ -251,19 +314,17 @@ const Header = () => {
         document.activeElement !== document.body;
       if (y < 80 || headerLockedRef.current || focusInside) {
         accumulated = 0;
-        setHeaderHidden(false);
+        applyHeaderHidden(false, { force: true });
         return;
       }
       if ((delta > 0 && accumulated < 0) || (delta < 0 && accumulated > 0)) {
         accumulated = 0;
       }
       accumulated += delta;
-      if (y > 120 && accumulated > 8) {
-        setHeaderHidden(true);
-        accumulated = 0;
-      } else if (accumulated < -4) {
-        setHeaderHidden(false);
-        accumulated = 0;
+      if (y > 120 && accumulated > 24) {
+        if (headerHiddenRef.current || applyHeaderHidden(true)) accumulated = 0;
+      } else if (accumulated < -16) {
+        if (!headerHiddenRef.current || applyHeaderHidden(false)) accumulated = 0;
       }
     };
     const onScroll = () => {
@@ -274,7 +335,7 @@ const Header = () => {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [applyHeaderHidden]);
 
   const openSections = () => {
     if (sectionsSuppressRef.current || searchOpenRef.current) return;
@@ -304,7 +365,14 @@ const Header = () => {
     // Keyboard focus inside always reveals it.
     <header
       ref={sectionsRef}
-      onFocus={() => setHeaderHidden(false)}
+      onFocus={() => applyHeaderHidden(false, { force: true })}
+      onTransitionEnd={(event) => {
+        // Slide settled: re-publish so sheet/run-bar re-sync to the
+        // same source of truth after the transition (idempotent).
+        if (event.propertyName === 'transform') {
+          publishHeaderState(headerHiddenRef.current);
+        }
+      }}
       style={{ borderColor: 'var(--deh-header-border)' }}
       className={`sticky top-0 z-40 border-b bg-paper transition-transform duration-[180ms] ease-out motion-reduce:transition-none ${
         headerHidden ? 'pointer-events-none -translate-y-full' : 'translate-y-0'

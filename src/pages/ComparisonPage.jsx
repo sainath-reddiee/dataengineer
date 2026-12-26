@@ -49,7 +49,7 @@ import { useStoryLite, useCountUp } from '@/hooks/useStoryLite';
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
 
-const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
+const KICKER = 'text-[11px] font-semibold uppercase tracking-[0.18em] text-rust-500';
 
 // Tier 1 story-lite (src/hooks/useStoryLite.js + story-lite.css):
 // useStoryLite(ref, deps) arms [data-story] descendants and reveals them
@@ -91,13 +91,21 @@ function TallyRow({ row, total, index }) {
     );
 }
 
+// No legacy .prose class here: its unlayered rules beat these
+// arbitrary variants (heading margins/weight, code chip, pre bg).
+// Prose measure comes from .deh-reading on <main> (index.css);
+// pre/table below break out to the full column.
 const PROSE =
-    'prose max-w-none text-[17px] leading-[1.85] text-ink-body ' +
-    '[&_h2]:font-serif [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:scroll-mt-24 ' +
-    '[&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 ' +
+    'max-w-none text-[17px] leading-[1.75] text-ink-body ' +
+    '[&_h2]:font-serif [&_h2]:text-[28px] [&_h2]:font-semibold [&_h2]:leading-tight [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:scroll-mt-24 ' +
+    '[&_h3]:font-serif [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 ' +
+    '[&_h4]:font-serif [&_h4]:text-lg [&_h4]:font-semibold [&_h4]:text-ink [&_h4]:mt-6 [&_h4]:mb-2 ' +
     '[&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1.5 ' +
-    '[&_a]:text-rust-500 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-ink ' +
-    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:[overflow-wrap:anywhere] ' +
+    '[&_a]:text-rust-500 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:font-semibold [&_strong]:text-ink ' +
+    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-[0.3em] [&_code]:py-[0.08em] [&_code]:rounded [&_code]:[overflow-wrap:anywhere] ' +
+    '[&_table]:my-6 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-[15px] ' +
+    '[&_th]:border-b-2 [&_th]:border-paper-600 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-ink ' +
+    '[&_td]:border-b [&_td]:border-paper-500 [&_td]:px-3 [&_td]:py-2 ' +
     // Code scrolls inside its own box (never wraps/clips) — same as articles.
     '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:overflow-x-auto [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:my-6 ' +
     '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[#F1EBE2] ' +
@@ -270,14 +278,14 @@ function DecisionTable({ features, toolA, toolB }) {
         return () => ro.disconnect();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [features, toolA, toolB]);
-    const headCell = 'px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] [overflow-wrap:break-word] [word-break:normal]';
+    const headCell = 'px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] [overflow-wrap:break-word] [word-break:normal]';
     const bodyCell = 'px-5 py-4 leading-relaxed text-ink-body [overflow-wrap:break-word] [word-break:normal]';
     return (
         <div className="relative mt-5 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
             <div ref={scrollRef} onScroll={measure} tabIndex={0} role="region"
                 aria-label="Feature comparison table, scrollable horizontally"
                 className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rust-500">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[680px] border-collapse text-left text-sm tabular-nums">
                     <thead>
                         <tr className="bg-paper-300">
                             <th scope="col" className={`${headCell} sticky left-0 z-20 min-w-[148px] bg-paper-300 text-ink-muted shadow-[12px_0_12px_-12px_rgba(27,26,23,0.35)]`}>Feature</th>
@@ -386,7 +394,7 @@ const ComparisonPage = () => {
 
                 </Helmet>
                 <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-6 max-w-md">
-                    <h2 className="text-ink text-xl font-bold mb-2">Error Loading Comparison</h2>
+                    <h2 className="text-ink text-xl font-semibold mb-2">Error Loading Comparison</h2>
                     <p className="text-ink-body">Something went wrong while loading the content.</p>
                     <p className="text-xs text-ink-muted mt-4 font-mono">{error}</p>
                     <button
@@ -535,7 +543,7 @@ const ComparisonPage = () => {
             <div className="min-h-screen bg-paper text-ink-body">
                 <div className="mx-auto w-full deh-frame deh-frame--1280 px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-x-10 gap-y-0 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14 lg:gap-y-10 lg:pb-8">
-                        <main ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+                        <main ref={storyRef} data-story-root="" className="deh-reading order-1 min-w-0 lg:col-start-1 lg:row-start-1">
                             {/* Detail v3: one breadcrumb, title immediately */}
                             <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-600 dark:text-[#E8936F]">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
@@ -554,7 +562,7 @@ const ComparisonPage = () => {
                             {/* U2 T2 verdict: sentence-case serif pull-quote +
                                 choose cards, decision table immediately after */}
                             <section id="verdict" className="u2t2-verdict scroll-mt-24">
-                                <p {...storyProps('rise', 0)} className="u2t2-kicker">The verdict</p>
+                                <h2 {...storyProps('rise', 0)} className="u2t2-kicker">The verdict</h2>
                                 <p {...storyProps('rise', 1)} className="u2t2-verdict-line">
                                     <strong>{comparison.toolA} vs {comparison.toolB}:</strong>{' '}
                                     {comparison.winner}
@@ -640,7 +648,7 @@ const ComparisonPage = () => {
                                         {comparison.faqs.map((faq, i) => (
                                             <details
                                                 key={i}
-                                                className="group rounded-xl border border-paper-500 bg-paper-50 p-5 open:border-rust-500/40"
+                                                className="deh-measure group rounded-xl border border-paper-500 bg-paper-50 p-5 open:border-rust-500/40"
                                             >
                                                 <summary className="flex cursor-pointer items-start justify-between gap-4 font-semibold text-ink">
                                                     <span className="flex-1">{faq.question}</span>
@@ -654,7 +662,7 @@ const ComparisonPage = () => {
                             )}
 
                             {(comparison.reviewNote || sources.length > 0) && (
-                                <section id="how-reviewed" className="mt-12 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                <section id="how-reviewed" className="deh-measure mt-12 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
                                     <h2 className="font-serif text-[22px] font-semibold text-ink">How this comparison was reviewed</h2>
                                     {comparison.reviewNote && (
                                         <p className="mt-3 leading-relaxed">{comparison.reviewNote}</p>
@@ -681,7 +689,7 @@ const ComparisonPage = () => {
                             )}
 
                             {/* Disclaimer */}
-                            <div className="mt-10 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+                            <div className="deh-measure mt-10 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
                                 <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
                                 <p className="text-sm leading-relaxed">
                                     <strong className="text-ink">Note:</strong> Comparison data is based on features available as of {comparison.lastUpdated}.

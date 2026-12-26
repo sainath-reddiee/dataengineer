@@ -17,6 +17,27 @@ const ReadingProgressBar = () => {
 
   useEffect(() => {
     let rafId = null;
+    // Derive top from the header's single published visibility state
+    // (<html data-header-hidden> + --deh-header-h, see Header.jsx) —
+    // never sample the header rect on scroll: that read one flip
+    // behind and jumped the bar 57px the wrong way on every reversal
+    // (shaking fix, 25 Dec 2026). Header publishes synchronously on
+    // flip and re-publishes after its 180ms slide settles; the CSS
+    // top transition (motion.css) glides the bar in step. +1px keeps
+    // the bar below the header's bottom border, as the old rect
+    // sampling did (57/67px visible, 0 hidden).
+    const syncTop = () => {
+      if (!barRef.current) return;
+      const root = document.documentElement;
+      const hidden = root.dataset.headerHidden === 'true';
+      const published = parseFloat(
+        root.style.getPropertyValue('--deh-header-h'),
+      );
+      const height = Number.isFinite(published) && published > 0
+        ? published
+        : (window.innerWidth >= 1024 ? 66 : 56);
+      barRef.current.style.top = hidden ? '0px' : `${height + 1}px`;
+    };
     const update = () => {
       rafId = null;
       if (!articleRef.current || !articleRef.current.isConnected) {
@@ -28,13 +49,7 @@ const ReadingProgressBar = () => {
         setVisible(false);
         return;
       }
-      // Tuck under the smart sticky header: it slides away on scroll down
-      // (rect.bottom -> 0) and returns on scroll up; follow its bottom edge
-      // so the bar never floats with a gap or paints over the header.
-      const header = document.querySelector('header');
-      if (barRef.current && header) {
-        barRef.current.style.top = `${Math.max(0, header.getBoundingClientRect().bottom)}px`;
-      }
+      syncTop();
       const rect = article.getBoundingClientRect();
       const mid = window.innerHeight / 2;
       // 0 = article top at mid-viewport, 1 = article end at mid-viewport.
@@ -50,10 +65,12 @@ const ReadingProgressBar = () => {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    document.addEventListener('deh-header-visibility', syncTop);
     update();
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      document.removeEventListener('deh-header-visibility', syncTop);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);

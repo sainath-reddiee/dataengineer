@@ -16,7 +16,7 @@
   z-index: 30; /* under header z-40, above prose */
   display: flex;
   flex-direction: column;
-  height: min(410px, 54svh);
+  height: min(375px, 54svh);
   margin: 0 0 1.75rem;
   padding: 0.7rem 0.9rem 0.55rem;
   background: var(--as-panel);
@@ -43,7 +43,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
 .auto-story-host > .auto-story, .auto-story-host > .auto-mode-bar { pointer-events: auto; }
 .auto-story-host > .auto-story { margin: 0; }
 @media (max-width: 1179px) {
-  .auto-story { height: min(410px, 54svh); }
+  .auto-story { height: min(375px, 54svh); }
   .auto-story:not(.is-enhanced),
   .auto-story.is-collapsed { height: auto; }
   .auto-story:not(.is-enhanced) .auto-story-ticks,
@@ -66,7 +66,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
     padding-top: calc(4.5rem + 1.75rem);
   }
   .article-spread:has(> .auto-story-host .auto-story.is-story-open:not(.is-collapsed):not(.is-hidden)) > .article-spread-body {
-    padding-top: calc(min(410px, 54svh) + 1.75rem);
+    padding-top: calc(min(375px, 54svh) + 1.75rem);
   }
 }
 
@@ -126,7 +126,7 @@ html.dark .auto-story { --as-rust: #e2a487; }
   /* 360px/52dvh + compact chrome below: at 320px with head+ticks+
      tools+foot the artifact row was ~50px — code clone showed as a
      black bar under the title (screenshot audit, 25 Dec). */
-  .auto-story { height: min(410px, 54svh); padding: 0.55rem 0.75rem 0.4rem; }
+  .auto-story { height: min(375px, 54svh); padding: 0.55rem 0.75rem 0.4rem; }
 }
 
 .auto-story.is-collapsed { height: auto; }
@@ -561,23 +561,34 @@ html.dark .auto-story { --as-rust: #e2a487; }
    stages + prose remain complete). */
 .auto-mode-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;position:relative;z-index:29;pointer-events:auto}
 html.js .auto-mode-bar{display:flex}
-.auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font:600 13px/1 inherit;cursor:pointer;min-height:36px}
-.auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
-.auto-story-tools button.is-on,html.deh-boot-diagram .auto-story-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
+/* Valid longhands, not `font:600 13px/1 inherit` — that shorthand is
+   invalid (inherit is only valid alone) and was dropped whole, so
+   mode/tools/inline buttons inherited the 18-19px magazine body
+   size and their labels ellipsized. html.js/.auto-story prefixes
+   also outrank the SSG critical mirror inlined after the bundle. */
+html.js .auto-mode-bar button{border:1px solid var(--deh-paper-500,#ddd5c6);background:var(--deh-paper-50,#fff);color:var(--deh-ink,#1b1a17);border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;min-height:36px}
+/* is-on must outrank the strengthened bases above/below, or the
+   ON toggle loses its rust fill (parity defect). */
+html.js .auto-mode-bar button.is-on{background:#a63d17;border-color:#a63d17;color:#fff}
+.auto-story.is-story-open .auto-story-tools button[type="button"].is-on,html.deh-boot-diagram .auto-story.is-story-open .auto-story-tools [data-living-diagram-toggle]{background:#a63d17;border-color:#a63d17;color:#fff}
 .auto-mode-hint{font-size:12px;color:var(--deh-ink-muted,#5e584f)}
 .auto-story:not(.is-story-open){display:none}
 /* Tools: one compact scroll row, never wraps over the stage. */
-.auto-story-tools{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4);box-sizing:border-box;max-width:100%}
-.auto-story-tools button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;padding:5px 1px;font:600 10px/1.2 inherit;letter-spacing:-.01em;cursor:pointer;min-height:44px;padding:5px 2px}
-.auto-story-tools button:nth-child(1){flex-grow:5.2}.auto-story-tools button:nth-child(2){flex-grow:3.3}.auto-story-tools button:nth-child(3){flex-grow:4.4}.auto-story-tools button:nth-child(4){flex-grow:4}.auto-story-tools button:nth-child(5){flex-grow:4.5}.auto-story-tools button:nth-child(6){flex-grow:7.9}.auto-story-tools button:nth-child(7){flex-grow:3.4}
-@media (max-width:1179px){.auto-story-tools button:nth-child(4){display:none}}
+/* is-story-open + [type] outrank the SSG mirror's
+   .auto-story.is-story-open .auto-story-tools button{flex:1 1
+   min(21%,72px)} (inlined after the bundle; equal specificity
+   there forced equal 50px buttons and ellipsized Diagram). */
+.auto-story .auto-story-tools{display:flex;gap:3px;flex-wrap:nowrap;overflow:visible;padding:8px 0 2px;border-top:1px solid var(--deh-paper-500,#e7e0d4);box-sizing:border-box;max-width:100%}
+.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10px!important;letter-spacing:-.02em;padding-left:1px!important;padding-right:1px!important;border:1px solid var(--deh-paper-500,#ddd5c6);background:transparent;color:inherit;border-radius:999px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:-.01em;cursor:pointer;min-height:44px;padding:5px 2px}
+.auto-story.is-story-open .auto-story-tools button:nth-child(1){flex-grow:5.2}.auto-story.is-story-open .auto-story-tools button:nth-child(2){flex-grow:3.3}.auto-story.is-story-open .auto-story-tools button:nth-child(3){flex-grow:4.4}.auto-story.is-story-open .auto-story-tools button:nth-child(4){flex-grow:4}.auto-story.is-story-open .auto-story-tools button:nth-child(5){flex-grow:4.5}.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex-grow:7.9}.auto-story.is-story-open .auto-story-tools button:nth-child(7){flex-grow:3.4}
+@media (max-width:1179px){.auto-story .auto-story-tools button:nth-child(4){display:none}}
 .auto-story-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:96;background:#1c1917;color:#fff;padding:9px 16px;border-radius:16px;font-size:12px;text-align:center;opacity:0;pointer-events:none;max-width:92vw;overflow-wrap:anywhere}
 .auto-story-toast.is-on{opacity:1}
 /* Zoom overlay geometry/code panel: final block at end of file. */
 /* Inline stage: dark bar is a sibling BEFORE the artifact (baked by
    the extractor, space reserved); artifact card joins flush below. */
 .inline-stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:1.6em 0 0;padding:7px 12px;border:1px solid #1c1917;border-bottom:0;border-radius:14px 14px 0 0;background:#1c1917;color:#fff;font:700 11px/1.4 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
-.inline-stage-bar button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font:600 11px/1.2 inherit;cursor:pointer;text-transform:none;letter-spacing:0}
+.inline-stage-bar[data-inline-bar] button{flex:none;height:28px;min-height:28px;margin-left:auto;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:0}
 .inline-stage-bar button+button{margin-left:0}
 html:not(.js) .inline-stage-bar button{display:none}
 .inline-stage{position:relative;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;border:1px solid var(--deh-paper-500,#e3dacb);border-radius:14px;padding:14px 16px;background:var(--deh-paper-50,#fffdf8);color:var(--deh-ink,#1b1a17);overflow-x:auto}
@@ -610,7 +621,7 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
    artifact row (first lines/rows visible, rest clipped plainly).
    .is-story-open specificity also beats the SSG shell mirror. */
 @media (max-width: 1179px) {
-  .auto-story.is-story-open { height: min(410px, 54svh); }
+  .auto-story.is-story-open { height: min(375px, 54svh); }
   .auto-story.is-story-open .auto-story-tools { padding: 6px 0 0; }
   .auto-story.is-story-open .auto-story-foot { min-height: 40px; }
   .auto-story.is-story-open .auto-story-prev,
@@ -654,7 +665,10 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 
 .auto-story-artifact .article-code-bar,.auto-story-artifact .article-code-caption{display:none!important}
 
-@media (min-width:1180px){.auto-story-tools{flex-wrap:wrap}.auto-story-tools button{flex:1 1 30%;font-size:11px}.auto-story-tools button:nth-child(6),.auto-story-tools button:nth-child(7){flex-basis:46%}}
+/* Desktop side companion: 4 + 3 in two rows (basis 22% x4, then
+   Share/Diagram/Exit share row 2; Diagram widest for its label).
+   Mobile grow ratios reset so rows stay even. */
+@media (min-width:1180px){.auto-story .auto-story-tools{flex-wrap:wrap}.auto-story.is-story-open .auto-story-tools button[type="button"]{flex:1 1 22%}.auto-story.is-story-open .auto-story-tools button:nth-child(1),.auto-story.is-story-open .auto-story-tools button:nth-child(2),.auto-story.is-story-open .auto-story-tools button:nth-child(3),.auto-story.is-story-open .auto-story-tools button:nth-child(4),.auto-story.is-story-open .auto-story-tools button:nth-child(5),.auto-story.is-story-open .auto-story-tools button:nth-child(7){flex-grow:1}.auto-story.is-story-open .auto-story-tools button:nth-child(6){flex:1.4 1 34%}}
 /* Reveal scale would misalign stage vs its header bar. */
 .inline-stage.story-armed{transform:translateY(14px)}
 table.inline-stage{display:block;overflow-x:auto}
@@ -880,8 +894,21 @@ html.deh-boot-story .auto-story:not(.is-hidden){display:flex;height:min(375px,54
 .auto-story-zoom-card.is-wrap .article-code-src{flex:1 1 auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 /* Companion clip affordance: gradient overlay (never mask-image,
    iOS black-rectangle bug) + Expand pill opening zoom. */
-.auto-story-layer.is-clipped{padding-bottom:56px}
-.auto-story-stage.is-clipped::after{content:"";position:absolute;left:0;right:0;bottom:56px;height:40px;background:linear-gradient(to bottom,transparent,var(--as-band) 78%);pointer-events:none;z-index:2}
+.auto-story-layer.is-clipped{padding-bottom:50px}
+.auto-story-stage.is-clipped::after{content:"";position:absolute;left:0;right:0;bottom:50px;height:40px;background:linear-gradient(to bottom,transparent,var(--as-band) 78%);pointer-events:none;z-index:2}
+/* Short phones (<=700px tall): compact stage chrome so a clipped
+   code artifact still shows >=2 whole lines above Expand instead
+   of a 1-line sliver (weekly ch7, 390x660). Panel height unchanged. */
+@media (max-width:1179px) and (max-height:700px){
+  /* .auto-story prefix outranks the SSG mirror's equal-specificity
+     layer/title rules inlined after the bundle (they also defeat
+     the max-height:720px title clamp below). */
+  .auto-story .auto-story-layer{padding:.4rem .65rem}
+  .auto-story .auto-story-layer.is-clipped{padding-bottom:50px}
+  .auto-story .auto-story-title{font-size:15px;line-height:1.2;-webkit-line-clamp:1;line-clamp:1}
+  .auto-story .auto-story-artifact{margin-top:.25rem}
+  .auto-story .auto-story-artifact pre{padding:.45rem .7rem}
+}
 .auto-story-stage.is-clipped:has(.auto-story-layer.is-active .auto-story-artifact[data-kind="code"])::after{background:linear-gradient(to bottom,rgba(24,23,21,0),#181715 78%)}
 .auto-story-expand{position:absolute;right:8px;bottom:6px;z-index:3;min-height:44px;padding:0 16px;border:1px solid var(--as-border);border-radius:999px;background:var(--as-panel);color:var(--as-ink);cursor:pointer;font:600 13px/1 var(--font-sans,system-ui,sans-serif);box-shadow:0 6px 16px -8px rgba(27,26,23,.5)}
 .auto-story-expand[hidden]{display:none}

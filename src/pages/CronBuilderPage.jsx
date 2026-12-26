@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Clock, Copy, Check } from 'lucide-react';
 import ToolShell from './toolPageShared';
 import useToolExample from '@/hooks/useToolExample';
+import { copyTextToClipboard } from '@/components/tools/copyText';
 
 const PRESETS = [
   { label: 'Every minute', expr: '* * * * *' },
@@ -179,9 +180,11 @@ const RELATED = [
 
 export default function CronBuilderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [expr, setExpr] = useState(() => searchParams.get('c') || '0 2 * * *');
+  // Default must match the shell's worked example (weekday-2am in
+  // toolArticleLinks: "Weekdays at 02:00", already filled in).
+  const [expr, setExpr] = useState(() => searchParams.get('c') || '0 2 * * 1-5');
   useToolExample('cron-expression-builder', { expr: setExpr });
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(null); // 'copied' | 'failed' | null
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -205,11 +208,11 @@ export default function CronBuilderPage() {
   }, [expr]);
 
   const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(expr);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* ignore */ }
+    // Shared helper: Clipboard API + execCommand fallback, honest
+    // failure feedback instead of the old silent catch.
+    const ok = await copyTextToClipboard(expr);
+    setCopied(ok ? 'copied' : 'failed');
+    setTimeout(() => setCopied(null), ok ? 2000 : 3200);
   }, [expr]);
 
   return (
@@ -242,7 +245,7 @@ export default function CronBuilderPage() {
               onClick={handleCopy}
               className="px-4 py-3 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-white text-sm flex items-center justify-center gap-2"
             >
-              {copied ? (<><Check className="w-4 h-4 text-green-400" /> Copied</>) : (<><Copy className="w-4 h-4" /> Copy</>)}
+              {copied === 'copied' ? (<><Check className="w-4 h-4 text-green-400" /> Copied</>) : copied === 'failed' ? (<><Copy className="w-4 h-4" /> Copy failed — select manually</>) : (<><Copy className="w-4 h-4" /> Copy</>)}
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">

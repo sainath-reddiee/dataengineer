@@ -81,7 +81,7 @@ function ConceptWiring({ node, primary, secondary }) {
       <U2Ladder rungs={rungs} />
       {siblings.length > 0 && (
         <nav aria-label="Sibling concepts" className="mt-8" data-story="rise">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">More in {node.group}</p>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-rust-500">More in {node.group}</p>
           <ul className="mt-3 space-y-2" data-story="stagger">
             {siblings.map((s) => (
               <li key={s.slug}><Link className="font-semibold text-rust-600 underline" to={`/concepts/${s.slug}/`}>{s.name}</Link></li>
@@ -153,8 +153,8 @@ export function ConceptDetailPage() {
             <span aria-hidden="true" className="mx-2">/</span>
             <Link to={`/concepts/#${groupAnchor(node.group)}`} className="text-ink-muted underline-offset-2 hover:text-rust-600 hover:underline">{node.group}</Link>
           </nav>
-          <p className="mt-8 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
-          <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name} in production</h1>
+          <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.08] sm:text-5xl sm:leading-[1.05]">{node.name} in production</h1>
           <p className="mt-4 text-sm text-ink-muted">
             By <Link className="font-semibold text-rust-600 underline" to="/about/">Sainath Reddy</Link>
           </p>
@@ -163,7 +163,7 @@ export function ConceptDetailPage() {
           <U2CanonicalTable here="concept" links={{ article: primary.kind === 'article' ? primary.url : undefined, glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
           <U2ModelStrip headings={reorderConceptHtml(depth.html).headings} />
           <div
-            className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
+            className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-[0.3em] [&_code]:py-[0.08em] [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_strong]:font-semibold [&_strong]:text-ink [&_table]:block [&_table]:overflow-x-auto [&_table]:tabular-nums [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold"
             dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).bodyHtml }}
           />
           <ConceptWiring node={node} primary={primary} secondary={secondary} />
@@ -179,8 +179,8 @@ export function ConceptDetailPage() {
       <div ref={storyRef} className="min-h-screen bg-paper text-ink">
         <Head title={`${node.name} — Data Engineering Concept`} desc={HOOKS[node.slug] || node.note} path={`/concepts/${slug}/`} />
         <article className="deh-concept-article mx-auto max-w-3xl px-4 py-10 sm:px-6">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
-          <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name}</h1>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.08] sm:text-5xl sm:leading-[1.05]">{node.name}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-muted" data-story="rise">{HOOKS[node.slug] || node.note}</p>
           <p className="mt-4 leading-relaxed text-ink-body" data-story="rise">{node.note}</p>
           <U2CanonicalTable here="concept" />
@@ -207,10 +207,10 @@ export function ConceptDetailPage() {
           </Link>
         </nav>
 
-        <p className="mt-8 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
+        <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-rust-500">
           {node.group}
         </p>
-        <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{primer.title}</h1>
+        <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.08] sm:text-5xl sm:leading-[1.05]">{primer.title}</h1>
         <p className="mt-4 text-sm text-ink-muted">
           By{' '}
           <Link className="font-semibold text-rust-600 underline" to="/about/">
@@ -228,7 +228,7 @@ export function ConceptDetailPage() {
           className="mt-8 w-full rounded-2xl border border-paper-500"
         />
         <div
-          className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_img]:w-full [&_img]:rounded-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
+          className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-[0.3em] [&_code]:py-[0.08em] [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_img]:w-full [&_img]:rounded-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_strong]:font-semibold [&_strong]:text-ink [&_table]:block [&_table]:overflow-x-auto [&_table]:tabular-nums [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold"
           dangerouslySetInnerHTML={{ __html: reorderConceptHtml(primer.html).html }}
         />
 

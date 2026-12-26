@@ -212,6 +212,182 @@ const processWordPressContent = (content, purify) => {
   return optimizeInlineArticleImages(cleanContent);
 };
 
+// ============================================================================
+// Option C — Magazine format helpers (src/magazine.css owns the styling).
+// Standfirst dedupe: WP auto-excerpts are body ¶1 verbatim, truncated
+// mid-sentence with an ellipsis, then ¶1 repeats below the byline
+// (typography audit defect 1). Keep the standfirst only when it is
+// distinct authored copy; never render a mid-sentence ellipsis wall.
+// ============================================================================
+const MAG_ENTITIES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
+  mdash: '—', ndash: '–', hellip: '…', middot: '·',
+};
+export const magazinePlainText = (html) => String(html || '')
+  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+  .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+  .replace(/&([a-z]+);/gi, (m, name) => MAG_ENTITIES[name.toLowerCase()] ?? m)
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// Word-level normal form for prefix comparison: case, punctuation,
+// curly quotes and dash variants must not defeat the dedupe.
+const magazineNorm = (text) => String(text || '')
+  .toLowerCase()
+  .replace(/[‘’]/g, "'")
+  .replace(/[“”]/g, '"')
+  .replace(/[—–]/g, '-')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// First narrative paragraphs of the body (skips chapter kickers, TL;DR
+// labels, code ledes and spacers) — what an auto-excerpt duplicates.
+function magazineFirstParagraphs(html, limit = 3) {
+  const out = [];
+  const pRe = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = pRe.exec(String(html || ''))) !== null && out.length < limit) {
+    const cls = (m[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+    if (/(article-chapter-kicker|article-code-lede|article-tldr-kicker|\btldr\b)/i.test(cls)) continue;
+    const text = magazinePlainText(m[2]);
+    if (text.length < 20) continue;
+    if (/^(tl;?dr|key takeaways?|summary)\b[:.]?\s*$/i.test(text)) continue;
+    out.push(text);
+  }
+  return out;
+}
+
+export function resolveStandfirst(excerptHtml, bodyHtml) {
+  let text = magazinePlainText(excerptHtml);
+  if (!text) return '';
+  const hadEllipsis = /(?:\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$/.test(text);
+  text = text.replace(/\s*(?:\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$/, '').trim();
+  if (!text) return '';
+
+  const normExcerpt = magazineNorm(text);
+  if (!normExcerpt) return '';
+  const firstParas = magazineFirstParagraphs(bodyHtml);
+  const candidates = [...firstParas, firstParas.join(' ')];
+  for (const para of candidates) {
+    const normPara = magazineNorm(para);
+    if (!normPara) continue;
+    // Excerpt is ¶1, ¶1 truncated, or ¶1 is contained in the excerpt.
+    if (normPara.startsWith(normExcerpt) || normExcerpt.startsWith(normPara) || (normPara.length >= 60 && normExcerpt.includes(normPara))) return '';
+    // Near-duplicate with small edits (shortcode removal etc.): long
+    // common prefix covering most of the shorter text.
+    let common = 0;
+    const max = Math.min(normExcerpt.length, normPara.length);
+    while (common < max && normExcerpt[common] === normPara[common]) common += 1;
+    if (common >= 60 && common >= max * 0.7) return '';
+  }
+
+  // Distinct copy. A truncated distinct excerpt keeps only complete
+  // sentences; if none survive, drop it rather than show a fragment.
+  if ((hadEllipsis || text.length > 280) && !/[.!?]["”']?$/.test(text)) {
+    const cut = Math.max(text.lastIndexOf('. '), text.lastIndexOf('! '), text.lastIndexOf('? '));
+    text = cut >= 32 ? text.slice(0, cut + 1).trim() : '';
+    if (!text) return '';
+  }
+  // Cap a wall of deck copy at a sentence boundary, never mid-sentence.
+  if (text.length > 420) {
+    const window = text.slice(0, 421);
+    const cut = Math.max(window.lastIndexOf('. '), window.lastIndexOf('! '), window.lastIndexOf('? '));
+    if (cut >= 160) text = window.slice(0, cut + 1).trim();
+  }
+  return text;
+}
+
+// Lede + pull-quote annotation on the body HTML string. Narrative-safe:
+// the drop cap lands on the first prose paragraph — code/list/quote/
+// number/heading openings get no lede at all. Leading non-prose chrome
+// is skipped, never tagged: TL;DR label/overflow remainder (tagging
+// the overflow suppressed the cap and blocked the real lede — owner
+// + flagship), hero img/figure + its caption and the contextual-link
+// intro line (guest + flagship). Pull quotes are existing short
+// blockquotes only, verbatim; nothing is lifted or invented.
+export function applyMagazineBody(html) {
+  if (!html || typeof html !== 'string') return html || '';
+  let out = html;
+
+  // A mag-lede already present only on overflow/contextual chrome
+  // (SSG-parked htmlReady shape) is not a lede: strip it and
+  // re-derive below, or the real first prose paragraph never tags.
+  const ledeTags = out.match(/<p\b[^>]*\bmag-lede\b[^>]*>/gi) || [];
+  const hasRealLede = ledeTags.some(
+    (tag) => !/(takeaways-overflow|deh-contextual-link)/i.test(tag)
+  );
+  if (ledeTags.length && !hasRealLede) {
+    out = out.replace(/\bmag-lede\b\s*/g, '');
+  }
+
+  if (!hasRealLede) {
+    let rest = out;
+    let skipped = 0;
+    // Skip leading spacers and non-prose chrome (see above).
+    for (;;) {
+      const lead = rest.match(/^\s*(?:<!--[\s\S]*?-->\s*)?/);
+      const at = lead ? lead[0].length : 0;
+      const head = rest.slice(at);
+      // Leading img / figure / overflow list / disclosure patch div
+      // (guest editorial label): skip the whole block.
+      const block = head.match(/^<(img\b[^>]*\/?|figure\b[^>]*>[\s\S]*?<\/figure|ul\b[^>]*\btakeaways-overflow\b[^>]*>[\s\S]*?<\/ul|div\b[^>]*(?:data-deh-patch|disclosure|guest|callout|notice)[^>]*>(?:(?!<div\b)[\s\S])*?<\/div)>/i);
+      if (block) {
+        skipped += at + block[0].length;
+        rest = rest.slice(at + block[0].length);
+        continue;
+      }
+      const p = head.match(/^<p\b([^>]*)>([\s\S]*?)<\/p>/i);
+      if (!p) { rest = rest.slice(at); skipped += at; break; }
+      const cls = (p[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+      const text = magazinePlainText(p[2]);
+      const skippable = /(article-chapter-kicker|article-code-lede|takeaways-overflow|deh-contextual-link|\btldr\b)/i.test(cls)
+        || text.length < 20
+        || /^(tl;?dr|key takeaways?|summary)\b/i.test(text)
+        || /^fig(?:ure)?\b[.:]/i.test(text);
+      if (!skippable) { rest = rest.slice(at); skipped += at; break; }
+      // A kicker is followed by its H2: heading opening, no lede.
+      if (/article-chapter-kicker/i.test(cls)) { rest = ''; break; }
+      skipped += at + p[0].length;
+      rest = rest.slice(at + p[0].length);
+    }
+    const first = rest.match(/^<p\b([^>]*)>([\s\S]*?)<\/p>/i);
+    if (first) {
+      const cls = (first[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+      const inner = first[2].trim();
+      const text = magazinePlainText(inner);
+      const narrative = text.length >= 80
+        && !/(tldr|kicker|lede|callout|disclosure|takeaways-overflow|deh-contextual-link)/i.test(cls)
+        && !/^<(a|code|img|strong|b)\b/i.test(inner)
+        && !/^[0-9"“”'‘’#•·$€£(]/.test(text)
+        && !/^(tl;?dr|key takeaways?|summary|note|warning|update)\b[:.]/i.test(text);
+      if (narrative) {
+        const openTag = /\bclass\s*=\s*["']/.test(first[1])
+          ? `<p${first[1].replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (_, q, c) => `class=${q}${c} mag-lede${q}`)}>`
+          : `<p${first[1]} class="mag-lede">`;
+        out = out.slice(0, skipped) + openTag + first[2] + '</p>' + rest.slice(first[0].length);
+      }
+    }
+  }
+
+  out = out.replace(/<blockquote\b([^>]*)>([\s\S]*?)<\/blockquote>/gi, (whole, attrs, inner) => {
+    if (/\bmag-pull\b/.test(attrs)) return whole;
+    if (/<(blockquote|pre|code|table|ul|ol|figure|img)\b/i.test(inner)) return whole;
+    const text = magazinePlainText(inner);
+    if (text.length < 40 || text.length > 340) return whole;
+    const openTag = /\bclass\s*=\s*["']/.test(attrs)
+      ? `<blockquote${attrs.replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (_, q, c) => `class=${q}${c} mag-pull${q}`)}>`
+      : `<blockquote${attrs} class="mag-pull">`;
+    return `${openTag}${inner}</blockquote>`;
+  });
+
+  return out;
+}
+
 const ErrorDisplay = ({ error, onRetry, slug }) => {
   const navigate = useNavigate();
 
@@ -269,7 +445,7 @@ const ErrorDisplay = ({ error, onRetry, slug }) => {
 // Article header: topic line, serif headline, summary, ruled byline row.
 // No fade-in (initial={false}) on first paint so static-to-React swap is seamless.
 // ============================================================================
-const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false }) => {
+const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false, standfirst = '' }) => {
   const isOwner = isBlogOwner({ name: safePost.author, id: safePost.authorData?.id, slug: safePost.authorData?.slug });
   const authorDisplayName = isOwner ? OWNER_DISPLAY_NAME : (safePost.author || 'Unknown Author');
   const authorInitials = authorDisplayName.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
@@ -285,8 +461,8 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
     && formatDate(safePost.modified) !== formatDate(safePost.date);
 
   return (
-    <header>
-      <p className="kicker mb-4">
+    <header className="mag-head">
+      <p className="kicker mag-kicker mb-4">
         {ADSENSE_REVIEW_MODE ? (
           <span>{safePost.category}</span>
         ) : (
@@ -297,17 +473,19 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
         <span className="text-ink-faint"> · {safePost.readTime}</span>
       </p>
 
-      <h1 className="font-serif text-[32px] font-semibold leading-[1.12] text-ink sm:text-[42px] lg:text-[46px]">
+      <h1 className="mag-title font-serif text-[32px] font-semibold leading-[1.12] text-ink sm:text-[42px] lg:text-[46px]">
         {slug === '101-data-engineering-concepts-production-edition' ? '101 Data Engineering Concepts, Production Edition: A Learning Path' : safePost.title}
       </h1>
 
-      {safePost.excerpt && (
-        <p className="u2-standfirst mt-5">
-          {safePost.excerpt.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()}
+      {/* Distinct authored deck only — resolveStandfirst drops the
+          auto-excerpt that duplicates/truncates body ¶1. */}
+      {standfirst && (
+        <p className="u2-standfirst mag-standfirst mt-5">
+          {standfirst}
         </p>
       )}
 
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-y border-paper-500 py-4">
+      <div className="mag-byline mt-7 flex flex-wrap items-center justify-between gap-4 border-y border-paper-500 py-4">
         <AuthorWrapper className="flex items-center gap-3">
           {authorAvatarUrl ? (
             <img
@@ -902,7 +1080,7 @@ const ArticlePage = () => {
       // Patches before takeaways/FAQ extraction (SSG parity): refreshed
       // sections are what the template elevates, not stale originals.
       const patchedContent = applyContentPatches(post.content, slug, patchStore);
-      const analysis = analyzeKeyTakeaways(patchedContent);
+      const analysis = analyzeKeyTakeaways(patchedContent, { isAnnouncement, preserveOverflow: true });
       const elevate = isElevatedTakeawaysSource(analysis.source);
       const bodySource = elevate ? analysis.html : patchedContent;
       const faqAnalysis = analyzeArticleFaqs(bodySource);
@@ -924,7 +1102,7 @@ const ArticlePage = () => {
       });
     })();
     return () => { cancelled = true; };
-  }, [post?.content, post?.htmlReady, slug]);
+  }, [post?.content, post?.htmlReady, slug, isAnnouncement]);
 
   const { processedHtml, keyTakeaways, takeawaysTitle, articleFaqs } = post?.htmlReady
     ? readyProcessed
@@ -1057,16 +1235,20 @@ const ArticlePage = () => {
     [storyHtml, scrollyMeta, isAnnouncement, isSponsoredTagged]
   );
   const bodyHtml = autoStory.html;
+  // Magazine annotation (lede drop cap + pull quotes) on the final
+  // body string, before the diagram/scrolly splits so both halves
+  // keep it. Class-only change: Read/Story/Diagram are untouched.
+  const magBodyHtml = useMemo(() => applyMagazineBody(bodyHtml), [bodyHtml]);
   const headings = useMemo(() => extractHeadings(bodyHtml), [bodyHtml]);
   // Diagram split on kickered/tagged HTML so chapter numbering stays
   // global across both halves (the split only cuts at a figure/h2).
   const diagramSplit = useMemo(
-    () => (diagramSpec ? splitArticleHtmlAtDiagram(bodyHtml, diagramSpec) : null),
-    [bodyHtml, diagramSpec]
+    () => (diagramSpec ? splitArticleHtmlAtDiagram(magBodyHtml, diagramSpec) : null),
+    [magBodyHtml, diagramSpec]
   );
   const scrollySplit = useMemo(
-    () => (scrollyMeta ? splitArticleHtmlAtScrolly(bodyHtml, scrollyMeta) : null),
-    [bodyHtml, scrollyMeta]
+    () => (scrollyMeta ? splitArticleHtmlAtScrolly(magBodyHtml, scrollyMeta) : null),
+    [magBodyHtml, scrollyMeta]
   );
 
   // Lazy auto-story engine: after paint, at idle on desktop and
@@ -1202,7 +1384,7 @@ const ArticlePage = () => {
           <ReadingProgressBar />
           <div className="container mx-auto max-w-4xl px-6">
             <div
-              className="seo-content article-content"
+              className="seo-content article-content deh-mag deh-mag--ssg"
               dangerouslySetInnerHTML={{ __html: parkedSsgHtml }}
             />
           </div>
@@ -1265,6 +1447,14 @@ const ArticlePage = () => {
   // A guest post that links to the guest's own site gets a disclosure line above the body.
   const guestPromo = guestPromoHost({ isOwner, authorWebsite: safePost.authorData?.website, html: processedHtml });
 
+  // Magazine standfirst: distinct authored excerpt only. Compare
+  // against the processed body when it exists, else the raw content
+  // (live path, pre-sanitize) so the deck never flashes then vanishes.
+  const standfirst = resolveStandfirst(safePost.excerpt, processedHtml || safePost.content);
+  const announcementHtml = isAnnouncement
+    ? applyMagazineBody(tidyBareUrlLinkText(processedHtml))
+    : '';
+
   const breadcrumbs = generateBreadcrumbs(`${isAnnouncement ? '/announcements' : '/articles'}/${slug}`, safePost.title);
   const articleIsThin =
     countIndexableWords(safePost.content) < MIN_INDEXABLE_WORD_COUNT;
@@ -1303,14 +1493,14 @@ const ArticlePage = () => {
           </Link>
         </div>
 
-        <article>
+        <article className="deh-mag">
           {/* The reading column stays on the center track at every width.
               From 1280px the contents rail occupies the right margin (48px
               gutter, 200px of H2 stages). Narrower windows keep the same
               column and fold contents into the strip above the essay. */}
           <div className="article-spread">
             <div className="article-spread-lead">
-              <MetadataOption1 safePost={safePost} formatDate={formatDate} slug={slug} isAnnouncement={isAnnouncement} />
+              <MetadataOption1 safePost={safePost} formatDate={formatDate} slug={slug} isAnnouncement={isAnnouncement} standfirst={standfirst} />
 
               {isAnnouncement ? (
                 <p className="border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
@@ -1423,7 +1613,7 @@ const ArticlePage = () => {
                   </div>
                 ) : (
                   <div
-                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : bodyHtml) : bodyHtml }}
+                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? announcementHtml : magBodyHtml) : magBodyHtml }}
                     className={slug === '101-data-engineering-concepts-production-edition' ? 'article-content' : 'article-content u2-ledger-body'}
                   />
                 )}

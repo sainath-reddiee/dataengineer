@@ -452,7 +452,14 @@ const SearchModal = ({ isOpen, onClose }) => {
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="absolute inset-0 flex items-start justify-center sm:px-4 sm:pt-[9vh]">
+      {/* This centering layer covers the backdrop, so outside-panel
+          clicks land here, not on the veil — close on self-click. */}
+      <div
+        className="absolute inset-0 flex items-start justify-center sm:px-4 sm:pt-[9vh]"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
         <div
           ref={panelRef}
           role="dialog"

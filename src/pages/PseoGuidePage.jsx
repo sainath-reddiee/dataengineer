@@ -148,7 +148,7 @@ const SectionList = ({ heading, items, numbered = false, story, storyOffset = 0 
         ) : (
           <div key={i} {...(story ? storyProps(story, storyOffset + i) : {})} className="mt-7 flex gap-4">
             {numbered && (
-              <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[13px] font-bold text-rust-600">
+              <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[13px] font-medium text-rust-600">
                 {String(i + 1).padStart(2, '0')}
               </span>
             )}
@@ -604,7 +604,7 @@ export const PseoGuidePage = ({ kind }) => {
     ...otherSiblings.filter((g) => !rankedSiblingSlugs.includes(g.slug)),
   ].slice(0, 3);
 
-  const railHeading = 'font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600';
+  const railHeading = 'font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rust-600';
   const railLink = 'block py-1 text-[14px] leading-snug text-ink-body underline-offset-2 [overflow-wrap:anywhere] hover:text-rust-700 hover:underline';
 
   return (
@@ -623,7 +623,7 @@ export const PseoGuidePage = ({ kind }) => {
             other clusters, newsletter. Rail is not sticky/floating. */}
         <div className="mx-auto grid deh-frame deh-frame--7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-14">
           {/* Content */}
-          <article ref={storyRef} data-story-root="" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
+          <article ref={storyRef} data-story-root="" className="deh-reading order-1 min-w-0 lg:col-start-1 lg:row-start-1">
             {/* The one breadcrumb line — kicker merged in, never repeated.
                 (Breadcrumb schema still ships via MetaTags above.) */}
             <nav aria-label="Breadcrumb" className="text-[14px] font-semibold text-rust-700 dark:text-[#E8936F]">
@@ -656,7 +656,7 @@ export const PseoGuidePage = ({ kind }) => {
             {guide.errorMessage && (
               <figure {...storyProps('pop', 0)} className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-wide text-[#C98A6B]">The error</span>
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
@@ -709,7 +709,7 @@ export const PseoGuidePage = ({ kind }) => {
 
             {overlay.inBody?.length > 0 && (
               <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rust-600">
                   {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
                 </p>
                 <ul className="mt-2 space-y-1.5">
@@ -787,7 +787,7 @@ export const PseoGuidePage = ({ kind }) => {
 
             {overlay.inBody?.length > 0 && (
               <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rust-600">
                   {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
                 </p>
                 <ul className="mt-2 space-y-1.5">
@@ -860,7 +860,7 @@ export const PseoGuidePage = ({ kind }) => {
             {guide.errorMessage && (
               <figure {...storyProps('pop', 0)} className="deh-codeblock mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-wide text-[#C98A6B]">The error</span>
                   <CopyButton text={guide.errorMessage || ''} label="Copy error message" />
                 </figcaption>
                 <div className="relative">
@@ -877,7 +877,7 @@ export const PseoGuidePage = ({ kind }) => {
 
             {kind !== 'how-to' && overlay.inBody?.length > 0 && (
               <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rust-600">
                   {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
                 </p>
                 <ul className="mt-2 space-y-1.5">
@@ -922,7 +922,7 @@ export const PseoGuidePage = ({ kind }) => {
                     <p className="mt-4 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
                     {overlay.inBody?.length > 0 && (
                       <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
-                        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rust-600">
                           {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
                         </p>
                         <ul className="mt-2 space-y-1.5">
@@ -1057,7 +1057,7 @@ export const PseoGuidePage = ({ kind }) => {
                   {[guide,...otherSiblings].map((g) => (
                     <li key={g.slug}>
                       {g.slug === slug ? (
-                        <span aria-current="page" className="block py-1.5 text-[14.5px] font-bold leading-snug text-rust-700 [overflow-wrap:anywhere]">
+                        <span aria-current="page" className="block py-1.5 text-[14.5px] font-semibold leading-snug text-rust-700 [overflow-wrap:anywhere]">
                           {g.title}
                         </span>
                       ) : (

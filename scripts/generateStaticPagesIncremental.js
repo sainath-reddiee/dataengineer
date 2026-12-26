@@ -486,6 +486,22 @@ const SHELL_UX_CSS = `
       @media print{.auto-mode-bar,.living-diagram-host{display:none!important}.inline-stage,.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}.inline-stage-bar button{display:none!important}}
       @media(pointer:coarse){.inline-stage-bar button{height:44px;min-height:44px;padding:0 14px}.auto-mode-bar button,.ds-mode button{min-height:44px}.auto-story-tools button{min-height:44px}.auto-story-collapse,.auto-story-hide{height:44px;min-height:44px;max-height:44px}.auto-story-foot{min-height:44px}.auto-story-prev,.auto-story-next,.auto-story-all summary{min-height:44px}.auto-story-ticks{overflow-x:auto;scrollbar-width:none}.auto-story-tick{flex:1 0 44px;min-width:44px;height:44px}}
 `;
+// Option C Magazine (25 Dec 2026): src/magazine.css inlined whole into
+// the static article shell (scrolly.css precedent — one source, no
+// drift). It must land AFTER the divergent .seo-content type rules in
+// generateFullArticleHTML so magazine wins on equal specificity even
+// before the production bundle (which also carries it, via main.jsx)
+// is considered. --font-* fallbacks: the bundle defines them, but the
+// shell must still set serif/sans if the bundle link is absent.
+const MAGAZINE_CSS = (() => {
+  try {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'magazine.css'), 'utf-8');
+    return ".deh-mag{--font-serif:'Source Serif 4',Georgia,Cambria,serif;--font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif}\n" + css;
+  } catch (err) {
+    console.warn(`⚠️ [magazine] magazine.css unreadable (${err.message}); static articles ship without magazine rules`);
+    return '';
+  }
+})();
 const MOBILE_NAV_HTML = `<span class="deh-mobile-nav"><a class="deh-mobile-weekly" href="https://dataengineerhub.blog/weekly/" aria-label="Data Stack Weekly digest" title="Data Stack Weekly">Weekly</a><a class="deh-mobile-sections" href="https://dataengineerhub.blog/#sections">Sections</a></span>`;
 
 // Emitted in the <head> of every static page. EU/UK/EEA region defaults to
@@ -5292,7 +5308,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 59; // 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive story chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 60; // 60: Option C Magazine SSG mirror (deh-mag article, mag-head/kicker/title/standfirst-dedupe/byline, mag-lede/mag-pull, magazine.css inlined in article shell, TL;DR preserveOverflow + announcement no-elevate) — cache must rebuild articles; 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive story chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5768,6 +5784,158 @@ function injectStaticScrolly(html, slug, story) {
   }
 }
 
+// ============================================================================
+// Option C Magazine helpers — REPLICATED verbatim from src/pages/
+// ArticlePage.jsx (resolveStandfirst / applyMagazineBody; that file is
+// JSX + @/ aliases, so the generator cannot import it). Keep in sync:
+// SSG first paint and the React swap must dedupe the standfirst and
+// tag mag-lede/mag-pull identically or the article visibly reflows.
+// ============================================================================
+const MAG_ENTITIES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
+  mdash: '—', ndash: '–', hellip: '…', middot: '·',
+};
+const magazinePlainText = (html) => String(html || '')
+  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+  .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+  .replace(/&([a-z]+);/gi, (m, name) => MAG_ENTITIES[name.toLowerCase()] ?? m)
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// Word-level normal form for prefix comparison: case, punctuation,
+// curly quotes and dash variants must not defeat the dedupe.
+const magazineNorm = (text) => String(text || '')
+  .toLowerCase()
+  .replace(/[‘’]/g, "'")
+  .replace(/[“”]/g, '"')
+  .replace(/[—–]/g, '-')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// First narrative paragraphs of the body (skips chapter kickers, TL;DR
+// labels, code ledes and spacers) — what an auto-excerpt duplicates.
+function magazineFirstParagraphs(html, limit = 3) {
+  const out = [];
+  const pRe = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = pRe.exec(String(html || ''))) !== null && out.length < limit) {
+    const cls = (m[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+    if (/(article-chapter-kicker|article-code-lede|article-tldr-kicker|\btldr\b)/i.test(cls)) continue;
+    const text = magazinePlainText(m[2]);
+    if (text.length < 20) continue;
+    if (/^(tl;?dr|key takeaways?|summary)\b[:.]?\s*$/i.test(text)) continue;
+    out.push(text);
+  }
+  return out;
+}
+
+function resolveStandfirst(excerptHtml, bodyHtml) {
+  let text = magazinePlainText(excerptHtml);
+  if (!text) return '';
+  const hadEllipsis = /(?:\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$/.test(text);
+  text = text.replace(/\s*(?:\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$/, '').trim();
+  if (!text) return '';
+
+  const normExcerpt = magazineNorm(text);
+  if (!normExcerpt) return '';
+  const firstParas = magazineFirstParagraphs(bodyHtml);
+  const candidates = [...firstParas, firstParas.join(' ')];
+  for (const para of candidates) {
+    const normPara = magazineNorm(para);
+    if (!normPara) continue;
+    // Excerpt is ¶1, ¶1 truncated, or ¶1 is contained in the excerpt.
+    if (normPara.startsWith(normExcerpt) || normExcerpt.startsWith(normPara) || (normPara.length >= 60 && normExcerpt.includes(normPara))) return '';
+    // Near-duplicate with small edits (shortcode removal etc.): long
+    // common prefix covering most of the shorter text.
+    let common = 0;
+    const max = Math.min(normExcerpt.length, normPara.length);
+    while (common < max && normExcerpt[common] === normPara[common]) common += 1;
+    if (common >= 60 && common >= max * 0.7) return '';
+  }
+
+  // Distinct copy. A truncated distinct excerpt keeps only complete
+  // sentences; if none survive, drop it rather than show a fragment.
+  if ((hadEllipsis || text.length > 280) && !/[.!?]["”']?$/.test(text)) {
+    const cut = Math.max(text.lastIndexOf('. '), text.lastIndexOf('! '), text.lastIndexOf('? '));
+    text = cut >= 32 ? text.slice(0, cut + 1).trim() : '';
+    if (!text) return '';
+  }
+  // Cap a wall of deck copy at a sentence boundary, never mid-sentence.
+  if (text.length > 420) {
+    const window = text.slice(0, 421);
+    const cut = Math.max(window.lastIndexOf('. '), window.lastIndexOf('! '), window.lastIndexOf('? '));
+    if (cut >= 160) text = window.slice(0, cut + 1).trim();
+  }
+  return text;
+}
+
+// Lede + pull-quote annotation on the body HTML string. Narrative-safe:
+// the drop cap lands only when the article literally opens with a
+// prose paragraph — code/list/quote/number/heading/TL;DR openings get
+// no lede at all. Pull quotes are existing short blockquotes only,
+// verbatim; nothing is lifted from body text or invented.
+function applyMagazineBody(html) {
+  if (!html || typeof html !== 'string') return html || '';
+  let out = html;
+
+  if (!/\bmag-lede\b/.test(out)) {
+    let rest = out;
+    let skipped = 0;
+    // Skip leading spacers, chapter kickers and TL;DR label paragraphs.
+    for (;;) {
+      const lead = rest.match(/^\s*(?:<!--[\s\S]*?-->\s*)?/);
+      const at = lead ? lead[0].length : 0;
+      const p = rest.slice(at).match(/^<p\b([^>]*)>([\s\S]*?)<\/p>/i);
+      if (!p) { rest = rest.slice(at); skipped += at; break; }
+      const cls = (p[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+      const text = magazinePlainText(p[2]);
+      const skippable = /(article-chapter-kicker|article-code-lede|\btldr\b)/i.test(cls)
+        || text.length < 20
+        || /^(tl;?dr|key takeaways?|summary)\b/i.test(text);
+      if (!skippable) { rest = rest.slice(at); skipped += at; break; }
+      // A kicker is followed by its H2: heading opening, no lede.
+      if (/article-chapter-kicker/i.test(cls)) { rest = ''; break; }
+      skipped += at + p[0].length;
+      rest = rest.slice(at + p[0].length);
+    }
+    const first = rest.match(/^<p\b([^>]*)>([\s\S]*?)<\/p>/i);
+    if (first) {
+      const cls = (first[1].match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+      const inner = first[2].trim();
+      const text = magazinePlainText(inner);
+      const narrative = text.length >= 80
+        && !/(tldr|kicker|lede|callout|disclosure)/i.test(cls)
+        && !/^<(a|code|img|strong|b)\b/i.test(inner)
+        && !/^[0-9"“”'‘’#•·$€£(]/.test(text)
+        && !/^(tl;?dr|key takeaways?|summary|note|warning|update)\b[:.]/i.test(text);
+      if (narrative) {
+        const openTag = /\bclass\s*=\s*["']/.test(first[1])
+          ? `<p${first[1].replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (_, q, c) => `class=${q}${c} mag-lede${q}`)}>`
+          : `<p${first[1]} class="mag-lede">`;
+        out = out.slice(0, skipped) + openTag + first[2] + '</p>' + rest.slice(first[0].length);
+      }
+    }
+  }
+
+  out = out.replace(/<blockquote\b([^>]*)>([\s\S]*?)<\/blockquote>/gi, (whole, attrs, inner) => {
+    if (/\bmag-pull\b/.test(attrs)) return whole;
+    if (/<(blockquote|pre|code|table|ul|ol|figure|img)\b/i.test(inner)) return whole;
+    const text = magazinePlainText(inner);
+    if (text.length < 40 || text.length > 340) return whole;
+    const openTag = /\bclass\s*=\s*["']/.test(attrs)
+      ? `<blockquote${attrs.replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (_, q, c) => `class=${q}${c} mag-pull${q}`)}>`
+      : `<blockquote${attrs} class="mag-pull">`;
+    return `${openTag}${inner}</blockquote>`;
+  });
+
+  return out;
+}
+
 function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null, seedOnly = false, isAnnouncement = false } = pageData;
   const { jsFile, cssFile, modulePreloadHtml = '' } = bundleFiles;
@@ -5852,7 +6020,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
 
   // Elevate TL;DR / Key Takeaways into a single .key-takeaways box (speakable)
   // and strip that section from the body so crawlers do not see it twice.
-  const takeawaysAnalysis = analyzeKeyTakeaways(processedContent);
+  const takeawaysAnalysis = analyzeKeyTakeaways(processedContent, { isAnnouncement, preserveOverflow: true });
   const elevateTakeaways = !isAnnouncement && isElevatedTakeawaysSource(takeawaysAnalysis.source);
   processedContent = elevateTakeaways ? takeawaysAnalysis.html : processedContent;
   const faqAnalysis = isAnnouncement ? { source: 'none', items: [], html: processedContent } : analyzeArticleFaqs(processedContent);
@@ -5863,7 +6031,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const articleFaqHtml = renderArticleFaqHtml(articleFaqs);
   const takeawaysTitle = takeawaysAnalysis.label || 'TL;DR';
   const keyTakeawaysHtml = elevateTakeaways && takeawaysAnalysis.items.length > 0
-    ? `<aside class="key-takeaways article-tldr u2-pullquote" aria-label="${escapeHtml(takeawaysTitle)}">
+    ? `<aside class="key-takeaways article-tldr u2-pullquote article-tldr--magazine"${takeawaysAnalysis.truncated ? ' data-truncated="true"' : ''} aria-label="${escapeHtml(takeawaysTitle)}">
         <p class="article-tldr-kicker">${escapeHtml(takeawaysTitle)}</p>
         <ul${takeawaysAnalysis.items.length >= 3 ? ' class="u2-takeaways-grid"' : ''}>
           ${takeawaysAnalysis.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n          ')}
@@ -6025,6 +6193,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // marks its anchor chapter with the Interactive story chip instead
   // of the deleted flagship signpost. Kill switch off / announcements /
   // <MIN_CHAPTERS chapters = plain article with the legacy TOC.
+  let magazineApplied = false;
   if (ARTICLE_STORY_ENABLED && !isAnnouncement) {
     try {
       const scrollyMeta = getScrollyMeta(slug);
@@ -6048,7 +6217,12 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
             interactive,
           });
           if (auto.story) {
-            crawlerBody = auto.shellHtml + AUTO_STORY_BOOT_SCRIPT_HTML + auto.html;
+            // Magazine annotation on the body only, before the shell is
+            // prepended — React applies it to autoStory.html with the
+            // shell as a separate grid child; tagging the combined
+            // string would miss the lede and could tag shell clones.
+            crawlerBody = auto.shellHtml + AUTO_STORY_BOOT_SCRIPT_HTML + applyMagazineBody(auto.html);
+            magazineApplied = true;
             tocHtml = '';
           }
         }
@@ -6057,6 +6231,9 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
       console.warn(`⚠️ [story-spine] inject failed for ${slug} (${err.message}); publishing plain article`);
     }
   }
+  // Magazine lede/pull-quote annotation (announcements included, same
+  // as React's announcementHtml). Class-only; idempotent.
+  if (!magazineApplied) crawlerBody = applyMagazineBody(crawlerBody);
 
   // ðŸ“– Reading time + formatted publish date for visible byline
   const readingTime = Math.max(1, Math.ceil(readingWordCount / 250));
@@ -6071,6 +6248,17 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const heroHtml = featuredImage
     ? `<div class="article-hero"><img src="${escapeHtml(optimizeHeroImageUrl(featuredImage))}" alt="${title}" width="1200" height="675" fetchpriority="high" decoding="async" /></div>`
     : '';
+  // Magazine standfirst: distinct authored deck only. rawDescription is
+  // the same string React cold-loads as post.excerpt (bootstrapJson),
+  // deduped against the takeaways-stripped body exactly as ArticlePage
+  // dedupes against processedHtml; '' = excerpt duplicates body ¶1, so
+  // no standfirst is emitted (meta description still carries it).
+  const standfirst = resolveStandfirst(rawDescription, processedContent);
+  const magCategory = (categoryNames && categoryNames[0]) || '';
+  const magCategorySlug = magCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const magKickerHtml = `<p class="kicker mag-kicker">${magCategory && !isAnnouncement
+    ? `<a href="/category/${magCategorySlug}/">${escapeHtml(magCategory)}</a>`
+    : `<span>${escapeHtml(magCategory || 'Uncategorized')}</span>`}<span class="text-ink-faint"> · ${readingTime} min read</span></p>`;
   // Resolve author data: prefer passed-in authorData, fallback to Sainath defaults
   const resolvedAuthorName = authorName || 'Sainath Reddy';
   const resolvedAuthorData = authorData || {
@@ -6680,7 +6868,7 @@ ${CONSENT_MODE_V2_HTML}
         overflow: hidden;
         max-height: 400px;
         aspect-ratio: 16 / 9;
-        margin: 0 0 1.5rem;
+        margin: 1.5rem 0;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
       }
       .article-hero img {
@@ -6713,6 +6901,8 @@ ${CONSENT_MODE_V2_HTML}
       }
 
       ${THEME_VARS_CSS}${SHELL_UX_CSS}
+      /* Option C Magazine, inlined after .seo-content rules so it wins first paint. */
+      ${MAGAZINE_CSS}
       /* Site Nav — static bar (Header B): in normal flow, scrolls away */
       .site-nav {
         background: rgba(246, 242, 235, 0.95);
@@ -6856,21 +7046,22 @@ ${CONSENT_MODE_V2_HTML}
 
       <!-- 🔥 FULL ARTICLE CONTENT - Visible to Googlebot/AdSense crawlers -->
       <div class="seo-content">
-        <article>
-          <h1 class="article-title">${headline}</h1>
-          <div style="display:flex;align-items:center;gap:0.6rem;margin:0.75rem 0 1rem;flex-wrap:wrap;color:#5E584F;font-size:0.9rem;">
-            ${isAnnouncement ? '<span style="font-weight:500;">Sponsored announcement</span><span>·</span><span>Supplied by the sponsor</span>' : `<a href="${isSiteOwner ? '/about/' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a>`}
-            <span>·</span>
-            <time datetime="${effectivePublished}">${formattedDate}</time>
-${wasUpdated ? `            <span>·</span>
-            <span>Updated <time datetime="${effectiveModified}">${formattedModified}</time></span>
-` : ''}            <span>·</span>
-            <span>${readingTime} min read</span>
-          </div>
-          ${isAnnouncement ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> ${announcementIsAffiliate ? 'This announcement was supplied by the organizer and published with light editing. DataEngineer Hub may earn a commission if you register through its link. It is not a review, and we have not necessarily tested the product. Links are marked as sponsored.' : 'This is a paid announcement supplied by the company named in it, published with light editing. It is not a review, and DataEngineer Hub has not necessarily tested the product. Links are marked as sponsored.'} Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : tagNames.some((t) => String(t).toLowerCase() === 'sponsored') ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> This guide was written in partnership with a sponsor. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply, and links to the sponsor are marked as sponsored.</p>` : ''}
-          ${guestPromo && !isSponsoredTagged ? `<p class="guest-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Guest post</strong> Written by ${escapeHtml(authorName || '')}. It links to ${escapeHtml(guestPromo)}, the author's own site, and those links are marked as sponsored. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : ''}
+        <article class="deh-mag">
+          <header class="mag-head">
+            ${magKickerHtml}
+            <h1 class="article-title mag-title">${headline}</h1>
+            ${standfirst ? `<p class="excerpt article-description u2-standfirst mag-standfirst">${escapeHtml(standfirst)}</p>` : ''}
+            <div class="mag-byline">
+              ${isAnnouncement ? '<span style="font-weight:500;">Sponsored announcement</span><span>·</span><span>Supplied by the sponsor</span>' : `<span>By <a href="${isSiteOwner ? '/about/' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a></span>`}
+              <span>·</span>
+              <time datetime="${effectivePublished}">${formattedDate}</time>
+${wasUpdated ? `              <span>·</span>
+              <span>Updated <time datetime="${effectiveModified}">${formattedModified}</time></span>
+` : ''}            </div>
+          </header>
+          ${isAnnouncement ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:1.25rem 0;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> ${announcementIsAffiliate ? 'This announcement was supplied by the organizer and published with light editing. DataEngineer Hub may earn a commission if you register through its link. It is not a review, and we have not necessarily tested the product. Links are marked as sponsored.' : 'This is a paid announcement supplied by the company named in it, published with light editing. It is not a review, and DataEngineer Hub has not necessarily tested the product. Links are marked as sponsored.'} Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : tagNames.some((t) => String(t).toLowerCase() === 'sponsored') ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:1.25rem 0;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> This guide was written in partnership with a sponsor. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply, and links to the sponsor are marked as sponsored.</p>` : ''}
+          ${guestPromo && !isSponsoredTagged ? `<p class="guest-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:1.25rem 0;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Guest post</strong> Written by ${escapeHtml(authorName || '')}. It links to ${escapeHtml(guestPromo)}, the author's own site, and those links are marked as sponsored. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : ''}
           ${heroHtml}
-          <p class="excerpt article-description u2-standfirst">${description}</p>
 
           ${keyTakeawaysHtml}
 

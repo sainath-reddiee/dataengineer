@@ -419,7 +419,7 @@ export const TOOL_ARTICLE_LINKS = {
         "label": "Dedupe to latest row per customer",
         "blurb": "QUALIFY + ROW_NUMBER, runnable in the browser.",
         "state": {
-          "sql": "SELECT *\nFROM orders\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer_id\n  ORDER BY ordered_at DESC\n) = 1;"
+          "sql": "SELECT *\nFROM orders\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer_id\n  ORDER BY order_date DESC\n) = 1;"
         }
       },
       {
@@ -427,7 +427,7 @@ export const TOOL_ARTICLE_LINKS = {
         "label": "Running total by day",
         "blurb": "Window-function running total over daily revenue.",
         "state": {
-          "sql": "SELECT order_date,\n       SUM(total) AS daily_revenue,\n       SUM(SUM(total)) OVER (ORDER BY order_date) AS running_revenue\nFROM orders\nGROUP BY order_date\nORDER BY order_date;"
+          "sql": "SELECT order_date,\n       SUM(quantity * unit_price) AS daily_revenue,\n       SUM(SUM(quantity * unit_price)) OVER (ORDER BY order_date) AS running_revenue\nFROM orders\nGROUP BY order_date\nORDER BY order_date;"
         }
       }
     ]

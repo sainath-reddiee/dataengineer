@@ -12,6 +12,7 @@ import '@/query-motion.css';
 import '@/story-lite.css';
 import '@/auto-story.css';
 import '@/ambient.css';
+import '@/magazine.css';
 import { initAmbient } from '@/motion/ambient';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';
 import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';

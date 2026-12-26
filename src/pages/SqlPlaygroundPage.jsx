@@ -219,7 +219,15 @@ async function getDb() {
 function sqlFromSearch(searchParams) {
   const raw = searchParams.get('sql');
   if (raw && raw.length > 0 && raw.length < 20000) return raw;
-  return EXAMPLE_QUERIES[0].sql;
+  // Default must match the shell's worked example (dedupe-latest in
+  // toolArticleLinks: "Dedupe to latest row per customer", already
+  // filled in) and the orders dataset's real columns.
+  return `SELECT *
+FROM orders
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY customer_id
+  ORDER BY order_date DESC
+) = 1;`;
 }
 
 // Related links preserved from the bespoke page: Articles/guides render
