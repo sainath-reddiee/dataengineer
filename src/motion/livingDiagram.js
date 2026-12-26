@@ -8,7 +8,7 @@
 // banned). Not persisted: no storage reads/writes here. Esc closes
 // the diagram (capture-phase; a zoom modal above it wins). URLs
 // are canonical and carry no mode: share/open is
-// ?diagram=1&chapter=N#chapter-N, close/read is ?chapter=N#chapter-N.
+// ?diagram=1&chapter=N#chapter-N; close removes diagram/chapter/hash.
 // Reduced motion: instant camera, no packets, instant count-ups.
 import './livingDiagram.css';
 import { motionOff } from './haptics.js';
@@ -565,18 +565,25 @@ function build(host, opts) {
   };
   doc.addEventListener('deh-chapter-change', onChapterChange);
   // URL is state, canonical and mode-free: open/select write
-  // ?diagram=1&chapter=N#chapter-N; close removes diagram (and any
-  // legacy mode) and preserves the chapter as a Read landing
-  // ?chapter=N#chapter-N. replaceState: no hashchange, so deeplink
-  // landing never re-fires from our own writes.
+  // ?diagram=1&chapter=N#chapter-N; close removes diagram, any
+  // legacy mode, the chapter param and a #chapter-N hash, so no
+  // residue survives Close/Esc/toggle-off/Read. (The explicit
+  // "Read chapter" action re-writes its landing after close.)
+  // replaceState: no hashchange, so deeplink landing never
+  // re-fires from our own writes.
   function syncUrl(open) {
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('mode');
-      if (open) url.searchParams.set('diagram', '1');
-      else url.searchParams.delete('diagram');
-      url.searchParams.set('chapter', String(effectiveChapter()));
-      url.hash = `chapter-${effectiveChapter()}`;
+      if (open) {
+        url.searchParams.set('diagram', '1');
+        url.searchParams.set('chapter', String(effectiveChapter()));
+        url.hash = `chapter-${effectiveChapter()}`;
+      } else {
+        url.searchParams.delete('diagram');
+        url.searchParams.delete('chapter');
+        if (/^#chapter-\d+$/.test(url.hash)) url.hash = '';
+      }
       window.history.replaceState(null, '', url);
     } catch { /* file:// */ }
   }

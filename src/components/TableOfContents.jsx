@@ -164,13 +164,13 @@ const TableOfContents = ({ headings = [], chapters = null, placement = 'both' })
 
       {showStrip && spineChapters && (
         <nav
-          aria-label={`The story in ${beats.length === 3 ? 'three' : 'four'} beats`}
+          aria-label="Chapters"
           className="article-story-beats"
           data-story="beats"
           data-story-spine="beats"
         >
           <p className="article-story-beats-kicker">
-            The story in {beats.length === 3 ? 'three' : 'four'} beats · {spineChapters.length} chapters
+            Chapters · {spineChapters.length}
           </p>
           <ol className="article-story-beats-list">
             {beats.map((chapter) => (

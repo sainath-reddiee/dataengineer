@@ -426,7 +426,16 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     s = await state(page);
     check(scope, 'Esc closes diagram, Read stays', !s.hostOpen
       && s.readPressed === 'true' && !s.storyChrome);
-    check(scope, 'URL removes diagram on Esc close', !s.url.includes('diagram='), s.url);
+    check(scope, 'URL clean on Esc close (no diagram/chapter/hash)', !s.url.includes('diagram=') && !s.url.includes('chapter=') && !/#chapter-\d+/.test(s.url), s.url);
+    const chaptersLabel = await page.evaluate(() => {
+      const nav = document.querySelector('.article-story-beats');
+      return nav ? { aria: nav.getAttribute('aria-label'),
+        kicker: nav.querySelector('.article-story-beats-kicker')?.textContent?.trim() } : null;
+    });
+    check(scope, 'chapter nav label neutral Chapters (no story wording)',
+      !chaptersLabel || (chaptersLabel.aria === 'Chapters'
+        && /^Chapters · \d+$/.test(chaptersLabel.kicker || '')),
+      JSON.stringify(chaptersLabel));
     // Reopen, then Read tap closes it too.
     await tapEl(page, vp, await page.$('[data-living-diagram-toggle]'));
     await waitFor(page, () => document.querySelectorAll('.ld-node').length >= 3
@@ -434,8 +443,8 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     await tapEl(page, vp, await page.$('[data-auto-mode="read"]'));
     await sleep(500);
     s = await state(page);
-    check(scope, 'Read tap closes diagram', !s.hostOpen
-      && s.readPressed === 'true' && !s.url.includes('diagram='),
+    check(scope, 'Read tap closes diagram, URL clean', !s.hostOpen
+      && s.readPressed === 'true' && !s.url.includes('diagram=') && !s.url.includes('chapter=') && !/#chapter-\d+/.test(s.url),
       `hostOpen=${s.hostOpen} url=${s.url}`);
     check(scope, 'no horizontal overflow', s.overflow <= 1, `overflow=${s.overflow}`);
     // Legacy deeplink: mode=story + diagram=1 lands Read + diagram.
@@ -465,8 +474,8 @@ async function runSurface(browser, base, vp, surface, route, theme = 'light') {
     await page.keyboard.press('Escape');
     await sleep(300);
     s = await state(page);
-    check(scope, 'close syncs URL: no diagram, no mode=story',
-      !s.url.includes('diagram=') && !s.url.includes('mode=story'), s.url);
+    check(scope, 'close syncs URL clean: no diagram/chapter/hash/mode',
+      !s.url.includes('diagram=') && !s.url.includes('chapter=') && !/#chapter-\d+/.test(s.url) && !s.url.includes('mode='), s.url);
     await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(1500);
     s = await state(page);

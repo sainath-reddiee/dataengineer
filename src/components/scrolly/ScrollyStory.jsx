@@ -330,6 +330,18 @@ export default function ScrollyStory({ story }) {
   // (is-open + reserve height, outside React's className/hidden
   // diff). Failure or a closed outcome must collapse it or a
   // blank box stays reserved.
+  // Close leaves no URL residue: diagram, legacy mode, chapter
+  // param and a #chapter-N hash all go.
+  const cleanDiagramUrl = () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('mode');
+      url.searchParams.delete('diagram');
+      url.searchParams.delete('chapter');
+      if (/^#chapter-\d+$/.test(url.hash)) url.hash = '';
+      window.history.replaceState(null, '', url);
+    } catch { /* file:// */ }
+  };
   const collapseDiagramHost = () => {
     const host = diagramHostRef.current;
     if (host && !host.querySelector('.ld') && !host.hidden) {
@@ -379,13 +391,14 @@ export default function ScrollyStory({ story }) {
       document.body.classList.add('deh-diagram-open');
     }
     document.documentElement.classList.toggle('deh-boot-diagram', desired);
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('mode');
-      if (desired) url.searchParams.set('diagram', '1');
-      else url.searchParams.delete('diagram');
-      window.history.replaceState(null, '', url);
-    } catch { /* file:// */ }
+    if (desired) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('mode');
+        url.searchParams.set('diagram', '1');
+        window.history.replaceState(null, '', url);
+      } catch { /* file:// */ }
+    } else cleanDiagramUrl();
     const run = async () => {
       try {
         if (seq !== diagramSeqRef.current) return; // superseded tap
@@ -407,11 +420,7 @@ export default function ScrollyStory({ story }) {
           if (!open) {
             collapseDiagramHost();
             sweepScheduleRef.current?.();
-            try {
-              const url = new URL(window.location.href);
-              url.searchParams.delete('diagram');
-              window.history.replaceState(null, '', url);
-            } catch { /* file:// */ }
+            cleanDiagramUrl();
           }
         }
       } catch (err) {
@@ -421,11 +430,7 @@ export default function ScrollyStory({ story }) {
           setDiagramOpen(false);
           setDiagramPressed(false);
           collapseDiagramHost();
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('diagram');
-            window.history.replaceState(null, '', url);
-          } catch { /* file:// */ }
+          cleanDiagramUrl();
         }
       } finally { diagramPendingRef.current -= 1; }
     };
@@ -456,6 +461,7 @@ export default function ScrollyStory({ story }) {
       document.documentElement.classList.toggle('deh-boot-diagram', open);
       if (!open) {
         collapseDiagramHost();
+        cleanDiagramUrl();
         sweepScheduleRef.current?.();
       }
     };

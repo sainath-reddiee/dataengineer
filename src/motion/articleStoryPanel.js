@@ -11,7 +11,7 @@
 //     diagram/chapter, a chapter-only link lands on that chapter in
 //     Read, and the saved Story preference is ignored and cleared.
 // Canonical URLs carry no mode: diagram open/select is
-// ?diagram=1&chapter=N#chapter-N, closed/read is ?chapter=N#chapter-N
+// ?diagram=1&chapter=N#chapter-N; close removes diagram/chapter/hash
 // (chapter preserved; a clean URL stays clean until a chapter is
 // actually in play).
 import { motionOff } from './haptics.js';
@@ -293,19 +293,18 @@ export function initArticleStoryPanel(root, opts = {}) {
     syncRead();
     try {
       const url = new URL(window.location.href);
-      const hadChapter = url.searchParams.has('chapter')
-        || /^#chapter-\d+$/.test(url.hash) || url.searchParams.has('diagram');
       url.searchParams.delete('mode');
       if (on) {
         url.searchParams.set('diagram', '1');
         url.searchParams.set('chapter', String(chapter));
         url.hash = `chapter-${chapter}`;
       } else {
+        // Close leaves no residue: diagram, chapter param and a
+        // #chapter-N hash all go (a chapter deeplink landing
+        // re-canonicalises its own target after this paint).
         url.searchParams.delete('diagram');
-        if (hadChapter) {
-          url.searchParams.set('chapter', String(chapter));
-          url.hash = `chapter-${chapter}`;
-        }
+        url.searchParams.delete('chapter');
+        if (/^#chapter-\d+$/.test(url.hash)) url.hash = '';
       }
       window.history.replaceState(null, '', url);
     } catch { /* file:// */ }

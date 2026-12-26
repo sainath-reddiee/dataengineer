@@ -10,7 +10,7 @@
 //     progress ticks, and an artifact chip counting what the chapter
 //     actually contains (code blocks / tables / figures). The h2 also
 //     gains data-story="section" so in-body reveal is labelled.
-//   Layer B — "The story in four beats" replacing the TOC strip:
+//   Layer B — "Chapters" strip replacing the TOC strip:
 //     up to four evenly-spaced chapters, each the verbatim heading +
 //     verbatim first sentence of that chapter, anchored; an
 //     "All N chapters" expand lists every chapter.
@@ -320,8 +320,6 @@ export function injectChapterKickers(html, opts = {}) {
   }
 }
 
-const BEAT_WORDS = { 3: 'three', 4: 'four' };
-
 /**
  * Layer B static markup (SSG / no-JS). React renders the same classes
  * from the same chapters in TableOfContents. Returns '' below
@@ -332,7 +330,6 @@ export function renderStoryBeatsHtml(chapters) {
     return '';
   }
   const beats = selectStoryBeats(chapters);
-  const word = BEAT_WORDS[beats.length] || String(beats.length);
   const beatItems = beats.map((chapter) => (
     `<li><a class="article-story-beat" href="#${escapeHtmlText(chapter.id)}">`
     + `<span class="article-story-beat-chapter">${chapter.label}</span>`
@@ -352,8 +349,8 @@ export function renderStoryBeatsHtml(chapters) {
     + (chapter.interactive ? '<span class="article-story-chip">Interactive chapters</span>' : '')
     + '</a></li>'
   )).join('');
-  return `<nav class="article-story-beats" data-story="beats" data-story-spine="beats" aria-label="The story in ${word} beats">`
-    + `<p class="article-story-beats-kicker">The story in ${word} beats · ${chapters.length} chapters</p>`
+  return `<nav class="article-story-beats" data-story="beats" data-story-spine="beats" aria-label="Chapters">`
+    + `<p class="article-story-beats-kicker">Chapters · ${chapters.length}</p>`
     + `<ol class="article-story-beats-list">${beatItems}</ol>`
     + `<details class="article-story-all"><summary>All ${chapters.length} chapters</summary>`
     + `<ul class="article-toc-strip-list">${allItems}</ul></details></nav>`;
