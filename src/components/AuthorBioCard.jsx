@@ -37,7 +37,7 @@ const AuthorBioCard = ({ author }) => {
             {links.map((link) => (
               <li key={link.label}>
                 {link.external ? (
-                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  <a href={link.href} target="_blank" rel="nofollow noopener noreferrer">
                     {link.label}
                   </a>
                 ) : (

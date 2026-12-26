@@ -11,6 +11,7 @@ import { usePost } from '@/hooks/useWordPress';
 import { throttle } from '@/utils/performance';
 import { rewriteRepoDraftLinks } from '@/utils/repoDraftLinks';
 import { guestPromoHost } from '@/utils/guestDisclosure';
+import { cleanGuestArticleLinks, guestLinkHost } from '@/utils/guestLinkPolicy';
 import { trackScrollDepth, trackArticleRead } from '@/utils/analytics';
 import { generateBreadcrumbs } from '@/lib/seoConfig';
 import LazyImage from '@/components/LazyImage';
@@ -1252,7 +1253,20 @@ const ArticlePage = () => {
   // Magazine annotation (lede drop cap + pull quotes) on the final
   // body string, before the diagram/scrolly splits so both halves
   // keep it. Class-only change: Read/Diagram are untouched.
-  const magBodyHtml = useMemo(() => applyMagazineBody(bodyHtml), [bodyHtml]);
+  // Guest articles: strip spam outbound links, nofollow every
+  // surviving external link (owner articles untouched; announcements
+  // keep the sponsored treatment below). SSG applies the same
+  // transform, so static and hydrated HTML agree.
+  const isGuestArticle = !isAnnouncement && !!post
+    && !isBlogOwner({ name: post.author, id: post.authorData?.id, slug: post.authorData?.slug });
+  const guestAuthorHost = isGuestArticle ? guestLinkHost(post.authorData?.website || '') : '';
+  const magBodyHtml = useMemo(
+    () => {
+      const mag = applyMagazineBody(bodyHtml);
+      return isGuestArticle ? cleanGuestArticleLinks(mag, { authorHost: guestAuthorHost }) : mag;
+    },
+    [bodyHtml, isGuestArticle, guestAuthorHost]
+  );
   const headings = useMemo(() => extractHeadings(bodyHtml), [bodyHtml]);
   // Diagram split on kickered/tagged HTML so chapter numbering stays
   // global across both halves (the split only cuts at a figure/h2).

@@ -3,6 +3,7 @@ import { isListableArticle } from '../data/listingHoldouts.js';
 import { HERO_OVERRIDES } from '../data/heroOverrides.js';
 import { isBlogOwner, OWNER_AVATAR_URL } from '../lib/contributorIdentity.js';
 import { tagSlugsForCanonical } from '../data/tagMerges.js';
+import { cleanGuestAuthorUrl } from '../utils/guestLinkPolicy.js';
 
 const WORDPRESS_API_URL = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
 const WP_API_BASE = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
@@ -395,7 +396,7 @@ class WordPressAPI {
           || guestDetails.avatar_urls?.['96']
           || guestDetails.avatar_url
           || '',
-        website: guestDetails.url || guestDetails.website || '',
+        website: cleanGuestAuthorUrl(guestDetails.url || guestDetails.website || ''),
         slug: guestDetails.slug || '',
         linkedin: guestDetails.meta?.linkedin_url || guestDetails.linkedin || '',
         twitter: guestDetails.meta?.twitter_url || guestDetails.twitter || '',
@@ -411,7 +412,7 @@ class WordPressAPI {
           || authorEmbed.avatar_urls?.['96']
           || authorEmbed.avatar_urls?.['48']
           || (isBlogOwner({ name: authorName, id: authorEmbed.id, slug: authorEmbed.slug }) ? OWNER_AVATAR_URL : ''),
-        website: authorEmbed.url || '',
+        website: cleanGuestAuthorUrl(authorEmbed.url || ''),
         slug: authorEmbed.slug || '',
         linkedin: authorEmbed.meta?.linkedin_url || authorEmbed.acf?.linkedin_url || '',
         twitter: authorEmbed.meta?.twitter_url || authorEmbed.acf?.twitter_url

@@ -1,3 +1,5 @@
+import { isSpamGuestUrl } from '../utils/guestLinkPolicy.js';
+
 // Shared identity for the blog owner vs guest contributors.
 // Sainath Reddy is WordPress user 1; job_title is often empty on that profile,
 // so the directory must not fall back to "Guest Contributor".
@@ -109,13 +111,15 @@ export function authorCardModel(author = {}) {
     : safeCardUrl(twitterRaw);
   const links = [];
   if (author.slug) links.push({ label: 'All contributors', href: '/contributors/' });
+  // Guest outbound links: spam destinations are stripped entirely
+  // (guestLinkPolicy); survivors render nofollow in both surfaces.
   const websiteUrl = safeCardUrl(author.website);
-  if (websiteUrl) links.push({ label: 'Website', href: websiteUrl, external: true });
+  if (websiteUrl && !isSpamGuestUrl(websiteUrl)) links.push({ label: 'Website', href: websiteUrl, external: true });
   const linkedinUrl = safeCardUrl(author.linkedin);
-  if (linkedinUrl) links.push({ label: 'LinkedIn', href: linkedinUrl, external: true });
+  if (linkedinUrl && !isSpamGuestUrl(linkedinUrl)) links.push({ label: 'LinkedIn', href: linkedinUrl, external: true });
   const githubUrl = safeCardUrl(author.github);
-  if (githubUrl) links.push({ label: 'GitHub', href: githubUrl, external: true });
-  if (twitterUrl) links.push({ label: 'X', href: twitterUrl, external: true });
+  if (githubUrl && !isSpamGuestUrl(githubUrl)) links.push({ label: 'GitHub', href: githubUrl, external: true });
+  if (twitterUrl && !isSpamGuestUrl(twitterUrl)) links.push({ label: 'X', href: twitterUrl, external: true });
   links.push({ label: 'Get in touch', href: '/contact' });
 
   return {
