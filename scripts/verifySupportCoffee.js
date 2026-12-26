@@ -10,16 +10,16 @@ check(header.includes('CoffeeIcon') && header.includes('aria-label="Buy me a cof
 check(!header.includes('to="/advertise"') || header.includes('>Advertise<'), 'advertise nav remains its own destination');
 
 const app = read('src/App.jsx');
-check(app.includes('path="support"') && app.includes('SupportPopup'), '/support route + support prompt mounted');
+check(app.includes('path="support"') && !app.includes('SupportPopup'), '/support route kept, auto support popup not mounted');
 
 const page = read('src/pages/SupportPage.jsx');
 check(page.includes('SupportPanel') && page.includes('/advertise'), 'support page uses UPI/PayPal panel, cross-links advertise as separate');
 check(!/buymeacoffee\.com/.test(page), 'no BMC checkout link on support page');
 
 const popup = read('src/components/Support/SupportPopup.jsx');
-check(popup.includes('deh_support_prompt_v1') && popup.includes('Don’t ask again'), 'prompt long cooldown + permanent opt-out');
-check(popup.includes('to="/support"') && !popup.includes('to="/advertise"'), 'prompt CTA links /support only');
-check(popup.includes('0.55') && popup.includes('40000'), 'prompt value-moment trigger, not on load');
+check(popup.includes('const SupportPopup = () => null') && !popup.includes('Did this help') && !popup.includes('deh_support_prompt'), 'auto support popup removed/inert');
+const modal = read('src/components/Support/SupportModal.jsx');
+check(!modal.includes('backdrop-blur'), 'user-opened support dialog has no backdrop blur');
 
 const home = read('src/pages/HomePage.jsx');
 check(!home.includes('only money'), 'homepage money claim no longer erases reader support');

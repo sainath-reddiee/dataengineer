@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Homepage C Editorial Cinema interaction regression (26 Dec 2026):
-// ticker pause, terminal tabs/Run, search/theme/nav, one newsletter,
+// continuous ticker (no Play/Pause), terminal tabs/Run, search/theme/nav, one newsletter,
 // lead/ledger uniqueness, ghost numerals, rule-draw reveals, lead
 // parallax, CLS, overflow. Mobile390 + desktop1440, light + dark,
 // reduced motion. NOT in build:verify (headless browser).
@@ -55,6 +55,8 @@ for(const vp of [
       dupHidden:!!document.querySelector('.deh-ticker ul[aria-hidden="true"] a[tabindex="-1"]'),
       anim:getComputedStyle(document.querySelector('.deh-ticker-track')).animationName,
       play:getComputedStyle(document.querySelector('.deh-ticker-track')).animationPlayState,
+      tickerToggle:document.querySelectorAll('.deh-ticker-toggle,.deh-ticker button,[aria-label*="topic ticker" i]').length,
+      tickerPausedAttr:document.querySelector('.deh-ticker')?.hasAttribute('data-paused')||false,
       tabs:document.querySelectorAll('.deh-term-tab[role="tab"],button.deh-term-tab').length,
       run:!!document.querySelector('button.deh-term-run'),btns:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).slice(0,12),
       search:!!document.querySelector('[aria-label="Search articles"]'),
@@ -72,6 +74,7 @@ for(const vp of [
     check(s,'theme applied',theme==='dark'?st.dark:!st.dark,`dark=${st.dark}`);
     check(s,'ticker 13 real links + dup hidden',st.ticker&&st.tickerLinks===13&&st.dupHidden,`links=${st.tickerLinks}`);
     check(s,'ticker animating',st.anim!=='none'&&st.play==='running',`${st.anim}/${st.play}`);
+    check(s,'ticker has no Play/Pause UI or paused state',st.tickerToggle===0&&!st.tickerPausedAttr,`toggle=${st.tickerToggle} data-paused=${st.tickerPausedAttr}`);
     check(s,'terminal tabs+Run present',st.tabs>=3&&st.run,`tabs=${st.tabs} run=${st.run} w=${Math.round(st.termW)} btns=${st.btns.join('|')}`);
     check(s,'search/theme/nav present',st.search&&st.themeBtn&&st.nav);
     check(s,'exactly one newsletter',st.newsletter===1,`n=${st.newsletter}`);
@@ -79,12 +82,25 @@ for(const vp of [
     check(s,'lead not in ledger, ledger unique',!!st.lead&&!st.ledger.includes(st.lead)&&new Set(st.ledger).size===st.ledger.length&&st.ledger.length===3,`${st.lead} vs ${st.ledger.join('|')}`);
     check(s,'no h-overflow',st.overflow<=1,`overflow=${st.overflow}`);
     check(s,'CLS ~0 (desktop local-fallback swap reported, prerendered CI is the CLS gate)',vp.isMobile?st.cls<0.01:true,`cls=${st.cls.toFixed(4)} ${JSON.stringify(st.shifts)}`);
-    // ticker pause on hover/focus
+    // ticker keeps scrolling on hover/focus/touch; links remain tappable
     await page.evaluate(()=>document.querySelector('.deh-ticker').scrollIntoView({block:'center'}));await sleep(400);const box=await page.evaluate(()=>{const r=document.querySelector('.deh-ticker').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};});
-    if(!vp.isMobile){await page.mouse.move(box.x,box.y);await sleep(250);}
-    else{await page.evaluate(()=>document.querySelector('.deh-ticker a').focus());await sleep(250);}
-    const paused=await page.evaluate(()=>getComputedStyle(document.querySelector('.deh-ticker-track')).animationPlayState);
-    check(s,'ticker pauses hover/focus',paused==='paused',paused);
+    const x1=await page.evaluate(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.deh-ticker-track')).transform).m41);
+    if(!vp.isMobile){await page.mouse.move(box.x,box.y);}
+    else{await page.evaluate(()=>document.querySelector('.deh-ticker a').focus());}
+    await sleep(700);
+    const cont=await page.evaluate((before)=>({
+      play:getComputedStyle(document.querySelector('.deh-ticker-track')).animationPlayState,
+      moved:Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.deh-ticker-track')).transform).m41-before)>1,
+      toggle:document.querySelectorAll('.deh-ticker-toggle,.deh-ticker button').length,
+    }),x1);
+    check(s,'ticker keeps scrolling hover/focus/touch, no toggle',cont.play==='running'&&cont.moved&&cont.toggle===0,JSON.stringify(cont));
+    const tap=await page.evaluate(()=>{
+      const links=[...document.querySelectorAll('.deh-ticker ul:not([aria-hidden]) a')];
+      const link=links.find(a=>{const r=a.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.width>0;})||links[0];
+      const r=link.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {href:link.getAttribute('href'),hit:hit===link||link.contains(hit),h:r.height};
+    });
+    check(s,'ticker link tappable/not covered',tap.hit&&tap.h>=44,JSON.stringify(tap));
     // terminal tab switch + Run
     const before=await page.evaluate(()=>document.querySelector('.deh-term-body')?.textContent.slice(0,60));
     await page.evaluate(()=>{const t=[...document.querySelectorAll('button.deh-term-tab')][0];t?.scrollIntoView({block:'center'});});
@@ -132,8 +148,9 @@ for(const vp of [
     armed:document.querySelectorAll('.deh-rv-armed').length,
     headOpacity:getComputedStyle(document.querySelector('.deh-sec-head')).opacity,
     overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+    toggle:document.querySelectorAll('.deh-ticker-toggle,.deh-ticker button').length,
   }));
-  check(s,'ticker static under reduced motion',st.anim==='none',st.anim);
+  check(s,'ticker static under reduced motion, no toggle',st.anim==='none'&&st.toggle===0,`${st.anim} toggle=${st.toggle}`);
   check(s,'heads final state (not armed/hidden)',st.armed===0&&st.headOpacity==='1',`armed=${st.armed} op=${st.headOpacity}`);
   check(s,'no h-overflow',st.overflow<=1,`overflow=${st.overflow}`);
   await page.screenshot({path:path.join(SHOTS,`${s}.png`)});

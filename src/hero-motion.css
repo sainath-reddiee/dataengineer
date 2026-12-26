@@ -141,7 +141,6 @@ html.deh-hero-cinema .deh-hc-fade {
 .deh-ticker::before{left:0;background:linear-gradient(90deg,var(--u2-cover,#1B1A17),transparent)}
 .deh-ticker::after{right:0;background:linear-gradient(-90deg,var(--u2-cover,#1B1A17),transparent)}
 .deh-ticker-track{display:flex;width:max-content;will-change:transform;animation:deh-ticker-marquee 38s linear infinite;animation-delay:calc(-1 * var(--deh-hc-offset,0ms))}
-.deh-ticker:hover .deh-ticker-track,.deh-ticker:focus-within .deh-ticker-track,.deh-ticker:active .deh-ticker-track{animation-play-state:paused}
 @keyframes deh-ticker-marquee{to{transform:translateX(-50%)}}
 .deh-ticker ul{display:flex;margin:0;padding:0;list-style:none}
 .deh-ticker li{display:flex;align-items:center;gap:24px;padding:0 12px 0 24px;white-space:nowrap}
@@ -174,7 +173,3 @@ html.dark .deh-ledger-row:hover .deh-ghost,html.dark .deh-ledger-row:focus-withi
   .deh-lead-figure img,.deh-lead-diagram svg{transform:none!important}
 }
 
-.deh-ticker[data-paused] .deh-ticker-track{animation-play-state:paused}
-.deh-ticker-toggle{position:absolute;right:0;top:0;z-index:3;height:52px;min-width:64px;padding:0 12px;border:0;border-left:1px solid rgba(246,241,232,.18);background:var(--u2-cover,#1B1A17);color:#E8E0D2;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-.deh-ticker-toggle:hover{color:#E8936F}
-.deh-ticker-toggle:focus-visible{outline:3px solid #E8936F;outline-offset:-3px}

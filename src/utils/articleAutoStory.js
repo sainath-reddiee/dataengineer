@@ -320,8 +320,10 @@ export function extractAutoStory(html, opts = {}) {
  * Tag headings/artifacts for the engine and bake the inline stage bar
  * as a SIBLING before each artifact (never inside table/ul/pre/img:
  * invalid + foster-parented) so space is reserved pre-JS (CLS 0).
- * Beat chapters get an inline beat card after the heading (verbatim
- * heading + sentence). html must be story.sourceHtml, else re-extract.
+ * Prose-only chapters get NO stage card: duplicating the heading +
+ * first sentence above the same prose is the defect owners caught
+ * 26 Dec. Inline stage only for a real distinct artifact
+ * (code/table/figure/list/numbers). html must be story.sourceHtml.
  */
 const stageBarHtml = (n) => `<span class="inline-stage-bar" data-inline-bar="${n}">Stage ${pad2(n)}`
   + '<button type="button" data-inline-replay>Replay</button>'
@@ -343,16 +345,8 @@ export function tagAutoStoryArtifacts(html, story) {
       inserts.push([at, stageBarHtml(chapter.number)]);
       inserts.push([at + 1 + tagName.length,
         ` data-auto-story-stage="${chapter.number}" data-inline-stage="${chapter.number}" data-auto-story-kind="${chapter.stage.kind}"`]);
-    } else if (chapter.stage.sentence) {
-      const close = base.indexOf('</h2>', chapter.headingOffset);
-      if (close >= 0) {
-        inserts.push([close + 5,
-          `<div class="inline-stage inline-beat" data-inline-beat="${chapter.number}">`
-          + stageBarHtml(chapter.number)
-          + `<p class="inline-beat-title">${escapeHtmlText(chapter.heading)}</p>`
-          + `<p>${escapeHtmlText(chapter.stage.sentence)}</p></div>`]);
-      }
     }
+    // else: prose-only chapter — clean magazine heading, no card.
   }
   let out = base;
   for (const [at, text] of inserts.sort((a, b) => b[0] - a[0])) {

@@ -65,12 +65,8 @@ figure.inline-stage.article-code{padding:0;overflow:hidden}
 .inline-stage-bar+.inline-stage{margin-top:0!important;border-radius:0 0 14px 14px}
 .inline-stage-bar+img.inline-stage{display:block}
 ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
-/* Beat fallback card (no artifact in chapter): heading + verbatim sentence. */
-.inline-beat{padding:0 0 14px;overflow:hidden}
-.inline-beat .inline-stage-bar{margin:0;border:0;border-radius:0}
-.inline-beat p{margin:0;padding:0 16px;line-height:1.6}
-.inline-beat .inline-beat-title{padding-top:12px;font-family:var(--font-serif,Georgia,serif);font-size:18px;font-weight:600;line-height:1.3}
-.inline-beat .inline-beat-title+p{margin-top:6px}
+/* Legacy beat cards (heading+sentence duplicated above prose) never paint. */
+.inline-beat,[data-inline-beat]{display:none!important}
 .inline-stage.stage-armed:not(.is-inview) tbody tr,.inline-stage.stage-armed:not(.is-inview) li{opacity:0;transform:translateY(8px)}
 .inline-stage.is-inview tbody tr,.inline-stage.is-inview li{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 .inline-stage.is-inview tbody tr:nth-child(2){transition-delay:.12s}
@@ -80,7 +76,7 @@ ul.inline-stage,ol.inline-stage{padding-left:2.2rem}
 .inline-stage.is-inview tbody tr:nth-child(n+6){transition-delay:.6s}
 @media (prefers-reduced-motion: reduce){.inline-stage tbody tr,.inline-stage li{opacity:1!important;transform:none!important;transition:none!important}}
 /* Reveal scale would misalign stage vs its header bar. */
-.inline-stage.story-armed{transform:translateY(14px)}
+.inline-stage.story-armed{transform:none} /* flush under bar: no 14px orphan gap */
 table.inline-stage{display:block;overflow-x:auto}
 .inline-stage:not(table):not(pre){overflow-x:clip}
 figure.inline-stage.article-code{overflow:hidden}
@@ -129,7 +125,6 @@ html.deh-boot-diagram .living-diagram-host:empty{
   aside.auto-story,.auto-mode-bar,.living-diagram-host{display:none!important}
   .inline-stage,.inline-stage tbody tr,.inline-stage li,
   .inline-stage pre,.inline-stage figure,.inline-stage img,
-  .inline-beat p{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
   .inline-stage-bar button{display:none!important}
   .inline-stage{overflow:visible}
 }
@@ -141,8 +136,7 @@ html.deh-boot-diagram .living-diagram-host:empty{
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line,
 .inline-stage.is-inview[data-auto-story-kind="code"] > pre,
 .inline-stage.is-inview[data-auto-story-kind="figure"] :is(img,svg,video,figcaption),
-.inline-stage.is-inview[data-auto-story-kind="numbers"],
-.inline-beat.is-inview p{
+.inline-stage.is-inview[data-auto-story-kind="numbers"]{
   animation:inline-stage-enter .55s cubic-bezier(.22,1,.36,1) both;
 }
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(2){animation-delay:.06s}
@@ -150,11 +144,9 @@ html.deh-boot-diagram .living-diagram-host:empty{
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(4){animation-delay:.18s}
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(5){animation-delay:.24s}
 .inline-stage.is-inview[data-auto-story-kind="code"] .article-code-line:nth-child(n+6){animation-delay:.3s}
-.inline-beat.is-inview .inline-beat-title+p{animation-delay:.1s}
 @media (prefers-reduced-motion:reduce){
   .inline-stage.is-inview :is(pre,img,svg,video,figcaption,.article-code-line),
-  .inline-stage.is-inview[data-auto-story-kind="numbers"],
-  .inline-beat.is-inview p{animation:none!important}
+  .inline-stage.is-inview[data-auto-story-kind="numbers"]{animation:none!important}
 }
 
 /* Coarse pointers: mode/inline controls are 44px tap targets. */

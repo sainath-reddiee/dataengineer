@@ -256,17 +256,17 @@ html.dark .deh-mag {
 .deh-mag :is(.article-content, .article-body) {
   counter-reset: mag-h2;
   font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.68;
   color: var(--mag-body);
 }
 @media (min-width: 1024px) {
-  .deh-mag :is(.article-content, .article-body) { font-size: 19px; }
+  .deh-mag :is(.article-content, .article-body) { font-size: 18.5px; line-height: 1.72; }
 }
 .deh-mag :is(.article-content, .article-body) > p,
 .deh-mag :is(.article-content, .article-body) > div > p {
-  margin: 0 0 1.5rem;
-  line-height: 1.75;
+  margin: 0 0 1.25rem;
+  line-height: 1.68;
   color: var(--mag-body);
   text-wrap: pretty;
   overflow-wrap: break-word;
@@ -312,8 +312,8 @@ html.dark .deh-mag {
    narrative first paragraph (never code/list/quote/number/heading/
    TL;DR starts), so ::first-letter is always a real opening letter. */
 .deh-mag :is(.article-content, .article-body) p.mag-lede {
-  font-size: 20.5px;
-  line-height: 1.62;
+  font-size: 19px;
+  line-height: 1.58;
   color: var(--mag-ink);
 }
 html.dark .deh-mag :is(.article-content, .article-body) p.mag-lede { color: #EDE6D8; }
@@ -403,6 +403,19 @@ html.dark .deh-mag :is(.article-content, .article-body) p.mag-lede { color: #EDE
   user-select: none;
 }
 
+@media (max-width: 640px) {
+  .deh-mag :is(.article-content, .article-body) > h2,
+  .deh-mag :is(.article-content, .article-body) > div > h2 {
+    font-size: 26px;
+    margin-top: 2.6rem;
+    padding-right: 2.4em; /* ghost numeral never sits on heading text */
+  }
+  .deh-mag :is(.article-content, .article-body) > h2::before,
+  .deh-mag :is(.article-content, .article-body) > div > h2::before {
+    font-size: 1.55em;
+    top: -0.38em;
+  }
+}
 .deh-mag :is(.article-content, .article-body) > h3,
 .deh-mag :is(.article-content, .article-body) > div > h3 {
   margin: 2.5rem 0 0.7rem;

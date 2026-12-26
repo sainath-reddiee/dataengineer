@@ -65,8 +65,9 @@ function retireStaticHero(heroEl) {
 
 // Editorial Cinema topic ticker (26 Dec 2026): real section fronts
 // only, duplicated once for the marquee loop (duplicate hidden from
-// AT and tab order). Pauses on hover/focus/touch via CSS; reduced
-// motion renders it static. Mirrored in the index.html shell.
+// AT and tab order). Scrolls continuously with no Play/Pause UI;
+// OS reduced-motion renders it static silently. Mirrored in the
+// index.html shell.
 const TICKER_ITEMS = [
   ['Articles', '/articles'],
   ['Concepts', '/concepts'],
@@ -83,12 +84,9 @@ const TICKER_ITEMS = [
   ['Data Stack Weekly', '/weekly'],
 ];
 
-const TopicTicker = () => {
-  const [paused, setPaused] = useState(false);
-  return (
+const TopicTicker = () => (
   <nav
     aria-label="Browse by section"
-    data-paused={paused || undefined}
     className="deh-ticker deh-hc-fade"
     style={{ '--deh-hc-delay': '1180ms' }}
   >
@@ -103,18 +101,8 @@ const TopicTicker = () => {
         </ul>
       ))}
     </div>
-    <button
-      type="button"
-      className="deh-ticker-toggle"
-      aria-pressed={paused}
-      aria-label={paused ? 'Play topic ticker' : 'Pause topic ticker'}
-      onClick={() => setPaused((v) => !v)}
-    >
-      {paused ? 'Play' : 'Pause'}
-    </button>
   </nav>
-  );
-};
+);
 
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale

@@ -45,7 +45,6 @@ const TagsArchivePage = lazy(() => import('./pages/TagsArchivePage'));
 const Certification = lazy(() => import('./pages/Certification'));
 const AdvertisePage = lazy(() => import('./pages/AdvertisePage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
-const SupportPopup = lazy(() => import('./components/Support/SupportPopup'));
 const AdvertiseCheckoutPage = lazy(() => import('./pages/AdvertiseCheckoutPage'));
 const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage'));
 const SponsorDashboardPage = lazy(() => import('./pages/SponsorDashboardPage'));
@@ -776,7 +775,6 @@ function App() {
           <Route path="proposals" element={<SafeRoute><GuestProposalsPage /></SafeRoute>} />
         </Route>
       </Routes>
-      <Suspense fallback={null}><SupportPopup /></Suspense>
       <CookieConsent />
     </ErrorBoundary>
   );

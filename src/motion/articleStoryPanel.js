@@ -220,7 +220,9 @@ export function initArticleStoryPanel(root, opts = {}) {
     zoomInvoker = null;
   }
 
-  const inlineStages = $$(doc, '[data-inline-stage], [data-inline-beat]');
+  // Legacy cached beat cards duplicate heading+prose: remove, never enhance.
+  $$(doc, '[data-inline-beat], .inline-beat').forEach((n) => n.remove());
+  const inlineStages = $$(doc, '[data-inline-stage]');
   const stageIO = typeof IntersectionObserver !== 'undefined' && !motionOff()
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -255,7 +257,7 @@ export function initArticleStoryPanel(root, opts = {}) {
     });
     const inlineZoomBtn = barEl.querySelector('[data-inline-zoom]');
     inlineZoomBtn?.addEventListener('click', () => {
-      const n = Number(stage.dataset.inlineStage || stage.dataset.inlineBeat) || current;
+      const n = Number(stage.dataset.inlineStage) || current;
       openZoom(stage, inlineZoomBtn, headingText(n));
     });
     if (stageIO) { stage.classList.add('stage-armed'); stageIO.observe(stage); }
