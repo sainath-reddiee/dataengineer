@@ -11,12 +11,12 @@
     "Data Warehousing",
     "ETL/ELT"
   ],
-  "lastUpdated": "2026-12-24",
-  "totalPages": 3773,
-  "totalArticles": 314,
+  "lastUpdated": "2026-12-26",
+  "totalPages": 3774,
+  "totalArticles": 315,
   "countsBySection": {
     "home": 1,
-    "articles": 315,
+    "articles": 316,
     "weekly": 1,
     "practice": 2084,
     "how-to": 360,
@@ -50,49 +50,10 @@
   },
   "author": {
     "name": "Sainath Reddy",
-    "role": "Data Engineer at Anblicks",
+    "role": "Data engineer · Founder, DataEngineer Hub",
     "url": "https://dataengineerhub.blog/about/",
     "sameAs": [
       "https://www.linkedin.com/in/sainathreddypogaku/"
-    ],
-    "timeline": [
-      {
-        "period": "Oct 2025 – Present",
-        "role": "Engineer III – Data & AI",
-        "company": "Anblicks"
-      },
-      {
-        "period": "Jun 2025 – Oct 2025",
-        "role": "Senior Data Engineer",
-        "company": "Relanto"
-      },
-      {
-        "period": "Oct 2021 – Jun 2025",
-        "role": "Data Engineer",
-        "company": "Cognizant (client: The Hartford)"
-      }
-    ],
-    "certifications": [
-      {
-        "name": "SnowPro Core",
-        "issuer": "Snowflake",
-        "earned": "Sep 2024"
-      },
-      {
-        "name": "SnowPro Specialty: Generative AI",
-        "issuer": "Snowflake",
-        "earned": "2026"
-      },
-      {
-        "name": "AWS Certified Solutions Architect – Associate",
-        "issuer": "Amazon Web Services",
-        "earned": "Sep 2023"
-      },
-      {
-        "name": "AWS Certified Cloud Practitioner",
-        "issuer": "Amazon Web Services",
-        "earned": "Dec 2022"
-      }
     ],
     "expertise": [
       {
@@ -271,497 +232,497 @@
       "url": "https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/",
       "section": "articles",
       "title": "Snowflake Horizon Context: What the Catalog Knows, and What It Enforces",
-      "summary": "The query did not fail. Masking did not fire, because this role is supposed to see revenue. Row access did not filter the sandbox out, because the sandbox lives in&#8230;",
+      "summary": "The query did not fail. Masking did not fire, because this role is supposed to see revenue. Row access did not filter the sandbox out, because the sandbox lives in",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-engineer-system-design-interview/",
       "section": "articles",
       "title": "Data Engineer System Design Interviews: Design the Pipeline, Not the Diagram",
-      "summary": "Two SLOs, or the diagram is decoration Most data engineering prompts are a cousin of this one: Design a pipeline for checkout order and refund events. Finance needs a daily&#8230;",
+      "summary": "Two SLOs, or the diagram is decoration Most data engineering prompts are a cousin of this one: Design a pipeline for checkout order and refund events. Finance needs a daily",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/",
       "section": "articles",
       "title": "dbt Unit Testing: A Complete Step-by-Step Guide for Production Pipelines",
-      "summary": "All your dbt tests passed. Why did the revenue table double-count upgrades? You refactor a mart model to clean up a tangled CASE block that calculates prorated monthly recurring revenue. The pull&#8230;",
+      "summary": "All your dbt tests passed. Why did the revenue table double-count upgrades? You refactor a mart model to clean up a tangled CASE block that calculates prorated monthly recurring revenue. The pull",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/",
       "section": "articles",
       "title": "Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit",
-      "summary": "Every small team I have worked with has owned the same Monday-morning query. It is not a big query—it is the daily orders report answering one simple question: what did&#8230;",
+      "summary": "Every small team I have worked with has owned the same Monday-morning query. It is not a big query—it is the daily orders report answering one simple question: what did",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/",
       "section": "articles",
       "title": "Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
-      "summary": "Data teams are wiring LLM calls into pipelines the same way they wired in geocoding APIs ten years ago: a mapped task, a client library, a callback that writes a&#8230;",
+      "summary": "Data teams are wiring LLM calls into pipelines the same way they wired in geocoding APIs ten years ago: a mapped task, a client library, a callback that writes a",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/",
       "section": "articles",
       "title": "Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture & Python Guide",
-      "summary": "MySQL CDC parallelism is set to 8. Why are all eight readers on the same table? You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet&#8230;",
+      "summary": "MySQL CDC parallelism is set to 8. Why are all eight readers on the same table? You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/",
       "section": "articles",
       "title": "Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing",
-      "summary": "Full data refreshes are attractive because they are simple. Extract the source data, replace the analytical dataset, refresh downstream reporting, and repeat. When datasets are relatively small, this architecture…",
+      "summary": "Full data refreshes are attractive because they are simple. Extract the source data, replace the analytical dataset, refresh downstream reporting, and repeat. When datasets are relatively small, this architecture can",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/",
       "section": "articles",
       "title": "Snowflake Cortex Sense: The Context Runtime Agents Have Been Missing",
-      "summary": "This post is for data engineers and analytics leads who run AI agents on Snowflake and want to understand Cortex Sense, the context layer Snowflake announced at Summit 2026. It&#8230;",
+      "summary": "This post is for data engineers and analytics leads who run AI agents on Snowflake and want to understand Cortex Sense, the context layer Snowflake announced at Summit 2026. It",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/",
       "section": "articles",
       "title": "The Real Reason Data Engineers Fail Technical Interviews",
-      "summary": "You can be good at SQL and still struggle in a Data Engineer interview. You can work with Snowflake every day. You can build production pipelines, write dbt models, debug&#8230;",
+      "summary": "You can be good at SQL and still struggle in a Data Engineer interview. You can work with Snowflake every day. You can build production pipelines, write dbt models, debug",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-dcm-projects-infrastructure-as-code/",
       "section": "articles",
       "title": "Snowflake DCM Projects: Native Infrastructure as Code for Snowflake",
-      "summary": "This post is for data platform engineers deciding how to manage Snowflake objects as code. It explains how Snowflake DCM Projects work (DEFINE, PLAN, DEPLOY), when to choose them over&#8230;",
+      "summary": "This post is for data platform engineers deciding how to manage Snowflake objects as code. It explains how Snowflake DCM Projects work (DEFINE, PLAN, DEPLOY), when to choose them over",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/",
       "section": "articles",
       "title": "2extract for Web Scraping: Python, Proxies & MCP Guide",
-      "summary": "This post is for data engineers who need geo-targeted scraping through residential or mobile proxies and want to see how 2extract works in practice. It covers the 2extract MCP server&#8230;",
+      "summary": "This post is for data engineers who need geo-targeted scraping through residential or mobile proxies and want to see how 2extract works in practice. It covers the 2extract MCP server",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/",
       "section": "articles",
       "title": "dbt State Explained: state:modified, defer and CI Setup",
-      "summary": "Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run&#8230;.",
+      "summary": "Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run .",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/",
       "section": "articles",
       "title": "Running LLM Tasks in Apache Airflow with the common.ai Provider",
-      "summary": "For the past two years, the standard pattern for running LLM calls in Airflow was a PythonOperator that imported the OpenAI client, called the API, and returned the result as&#8230;",
+      "summary": "For the past two years, the standard pattern for running LLM calls in Airflow was a PythonOperator that imported the OpenAI client, called the API, and returned the result as",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/",
       "section": "articles",
       "title": "Snowflake Dynamic Data Masking & Row Access Policies: A Production Guide",
-      "summary": "This post is for Snowflake engineers who need to prove column-level and row-level access controls to an auditor, including controls that hold when an AI agent runs the query. It&#8230;",
+      "summary": "This post is for Snowflake engineers who need to prove column-level and row-level access controls to an auditor, including controls that hold when an AI agent runs the query. It",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/",
       "section": "articles",
       "title": "Building Data Pipelines That Feed AI Features Without Breaking the Bill",
-      "summary": "When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every&#8230;",
+      "summary": "When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-mcp-server-guide/",
       "section": "articles",
       "title": "Using MCP Servers with Snowflake: A Practitioner’s Guide",
-      "summary": "Your data team ships a Cortex-powered analytics agent. Works beautifully. Then the platform team wants to plug in Cursor. The ML team asks about GPT-4o. A product manager hears about&#8230;",
+      "summary": "Your data team ships a Cortex-powered analytics agent. Works beautifully. Then the platform team wants to plug in Cursor. The ML team asks about GPT-4o. A product manager hears about",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/",
       "section": "articles",
       "title": "From ETL Pipelines to Data Products: Designing Reusable Data Infrastructure for Enterprise AI",
-      "summary": "Enterprise data platforms often begin with a simple objective: move data from operational systems into a place where it can be analyzed. Over time, however, the number of data sources,&#8230;",
+      "summary": "Enterprise data platforms often begin with a simple objective: move data from operational systems into a place where it can be analyzed. Over time, however, the number of data sources,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/",
       "section": "articles",
       "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload",
-      "summary": "As a data engineer, you’ve likely been in a design review where someone says at the very end, &#8220;We should just do ELT for everything!&#8221;. You are a data engineer,&#8230;",
+      "summary": "As a data engineer, you’ve likely been in a design review where someone says at the very end, We should just do ELT for everything! . You are a data engineer,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/justify-data-platform-investment/",
       "section": "articles",
       "title": "Data Engineering ROI: How to Justify Your Data Platform Investment to the Board",
-      "summary": "Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it&#8230;",
+      "summary": "Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/",
       "section": "articles",
       "title": "Snowflake Cortex AI Hidden Token Costs: Where They Hide and How to Monitor Them",
-      "summary": "This post is for Snowflake engineers running Cortex AI functions, Cortex Search or Cortex Agents who want to know why the bill doesn’t match the demo. It maps the three&#8230;",
+      "summary": "This post is for Snowflake engineers running Cortex AI functions, Cortex Search or Cortex Agents who want to know why the bill doesn’t match the demo. It maps the three",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-time-travel-fail-safe/",
       "section": "articles",
       "title": "Snowflake Time Travel vs. Fail-safe: What Gets Recovered and When",
-      "summary": "3:14 a.m., and a migration script hands off to DROP TABLE orders_staging; against what everyone on the team swore was a permanent table. It wasn’t. Somewhere in the last quarter it got&#8230;",
+      "summary": "3:14 a.m., and a migration script hands off to DROP TABLE orders_staging; against what everyone on the team swore was a permanent table. It wasn’t. Somewhere in the last quarter it got",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/",
       "section": "articles",
       "title": "SQL Patterns That Actually Show Up in Interviews (All 10, With Code)",
-      "summary": "Nobody fails a SQL interview because they don’t know the syntax. They fail because they stare at a question about &#8220;users with a 5-day login streak&#8221; and don’t recognize it&#8230;",
+      "summary": "Nobody fails a SQL interview because they don’t know the syntax. They fail because they stare at a question about users with a 5-day login streak and don’t recognize it",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/",
       "section": "articles",
       "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide",
-      "summary": "Two dbt models can be byte-for-byte identical in output, pass every test, and read cleanly in review — and one of them costs $50 a month while the other costs&#8230;",
+      "summary": "Two dbt models can be byte-for-byte identical in output, pass every test, and read cleanly in review — and one of them costs $50 a month while the other costs",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/",
       "section": "articles",
       "title": "Building AI Agents: What Actually Works in Production",
-      "summary": "Ask ten teams if they’ve built an AI agent and nine will say yes. Look at what they actually shipped and most of it is a workflow with one LLM&#8230;",
+      "summary": "Ask ten teams if they’ve built an AI agent and nine will say yes. Look at what they actually shipped and most of it is a workflow with one LLM",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/",
       "section": "articles",
       "title": "20 AI Concepts Every Data Engineer Actually Needs",
-      "summary": "There are a hundred &#8220;AI concepts explained for beginners&#8221; listicles, and most of them are written for people who will never build anything. This one isn’t. If you’re a data&#8230;",
+      "summary": "There are a hundred AI concepts explained for beginners listicles, and most of them are written for people who will never build anything. This one isn’t. If you’re a data",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/",
       "section": "articles",
       "title": "Why Larger LLMs Give Incorrect Answers in Production",
-      "summary": "A team I worked with upgraded their support-ticket triage pipeline to a bigger, newer model expecting fewer mistakes. Benchmarks said it was smarter across the board. Two weeks in, the&#8230;",
+      "summary": "A team I worked with upgraded their support-ticket triage pipeline to a bigger, newer model expecting fewer mistakes. Benchmarks said it was smarter across the board. Two weeks in, the",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/",
       "section": "articles",
       "title": "The Medallion Architecture, Reconsidered: What It Solved and Where It Cracks",
-      "summary": "Almost every data team says it’s &#8220;doing medallion architecture.&#8221; Look under the hood and most of them aren’t — they have a Bronze layer that’s a dumping ground, a Silver&#8230;",
+      "summary": "Almost every data team says it’s doing medallion architecture. Look under the hood and most of them aren’t — they have a Bronze layer that’s a dumping ground, a Silver",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/7-steps-autonomous-agent/",
       "section": "articles",
       "title": "7 Steps to Building and Deploying Your First Autonomous Agent",
-      "summary": "The Slack message came in at 9:14 on a Tuesday: &#8220;why is yesterday’s Snowflake bill $4,200 over budget and who approved it.&#8221; Nobody had approved anything. A dashboard refresh job&#8230;",
+      "summary": "The Slack message came in at 9:14 on a Tuesday: why is yesterday’s Snowflake bill $4,200 over budget and who approved it. Nobody had approved anything. A dashboard refresh job",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/",
       "section": "articles",
       "title": "The Future of Data Engineering in an AI-Driven World",
-      "summary": "Two facts from 2026 sit uncomfortably next to each other. Databricks has said that most new databases created on its platform are now spun up by AI agents rather than&#8230;",
+      "summary": "Two facts from 2026 sit uncomfortably next to each other. Databricks has said that most new databases created on its platform are now spun up by AI agents rather than",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/how-snowflake-stores-data-internally/",
       "section": "articles",
       "title": "How Snowflake Stores Data Internally: Micro-Partitions, FDN & Pruning",
-      "summary": "A team I worked with ran a nightly job that did something completely reasonable: it updated a single status flag on rows in a 2 TB orders table. One column. A few&#8230;",
+      "summary": "A team I worked with ran a nightly job that did something completely reasonable: it updated a single status flag on rows in a 2 TB orders table. One column. A few",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/",
       "section": "articles",
       "title": "Why Senior Data Engineers Write SQL Differently (With Examples)",
-      "summary": "I once inherited a revenue report that had been green for fourteen months. Every morning it ran, populated a dashboard, and nobody questioned it. Then a new CFO asked why&#8230;",
+      "summary": "I once inherited a revenue report that had been green for fourteen months. Every morning it ran, populated a dashboard, and nobody questioned it. Then a new CFO asked why",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/",
       "section": "articles",
       "title": "Your Data Pipeline Agent Is a Confused Deputy Waiting to Happen",
-      "summary": "A support-triage agent I built last quarter had read access to our CRM, could issue refunds under $50 without approval, and could send email on a customer’s behalf to confirm&#8230;",
+      "summary": "A support-triage agent I built last quarter had read access to our CRM, could issue refunds under $50 without approval, and could send email on a customer’s behalf to confirm",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/agent-real-memory-ollama/",
       "section": "articles",
       "title": "What Happens When You Give Your Local Agent a Real Memory",
-      "summary": "Two weeks ago, an agent I run locally for pipeline maintenance rewrote a retry handler using a flat, fixed-delay retry. It looked reasonable. It was also the exact pattern that&#8230;",
+      "summary": "Two weeks ago, an agent I run locally for pipeline maintenance rewrote a retry handler using a flat, fixed-delay retry. It looked reasonable. It was also the exact pattern that",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/",
       "section": "articles",
       "title": "How AI Is Reshaping Data Engineering: A Practical Guide (2026)",
-      "summary": "A team I advised shipped their first AI-generated pipeline on a Thursday. An agent had scaffolded a dbt model from a plain-English request — &#8220;roll daily revenue up to weekly&#8230;",
+      "summary": "A team I advised shipped their first AI-generated pipeline on a Thursday. An agent had scaffolded a dbt model from a plain-English request — roll daily revenue up to weekly",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/",
       "section": "articles",
       "title": "5 Real-World SQL Portfolio Projects That Actually Get You Hired",
-      "summary": "A hiring manager I know keeps a folder of rejected portfolio links. Not to be cruel — to remember the pattern. Out of roughly forty SQL &#8220;projects&#8221; she reviewed for&#8230;",
+      "summary": "A hiring manager I know keeps a folder of rejected portfolio links. Not to be cruel — to remember the pattern. Out of roughly forty SQL projects she reviewed for",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/",
       "section": "articles",
       "title": "What 4.2 Million Food Records Taught Me About Reliable Data Quality Pipelines",
-      "summary": "Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns&#8230;",
+      "summary": "Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/",
       "section": "articles",
       "title": "Top MCP Servers for High-Performance Agentic Development 2026",
-      "summary": "I watched an engineer lose the better part of a day to a &#8220;top MCP servers&#8221; listicle. He wired his agent to a standalone Postgres server and a Puppeteer server&#8230;",
+      "summary": "I watched an engineer lose the better part of a day to a top MCP servers listicle. He wired his agent to a standalone Postgres server and a Puppeteer server",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/introduction-to-loop-engineering/",
       "section": "articles",
       "title": "Introduction to Loop Engineering: Designing AI Agent Loops (2026)",
-      "summary": "A team I know left a coding agent running on a Friday afternoon. The task was open-ended — &#8220;keep fixing failing tests until the suite is green&#8221; — and the&#8230;",
+      "summary": "A team I know left a coding agent running on a Friday afternoon. The task was open-ended — keep fixing failing tests until the suite is green — and the",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/",
       "section": "articles",
       "title": "Running Ollama Inside a Data Pipeline: What Actually Breaks",
-      "summary": "Three weeks ago I watched a teammate open the OpenAI billing dashboard and go quiet. We’d built a PII-tagging job that ran a small classification prompt against every new row&#8230;",
+      "summary": "Three weeks ago I watched a teammate open the OpenAI billing dashboard and go quiet. We’d built a PII-tagging job that ran a small classification prompt against every new row",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/",
       "section": "articles",
       "title": "Build a Simple MCP Server in Python with FastMCP (2026)",
-      "summary": "A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part&#8230;",
+      "summary": "A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/",
       "section": "articles",
       "title": "Model Context Protocol Explained in 3 Levels of Difficulty",
-      "summary": "Every data platform team building agentic pipelines hits the same wall eventually. You want Claude or CoCo to query Snowflake, trigger a dbt run, check an Airflow DAG, and post&#8230;",
+      "summary": "Every data platform team building agentic pipelines hits the same wall eventually. You want Claude or CoCo to query Snowflake, trigger a dbt run, check an Airflow DAG, and post",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/",
       "section": "articles",
       "title": "AI Agent Tool Design: What Works and What Doesn’t",
-      "summary": "The incident report blamed the model. &#8220;The agent called the delete endpoint twice and wiped a partition it shouldn’t have touched.&#8221; Everyone nodded, someone filed a ticket to &#8220;upgrade to&#8230;",
+      "summary": "The incident report blamed the model. The agent called the delete endpoint twice and wiped a partition it shouldn’t have touched. Everyone nodded, someone filed a ticket to upgrade to",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/",
       "section": "articles",
       "title": "Tools vs Subagents: Building Effective AI Agents Without Over-Engineering",
-      "summary": "A data engineer I know spent three weeks building a &#8220;multi-agent data quality system.&#8221; It had an orchestrator agent, a profiling subagent, an anomaly-detection subagent, and a remediation subagent, all&#8230;",
+      "summary": "A data engineer I know spent three weeks building a multi-agent data quality system. It had an orchestrator agent, a profiling subagent, an anomaly-detection subagent, and a remediation subagent, all",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/",
       "section": "articles",
       "title": "How to Give AI Coding Agents Access to Your Pipeline Metadata Without Opening Security Holes",
-      "summary": "The question came up in a Slack channel for a platform team I was advising: &#8220;We want to give our AI coding agent access to the pipeline metadata so it&#8230;",
+      "summary": "The question came up in a Slack channel for a platform team I was advising: We want to give our AI coding agent access to the pipeline metadata so it",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/",
       "section": "articles",
       "title": "Does Unity Catalog Support Iceberg Tables? 2026 Guide",
-      "summary": "The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought&#8230;",
+      "summary": "The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/salesforce-data-cloud-zero-copy-snowflake/",
       "section": "articles",
       "title": "How Salesforce Data Cloud Zero Copy Actually Works With Snowflake",
-      "summary": "Your data engineer says the customer data already lives in Snowflake — all of it, clean, modeled, production-ready. Your architect wants to copy it into Salesforce Data Cloud. You’re running&#8230;",
+      "summary": "Your data engineer says the customer data already lives in Snowflake — all of it, clean, modeled, production-ready. Your architect wants to copy it into Salesforce Data Cloud. You’re running",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/",
       "section": "articles",
       "title": "Building a Bulletproof ETL Audit Logger: Capturing Airflow Execution Context in Snowflake",
-      "summary": "The 2 a.m. page said the pipeline &#8220;succeeded.&#8221; The dashboard was green. And the finance team was still staring at yesterday’s numbers, because one task in a forty-task DAG had&#8230;",
+      "summary": "The 2 a.m. page said the pipeline succeeded. The dashboard was green. And the finance team was still staring at yesterday’s numbers, because one task in a forty-task DAG had",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/native-tables-to-dynamic-iceberg-v3-snowflake/",
       "section": "articles",
       "title": "The 2026 Migration Trap: Moving from Native Tables to Dynamic Apache Iceberg v3 in Snowflake",
-      "summary": "The pitch is intoxicating and mostly true: keep your data in open Apache Iceberg format on your own object storage, let external engines read it, and let Snowflake’s Dynamic Tables&#8230;",
+      "summary": "The pitch is intoxicating and mostly true: keep your data in open Apache Iceberg format on your own object storage, let external engines read it, and let Snowflake’s Dynamic Tables",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/governing-ai-agents-snowflake-coco-mcp-security/",
       "section": "articles",
       "title": "Governing AI Agents: Securing Snowflake CoCo and MCP Workflows in Production",
-      "summary": "This post is for data and platform engineers putting Snowflake Cortex Code (CoCo) agents and MCP integrations into production. It explains why an agent inherits the full reach of its&#8230;",
+      "summary": "This post is for data and platform engineers putting Snowflake Cortex Code (CoCo) agents and MCP integrations into production. It explains why an agent inherits the full reach of its",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/",
       "section": "articles",
       "title": "The Dark Side of dbt Unit Testing in Snowflake: Managing Credit Burn on Large Test Suites",
-      "summary": "Our CI got slower and more expensive at exactly the same rate our test suite got better, and for a while nobody connected the two. We’d done everything the best-practice&#8230;",
+      "summary": "Our CI got slower and more expensive at exactly the same rate our test suite got better, and for a while nobody connected the two. We’d done everything the best-practice",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/",
       "section": "articles",
       "title": "Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks",
-      "summary": "I once inherited an Airflow repo with 214 DAG files that were, functionally, the same DAG. Each one extracted a table from a source system, loaded it into Snowflake, and&#8230;",
+      "summary": "I once inherited an Airflow repo with 214 DAG files that were, functionally, the same DAG. Each one extracted a table from a source system, loaded it into Snowflake, and",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-zero-copy-clone-storage-cicd/",
       "section": "articles",
       "title": "Debugging Zero-Copy Clone Storage Costs in CI/CD",
-      "summary": "The Snowflake bill for our CI account had roughly tripled over a quarter, and nobody could point to why. We hadn’t loaded meaningfully more data. Compute was flat. But storage&#8230;",
+      "summary": "The Snowflake bill for our CI account had roughly tripled over a quarter, and nobody could point to why. We hadn’t loaded meaningfully more data. Compute was flat. But storage",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-coco-mcp-guide/",
       "section": "articles",
       "title": "How to Use MCP in Snowflake CoCo Desktop",
-      "summary": "The first thing I tried to do in CoCo Desktop was ask it to pull the open tickets for a data pipeline I was debugging. It couldn’t. Not because it&#8230;",
+      "summary": "The first thing I tried to do in CoCo Desktop was ask it to pull the open tickets for a data pipeline I was debugging. It couldn’t. Not because it",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/why-llms-give-different-answers/",
       "section": "articles",
       "title": "Why LLMs give different answers to the same question",
-      "summary": "The bug report said: &#8220;The model is broken. It gives a different answer every time I ask the same question.&#8221; I’ve gotten some version of this from three different engineers&#8230;",
+      "summary": "The bug report said: The model is broken. It gives a different answer every time I ask the same question. I’ve gotten some version of this from three different engineers",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-interactive-tables-guide/",
       "section": "articles",
       "title": "Snowflake Interactive tables: How and when to use them ( From Production)",
-      "summary": "The first time a product manager asked me why our &#8220;real-time&#8221; Snowflake dashboard took four seconds to load on a Monday morning, I didn’t have a good answer. The data&#8230;",
+      "summary": "The first time a product manager asked me why our real-time Snowflake dashboard took four seconds to load on a Monday morning, I didn’t have a good answer. The data",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/rag-retrieval-augumented-generation-production-guide/",
       "section": "articles",
       "title": "Why your RAG Pipeline Fails ( and how to fix it in Production )",
-      "summary": "You built a RAG pipeline. You retrieved relevant documents. You fed them to Claude. You got back a confident, well-structured answer. The answer sounds great. It cites sources. It reads&#8230;",
+      "summary": "You built a RAG pipeline. You retrieved relevant documents. You fed them to Claude. You got back a confident, well-structured answer. The answer sounds great. It cites sources. It reads",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-state-snowflake-configuration/",
       "section": "articles",
       "title": "How to setup DBT state in Your Snowflake project (step-by-step Config Guide)",
-      "summary": "You read about dbt State. You understood the pitch — skip unchanged models, cut compute, stop paying to rebuild what didn’t change. Then you opened your project and stared at&#8230;",
+      "summary": "You read about dbt State. You understood the pitch — skip unchanged models, cut compute, stop paying to rebuild what didn’t change. Then you opened your project and stared at",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/",
       "section": "articles",
       "title": "DuckDB vs Spark: When to Switch Engines",
-      "summary": "Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes&#8230;",
+      "summary": "Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/",
       "section": "articles",
       "title": "Someone renamed a column.Your Pipeline Died.Here’s the fix",
-      "summary": "Someone on the backend team renamed order_total to order_amount. Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing&#8230;",
+      "summary": "Someone on the backend team renamed order_total to order_amount. Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/",
       "section": "articles",
       "title": "Why AI Agents Forget: The Architecture behind Memory failures",
-      "summary": "Your AI agent isn’t getting dumber over time. It’s getting amnesiac. It forgets a constraint you set ten turns ago, even though it followed it perfectly at turn three. It contradicts&#8230;",
+      "summary": "Your AI agent isn’t getting dumber over time. It’s getting amnesiac. It forgets a constraint you set ten turns ago, even though it followed it perfectly at turn three. It contradicts",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbr-fusion-engine-migration-guide/",
       "section": "articles",
       "title": "dbt Fusion: 30x Faster parsing(And why Migration matters)",
-      "summary": "You’ve probably heard the buzz: dbt’s new Fusion engine is 30x faster. But what nobody says clearly is faster at what, for whom, and does it break your project? The answer is&#8230;",
+      "summary": "You’ve probably heard the buzz: dbt’s new Fusion engine is 30x faster. But what nobody says clearly is faster at what, for whom, and does it break your project? The answer is",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-query-execution-architecture/",
       "section": "articles",
       "title": "Snowflake Query Execution: what really happens under the hood",
-      "summary": "Ask ten data engineers what happens when you run a query in Snowflake and most of them will tell you the same thing: the warehouse runs it. SQL goes in,&#8230;",
+      "summary": "Ask ten data engineers what happens when you run a query in Snowflake and most of them will tell you the same thing: the warehouse runs it. SQL goes in,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/",
       "section": "articles",
       "title": "How the Warehouse Cache Actually Works in Snowflake",
-      "summary": "A dashboard that ran in four seconds on Monday took nineteen seconds on Tuesday. Same query, same data, same warehouse size. I spent the better part of an hour convinced&#8230;",
+      "summary": "A dashboard that ran in four seconds on Monday took nineteen seconds on Tuesday. Same query, same data, same warehouse size. I spent the better part of an hour convinced",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/",
       "section": "articles",
       "title": "Everyone Said SQL Was Dead. Now It’s the Most Valuable Skill in AI",
-      "summary": "SQL was declared dead more than once, and it is now at the centre of most AI data work. This post is for data engineers and analysts deciding where to&#8230;",
+      "summary": "SQL was declared dead more than once, and it is now at the centre of most AI data work. This post is for data engineers and analysts deciding where to",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-time-travel-architecture/",
       "section": "articles",
       "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It’s Not Really a Backup Feature",
-      "summary": "TL;DR → Time Travel is not a backup — it’s a versioned metadata pointer to immutable micro-partitions you already paid to store→ Snowflake never overwrites data in place. Every UPDATE&#8230;",
+      "summary": "TL;DR → Time Travel is not a backup — it’s a versioned metadata pointer to immutable micro-partitions you already paid to store→ Snowflake never overwrites data in place. Every UPDATE",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-coco-desktop/",
       "section": "articles",
       "title": "Snowflake CoCo Desktop: What It Is, Limits, Who Needs It",
-      "summary": "Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t. I’ve been following Cortex Code — now officially rebranded as CoCo&#8230;",
+      "summary": "Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t. I’ve been following Cortex Code — now officially rebranded as CoCo",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/airflow-vs-prefect/",
       "section": "articles",
       "title": "Airflow vs Prefect: Comparison Guide",
-      "summary": "I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow&#8230;.",
+      "summary": "I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow .",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/",
       "section": "articles",
       "title": "Delta Lake vs Iceberg: Is Migrating Worth It?",
-      "summary": "TL;DR→ Delta Lake is easier to start with, especially if you’re already on Databricks→ Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without&#8230;",
+      "summary": "TL;DR→ Delta Lake is easier to start with, especially if you’re already on Databricks→ Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/",
       "section": "articles",
       "title": "The Problem with Data Engineering Certifications That Nobody Talks About",
-      "summary": "I passed the SnowPro Gen AI certification not too long ago. Within the same week I was back at my desk staring at a broken pipeline that no multiple-choice question&#8230;",
+      "summary": "I passed the SnowPro Gen AI certification not too long ago. Within the same week I was back at my desk staring at a broken pipeline that no multiple-choice question",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-zero-copy-cloning-problems/",
       "section": "articles",
       "title": "The Problem with Zero-Copy Cloning in Snowflake That Nobody Talks About",
-      "summary": "Every time I demo Snowflake to someone new, zero-copy cloning gets the biggest reaction. You type one line and get an instant copy of a table, or an entire database,&#8230;",
+      "summary": "Every time I demo Snowflake to someone new, zero-copy cloning gets the biggest reaction. You type one line and get an instant copy of a table, or an entire database,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/claude-code-power-user-guide/",
       "section": "articles",
       "title": "Claude Code Power User Guide: Stop Using It Like Autocomplete",
-      "summary": "Most developers use Claude Code like a fancy autocomplete: paste a bug, get a fix, repeat, never building on anything. This guide is for developers who already use Claude Code&#8230;",
+      "summary": "Most developers use Claude Code like a fancy autocomplete: paste a bug, get a fix, repeat, never building on anything. This guide is for developers who already use Claude Code",
       "author": "Sainath Reddy"
     },
     {
@@ -775,63 +736,63 @@
       "url": "https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/",
       "section": "articles",
       "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
-      "summary": "I’ve been running dbt in production for a while now. And I’ll be honest — there was a phase where I genuinely believed that if my dbt tests were green,&#8230;",
+      "summary": "I’ve been running dbt in production for a while now. And I’ll be honest — there was a phase where I genuinely believed that if my dbt tests were green,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/automation-in-data-engineering/",
       "section": "articles",
       "title": "Automation in Data Engineering: It’s Not AI You Should Worry About",
-      "summary": "I still remember the afternoon I burned four hours debugging a production pipeline, convinced the problem was in the model logic, only to find the real culprit was a manual&#8230;",
+      "summary": "I still remember the afternoon I burned four hours debugging a production pipeline, convinced the problem was in the model logic, only to find the real culprit was a manual",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/",
       "section": "articles",
       "title": "Why I Stopped Using Snowflake Tasks for Orchestration",
-      "summary": "I want to be clear about something before I say anything critical: Snowflake Tasks are genuinely good. I used them for months. I recommended them to people. I wrote internal&#8230;",
+      "summary": "I want to be clear about something before I say anything critical: Snowflake Tasks are genuinely good. I used them for months. I recommended them to people. I wrote internal",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/",
       "section": "articles",
       "title": "Cortex Code Daily Credit Limits: Parameters and Setup",
-      "summary": "This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters&#8230;",
+      "summary": "This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/",
       "section": "articles",
       "title": "Snowflake Interview Questions — Expert Level",
-      "summary": "After all of this, the real tell at the senior level isn’t whether you know all these answers. It’s whether you can connect them. The best signal a senior candidate&#8230;",
+      "summary": "After all of this, the real tell at the senior level isn’t whether you know all these answers. It’s whether you can connect them. The best signal a senior candidate",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/",
       "section": "articles",
       "title": "Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline",
-      "summary": "This post is for teams that already run Airflow and want their dbt transformations to run inside Snowflake instead of on a separate server. It shows how I wired Snowflake’s&#8230;",
+      "summary": "This post is for teams that already run Airflow and want their dbt transformations to run inside Snowflake instead of on a separate server. It shows how I wired Snowflake’s",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-code-guide-real-examples/",
       "section": "articles",
       "title": "How I Taught Myself Snowflake Cortex Code (And What I Found)",
-      "summary": "Nobody told me to do this. No manager pinged me. No sprint ticket had &#8220;explore Cortex Code&#8221; written on it. I stumbled across it one evening while clicking around Snowsight&#8230;",
+      "summary": "Nobody told me to do this. No manager pinged me. No sprint ticket had explore Cortex Code written on it. I stumbled across it one evening while clicking around Snowsight",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/",
       "section": "articles",
       "title": "2026 Guide: Cut dbt Build Time 48% with Snowflake Cortex Code",
-      "summary": "The Moment Everything Changed It was a Tuesday morning when I finally snapped. My dbt project had grown to 147 models, and the daily run was taking 2 hours and&#8230;",
+      "summary": "The Moment Everything Changed It was a Tuesday morning when I finally snapped. My dbt project had grown to 147 models, and the daily run was taking 2 hours and",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/",
       "section": "articles",
       "title": "Snowflake Managed Iceberg Tables 2026",
-      "summary": "⚡ TL;DR (Too Long; Didn’t Read) What it is: Snowflake Managed Iceberg Tables store data in your cloud storage (S3, GCS, Azure) instead of Snowflake’s storage, while Snowflake manages the&#8230;",
+      "summary": "⚡ TL;DR (Too Long; Didn’t Read) What it is: Snowflake Managed Iceberg Tables store data in your cloud storage (S3, GCS, Azure) instead of Snowflake’s storage, while Snowflake manages the",
       "author": "Sainath Reddy"
     },
     {
@@ -845,49 +806,49 @@
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/",
       "section": "articles",
       "title": "Snowflake Cortex Cost 2026: The Definitive Expert’s Guide",
-      "summary": "Snowflake Cortex AI matured significantly between 2023-2026, expanding from simple LLM functions to a comprehensive AI platform with AISQL, Cortex Search, Cortex Analyst, Document AI, and Agents. As adoption…",
+      "summary": "Snowflake Cortex AI matured significantly between 2023-2026, expanding from simple LLM functions to a comprehensive AI platform with AISQL, Cortex Search, Cortex Analyst, Document AI, and Agents. As adoption accelerates,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-streams-tasks-pipeline-guide/",
       "section": "articles",
       "title": "Snowflake Streams & Tasks: SCD2 Pipeline Guide",
-      "summary": "The Night Everything Broke (And How Streams Saved Me) It was 2 AM on a Tuesday. My phone was buzzing non-stop. Our nightly ETL job had failed—again. This time, it&#8230;",
+      "summary": "The Night Everything Broke (And How Streams Saved Me) It was 2 AM on a Tuesday. My phone was buzzing non-stop. Our nightly ETL job had failed—again. This time, it",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/",
       "section": "articles",
       "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
-      "summary": "Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments&#8230;",
+      "summary": "Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/",
       "section": "articles",
       "title": "Snowflake Query Optimization: What Actually Works in 2026",
-      "summary": "I’ve been working with Snowflake for the past three years, and honestly, query optimization used to keep me up at night. Our monthly bills were climbing, queries were timing out,&#8230;",
+      "summary": "I’ve been working with Snowflake for the past three years, and honestly, query optimization used to keep me up at night. Our monthly bills were climbing, queries were timing out,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/",
       "section": "articles",
       "title": "Snowflake Interview Questions and Answers 2026",
-      "summary": "Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions. The first interview? They grilled&#8230;",
+      "summary": "Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions. The first interview? They grilled",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/",
       "section": "articles",
       "title": "Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial",
-      "summary": "Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate&#8230;",
+      "summary": "Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/",
       "section": "articles",
       "title": "Build a Meeting Notes RAG in Snowflake: AI-Powered Meeting Intelligence System",
-      "summary": "The Problem We All Face (And Nobody Talks About) You know that feeling when someone asks “What did we decide about the API redesign?” and you’re frantically scrolling through three&#8230;",
+      "summary": "The Problem We All Face (And Nobody Talks About) You know that feeling when someone asks “What did we decide about the API redesign?” and you’re frantically scrolling through three",
       "author": "Sainath Reddy"
     },
     {
@@ -901,70 +862,70 @@
       "url": "https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/",
       "section": "articles",
       "title": "Snowflake OpenFlow vs Fivetran: Ingestion Compared",
-      "summary": "I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and&#8230;",
+      "summary": "I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-rag-snowflake-cortex-search-guide/",
       "section": "articles",
       "title": "Build RAG in Snowflake: Complete Cortex Search Guide",
-      "summary": "When I first heard about building Retrieval-Augmented Generation (RAG) systems directly in Snowflake, I was skeptical that a data warehouse could handle AI workloads this cleanly. After many hours experimenting&#8230;",
+      "summary": "When I first heard about building Retrieval-Augmented Generation (RAG) systems directly in Snowflake, I was skeptical that a data warehouse could handle AI workloads this cleanly. After many hours experimenting",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-aisql-query-optimization-guide/",
       "section": "articles",
       "title": "7 Ways to Cut Snowflake Cortex AI Costs [2026]",
-      "summary": "Modern data architectures are evolving rapidly, and Snowflake Cortex AISQL is at the forefront of this change. It lets you query unstructured data—files, images, and text—directly using SQL enhanced with&#8230;",
+      "summary": "Modern data architectures are evolving rapidly, and Snowflake Cortex AISQL is at the forefront of this change. It lets you query unstructured data—files, images, and text—directly using SQL enhanced with",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-intelligence-guide-setup-optimization/",
       "section": "articles",
       "title": "Snowflake Intelligence Guide: Setup, Optimization & Real SQL Examples",
-      "summary": "I’ve spent the last few days working with Snowflake Intelligence, and I want to share what actually works—not just the marketing pitch. If you’re tired of being the bottleneck for&#8230;",
+      "summary": "I’ve spent the last few days working with Snowflake Intelligence, and I want to share what actually works—not just the marketing pitch. If you’re tired of being the bottleneck for",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/",
       "section": "articles",
       "title": "Snowflake Native dbt Integration: Complete 2025 Guide",
-      "summary": "Run dbt Core Directly in Snowflake Without Infrastructure Snowflake native dbt integration announced at Summit 2025 eliminates the need for separate containers or VMs to run dbt Core. Data teams&#8230;",
+      "summary": "Run dbt Core Directly in Snowflake Without Infrastructure Snowflake native dbt integration announced at Summit 2025 eliminates the need for separate containers or VMs to run dbt Core. Data teams",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/salesforce-copilot-custom-action-guide/",
       "section": "articles",
       "title": "Your First Salesforce Copilot Action : A 5-Step Guide",
-      "summary": "The era of AI in CRM is here, and its name is Salesforce Copilot. It’s more than just a chatbot that answers questions; in fact, it’s an intelligent assistant designed&#8230;",
+      "summary": "The era of AI in CRM is here, and its name is Salesforce Copilot. It’s more than just a chatbot that answers questions; in fact, it’s an intelligent assistant designed",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-databricks-ai-agent-gpt5-guide/",
       "section": "articles",
       "title": "Build a Databricks AI Agent with GPT-5",
-      "summary": "The age of AI chatbots is evolving into the era of AI doers. Instead of just answering questions, modern AI can now execute tasks, interact with systems, and solve multi-step&#8230;",
+      "summary": "The age of AI chatbots is evolving into the era of AI doers. Instead of just answering questions, modern AI can now execute tasks, interact with systems, and solve multi-step",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/salesforce-agentforce-complete-guide-2025/",
       "section": "articles",
       "title": "Salesforce Agentforce Explained: Features, Use Cases and How to Start",
-      "summary": "This post explains what Salesforce Agentforce is, the main features (the xGen Sales and xLAM models, Agent Builder and the Data Cloud connection), typical use cases, and the steps for&#8230;",
+      "summary": "This post explains what Salesforce Agentforce is, the main features (the xGen Sales and xLAM models, Agent Builder and the Data Cloud connection), typical use cases, and the steps for",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-unique-aggregations-hidden-functions/",
       "section": "articles",
       "title": "Snowflake’s Unique Aggregation Functions You Need to Know",
-      "summary": "The first time I ran APPROX_TOP_K on a 2-billion-row events table, the query finished in under four seconds. The equivalent GROUP BY / ORDER BY / LIMIT had been timing&#8230;",
+      "summary": "The first time I ran APPROX_TOP_K on a 2-billion-row events table, the query finished in under four seconds. The equivalent GROUP BY / ORDER BY / LIMIT had been timing",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-dynamic-tables-complete-guide-2025/",
       "section": "articles",
       "title": "Snowflake Dynamic Tables: Complete 2025 Guide & Examples",
-      "summary": "Revolutionary Declarative Data Pipelines That Transform ETL In 2025, Snowflake Dynamic Tables have become the most powerful way to build automated data pipelines. This comprehensive guide covers everything from…",
+      "summary": "Revolutionary Declarative Data Pipelines That Transform ETL In 2025, Snowflake Dynamic Tables have become the most powerful way to build automated data pipelines. This comprehensive guide covers everything from target",
       "author": "Sainath Reddy"
     },
     {
@@ -985,112 +946,112 @@
       "url": "https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/",
       "section": "articles",
       "title": "Open Semantic Interchange (OSI) Explained for Data Teams",
-      "summary": "Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the&#8230;",
+      "summary": "Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/synapse-to-fabric-migration-adx-eventhouse-guide/",
       "section": "articles",
       "title": "Synapse to Fabric: Your ADX Migration Guide 2025",
-      "summary": "The clock is ticking for Azure Synapse Data Explorer (ADX). With its retirement announced, a strategic Synapse to Fabric migration is now a critical task for data teams. This move&#8230;",
+      "summary": "The clock is ticking for Azure Synapse Data Explorer (ADX). With its retirement announced, a strategic Synapse to Fabric migration is now a critical task for data teams. This move",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-snowflake-cortex-ai-agent-guide/",
       "section": "articles",
       "title": "Cortex Agents 2026: Build AI Bots with Snowflake",
-      "summary": "The world of data analytics is changing. For years, accessing insights required writing complex SQL queries. However, the industry is now shifting towards a more intuitive, conversational approach. At the&#8230;",
+      "summary": "The world of data analytics is changing. For years, accessing insights required writing complex SQL queries. However, the industry is now shifting towards a more intuitive, conversational approach. At the",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/mastering-real-time-etl-with-google-cloud-dataflow/",
       "section": "articles",
       "title": "Mastering Real-Time ETL with Google Cloud Dataflow: A Comprehensive Tutorial",
-      "summary": "In the fast-paced world of data engineering, mastering real-time ETL with Google Cloud Dataflow is a game-changer for businesses needing instant insights. Extract, Transform, Load (ETL) processes are evolving from&#8230;",
+      "summary": "In the fast-paced world of data engineering, mastering real-time ETL with Google Cloud Dataflow is a game-changer for businesses needing instant insights. Extract, Transform, Load (ETL) processes are evolving from",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/",
       "section": "articles",
       "title": "Star Schema vs Snowflake Schema:Key Differences & Use Cases",
-      "summary": "In the realm of data warehousing, choosing the right schema design is crucial for efficient data management, querying, and analysis. Two of the most popular multidimensional schemas are the star&#8230;",
+      "summary": "In the realm of data warehousing, choosing the right schema design is crucial for efficient data management, querying, and analysis. Two of the most popular multidimensional schemas are the star",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-pipelines-python/",
       "section": "articles",
       "title": "Mastering Python Data Pipelines: Extract from APIs & Databases, Load to S3 & Snowflake",
-      "summary": "Introduction to Data Pipelines in Python In today’s data-driven world, creating robust data pipelines solutions is essential for businesses to handle large volumes of information efficiently. Whether you’re pulling…",
+      "summary": "Introduction to Data Pipelines in Python In today’s data-driven world, creating robust data pipelines solutions is essential for businesses to handle large volumes of information efficiently. Whether you’re pulling data",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-financial-services/",
       "section": "articles",
       "title": "Snowflake Cortex AI for Financial Services: What It Includes and Where It Fits",
-      "summary": "This post summarizes what Snowflake announced as Cortex AI for Financial Services, the four main pieces it includes, and the finance use cases Snowflake positions it for. It is for&#8230;",
+      "summary": "This post summarizes what Snowflake announced as Cortex AI for Financial Services, the four main pieces it includes, and the finance use cases Snowflake positions it for. It is for",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/",
       "section": "articles",
       "title": "Snowflake Data Science Agent: Automate ML Workflows 2025",
-      "summary": "The 60–80% Problem Killing Data Science Productivity Data science productivity is being crushed by the 60–80% problem. Despite powerful platforms like Snowflake and cutting-edge ML tools, data scientists still…",
+      "summary": "The 60–80% Problem Killing Data Science Productivity Data science productivity is being crushed by the 60–80% problem. Despite powerful platforms like Snowflake and cutting-edge ML tools, data scientists still spend",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/",
       "section": "articles",
       "title": "5 Advanced Techniques for Optimizing Snowflake MERGE Queries",
-      "summary": "Snowflake MERGE statements are powerful tools for upserting data, but poor optimization can lead to massive performance bottlenecks. If your MERGE queries are taking hours instead of minutes, you’re not&#8230;",
+      "summary": "Snowflake MERGE statements are powerful tools for upserting data, but poor optimization can lead to massive performance bottlenecks. If your MERGE queries are taking hours instead of minutes, you’re not",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/querying-data-in-snowflake/",
       "section": "articles",
       "title": "Querying data in snowflake: A Guide to JSON and Time Travel",
-      "summary": "In Part 1 of our guide, we explored Snowflake’s unique architecture, and in Part 2, we learned how to load data. Now comes the most important part: turning that raw&#8230;",
+      "summary": "In Part 1 of our guide, we explored Snowflake’s unique architecture, and in Part 2, we learned how to load data. Now comes the most important part: turning that raw",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/load-data-into-snowflake/",
       "section": "articles",
       "title": "How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format",
-      "summary": "In Part 1 of our guide, we covered the revolutionary architecture of Snowflake. Now, it’s time to get hands-on. A data platform is only as good as the data within it, so understanding&#8230;",
+      "summary": "In Part 1 of our guide, we covered the revolutionary architecture of Snowflake. Now, it’s time to get hands-on. A data platform is only as good as the data within it, so understanding",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/",
       "section": "articles",
       "title": "AWS Data Pipeline Cost Optimization Strategies",
-      "summary": "Building a powerful data pipeline on AWS is one thing. Building one that doesn’t burn a hole in your company’s budget is another. As data volumes grow, the costs associated&#8230;",
+      "summary": "Building a powerful data pipeline on AWS is one thing. Building one that doesn’t burn a hole in your company’s budget is another. As data volumes grow, the costs associated",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/automated-etl-airflow-python/",
       "section": "articles",
       "title": "Automated ETL with Airflow and Python: A Practical Guide",
-      "summary": "In the world of data, consistency is king. Manually running scripts to fetch and process data is not just tedious; it’s prone to errors, delays, and gaps in your analytics&#8230;.",
+      "summary": "In the world of data, consistency is king. Manually running scripts to fetch and process data is not just tedious; it’s prone to errors, delays, and gaps in your analytics .",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/",
       "section": "articles",
       "title": "Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide",
-      "summary": "For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have&#8230;",
+      "summary": "For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/",
       "section": "articles",
       "title": "Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide",
-      "summary": "For data engineers, the dream is to build pipelines that are robust, scalable, and cost-effective. For years, this meant managing complex clusters and servers. But with the power of the cloud,&#8230;",
+      "summary": "For data engineers, the dream is to build pipelines that are robust, scalable, and cost-effective. For years, this meant managing complex clusters and servers. But with the power of the cloud,",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/",
       "section": "articles",
       "title": "Structuring dbt Projects in Snowflake: The Definitive Guide",
-      "summary": "If you’ve ever inherited a dbt project, you know there are two kinds: the clean, logical, and easy-to-navigate project, and the other kind—a tangled mess of models that makes you&#8230;",
+      "summary": "If you’ve ever inherited a dbt project, you know there are two kinds: the clean, logical, and easy-to-navigate project, and the other kind—a tangled mess of models that makes you",
       "author": "Sainath Reddy"
     },
     {
@@ -1174,7 +1135,7 @@
       "url": "https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/",
       "section": "articles",
       "title": "Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack",
-      "summary": "For a Snowflake and dbt stack, the orchestrator decision is less about scheduling cron and more about assets, backfills, observability and who operates it. A practitioner&#x27;s comparison of Airflow, Dagster and…",
+      "summary": "For a Snowflake and dbt stack, the orchestrator decision is less about scheduling cron and more about assets, backfills, observability and who operates it. A practitioner's comparison of Airflow, Dagster and Prefect,…",
       "author": "Sainath Reddy"
     },
     {
@@ -1286,7 +1247,7 @@
       "url": "https://dataengineerhub.blog/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/",
       "section": "articles",
       "title": "Cortex Analyst Evaluation: How to Test Accuracy Before Business Users Trust It",
-      "summary": "A demo question answered correctly proves almost nothing. Here is a practitioner&#x27;s evaluation harness for Cortex Analyst: a golden question set, execution-based scoring, failure taxonomy, and release gates for…",
+      "summary": "A demo question answered correctly proves almost nothing. Here is a practitioner's evaluation harness for Cortex Analyst: a golden question set, execution-based scoring, failure taxonomy, and release gates for semantic…",
       "author": "Sainath Reddy"
     },
     {
@@ -1384,7 +1345,7 @@
       "url": "https://dataengineerhub.blog/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/",
       "section": "articles",
       "title": "DPDP Act for Data Engineers in India: Consent, Purpose and Erasure Design",
-      "summary": "India&#x27;s DPDP Act turns privacy into pipeline requirements: lawful purpose, consent artefacts, retention limits, and erasure that actually propagates. What data engineers must build, in warehouse terms, before legal…",
+      "summary": "India's DPDP Act turns privacy into pipeline requirements: lawful purpose, consent artefacts, retention limits, and erasure that actually propagates. What data engineers must build, in warehouse terms, before legal asks.",
       "author": "Sainath Reddy"
     },
     {
@@ -1419,7 +1380,7 @@
       "url": "https://dataengineerhub.blog/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/",
       "section": "articles",
       "title": "Requirements Discovery for Data Projects: A Forward-Deployed Playbook",
-      "summary": "Most data projects fail before the first model is built, in requirements nobody pinned down. A practitioner&#x27;s discovery playbook: the questions that surface grain, definitions, freshness and acceptance criteria…",
+      "summary": "Most data projects fail before the first model is built, in requirements nobody pinned down. A practitioner's discovery playbook: the questions that surface grain, definitions, freshness and acceptance criteria before…",
       "author": "Sainath Reddy"
     },
     {
@@ -1433,7 +1394,7 @@
       "url": "https://dataengineerhub.blog/articles/semantic-layer-vs-power-bi-dataset-metric-governance/",
       "section": "articles",
       "title": "Semantic Layer vs Power BI Semantic Model: Where Should Metric Definitions Live?",
-      "summary": "Power BI semantic models and warehouse semantic layers both claim to be the single source of metric truth. A practitioner&#x27;s decision framework for where definitions live, what duplication costs, and how to run both…",
+      "summary": "Power BI semantic models and warehouse semantic layers both claim to be the single source of metric truth. A practitioner's decision framework for where definitions live, what duplication costs, and how to run both…",
       "author": "Sainath Reddy"
     },
     {
@@ -1482,7 +1443,7 @@
       "url": "https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/",
       "section": "articles",
       "title": "SQL Join Types Beyond Inner and Left: Anti Joins, Semi Joins and Cross Joins",
-      "summary": "Inner and left joins are not the whole toolbox. Semi joins filter without duplicating, anti joins find what&#x27;s missing, and cross joins generate combinations. Patterns, NULL traps and when each is correct.",
+      "summary": "Inner and left joins are not the whole toolbox. Semi joins filter without duplicating, anti joins find what's missing, and cross joins generate combinations. Patterns, NULL traps and when each is correct.",
       "author": "Sainath Reddy"
     },
     {
@@ -1867,7 +1828,7 @@
       "url": "https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/",
       "section": "articles",
       "title": "Snowpark vs SQL on Snowflake: A Practical Decision Guide",
-      "summary": "Snowpark and SQL both run inside Snowflake, but they suit different work. Here is a practitioner&#x27;s decision guide covering joins, procedural logic, UDFs, ML, testing, cost and team skills.",
+      "summary": "Snowpark and SQL both run inside Snowflake, but they suit different work. Here is a practitioner's decision guide covering joins, procedural logic, UDFs, ML, testing, cost and team skills.",
       "author": "Sainath Reddy"
     },
     {
@@ -1993,7 +1954,7 @@
       "url": "https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/",
       "section": "articles",
       "title": "Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins",
-      "summary": "Declarative pipelines say what the data should look like; imperative pipelines say exactly what to do, step by step. How to split work between dbt&#x27;s declarative models and Airflow&#x27;s imperative orchestration so…",
+      "summary": "Declarative pipelines say what the data should look like; imperative pipelines say exactly what to do, step by step. How to split work between dbt's declarative models and Airflow's imperative orchestration so retries,…",
       "author": "Sainath Reddy"
     },
     {
@@ -2007,7 +1968,7 @@
       "url": "https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/",
       "section": "articles",
       "title": "Entity-Centric Modeling (ECM) vs Star Schema with dbt",
-      "summary": "Entity-centric modeling builds one wide, historised table per entity such as customer or account. A star schema splits facts and dimensions by process. A dbt practitioner&#x27;s comparison: grain, history, joins, tests…",
+      "summary": "Entity-centric modeling builds one wide, historised table per entity such as customer or account. A star schema splits facts and dimensions by process. A dbt practitioner's comparison: grain, history, joins, tests and…",
       "author": "Sainath Reddy"
     },
     {
@@ -2063,7 +2024,7 @@
       "url": "https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/",
       "section": "articles",
       "title": "The Modern Open Declarative Data Stack, Judged From a Snowflake Team's Seat",
-      "summary": "Open table formats, declarative transformation, semantic layers, and portable SQL promise freedom from lock-in. A Snowflake team&#x27;s honest framework for adopting the open declarative stack piece by piece — where it…",
+      "summary": "Open table formats, declarative transformation, semantic layers, and portable SQL promise freedom from lock-in. A Snowflake team's honest framework for adopting the open declarative stack piece by piece — where it pays,…",
       "author": "Sainath Reddy"
     },
     {
@@ -2133,7 +2094,7 @@
       "url": "https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/",
       "section": "articles",
       "title": "The Data Engineering Lifecycle, End to End",
-      "summary": "Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner&#x27;s map of the data engineering lifecycle and where projects actually…",
+      "summary": "Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner's map of the data engineering lifecycle and where projects actually fail.",
       "author": "Sainath Reddy"
     },
     {
@@ -2182,7 +2143,7 @@
       "url": "https://dataengineerhub.blog/articles/relational-model-explained/",
       "section": "articles",
       "title": "The Relational Model Explained: Tables, Keys and Why It Still Runs Data",
-      "summary": "The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd&#x27;s 1970 idea.",
+      "summary": "The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd's 1970 idea.",
       "author": "Sainath Reddy"
     },
     {
@@ -2330,6 +2291,13 @@
       "section": "articles",
       "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",
       "summary": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/",
+      "section": "articles",
+      "title": "Data Stack Weekly #2: Inventory Is Not Authority",
+      "summary": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the…",
       "author": "Sainath Reddy"
     },
     {

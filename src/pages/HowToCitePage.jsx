@@ -88,9 +88,8 @@ const HowToCitePage = () => (
 
         <Section id="cite-author" title="Who you are citing">
           <p className="text-[16px] leading-relaxed text-ink-body">
-            <Link to="/about" className={linkClass}>{AUTHOR_ENTITY.name}</Link>, {AUTHOR_ENTITY.role} ({AUTHOR_ENTITY.location}).
-            {' '}{AUTHOR_ENTITY.timeline.map((t) => `${t.company}, ${t.period}`).join(' · ')}.
-            {' '}Certifications earned: {AUTHOR_ENTITY.certifications.map((c) => `${c.name} (${c.earned})`).join('; ')}.
+            <Link to="/about" className={linkClass}>{AUTHOR_ENTITY.name}</Link> is a data engineer
+            and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL and Airflow.
           </p>
           <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
             Production basis: Snowflake, dbt, SQL and Airflow. Python API ingestion and AWS are

@@ -45,7 +45,7 @@ DataEngineer Hub is written by Sainath Reddy, a data engineer working in product
 - [Author LinkedIn Profile](https://www.linkedin.com/in/sainathreddypogaku/): Professional experience and credentials
 - [About & Contact Page](${SITE_URL}/about/): Contact details and platform overview
 
-Author entity (dated, checkable): ${authorEntitySummary()}
+Author: ${authorEntitySummary()}
 
 ## Core Topic Areas
 

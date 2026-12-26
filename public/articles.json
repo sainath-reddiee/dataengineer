@@ -6,49 +6,10 @@
   "articlesWithExplicitTakeaways": 253,
   "author": {
     "name": "Sainath Reddy",
-    "role": "Data Engineer at Anblicks",
+    "role": "Data engineer · Founder, DataEngineer Hub",
     "url": "https://dataengineerhub.blog/about/",
     "sameAs": [
       "https://www.linkedin.com/in/sainathreddypogaku/"
-    ],
-    "timeline": [
-      {
-        "period": "Oct 2025 – Present",
-        "role": "Engineer III – Data & AI",
-        "company": "Anblicks"
-      },
-      {
-        "period": "Jun 2025 – Oct 2025",
-        "role": "Senior Data Engineer",
-        "company": "Relanto"
-      },
-      {
-        "period": "Oct 2021 – Jun 2025",
-        "role": "Data Engineer",
-        "company": "Cognizant (client: The Hartford)"
-      }
-    ],
-    "certifications": [
-      {
-        "name": "SnowPro Core",
-        "issuer": "Snowflake",
-        "earned": "Sep 2024"
-      },
-      {
-        "name": "SnowPro Specialty: Generative AI",
-        "issuer": "Snowflake",
-        "earned": "2026"
-      },
-      {
-        "name": "AWS Certified Solutions Architect – Associate",
-        "issuer": "Amazon Web Services",
-        "earned": "Sep 2023"
-      },
-      {
-        "name": "AWS Certified Cloud Practitioner",
-        "issuer": "Amazon Web Services",
-        "earned": "Dec 2022"
-      }
     ]
   },
   "howToCite": "https://dataengineerhub.blog/how-to-cite/",

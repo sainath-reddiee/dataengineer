@@ -29,8 +29,7 @@ function main() {
     countsBySection: counts,
     author: {
       name: AUTHOR_ENTITY.name, role: AUTHOR_ENTITY.role, url: AUTHOR_ENTITY.url,
-      sameAs: AUTHOR_ENTITY.sameAs, timeline: AUTHOR_ENTITY.timeline,
-      certifications: AUTHOR_ENTITY.certifications, expertise: AUTHOR_ENTITY.expertise,
+      sameAs: AUTHOR_ENTITY.sameAs, timeline: AUTHOR_ENTITY.timeline, expertise: AUTHOR_ENTITY.expertise,
     },
     howToCite: HOW_TO_CITE_URL,
     articlesCatalog: ARTICLES_CATALOG_URL,

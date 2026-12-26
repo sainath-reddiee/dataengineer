@@ -19,7 +19,7 @@ const OWNER_SLUGS = new Set([
 
 export const OWNER_DISPLAY_NAME = 'Sainath Reddy';
 export const OWNER_BADGE_LABEL = 'Founder & Data Engineer';
-export const OWNER_ROLE = 'Data Engineer at Anblicks';
+export const OWNER_ROLE = 'Data engineer · Founder, DataEngineer Hub';
 export const OWNER_PROFILE_PATH = '/about/';
 // Canonical owner photo — same Gravatar asset as /about/. Seed/WP author
 // embeds carry empty avatar_urls, so article bylines must fall back to this
@@ -60,11 +60,11 @@ export function contributorRole(person = {}, fallback = 'Guest Contributor') {
 // React AuthorBioCard and the SSG static block both render from this model
 // with the .author-card* classes in src/index.css, so the two surfaces can
 // never drift into different boxes again.
-export const OWNER_CARD_ROLE_LINE = 'Founder & Data Engineer · Anblicks';
+export const OWNER_CARD_ROLE_LINE = 'Founder & Data Engineer';
 
 export function ownerCardBio(year = new Date().getFullYear()) {
   const yoe = Math.max(5, year - 2021);
-  return `${yoe}+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024; SnowPro Generative AI earned 2026. Guides written up from real pipelines, incidents and cost surprises.`;
+  return `${yoe}+ years on Snowflake, dbt and Airflow in production. Guides written up from real pipelines, incidents and cost surprises.`;
 }
 
 function safeCardUrl(value) {

@@ -8,7 +8,6 @@
 // SITE CONFIGURATION
 // ============================================================================
 
-import { AUTHOR_ENTITY } from './authorEntity.js';
 
 export const YOE = Math.max(5, new Date().getFullYear() - 2021);
 
@@ -18,7 +17,7 @@ export const SITE_CONFIG = {
   description: 'Guides, tools, concepts and practice for Snowflake, dbt, Airflow, Spark, Kafka and AWS — explained the way they behave on a real pipeline, not in vendor documentation.',
   author: {
     name: 'Sainath Reddy',
-    role: 'Data Engineer at Anblicks',
+    role: 'Data engineer · Founder, DataEngineer Hub',
     experience: `${YOE}+ years`,
     url: 'https://dataengineerhub.blog/about',
     sameAs: [
@@ -117,21 +116,8 @@ export function getPersonSchema() {
     url: SITE_CONFIG.author.url,
     image: `${SITE_CONFIG.url}/logo.png`,
     jobTitle: 'Data Engineer',
-    worksFor: {
-      '@type': 'Organization',
-      name: 'Anblicks',
-    },
-    // Dated credentials from the author-entity single source; earned
-    // dates only, no validity/expiry claim.
-    hasCredential: AUTHOR_ENTITY.certifications.map((c) => ({
-      '@type': 'EducationalOccupationalCredential',
-      name: c.name,
-      credentialCategory: 'Professional Certification',
-      recognizedBy: { '@type': 'Organization', name: c.issuer },
-      description: `Earned ${c.earned}`,
-    })),
-    // No alumniOf: past employers are employment history (About prose),
-    // not education, and no education is published on the site.
+    // No worksFor/hasCredential/alumniOf: public author line is a concise
+    // practitioner statement, not an employer/certification dump.
     sameAs: SITE_CONFIG.author.sameAs,
     hasOccupation: {
       '@type': 'Occupation',
@@ -151,7 +137,7 @@ export function getPersonSchema() {
       'ETL/ELT Pipelines',
       'Data Warehousing',
     ],
-    description: `Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026. Founder of DataEngineer Hub and Data Stack Weekly.`,
+    description: 'Data engineer and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL and Airflow.',
   };
 }
 

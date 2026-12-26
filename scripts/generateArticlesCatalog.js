@@ -65,8 +65,6 @@ function main() {
       role: AUTHOR_ENTITY.role,
       url: AUTHOR_ENTITY.url,
       sameAs: AUTHOR_ENTITY.sameAs,
-      timeline: AUTHOR_ENTITY.timeline,
-      certifications: AUTHOR_ENTITY.certifications,
     },
     howToCite: HOW_TO_CITE_URL,
     citationRules: CITATION_RULES,

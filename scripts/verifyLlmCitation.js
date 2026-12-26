@@ -3,7 +3,7 @@
 // URL total (single-source catalog + sitemap static list, both carrying
 // /how-to-cite); articles.json count == catalog article detail count and
 // every article URL is in the sitemap; citation surfaces cross-linked;
-// author entity dated on every surface that names the author.
+// author line concise practitioner statement, no employer/cert dump.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -20,7 +20,7 @@ const articleDetail = catalog.filter((e) => e.section === 'articles').length - 1
 
 const llms = pub('llms.txt');
 check(llms.includes(`${total.toLocaleString('en-US')} indexable pages`), `llms.txt total == catalog (${total})`);
-for (const needle of ['/how-to-cite/', '/articles.json', 'Do not invent paths', 'SnowPro Core (Sep 2024)', 'Anblicks (Oct 2025']) {
+for (const needle of ['/how-to-cite/', '/articles.json', 'Do not invent paths', 'founder of DataEngineer Hub']) {
   check(llms.includes(needle), `llms.txt contains ${needle}`);
 }
 
@@ -32,7 +32,8 @@ const llmSitemap = JSON.parse(pub('llm-sitemap.json'));
 check(llmSitemap.totalPages === total, `llm-sitemap totalPages == catalog (${total})`);
 check(llmSitemap.pages.length === total, 'llm-sitemap pages[] length == totalPages');
 check(llmSitemap.howToCite === 'https://dataengineerhub.blog/how-to-cite/', 'llm-sitemap howToCite');
-check(llmSitemap.author?.certifications?.length === 4 && llmSitemap.author?.timeline?.length === 3, 'llm-sitemap author entity dated (3 roles, 4 certs)');
+check(!llmSitemap.author?.certifications && !llmSitemap.author?.timeline && /Founder/.test(llmSitemap.author?.role || ''), 'llm-sitemap author concise, no timeline/cert dump');
+check(!/Anblicks|Relanto|Cognizant|Hartford/.test(llms), 'llms.txt no employer/client dump');
 check(llmSitemap.pages.some((p) => p.url === 'https://dataengineerhub.blog/how-to-cite/'), 'llm-sitemap lists /how-to-cite/');
 
 // Sitemap children total + membership

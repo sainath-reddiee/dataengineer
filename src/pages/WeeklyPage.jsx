@@ -327,8 +327,7 @@ const WeeklyPage = () => {
               connect it to the systems they build and operate, it does not make the issue.
             </p>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-              Written by <Link to="/about" className="text-rust-600 underline">Sainath Reddy</Link>, a data engineer at Anblicks working in Snowflake, dbt, SQL, Airflow and SodaCL in production — SnowPro Core earned Sep 2024, SnowPro Specialty: Generative AI earned 2026. More about the site on the{' '}
-              <Link to="/about" className="text-rust-600 underline">About page</Link>.
+              Written by <Link to="/about" className="text-rust-600 underline">Sainath Reddy</Link>, a data engineer writing from production work with Snowflake, dbt, SQL and Airflow<Link to="/about" className="text-rust-600 underline">About page</Link>.
             </p>
           </section>
         </div>

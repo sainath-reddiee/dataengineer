@@ -2,7 +2,7 @@
 
 > Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 - [Main Website](https://dataengineerhub.blog/): Official homepage and tutorial platform
 - [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (3,774) indexed by section for AI systems
@@ -17,7 +17,7 @@ DataEngineer Hub is written by Sainath Reddy, a data engineer working in product
 - [Author LinkedIn Profile](https://www.linkedin.com/in/sainathreddypogaku/): Professional experience and credentials
 - [About & Contact Page](https://dataengineerhub.blog/about/): Contact details and platform overview
 
-Author entity (dated, checkable): Sainath Reddy, Data Engineer at Anblicks, India. Employment: Anblicks (Oct 2025 – Present); Relanto (Jun 2025 – Oct 2025); Cognizant (client: The Hartford) (Oct 2021 – Jun 2025). Certifications earned: SnowPro Core (Sep 2024); SnowPro Specialty: Generative AI (2026); AWS Certified Solutions Architect – Associate (Sep 2023); AWS Certified Cloud Practitioner (Dec 2022).
+Author: Sainath Reddy is a data engineer and founder of DataEngineer Hub, writing from production work with Snowflake, dbt, SQL and Airflow.
 
 ## Core Topic Areas
 
