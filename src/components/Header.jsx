@@ -282,15 +282,43 @@ const Header = () => {
   const menuScrollRef = useRef(null);
   useEffect(() => {
     if (!isMenuOpen) return undefined;
-    menuScrollRef.current = { y: window.scrollY, path: currentPath };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const y = window.scrollY;
+    menuScrollRef.current = { y, path: currentPath };
+    // iOS Safari ignores body overflow:hidden for background scroll:
+    // pin the body at the current offset (fixed + negative top) so
+    // the page behind cannot move, then restore the exact place.
+    const body = document.body;
+    const root = document.documentElement;
+    const prev = {
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      rootOverflow: root.style.overflow,
+      rootOverscroll: root.style.overscrollBehavior,
+    };
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    root.style.overflow = 'hidden';
+    root.style.overscrollBehavior = 'none';
     return () => {
-      document.body.style.overflow = prev;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.position = prev.bodyPosition;
+      body.style.top = prev.bodyTop;
+      body.style.left = prev.bodyLeft;
+      body.style.right = prev.bodyRight;
+      body.style.width = prev.bodyWidth;
+      root.style.overflow = prev.rootOverflow;
+      root.style.overscrollBehavior = prev.rootOverscroll;
       const saved = menuScrollRef.current;
       menuScrollRef.current = null;
-      if (saved && saved.path === window.location.pathname
-        && Math.abs(window.scrollY - saved.y) > 1) {
+      if (saved && saved.path === window.location.pathname) {
         window.scrollTo(0, saved.y);
       }
     };
@@ -402,7 +430,7 @@ const Header = () => {
       }}
       style={{ borderColor: 'var(--deh-header-border)' }}
       className={`sticky top-0 z-40 border-b bg-paper transition-transform duration-[180ms] ease-out motion-reduce:transition-none ${
-        headerHidden ? 'pointer-events-none -translate-y-full' : 'translate-y-0'
+        headerHidden && !isMenuOpen ? 'pointer-events-none -translate-y-full' : 'translate-y-0'
       } ${
         headerElevated && !headerHidden
           ? 'shadow-[0_8px_24px_rgba(27,26,23,0.10)]'
@@ -663,13 +691,32 @@ const Header = () => {
           Search first, dark Weekly card, Articles featured tile, then
           the 2-column section tiles, site rows, coffee at the end. */}
       {isMenuOpen && createPortal(
-        <div
-          id="mobile-menu"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-          className="fixed inset-x-0 bottom-[var(--deh-consent-h,0px)] top-14 z-[45] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper shadow-[0_24px_48px_rgba(27,26,23,0.18)] lg:hidden"
-        >
+        <div className="fixed inset-0 z-[90] lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={closeMenu}
+            className="absolute inset-0 h-full w-full cursor-default bg-[rgba(27,26,23,0.45)]"
+          />
+          <div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="absolute inset-x-0 bottom-[var(--deh-consent-h,0px)] top-0 overflow-y-auto overscroll-contain bg-paper shadow-[0_24px_48px_rgba(27,26,23,0.18)] [touch-action:pan-y] [-webkit-overflow-scrolling:touch]"
+          >
+          <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-paper-500 bg-paper px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6">
+            <span className="font-serif text-[17px] font-semibold text-ink">Menu</span>
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close menu"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-3 text-[15px] font-semibold text-ink transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+            >
+              <X className="h-6 w-6" aria-hidden="true" />
+              Close
+            </button>
+          </div>
           <div className="mx-auto deh-frame px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6">
             <button
               type="button"
@@ -772,6 +819,7 @@ const Header = () => {
                 onBeforeOpen={closeMenu}
               />
             </div>
+          </div>
           </div>
         </div>,
         document.body

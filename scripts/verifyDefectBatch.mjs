@@ -18,8 +18,12 @@ const cost = read('src/pages/CostCalculatorPage.jsx');
 check(/role="switch"\s+aria-checked=\{checked\}\s+aria-label=\{label\}/.test(cost),
   'CostCalculatorPage Toggle is role=switch with aria-checked + label');
 const header = read('src/components/Header.jsx');
-check(/createPortal\(/.test(header) && /id="mobile-menu"[\s\S]{0,400}fixed inset-x-0/.test(header),
+check(/createPortal\(/.test(header) && /id="mobile-menu"[\s\S]{0,400}absolute inset-x-0/.test(header),
   'mobile menu is a fixed viewport overlay portalled to body');
+check(/sticky top-0[\s\S]{0,600}min-h-11 min-w-11[\s\S]{0,300}Close/.test(header),
+  'mobile menu has visible sticky 44px Close at top');
+check(/body\.style\.position = 'fixed'/.test(header) && /overscroll-contain/.test(header),
+  'mobile menu iOS body scroll lock + internal scroll');
 check(/menuScrollRef/.test(header) && /window\.scrollTo\(0, saved\.y\)/.test(header),
   'mobile menu close restores opening scroll position');
 
