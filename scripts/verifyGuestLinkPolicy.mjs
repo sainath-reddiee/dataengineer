@@ -47,6 +47,8 @@ check('author-own-site sponsored nofollow',
 check('spam href removed, anchor text kept',
   !cleaned.includes('proaccess.me') && cleaned.includes('cheap premium accounts'));
 check('bare-url spam anchor dropped entirely', !cleaned.includes('bit.ly'));
+check('empty-anchor hidden external link stripped',
+  cleanGuestArticleLinks('<h2>Title <a href="https://gist.github.com/x/y#title"></a></h2>') === '<h2>Title </h2>');
 
 // --- unit: author card model drops spam website, keeps legit ---
 const spamCard = authorCardModel({ name: 'Guest One', website: 'https://proaccess.me', slug: 'guest-one' });

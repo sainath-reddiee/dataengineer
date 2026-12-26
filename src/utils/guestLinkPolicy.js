@@ -87,6 +87,9 @@ export function cleanGuestArticleLinks(html, { authorHost = '' } = {}) {
     (match, attrs, inner) => {
       const href = (attrs.match(/\bhref\s*=\s*(["'])([^"']*)\1/i) || [])[2];
       if (!href || !isExternalGuestHref(href)) return match;
+      // Empty-anchor external links are hidden insertions (e.g. heading
+      // permalink artifacts imported from a guest's own draft) — strip.
+      if (!inner.replace(/<[^>]+>/g, '').trim() && !/<img\b/i.test(inner)) return '';
       if (isSpamGuestUrl(href)) {
         const text = inner.replace(/<[^>]+>/g, '').trim();
         // Bare URL / host as anchor text is a pure promo insertion.
