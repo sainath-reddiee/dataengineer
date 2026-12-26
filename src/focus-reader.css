@@ -36,8 +36,21 @@ html.deh-reader-sans .deh-mag :is(.article-content,.article-body){
 @media (max-width:640px){
   .deh-mag :is(.article-content,.article-body){font-size:calc(var(--deh-reader-fs) - 1px)}
 }
-/* Detail surfaces share the measure where they use prose blocks */
-main :is(.prose,.u2-prose,.detail-prose){max-width:var(--deh-reader-measure)}
+/* Detail surfaces: Aa size/spacing/measure on prose blocks */
+main :is(.prose,.u2-prose,.detail-prose,.prose-deh,.deh-reading){
+  max-width:var(--deh-reader-measure);margin-inline:auto;
+}
+main :is(.prose,.u2-prose,.detail-prose,.prose-deh,.deh-reading) :is(p,li){
+  font-size:var(--deh-reader-fs);line-height:var(--deh-reader-lh);
+}
+html.deh-reader-sans main :is(.prose,.u2-prose,.detail-prose,.prose-deh,.deh-reading) :is(p,li){
+  font-family:var(--font-sans,-apple-system,"Segoe UI",sans-serif);
+}
+main h2{scroll-margin-top:96px}
+/* Focus also hides rails/strip/ds-mode */
+body.deh-focus :is(.ds-mode,.article-toc,[class*="toc-rail"],[class*="sponsor-rail"]){
+  opacity:0;pointer-events:none;
+}
 
 /* Progress hairline */
 .deh-reader-bar{position:fixed;inset:0 auto auto 0;height:3px;width:100%;z-index:80;pointer-events:none}

@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 
 const DETAIL_RE = /^\/(articles|how-to|compare|concepts|glossary|cheatsheets|errors|reference|guides|announcements)\/[^/]+\/?$/;
 const STORE_KEY = 'deh-focus-reader';
-const DEFAULTS = { fs: 19, face: 'serif', lh: 1.78, measure: '64ch', page: 'light' };
+const DEFAULTS = { fs: 19, face: 'serif', lh: 1.78, measure: '64ch', page: 'site' };
 
 function loadSettings() {
   try {
@@ -38,6 +38,7 @@ export default function FocusReader() {
   const [title, setTitle] = useState('');
   const [progress, setProgress] = useState({ pct: 0, chapter: 0, minLeft: 0 });
   const headingsRef = useRef([]);
+  const wordsRef = useRef(0);
 
   // Apply settings as CSS vars + page theme. Sepia is a reader
   // page, not a site theme: it tints the article surface only
@@ -50,8 +51,12 @@ export default function FocusReader() {
     root.style.setProperty('--deh-reader-measure', settings.measure);
     root.classList.toggle('deh-reader-sans', settings.face === 'sans');
     root.classList.toggle('deh-reader-sepia', settings.page === 'sepia');
-    if (settings.page === 'dark') root.classList.add('dark');
-    if (settings.page === 'light') root.classList.remove('dark');
+    // Page default 'site': never clobber the site theme. Only an
+    // explicit reader choice touches dark, synced to deh-theme.
+    if (settings.page === 'dark' || settings.page === 'light') {
+      root.classList.toggle('dark', settings.page === 'dark');
+      try { localStorage.setItem('deh-theme', settings.page); } catch { /* private */ }
+    }
     try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch { /* private */ }
     return () => {
       root.classList.remove('deh-reader-sans', 'deh-reader-sepia');
@@ -64,6 +69,7 @@ export default function FocusReader() {
   }, [focus, isDetail]);
 
   // Chapters + progress, resilient to hydration body swaps.
+  useEffect(() => { setDrawer(false); setAa(false); setFocus(false); }, [pathname]);
   useEffect(() => {
     if (!isDetail) return undefined;
     let raf = 0;
@@ -74,6 +80,7 @@ export default function FocusReader() {
         .replace(/^Chapter \d+(?: of \d+)?\s*/i, ''));
       const key = texts.join('|');
       headingsRef.current = heads;
+      wordsRef.current = (document.querySelector('.article-content, main')?.textContent || '').split(/\s+/).length;
       if (key === lastScanKey) return;
       lastScanKey = key;
       setChapters(texts);
@@ -86,8 +93,7 @@ export default function FocusReader() {
       const heads = headingsRef.current;
       let cur = 0;
       heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-      const words = (document.querySelector('.article-content, main')?.textContent || '')
-        .split(/\s+/).length;
+      const words = wordsRef.current;
       const mins = Math.max(1, Math.round(words / 210));
       const next = {
         pct: Math.round(p * 100),
