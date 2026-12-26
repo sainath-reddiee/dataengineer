@@ -1520,13 +1520,18 @@ const ArticlePage = () => {
                   still apply, and links to the sponsor are marked as sponsored.
                 </p>
               )}
-              {!isAnnouncement && !isSponsoredPost && guestPromo && (
-                <p className="border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">Guest post</span>{' '}
-                  Written by {authorDisplayName}. It links to {guestPromo}, the author&apos;s own site, and those links are marked as sponsored. Our{' '}
-                  <Link to="/editorial-standards" className="text-rust-600 underline decoration-rust-200 underline-offset-2">editorial standards</Link>{' '}
-                  still apply.
-                </p>
+              {!isAnnouncement && !isSponsoredPost && !isOwner && (
+                <details className="guest-disclosure">
+                  <summary className="guest-disclosure-chip">
+                    <span>Guest editorial · unpaid</span>
+                    <span className="guest-disclosure-more">Disclosure</span>
+                  </summary>
+                  <p className="guest-disclosure-body">
+                    Written by {authorDisplayName}, a guest contributor — not paid for by the author or their employer, and reviewed against our{' '}
+                    <Link to="/editorial-standards" className="text-rust-600 underline decoration-rust-200 underline-offset-2">editorial standards</Link>
+                    {guestPromo ? <>. It links to {guestPromo}, the author&apos;s own site; those links are marked sponsored/nofollow as applicable and pass no ranking credit</> : <>. Links to the author&apos;s own site, where present, are marked sponsored/nofollow as applicable and pass no ranking credit</>}.
+                  </p>
+                </details>
               )}
 
               {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}

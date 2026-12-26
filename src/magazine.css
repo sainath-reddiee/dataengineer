@@ -530,3 +530,11 @@ html.dark .deh-mag :is(.article-content, .article-body) p.mag-lede { color: #EDE
   .deh-mag :is(.article-content, .article-body) > div > h2::before { color: #E4DED3; }
   .deh-mag :is(.article-content, .article-body) p.mag-lede::first-letter { color: #9C3A1A; }
 }
+
+/* Compact guest disclosure: visible chip, expandable full text (no-JS details). */
+.deh-mag .guest-disclosure{margin:1rem 0 0}
+.deh-mag .guest-disclosure-chip{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.45rem .8rem;border:1px solid var(--deh-rust,#B4441F);border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--deh-rust-text,#9C3A1A);cursor:pointer;list-style:none}
+.deh-mag .guest-disclosure-chip::-webkit-details-marker{display:none}
+.deh-mag .guest-disclosure-chip:focus-visible{outline:2px solid var(--deh-rust,#B4441F);outline-offset:2px}
+.deh-mag .guest-disclosure-more{text-decoration:underline;text-underline-offset:2px}
+.deh-mag .guest-disclosure-body{margin:.6rem 0 0;border-left:2px solid var(--deh-rust,#B4441F);background:var(--deh-paper-300,#F4F0E8);padding:.75rem 1rem;font-size:15px}
