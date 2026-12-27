@@ -1465,5 +1465,254 @@
       "inference latency"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "adaptive-warehouse",
+    "term": "Adaptive Warehouse",
+    "slug": "adaptive-warehouse",
+    "category": "cloud-platforms",
+    "shortDefinition": "An adaptive warehouse is a Snowflake warehouse type powered by Adaptive Compute that sizes and routes each query automatically, replacing warehouse size, multi-cluster, query acceleration, and suspend settings with a per-query performance ceiling and a throughput multiplier, billed per query.",
+    "practitionerIntro": "Warehouse tuning traditionally means guessing a size for a mixed workload, watching queues at peak, paying idle credits between bursts, and revisiting settings as dashboards multiply. Adaptive warehouses remove that guessing for eligible workloads: Snowflake inspects each query, allocates compute from an account-level pool, and bills for resources each query consumed. General availability began on AWS on 16 June 2026 in six regions, with select Azure and Google Cloud regions following, and Enterprise Edition or higher remains a requirement. Adoption still needs measurement, because per-query billing changes chargeback habits and a workload already perfectly sized on standard warehouses may gain little.",
+    "fullDefinition": "Adaptive Compute exposes a warehouse object with familiar grants, metering, and resource monitor behaviour, minus the sizing knobs. There is no WAREHOUSE_SIZE, no MAX_CLUSTER_COUNT, no Query Acceleration Service scale factor, and no auto-suspend or auto-resume policy to manage. Two properties replace those settings. `MAX_QUERY_PERFORMANCE_LEVEL` caps compute for any single query using t-shirt levels from XSMALL to X4LARGE, defaulting to XLARGE. `QUERY_THROUGHPUT_MULTIPLIER` scales burst capacity for concurrent work against a system-computed base, defaulting to 2, with 0 meaning unlimited throughput subject to available capacity.\n\n```sql\nCREATE ADAPTIVE WAREHOUSE analytics_adaptive_wh\n  WITH MAX_QUERY_PERFORMANCE_LEVEL = LARGE\n       QUERY_THROUGHPUT_MULTIPLIER = 4;\n\nGRANT USAGE ON WAREHOUSE analytics_adaptive_wh TO ROLE analyst_role;\n\n-- Convert an existing warehouse in place; running queries finish\n-- on existing compute while new queries use adaptive routing.\nALTER WAREHOUSE reporting_wh SET WAREHOUSE_TYPE = 'ADAPTIVE';\n\n-- Roll back through the same property when measurements disappoint.\nALTER WAREHOUSE reporting_wh SET WAREHOUSE_TYPE = 'STANDARD';\n```\n\nConversion is an online operation that keeps the warehouse name, grants, and chargeback identity, with Snowflake deriving starting property values from prior size, cluster count, query acceleration, and generation settings. Conversion limits matter during planning: X5LARGE and X6LARGE warehouses cannot convert, and neither can Snowpark-optimized or interactive warehouses. Region coverage also needs a live check, since availability expanded after the June 2026 launch footprint of Oregon, Ohio, Ireland, Frankfurt, Tokyo, and Sydney on AWS into additional Azure and Google Cloud regions.\n\n## Billing and cost attribution\n\nStandard warehouses bill for uptime at a size-based credit rate, including idle minutes before auto-suspend. Adaptive warehouses bill per query for compute and software resources consumed, rolling credits up to the warehouse for budgets and resource monitors. Per-query credit detail appears in `SNOWFLAKE.ACCOUNT_USAGE.QUERY_METERING_HISTORY`, which supports attribution by user, role, and query tag. FinOps reporting built on warehouse uptime math needs rework: idle-warehouse hunts matter less, while expensive query patterns, runaway dashboard refreshes, and performance ceilings matter more. Snowflake reported 1.2x better price-performance than Gen2 standard warehouses on a TPC-DS 10TB concurrency benchmark at GA, a vendor figure that warrants workload-specific validation rather than budget promises.\n\n## Choosing workloads for conversion\n\nBursty BI with mixed query sizes, shared analyst warehouses with unpredictable concurrency, and ETL warehouses alternating tiny checks with heavy merges fit adaptive routing well. Steady, saturated, single-size batch workloads often run efficiently on standard warehouses already, and latency-critical paths need ceiling settings tested against p95 query times rather than defaults. A disciplined trial converts one warehouse, compares credits and latency over representative weeks including month-end peaks, watches queueing through throughput settings, and keeps the rollback statement ready. Query tags per pipeline make attribution comparisons honest, because warehouse-level totals alone hide which workload changed behaviour.\n\n## Trial design and rollback criteria\n\nA credible adaptive trial fixes success criteria before conversion: credit change over comparable workload weeks, p50 and p95 latency for priority dashboards, queue time during peak concurrency, and failure or timeout rates for batch jobs. Query tags separate pipelines, dashboards, and ad hoc analysis so attribution survives the billing-model change. Conversion timing should avoid month-end close and major releases, because workload anomalies then contaminate comparison data. Rollback triggers deserve the same advance agreement, such as sustained latency regression on named dashboards or credit growth beyond a stated threshold after ceiling and multiplier tuning. Keeping one comparable standard warehouse for controlled reruns helps isolate whether differences come from adaptive routing or from data volume growth.\n\nCost governance adapts alongside routing. Resource monitors still cap warehouse credits, but investigation shifts from idle time toward query patterns: dashboard refresh frequency, full-table scans from BI tools, and performance ceilings set higher than latency needs justify. QUERY_METERING_HISTORY joined with QUERY_HISTORY on query identifiers attributes spend to users, roles, and tags, exposing expensive patterns that fixed-size billing previously hid inside uptime totals. Teams should publish ceiling and multiplier settings beside warehouse names in platform documentation, because those two numbers now carry the meaning size and cluster counts carried before, and on-call engineers need that translation during incidents.\n\nMigration sequencing usually starts with shared analyst warehouses, where mixed query sizes and idle gaps offer clearest gains, then expands toward ETL after attribution reporting matures. Warehouses serving strict latency service levels convert later, with ceilings tested against peak dashboard concurrency. Documentation updates should retire size-based runbook language, replacing resize instructions with ceiling and multiplier guidance so on-call responses match the new control surface.",
+    "keyPoints": [
+      "Adaptive warehouses remove size, multi-cluster, QAS, and suspend settings from warehouse management",
+      "MAX_QUERY_PERFORMANCE_LEVEL caps single-query compute; QUERY_THROUGHPUT_MULTIPLIER caps burst concurrency",
+      "Billing follows per-query resource consumption instead of warehouse uptime at a fixed size",
+      "General availability started 16 June 2026 on AWS, requires Enterprise Edition, and covers select regions",
+      "Conversion from standard warehouses is online and reversible through WAREHOUSE_TYPE"
+    ],
+    "gotchas": "Adaptive warehouse adoption traps:\n\n- **Defaults treated as tuned values.** XLARGE ceiling and multiplier 2 suit starting trials, not every latency or concurrency profile.\n- **Chargeback left on uptime assumptions.** Per-query billing shifts cost toward expensive query patterns, so dashboards and tags need updating.\n- **Region and edition checked after planning.** Enterprise Edition and supported-region gates can block conversion late in a migration plan.\n- **X5LARGE or Snowpark-optimized warehouse scheduled for conversion.** Those warehouse types cannot convert and need a different compute strategy.\n- **Vendor benchmark used as a savings forecast.** TPC-DS concurrency results rarely match a specific BI mix; measure representative weeks instead.\n- **Throughput multiplier set to 0 without guardrails.** Unlimited burst capacity removes a spend brake during runaway dashboard refresh storms.",
+    "faqs": [
+      {
+        "question": "When did adaptive warehouses reach general availability?",
+        "answer": "Adaptive Compute reached general availability on AWS on 16 June 2026 in six regions, then expanded into select Azure and Google Cloud regions. Enterprise Edition or higher is required, and current region coverage should be checked in documentation before planning."
+      },
+      {
+        "question": "What settings replace warehouse size on an adaptive warehouse?",
+        "answer": "MAX_QUERY_PERFORMANCE_LEVEL caps compute for a single query, default XLARGE. QUERY_THROUGHPUT_MULTIPLIER scales concurrent burst capacity, default 2, with 0 allowing unlimited throughput subject to capacity."
+      },
+      {
+        "question": "How does adaptive warehouse billing differ from standard billing?",
+        "answer": "Standard warehouses bill credits for uptime at a size-based rate. Adaptive warehouses bill per query for resources consumed, with per-query detail in QUERY_METERING_HISTORY and totals rolling up to the warehouse."
+      },
+      {
+        "question": "Can an existing warehouse convert without downtime?",
+        "answer": "Yes. ALTER WAREHOUSE SET WAREHOUSE_TYPE = 'ADAPTIVE' converts online, running queries finish on existing compute, and converting back uses WAREHOUSE_TYPE = 'STANDARD'. X5LARGE, X6LARGE, Snowpark-optimized, and interactive warehouses cannot convert."
+      },
+      {
+        "question": "Which workloads benefit most from adaptive routing?",
+        "answer": "Mixed and bursty workloads: BI concurrency spikes, varied query sizes on shared warehouses, and ETL alternating light checks with heavy transforms. Steady saturated batch may already run efficiently on standard sizing."
+      },
+      {
+        "question": "Do resource monitors still apply?",
+        "answer": "Warehouse-level credit totals still feed budgets and resource monitors, so spend guardrails remain available. Attribution practice shifts toward query tags and per-query metering rather than idle-time analysis."
+      }
+    ],
+    "relatedTerms": [
+      "virtual-warehouse",
+      "serverless-warehouse",
+      "warehouse-cost-optimization",
+      "account-usage",
+      "snowflake"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "dbt"
+    ],
+    "externalLinks": [
+      {
+        "title": "Adaptive Compute",
+        "url": "https://docs.snowflake.com/en/user-guide/warehouses-adaptive"
+      },
+      {
+        "title": "Overview of warehouses",
+        "url": "https://docs.snowflake.com/en/user-guide/warehouses-overview"
+      }
+    ],
+    "keywords": [
+      "snowflake adaptive warehouse",
+      "adaptive compute",
+      "MAX_QUERY_PERFORMANCE_LEVEL",
+      "QUERY_THROUGHPUT_MULTIPLIER",
+      "CREATE ADAPTIVE WAREHOUSE"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "gen2-vs-adaptive-warehouses-snowflake",
+      "snowflake-editions-standard-vs-enterprise"
+    ],
+    "relatedHowto": [
+      "how-to-resize-and-scale-warehouses-in-snowflake",
+      "how-to-set-resource-monitor-alerts-in-snowflake",
+      "how-to-find-expensive-queries-query-history-in-snowflake"
+    ],
+    "relatedArticles": [
+      "dashboard-cost-optimisation-snowflake-bi-query-governance",
+      "all-in-monthly-cost-one-gold-table-snowflake"
+    ]
+  },
+  {
+    "id": "snowflake-coco",
+    "term": "Snowflake CoCo",
+    "slug": "snowflake-coco",
+    "category": "cloud-platforms",
+    "shortDefinition": "Snowflake CoCo is Snowflake's AI coding agent for data engineering, analytics, machine learning, and agent-building work, formerly named Cortex Code and renamed at Snowflake Summit on 2 June 2026, available in Snowsight, as a desktop IDE, and as a command-line interface.",
+    "practitionerIntro": "Generic coding assistants guess at warehouse schemas, invent column names, and produce SQL that compiles nowhere. CoCo works with account context: roles, privileges, schemas, existing objects, and Snowflake syntax, then plans multi-step tasks such as building a pipeline, drafting a semantic view, or creating a Cortex Agent. The June 2026 rename from Cortex Code formalised a nickname customers already used, with functionality and architecture unchanged at rename time, although older names persist in some SQL parameters, billing labels, and documentation URLs. Governance decides whether the agent helps or harms, because CoCo acts with the privileges of the connected role and consumes credits per token on account surfaces.",
+    "fullDefinition": "CoCo is the builder-side agent in Snowflake's Cortex AI portfolio, paired with CoWork for business users asking questions of governed data. Three core experiences deliver the agent. CoCo in Snowsight sits inside Workspaces and admin pages as a persistent panel with diff views for reviewing suggested changes. CoCo Desktop is a standalone AI-powered IDE for macOS and Windows. CoCo CLI runs in a local shell, reads and writes local repositories such as dbt projects or Streamlit apps, and connects to a Snowflake account through existing authentication, bridging editors like VS Code or Cursor with account objects. Preview add-ins for Microsoft Excel and Google Sheets extend the surface list, and automations span CLI, Snowsight, and Desktop.\n\nAccess requires a role holding `SNOWFLAKE.CORTEX_USER` or the narrower `SNOWFLAKE.CORTEX_AGENT_USER` database role, plus whatever object privileges the task needs. Restricted Session Scope can narrow what a chat may touch, and administrators manage enablement and daily credit limits from the CoCo Admin page; setting the account-level daily credit limit parameter to zero turns Snowsight access off entirely. Billing follows token consumption for account customers in Snowsight, while CLI access also supports an individual subscription model with a dedicated trial separate from standard Snowflake trial accounts, where CoCo CLI is unavailable.\n\n## Working patterns that produce reviewable output\n\nEffective CoCo sessions resemble pairing with a fast engineer who needs explicit constraints. Prompts naming target objects, grain, keys, and acceptance tests produce narrower diffs than open-ended requests. Generated SQL still needs execution against development data, row-count reconciliation, and code review before production grants enter the picture. Semantic view drafting benefits from example questions and expected answers, because CoCo can propose tables, relationships, synonyms, and metrics that reviewers then correct against business definitions. Agent-building workflows similarly need evaluation sets, since a Cortex Agent that answers demo questions can still fail on ambiguous phrasing, permission boundaries, or stale semantic definitions.\n\n```sql\n-- Least-privilege starting point for a builder role using CoCo.\nGRANT DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER TO ROLE data_builder;\nGRANT USAGE ON WAREHOUSE dev_wh TO ROLE data_builder;\nGRANT USAGE ON DATABASE dev_db TO ROLE data_builder;\nGRANT CREATE TABLE, CREATE VIEW, CREATE SEMANTIC VIEW\n  ON SCHEMA dev_db.sandbox TO ROLE data_builder;\n-- Production schemas stay read-only until reviewed code ships\n-- through the normal deployment path.\n```\n\n## Risk surface and controls\n\nAn agent with ACCOUNTADMIN inherits account-wide destructive power, so role separation between exploration and production deployment is the primary control. Generated code can embed wrong joins, missing filters, or expensive full scans with confident formatting, which makes tests and query-profile checks part of the workflow rather than optional polish. Credit consumption needs monitoring by user and surface, especially after Snowsight usage moved onto token billing. MCP tools configured for the CLI expand capability and blast radius together, so tool inventories deserve the same review as grants. Version control remains the system of record: CoCo edits land as diffs, pull requests carry the review, and deployment pipelines apply approved changes.\n\n## Measuring builder value without fooling the programme\n\nAdoption metrics such as prompts per developer say little about delivered value. Better measures track reviewed pull requests assisted by CoCo, cycle time from ticket to merged pipeline change, test pass rates on generated code, defect rates after release, and credit cost per merged change. Sampling generated SQL for join correctness, filter completeness, and warehouse cost exposes quality trends that satisfaction surveys miss. Enablement also needs guardrail education: prompt patterns naming grain and keys, sandbox-first execution, and diff review discipline spread through pairing sessions and shared examples. Teams treating CoCo as an unreviewed autopilot usually discover the cost in production incidents, while teams treating the agent as a fast junior engineer with strong context capture durable speed.\n\nContext quality determines output quality. Repositories with clear dbt model descriptions, declared grain, tests, and naming conventions give CoCo material for accurate generation, while undocumented schemas force guessing at keys and filters. Skills and project instructions encoding team standards, such as incremental model patterns, naming rules, and forbidden production schemas, reduce correction cycles across sessions. Reviewers should still inspect generated joins and aggregations line by line, because fluent SQL with a subtle fan-out or missing tenant filter passes casual reading and fails only in reconciled numbers.\n\nProcurement and rollout planning should account for token consumption growth as usage expands from pilot builders to whole data teams, with budgets by department and alerts before monthly limits surprise finance. Training material should cover restricted session scope, sandbox roles, and review expectations alongside prompt technique, because safe usage patterns determine whether speed gains survive security review.",
+    "keyPoints": [
+      "CoCo was renamed from Cortex Code on 2 June 2026 at Snowflake Summit, formalising a customer nickname",
+      "Surfaces include Snowsight Workspaces, a desktop IDE, and a CLI with local repository access",
+      "Access needs CORTEX_USER or CORTEX_AGENT_USER plus ordinary object privileges for the task",
+      "Account usage bills by token consumption, with admin credit limits controlling Snowsight access",
+      "CoCo acts with connected-role privileges, making least-privilege roles the primary safety control"
+    ],
+    "gotchas": "CoCo rollout mistakes with production consequences:\n\n- **ACCOUNTADMIN as the everyday CoCo role.** Agent mistakes inherit account-wide destructive privileges instead of sandbox-scoped grants.\n- **Generated SQL shipped without execution tests.** Confident formatting hides wrong joins, missing filters, and full-table scans.\n- **Credit limits left unset.** Token billing across many builders accumulates quietly until the monthly invoice explains the rollout.\n- **MCP tools added without inventory review.** Each connected tool expands actions the agent can take beyond Snowflake SQL.\n- **Old Cortex Code names treated as a different product.** Parameters, billing labels, and URLs retain legacy naming after the CoCo rename.\n- **Semantic views accepted from first draft.** Synonyms, grain, and metric filters need business review plus expected-answer tests.",
+    "faqs": [
+      {
+        "question": "What was Snowflake CoCo called before June 2026?",
+        "answer": "Cortex Code. Snowflake renamed Cortex Code to CoCo at Snowflake Summit on 2 June 2026, formalising a nickname already in customer use, with functionality and architecture unchanged at rename time."
+      },
+      {
+        "question": "Where does CoCo run?",
+        "answer": "In Snowsight Workspaces, as a standalone desktop IDE for macOS and Windows, and as a CLI in a local shell with repository access. Preview add-ins also exist for Microsoft Excel and Google Sheets."
+      },
+      {
+        "question": "Which roles does CoCo access require?",
+        "answer": "A role with SNOWFLAKE.CORTEX_USER or SNOWFLAKE.CORTEX_AGENT_USER, plus ordinary privileges on objects the task touches. Administrators also control enablement and daily credit limits."
+      },
+      {
+        "question": "How is CoCo billed?",
+        "answer": "Account surfaces such as Snowsight bill by token consumption. CoCo CLI also supports an individual subscription model with a dedicated trial, separate from standard Snowflake trial accounts."
+      },
+      {
+        "question": "How does CoCo differ from CoWork?",
+        "answer": "CoCo serves builders creating pipelines, code, semantic views, and agents. CoWork serves business users asking questions and acting on governed data through agents that builders configured."
+      },
+      {
+        "question": "What controls keep CoCo output safe for production?",
+        "answer": "Least-privilege roles, sandbox schemas, diff review, execution tests, query-profile checks, credit limits, and deployment through version-controlled pipelines rather than direct production edits."
+      }
+    ],
+    "relatedTerms": [
+      "snowflake-cowork",
+      "semantic-view",
+      "cortex-ai",
+      "snowpark",
+      "snowflake-horizon"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "dbt",
+      "VS Code"
+    ],
+    "externalLinks": [
+      {
+        "title": "Overview of Snowflake CoCo",
+        "url": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code"
+      },
+      {
+        "title": "CoCo CLI",
+        "url": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli"
+      }
+    ],
+    "keywords": [
+      "snowflake coco",
+      "cortex code renamed",
+      "coco cli",
+      "coco desktop",
+      "coco snowsight"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-cortex-vs-databricks-ai"
+    ],
+    "relatedHowto": [
+      "how-to-use-cortex-ai-functions-in-snowflake"
+    ],
+    "relatedArticles": [
+      "governing-ai-agents-snowflake-coco-mcp-security",
+      "snowflake-coco-desktop",
+      "build-snowflake-cortex-ai-agent-guide"
+    ]
+  },
+  {
+    "id": "snowflake-cowork",
+    "term": "Snowflake CoWork",
+    "slug": "snowflake-cowork",
+    "category": "cloud-platforms",
+    "shortDefinition": "Snowflake CoWork is Snowflake's ready-to-use conversational AI application for business users, formerly Snowflake Intelligence and renamed on 2 June 2026, where Cortex Agents answer questions and take governed actions over semantic views, Cortex Search services, and custom tools.",
+    "practitionerIntro": "Business users rarely need another dashboard; the recurring need is a trustworthy answer to a question nobody modelled in advance, with numbers matching finance definitions and access limited to permitted rows. CoWork supplies the conversational surface, while semantic views, search services, agents, and grants underneath decide answer quality. The June 2026 rename from Snowflake Intelligence signalled scope growth from conversational analytics toward a personal work agent that investigates, visualises, and acts. Existing customers moved to the new name automatically, semantic views and search services kept serving answers, and older naming survives in some SQL commands and billing labels.",
+    "fullDefinition": "CoWork routes each question through Cortex Agents, which plan tool use and orchestrate the answer. Cortex Analyst generates SQL against semantic views for structured questions, translating business phrasing through defined metrics, dimensions, relationships, and synonyms. Cortex Search retrieves passages from unstructured documents such as contracts or support tickets. Custom tools built from user-defined functions or stored procedures extend agents toward actions, such as running a calculation or triggering a workflow step. Answers return with visualisations across common chart types, explanations of chart construction, citations where retrieval supplied evidence, and controls for role and warehouse selection.\n\nDeep Research and extended thinking address different failure modes. Extended thinking spends more reasoning on a single answer, validating SQL logic, joins, and access controls before execution. Deep Research runs an autonomous exploration loop across structured tables, staged documents, and external context to explain drivers behind a number. File and image attachments, voice input, user memory, skills, and MCP connectors to external systems broaden the work-agent positioning beyond question answering over warehouse tables.\n\n## Governance decides trust\n\nAgents run with the asking user's roles, so masking policies, row access policies, and object grants shape every answer. Access design still needs care: `SNOWFLAKE.CORTEX_USER` covers broad Cortex AI features and has historically been granted widely, while narrower database roles such as `SNOWFLAKE.CORTEX_AGENT_USER` and `SNOWFLAKE.CORTEX_ANALYST_USER` support least-privilege rollouts for agent and analyst capabilities. Users need USAGE on the agent, database, and schema, plus SELECT paths through semantic views to underlying tables. Cross-region inference settings matter when models are unavailable in the account region, and administrators should confirm model routing against data residency requirements.\n\n```sql\n-- Narrower starting grants for a CoWork user population.\nREVOKE DATABASE ROLE SNOWFLAKE.CORTEX_USER FROM ROLE PUBLIC;\nGRANT DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER TO ROLE business_users;\nGRANT DATABASE ROLE SNOWFLAKE.CORTEX_ANALYST_USER TO ROLE business_users;\nGRANT USAGE ON AGENT analytics.sales_agent TO ROLE business_users;\nGRANT USAGE ON WAREHOUSE cowork_wh TO ROLE business_users;\n```\n\n## Adoption pattern that survives contact with finance\n\nSuccessful rollouts start narrow: one domain, a semantic view over a clean star schema, representative questions with expected answers, and evaluation before broad invitation. Metric definitions need owners, because CoWork amplifies definition quality in both directions; a wrong revenue filter becomes a confident chart in seconds. Feedback loops capturing wrong answers, missing synonyms, and ambiguous phrasing feed semantic view revisions. Cost monitoring by user and agent belongs in the rollout plan, since token-based AI credits plus warehouse execution both scale with question volume and Deep Research depth. CoCo complements the pattern on the builder side, drafting semantic views and agents that CoWork then serves to business users.\n\n## Evaluation sets and feedback operations\n\nTrustworthy CoWork deployment needs a maintained question bank per domain: phrasing variants, expected metric values, required filters, permission-boundary cases, and questions that should refuse or clarify rather than guess. Evaluation runs after semantic view changes, agent instruction edits, and model routing changes, with regressions blocking broad release. Production feedback needs a triage path separating definition errors, synonym gaps, data freshness problems, and genuine model mistakes, because each category has a different owner and fix. Publishing known limitations to user groups, such as domains outside semantic coverage or metrics still under definition dispute, prevents silent overtrust while coverage expands.\n\nRollout communication shapes adoption as much as model quality. User groups need examples of questions inside coverage, guidance on checking citations and generated SQL, and a visible feedback route when answers look wrong. Champions inside finance, sales operations, or support teams translate domain phrasing into synonym and definition improvements faster than central platform teams guessing vocabulary. Usage analytics by domain reveal where question volume concentrates, where refusals cluster, and which semantic views deserve deeper modelling investment before wider invitation expands the audience.\n\nSecurity review for CoWork should test permission boundaries directly: users from different regions, roles without finance access, and masked columns appearing inside chart requests. Agent instructions must never become a side channel around object grants, and custom tools need parameter validation because natural language can craft inputs no form would accept. Session transcripts and feedback records may contain sensitive business context, so retention and access rules for conversation data belong in the same governance review as warehouse data itself, with clear ownership between platform, security, and domain teams.",
+    "keyPoints": [
+      "CoWork was renamed from Snowflake Intelligence on 2 June 2026, with existing users moved automatically",
+      "Cortex Agents orchestrate answers through Cortex Analyst, Cortex Search, and custom tools",
+      "Semantic views supply governed metric definitions that decide structured-answer quality",
+      "Answers respect asking-user roles, masking policies, and row access policies",
+      "Deep Research explores drivers across sources, while extended thinking validates a single answer"
+    ],
+    "gotchas": "CoWork rollout traps that erode trust quickly:\n\n- **Broad CORTEX_USER grants left in place.** Least-privilege agent and analyst roles exist precisely to narrow AI feature access.\n- **Semantic view launched without expected-answer tests.** Wrong definitions produce polished charts with wrong numbers.\n- **Every domain exposed at once.** Agent and view selection ambiguity grows; narrow domain launches evaluate cleanly.\n- **Metric ownership left unassigned.** Definition disputes surface in chat answers instead of governed model reviews.\n- **Token and warehouse cost unmonitored.** Deep Research and heavy question volume scale AI credits plus compute together.\n- **Legacy Intelligence naming treated as separate product.** SQL commands and billing labels may retain the older name after rename.",
+    "faqs": [
+      {
+        "question": "What was Snowflake CoWork called before June 2026?",
+        "answer": "Snowflake Intelligence. The rename to CoWork was announced at Snowflake Summit on 2 June 2026, existing users moved automatically, and underlying semantic views and search services continued serving answers."
+      },
+      {
+        "question": "How does CoWork answer structured data questions?",
+        "answer": "A Cortex Agent plans the response and calls Cortex Analyst, which generates SQL against semantic views containing governed metrics, dimensions, relationships, and synonyms, then executes with the asking user's roles."
+      },
+      {
+        "question": "Can CoWork use documents as well as tables?",
+        "answer": "Yes. Cortex Search services index unstructured content for retrieval, and agents combine document evidence with structured results, returning citations where retrieval contributed to the answer."
+      },
+      {
+        "question": "Do row access and masking policies apply inside CoWork?",
+        "answer": "Yes. Agents run with the asking user's roles, so grants, masking policies, and row access policies on underlying objects shape results exactly as direct SQL access would."
+      },
+      {
+        "question": "What is the difference between Deep Research and extended thinking?",
+        "answer": "Extended thinking reasons harder on one answer, checking logic and access before execution. Deep Research explores across tables, documents, and external context to explain why a number moved."
+      },
+      {
+        "question": "How does CoWork differ from CoCo?",
+        "answer": "CoWork serves business users asking questions and acting on governed data. CoCo serves builders creating code, pipelines, semantic views, and the agents CoWork presents."
+      }
+    ],
+    "relatedTerms": [
+      "snowflake-coco",
+      "semantic-view",
+      "cortex-ai",
+      "semantic-layer",
+      "snowflake-horizon"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "Cortex Agents",
+      "Cortex Search"
+    ],
+    "externalLinks": [
+      {
+        "title": "Overview of Snowflake CoWork",
+        "url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork"
+      }
+    ],
+    "keywords": [
+      "snowflake cowork",
+      "snowflake intelligence renamed",
+      "cowork semantic views",
+      "cortex agents cowork"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-cortex-vs-databricks-ai"
+    ],
+    "relatedHowto": [
+      "how-to-use-cortex-ai-functions-in-snowflake",
+      "how-to-mask-sensitive-data-in-snowflake"
+    ],
+    "relatedArticles": [
+      "cortex-analyst-evaluation-accuracy-semantic-view-testing",
+      "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost",
+      "meeting-notes-rag-snowflake-ai-assistant"
+    ]
   }
 ]

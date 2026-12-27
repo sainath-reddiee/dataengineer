@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/glossary/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/concepts/</loc>
@@ -59,6 +59,10 @@
   <url>
     <loc>https://dataengineerhub.blog/glossary/online-feature-store/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/semantic-view/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/debezium/</loc>
@@ -325,6 +329,18 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/adaptive-warehouse/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/snowflake-coco/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/snowflake-cowork/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/data-governance/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -393,6 +409,10 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/tokenization-policy/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/fivetran/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -443,6 +463,14 @@
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-arrow/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/snowflake-openflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/storage-integration/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-modeling/</loc>
@@ -521,6 +549,10 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/account-usage/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/apache-airflow/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -579,6 +611,10 @@
   <url>
     <loc>https://dataengineerhub.blog/glossary/reconciliation/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/data-metric-function/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/snowflake/</loc>
@@ -725,6 +761,22 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/snowflake-stage/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/fail-safe/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/hybrid-table/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/external-volume/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/dbt/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -807,6 +859,10 @@
   <url>
     <loc>https://dataengineerhub.blog/glossary/checkpointing/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/snowpipe-streaming/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/concepts/oltp/</loc>

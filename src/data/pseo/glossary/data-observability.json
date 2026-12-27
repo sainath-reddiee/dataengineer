@@ -855,5 +855,89 @@
       "column lineage"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "account-usage",
+    "term": "ACCOUNT_USAGE",
+    "slug": "account-usage",
+    "category": "data-observability",
+    "shortDefinition": "ACCOUNT_USAGE is a schema in the shared SNOWFLAKE database containing views over account activity and object metadata, including query history, warehouse metering, task history, login and access history, and storage metrics, generally retaining 365 days with view-specific latency.",
+    "practitionerIntro": "Cost reviews, incident reconstruction, access audits, and pipeline reliability reporting all need history longer than a week and broader than one database. ACCOUNT_USAGE supplies that history as queryable views, including records for dropped objects, at the price of latency measured in tens of minutes to hours. Treating those views as real-time monitoring produces alerts that fire after damage completes, while ignoring the schema leaves chargeback and audit questions answered from screenshots. Effective usage pairs ACCOUNT_USAGE for trends and evidence with INFORMATION_SCHEMA table functions for immediate checks, and grants access through narrow database roles instead of broad imported privileges.",
+    "fullDefinition": "Views in ACCOUNT_USAGE cover execution, cost, governance, and object inventory. `QUERY_HISTORY` records statements with user, role, warehouse, elapsed time, bytes scanned, spillage, and queueing columns. `WAREHOUSE_METERING_HISTORY` reports hourly credits per warehouse split between compute and cloud services. `QUERY_ATTRIBUTION_HISTORY` and `QUERY_METERING_HISTORY` attribute credits toward individual queries, with adaptive warehouse queries appearing in metering history. `TASK_HISTORY` tracks scheduled runs and failures, `COPY_HISTORY` and `LOAD_HISTORY` cover ingestion, `LOGIN_HISTORY` and `ACCESS_HISTORY` support security audit, `TABLE_STORAGE_METRICS` separates active, Time Travel, and Fail-safe bytes, and object views such as TABLES, COLUMNS, and GRANTS_TO_ROLES inventory current and dropped objects.\n\n```sql\n-- Warehouse credits by day, excluding the incomplete current day.\nSELECT DATE_TRUNC('day', start_time) AS usage_day,\n       warehouse_name,\n       SUM(credits_used_compute) AS compute_credits,\n       SUM(credits_used_cloud_services) AS cloud_services_credits\nFROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY\nWHERE start_time >= DATEADD('day', -30, CURRENT_DATE())\n  AND start_time < CURRENT_DATE()\nGROUP BY usage_day, warehouse_name\nORDER BY usage_day, compute_credits DESC;\n\n-- Slowest query patterns by total elapsed time over two weeks.\nSELECT query_parameterized_hash,\n       COUNT(*) AS executions,\n       SUM(total_elapsed_time) / 1000 AS total_seconds,\n       SUM(bytes_spilled_to_remote_storage) AS remote_spill_bytes\nFROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY\nWHERE start_time >= DATEADD('day', -14, CURRENT_TIMESTAMP())\n  AND execution_status = 'SUCCESS'\nGROUP BY query_parameterized_hash\nORDER BY total_seconds DESC\nLIMIT 20;\n```\n\n## Latency and retention shape every use case\n\nMost ACCOUNT_USAGE views lag around two hours, with documented bounds from 45 minutes for QUERY_HISTORY and TASK_HISTORY to three hours for warehouse load and metering views, longer for cloud services credit columns and query attribution. History generally spans 365 days. INFORMATION_SCHEMA table functions invert the trade: near-real-time results over roughly seven days for query history, scoped to the current database context, excluding dropped objects. Alert design follows directly: failed-task detection within minutes belongs on INFORMATION_SCHEMA or task error notifications, while weekly cost trends, monthly chargeback, and quarterly access reviews belong on ACCOUNT_USAGE. Alert windows must sit outside documented latency, or every evaluation reads incomplete data and fires on artefacts.\n\nAccess defaults to ACCOUNTADMIN. Database roles narrow that exposure: `SNOWFLAKE.USAGE_VIEWER` covers metering and usage views, `SNOWFLAKE.GOVERNANCE_VIEWER` covers query and access history, and imported privileges on the SNOWFLAKE database grant broader access than most monitoring roles need. Query text and access history can expose sensitive literals and object names, so viewer grants deserve the same review as data grants. Selecting explicit columns rather than SELECT star protects reports from view schema evolution, and filtering on start_time keeps scans bounded across a year of history. Organization-level reporting across accounts lives in ORGANIZATION_USAGE, with currency-denominated cost views and longer latency, complementing single-account detail.\n\n## Building durable cost and reliability reporting\n\nReporting models over ACCOUNT_USAGE need idempotent daily loads that respect view latency, typically extracting completed days and restating recent partitions as late data arrives. Dimensions for warehouse, role, user, query tag, and pipeline name turn raw metering into chargeback conversations with owners who can act. Reliability reporting joins task history, copy history, and query failures into pipeline-level success rates, separating platform incidents from data defects. Retention beyond 365 days requires exporting aggregates into owned tables before history ages out, especially for annual cost comparisons and audit evidence. Access to exported reporting tables then follows ordinary data governance instead of broad ACCOUNT_USAGE grants.\n\nQuery performance reporting benefits from grouping by parameterized hash, warehouse, and query tag rather than ranking individual executions, because repeated medium queries often cost more than one dramatic outlier. Spillage, queueing, compilation, and pruning columns separate memory pressure, concurrency saturation, and data layout problems that elapsed time alone blends together. Sharing those breakdowns with workload owners turns cost reviews into engineering actions with measurable follow-up in later reporting periods.\n\nData quality checks on reporting extracts should validate row counts by day, credit totals against billing summaries, and late-arriving partitions before dashboards publish. Timezone handling needs explicit conventions, since metering timestamps in UTC split local business days differently and finance reconciliation depends on consistent boundaries. Documenting latency, retention, and known exclusions beside every report prevents consumers from treating operational telemetry as audited financial records without the reconciliation steps that status requires.\n\nAccess reviews should periodically list roles holding usage and governance viewer grants, because telemetry access accumulates through project work and rarely gets revoked. Query text retention inside reporting extracts deserves minimisation, storing hashes and tags for trend analysis instead of full statement text wherever investigation needs allow. Those controls keep observability data useful for engineering and finance without turning monitoring infrastructure into an ungoverned copy of sensitive operational detail across the account.",
+    "keyPoints": [
+      "ACCOUNT_USAGE views retain generally 365 days, including records for dropped objects",
+      "Latency ranges from 45 minutes for query history to three hours or more for metering views",
+      "QUERY_HISTORY, WAREHOUSE_METERING_HISTORY, TASK_HISTORY, and ACCESS_HISTORY anchor most reporting",
+      "INFORMATION_SCHEMA functions trade history length for near-real-time operational checks",
+      "USAGE_VIEWER and GOVERNANCE_VIEWER database roles narrow access below ACCOUNTADMIN defaults"
+    ],
+    "gotchas": "ACCOUNT_USAGE reporting traps:\n\n- **Real-time alerts built on lagging views.** Metering alerts fire hours after a runaway warehouse starts; immediate detection needs INFORMATION_SCHEMA or notifications.\n- **Current day treated as complete.** Latency makes today partial in every view, distorting daily cost comparisons.\n- **IMPORTED PRIVILEGES granted for convenience.** Broad access exposes login and access history beyond monitoring needs; database roles scope access tighter.\n- **SELECT star baked into reports.** View column changes break downstream models; explicit column lists absorb schema evolution.\n- **Warehouse credits read as invoice totals.** Metering views exclude some adjustments, so billing reconciliation needs daily metering and organization views.\n- **Unbounded history scans.** Year-long views without start_time filters burn credits answering simple trend questions.",
+    "faqs": [
+      {
+        "question": "How much history does ACCOUNT_USAGE retain?",
+        "answer": "Generally 365 days across views, including records referencing dropped objects. INFORMATION_SCHEMA alternatives keep far less, such as seven days for query history table functions."
+      },
+      {
+        "question": "Why is a just-finished query missing from QUERY_HISTORY?",
+        "answer": "ACCOUNT_USAGE QUERY_HISTORY latency reaches 45 minutes. Snowsight query history or INFORMATION_SCHEMA QUERY_HISTORY functions show recent executions sooner, over a shorter retention window."
+      },
+      {
+        "question": "Which views answer warehouse cost questions?",
+        "answer": "WAREHOUSE_METERING_HISTORY gives hourly credits per warehouse, METERING_DAILY_HISTORY gives billed daily totals by service, and query attribution or metering history views assign credits toward individual queries."
+      },
+      {
+        "question": "Who can read ACCOUNT_USAGE by default?",
+        "answer": "ACCOUNTADMIN. Narrower access comes through SNOWFLAKE database roles such as USAGE_VIEWER for metering and GOVERNANCE_VIEWER for query and access history, instead of broad imported privileges."
+      },
+      {
+        "question": "How does ACCOUNT_USAGE differ from ORGANIZATION_USAGE?",
+        "answer": "ACCOUNT_USAGE details one account in credits. ORGANIZATION_USAGE spans accounts in the organization, includes currency-denominated cost views, and carries longer latency."
+      },
+      {
+        "question": "Can ACCOUNT_USAGE drive minute-level alerting?",
+        "answer": "Latency bounds make minute-level alerting unreliable. Task notifications, alerts on fresh operational signals, and INFORMATION_SCHEMA functions fit immediate detection, with ACCOUNT_USAGE confirming trends afterward."
+      }
+    ],
+    "relatedTerms": [
+      "data-observability",
+      "warehouse-cost-optimization",
+      "adaptive-warehouse",
+      "data-metric-function",
+      "snowflake-horizon"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "dbt"
+    ],
+    "externalLinks": [
+      {
+        "title": "QUERY_HISTORY view",
+        "url": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history"
+      },
+      {
+        "title": "Account Usage",
+        "url": "https://docs.snowflake.com/en/sql-reference/account-usage"
+      }
+    ],
+    "keywords": [
+      "snowflake account_usage",
+      "QUERY_HISTORY latency 45 minutes",
+      "WAREHOUSE_METERING_HISTORY",
+      "ACCOUNT_USAGE views 365 days"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-find-expensive-queries-query-history-in-snowflake",
+      "how-to-build-audit-trail-in-snowflake",
+      "how-to-monitor-tasks-and-streams-alerts-in-snowflake"
+    ],
+    "relatedArticles": [
+      "snowflake-audit-logging-account-usage-governance",
+      "all-in-monthly-cost-one-gold-table-snowflake",
+      "dashboard-cost-optimisation-snowflake-bi-query-governance"
+    ]
   }
 ]

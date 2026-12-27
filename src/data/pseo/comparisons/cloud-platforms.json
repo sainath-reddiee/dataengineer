@@ -1697,5 +1697,309 @@
       "snowflake-cortex-code-cost-control-2026"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
+  },
+  {
+    "id": "gen2-vs-adaptive-warehouses-snowflake",
+    "slug": "gen2-vs-adaptive-warehouses-snowflake",
+    "toolA": "Gen2 warehouses",
+    "toolB": "Adaptive warehouses",
+    "category": "cloud-platforms",
+    "winner": "Adaptive warehouses for variable concurrency on Enterprise Edition in supported regions; Gen2 for predictable sizing and full manual control",
+    "shortVerdict": "Gen2 is a faster generation of the standard warehouse, selected with GENERATION = '2' and still sized, scaled, and suspended by hand. Adaptive warehouses remove fixed sizing: Snowflake routes queries to a shared account pool and adjusts resources per query, governed by performance and throughput dials. Edition and region gates decide availability before workload preference enters the discussion.",
+    "intro": "### Gen2 vs adaptive warehouses in Snowflake\n\nGen2 and adaptive warehouses solve different problems, and confusing them leads to bad migrations. A Gen2 warehouse is a standard warehouse running on newer hardware with software optimisations for scans and DML operations such as DELETE, UPDATE, and MERGE. Snowflake documentation describes generation 2 standard warehouses as generally available, while noting that availability varies by cloud provider and region and that generation should be set explicitly rather than assumed. The DDL is one clause: CREATE WAREHOUSE with GENERATION = '2', or ALTER WAREHOUSE SET GENERATION = '2' on an existing warehouse. Size, multi-cluster settings, auto-suspend, auto-resume, resource monitors, and query acceleration remain manual decisions, exactly as on Gen1.\n\nAn adaptive warehouse changes the management model instead of the hardware generation. There is no fixed warehouse size to pick and no multi-cluster configuration to tune. Queries from adaptive warehouses in an account route to a shared compute pool dedicated to that account, and Snowflake adjusts resources per query in response to demand. Control shifts to two dials: a maximum query performance level that caps how much compute a single query may consume, and a throughput multiplier that governs how much parallelism the warehouse may burst to. Creation uses CREATE ADAPTIVE WAREHOUSE, and an existing standard warehouse can convert in place with ALTER WAREHOUSE SET WAREHOUSE_TYPE = 'ADAPTIVE', keeping its name, grants, and references intact.\n\n### Gates before preferences\n\nAvailability gates dominate the decision. Adaptive Compute reached general availability in 2026 across select AWS, Azure, and Google Cloud regions, and requires Enterprise Edition or higher. An account on Standard Edition, or in a region outside the published list, cannot adopt adaptive warehouses regardless of workload fit, so the region list in current documentation is the first check. Conversion also has limits: the largest warehouse sizes and Snowpark-optimized or interactive warehouses do not convert, which matters for estates running memory-heavy Python or very large batch jobs. Gen2 has its own limits: standard warehouses only, sizes up to 4X-Large rather than 5X-Large or 6X-Large, and region availability that must be verified rather than assumed from account age.\n\nCost comparison needs care because the meters differ. Gen2 warehouses consume credits at a higher hourly rate than Gen1 at the same size, in exchange for faster completion; value appears only when runtime falls enough to offset the rate, which is workload-dependent and measurable with warehouse metering history. Adaptive warehouses bill around query execution on the shared pool rather than fixed-size uptime, which changes FinOps habits: idle-time arithmetic and auto-suspend tuning matter less, while per-query performance caps and throughput settings become the cost levers. Snowflake has published benchmark claims for adaptive price-performance against Gen2 on concurrency workloads, but benchmark shapes rarely match a specific estate, so a measured trial on real queries remains the honest test. No rate figures belong in a comparison page; the consumption table and account metering are the sources.\n\n### Workload fit\n\nGen2 suits predictable workloads where sizing knowledge already exists: nightly ELT with known runtimes, DML-heavy merge pipelines that benefit from scan and merge optimisations, and teams that want faster hardware without changing operational habits. Existing playbooks for sizing, scaling, suspending, and chargeback by warehouse continue to work. Query acceleration is enabled by default on newly created Gen2 warehouses under current behaviour, and Snowflake Optima indexing runs only on Gen2, which adds selective-predicate performance without configuration.\n\nAdaptive warehouses suit variable demand: BI concurrency that spikes at business hours, mixed query sizes sharing one warehouse, and estates where manual resizing and multi-cluster tuning consume engineering time. Removing size decisions also removes a class of mistakes, such as a warehouse left oversized after a project ends. The trade-off is control and attribution. Teams with strict per-query cost decomposition, hard isolation requirements between workloads, or capacity planning built on warehouse uptime must verify that adaptive metering and pool sharing satisfy those needs before converting production warehouses.\n\n### Migration discipline\n\nBoth options convert in place, which lowers migration friction and raises the temptation to flip production without measurement. A disciplined trial clones the workload pattern onto a separate warehouse, replays representative queries, and compares elapsed time and credits from metering history over the same period. Converting a running warehouse deserves timing care, because in-flight queries finish on the old configuration while new queries start on the new one. Rollback paths exist for both, but rollback after a billing surprise is still an incident. Measure first, convert second, and keep the old configuration documented until metering confirms the result.",
+    "features": [
+      {
+        "name": "What changes",
+        "toolAValue": "Hardware generation of a standard warehouse",
+        "toolBValue": "Management model: shared pool, per-query resources",
+        "winner": "tie"
+      },
+      {
+        "name": "Selection syntax",
+        "toolAValue": "GENERATION = '2' on CREATE or ALTER WAREHOUSE",
+        "toolBValue": "CREATE ADAPTIVE WAREHOUSE or WAREHOUSE_TYPE = 'ADAPTIVE'",
+        "winner": "tie"
+      },
+      {
+        "name": "Sizing control",
+        "toolAValue": "Manual warehouse size, clusters, auto-suspend",
+        "toolBValue": "Performance-level cap and throughput multiplier dials",
+        "winner": "tie"
+      },
+      {
+        "name": "Edition gate",
+        "toolAValue": "Available without Enterprise Edition requirement",
+        "toolBValue": "Enterprise Edition or higher",
+        "winner": "toolA"
+      },
+      {
+        "name": "Region gate",
+        "toolAValue": "Varies by cloud and region; verify before assuming",
+        "toolBValue": "Select AWS, Azure, and GCP regions; published list governs",
+        "winner": "toolA"
+      },
+      {
+        "name": "Size limits",
+        "toolAValue": "Standard warehouses, X-Small to 4X-Large",
+        "toolBValue": "Largest sizes and Snowpark-optimized or interactive warehouses do not convert",
+        "winner": "tie"
+      },
+      {
+        "name": "Cost driver",
+        "toolAValue": "Credit rate per hour at chosen size versus runtime saved",
+        "toolBValue": "Query execution on shared pool versus caps and throughput settings",
+        "winner": "tie"
+      },
+      {
+        "name": "Extra optimisations",
+        "toolAValue": "Query acceleration default on new Gen2; Optima indexing on Gen2 only",
+        "toolBValue": "Automatic scaling replaces multi-cluster and QAS tuning",
+        "winner": "tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Faster scans and DML on familiar standard warehouse model",
+        "Existing sizing, scaling, and chargeback playbooks keep working",
+        "No Enterprise Edition requirement",
+        "One-clause conversion with GENERATION = '2'"
+      ],
+      "toolB": [
+        "No fixed size or multi-cluster configuration to tune",
+        "Per-query resource adjustment for variable concurrency",
+        "In-place conversion keeps name, grants, and references",
+        "Removes oversized-warehouse waste during demand troughs"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Higher hourly credit rate must be offset by runtime savings",
+        "Manual sizing and suspend tuning remain engineering labour",
+        "Not available for 5X-Large, 6X-Large, or Snowpark-optimized warehouses",
+        "Region availability must be verified, not assumed"
+      ],
+      "toolB": [
+        "Enterprise Edition or higher and listed region required",
+        "Shared pool changes isolation and attribution habits",
+        "Conversion limits exclude largest and specialised warehouses",
+        "Benchmark claims need validation on real workload shapes"
+      ]
+    },
+    "finalVerdict": "**Choose Gen2 warehouses if:**\n\n- Workload size and concurrency are predictable and sizing knowledge already exists.\n- DML-heavy pipelines benefit from scan, update, delete, and merge optimisations.\n- Standard Edition or region availability rules out adaptive warehouses.\n- Chargeback and capacity planning depend on warehouse uptime metering.\n\n**Choose adaptive warehouses if:**\n\n- The account is Enterprise Edition or higher in a supported region.\n- Concurrency varies sharply across the day and manual scaling lags demand.\n- Mixed query sizes share warehouses and fixed sizing wastes credits at troughs.\n- Engineering time spent tuning size, clusters, and suspend policies exceeds its value.\n\n### Common gotchas\n\n- Generation must be set explicitly with GENERATION = '2'; assuming a default produces silent Gen1 warehouses in some accounts and regions.\n- Gen2 stops at 4X-Large and applies to standard warehouses only, not Snowpark-optimized warehouses.\n- Adaptive warehouses require Enterprise Edition or higher and a listed region; Standard Edition accounts cannot convert.\n- Converting a running warehouse bills old and new compute while in-flight queries drain, so conversion timing belongs in the change plan.\n\n### Quick decision table\n\n| Situation | Better fit | Why |\n|---|---|---|\n| Nightly ELT, known runtime, DML-heavy | Gen2 warehouses | Faster hardware, existing sizing playbook intact |\n| BI concurrency spikes every morning | Adaptive warehouses | Pool scales per query without cluster tuning |\n| Standard Edition account | Gen2 warehouses | Adaptive requires Enterprise Edition or higher |\n| Region outside adaptive availability list | Gen2 warehouses | Gate decides before workload preference |\n| Mixed ad hoc query sizes all day | Adaptive warehouses | Per-query resource adjustment beats fixed sizing |\n| Strict warehouse-uptime chargeback model | Gen2 warehouses | Metering habits carry over unchanged |\n\nGen2 is the conservative upgrade: same management model, faster execution. Adaptive is the management-model change: fewer dials, shared pool, edition and region gates. Choose based on whether the pain is query speed or sizing labour.",
+    "faqs": [
+      {
+        "question": "Is an adaptive warehouse just a Gen2 warehouse with autoscaling?",
+        "answer": "No. Gen2 is a hardware generation of the standard warehouse with manual sizing intact. Adaptive warehouses remove fixed sizing, route queries to a shared account pool, and expose performance and throughput dials instead of size and cluster settings."
+      },
+      {
+        "question": "How is a Gen2 warehouse created?",
+        "answer": "With GENERATION = '2' on CREATE WAREHOUSE, or ALTER WAREHOUSE SET GENERATION = '2' for an existing standard warehouse. Setting generation explicitly avoids silently receiving Gen1 where defaults differ by account or region."
+      },
+      {
+        "question": "What edition does Adaptive Compute require?",
+        "answer": "Enterprise Edition or higher, in a supported region. Adaptive Compute reached general availability in 2026 across select AWS, Azure, and Google Cloud regions, and the published region list in current documentation governs eligibility."
+      },
+      {
+        "question": "Can an existing warehouse convert to adaptive?",
+        "answer": "Yes, in place with ALTER WAREHOUSE SET WAREHOUSE_TYPE = 'ADAPTIVE', preserving name and grants. Conversion limits apply to the largest sizes and to Snowpark-optimized or interactive warehouses, so eligibility checks come first."
+      },
+      {
+        "question": "Which option costs less?",
+        "answer": "Neither universally. Gen2 trades a higher hourly rate for faster completion, so value depends on runtime saved. Adaptive billing follows query execution on a shared pool, so value depends on demand variability. Metering history from a measured trial decides."
+      },
+      {
+        "question": "Does Gen2 help DML workloads?",
+        "answer": "Yes, generation 2 optimisations target scan operations and DML such as DELETE, UPDATE, and MERGE, alongside faster hardware. Gains are workload-dependent, so merge-heavy pipelines should measure elapsed time and credits before and after conversion."
+      },
+      {
+        "question": "What replaces warehouse size on adaptive warehouses?",
+        "answer": "Two dials: a maximum query performance level capping compute per query, and a throughput multiplier governing burst parallelism. Tuning shifts from size and cluster counts to caps that balance latency against credit consumption."
+      }
+    ],
+    "relatedComparisons": [
+      "snowflake-editions-standard-vs-enterprise",
+      "snowflake-vs-databricks",
+      "databricks-sql-vs-snowflake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedTerms": [
+      "virtual-warehouse",
+      "serverless-warehouse",
+      "warehouse-cost-optimization",
+      "adaptive-warehouse"
+    ],
+    "relatedHowto": [
+      "how-to-resize-and-scale-warehouses-in-snowflake",
+      "how-to-enable-query-acceleration-in-snowflake",
+      "how-to-set-resource-monitor-alerts-in-snowflake"
+    ],
+    "relatedArticles": [
+      "snowflake-warehouse-sizing-multi-cluster-concurrency",
+      "snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback",
+      "dashboard-cost-optimisation-snowflake-bi-query-governance"
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Snowflake warehouse documentation and the Adaptive Compute general-availability announcement; region and edition gates stated without credit rates.",
+    "sources": [
+      {
+        "title": "Overview of warehouses",
+        "url": "https://docs.snowflake.com/en/user-guide/warehouses-overview"
+      },
+      {
+        "title": "Adaptive Compute GA announcement",
+        "url": "https://www.snowflake.com/en/blog/adaptive-compute-ga-azure-google-cloud/"
+      }
+    ]
+  },
+  {
+    "id": "snowflake-editions-standard-vs-enterprise",
+    "slug": "snowflake-editions-standard-vs-enterprise",
+    "toolA": "Standard",
+    "toolB": "Enterprise",
+    "category": "cloud-platforms",
+    "winner": "Enterprise when masking, row access, multi-cluster scaling, or extended Time Travel are requirements; Standard otherwise",
+    "shortVerdict": "Standard Edition covers the full core warehouse: SQL, warehouses, Snowpipe, streams, tasks, dynamic tables, Iceberg tables, and Cortex AI functions. Enterprise Edition adds governance and scale features that specific requirements either demand or do not: column masking, row access policies, multi-cluster warehouses, materialized views, search optimisation, query acceleration, and Time Travel up to ninety days. Business Critical, covered inside, adds private connectivity, Tri-Secret Secure, PHI support, and failover. Edition choice is a feature-gate audit, not a prestige decision.",
+    "intro": "### Snowflake Standard vs Enterprise Edition\n\nEdition marketing invites vague reasoning, so the useful approach is a feature-gate audit against current documentation. Standard Edition is the introductory offering with full access to standard features, and the list is longer than many teams assume. Virtual warehouses, resource monitors, standard and advanced SQL, semi-structured and geospatial support, UDFs, stored procedures, dynamic tables, external tables, hybrid tables, clustering, Iceberg tables, schema detection and evolution, Snowpipe, Snowpipe Streaming, the Kafka connector, streams, tasks, database replication, data sharing, and Cortex AI functions all appear in the Standard column of the current edition matrix. A small analytics estate can run for years without touching an Enterprise gate.\n\nEnterprise Edition includes everything in Standard and adds features aimed at governance, scale, and recovery. Extended Time Travel raises permanent table retention from one day to ninety days. Column-level security enables masking policies, row-level security enables row access policies, and aggregation and projection policies, differential privacy, sensitive-data classification, ACCESS_HISTORY auditing, and data metric functions join the governance set. Multi-cluster warehouses scale compute for concurrency, materialized views maintain precomputed results, search optimisation accelerates point lookups, and query acceleration parallelises eligible query portions. Periodic rekeying, synthetic data generation, and twenty-four-hour early access to weekly releases round out the documented additions.\n\n### The gates that actually force upgrades\n\nFour requirements force Enterprise in practice. First, dynamic data masking and row access policies: an estate that must mask PII by role or filter rows by tenant inside Snowflake cannot implement those controls on Standard, and workarounds in views multiply maintenance and leak risk. Second, concurrency scaling through multi-cluster warehouses: a BI workload with sharp simultaneous demand either queues on a single cluster or scales out, and scaling out is Enterprise. Third, extended Time Travel: recovery, audit reconstruction, or point-in-time restatement beyond one day requires Enterprise retention. Fourth, materialized views, search optimisation, or query acceleration as performance dependencies rather than nice extras. Any one of these converts edition choice from preference to requirement.\n\nCost reasoning must stay honest without invented prices. Edition determines unit costs for credits and storage, alongside region and on-demand versus capacity terms, so Enterprise raises the price of every credit consumed, not only credits spent on Enterprise features. That structure punishes casual upgrades: a warehouse fleet burning credits on ordinary SQL pays the Enterprise unit rate for Standard work. The correct comparison totals expected credit and storage consumption at each edition rate from the account agreement, then asks whether gated features justify the difference. Comparison pages quoting per-credit figures without region, capacity terms, and date are quoting fiction.\n\n### Business Critical, briefly\n\nBusiness Critical Edition includes Enterprise features and adds protection for sensitive data: Tri-Secret Secure customer-managed keys, private connectivity to Snowflake and internal stages, PHI support under HIPAA and HITRUST with a signed business associate agreement, PCI DSS support, and account failover with client connection redirection for business continuity. Virtual Private Snowflake isolates further with dedicated metadata and compute. These gates are compliance and resilience requirements, rarely performance preferences. An estate handling PHI or requiring private connectivity starts at Business Critical and never seriously evaluates Standard.\n\n### Downgrade and sprawl risks\n\nUpgrading is easy; downgrading after adopting gated features is not, because masking policies, multi-cluster warehouses, and long retention settings depend on the higher edition. Feature sprawl therefore deserves governance: a team enabling search optimisation on one table can quietly make Enterprise load-bearing for the whole account. The audit discipline is to list which gated features are in production use, which are planned with dates, and which are speculative. Standard with a dated trigger list beats Enterprise bought for hypothetical governance, and Enterprise adopted for one named requirement beats Standard contorted around masking workarounds.",
+    "features": [
+      {
+        "name": "Core warehousing and SQL",
+        "toolAValue": "Full standard feature set",
+        "toolBValue": "Everything in Standard plus gated additions",
+        "winner": "tie"
+      },
+      {
+        "name": "Time Travel retention",
+        "toolAValue": "Up to 1 day on permanent tables",
+        "toolBValue": "Up to 90 days on permanent tables",
+        "winner": "toolB"
+      },
+      {
+        "name": "Masking and row access",
+        "toolAValue": "Not available; view workarounds required",
+        "toolBValue": "Masking, row access, aggregation, and projection policies",
+        "winner": "toolB"
+      },
+      {
+        "name": "Concurrency scaling",
+        "toolAValue": "Single-cluster warehouses",
+        "toolBValue": "Multi-cluster warehouses",
+        "winner": "toolB"
+      },
+      {
+        "name": "Performance features",
+        "toolAValue": "Clustering, dynamic tables, Iceberg tables",
+        "toolBValue": "Materialized views, search optimisation, query acceleration",
+        "winner": "toolB"
+      },
+      {
+        "name": "Governance auditing",
+        "toolAValue": "Object tags with some Enterprise-only tagging features",
+        "toolBValue": "Classification, ACCESS_HISTORY, data metric functions",
+        "winner": "toolB"
+      },
+      {
+        "name": "Ingestion and pipelines",
+        "toolAValue": "Snowpipe, Snowpipe Streaming, streams, tasks",
+        "toolBValue": "Same ingestion and pipeline features",
+        "winner": "tie"
+      },
+      {
+        "name": "Unit cost structure",
+        "toolAValue": "Lower edition unit cost for credits and storage",
+        "toolBValue": "Higher unit cost applied to all consumption",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Full core warehouse, ingestion, pipeline, and AI function set",
+        "Lower unit cost on every credit and storage unit",
+        "One-day Time Travel plus seven-day Fail-safe included",
+        "Sufficient for many small and mid-sized estates"
+      ],
+      "toolB": [
+        "Masking, row access, and privacy policies for governance",
+        "Multi-cluster scaling for concurrency spikes",
+        "Time Travel up to ninety days for recovery and audit",
+        "Materialized views, search optimisation, and query acceleration"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "No masking or row access policies inside Snowflake",
+        "Single-cluster concurrency ceiling",
+        "Retention capped at one day",
+        "ACCESS_HISTORY and data metric functions unavailable"
+      ],
+      "toolB": [
+        "Higher unit cost applies to all consumption, not only gated features",
+        "Downgrade becomes painful after gated-feature adoption",
+        "Feature sprawl can make Enterprise load-bearing by accident",
+        "Still lacks Business Critical private connectivity and PHI support"
+      ]
+    },
+    "finalVerdict": "**Choose Standard Edition if:**\n\n- Workloads need core warehousing, ingestion, pipelines, sharing, and Cortex AI functions only.\n- One day of Time Travel plus seven-day Fail-safe meets recovery requirements.\n- Concurrency fits single-cluster warehouses with sensible sizing and scheduling.\n- Masking and row filtering are handled outside Snowflake or not required.\n\n**Choose Enterprise Edition if:**\n\n- Masking policies, row access policies, or classification are production requirements.\n- Multi-cluster warehouses are needed for BI concurrency spikes.\n- Time Travel beyond one day supports recovery, audit, or restatement.\n- Materialized views, search optimisation, query acceleration, or data metric functions are dependencies.\n\n**Choose Business Critical Edition if:**\n\n- PHI, PCI, private connectivity, Tri-Secret Secure, or account failover are mandated.\n\n### Common gotchas\n\n- Edition raises unit cost on all credits and storage, not only on gated-feature usage.\n- Adopting one gated feature makes downgrade painful; feature sprawl needs governance.\n- Cortex AI functions, dynamic tables, Iceberg tables, and Snowpipe Streaming are Standard features, not upgrade reasons.\n- ACCESS_HISTORY auditing and data metric functions are Enterprise gates that compliance reviews often discover late.\n\n### Quick decision table\n\n| Situation | Better fit | Why |\n|---|---|---|\n| Small analytics estate, core SQL and pipelines | Standard | Full standard feature set without unit-cost uplift |\n| PII masking by role inside Snowflake | Enterprise | Column-level security is an Enterprise gate |\n| BI concurrency spikes needing scale-out | Enterprise | Multi-cluster warehouses require Enterprise |\n| Audit restatement thirty days back | Enterprise | Extended Time Travel up to ninety days |\n| PHI workload with HIPAA obligations | Business Critical | PHI support and BAA requirements govern |\n| Private connectivity to Snowflake service | Business Critical | PrivateLink-style connectivity is a Business Critical gate |\n\nAudit feature gates against production requirements, price the unit-cost difference on total consumption, and upgrade for named requirements rather than anticipated prestige.",
+    "faqs": [
+      {
+        "question": "Is Cortex available on Standard Edition?",
+        "answer": "Yes. The current edition matrix lists Cortex AI functions, Copilot, Cortex Analyst, fine-tuning, Cortex Search, ML functions, model registry, and feature store in the Standard column. AI features alone rarely justify an Enterprise upgrade."
+      },
+      {
+        "question": "What forces an upgrade to Enterprise most often?",
+        "answer": "Masking and row access policies, multi-cluster concurrency scaling, Time Travel beyond one day, and dependencies on materialized views, search optimisation, or query acceleration. Any single production requirement converts the decision."
+      },
+      {
+        "question": "Does Enterprise cost more per credit?",
+        "answer": "Edition determines unit costs for credits and storage, together with region and on-demand versus capacity terms. Enterprise raises unit cost across all consumption, so totals must be modelled from the account agreement rather than quoted generically."
+      },
+      {
+        "question": "Are dynamic tables and Iceberg tables Enterprise features?",
+        "answer": "No. Both appear in the Standard column of the current matrix, alongside external tables, hybrid tables, clustering, schema evolution, Snowpipe, and Snowpipe Streaming. Lakehouse and pipeline features are weak upgrade arguments."
+      },
+      {
+        "question": "When is Business Critical required instead?",
+        "answer": "PHI under HIPAA, PCI DSS, private connectivity, Tri-Secret Secure customer-managed keys, and account failover with connection redirection are Business Critical gates. Compliance and resilience mandates, not performance, drive that tier."
+      },
+      {
+        "question": "Can an account downgrade after upgrading?",
+        "answer": "Edition changes are possible through organisation administration, but gated features in production use, such as masking policies, multi-cluster warehouses, and long retention, block practical downgrade until those dependencies are removed."
+      },
+      {
+        "question": "How is the current edition checked?",
+        "answer": "Snowsight account information shows the edition, and SQL can query the edition column in SNOWFLAKE.ORGANIZATION_USAGE.ACCOUNTS for the current account, subject to access to the ORGANIZATION_USAGE schema."
+      }
+    ],
+    "relatedComparisons": [
+      "gen2-vs-adaptive-warehouses-snowflake",
+      "permanent-vs-transient-tables-snowflake",
+      "snowflake-vs-databricks"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedTerms": [
+      "snowflake",
+      "virtual-warehouse",
+      "masking-policy",
+      "row-access-policy"
+    ],
+    "relatedHowto": [
+      "how-to-mask-sensitive-data-in-snowflake",
+      "how-to-create-row-access-policies-in-snowflake",
+      "how-to-resize-and-scale-warehouses-in-snowflake"
+    ],
+    "relatedArticles": [
+      "snowflake-pii-masking-row-access-policies-design",
+      "snowflake-rbac-least-privilege-small-data-team-audit",
+      "snowflake-cost-showback-chargeback-teams"
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against the current Snowflake edition feature matrix, including Standard, Enterprise, and Business Critical gates; no prices quoted.",
+    "sources": [
+      {
+        "title": "Snowflake editions",
+        "url": "https://docs.Snowflake.com/user-guide/intro-editions"
+      },
+      {
+        "title": "Overview of key features",
+        "url": "https://docs.Snowflake.com/user-guide/intro-supported-features"
+      }
+    ]
   }
 ]

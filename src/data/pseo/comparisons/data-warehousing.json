@@ -3881,5 +3881,309 @@
       "7-steps-autonomous-agent"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
+  },
+  {
+    "id": "permanent-vs-transient-tables-snowflake",
+    "slug": "permanent-vs-transient-tables-snowflake",
+    "toolA": "Permanent tables",
+    "toolB": "Transient tables",
+    "category": "data-warehousing",
+    "winner": "Permanent tables for data that must survive mistakes; transient tables for rebuildable staging and intermediate results",
+    "shortVerdict": "Permanent tables carry Time Travel retention and a seven-day Fail-safe period, which protects production data and also bills storage for historical versions. Transient tables cap Time Travel at one day and have no Fail-safe, trading recoverability for lower storage cost. Temporary tables, covered inside, add session scope on top of the transient profile. The correct default depends on whether the table is a record or a by-product.",
+    "intro": "### Permanent vs transient tables in Snowflake\n\nTable type in Snowflake is a data-protection decision disguised as a DDL keyword. A permanent table is the default: historical versions are retained for Time Travel, and after the retention period ends, data moves into Fail-safe for seven days, during which only Snowflake support can recover it. A transient table persists across sessions like a permanent table, but Time Travel retention is limited to zero or one day and there is no Fail-safe period at all. A temporary table shares that zero-or-one-day retention and absence of Fail-safe, and additionally exists only inside the session that created it, disappearing when the session ends.\n\nRetention limits depend on edition for permanent tables. On Standard Edition, permanent Time Travel retention is zero or one day. On Enterprise Edition and higher, permanent retention can be set from zero to ninety days. Transient and temporary tables stay at zero or one day on every edition. The default retention is one day unless an account, database, schema, or table parameter changes it. Setting retention to zero effectively deactivates Time Travel for that object: modified or deleted data in a permanent table moves toward Fail-safe, while the same data in a transient table is deleted by a background process.\n\n### Storage cost mechanics\n\nHistorical data is not free. Every update, delete, merge, or reload that changes micro-partitions creates retained versions, and storage billing covers active data plus Time Travel and Fail-safe copies. A permanent table with ninety days of retention and heavy daily churn can hold many times its logical size in historical storage. That cost is sometimes exactly right: point-in-time queries, clone-from-history, undrop, and audit reconstruction are real capabilities that transient tables cannot offer beyond a day. The mistake is paying that premium by default on tables whose contents can be rebuilt from source in minutes.\n\nTransient tables exist for the rebuildable layer: staging tables, intermediate transformation results, scratch outputs of pipelines, and landing zones that are truncated and reloaded every run. A staging table that is fully refreshed nightly gains nothing from ninety days of history; the history only records yesterday's copy of data that still exists upstream. Marking such tables transient removes Fail-safe storage entirely and caps Time Travel at a day, which is usually enough to debug the most recent run. Temporary tables go further for session-scoped work: intermediate results inside a stored procedure, a multi-step script, or an ad hoc analysis that no other session should see or depend on.\n\n### Recovery expectations\n\nThe operational difference shows up during incidents. Drop a permanent table by mistake and UNDROP restores it within the retention window; after retention, Fail-safe gives Snowflake support a seven-day recovery path. Drop a transient table and the same UNDROP works only inside its zero-or-one-day window, with nothing behind it. Corrupt a transient staging table and the correct response is to rerun the pipeline, which is acceptable precisely because staging is derived. Corrupt a permanent gold table with no retention and recovery depends on backups, clones, or rebuilding from bronze under time pressure.\n\nCloning interacts with table type as well. Zero-copy clones of permanent tables share storage until modified, which makes dev and test copies cheap. Cloning a transient table produces a transient clone, and a temporary table cannot be cloned into permanence by wishful thinking; the target type must be chosen deliberately. Schema and database type also matter: tables created inside a transient schema or database inherit transient behaviour, so an entire staging database can be declared transient once instead of relying on every DDL statement remembering the keyword. That inheritance is a governance tool, and also a trap when a production table is created in the wrong schema and silently loses Fail-safe protection.\n\n### Choosing by layer\n\nA practical layering rule covers most estates. Raw and bronze tables that represent the system of record, especially where source data cannot be re-extracted, belong in permanent tables with retention matched to recovery and audit needs. Silver and gold tables that are deterministic transformations of bronze can often be transient, because rebuilding is a pipeline run rather than a recovery incident, although gold tables feeding regulated reporting may justify permanent retention for point-in-time restatement. Staging, work, and intermediate tables should be transient or temporary almost without exception. The review question for every table is blunt: if this table vanished tonight, would recovery mean UNDROP, a support ticket, or a rerun? The answer names the table type.",
+    "features": [
+      {
+        "name": "Time Travel retention",
+        "toolAValue": "0 or 1 day on Standard; 0 to 90 days on Enterprise and higher",
+        "toolBValue": "0 or 1 day on every edition",
+        "winner": "toolA"
+      },
+      {
+        "name": "Fail-safe period",
+        "toolAValue": "7 days after retention ends, recovery via Snowflake support",
+        "toolBValue": "No Fail-safe period",
+        "winner": "toolA"
+      },
+      {
+        "name": "Persistence",
+        "toolAValue": "Persists until dropped",
+        "toolBValue": "Persists across sessions until dropped",
+        "winner": "tie"
+      },
+      {
+        "name": "Storage cost profile",
+        "toolAValue": "Active data plus Time Travel and Fail-safe historical copies",
+        "toolBValue": "Active data plus at most one day of history",
+        "winner": "toolB"
+      },
+      {
+        "name": "UNDROP window",
+        "toolAValue": "Full retention window, then Fail-safe path",
+        "toolBValue": "At most one day, then data is gone",
+        "winner": "toolA"
+      },
+      {
+        "name": "Session scope",
+        "toolAValue": "Visible to all sessions with privileges",
+        "toolBValue": "Visible to all sessions with privileges; temporary variant is session-only",
+        "winner": "tie"
+      },
+      {
+        "name": "Inheritance",
+        "toolAValue": "Default type for new tables",
+        "toolBValue": "Inherited from transient schema or database",
+        "winner": "tie"
+      },
+      {
+        "name": "Best layer",
+        "toolAValue": "Bronze records and regulated gold tables",
+        "toolBValue": "Staging, intermediate, and rebuildable transformations",
+        "winner": "tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Time Travel up to ninety days on Enterprise Edition",
+        "Seven-day Fail-safe recovery path through Snowflake support",
+        "UNDROP and clone-from-history across a long window",
+        "Correct default for systems of record"
+      ],
+      "toolB": [
+        "No Fail-safe storage charges",
+        "Time Travel capped at one day limits historical copies",
+        "Persists across sessions unlike temporary tables",
+        "Ideal for staging and rebuildable intermediate results"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Historical storage cost grows with retention and churn",
+        "Zero retention still leaves Fail-safe storage in place",
+        "Default type means protection is paid for even on scratch data",
+        "Long retention can mask missing backup discipline"
+      ],
+      "toolB": [
+        "No recovery path after the one-day window",
+        "Cannot support point-in-time audit beyond a day",
+        "Accidental creation in transient schemas strips protection silently",
+        "Rerun-based recovery fails when upstream data is gone"
+      ]
+    },
+    "finalVerdict": "**Choose permanent tables if:**\n\n- The table is a system of record or cannot be re-extracted from source.\n- Point-in-time query, clone-from-history, or UNDROP beyond one day is a real requirement.\n- Audit or regulatory restatement needs historical versions retained up to ninety days on Enterprise Edition.\n- Fail-safe recovery through Snowflake support is part of the disaster-recovery story.\n\n**Choose transient tables if:**\n\n- Contents are rebuildable from upstream data by rerunning a pipeline.\n- The table is staging, intermediate, or a landing zone refreshed on a schedule.\n- Storage cost of Time Travel and Fail-safe copies outweighs recovery value.\n- One day of Time Travel is enough to debug the most recent load.\n\n**Choose temporary tables if:**\n\n- Results exist only inside one session, script, or stored procedure.\n- No other session, task, or dashboard should depend on the table.\n- Automatic cleanup at session end is desirable rather than risky.\n\n### Common gotchas\n\n- A permanent table with retention set to zero still incurs Fail-safe storage; zero retention removes Time Travel, not historical storage cost.\n- Tables created in a transient schema or database inherit transient behaviour, including production tables created there by mistake.\n- Temporary tables vanish at session end, so a task graph or multi-session pipeline that references one fails in confusing ways.\n- Heavy update churn on a permanent table multiplies retained versions; retention days and churn rate together drive the storage bill.\n\n### Quick decision table\n\n| Situation | Better fit | Why |\n|---|---|---|\n| Bronze raw landing, source cannot replay | Permanent tables | Retention plus Fail-safe protect the only copy |\n| Nightly staging table, full reload | Transient tables | History records data that still exists upstream |\n| Gold table for regulated reporting | Permanent tables | Point-in-time restatement needs retained versions |\n| Intermediate step inside a procedure | Temporary tables | Session scope and automatic cleanup |\n| Silver transformation, rebuildable from bronze | Transient tables | Rerun is cheaper than historical storage |\n| Table feeding audit reconstruction | Permanent tables | Ninety-day retention on Enterprise Edition |\n\nDefault to permanent for records and transient for by-products. Reversing that default, in either direction, is where storage bills and recovery incidents come from.",
+    "faqs": [
+      {
+        "question": "What is the difference between transient and temporary tables?",
+        "answer": "Both cap Time Travel at zero or one day and have no Fail-safe. A transient table persists across sessions until dropped, while a temporary table exists only in the creating session and is dropped automatically when that session ends."
+      },
+      {
+        "question": "How long is Fail-safe in Snowflake?",
+        "answer": "Seven days for permanent tables, starting after the Time Travel retention period ends. Fail-safe recovery is performed by Snowflake support, not by SQL. Transient and temporary tables have no Fail-safe period at all."
+      },
+      {
+        "question": "Does setting retention to zero remove storage cost?",
+        "answer": "Not fully for permanent tables. Zero retention deactivates Time Travel, but modified or deleted data still moves into the seven-day Fail-safe period and bills storage. Transient tables with zero retention delete historical data instead."
+      },
+      {
+        "question": "Which edition allows ninety days of Time Travel?",
+        "answer": "Enterprise Edition and higher allow permanent table retention from zero to ninety days. Standard Edition limits permanent retention to zero or one day. Transient and temporary tables remain at zero or one day on every edition."
+      },
+      {
+        "question": "Can a transient table be converted to permanent?",
+        "answer": "Table type is set at creation and cannot simply be altered in place. The practical path is creating a permanent table and copying or cloning data into it, then swapping names under controlled deployment."
+      },
+      {
+        "question": "Should gold tables be transient to save storage?",
+        "answer": "Only when rebuilding from bronze is fast, deterministic, and acceptable during an incident, and when point-in-time restatement is not required. Regulated reporting and audit reconstruction usually justify permanent retention on gold tables."
+      },
+      {
+        "question": "What happens to clones of transient tables?",
+        "answer": "A clone of a transient table is transient, with the same one-day retention ceiling and no Fail-safe. Clone type follows the source, so protection expectations must be checked before relying on a clone for recovery."
+      }
+    ],
+    "relatedComparisons": [
+      "external-tables-vs-iceberg-tables-snowflake",
+      "snowflake-editions-standard-vs-enterprise",
+      "snowpipe-vs-snowpipe-streaming"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedTerms": [
+      "time-travel",
+      "fail-safe",
+      "zero-copy-clone",
+      "snowflake"
+    ],
+    "relatedHowto": [
+      "how-to-restore-data-with-time-travel-in-snowflake",
+      "how-to-clone-and-swap-tables-in-snowflake",
+      "how-to-optimize-storage-costs-in-snowflake"
+    ],
+    "relatedArticles": [
+      "snowflake-time-travel-fail-safe",
+      "snowflake-time-travel-architecture",
+      "all-in-monthly-cost-one-gold-table-snowflake"
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Snowflake Time Travel and storage-cost documentation, including edition-dependent retention limits and Fail-safe periods.",
+    "sources": [
+      {
+        "title": "Time Travel",
+        "url": "https://docs.Snowflake.com/user-guide/data-time-travel"
+      },
+      {
+        "title": "Storage costs for Time Travel and Fail-safe",
+        "url": "https://docs.Snowflake.com/user-guide/data-cdp-storage-costs"
+      }
+    ]
+  },
+  {
+    "id": "external-tables-vs-iceberg-tables-snowflake",
+    "slug": "external-tables-vs-iceberg-tables-snowflake",
+    "toolA": "External tables",
+    "toolB": "Iceberg tables",
+    "category": "data-warehousing",
+    "winner": "Iceberg tables for governed lakehouse data with DML and time travel; external tables for read-only access to files owned elsewhere",
+    "shortVerdict": "External tables register files in cloud storage as a queryable, read-only layer with metadata refresh as the main operational concern. Iceberg tables add an open table format with snapshots, schema evolution, partition evolution, and DML, managed by Snowflake or an external catalog. The choice is between referencing files and governing a table.",
+    "intro": "### External tables vs Iceberg tables in Snowflake\n\nAn external table is a Snowflake object that points at files in an external stage and exposes them through SQL without loading data into Snowflake storage. Column definitions extract values from file contents, a VALUE column exposes the semi-structured payload, and partition columns can be derived from file paths. The table is read-only: Snowflake does not insert, update, or delete the underlying files, and correctness depends on metadata refresh keeping the registered file list synchronised with storage. Automatic refresh through cloud notifications exists for supported setups, and manual refresh through ALTER EXTERNAL TABLE remains the fallback when notifications miss events or files change outside the watched path.\n\nAn Iceberg table is a table in the Apache Iceberg open format, with data and metadata files in cloud storage and a catalog tracking snapshots. Snowflake supports Snowflake-managed Iceberg tables, where Snowflake acts as catalog, and externally managed tables connected through a catalog integration or catalog-linked database to systems such as AWS Glue or Unity Catalog. Storage can sit in an external volume that the account controls, or in Snowflake-managed storage. The format brings snapshot isolation, time travel to prior snapshots, schema evolution, partition evolution, and DML from Snowflake and other engines that honour the catalog.\n\n### Writes, consistency, and governance\n\nThe write path separates the two options most sharply. External tables cannot be written from Snowflake, so corrections, deletes for privacy requests, and merge-based upserts require rewriting files with an external process and refreshing metadata. Concurrent writers are an external coordination problem with no transactional protection from Snowflake. Iceberg tables support INSERT, UPDATE, DELETE, and MERGE from Snowflake on Snowflake-managed tables, with snapshot commits providing atomic visibility. Externally managed tables add catalog-mediated coordination so multiple engines can read and, where supported, write the same table without corrupting metadata.\n\nGovernance follows the same split. External tables inherit file-level reality: schema is whatever the files contain, partition layout is whatever paths producers chose, and a malformed file becomes a query error or a silently wrong cast. Iceberg metadata records schema, partition spec, and snapshot history, so schema evolution is a managed operation and readers see a consistent snapshot rather than a directory listing. That governance costs operational attention: external volumes, catalog integrations, storage credentials, compaction, and snapshot expiry all need ownership. External tables need stage and storage-integration ownership only, which is why they remain attractive for simple read access.\n\n### Performance and cost shape\n\nExternal table queries scan files in place, with partition pruning when path-derived partitions align with filters and file pruning from registered metadata. Small files, unpartitioned layouts, and formats without useful statistics punish scan performance, and no clustering or search optimisation can be applied to data Snowflake does not manage. Iceberg tables benefit from manifest-level file pruning, partition evolution without rewriting history, and layout maintenance such as compaction, while still scanning Parquet in external storage. Neither option matches native Snowflake table performance for every pattern, because micro-partition metadata, clustering, and result caching behave differently across storage models. Storage billing also differs: external files bill to the cloud storage account, Snowflake-managed Iceberg storage bills through Snowflake with Fail-safe protection for permanent tables, and external-volume Iceberg storage bills to the cloud provider without Snowflake Fail-safe.\n\n### Migration direction\n\nExternal tables often start as the quickest path to querying a lake: register the stage, define columns, refresh, and query. The pattern works until requirements arrive that files cannot meet: deletes, upserts, schema changes across engines, snapshot reproducibility, or audit-grade consistency. Those requirements point to Iceberg. Conversely, adopting Iceberg for a read-only vendor drop that another system owns and rewrites can add catalog and volume machinery with no consumer. The honest question is who owns the table lifecycle. If Snowflake or a shared catalog governs writes and history, Iceberg is the table. If an external producer owns files and Snowflake only reads, an external table is the reference.",
+    "features": [
+      {
+        "name": "Write support",
+        "toolAValue": "Read-only from Snowflake; external processes rewrite files",
+        "toolBValue": "DML and MERGE on Snowflake-managed tables; catalog-mediated external writes",
+        "winner": "toolB"
+      },
+      {
+        "name": "Metadata model",
+        "toolAValue": "Registered file list refreshed manually or by notification",
+        "toolBValue": "Iceberg manifests, snapshots, and catalog state",
+        "winner": "toolB"
+      },
+      {
+        "name": "Schema evolution",
+        "toolAValue": "Column definitions must track file contents manually",
+        "toolBValue": "Managed schema evolution recorded in metadata",
+        "winner": "toolB"
+      },
+      {
+        "name": "Time travel",
+        "toolAValue": "No snapshot history beyond file versions in storage",
+        "toolBValue": "Snapshot-based time travel and rollback",
+        "winner": "toolB"
+      },
+      {
+        "name": "Setup machinery",
+        "toolAValue": "External stage and storage integration",
+        "toolBValue": "External volume, catalog choice, and table maintenance",
+        "winner": "toolA"
+      },
+      {
+        "name": "Multi-engine access",
+        "toolAValue": "Any engine reading the same files, without coordination",
+        "toolBValue": "Engines share catalog snapshots and table semantics",
+        "winner": "toolB"
+      },
+      {
+        "name": "Data protection",
+        "toolAValue": "Storage owner responsibility; no Snowflake Fail-safe",
+        "toolBValue": "Fail-safe only for Snowflake-managed storage permanent tables",
+        "winner": "tie"
+      },
+      {
+        "name": "Freshness mechanism",
+        "toolAValue": "Metadata refresh synchronises file list",
+        "toolBValue": "Catalog commits publish new snapshots atomically",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Fastest path from staged files to SQL queries",
+        "Minimal machinery: stage, storage integration, refresh",
+        "No data movement or duplicate storage in Snowflake",
+        "Matches read-only vendor drops and exploration"
+      ],
+      "toolB": [
+        "Snapshot isolation, time travel, and atomic commits",
+        "DML, merge upserts, and privacy deletes from Snowflake",
+        "Schema and partition evolution without full rewrites",
+        "Open format shared across engines through a catalog"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Read-only; corrections need external writers",
+        "Freshness depends on metadata refresh discipline",
+        "Small files and weak layout punish scan performance",
+        "No transactional protection against concurrent file changes"
+      ],
+      "toolB": [
+        "Catalog, volume, compaction, and snapshot expiry need ownership",
+        "External-volume storage has no Snowflake Fail-safe",
+        "Performance tuning differs from native Snowflake tables",
+        "Overkill for simple read-only file access"
+      ]
+    },
+    "finalVerdict": "**Choose external tables if:**\n\n- An external producer owns the files and Snowflake only needs read access.\n- Data lands as files in a stage and queries tolerate refresh-based freshness.\n- No deletes, upserts, or transactional writes are required from Snowflake.\n- Minimal machinery matters more than snapshot history or schema governance.\n\n**Choose Iceberg tables if:**\n\n- Multiple engines must read or write the same governed table through a catalog.\n- DML, merge upserts, privacy deletes, or snapshot time travel are requirements.\n- Schema and partition evolution must happen without rewriting all history.\n- Lakehouse data needs table semantics rather than directory semantics.\n\n### Common gotchas\n\n- External table freshness depends on metadata refresh; files present in storage but absent from metadata are invisible to queries.\n- External tables are read-only from Snowflake, so correction workflows need an external writer plus refresh.\n- Iceberg tables on external volumes have no Snowflake Fail-safe; data protection belongs to the storage owner.\n- Small-file layouts hurt both options; compaction and file sizing remain producer responsibilities.\n\n### Quick decision table\n\n| Situation | Better fit | Why |\n|---|---|---|\n| Vendor Parquet drop, read-only reporting | External tables | Register files and query without catalog machinery |\n| Multi-engine lakehouse with shared writes | Iceberg tables | Catalog snapshots coordinate engines safely |\n| Privacy deletes on lake data | Iceberg tables | DML with atomic snapshot commits |\n| Quick exploration of staged files | External tables | Fastest path from stage to SQL |\n| Schema evolution across producers | Iceberg tables | Managed schema history in table metadata |\n| Reproducible point-in-time queries | Iceberg tables | Snapshot time travel beyond file listings |\n\nReference files with external tables; govern tables with Iceberg. The moment writes, deletes, or shared ownership enter requirements, file registration stops being enough.",
+    "faqs": [
+      {
+        "question": "Can Snowflake insert into an external table?",
+        "answer": "No. External tables are read-only references to files in cloud storage. Writes require an external process to create or rewrite files, followed by metadata refresh so queries see the new file list."
+      },
+      {
+        "question": "Do Iceberg tables store data inside Snowflake?",
+        "answer": "Storage is a choice. Snowflake-managed storage keeps files under Snowflake management with Fail-safe for permanent tables. An external volume keeps data and metadata in cloud storage controlled by the account, billed by the cloud provider."
+      },
+      {
+        "question": "What refresh do external tables need?",
+        "answer": "Metadata refresh synchronises the registered file list with storage, automatically through supported cloud notifications or manually with ALTER EXTERNAL TABLE REFRESH. Without refresh, new files in storage remain invisible to queries."
+      },
+      {
+        "question": "Which option supports time travel?",
+        "answer": "Iceberg tables support snapshot-based time travel and rollback through catalog metadata. External tables expose current registered files only, unless storage versioning and manual file management recreate historical states outside Snowflake."
+      },
+      {
+        "question": "Can other engines query Snowflake Iceberg tables?",
+        "answer": "Yes, through the open Iceberg format and catalog access. Snowflake-managed tables can sync to external catalogs, and externally managed tables connect Snowflake to catalogs such as Glue or Unity Catalog for shared access."
+      },
+      {
+        "question": "When do external tables become a liability?",
+        "answer": "When requirements add deletes, upserts, schema governance, reproducible snapshots, or multi-writer coordination. File registration cannot provide transactional table semantics, and workarounds accumulate around refresh and rewriting."
+      },
+      {
+        "question": "Does either option replace native Snowflake tables?",
+        "answer": "Not universally. Native tables offer clustering, search optimisation, and mature performance features for Snowflake-centric workloads. External and Iceberg tables serve lakehouse ownership and multi-engine requirements that native storage does not address."
+      }
+    ],
+    "relatedComparisons": [
+      "delta-lake-vs-iceberg",
+      "apache-iceberg-vs-parquet",
+      "snowpipe-vs-snowpipe-streaming"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedTerms": [
+      "snowflake-external-tables",
+      "apache-iceberg",
+      "external-volume",
+      "storage-integration"
+    ],
+    "relatedHowto": [
+      "how-to-create-iceberg-tables-in-snowflake",
+      "how-to-create-an-external-stage-on-s3-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedArticles": [
+      "managed-iceberg-medallion-snowflake-decision-cost-ledger",
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "query-pushdown-predicate-pushdown-snowflake-lakehouse-performance"
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Snowflake Iceberg table and external table refresh documentation, including storage and Fail-safe distinctions.",
+    "sources": [
+      {
+        "title": "Apache Iceberg tables",
+        "url": "https://docs.Snowflake.com/user-guide/tables-iceberg"
+      },
+      {
+        "title": "Refresh external tables automatically for Amazon S3",
+        "url": "https://docs.Snowflake.com/user-guide/tables-external-s3"
+      }
+    ]
   }
 ]

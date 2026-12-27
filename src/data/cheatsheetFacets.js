@@ -2683,6 +2683,48 @@ export const CHEATSHEET_FACETS = {
       "Worker",
       "dagster-essentials"
     ]
+  },
+  "snowflake-admin-commands": {
+      "platforms": [
+          "snowflake",
+          "sql"
+      ],
+      "topics": [
+          "governance-rbac",
+          "cost"
+      ],
+      "level": "Intermediate",
+      "printable": null,
+      "searchTerms": [
+          "GRANT",
+          "CREATE ROLE",
+          "RESOURCE MONITOR",
+          "ACCOUNT_USAGE",
+          "SHOW GRANTS",
+          "future grants",
+          "network policy"
+      ]
+  },
+  "snowflake-data-loading": {
+      "platforms": [
+          "snowflake",
+          "sql"
+      ],
+      "topics": [
+          "ingestion"
+      ],
+      "level": "Intermediate",
+      "printable": null,
+      "searchTerms": [
+          "COPY INTO",
+          "Snowpipe",
+          "PUT",
+          "GET",
+          "VALIDATION_MODE",
+          "INFER_SCHEMA",
+          "MATCH_BY_COLUMN_NAME",
+          "external stage"
+      ]
   }
 };
 

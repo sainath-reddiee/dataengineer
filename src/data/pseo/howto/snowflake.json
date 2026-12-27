@@ -5208,5 +5208,1673 @@
       "snowpipe monitoring"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-unload-data-to-s3-parquet-in-snowflake",
+    "title": "How to Unload Data to S3 as Parquet in Snowflake",
+    "task": "unload-data-to-s3-parquet",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Unload with COPY INTO @stage FROM (SELECT ...) FILE_FORMAT = (TYPE = PARQUET), adding PARTITION BY ('dt=' || TO_VARCHAR(order_date,'YYYY-MM-DD')) for Hive-style folders and a raised MAX_FILE_SIZE so files are not tiny. Leave SINGLE off unless a consumer truly needs one file, because SINGLE serialises the write.",
+    "intro": "Unloading looks like loading in reverse, and that mental model misleads people about file shape. A load reads many files in parallel and nobody cares how rows were split across them. An unload creates the files a downstream engine, partner, or lakehouse table will live with, so file count, file size, partition layout, and column naming become a contract. I treat every unload as publishing a dataset: decide the folder layout first, choose a target file size the reader can scan efficiently, keep column names stable with HEADER, and make reruns safe with a dated prefix or OVERWRITE scoped to a partition folder rather than a whole bucket. The warehouse does the writing in parallel threads, which is exactly why the default output is many files rather than one tidy file.\n\nThere is also a governance side that is easy to postpone and expensive to retrofit. An export prefix is a data-sharing surface: whoever can read the bucket can read the extract, regardless of Snowflake masking policies or row access rules that protected the table. Decide which columns may leave, whether amounts need rounding or identifiers need hashing, and how long objects are retained before the first scheduled run. Bucket policies, lifecycle rules, and a named owner for the prefix belong in the same change as the COPY statement, not in a later cleanup ticket nobody prioritises.",
+    "steps": [
+      {
+        "title": "Point an external stage at the export prefix",
+        "body": "Create or reuse an external stage backed by a storage integration, scoped to the bucket prefix exports may write to. The integration's IAM role needs write permission on that prefix; read-only landing integrations are the usual reason an unload fails after the query itself ran fine. Keep export prefixes separate from landing prefixes so a lifecycle rule or a partner's reader never mixes raw arrivals with published extracts."
+      },
+      {
+        "title": "Shape the SELECT before touching COPY options",
+        "body": "Project only the columns the consumer contracted for, cast timestamps and decimals explicitly, and rename columns to the published names in the SELECT list. Parquet carries types, so a NUMBER that silently becomes a float downstream, or a TIMESTAMP_NTZ nobody documented as UTC, becomes someone else's reconciliation bug. Filtering here also matters: unloading a full table and asking the reader to filter wastes warehouse time and storage on every rerun."
+      },
+      {
+        "title": "Partition folders by the reader's filter column",
+        "body": "PARTITION BY takes an expression that evaluates to a string path, so 'dt=' || TO_VARCHAR(order_date, 'YYYY-MM-DD') writes one folder per day. Partition by the column readers actually filter on, usually date, and resist adding region or channel unless queries genuinely prune on them. Every extra partition level multiplies small files, and a folder per hour per region can turn a healthy export into thousands of fragments."
+      },
+      {
+        "title": "Size files with MAX_FILE_SIZE, not hope",
+        "body": "The default maximum file size is about 16 MB, which is small for analytical readers. Raising MAX_FILE_SIZE toward 128-256 MB gives Spark, DuckDB, or an external table fewer, larger files to open. It is a target per writing thread rather than an exact size, so verify the actual objects in S3 after the first run instead of trusting the arithmetic."
+      },
+      {
+        "title": "Reserve SINGLE for small hand-offs",
+        "body": "SINGLE = TRUE forces one file and one writing thread, capped by MAX_FILE_SIZE, whose maximum is 5 GB for cloud stages. That is fine for a finance extract a human opens, and painful for a fact table. When a consumer asks for one file, ask whether their reader can take a folder; most modern engines can, and the parallel unload finishes far sooner."
+      },
+      {
+        "title": "Make reruns idempotent at the prefix level",
+        "body": "Decide what a rerun means before scheduling anything. Writing into a fresh dated prefix and flipping a pointer is safest for consumers. OVERWRITE = TRUE into the same partition folder is simpler and acceptable when readers tolerate a brief window, but never overwrite a shared root prefix where another team's files also live. Record row counts from the COPY result so a short unload is caught the same day."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Partitioned Parquet unload to an S3 stage",
+        "code": "COPY INTO @analytics.exports.s3_exports/orders/\nFROM (\n  SELECT order_id, customer_id, amount,\n         order_date, channel\n  FROM analytics.core.fct_orders\n  WHERE order_date >= DATEADD(DAY, -30, CURRENT_DATE())\n)\nPARTITION BY ('dt=' || TO_VARCHAR(order_date, 'YYYY-MM-DD'))\nFILE_FORMAT = (TYPE = PARQUET)\nHEADER = TRUE\nMAX_FILE_SIZE = 134217728\nOVERWRITE = TRUE;",
+        "explanation": "HEADER keeps real column names in the Parquet files instead of positional names. OVERWRITE is scoped by the partition folders this statement writes, so rerunning the same thirty days replaces those folders rather than appending duplicates beside them."
+      },
+      {
+        "language": "sql",
+        "title": "Single-file CSV only when a human asked",
+        "code": "COPY INTO @analytics.exports.s3_exports/finance/month_end.csv\nFROM (SELECT * FROM analytics.finance.month_end_summary)\nFILE_FORMAT = (TYPE = CSV, COMPRESSION = GZIP)\nHEADER = TRUE\nSINGLE = TRUE\nMAX_FILE_SIZE = 5368709120;",
+        "explanation": "Raising MAX_FILE_SIZE alongside SINGLE matters because the single file is still bound by that cap. If the result outgrows it, the statement fails instead of quietly splitting, which is the correct signal to renegotiate the one-file requirement."
+      }
+    ],
+    "pitfalls": [
+      "Unloading SELECT * so a new internal column leaks into a partner extract and breaks their schema-on-read job weeks later.",
+      "Partitioning by a high-cardinality column such as customer_id, producing a folder per customer and a listing operation nobody can afford.",
+      "Forgetting HEADER on Parquet, then discovering downstream columns named col1 and col2 in the first consumer query.",
+      "Assuming VARIANT, ARRAY, and OBJECT columns unload cleanly; cast or flatten semi-structured values in the SELECT instead.",
+      "Writing exports into the landing prefix, where the next ingestion job happily reloads yesterday's extract as new source data."
+    ],
+    "faqs": [
+      {
+        "question": "Why did my unload produce hundreds of small files?",
+        "answer": "Parallel writing threads each roll files at MAX_FILE_SIZE, whose default is about 16 MB, and PARTITION BY splits the stream further. Raise MAX_FILE_SIZE, partition more coarsely, or accept many files if the reader handles folders well."
+      },
+      {
+        "question": "Can I unload straight to an S3 URL without a stage?",
+        "answer": "Yes, COPY INTO can take a cloud URL with a storage integration or credentials, but a named external stage is easier to grant, audit, and reuse. Inline credentials in scripts are the pattern to avoid."
+      },
+      {
+        "question": "Does PARTITION BY remove the partition column from the files?",
+        "answer": "No. The expression only decides the folder path; columns in the SELECT are still written into each file. Readers that infer partitions from paths may then see the date twice, which is harmless if names agree."
+      },
+      {
+        "question": "What happens to TIMESTAMP_NTZ precision in Parquet?",
+        "answer": "Parquet timestamps are typically millisecond precision in this path, so nanosecond NTZ values can lose detail. Cast deliberately and document the timezone meaning, because Parquet will not carry your session assumptions."
+      },
+      {
+        "question": "How do I check what an unload actually wrote?",
+        "answer": "The COPY result reports files and rows written, and LIST on the stage shows the objects with sizes. Compare both against a COUNT(*) of the source query before telling consumers the extract is ready."
+      },
+      {
+        "question": "Should the unload run on a bigger warehouse?",
+        "answer": "A larger warehouse adds writing threads and helps large scans, but it also tends to create more files. Size the warehouse for the scan, then control file shape with MAX_FILE_SIZE and partitioning."
+      }
+    ],
+    "relatedArticles": [
+      "load-data-into-snowflake",
+      "snowpipe-vs-copy-into-snowflake-cost-decision",
+      "s3-data-lake-partitioning-layout-file-sizing"
+    ],
+    "keywords": [
+      "snowflake unload to s3 parquet",
+      "copy into location partition by",
+      "snowflake single max_file_size",
+      "export snowflake table to s3"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake-external-tables",
+      "object-storage",
+      "partition-pruning",
+      "virtual-warehouse"
+    ],
+    "relatedComparisons": [
+      "parquet-vs-json",
+      "parquet-vs-avro",
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-create-an-external-stage-on-s3-in-snowflake",
+      "how-to-create-partitioned-external-table-in-snowflake",
+      "how-to-upload-download-files-put-get-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-external-stage-file-not-found",
+      "snowflake-failure-using-stage-area-access-denied"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "file-formats-parquet-avro"
+    ]
+  },
+  {
+    "slug": "how-to-convert-timezones-timestamp-ntz-tz-in-snowflake",
+    "title": "How to Convert Timezones in Snowflake: NTZ and TZ",
+    "task": "convert-timezones-timestamp-ntz-tz",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Use the three-argument CONVERT_TIMEZONE('UTC', 'Asia/Kolkata', ts_ntz) when the stored TIMESTAMP_NTZ is known to be UTC, because it returns TIMESTAMP_NTZ in the target zone without depending on the session timezone. Use the two-argument form only for TIMESTAMP_TZ or TIMESTAMP_LTZ values that already carry zone meaning.",
+    "intro": "Timezone bugs in Snowflake rarely come from the conversion function. They come from nobody being able to say what the stored value means. TIMESTAMP_NTZ is a wall-clock reading with no zone attached, TIMESTAMP_LTZ is an instant displayed in the session timezone, and TIMESTAMP_TZ is an instant plus a fixed offset. The same digits can therefore be three different moments. My rule in pipelines is boring and effective: store event time as NTZ in UTC, name the column with a _utc suffix, convert only at presentation boundaries, and never let a session parameter decide what a stored value meant. Once that contract holds, CONVERT_TIMEZONE becomes a small, testable step instead of an archaeological dig.\n\nThe same discipline applies when data arrives rather than when it is reported. If a producer sends local wall time without an offset, convert it to UTC at ingestion with the producer's named zone and keep the original value for audit. If the producer sends offsets, preserve them long enough to derive UTC correctly. What must not happen is a raw column whose meaning depends on which producer wrote the row, because no downstream conversion can repair ambiguity that was baked in at the door.",
+    "steps": [
+      {
+        "title": "Name what the stored column actually means",
+        "body": "Before converting anything, establish whether the source column is NTZ holding UTC, NTZ holding local wall time, LTZ, or TZ with offsets. Check the column type in the catalog and ask the producer what they wrote. Guessing here produces conversions that look plausible and are wrong by exactly the offset, which is the hardest class of bug to spot in a dashboard."
+      },
+      {
+        "title": "Use three arguments for NTZ wall-clock values",
+        "body": "CONVERT_TIMEZONE(source_zone, target_zone, timestamp_ntz) interprets the NTZ value in the source zone and returns NTZ in the target zone. Because both zones are explicit strings, the result does not change when a BI tool connects with a different session timezone. Zone names are case-sensitive IANA names such as 'America/New_York', quoted as strings."
+      },
+      {
+        "title": "Use two arguments only for zone-aware inputs",
+        "body": "CONVERT_TIMEZONE(target_zone, timestamp) returns TIMESTAMP_TZ and derives the source zone from the value itself for TZ and LTZ inputs. Feed it an NTZ column and Snowflake falls back to the session timezone, which means the same query returns different answers for different users. That fallback is the single most common cause of 'the report shifted overnight' tickets."
+      },
+      {
+        "title": "Convert at the edge, store in UTC",
+        "body": "Keep joins, deduplication, and incremental watermarks on the UTC value, and convert in the final SELECT that feeds a report or an extract. Converting early invites double conversion when a second model assumes the column is still UTC. A column named order_ts_ist should exist only in a presentation model, never in a shared fact."
+      },
+      {
+        "title": "Handle daylight saving with named zones, not offsets",
+        "body": "A fixed '+05:30' style offset cannot express a zone whose offset changes twice a year. Named zones carry the daylight-saving rules, so 'Europe/London' in January and July resolve differently and correctly. TIMESTAMP_TZ stores an offset rather than a zone name, so it preserves the moment but not the rule that produced it."
+      },
+      {
+        "title": "Test the boundary hours explicitly",
+        "body": "Pick timestamps just before and after midnight in both zones and around a daylight-saving transition, then assert the converted values in a unit test or a checked query. Date grouping is where conversions bite: DATE(converted_ts) must be computed after conversion, or late-evening orders land on the wrong reporting day."
+      },
+      {
+        "title": "Document the zone contract beside the model",
+        "body": "Write the storage contract into the model description: event timestamps are UTC NTZ, presentation columns carry their zone in the name, and conversions happen only in reporting models. Reviewers should reject a new timestamp column whose name does not say which of those it is. That one naming rule prevents more timezone defects than any function choice, because the next engineer can see the meaning without tracing the producer code or guessing from sample values that happen to look plausible."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "UTC NTZ to India and US Eastern presentation",
+        "code": "SELECT\n  order_id,\n  order_ts_utc,\n  CONVERT_TIMEZONE('UTC', 'Asia/Kolkata', order_ts_utc)\n    AS order_ts_ist,\n  CONVERT_TIMEZONE('UTC', 'America/New_York', order_ts_utc)\n    AS order_ts_eastern,\n  DATE(CONVERT_TIMEZONE('UTC', 'Asia/Kolkata', order_ts_utc))\n    AS order_date_ist\nFROM analytics.core.fct_orders;",
+        "explanation": "All three outputs derive from one UTC NTZ column with explicit source zones, so a dashboard user in any session timezone sees identical values. The reporting date is taken after conversion, which is what finance usually means by 'orders on Tuesday'."
+      },
+      {
+        "language": "sql",
+        "title": "Zone-aware input with the two-argument form",
+        "code": "SELECT\n  event_id,\n  event_ts_tz,\n  CONVERT_TIMEZONE('UTC', event_ts_tz) AS event_ts_utc_tz,\n  CONVERT_TIMEZONE('UTC', event_ts_tz)::TIMESTAMP_NTZ\n    AS event_ts_utc_ntz\nFROM raw.events.webhooks;",
+        "explanation": "The input already carries an offset, so the two-argument form is safe and returns TIMESTAMP_TZ. Casting that result to NTZ afterwards drops the offset and leaves UTC wall time for storage, in that order and not the reverse."
+      }
+    ],
+    "pitfalls": [
+      "Calling the two-argument form on an NTZ column, silently importing whatever timezone the connecting session happens to use.",
+      "Casting TIMESTAMP_LTZ to NTZ and assuming UTC, when the cast actually keeps session-local wall time and drops the zone.",
+      "Storing local wall time in a column named like UTC, then converting it again in every downstream model.",
+      "Grouping by DATE(ts_utc) for a business that reports on local days, shifting evening activity into the next date.",
+      "Using fixed offsets for zones with daylight saving, so half the year is wrong by one hour."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between TIMESTAMP_NTZ, LTZ, and TZ?",
+        "answer": "NTZ stores wall-clock digits with no zone. LTZ stores an instant and displays it in the session timezone. TZ stores an instant plus the offset it arrived with. Plain TIMESTAMP follows the TIMESTAMP_TYPE_MAPPING parameter, which defaults to NTZ."
+      },
+      {
+        "question": "Why did my converted value change when a colleague ran the query?",
+        "answer": "Almost certainly a two-argument conversion or an LTZ cast reading the session TIMEZONE parameter. Make both zones explicit with the three-argument form and the result becomes session-independent."
+      },
+      {
+        "question": "Should I store TIMESTAMP_TZ instead of UTC NTZ?",
+        "answer": "TZ is useful when the original offset is itself evidence, such as device-reported local time. For pipeline facts, UTC NTZ with a clear name is simpler to join, partition, and reason about."
+      },
+      {
+        "question": "Does CONVERT_TIMEZONE handle daylight saving gaps?",
+        "answer": "Named zones apply the zone rules, including transitions. Wall times that never occurred during a spring-forward gap are resolved by Snowflake's rules, so test those specific hours if your source can produce them."
+      },
+      {
+        "question": "How do I find the session timezone a query ran under?",
+        "answer": "SHOW PARAMETERS LIKE 'TIMEZONE' IN SESSION reports it. The account default is America/Los_Angeles unless an administrator changed it, which surprises teams who assumed UTC."
+      },
+      {
+        "question": "Can I convert a DATE column between zones?",
+        "answer": "A date has no time or zone, so conversion needs a timestamp first. Decide which instant the date represents, usually local midnight, convert that timestamp, and only then take the date again."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-interview-sql-patterns-window-qualify-merge",
+      "querying-data-in-snowflake"
+    ],
+    "keywords": [
+      "convert_timezone snowflake",
+      "timestamp_ntz vs timestamp_tz",
+      "snowflake timezone conversion utc",
+      "snowflake session timezone"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake",
+      "time-travel"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "snowflake-vs-postgresql"
+    ],
+    "relatedHowto": [
+      "how-to-generate-a-date-spine-in-snowflake",
+      "how-to-handle-late-arriving-data-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-date-not-recognized-error",
+      "snowflake-invalid-argument-types-for-function"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ]
+  },
+  {
+    "slug": "how-to-generate-a-date-spine-in-snowflake",
+    "title": "How to Generate a Date Spine in Snowflake",
+    "task": "generate-a-date-spine",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Generate a date spine with TABLE(GENERATOR(ROWCOUNT => n)) and number the rows with ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1, then DATEADD that offset to the start date. Do not use raw SEQ4() as the offset, because SEQ values are not guaranteed gap-free under parallel execution.",
+    "intro": "A date spine is the table that makes missing days visible. Without one, a daily revenue chart quietly skips the day ingestion broke, a rolling average divides by the wrong number of days, and a left join that should produce zeros produces nothing at all. Snowflake can manufacture the rows from nothing with GENERATOR, which is elegant right up until someone uses SEQ4() directly as the day offset. SEQ functions return increasing integers, but Snowflake does not promise a gap-free sequence, and on a larger warehouse parallel allocation can skip values. A spine with silent holes is worse than no spine, because every downstream left join trusts it. The fix is one window function, and it costs nothing at spine sizes.\n\nSpines also make retention and completeness checks straightforward. Comparing the spine against distinct fact dates for a closed period lists missing partitions directly, which is a far better ingestion alarm than a row-count threshold that drifts with business growth. The same comparison catches duplicated loads when counts per date suddenly double. Treating the calendar as a first-class table turns several vague data-quality worries into exact, explainable queries that anyone on the team can run during an incident.",
+    "steps": [
+      {
+        "title": "Decide the grain and the inclusive bounds",
+        "body": "A daily spine, an hourly spine, and a monthly spine are different tables with different row counts. Fix the start and end dates as inclusive bounds and write them as literals or parameters in one place. Most spine bugs I review are off-by-one at the end date, not exotic function misuse, so state whether the final day is included in the model description."
+      },
+      {
+        "title": "Manufacture rows with GENERATOR and ROWCOUNT",
+        "body": "TABLE(GENERATOR(ROWCOUNT => n)) returns exactly n rows with no columns of their own. Compute n from the bounds with DATEDIFF plus one for a daily spine, rather than hard-coding 365 and hoping leap years behave. If neither ROWCOUNT nor TIMELIMIT is supplied, GENERATOR returns zero rows, which fails loudly enough to notice."
+      },
+      {
+        "title": "Renumber with ROW_NUMBER to close SEQ gaps",
+        "body": "SEQ4() starts at zero and usually looks consecutive on a small warehouse, which is precisely how the bug survives testing. Wrap it: ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1 produces a guaranteed 0..n-1 offset regardless of warehouse size or parallelism. Avoid SEQ1 and SEQ2 entirely; their narrow widths wrap around after a few hundred rows."
+      },
+      {
+        "title": "Add calendar attributes once, in the spine",
+        "body": "Week start, month start, quarter, fiscal period, weekend flag, and holiday markers belong on the spine table, computed once and reused by every model. Deriving them ad hoc in each dashboard query guarantees three definitions of week. Keep the attribute logic in version control beside the spine definition so a fiscal calendar change is one reviewed edit."
+      },
+      {
+        "title": "Left join facts onto the spine, then fill deliberately",
+        "body": "Join the fact aggregate to the spine on the date and COALESCE measures to zero only where zero is the truthful value. Revenue on a closed day is zero; an average price on a day with no orders is not zero, it is undefined. Deciding per measure is the difference between a spine that informs and one that fabricates."
+      },
+      {
+        "title": "Assert the spine in tests",
+        "body": "Check row count equals DATEDIFF plus one, MIN and MAX match the bounds, and COUNT(DISTINCT date) equals COUNT(*). Those three assertions catch gaps, duplicates, and bound drift in one cheap query. Run them wherever the spine is built, especially if the end date rolls forward automatically."
+      },
+      {
+        "title": "Keep fiscal calendars on the same spine",
+        "body": "If finance reports on a fiscal year that starts in April, carry fiscal year, fiscal quarter, and fiscal period columns on the spine next to the calendar attributes. Deriving fiscal periods in each report invites boundary disagreements at year end. One spine with both calendars, tested at the fiscal new year, gives every dashboard the same answer and makes the inevitable fiscal calendar change a single reviewed update."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Gap-free daily spine for a fixed range",
+        "code": "WITH params AS (\n  SELECT DATE '2026-01-01' AS start_date,\n         DATE '2026-12-31' AS end_date\n),\nspine AS (\n  SELECT DATEADD(DAY,\n           ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1,\n           p.start_date) AS calendar_date\n  FROM params p,\n       TABLE(GENERATOR(\n         ROWCOUNT => DATEDIFF(DAY, p.start_date, p.end_date) + 1))\n)\nSELECT calendar_date,\n       DATE_TRUNC('month', calendar_date) AS month_start,\n       DAYOFWEEK(calendar_date) AS day_of_week\nFROM spine;",
+        "explanation": "ROWCOUNT is derived from the bounds, so leap years and range changes need no manual recount. ROW_NUMBER over SEQ4 is the load-bearing detail: it renumbers whatever SEQ produced into a consecutive offset."
+      },
+      {
+        "language": "sql",
+        "title": "Daily revenue with honest zeros",
+        "code": "SELECT s.calendar_date,\n       COALESCE(SUM(o.amount), 0) AS revenue,\n       COUNT(o.order_id) AS orders\nFROM analytics.dim_date s\nLEFT JOIN analytics.core.fct_orders o\n  ON o.order_date = s.calendar_date\nWHERE s.calendar_date >= DATEADD(DAY, -90, CURRENT_DATE())\nGROUP BY s.calendar_date\nORDER BY s.calendar_date;",
+        "explanation": "The spine drives the output rows and the fact table only supplies measures. A day with no orders appears with zero revenue instead of vanishing, which is what makes an ingestion outage visible on the chart."
+      }
+    ],
+    "pitfalls": [
+      "Using raw SEQ4() as the day offset, then losing dates when the job moves to a bigger warehouse and parallel allocation skips values.",
+      "Hard-coding ROWCOUNT => 365 for a range that includes a leap day, truncating the spine one day early every four years.",
+      "Building the spine from DISTINCT fact dates, which reintroduces exactly the missing days the spine exists to expose.",
+      "COALESCE-ing averages and rates to zero on empty days, dragging rolling metrics down with invented data.",
+      "Letting each dashboard define its own week start instead of carrying one calendar definition on the spine."
+    ],
+    "faqs": [
+      {
+        "question": "Why not just use SEQ4() directly as the offset?",
+        "answer": "SEQ functions are not guaranteed gap-free, especially under parallel execution on larger warehouses. Small tests look consecutive, production skips. ROW_NUMBER over SEQ4 removes the assumption for free."
+      },
+      {
+        "question": "How many rows can GENERATOR produce?",
+        "answer": "Far more than any calendar needs; even an hourly spine for a decade is under ninety thousand rows. The practical limit is your patience, not the function."
+      },
+      {
+        "question": "Should the spine be a table or a view?",
+        "answer": "A small table is usually better: attributes and holiday flags are computed once, tests run against stored rows, and every model joins the same object. A view is fine for a pure date list with no maintained attributes."
+      },
+      {
+        "question": "How do I extend the spine automatically?",
+        "answer": "Generate generously into the future, several years past today, and rebuild or append on a schedule with the row-count assertion. Filtering to dates up to today happens in queries, not in the spine itself."
+      },
+      {
+        "question": "Can I build an hourly spine the same way?",
+        "answer": "Yes, with DATEADD(HOUR, offset, start_timestamp) and ROWCOUNT from DATEDIFF(HOUR, ...). Decide the timezone the hours are labelled in before anyone joins facts to it."
+      },
+      {
+        "question": "What if I need a spine per store or per region?",
+        "answer": "Cross join the date spine with the dimension members, then left join facts on both keys. Watch row counts: stores times days grows quickly, so filter the dimension to active members."
+      }
+    ],
+    "relatedArticles": [
+      "dimensional-modeling-kimball-fact-dimension-bus-matrix",
+      "snowflake-interview-sql-patterns-window-qualify-merge"
+    ],
+    "keywords": [
+      "snowflake date spine generator",
+      "seq4 gaps row_number",
+      "snowflake calendar table",
+      "generator rowcount dateadd"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "dimensional-modeling",
+      "star-schema"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb",
+      "duckdb-vs-polars"
+    ],
+    "relatedHowto": [
+      "how-to-convert-timezones-timestamp-ntz-tz-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-pivot-and-unpivot-data-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-duplicate-row-detected-during-dml"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "data-modeling"
+    ]
+  },
+  {
+    "slug": "how-to-find-expensive-queries-query-history-in-snowflake",
+    "title": "How to Find Expensive Queries in Snowflake",
+    "task": "find-expensive-queries-query-history",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Rank cost with SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY by SUM(CREDITS_ATTRIBUTED_COMPUTE) grouped on QUERY_PARAMETERIZED_HASH, then join QUERY_HISTORY on QUERY_ID for the SQL text, bytes scanned, and spill. Elapsed time alone misranks cost, because a short query on a huge warehouse can burn more than a long one on a small warehouse.",
+    "intro": "Every Snowflake cost conversation starts with someone pointing at the slowest query, and that is usually the wrong query. Warehouses bill for size multiplied by time, so cost lives in credits, not seconds. QUERY_HISTORY tells you what ran, how long it took, how much it scanned, and whether it spilled. QUERY_ATTRIBUTION_HISTORY tells you what each query actually cost in warehouse compute credits, with idle time stripped out. Used together they answer the only question that matters for optimisation priority: which repeated query shape, fixed once, saves the most credits per month. Grouping by parameterized hash is what turns ten thousand executions into one fixable pattern.\n\nExpect the first ranking to be politically awkward. The most expensive shape is often a beloved executive dashboard or a vendor tool polling far more often than anyone realised. That is precisely why the evidence should be credits grouped by shape with run counts attached: it separates 'this query is badly written' from 'this query is fine but runs four thousand times a day', and those need different fixes, different owners, and different conversations with the people who depend on the output.",
+    "steps": [
+      {
+        "title": "Get access before you need it in an incident",
+        "body": "ACCOUNT_USAGE views are not readable by default roles. A role needs the USAGE_VIEWER or GOVERNANCE_VIEWER database role on the SNOWFLAKE database, or IMPORTED PRIVILEGES, which ACCOUNTADMIN grants. Arrange this for the data team in calm times; discovering the permission gap during a cost spike wastes the first hour."
+      },
+      {
+        "title": "Rank by attributed credits, grouped by query shape",
+        "body": "Sum CREDITS_ATTRIBUTED_COMPUTE over the last thirty days and group by QUERY_PARAMETERIZED_HASH, which collapses executions that differ only in literal values. One dashboard query running four hundred times a day will outrank a single heroic backfill, and it should, because fixing it pays out four hundred times daily."
+      },
+      {
+        "title": "Join back to QUERY_HISTORY for the why",
+        "body": "Attribution history has cost but no SQL text. Take an example QUERY_ID per hash and join QUERY_HISTORY to read the statement, user, warehouse, bytes scanned, partitions scanned versus total, and bytes spilled to local or remote storage. Poor pruning and spilling are the two signatures that point at a concrete fix."
+      },
+      {
+        "title": "Separate warehouse compute from everything else",
+        "body": "Attributed credits cover warehouse compute only. Idle warehouse time before auto-suspend, cloud services, storage, serverless features, and AI functions are elsewhere, so attributed totals will not reconcile exactly to the bill. Queries around a hundred milliseconds or shorter are also absent. Knowing the gaps prevents false precision in chargeback."
+      },
+      {
+        "title": "Slice by user, warehouse, and query tag",
+        "body": "Once shapes are ranked, slice the same credits by USER_NAME, WAREHOUSE_NAME, and QUERY_TAG to find which team or tool owns the spend. Tagging dbt models and BI tools with QUERY_TAG at the session level turns this from detective work into a report. Untagged spend is itself a finding worth fixing."
+      },
+      {
+        "title": "Verify the fix in the same view next week",
+        "body": "After optimising, rerun the ranking for the following period and confirm the hash's credits actually fell. Attribution data can lag up to about eight hours, and QUERY_HISTORY up to roughly forty-five minutes, so same-hour verification reads stale numbers. For immediate feedback on one query, use the query profile instead."
+      },
+      {
+        "title": "Turn the ranking into a monthly habit",
+        "body": "Run the top-shapes ranking monthly, assign each of the largest shapes an owner, and record the agreed action beside it. Cost work decays without that cadence because new dashboards and models arrive constantly. The ranking also gives finance a defensible story: credits concentrated in named query shapes with owners, rather than a single warehouse bill nobody can explain or act on."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Top query shapes by attributed credits",
+        "code": "SELECT query_parameterized_hash,\n       ANY_VALUE(query_id) AS example_query_id,\n       ANY_VALUE(warehouse_name) AS warehouse_name,\n       ANY_VALUE(user_name) AS user_name,\n       COUNT(*) AS runs,\n       SUM(credits_attributed_compute) AS credits\nFROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY\nWHERE start_time >= DATEADD(DAY, -30, CURRENT_TIMESTAMP())\nGROUP BY query_parameterized_hash\nORDER BY credits DESC\nLIMIT 20;",
+        "explanation": "Grouping by hash ranks repeated shapes rather than individual executions. ANY_VALUE keeps one example query id per shape so the next query can fetch its SQL and profile statistics."
+      },
+      {
+        "language": "sql",
+        "title": "Explain one expensive shape",
+        "code": "SELECT query_id, user_name, warehouse_name,\n       total_elapsed_time / 1000 AS elapsed_seconds,\n       bytes_scanned, partitions_scanned, partitions_total,\n       bytes_spilled_to_local_storage,\n       bytes_spilled_to_remote_storage,\n       LEFT(query_text, 2000) AS query_text\nFROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY\nWHERE query_id = '<example_query_id>';",
+        "explanation": "Partitions scanned close to partitions total means pruning is not working. Remote spill means the warehouse was too small for the joins or sorts involved, which is a sizing or query-shape problem, not a mystery."
+      }
+    ],
+    "pitfalls": [
+      "Ranking by TOTAL_ELAPSED_TIME and optimising a long, cheap query while a short query on a 4X-Large warehouse burns the budget.",
+      "Forgetting the latency: ACCOUNT_USAGE is not real time, so a just-finished runaway query may not appear yet.",
+      "Treating attributed credits as the whole bill and then arguing with finance when idle time and serverless charges do not reconcile.",
+      "Fixing one execution's literals instead of the parameterized shape that runs hundreds of times a day.",
+      "Leaving QUERY_TAG unset in dbt and BI connections, making ownership of spend unanswerable.",
+      "Optimising the top shape and never rechecking, while the workload quietly shifts spend into a different dashboard, tool, or warehouse the following month."
+    ],
+    "faqs": [
+      {
+        "question": "QUERY_HISTORY or the INFORMATION_SCHEMA function?",
+        "answer": "The INFORMATION_SCHEMA.QUERY_HISTORY table function is fresher and needs no special grant, but covers about seven days. ACCOUNT_USAGE.QUERY_HISTORY keeps 365 days for trend and regression work."
+      },
+      {
+        "question": "Why is my query missing from attribution history?",
+        "answer": "Very short queries, around a hundred milliseconds or less, are not attributed, and the view can lag up to about eight hours. Adaptive warehouse queries are also metered elsewhere."
+      },
+      {
+        "question": "How do I convert credits to money?",
+        "answer": "Multiply by your contracted price per credit for your edition and region. That price is account-specific, so take it from your Snowflake agreement rather than a blog post."
+      },
+      {
+        "question": "What does QUERY_PARAMETERIZED_HASH actually group?",
+        "answer": "Executions whose SQL differs only in literal values in simple positions, such as a date filter. It is the right grain for finding fixable repeated shapes."
+      },
+      {
+        "question": "Can I see cloud services credits per query?",
+        "answer": "QUERY_HISTORY carries CREDITS_USED_CLOUD_SERVICES per query, before the daily adjustment. It is useful for spotting metadata-heavy workloads even though it is not warehouse compute."
+      },
+      {
+        "question": "Who should own the monthly cost ranking?",
+        "answer": "The team that can change the queries. A ranking nobody owns becomes a screenshot in a slide deck; assign each top shape an owner and a follow-up date."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-cost-optimization-techniques-2026",
+      "snowflake-true-cost-per-dbt-model",
+      "snowflake-cost-showback-chargeback-teams",
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "snowflake query_history expensive queries",
+      "query_attribution_history credits",
+      "credits_attributed_compute",
+      "query_parameterized_hash cost"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "virtual-warehouse",
+      "warehouse-cost-optimization",
+      "result-cache"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "snowflake-vs-databricks"
+    ],
+    "relatedHowto": [
+      "how-to-optimize-slow-query-in-snowflake",
+      "how-to-set-resource-monitor-alerts-in-snowflake",
+      "how-to-resize-and-scale-warehouses-in-snowflake",
+      "how-to-use-result-cache-effectively-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-statement-reached-statement-or-warehouse-timeout",
+      "snowflake-resource-monitor-quota-exceeded-warehouse-suspended"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-cost-optimization-interview",
+      "snowflake-performance-deep-dive-interview"
+    ]
+  },
+  {
+    "slug": "how-to-create-partitioned-external-table-in-snowflake",
+    "title": "How to Create a Partitioned External Table in Snowflake",
+    "task": "create-partitioned-external-table",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Create the external table with a partition column parsed from METADATA$FILENAME, typed virtual columns cast from VALUE, PARTITION BY that column, and LOCATION pointing at the external stage prefix. Set AUTO_REFRESH = TRUE only after wiring bucket event notifications, otherwise refresh manually with ALTER EXTERNAL TABLE ... REFRESH.",
+    "intro": "An external table is metadata over files that stay in your bucket. Snowflake registers the file list, exposes each record as a VALUE variant, and reads the actual bytes at query time. That makes it a good fit for data another system owns, a lake layout other engines also read, or a landing zone you want to query before committing to a load. It is a poor fit for hot dashboard tables, because there are no Snowflake micro-partitions or clustering statistics working for you. Partitioning is therefore not decoration; a partition column derived from the folder path is the main mechanism that stops every query from listing and opening the entire prefix.\n\nPerformance expectations deserve honesty with stakeholders. An external table over well-partitioned Parquet can answer selective queries respectably, but it will not match a clustered native table for repeated dashboard scans, and every query pays to open files in your storage. Position it as a query-in-place layer for shared or cold data, measure the queries people actually run, and promote hot subsets into native or Iceberg tables when the scan pattern proves the need rather than arguing from first principles.",
+    "steps": [
+      {
+        "title": "Confirm the folder layout encodes the partition",
+        "body": "External table partitions come from the file path, so the layout must already look like dt=2026-12-27/ or year=2026/month=12/. If files land flat with dates only inside the records, partitioning cannot prune anything and the design needs fixing upstream. Agree the layout with whoever writes the bucket before creating the table."
+      },
+      {
+        "title": "Parse the partition column from METADATA$FILENAME",
+        "body": "Define the partition column as an expression over METADATA$FILENAME, typically SPLIT_PART around the dt= marker, cast to DATE. Snowflake evaluates this when a file is registered, and filters on the column then skip whole folders. Test the expression against real file names first with a staged-file query, because a path with an extra prefix level breaks naive split positions."
+      },
+      {
+        "title": "Cast virtual columns out of VALUE explicitly",
+        "body": "Typed columns are expressions such as VALUE:order_id::NUMBER. Cast every column you intend to filter or join on, and keep names aligned with the file schema's case, since JSON and Parquet field names are case-sensitive in this context. Leaving everything as VALUE pushes casting into every consumer query and hides type drift."
+      },
+      {
+        "title": "Choose AUTO_REFRESH deliberately, not by default",
+        "body": "AUTO_REFRESH = TRUE keeps the file list current from cloud event notifications, SQS for S3, and that refresh activity is billed like Snowpipe. Without the bucket notification wired to Snowflake's queue, auto-refresh silently does nothing and new files stay invisible. For a daily batch, manual REFRESH after the writer finishes is simpler and deterministic."
+      },
+      {
+        "title": "Scope LOCATION and PATTERN tightly",
+        "body": "Point LOCATION at the narrowest prefix that holds this dataset and add a PATTERN if the prefix contains other file types or control files. A broad location makes refresh slower, registration noisier, and accidental inclusion of a stray file a query-time failure for everyone."
+      },
+      {
+        "title": "Prove pruning with a filtered query",
+        "body": "Run a query filtered on one partition value and check the query profile for files scanned versus the total registered. If pruning is not happening, the usual causes are filtering on a VALUE expression instead of the partition column, or a partition expression that produced strings where queries compare dates."
+      },
+      {
+        "title": "Decide when external stops being enough",
+        "body": "Revisit the choice when queries over the external table become daily and latency-sensitive. At that point loading the hot partitions into a native table, or adopting an Iceberg table over the same files, usually beats tuning around file scans. Keep the external table for cold history and let the native copy serve dashboards, with the partition layout making the split easy to maintain."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Partitioned external table over Parquet folders",
+        "code": "CREATE OR REPLACE EXTERNAL TABLE raw.lake.ext_orders (\n  order_date DATE AS TO_DATE(\n    SPLIT_PART(SPLIT_PART(METADATA$FILENAME, 'dt=', 2), '/', 1)),\n  order_id   NUMBER AS (VALUE:order_id::NUMBER),\n  customer_id NUMBER AS (VALUE:customer_id::NUMBER),\n  amount     NUMBER(12,2) AS (VALUE:amount::NUMBER(12,2))\n)\nPARTITION BY (order_date)\nLOCATION = @raw.lake.s3_exports/orders/\nFILE_FORMAT = (TYPE = PARQUET)\nAUTO_REFRESH = FALSE;",
+        "explanation": "The partition column is the only column derived from the path; the rest come from VALUE. AUTO_REFRESH is off here because this layout is written by a scheduled unload, so a manual refresh after each run is the honest contract."
+      },
+      {
+        "language": "sql",
+        "title": "Refresh and verify what registered",
+        "code": "ALTER EXTERNAL TABLE raw.lake.ext_orders REFRESH;\n\nSELECT order_date, COUNT(*) AS rows_in_partition\nFROM raw.lake.ext_orders\nWHERE order_date >= DATEADD(DAY, -7, CURRENT_DATE())\nGROUP BY order_date\nORDER BY order_date;",
+        "explanation": "REFRESH registers new files and drops removed ones from the metadata. The grouped count doubles as a smoke test: a missing date means the writer, the notification, or the refresh step needs attention."
+      }
+    ],
+    "pitfalls": [
+      "Creating the table before checking real file paths, so the METADATA$FILENAME expression parses the wrong path segment and every partition value is garbage.",
+      "Enabling AUTO_REFRESH without configuring bucket notifications, then debugging 'missing data' that is really unregistered files.",
+      "Filtering on VALUE:order_date instead of the partition column, defeating pruning while looking correct.",
+      "Expecting UPDATE, DELETE, Time Travel, or cloning; external tables are read-only metadata over files you manage.",
+      "Pointing LOCATION at a bucket root shared by many datasets, so refresh registers unrelated files into your table."
+    ],
+    "faqs": [
+      {
+        "question": "External table or load into a native table?",
+        "answer": "Load natively when Snowflake is the main reader and performance matters. Stay external when other engines share the files, the data is cold, or ownership must remain in the bucket."
+      },
+      {
+        "question": "Why are new files not visible in queries?",
+        "answer": "The file list is metadata. Until auto-refresh processes a notification or you run ALTER EXTERNAL TABLE ... REFRESH, new objects in the bucket are not registered and cannot be queried."
+      },
+      {
+        "question": "Can I partition by a column inside the file?",
+        "answer": "No, partition columns are derived from the file path. If the value only exists inside records, the writer must also encode it in the folder layout for pruning to work."
+      },
+      {
+        "question": "What file formats are supported?",
+        "answer": "CSV, JSON, Avro, ORC, and Parquet are the supported formats for external tables. XML is not, which matters when a partner feed arrives in that shape."
+      },
+      {
+        "question": "How does auto-refresh billing work?",
+        "answer": "Automatic refresh is billed as serverless Snowpipe-style compute based on files processed. Many tiny files therefore cost more to register than fewer larger ones, another reason to control file size upstream."
+      },
+      {
+        "question": "Can a stream track changes on an external table?",
+        "answer": "Insert-only streams are supported for detecting newly registered files, which is a common trigger for loading new partitions into native tables."
+      }
+    ],
+    "relatedArticles": [
+      "managed-iceberg-medallion-snowflake-decision-cost-ledger",
+      "load-data-into-snowflake"
+    ],
+    "keywords": [
+      "snowflake external table partition by",
+      "metadata$filename partition column",
+      "auto_refresh external table",
+      "create external table parquet s3"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake-external-tables",
+      "partition-pruning",
+      "apache-iceberg",
+      "schema-on-read"
+    ],
+    "relatedComparisons": [
+      "delta-lake-vs-iceberg",
+      "parquet-vs-avro"
+    ],
+    "relatedHowto": [
+      "how-to-unload-data-to-s3-parquet-in-snowflake",
+      "how-to-create-an-external-stage-on-s3-in-snowflake",
+      "how-to-create-iceberg-tables-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-external-stage-file-not-found",
+      "snowflake-failure-using-stage-area-access-denied"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "apache-iceberg"
+    ]
+  },
+  {
+    "slug": "how-to-create-sql-stored-procedure-in-snowflake",
+    "title": "How to Create a SQL Stored Procedure in Snowflake",
+    "task": "create-sql-stored-procedure",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Create a Snowflake Scripting procedure with CREATE PROCEDURE name(args) RETURNS type LANGUAGE SQL EXECUTE AS CALLER or OWNER AS $$ BEGIN ... END $$, and call it with CALL. Choose EXECUTE AS deliberately: OWNER is the default and runs with the owner's privileges, CALLER runs with the calling role and session.",
+    "intro": "Stored procedures earn their place when a sequence of statements must run as one governed unit: a load with validation and logging, a maintenance routine a task calls, or an operation you want to grant without granting the underlying tables. Snowflake Scripting gives that unit variables, loops, cursors, exception handling, and dynamic SQL without leaving the warehouse. The design decision people skip is EXECUTE AS. It determines whose privileges the body runs with and whether session state is visible, and getting it wrong either breaks callers or quietly hands them more access than anyone intended. Decide it on purpose, name procedures like the operation they perform, and keep business transformations in models where they can be tested as queries.\n\nProcedures also need an exit criterion. When the logic becomes a chain of transformations that analysts need to inspect, test, and reuse as datasets, it has outgrown a procedure and belongs in models with lineage. Keep procedures for orchestration-shaped work: sequencing loads, applying governed operations, and handling control flow. That boundary keeps the warehouse debuggable, because a wrong number in a model can be traced through its inputs, while a wrong number inside nested procedure calls usually cannot.",
+    "steps": [
+      {
+        "title": "Write the body as Snowflake Scripting first",
+        "body": "Draft the logic as a DECLARE/BEGIN/END block in a worksheet and run it directly before wrapping it. Variables are referenced with a colon prefix in SQL statements, and RETURN must produce the declared type. Debugging inside a procedure definition is slower than debugging the same block standalone, so arrive with working logic."
+      },
+      {
+        "title": "Pick EXECUTE AS OWNER for controlled operations",
+        "body": "Owner's rights is the default: the body runs with the procedure owner's role privileges, in a restricted session context. Grant USAGE on the procedure and callers can perform the operation without holding privileges on the tables inside. That is the right shape for a governed load or purge routine, provided the owner role itself is tightly held."
+      },
+      {
+        "title": "Pick EXECUTE AS CALLER for session-aware logic",
+        "body": "Caller's rights runs with the calling role's privileges and full session context, including session variables. Choose it when the procedure is a reusable utility that must respect each caller's access, or when it genuinely needs session state. Anything the caller cannot do outside the procedure, they cannot do inside it either."
+      },
+      {
+        "title": "Parameterise values, never concatenate them",
+        "body": "Accept typed arguments and bind them with colon references or EXECUTE IMMEDIATE ... USING for dynamic SQL. Building statements by string-concatenating caller input is how a utility procedure becomes an injection hole, especially under owner's rights where the blast radius is the owner's privileges."
+      },
+      {
+        "title": "Handle exceptions and log the outcome",
+        "body": "Wrap the main logic so failures return or raise a clear message with SQLERRM, and write a run row to a log table with start time, parameters, and rows affected. A procedure called by a task at 2 a.m. needs to explain itself in the morning without someone rerunning it to see the error."
+      },
+      {
+        "title": "Grant, version, and test as the caller",
+        "body": "Grant USAGE on the procedure to the roles that should call it, keep the definition in version control, and test by assuming a caller role rather than your admin role. Owner's-rights procedures that only ever ran as ACCOUNTADMIN have a habit of failing, or over-privileging, on first contact with a real caller."
+      },
+      {
+        "title": "Keep procedure definitions in migrations",
+        "body": "Store CREATE PROCEDURE statements in the same migration tooling as tables and grants, so a fresh environment can be built without copying definitions from a worksheet history. Review changes like code, because an owner's-rights procedure is effectively a privileged program. Versioned definitions also make rollback a redeploy of the previous file instead of a reconstruction from memory during an incident."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Owner's-rights load procedure with logging",
+        "code": "CREATE OR REPLACE PROCEDURE ops.load_orders_day(p_date DATE)\nRETURNS VARCHAR\nLANGUAGE SQL\nEXECUTE AS OWNER\nAS\n$$\nDECLARE\n  v_rows INTEGER DEFAULT 0;\nBEGIN\n  MERGE INTO analytics.core.fct_orders t\n  USING (SELECT * FROM raw.landing.orders\n         WHERE order_date = :p_date) s\n    ON t.order_id = s.order_id\n  WHEN MATCHED THEN UPDATE SET t.amount = s.amount\n  WHEN NOT MATCHED THEN INSERT (order_id, order_date, amount)\n    VALUES (s.order_id, s.order_date, s.amount);\n  v_rows := SQLROWCOUNT;\n  INSERT INTO ops.load_log (procedure_name, run_date, rows_affected)\n  VALUES ('load_orders_day', :p_date, :v_rows);\n  RETURN 'loaded ' || :v_rows || ' rows for ' || :p_date;\nEXCEPTION\n  WHEN OTHER THEN\n    RETURN 'failed: ' || SQLERRM;\nEND;\n$$;\n\nCALL ops.load_orders_day(DATE '2026-12-26');",
+        "explanation": "The date arrives as a typed argument and is bound with a colon reference, so no dynamic SQL is needed. SQLROWCOUNT captures the MERGE result for the log, and the exception handler converts failures into a readable return value for the calling task."
+      },
+      {
+        "language": "sql",
+        "title": "Caller's-rights utility that reads session state",
+        "code": "CREATE OR REPLACE PROCEDURE ops.current_region()\nRETURNS VARCHAR\nLANGUAGE SQL\nEXECUTE AS CALLER\nAS\n$$\nDECLARE\n  v_region VARCHAR;\nBEGIN\n  SELECT $region INTO :v_region;\n  RETURN 'session region is ' || :v_region;\nEND;\n$$;",
+        "explanation": "Reading a session variable requires caller's rights, because owner's-rights procedures run in a restricted session. This is the practical test for the choice: if the body needs the caller's session or privileges, it must be CALLER."
+      }
+    ],
+    "pitfalls": [
+      "Leaving EXECUTE AS unset without realising OWNER is the default, then granting callers a procedure that runs with a powerful owner role.",
+      "Concatenating arguments into dynamic SQL under owner's rights, turning a convenience procedure into a privilege-escalation path.",
+      "Returning success strings on failure, so tasks report green while the load silently did nothing.",
+      "Burying transformation logic in procedures where dbt tests, lineage, and code review cannot see it.",
+      "Testing only as ACCOUNTADMIN and discovering privilege failures when the scheduler's role calls it."
+    ],
+    "faqs": [
+      {
+        "question": "SQL, JavaScript, or Python procedures?",
+        "answer": "Snowflake Scripting covers most data-engineering control flow and stays readable to SQL reviewers. Reach for Python via Snowpark when you need libraries or complex logic, and accept the extra handler and package configuration."
+      },
+      {
+        "question": "Can a procedure return a table?",
+        "answer": "Yes, RETURNS TABLE (...) with a RESULTSET variable returned from the body. That is useful for diagnostic utilities, less so for loads, where a status string plus a log row ages better."
+      },
+      {
+        "question": "How do I change a procedure from OWNER to CALLER?",
+        "answer": "ALTER PROCEDURE name(args) EXECUTE AS CALLER switches the mode without recreating the body. Retest as a real caller afterwards, because privilege and session behaviour both change."
+      },
+      {
+        "question": "Do procedures run inside a transaction?",
+        "answer": "Statements run with Snowflake's transactional semantics, and you can manage explicit transactions in the body where the logic requires atomicity across statements. Design idempotent reruns regardless, because tasks retry."
+      },
+      {
+        "question": "Who can call a procedure I created?",
+        "answer": "Roles granted USAGE on the procedure, plus the usual USAGE on its database and schema. Under owner's rights they do not need privileges on the objects the body touches."
+      },
+      {
+        "question": "Should tasks call procedures or contain SQL directly?",
+        "answer": "A task calling a versioned procedure keeps scheduling separate from logic and lets you test the logic without the schedule. Inline SQL in tasks tends to become unreviewable within a year."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-tasks-pipeline-guide",
+      "why-i-stopped-using-snowflake-tasks-orchestration"
+    ],
+    "keywords": [
+      "create procedure snowflake sql scripting",
+      "execute as caller owner snowflake",
+      "snowflake stored procedure example",
+      "call procedure snowflake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake-tasks",
+      "role-based-access-control"
+    ],
+    "relatedComparisons": [
+      "snowflake-tasks-vs-airflow",
+      "snowpark-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-monitor-tasks-and-streams-alerts-in-snowflake",
+      "how-to-set-up-rbac-future-grants-in-snowflake",
+      "how-to-build-cdc-with-streams-and-tasks-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-task-failed-to-execute",
+      "snowflake-insufficient-privileges-error"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-stored-procedures-interview",
+      "snowflake-sql"
+    ]
+  },
+  {
+    "slug": "how-to-load-new-columns-infer-schema-in-snowflake",
+    "title": "How to Load New Columns with INFER_SCHEMA in Snowflake",
+    "task": "load-new-columns-infer-schema",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Preview new file columns with INFER_SCHEMA, then enable schema evolution on the raw table, grant EVOLVE SCHEMA to the loading role, and load with MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE so COPY adds the new columns itself. All three conditions must hold; enabling the table flag alone changes nothing.",
+    "intro": "Sources add columns. The only question is whether your pipeline absorbs that politely or pages someone. Snowflake has two related tools that people conflate. INFER_SCHEMA reads staged files and reports the columns and types it detects, which is how you create a table from files or preview what changed. Schema evolution lets a COPY or Snowpipe load add missing columns to an existing table and relax NOT NULL on columns the new files dropped. Evolution belongs on raw landing tables, where absorbing change is the job. On curated tables that dashboards and contracts depend on, a silently appearing column is not convenience, it is an unreviewed schema change.\n\nThere is a contract conversation hiding inside the technical setup. Schema evolution absorbs additive change gracefully, but a producer who renames a column has effectively dropped one column and added another, and evolution will happily do exactly that while downstream models keep reading the old, now-null column. Pair the technical enablement with a producer agreement: additive changes are welcome, renames and type changes need notice. The alerting on new columns is what makes that agreement enforceable in practice.",
+    "steps": [
+      {
+        "title": "Preview the incoming schema with INFER_SCHEMA",
+        "body": "Run INFER_SCHEMA against the new files with a named stage and named file format; table stages are not supported. Compare the detected columns against the target table before enabling anything. If the preview shows forty unfamiliar columns, the conversation belongs with the source team, not with your COPY statement."
+      },
+      {
+        "title": "Create new landing tables from the template",
+        "body": "For a brand-new feed, CREATE TABLE ... USING TEMPLATE with ARRAY_AGG(OBJECT_CONSTRUCT(*)) over INFER_SCHEMA builds the table from the files. Review the inferred types before trusting them, especially timestamps and decimals, because inference reflects the sample files it scanned."
+      },
+      {
+        "title": "Enable evolution on the raw table only",
+        "body": "ALTER TABLE ... SET ENABLE_SCHEMA_EVOLUTION = TRUE marks the table as allowed to change during loads. Keep this on raw or landing tables. Downstream models should select explicit columns from raw, so a new raw column flows in only when a model deliberately adopts it."
+      },
+      {
+        "title": "Grant EVOLVE SCHEMA to the loading role",
+        "body": "The role running COPY or owning the pipe needs EVOLVE SCHEMA or OWNERSHIP on the table. Without it, the load behaves as if evolution were off and new columns are skipped or error depending on the statement. Grant it narrowly to the loader role, not to every analyst role."
+      },
+      {
+        "title": "Load by column name, with CSV header settings",
+        "body": "COPY must use MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE or CASE_SENSITIVE; positional loads never evolve a schema. CSV additionally needs PARSE_HEADER = TRUE in the file format and ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE so wider files are accepted. MATCH_BY_COLUMN_NAME cannot combine with a transforming SELECT or VALIDATION_MODE."
+      },
+      {
+        "title": "Backfill files that loaded before evolution",
+        "body": "Turning evolution on affects later loads only, and COPY will not reload files it already processed. Load the affected window into a side table with evolution enabled, then merge or insert the missing columns into the target. Skipping this leaves a silent gap exactly where the source changed."
+      },
+      {
+        "title": "Alert when evolution actually adds a column",
+        "body": "A silently added raw column should still be visible to the team. Check schema evolution records or compare column lists on a schedule and notify the owning channel when the landing table changes shape. That notification is the moment to decide whether downstream models adopt the column, ignore it, or push back on the producer before it becomes load-bearing."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Preview what the new files contain",
+        "code": "SELECT column_name, type, nullable, order_id\nFROM TABLE(INFER_SCHEMA(\n  LOCATION => '@raw.landing.orders_stage/2026/12/27/',\n  FILE_FORMAT => 'raw.landing.ff_parquet',\n  IGNORE_CASE => TRUE))\nORDER BY order_id;",
+        "explanation": "INFER_SCHEMA needs a named stage and a named file format. The output is a review artifact: diff it against the current table definition before any load is allowed to change that definition."
+      },
+      {
+        "language": "sql",
+        "title": "Enable evolution and load by name",
+        "code": "ALTER TABLE raw.landing.orders_raw\n  SET ENABLE_SCHEMA_EVOLUTION = TRUE;\n\nGRANT EVOLVE SCHEMA ON TABLE raw.landing.orders_raw\n  TO ROLE loader_role;\n\nCOPY INTO raw.landing.orders_raw\nFROM @raw.landing.orders_stage/2026/12/27/\nFILE_FORMAT = (FORMAT_NAME = 'raw.landing.ff_parquet')\nMATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;",
+        "explanation": "Table flag, privilege, and name-based matching are the three conditions, and all appear here. A new column in the Parquet files is added to orders_raw during this load, with NULLs for rows loaded earlier."
+      }
+    ],
+    "pitfalls": [
+      "Setting ENABLE_SCHEMA_EVOLUTION and changing nothing else, then wondering why positional COPY still fails on wider files.",
+      "Enabling evolution on curated gold tables, so an upstream rename or addition reaches dashboards without review.",
+      "Forgetting that evolution is additive only: it does not rename columns, change types, or drop columns that disappeared.",
+      "Expecting INSERT statements to evolve a table; evolution applies to file loads through COPY and Snowpipe.",
+      "Sharing a CSV file format with ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE across positional loads that relied on strict counts.",
+      "Treating inferred types as reviewed types, when a column that looked numeric in the sample files later arrives with codes that need text handling downstream."
+    ],
+    "faqs": [
+      {
+        "question": "Which formats support schema detection and evolution?",
+        "answer": "Parquet, Avro, ORC, JSON, and CSV with a parsed header. CSV has no embedded schema, so the header row carries the column names and the format settings matter more."
+      },
+      {
+        "question": "What happens to NOT NULL when a column disappears?",
+        "answer": "Evolution drops the NOT NULL constraint on columns missing from new files so the load can proceed. That is another reason to confine it to raw tables and enforce contracts downstream."
+      },
+      {
+        "question": "Is there a limit on columns added per load?",
+        "answer": "By default a single COPY can add up to 100 columns and evolve one schema; Snowflake Support can raise that. A source adding more than that at once deserves a conversation anyway."
+      },
+      {
+        "question": "Does Snowpipe evolve schemas too?",
+        "answer": "Yes, Snowpipe loads follow the same conditions: evolution enabled on the table, name-based matching in the pipe's COPY, and the pipe owner holding EVOLVE SCHEMA or OWNERSHIP."
+      },
+      {
+        "question": "How do I audit what evolution changed?",
+        "answer": "DESCRIBE TABLE and SHOW COLUMNS expose schema evolution records for columns added or altered by loads, so you can reconstruct when a column appeared."
+      },
+      {
+        "question": "INFER_SCHEMA or evolution for a one-off new column?",
+        "answer": "For a single known column, a reviewed ALTER TABLE ADD COLUMN is clearer. Evolution pays off when a source changes shape regularly and the landing table must keep up unattended."
+      }
+    ],
+    "relatedArticles": [
+      "schema-change-playbook-snowflake-dbt-additive-breaking",
+      "snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow"
+    ],
+    "keywords": [
+      "infer_schema snowflake",
+      "enable_schema_evolution copy into",
+      "match_by_column_name new columns",
+      "snowflake schema evolution evolve schema grant"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowpipe",
+      "schema-on-read",
+      "data-contracts"
+    ],
+    "relatedComparisons": [
+      "snowpipe-vs-fivetran",
+      "fivetran-vs-matillion"
+    ],
+    "relatedHowto": [
+      "how-to-handle-schema-changes-in-snowflake",
+      "how-to-automate-ingestion-with-snowpipe-in-snowflake",
+      "how-to-validate-copy-into-before-loading-in-snowflake",
+      "how-to-load-files-idempotently-with-copy-into-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-copy-into-column-count-mismatch",
+      "snowflake-copy-into-file-format-error"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "snowflake-best-practices"
+    ]
+  },
+  {
+    "slug": "how-to-validate-copy-into-before-loading-in-snowflake",
+    "title": "How to Validate COPY INTO Before Loading in Snowflake",
+    "task": "validate-copy-into-before-loading",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Add VALIDATION_MODE = RETURN_ALL_ERRORS to the COPY statement to parse the staged files and return every error row without loading anything. Use RETURN_ERRORS for the first failing file only, and RETURN_n_ROWS to preview parsed rows before committing to the real load.",
+    "intro": "The cheapest load error is the one you find before the load. VALIDATION_MODE turns COPY into a dry run: Snowflake parses the files against the target table and file format, reports what would fail, and inserts nothing. That matters most with partner files, first loads of a new feed, and format changes, where the alternative is a half-loaded table and a cleanup script. It is not a substitute for data quality checks on values that parse fine but are wrong, and it has real restrictions worth knowing before you build a pipeline gate around it. Used as a preflight step, though, it converts a class of 2 a.m. load failures into a report someone reads at 9 a.m.\n\nValidation also improves the relationship with whoever produces the files. Instead of 'your load failed', you can return the exact file, line, column, and rejected record for every defect in a delivery, grouped by cause. Producers fix grouped evidence far faster than anecdotes. Over a few deliveries, the validation report becomes a shared quality record that shows whether a feed is improving, which is useful leverage when a partner insists their files have always been fine.",
+    "steps": [
+      {
+        "title": "Run RETURN_ALL_ERRORS against the exact file set",
+        "body": "Point the validation COPY at the same stage path, pattern, and file format the real load will use. RETURN_ALL_ERRORS reports errors across all files, including ones a previous partial load touched, while RETURN_ERRORS stops at the first file with errors. For a preflight gate, all errors is the useful answer."
+      },
+      {
+        "title": "Read the error rows like a report, not a log",
+        "body": "Each returned row names the file, line, column, error, and rejected record. Group by error message first; fifty failures usually share one cause such as a date format change. Save the output to a table or file when a partner needs evidence of exactly which records they sent badly."
+      },
+      {
+        "title": "Preview parsed rows with RETURN_n_ROWS",
+        "body": "VALIDATION_MODE = RETURN_10_ROWS shows how the first rows parse into target columns without loading. This catches column-order mistakes and silent type coercion that error-only validation cannot, because a file can parse perfectly into the wrong columns."
+      },
+      {
+        "title": "Respect what validation cannot check",
+        "body": "VALIDATION_MODE does not work with COPY statements that transform data through a SELECT, and it does not evaluate CHECK constraints. It also cannot judge whether values are sensible, only whether they parse and fit. Keep transformation loads validated by loading to staging and checking there."
+      },
+      {
+        "title": "Pair validation with an ON_ERROR decision",
+        "body": "Validation tells you the files are clean now; ON_ERROR decides what the real load does when they are not. ABORT_STATEMENT suits curated loads, CONTINUE with error capture suits high-volume landing where good rows should not wait for bad ones. Choose per feed and write the choice down."
+      },
+      {
+        "title": "Inspect rejected rows after a CONTINUE load",
+        "body": "When a load ran with ON_ERROR = CONTINUE, SELECT from TABLE(VALIDATE(table_name, JOB_ID => '_last')) returns the rejected records from that job. Persist them to a quarantine table with the file name so reprocessing after a fix is a query, not an excavation."
+      },
+      {
+        "title": "Automate the preflight as a pipeline gate",
+        "body": "In an orchestrated pipeline, run validation as its own step and fail the run when the error result is non-empty, attaching the grouped errors to the run log. That turns a manual troubleshooting trick into a contract check on every delivery. Keep the threshold explicit: some feeds tolerate a handful of rejects into quarantine, while finance feeds should stop on the first one."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Preflight every file without loading",
+        "code": "COPY INTO raw.landing.orders_raw\nFROM @raw.landing.orders_stage/2026/12/27/\nFILE_FORMAT = (FORMAT_NAME = 'raw.landing.ff_csv')\nVALIDATION_MODE = RETURN_ALL_ERRORS;",
+        "explanation": "Nothing is inserted; the result set is one row per parse or conversion error with file and line detail. An empty result is the signal that the real COPY can proceed with the same statement minus this option."
+      },
+      {
+        "language": "sql",
+        "title": "Capture rejects from the last real load",
+        "code": "COPY INTO raw.landing.orders_raw\nFROM @raw.landing.orders_stage/2026/12/27/\nFILE_FORMAT = (FORMAT_NAME = 'raw.landing.ff_csv')\nON_ERROR = CONTINUE;\n\nINSERT INTO ops.copy_rejects\nSELECT CURRENT_TIMESTAMP(), *\nFROM TABLE(VALIDATE(raw.landing.orders_raw, JOB_ID => '_last'));",
+        "explanation": "CONTINUE loads the good rows and skips the bad ones; VALIDATE then retrieves what was rejected so it lands in quarantine with a timestamp instead of disappearing into a job history screen."
+      }
+    ],
+    "pitfalls": [
+      "Validating a different file set than the load uses, such as a sample file, then trusting the result for the full prefix.",
+      "Expecting VALIDATION_MODE to work on a transforming COPY with a SELECT; it returns an error instead of validating.",
+      "Treating a clean validation as data quality approval, when wrong-but-parseable values sail through.",
+      "Using RETURN_ERRORS for a gate and fixing one file at a time while other files carry the same defect.",
+      "Running validation on files COPY already loaded and being confused by load-history behaviour in the results.",
+      "Validating once during development and removing the step from the scheduled pipeline, so the first malformed production delivery is discovered by the load itself."
+    ],
+    "faqs": [
+      {
+        "question": "Does VALIDATION_MODE mark files as loaded?",
+        "answer": "No. Validation does not load data and does not consume the files, so the real COPY afterwards still processes them normally."
+      },
+      {
+        "question": "RETURN_ERRORS versus RETURN_ALL_ERRORS?",
+        "answer": "RETURN_ERRORS reports errors from the first file that has any. RETURN_ALL_ERRORS reports across all files in the statement, including partially loaded ones, which is what a preflight gate wants."
+      },
+      {
+        "question": "Can I validate Snowpipe loads the same way?",
+        "answer": "Snowpipe has no validation mode; validate the file shape with a manual COPY in validation mode before pointing a pipe at a new feed, and monitor pipe load history afterwards."
+      },
+      {
+        "question": "What about errors validation misses?",
+        "answer": "CHECK constraint violations and semantic problems such as negative amounts parse cleanly. Follow validation with staging checks or data quality tests for those."
+      },
+      {
+        "question": "Does validation cost warehouse credits?",
+        "answer": "Yes, it runs on your warehouse and parses the files, so validating huge prefixes repeatedly is not free. It is still cheaper than cleaning a bad load out of a curated table."
+      },
+      {
+        "question": "How do I send rejected records back to a partner?",
+        "answer": "Unload the rejected_record values from the validation result to a stage file, or persist them to a quarantine table and share an extract. Include file name and line so the partner can find the source rows."
+      }
+    ],
+    "relatedArticles": [
+      "data-quarantine-pattern-runbook-snowflake-dbt",
+      "snowpipe-vs-copy-into-snowflake-cost-decision"
+    ],
+    "keywords": [
+      "validation_mode return_all_errors snowflake",
+      "validate copy into before loading",
+      "snowflake copy validate function",
+      "return_errors return_n_rows"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowpipe",
+      "data-quality"
+    ],
+    "relatedComparisons": [
+      "snowpipe-vs-fivetran"
+    ],
+    "relatedHowto": [
+      "how-to-load-new-columns-infer-schema-in-snowflake",
+      "how-to-load-files-idempotently-with-copy-into-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-copy-into-multiple-errors-encountered-during-load",
+      "snowflake-copy-into-file-format-error",
+      "snowflake-copy-into-skipped-already-loaded-files"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "data-quality-testing"
+    ]
+  },
+  {
+    "slug": "how-to-monitor-tasks-and-streams-alerts-in-snowflake",
+    "title": "How to Monitor Tasks and Streams with Alerts in Snowflake",
+    "task": "monitor-tasks-and-streams-alerts",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Query INFORMATION_SCHEMA.TASK_HISTORY with ERROR_ONLY => TRUE for failed runs, check SHOW STREAMS for stale streams, and wire both checks into a CREATE ALERT that emails through a notification integration. A new alert is suspended until ALTER ALERT ... RESUME, and its owner needs EXECUTE ALERT on the account.",
+    "intro": "Tasks and streams fail quietly. A task graph can be suspended after repeated failures, a stream can go stale when its offset falls behind the table's retention, and downstream tables simply stop changing while dashboards keep rendering yesterday's numbers with full confidence. Monitoring therefore has to check three different things: runs that failed, schedules that stopped, and streams whose data is no longer recoverable. Snowflake gives you the raw material in TASK_HISTORY, SHOW STREAMS, and native alerts. The work is assembling them into checks that fire once, with enough context to act, instead of a daily email everyone filters away.\n\nOwnership completes the setup. Every alert needs a named team that responds, a runbook link in the message or the team wiki, and an escalation path when the first responder is away. Snowflake will faithfully send email to a list nobody reads; the monitoring is only real when a human loop closes around it. Review that loop whenever teams reorganise, because alert routing decays silently while the SQL keeps working exactly as written.",
+    "steps": [
+      {
+        "title": "Query TASK_HISTORY for both failure states",
+        "body": "The INFORMATION_SCHEMA.TASK_HISTORY table function covers about seven days and returns at most 10,000 rows, so pass a start time and a result limit. Filter STATE IN ('FAILED', 'FAILED_AND_AUTO_SUSPENDED'); the second state is the dangerous one, because the task will not run again until someone resumes it. For longer history, use SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY."
+      },
+      {
+        "title": "Watch for tasks that stopped being scheduled",
+        "body": "Failure checks miss the task someone suspended during an incident and never resumed. Snapshot SHOW TASKS output on a schedule and alert when a production task's state is suspended outside a maintenance window. Root tasks matter most, since a suspended root silently idles the whole graph beneath it."
+      },
+      {
+        "title": "Check stream staleness before it becomes data loss",
+        "body": "SHOW STREAMS exposes a stale flag; a stale stream means unconsumed change data has aged past the source table's retention and the offset can no longer be honoured. Alert on stale streams immediately, and also on streams whose consuming task has not run within its expected interval, which is how staleness usually begins."
+      },
+      {
+        "title": "Create the email notification integration first",
+        "body": "Alerts send through a notification integration, so create one with TYPE = EMAIL, ENABLED = TRUE, and an ALLOWED_RECIPIENTS list, then grant USAGE on it to the alert owner role. Recipients must be verified email addresses of users in the account; a distribution list needs a Snowflake user representing it. Test with CALL SYSTEM$SEND_EMAIL before building alerts on top."
+      },
+      {
+        "title": "Write the alert condition over a bounded window",
+        "body": "CREATE ALERT takes a warehouse, a schedule such as '10 MINUTE', an IF (EXISTS (...)) condition, and a THEN action. Bound the condition with SNOWFLAKE.ALERT.LAST_SUCCESSFUL_SCHEDULED_TIME() and SCHEDULED_TIME() so each failure alerts once instead of every interval. Those functions are null on the first run, so coalesce to a lookback window."
+      },
+      {
+        "title": "Resume the alert and prove it fires",
+        "body": "New alerts are created suspended; ALTER ALERT ... RESUME starts them, and the owner role needs EXECUTE ALERT granted on the account by ACCOUNTADMIN. Then force a test failure in a sandbox task and confirm the email arrives. An alert that has never fired is a hypothesis, not monitoring."
+      },
+      {
+        "title": "Review alert history for noise and silence",
+        "body": "Monthly, read ALERT_HISTORY alongside task failures and ask two questions: which alerts fired without action, and which incidents produced no alert at all. Tune windows and thresholds from that evidence. Monitoring that is never reviewed drifts toward either noise everyone ignores or silence everyone trusts, and both failure modes look identical from a dashboard."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Failed and auto-suspended task runs, last day",
+        "code": "SELECT name, database_name, schema_name, state,\n       scheduled_time, completed_time,\n       error_code, error_message\nFROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY(\n  SCHEDULED_TIME_RANGE_START =>\n    DATEADD(HOUR, -24, CURRENT_TIMESTAMP()),\n  RESULT_LIMIT => 10000))\nWHERE state IN ('FAILED', 'FAILED_AND_AUTO_SUSPENDED')\nORDER BY scheduled_time DESC;",
+        "explanation": "ERROR_ONLY => TRUE is an alternative filter inside the function; spelling out both states keeps the auto-suspended case visible, which is the one that stops future runs rather than merely failing one."
+      },
+      {
+        "language": "sql",
+        "title": "Alert on task failures since the last check",
+        "code": "CREATE OR REPLACE ALERT ops.monitoring.alert_task_failed\n  WAREHOUSE = ops_wh\n  SCHEDULE = '10 MINUTE'\n  IF (EXISTS (\n    SELECT 1\n    FROM TABLE(prod.INFORMATION_SCHEMA.TASK_HISTORY(\n      SCHEDULED_TIME_RANGE_START =>\n        COALESCE(SNOWFLAKE.ALERT.LAST_SUCCESSFUL_SCHEDULED_TIME(),\n                 DATEADD(HOUR, -1, CURRENT_TIMESTAMP())),\n      SCHEDULED_TIME_RANGE_END =>\n        SNOWFLAKE.ALERT.SCHEDULED_TIME(),\n      ERROR_ONLY => TRUE))\n  ))\n  THEN CALL SYSTEM$SEND_EMAIL(\n    'ops_email_int',\n    'oncall-data@example.com',\n    'Snowflake: task failure in PROD',\n    'A task failed. Check TASK_HISTORY with ERROR_ONLY => TRUE.');\n\nALTER ALERT ops.monitoring.alert_task_failed RESUME;",
+        "explanation": "The window functions make each alert evaluation cover only the interval since the last successful check, preventing repeat emails for the same failure. RESUME is separate because alerts start suspended, and forgetting it is the classic reason an alert never fires."
+      }
+    ],
+    "pitfalls": [
+      "Filtering only STATE = 'FAILED' and missing FAILED_AND_AUTO_SUSPENDED, after which nothing runs at all.",
+      "Creating the alert and never resuming it, or resuming it under a role without EXECUTE ALERT on the account.",
+      "Alerting on an unbounded TASK_HISTORY window, so one failure emails every ten minutes until someone disables the alert.",
+      "Monitoring task failures but not stream staleness, discovering the stale stream only when CDC data is unrecoverable.",
+      "Sending alerts to an unverified distribution list address that SYSTEM$SEND_EMAIL refuses to deliver to."
+    ],
+    "faqs": [
+      {
+        "question": "TASK_HISTORY function or ACCOUNT_USAGE view?",
+        "answer": "The function is fresher and covers about seven days with a 10,000-row cap. The ACCOUNT_USAGE view keeps 365 days with more latency, which suits trend reporting rather than paging."
+      },
+      {
+        "question": "Can a task notify on its own failure?",
+        "answer": "Yes, ERROR_INTEGRATION on the root task sends failure messages to a cloud queue such as SNS, Event Grid, or Pub/Sub. Email and webhook integrations are not supported there, so something must consume the queue."
+      },
+      {
+        "question": "Why did my alert never fire?",
+        "answer": "Usually it was never resumed, the owner lacks EXECUTE ALERT, or the condition window excluded the failure. Check ALERT_HISTORY for evaluations and test with a deliberate failure."
+      },
+      {
+        "question": "How do I include the failing task name in the email?",
+        "answer": "The action can read the condition result through RESULT_SCAN with the condition query id from SNOWFLAKE.ALERT.GET_CONDITION_QUERY_UUID(), then compose a message naming the tasks. It takes a small procedure rather than a bare SYSTEM$SEND_EMAIL call."
+      },
+      {
+        "question": "What warehouse should alerts run on?",
+        "answer": "A small dedicated operations warehouse with aggressive auto-suspend, or serverless alerts where available. Alert conditions are tiny queries; they should never queue behind analytics workloads."
+      },
+      {
+        "question": "How often should stream staleness be checked?",
+        "answer": "More often than the shortest retention window among streamed tables, with margin. If a table retains one day, an hourly check leaves time to react; a daily check may not."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work",
+      "snowflake-streams-tasks-pipeline-guide",
+      "cdc-into-snowflake-streams-merge-deletes-replay"
+    ],
+    "keywords": [
+      "snowflake task_history failed alert",
+      "create alert system$send_email",
+      "snowflake stream stale monitoring",
+      "failed_and_auto_suspended task"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake-streams",
+      "snowflake-tasks",
+      "data-observability"
+    ],
+    "relatedComparisons": [
+      "snowflake-tasks-vs-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-build-cdc-with-streams-and-tasks-in-snowflake",
+      "how-to-create-sql-stored-procedure-in-snowflake",
+      "how-to-data-quality-checks-data-metric-functions-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-task-failed-to-execute",
+      "snowflake-stream-is-stale"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-streams-tasks-interview",
+      "snowflake-best-practices"
+    ]
+  },
+  {
+    "slug": "how-to-upload-download-files-put-get-in-snowflake",
+    "title": "How to Upload and Download Files with PUT and GET",
+    "task": "upload-download-files-put-get",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Upload local files to an internal stage with PUT file://path @stage from SnowSQL, the Snowflake CLI, or a driver, and download with GET @stage file://folder/. PUT and GET work only with internal stages and cannot run from a Snowsight worksheet, because the browser has no access to your filesystem.",
+    "intro": "PUT and GET are the file-transfer commands for Snowflake's internal stages, and most confusion about them comes from trying to run them in the wrong place. A Snowsight worksheet executes in Snowflake's cloud; it cannot see the CSV on your laptop. PUT runs in a client that can read local files, SnowSQL, the Snowflake CLI, or a connector, and pushes them into a user, table, or named internal stage. GET pulls files back down, which is how you retrieve an unload that landed in an internal stage. External stages need neither command, because the bucket is filled by whatever already writes to it and Snowflake simply reads from there.\n\nSecurity review usually asks where files rest between transfer and load. Internal stages are encrypted and access-controlled through Snowflake grants, which is a stronger story than files sitting on a shared drive or an engineer's laptop. That said, the local copies before PUT and after GET are outside Snowflake's control, so download only what is needed, into a folder with sensible permissions, and delete working copies when the job is done rather than accumulating extracts indefinitely.",
+    "steps": [
+      {
+        "title": "Choose the internal stage type for the job",
+        "body": "A user stage (@~) suits personal scratch files, a table stage (@%table) suits files destined for one table, and a named internal stage is the team option you can grant privileges on and attach a file format to. For anything a pipeline repeats, create a named stage so access survives the person who uploaded the first file."
+      },
+      {
+        "title": "Run PUT from a client, not a worksheet",
+        "body": "Connect with SnowSQL, the Snowflake CLI, or a driver and issue PUT with a file:// URL. Wildcards in the local path upload a batch in one statement. If the command errors in Snowsight, that is expected behaviour rather than a permissions problem, and the fix is switching clients or using the Snowsight upload UI for one-off files."
+      },
+      {
+        "title": "Decide compression and overwrite behaviour explicitly",
+        "body": "PUT gzips during upload by default with AUTO_COMPRESS = TRUE and appends .gz to the staged name; COPY decompresses transparently. Set SOURCE_COMPRESSION when files arrive already compressed in a format Snowflake should not re-detect, and OVERWRITE = TRUE when a rerun must replace staged files instead of skipping names that already exist."
+      },
+      {
+        "title": "Tune PARALLEL for many or large files",
+        "body": "PARALLEL controls upload threads, from 1 to 99, defaulting to 4 for PUT. Small files upload in parallel as individual files; larger files are split into chunks, staged concurrently, and reassembled. Raising parallelism helps a directory of hundreds of files far more than it helps one modest CSV."
+      },
+      {
+        "title": "Verify with LIST before loading",
+        "body": "LIST @stage/path shows what actually arrived, with sizes. Compare against the local directory before running COPY, because a wildcard that matched fewer files than expected loads successfully and incompletely. REMOVE cleans up staged files once the load is confirmed, keeping stage storage honest."
+      },
+      {
+        "title": "Download unloads with GET and PATTERN",
+        "body": "GET @stage/prefix file://local_folder/ downloads matching files, with PATTERN filtering by regular expression and PARALLEL defaulting higher than PUT. GET does not preserve the stage folder structure or rename files, so download each partition prefix separately if the local layout must mirror the stage."
+      },
+      {
+        "title": "Script transfers instead of remembering them",
+        "body": "Wrap repeated PUT and GET commands in a small script or orchestrator step with the stage path, pattern, and overwrite choice written down. Manual transfers depend on whoever remembers the exact prefix and flags, and a forgotten OVERWRITE or PATTERN quietly stages the wrong files. The script is also where credentials and account identifiers belong, rather than in shell history."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Upload a batch, then load it",
+        "code": "-- Run in SnowSQL or Snowflake CLI, not Snowsight\nPUT file:///data/orders_2026_12_*.csv\n    @raw.landing.internal_stage/orders/\n    AUTO_COMPRESS = TRUE\n    PARALLEL = 8\n    OVERWRITE = TRUE;\n\nLIST @raw.landing.internal_stage/orders/;\n\nCOPY INTO raw.landing.orders_raw\nFROM @raw.landing.internal_stage/orders/\nFILE_FORMAT = (FORMAT_NAME = 'raw.landing.ff_csv');",
+        "explanation": "The PUT and LIST run client-side, while COPY runs in Snowflake against the staged files. OVERWRITE makes the upload rerunnable; without it, files already in the stage are skipped and a corrected file never replaces the bad one."
+      },
+      {
+        "language": "sql",
+        "title": "Download an internal-stage unload",
+        "code": "-- After: COPY INTO @raw.exports.internal_stage/finance/\n--        FROM (SELECT ...) FILE_FORMAT = (TYPE = CSV)\n--        HEADER = TRUE SINGLE = TRUE;\nGET @raw.exports.internal_stage/finance/\n    file:///tmp/finance_export/\n    PATTERN = '.*[.]csv[.]gz';",
+        "explanation": "GET retrieves files from the internal stage to a local folder and decrypts them automatically. It cannot download from external stages; for S3, Azure, or GCS, use the cloud provider's own tools against the bucket."
+      }
+    ],
+    "pitfalls": [
+      "Trying PUT or GET in a Snowsight worksheet and debugging permissions for what is actually a client limitation.",
+      "Forgetting AUTO_COMPRESS renamed the staged file with .gz, then pointing a later command at the uncompressed name.",
+      "Rerunning PUT without OVERWRITE after fixing a bad file, so the stage keeps serving the original.",
+      "Expecting GET to recreate partition folders locally; it flattens downloads into the target directory.",
+      "Using a user stage for a team pipeline, so files and access vanish into one person's account.",
+      "Leaving downloaded extracts in a local folder indefinitely, turning a controlled warehouse dataset into an unmanaged copy nobody can revoke or audit later."
+    ],
+    "faqs": [
+      {
+        "question": "PUT to an external S3 stage?",
+        "answer": "No. PUT and GET work only with internal stages. For external stages, write to the bucket with cloud tools or an unload, and let Snowflake read from there."
+      },
+      {
+        "question": "How do I upload one file without SnowSQL?",
+        "answer": "Snowsight has an upload flow for loading local files into a table or stage through the UI. It suits one-offs; repeatable pipelines belong in a client or an orchestrator."
+      },
+      {
+        "question": "Does PUT encrypt files?",
+        "answer": "Files in internal stages are encrypted by Snowflake, and GET decrypts on download. You do not manage keys for internal stage storage."
+      },
+      {
+        "question": "What does the PUT result tell me?",
+        "answer": "One row per file with source, target, sizes, and status such as UPLOADED or SKIPPED. SKIPPED usually means the file already existed and OVERWRITE was off."
+      },
+      {
+        "question": "Can drivers run PUT and GET?",
+        "answer": "Yes, JDBC, ODBC, and the Python connector expose file upload and download operations equivalent to PUT and GET, which is how applications stage files programmatically."
+      },
+      {
+        "question": "How long do staged files stay?",
+        "answer": "Until you REMOVE them or drop the stage or table. Internal stage storage is billed, so scheduled cleanup after confirmed loads is part of the pipeline, not housekeeping for later."
+      }
+    ],
+    "relatedArticles": [
+      "load-data-into-snowflake",
+      "python-api-ingestion-snowflake-pagination-retries-idempotent-loads"
+    ],
+    "keywords": [
+      "snowflake put get internal stage",
+      "put file stage snowsql",
+      "get download stage files",
+      "auto_compress parallel put snowflake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake",
+      "object-storage"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-unload-data-to-s3-parquet-in-snowflake",
+      "how-to-create-an-external-stage-on-s3-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-external-stage-file-not-found",
+      "snowflake-failure-using-stage-area-access-denied"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "python-for-data-engineers"
+    ]
+  },
+  {
+    "slug": "how-to-set-up-rbac-future-grants-in-snowflake",
+    "title": "How to Set Up RBAC with Future Grants in Snowflake",
+    "task": "set-up-rbac-future-grants",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Grant USAGE on the warehouse, database, and schema, then pair GRANT SELECT ON ALL TABLES IN SCHEMA for existing tables with GRANT SELECT ON FUTURE TABLES IN SCHEMA for tables created later. Either grant alone leaves a gap: ALL is a snapshot, FUTURE covers only what does not exist yet.",
+    "intro": "Snowflake access control fails in a predictable rhythm. A reporting role works on Monday, a pipeline creates a new table on Tuesday, and on Wednesday the dashboard errors because nobody granted SELECT on the new object. Future grants exist to break that rhythm: they store a rule on a schema or database that Snowflake applies automatically whenever a matching object is created. The craft is in the role design around them. Privileges go to roles, roles go to users and other roles, and every object needs USAGE on its parent database and schema before object privileges mean anything. Get those three ideas right and access stops being a weekly ticket.\n\nRole design also has to survive the tools that create objects. When dbt, Terraform, and human engineers each create tables under different owner roles, future grants still apply, but ownership fragmentation makes later grant changes unpredictable. Standardise the role that pipelines run as, so object ownership is consistent per schema. Combined with managed access, that consistency is what lets a small team reason about who can see what without forensic queries every quarter.",
+    "steps": [
+      {
+        "title": "Separate access roles from functional roles",
+        "body": "Create access roles that hold privileges on a schema, such as analytics_finance_read, and functional roles that represent jobs, such as analyst or data_engineer, then grant access roles to functional roles and functional roles to users. When someone changes teams you swap one functional role instead of untangling dozens of object grants."
+      },
+      {
+        "title": "Grant USAGE down the container hierarchy",
+        "body": "A role needs USAGE on the warehouse to run queries, USAGE on the database, and USAGE on the schema before SELECT on a table becomes reachable. Missing container USAGE produces 'object does not exist' errors that look like missing tables, which sends debugging in the wrong direction."
+      },
+      {
+        "title": "Pair ALL grants with FUTURE grants, always",
+        "body": "GRANT SELECT ON ALL TABLES IN SCHEMA covers tables that exist at that moment. GRANT SELECT ON FUTURE TABLES IN SCHEMA covers tables created afterwards, including tables a dbt run drops and recreates. Issue both, for tables and views, in the same script, every time a schema is provisioned."
+      },
+      {
+        "title": "Prefer schema-level future grants over database-level",
+        "body": "Future grants can be defined on a database or a schema, and schema-level rules override database-level rules for the same object type rather than combining with them. That override surprises people who set a broad database rule and a narrow schema rule expecting both. Define future grants per schema where the access intent actually lives."
+      },
+      {
+        "title": "Use managed access schemas to centralise granting",
+        "body": "In a regular schema, each object owner can grant access to their objects, so granting power spreads across whoever created things. CREATE SCHEMA ... WITH MANAGED ACCESS restricts granting to the schema owner or roles with MANAGE GRANTS, which keeps future-grant policy enforceable in shared schemas."
+      },
+      {
+        "title": "Audit grants from ACCOUNT_USAGE, not memory",
+        "body": "GRANTS_TO_ROLES and GRANTS_TO_USERS in ACCOUNT_USAGE show who actually holds what, and SHOW FUTURE GRANTS IN SCHEMA lists the stored rules. Review both when provisioning a schema and quarterly afterwards. Access you cannot enumerate is access you do not control."
+      },
+      {
+        "title": "Provision schemas from one reviewed template",
+        "body": "Encode the whole pattern, container USAGE, ALL grants, FUTURE grants, and managed access, in a single provisioning script or Terraform module used for every new schema. Hand-rolled grants are how one schema ends up missing future views while another grants write access to readers. A template makes the secure path the easy path and gives auditors one artifact to review."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Provision a read role that survives new tables",
+        "code": "USE ROLE SECURITYADMIN;\n\nCREATE ROLE IF NOT EXISTS analytics_finance_read;\n\nGRANT USAGE ON WAREHOUSE reporting_wh\n  TO ROLE analytics_finance_read;\nGRANT USAGE ON DATABASE analytics\n  TO ROLE analytics_finance_read;\nGRANT USAGE ON SCHEMA analytics.finance\n  TO ROLE analytics_finance_read;\n\nGRANT SELECT ON ALL TABLES IN SCHEMA analytics.finance\n  TO ROLE analytics_finance_read;\nGRANT SELECT ON ALL VIEWS IN SCHEMA analytics.finance\n  TO ROLE analytics_finance_read;\nGRANT SELECT ON FUTURE TABLES IN SCHEMA analytics.finance\n  TO ROLE analytics_finance_read;\nGRANT SELECT ON FUTURE VIEWS IN SCHEMA analytics.finance\n  TO ROLE analytics_finance_read;\n\nGRANT ROLE analytics_finance_read TO ROLE analyst;",
+        "explanation": "Container USAGE comes first, then ALL for today's objects and FUTURE for tomorrow's, for both tables and views. The access role is granted to the functional analyst role, never directly to individual users."
+      },
+      {
+        "language": "sql",
+        "title": "Inspect the rules you think you set",
+        "code": "SHOW FUTURE GRANTS IN SCHEMA analytics.finance;\n\nSELECT grantee_name, privilege, granted_on, name\nFROM SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_ROLES\nWHERE grantee_name = 'ANALYTICS_FINANCE_READ'\n  AND deleted_on IS NULL\nORDER BY granted_on, name;",
+        "explanation": "SHOW FUTURE GRANTS confirms the stored rules for objects not yet created, while GRANTS_TO_ROLES shows privileges already materialised. Checking both catches the common case where one half of the pair was never issued."
+      }
+    ],
+    "pitfalls": [
+      "Granting SELECT on tables without USAGE on the database and schema, producing misleading object-does-not-exist errors.",
+      "Issuing ALL grants once and assuming new tables inherit them; they do not, which is the entire reason FUTURE exists.",
+      "Setting database-level and schema-level future grants expecting them to combine, when the schema rule overrides the database rule.",
+      "Granting privileges directly to users, making access impossible to audit or transfer when people change roles.",
+      "Letting object owners hand out access in shared schemas instead of using managed access to centralise granting.",
+      "Forgetting future views while granting future tables, so the first dashboard built on a new view fails for readers even though the underlying table is accessible."
+    ],
+    "faqs": [
+      {
+        "question": "Do future grants apply to recreated tables?",
+        "answer": "Yes. A dropped and recreated table is a new object, so future grants apply at creation. This is why dbt-heavy schemas break without them after every run."
+      },
+      {
+        "question": "Can future grants go to a user directly?",
+        "answer": "Future grants are granted to roles, not through user-based access control. Grant the role to the user instead, which keeps the audit trail clean."
+      },
+      {
+        "question": "Who can create future grants?",
+        "answer": "The schema owner, or a role with MANAGE GRANTS, and in managed access schemas only those roles can grant at all. SECURITYADMIN typically administers the setup."
+      },
+      {
+        "question": "What about future schemas inside a database?",
+        "answer": "GRANT USAGE ON FUTURE SCHEMAS IN DATABASE covers schemas created later, paired with object-level future grants inside each schema once it exists. Plan both levels when provisioning a database."
+      },
+      {
+        "question": "How do I revoke a future grant?",
+        "answer": "REVOKE SELECT ON FUTURE TABLES IN SCHEMA ... FROM ROLE removes the stored rule. Privileges already applied to existing tables remain until revoked separately."
+      },
+      {
+        "question": "Where do masking and row access policies fit?",
+        "answer": "RBAC decides which objects a role can touch; masking and row access policies, Enterprise Edition features, decide which values and rows it sees. Layer policies on top of a sound role design, not instead of one."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-rbac-least-privilege-small-data-team-audit",
+      "terraform-snowflake-roles-warehouses-grants-as-code",
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "snowflake future grants rbac",
+      "grant select on future tables schema",
+      "snowflake managed access schema",
+      "grants_to_roles audit"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "role-based-access-control",
+      "masking-policy",
+      "row-access-policy",
+      "secure-data-sharing"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-databricks"
+    ],
+    "relatedHowto": [
+      "how-to-implement-row-level-security-in-snowflake",
+      "how-to-mask-sensitive-data-in-snowflake",
+      "how-to-share-data-securely-in-snowflake",
+      "how-to-create-row-access-policies-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-insufficient-privileges-error",
+      "snowflake-sql-compilation-error-object-does-not-exist"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-governance-interview",
+      "terraform-for-data-engineers"
+    ]
+  },
+  {
+    "slug": "how-to-parse-json-safely-try-parse-json-in-snowflake",
+    "title": "How to Parse JSON Safely with TRY_PARSE_JSON in Snowflake",
+    "task": "parse-json-safely-try-parse-json",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Parse untrusted JSON text with TRY_PARSE_JSON, which returns NULL instead of raising an error, then route rows where the raw text is not null but the parsed value is null into quarantine. Reserve PARSE_JSON for input that must halt the job when malformed, because one bad row fails the whole statement.",
+    "intro": "JSON arriving from webhooks, partner feeds, and application logs is guilty until proven innocent. A truncated payload, an HTML error page saved as a record, or a duplicate key will eventually appear in a staging table, and the question is whether that row stops a million good rows or gets set aside with its name on it. PARSE_JSON raises an error and the statement returns nothing. TRY_PARSE_JSON returns NULL for the bad row and lets the batch proceed, which shifts the responsibility to you: NULL must be detected, counted, and quarantined, or safe parsing becomes silent data loss with better manners.\n\nQuarantine needs a reprocessing path or it becomes a write-only archive. When a producer fixes their format or you correct an extraction rule, quarantined raw text should replay through the same parse step and land in the parsed table with its original received time. Design the quarantine table with the keys needed for that replay from the start. Teams that skip this end up asking producers to resend history that was sitting in their own warehouse all along.",
+    "steps": [
+      {
+        "title": "Land raw text before parsing anything",
+        "body": "Store the incoming payload as VARCHAR alongside source, arrival time, and a batch id, then parse in a second step. When parsing logic changes or a producer fixes their format, the raw text is still there to reprocess. Parsing during ingestion and discarding the original makes every parser bug permanent."
+      },
+      {
+        "title": "Swap PARSE_JSON for TRY_PARSE_JSON at the boundary",
+        "body": "TRY_PARSE_JSON takes the same input and returns a VARIANT, or NULL when parsing fails. Use it wherever the text came from outside your control. Keep PARSE_JSON for internal, contract-tested data where a malformed value indicates a bug that should stop the pipeline loudly."
+      },
+      {
+        "title": "Quarantine the nulls with their raw text",
+        "body": "Rows where raw_text IS NOT NULL and TRY_PARSE_JSON(raw_text) IS NULL are your rejects. Write them to a quarantine table with CHECK_JSON(raw_text) describing the defect, so the producer gets a precise complaint instead of a vague one. Alert on quarantine rate, not just existence, because one bad row a month and ten thousand an hour are different incidents."
+      },
+      {
+        "title": "Distinguish JSON null, missing keys, and SQL NULL",
+        "body": "A key present with JSON null holds a VARIANT null, a missing key returns SQL NULL on access, and a failed parse returns SQL NULL for the whole document. IS_NULL_VALUE tests the stored JSON null. Conflating the three produces filters that drop legitimate records or keep broken ones."
+      },
+      {
+        "title": "Extract fields with case-exact paths and safe casts",
+        "body": "Keys inside VARIANT are case-sensitive, so payload:CustomerId and payload:customerid are different lookups, one of which silently returns NULL. Extract with colon paths and cast with TRY_TO_NUMBER or TRY_CAST on the string form, so a value like '12kg' becomes a flagged NULL instead of a failed batch."
+      },
+      {
+        "title": "Check shape before FLATTEN",
+        "body": "IS_ARRAY and IS_OBJECT predicates tell you whether the field you are about to flatten actually has the expected shape. Flattening a scalar or a missing array returns no rows, which reads as zero events rather than malformed events. Shape checks route those records to quarantine with the parse failures."
+      },
+      {
+        "title": "Trend malformed rates by producer",
+        "body": "Count quarantined rows per source and per day, and review the trend rather than individual payloads. A rising malformed rate usually precedes a producer deploy breaking the contract entirely, and catching it at two percent is a conversation, while catching it at forty percent is an incident with backfill attached."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Parse, flag, and quarantine in one pass",
+        "code": "CREATE OR REPLACE TABLE staging.events_parsed AS\nSELECT\n  event_id,\n  received_at,\n  TRY_PARSE_JSON(raw_text) AS payload,\n  (raw_text IS NOT NULL\n   AND TRY_PARSE_JSON(raw_text) IS NULL) AS is_malformed\nFROM staging.events_raw;\n\nINSERT INTO ops.json_quarantine\nSELECT event_id, received_at, raw_text,\n       CHECK_JSON(raw_text) AS defect\nFROM staging.events_raw\nWHERE raw_text IS NOT NULL\n  AND TRY_PARSE_JSON(raw_text) IS NULL;",
+        "explanation": "The parsed table keeps every row with a malformed flag, and quarantine captures the original text plus CHECK_JSON's diagnosis. Downstream models filter is_malformed = FALSE instead of rediscovering the problem per query."
+      },
+      {
+        "language": "sql",
+        "title": "Safe field extraction from parsed payloads",
+        "code": "SELECT\n  payload:event_id::VARCHAR AS event_id,\n  TRY_TO_NUMBER(payload:amount::VARCHAR) AS amount,\n  TYPEOF(payload:items) AS items_type,\n  IS_ARRAY(payload:items) AS items_is_array,\n  IS_NULL_VALUE(payload:note) AS note_is_json_null\nFROM staging.events_parsed\nWHERE NOT is_malformed;",
+        "explanation": "TRY_TO_NUMBER tolerates dirty numeric strings, TYPEOF and IS_ARRAY verify shape before any FLATTEN, and IS_NULL_VALUE separates an explicit JSON null from a missing key."
+      }
+    ],
+    "pitfalls": [
+      "Using PARSE_JSON over a staging table of external text, so one truncated payload fails the entire batch with no partial progress.",
+      "Switching to TRY_PARSE_JSON and never checking the NULLs, converting loud failures into silent row loss.",
+      "Assuming keys are case-insensitive inside VARIANT and debugging empty columns that are really wrong-case paths.",
+      "Casting extracted values with plain ::NUMBER on dirty feeds, reintroducing statement-level failure one field at a time.",
+      "Flattening an array field without an IS_ARRAY check, so malformed records vanish instead of quarantining.",
+      "Parsing the same raw text repeatedly in downstream models instead of once into a governed parsed table, multiplying cost and letting extraction logic drift between consumers."
+    ],
+    "faqs": [
+      {
+        "question": "What does TRY_PARSE_JSON return for empty strings?",
+        "answer": "Empty or whitespace-only input parses to NULL rather than erroring, in both functions. Decide whether blank payloads are rejects or expected, and filter accordingly."
+      },
+      {
+        "question": "How are duplicate keys handled?",
+        "answer": "Duplicate object keys are rejected by default with a duplicate attribute error, which TRY_PARSE_JSON turns into NULL. Passing the 'd' option allows duplicates with the last value winning, if your producer genuinely sends them."
+      },
+      {
+        "question": "TRY_PARSE_JSON or load files as JSON directly?",
+        "answer": "COPY with FILE_FORMAT TYPE = JSON into a VARIANT column suits well-formed files, with ON_ERROR handling bad records. TRY_PARSE_JSON suits JSON text already sitting in a VARCHAR column from an API or queue."
+      },
+      {
+        "question": "Is there a size limit on a VARIANT value?",
+        "answer": "A single VARIANT value has a size ceiling, so pathological documents embedding huge arrays can fail to store. Split or shred such payloads rather than forcing them into one column."
+      },
+      {
+        "question": "How do I find which rows failed without reparsing?",
+        "answer": "Persist the malformed flag or quarantine rows during the parse step. Reparsing raw text in every investigation repeats the cost and risks different logic than the original load."
+      },
+      {
+        "question": "Does TRY_PARSE_JSON validate against a schema?",
+        "answer": "No, it only checks that the text is well-formed JSON. Shape and type validation with TYPEOF, IS_ARRAY, and safe casts is a separate step you own."
+      }
+    ],
+    "relatedArticles": [
+      "querying-data-in-snowflake",
+      "snowflake-interview-sql-patterns-window-qualify-merge"
+    ],
+    "keywords": [
+      "try_parse_json snowflake",
+      "parse_json error malformed json",
+      "check_json quarantine",
+      "snowflake variant json null is_null_value"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "snowflake",
+      "schema-on-read"
+    ],
+    "relatedComparisons": [
+      "parquet-vs-json"
+    ],
+    "relatedHowto": [
+      "how-to-flatten-json-in-snowflake",
+      "how-to-validate-copy-into-before-loading-in-snowflake",
+      "how-to-ingest-rest-api-data-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-invalid-utf8-detected-in-string",
+      "snowflake-numeric-value-out-of-range"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-semi-structured-interview",
+      "snowflake-sql"
+    ]
+  },
+  {
+    "slug": "how-to-create-materialized-view-in-snowflake",
+    "title": "How to Create a Materialized View in Snowflake",
+    "task": "create-materialized-view",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Create one with CREATE MATERIALIZED VIEW name AS SELECT ... FROM one_table GROUP BY ... on Enterprise Edition or higher, and let Snowflake maintain it in the background as the base table changes. Joins, window functions, HAVING, ORDER BY, and LIMIT are not allowed, so shape the query to a single-table filter or aggregate.",
+    "intro": "A materialized view is a stored query result that Snowflake keeps current for you. Unlike a regular view, it occupies storage and its maintenance runs on serverless compute billed against the MATERIALIZED_VIEW_MAINTENANCE warehouse. Unlike a dynamic table or a dbt model, you do not schedule or own the refresh. That trade is excellent for one narrow job: the same expensive filter or aggregate over a single large table, queried constantly, where the base table changes in batches rather than continuously. Outside that job, the restrictions bite quickly. Materialized views require Enterprise Edition or higher, reference exactly one table, and reject much of the SQL people first try to put in them.\n\nOwnership questions follow the view into production. Someone must watch maintenance credits, respond when a base-table migration suspends it, and decide when the query pattern has changed enough that the view no longer pays. Record that owner in the view comment or your catalog. An unowned materialized view is a recurring serverless charge attached to a query nobody remembers writing, which is exactly the kind of quiet spend cost reviews keep rediscovering.",
+    "steps": [
+      {
+        "title": "Confirm the edition and the use case first",
+        "body": "Materialized views are an Enterprise Edition and higher feature; on Standard the CREATE simply is not available. Before designing around one, confirm the workload fits: repeated queries, one base table, and change volume modest enough that background maintenance costs less than the reads it saves. A constantly churned CDC table can invert that maths."
+      },
+      {
+        "title": "Shape the definition to the restricted grammar",
+        "body": "Allowed: selecting and filtering columns from one table, and grouping with aggregates such as SUM, COUNT, MIN, MAX, and AVG, with every GROUP BY key in the select list. Not allowed: joins including self-joins, window functions, HAVING, ORDER BY, LIMIT, UDFs, non-deterministic functions such as CURRENT_TIMESTAMP, and querying another view. If the query needs those, it needs a dynamic table or a model instead."
+      },
+      {
+        "title": "Name columns explicitly, never SELECT star",
+        "body": "List every column the view exposes. SELECT * ties the view to the base table's current shape, and altering or dropping a base column suspends materialized views on that table in a way RESUME cannot undo. Explicit columns make the contract reviewable and the failure mode predictable."
+      },
+      {
+        "title": "Create it and grant like a table",
+        "body": "The creating role needs CREATE MATERIALIZED VIEW on the schema and SELECT on the base table. The initial build runs on your warehouse, so create large views during a quiet window with an appropriately sized warehouse. Afterwards grant SELECT on the view to reader roles; they need no access to the base table."
+      },
+      {
+        "title": "Check freshness and maintenance cost",
+        "body": "SHOW MATERIALIZED VIEWS reports rows and how far behind the view is. Maintenance credits appear under the MATERIALIZED_VIEW_MAINTENANCE warehouse in metering history. Review both after the first week: a view that is always behind or burning serverless credits on a churning base table is a candidate for a scheduled model instead."
+      },
+      {
+        "title": "Plan for suspension when the base table changes",
+        "body": "Dropping, renaming, or swapping the base table, or altering and dropping its existing columns, suspends dependent materialized views. Some suspensions cannot be resumed and require recreation with CREATE OR REPLACE MATERIALIZED VIEW ... COPY GRANTS. Put view recreation in the same migration script as any base-table change."
+      },
+      {
+        "title": "Compare against a scheduled aggregate honestly",
+        "body": "Before committing, price the alternative: a dbt incremental model or dynamic table refreshed on the cadence consumers actually need. If hourly freshness is acceptable, a scheduled aggregate on a small warehouse may cost less than continuous serverless maintenance. Materialized views win when freshness must be automatic and queries are frequent, not merely because the syntax is shorter."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Daily regional aggregate as a materialized view",
+        "code": "CREATE OR REPLACE MATERIALIZED VIEW analytics.mv_daily_region_sales AS\nSELECT\n  order_date,\n  region,\n  COUNT(*) AS orders,\n  SUM(amount) AS revenue\nFROM analytics.core.fct_orders\nWHERE status = 'completed'\nGROUP BY order_date, region;\n\nGRANT SELECT ON VIEW analytics.mv_daily_region_sales\n  TO ROLE reporting_read;",
+        "explanation": "One table, a filter, and a grouped aggregate: exactly the supported shape. Every GROUP BY key appears in the select list, and columns are named explicitly so base-table changes fail predictably rather than silently reshaping the view."
+      },
+      {
+        "language": "sql",
+        "title": "Inspect state and maintenance spend",
+        "code": "SHOW MATERIALIZED VIEWS LIKE 'MV_DAILY_REGION_SALES'\n  IN SCHEMA analytics;\n\nSELECT warehouse_name,\n       SUM(credits_used) AS credits_last_7d\nFROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY\nWHERE warehouse_name = 'MATERIALIZED_VIEW_MAINTENANCE'\n  AND start_time >= DATEADD(DAY, -7, CURRENT_TIMESTAMP())\nGROUP BY warehouse_name;",
+        "explanation": "SHOW MATERIALIZED VIEWS exposes how far behind maintenance is, and metering history prices it. Together they answer whether the view earns its keep compared with querying the base table or scheduling a model."
+      }
+    ],
+    "pitfalls": [
+      "Designing on Standard Edition and discovering at deploy time that materialized views need Enterprise or higher.",
+      "Trying to join a dimension into the view; the definition is single-table, so denormalise upstream or choose a dynamic table.",
+      "Using SELECT * and then suspending the view permanently with a routine base-table column change.",
+      "Putting a view over a high-churn streaming table, where serverless maintenance credits outgrow the read savings.",
+      "Adding HAVING, ORDER BY, or LIMIT out of habit and reading the compilation error as a permissions problem."
+    ],
+    "faqs": [
+      {
+        "question": "Materialized view or dynamic table?",
+        "answer": "A materialized view suits a single-table aggregate with automatic maintenance and no schedule to own. Dynamic tables support joins and complex SQL with a target lag you control, at the cost of owning refresh behaviour and warehouse spend."
+      },
+      {
+        "question": "How fresh is a materialized view?",
+        "answer": "Snowflake maintains it in the background as the base table changes, and queries can use the stored result while maintenance catches up. SHOW MATERIALIZED VIEWS reports how far behind it is."
+      },
+      {
+        "question": "Can I cluster a materialized view?",
+        "answer": "Yes, a materialized view can have its own clustering key, which helps when queries filter the aggregate by a column that is not the base table's clustering key. Clustering maintenance is also serverless and billed."
+      },
+      {
+        "question": "Can a materialized view sit on an external table?",
+        "answer": "Yes, that is a supported pattern for accelerating repeated queries over files in your bucket, subject to the same single-table restrictions and Enterprise Edition requirement."
+      },
+      {
+        "question": "What happens when I suspend a view manually?",
+        "answer": "A manually suspended view cannot be queried until resumed, and maintenance pauses. That differs from suspension caused by base-table changes, which may require recreating the view entirely."
+      },
+      {
+        "question": "Do readers need access to the base table?",
+        "answer": "No. Grant SELECT on the materialized view itself. A secure materialized view additionally hides the definition, which matters when sharing outside the account."
+      }
+    ],
+    "relatedArticles": [
+      "materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake",
+      "snowflake-dynamic-tables-complete-guide-2025"
+    ],
+    "keywords": [
+      "create materialized view snowflake enterprise",
+      "materialized view restrictions joins window functions",
+      "materialized_view_maintenance credits",
+      "snowflake mv vs dynamic table"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "materialized-view",
+      "dynamic-tables",
+      "clustering-key"
+    ],
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-tune-dynamic-table-target-lag-in-snowflake",
+      "how-to-choose-clustering-keys-in-snowflake",
+      "how-to-optimize-slow-query-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-object-already-exists-error"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-dynamic-tables-interview",
+      "snowflake-performance-deep-dive-interview"
+    ]
+  },
+  {
+    "slug": "how-to-data-quality-checks-data-metric-functions-in-snowflake",
+    "title": "Snowflake Data Quality Checks with Metric Functions",
+    "task": "data-quality-checks-data-metric-functions",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Attach system data metric functions such as SNOWFLAKE.CORE.NULL_COUNT and SNOWFLAKE.CORE.FRESHNESS to a table with ALTER TABLE ... ADD DATA METRIC FUNCTION, pair each with an EXPECTATION, and set DATA_METRIC_SCHEDULE on the table. Data quality monitoring requires Enterprise Edition, and scheduled runs bill as serverless compute.",
+    "intro": "Data metric functions are Snowflake's native answer to the checks every team otherwise scripts by hand: null counts, duplicate counts, row counts, freshness, accepted values. A DMF measures one property of one table or column and returns a number. An expectation states what that number must satisfy. A schedule on the table decides how often Snowflake evaluates everything attached to it, writing results to SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS. That separation of measure, rule, and schedule is the design to internalise. It also defines the limits: each check sees exactly one table, so cross-table reconciliation still belongs in your pipeline tests, and the whole feature sits behind Enterprise Edition.\n\nExpectations need the same care as alert thresholds anywhere else. A freshness rule tighter than the load schedule guarantees violations that teach people to ignore the results, while a null rule on a column that is legitimately sparse does the same. Set expectations from observed behaviour with headroom, tighten them as the pipeline matures, and revisit them when load cadence changes. The goal is a violation meaning 'something changed', not 'Tuesday happened again'.",
+    "steps": [
+      {
+        "title": "Confirm edition, privileges, and the owning role",
+        "body": "Data quality monitoring requires Enterprise Edition or higher. The role managing associations needs the relevant privileges on the table and schema, and EXECUTE DATA METRIC FUNCTION on the account for scheduled evaluation. Set this up under a governed operations role rather than a personal login, so checks survive team changes."
+      },
+      {
+        "title": "Start with system DMFs on keys and timestamps",
+        "body": "SNOWFLAKE.CORE.NULL_COUNT on the grain key, DUPLICATE_COUNT on the same key, ROW_COUNT for volume, and FRESHNESS on the load timestamp cover the failures that hurt most. System DMFs need no creation step. Add accuracy checks such as BLANK_COUNT or ACCEPTED_VALUES only where a real defect has been observed."
+      },
+      {
+        "title": "Write expectations as pass conditions on VALUE",
+        "body": "An expectation such as EXPECTATION no_missing_customer (VALUE = 0) passes when the measured value satisfies it, and results flag EXPECTATION_VIOLATED when it does not. FRESHNESS returns seconds since the newest value in the column, so a one-day rule is VALUE < 86400. Name expectations after the business rule, not the function."
+      },
+      {
+        "title": "Set one schedule per table, deliberately",
+        "body": "ALTER TABLE ... SET DATA_METRIC_SCHEDULE accepts a minute interval, a cron expression, or TRIGGER_ON_CHANGES, and applies to every DMF on that table. The default cadence is hourly if unset, and schedule changes take some minutes to take effect. Match cadence to load frequency; checking a daily table every five minutes buys serverless spend, not safety."
+      },
+      {
+        "title": "Write custom DMFs for business rules",
+        "body": "CREATE DATA METRIC FUNCTION with an INPUT_ROWS TABLE argument defines a reusable measure, such as counting amounts at or below zero, returning one deterministic number. Custom DMFs are where domain rules live, while system DMFs cover generic shape checks. Keep the SQL simple and single-table, because that is the execution model."
+      },
+      {
+        "title": "Read results and alert on violations",
+        "body": "Query SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS for measurement time, metric name, value, and expectation outcome, then alert on violated expectations through your usual notification path. A check nobody reads is decoration, so route violations to the same channel as task failures with the table and rule named."
+      },
+      {
+        "title": "Roll checks out table by table with owners",
+        "body": "Start with the handful of tables whose failure would mislead decisions, attach the core checks, and name an owner for violations before expanding coverage. Blanket-applying every system DMF to every table creates serverless spend and alert noise that teaches people to ignore the channel. Coverage grows safely when each new check arrives with an expectation someone chose and a person who responds."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Null, duplicate, and freshness checks on orders",
+        "code": "ALTER TABLE analytics.core.fct_orders\n  SET DATA_METRIC_SCHEDULE = '60 MINUTE';\n\nALTER TABLE analytics.core.fct_orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.NULL_COUNT\n  ON (customer_id)\n  EXPECTATION no_missing_customer (VALUE = 0);\n\nALTER TABLE analytics.core.fct_orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.DUPLICATE_COUNT\n  ON (order_id)\n  EXPECTATION unique_order_id (VALUE = 0);\n\nALTER TABLE analytics.core.fct_orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.FRESHNESS\n  ON (loaded_at)\n  EXPECTATION loaded_within_a_day (VALUE < 86400);",
+        "explanation": "One schedule governs all three associations on the table. FRESHNESS measures seconds since the newest loaded_at, so the expectation is expressed in seconds; the column should be a timestamp type the function supports, with TIMESTAMP_LTZ a safe choice."
+      },
+      {
+        "language": "sql",
+        "title": "Custom DMF for a business rule",
+        "code": "CREATE DATA METRIC FUNCTION ops.quality.count_nonpositive(\n  INPUT_ROWS TABLE (amount NUMBER)\n) RETURNS NUMBER AS\n$$\n  SELECT COUNT(*) FROM INPUT_ROWS WHERE amount <= 0\n$$;\n\nALTER TABLE analytics.core.fct_orders\n  ADD DATA METRIC FUNCTION ops.quality.count_nonpositive\n  ON (amount)\n  EXPECTATION positive_amounts (VALUE = 0);\n\nSELECT measurement_time, metric_name, value,\n       expectation_name, expectation_violated\nFROM SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS\nWHERE table_name = 'FCT_ORDERS'\nORDER BY measurement_time DESC\nLIMIT 20;",
+        "explanation": "The custom function declares its input shape and returns one number; NULL amounts do not satisfy amount <= 0, which is why the system NULL_COUNT check exists alongside it. Results land in the local monitoring view for trending and alerting."
+      }
+    ],
+    "pitfalls": [
+      "Designing checks on Standard Edition, where data quality monitoring is unavailable, instead of confirming the edition first.",
+      "Setting a five-minute schedule on a daily table and paying serverless credits to re-measure unchanged data.",
+      "Expecting DMFs to reconcile across tables; each association sees one table, so join-based checks belong in pipeline tests.",
+      "Writing expectations backwards, such as VALUE > 0 for a null count that must be zero, so violations pass silently.",
+      "Attaching checks with no alerting on the results view, leaving violations to be discovered by dashboard users."
+    ],
+    "faqs": [
+      {
+        "question": "DMFs or dbt tests and Soda?",
+        "answer": "DMFs monitor tables natively on a schedule, including tables dbt does not own. dbt tests and Soda fit model workflows and cross-table checks. Many teams run DMFs for freshness and nulls, and keep contract tests in the pipeline."
+      },
+      {
+        "question": "What does scheduled DMF evaluation cost?",
+        "answer": "Serverless compute billed for the evaluations, visible as its own usage. Cost scales with schedule frequency, table size, and number of associations, so cadence discipline matters."
+      },
+      {
+        "question": "Which timestamp types does FRESHNESS support?",
+        "answer": "Date and timezone-aware timestamp types are supported, while TIMESTAMP_NTZ is not for this function. Use a TIMESTAMP_LTZ load timestamp, which also reads correctly across sessions."
+      },
+      {
+        "question": "Can I run a DMF on demand?",
+        "answer": "Yes, system and custom DMFs can be called directly in a query against a table or column for an immediate value, which is handy while tuning expectations before scheduling them."
+      },
+      {
+        "question": "How do I see which DMFs are attached to a table?",
+        "answer": "INFORMATION_SCHEMA.DATA_METRIC_FUNCTION_REFERENCES lists associations for a table with metric name, arguments, and schedule status, which is the audit query for coverage reviews."
+      },
+      {
+        "question": "Do expectations block bad data from publishing?",
+        "answer": "No. DMFs measure and report; they do not gate loads. Blocking publication still needs pipeline logic that reads results and decides, or tests that run before promotion."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-quality-observability-sodacl-trends-slos-alert-fatigue",
+      "reconciliation-checks-snowflake-control-totals-tie-outs"
+    ],
+    "keywords": [
+      "snowflake data metric function dmf",
+      "null_count freshness expectation",
+      "data_metric_schedule enterprise",
+      "data_quality_monitoring_results"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedGlossary": [
+      "data-observability",
+      "soda-core"
+    ],
+    "relatedComparisons": [
+      "great-expectations-vs-sodacl-data-quality-comparison"
+    ],
+    "relatedHowto": [
+      "how-to-data-quality-checks-in-snowflake",
+      "how-to-detect-data-anomalies-in-snowflake",
+      "how-to-monitor-tasks-and-streams-alerts-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-null-result-in-non-nullable-column",
+      "snowflake-duplicate-row-detected-during-dml"
+    ],
+    "relatedCheatsheets": [
+      "data-quality-testing",
+      "soda-data-quality"
+    ]
   }
 ]

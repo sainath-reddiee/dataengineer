@@ -1,7 +1,7 @@
 {
   "site": "dataengineerhub.blog",
   "description": "Citation catalog for DataEngineer Hub articles: canonical URL, author, dates, summary, explicit takeaways where the article has them, and ready-to-paste citations.",
-  "lastUpdated": "2026-12-26",
+  "lastUpdated": "2026-12-27",
   "totalArticles": 315,
   "articlesWithExplicitTakeaways": 253,
   "author": {
