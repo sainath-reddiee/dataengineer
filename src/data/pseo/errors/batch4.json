@@ -7304,5 +7304,1811 @@
       "snowflake-iceberg-tables-interview"
     ],
     "errorMessageSource": "Message verified in Snowflake Community article on S3-compatible stage creation, checked 2026-12-27. The 001075 code from the demand scan was not confirmed in Snowflake docs or Community search, so it is not asserted in the message above."
+  },
+  {
+    "slug": "dbt-ephemeral-model-access-public-error",
+    "title": "dbt Ephemeral Model Cannot Have access: public — Fix",
+    "errorMessage": "Parsing Error — Node … with 'ephemeral' materialization has an invalid value (public) for the access field",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "An ephemeral model is inlined as a CTE into its consumers and never becomes a warehouse relation, so dbt rejects `access: public` on it at parse time. Remove the public setting, keep the model protected or private, or materialize it as a view or table if other projects genuinely need to reference it.",
+    "intro": "This parse error appears as soon as a governance rollout meets an older staging layer. A team adds groups and access levels to declare a public interface, copies the same config block across a folder, and one model in that folder is ephemeral. dbt stops before any SQL runs because the combination is contradictory: public access promises that another project can reference the node across a project boundary, while an ephemeral node has no relation to reference and exists only inside the compiled SQL of its downstream consumers. The fix is therefore a modelling decision, not a syntax tweak. Either the node is an internal building block, in which case protected or private access describes it honestly, or it is a real interface, in which case it needs a materialization that creates something referenceable. Choosing between those two readings, and checking who actually consumes the node today, resolves the error without weakening the governance boundary the access setting was meant to create. A useful triage question is who would break if the node disappeared tomorrow. Same-project consumers point to protected access; a single owning team points to private; an external project points to a materialized interface with documentation and, ideally, a versioning plan. Answering that question in the pull request description turns a parse fix into a recorded governance decision.",
+    "causes": [
+      {
+        "title": "Folder-level config copied onto an ephemeral staging model",
+        "body": "A `+access: public` setting in `dbt_project.yml` applies to every model under a directory, including ephemeral helpers that were never meant as interfaces. The parse error names only the first offending node, so fixing that one file often surfaces the next ephemeral model in the same folder on the following parse."
+      },
+      {
+        "title": "Ephemeral model promoted to a cross-project interface",
+        "body": "Another project needs the logic, so the model gets marked public while staying ephemeral. Cross-project references resolve to a relation in the producing project, and an inlined CTE cannot satisfy that contract, which is exactly the combination dbt validates against during parsing."
+      },
+      {
+        "title": "Access set in properties YAML but materialization set in SQL",
+        "body": "The two halves of the invalid combination live in different files: `access: public` in a properties YAML file and `materialized='ephemeral'` in the model config block. Reviewing either file alone looks correct, so the clash survives code review until dbt parses the merged configuration."
+      },
+      {
+        "title": "A view was changed to ephemeral for cost reasons",
+        "body": "Switching a lightly used public view to ephemeral saves a warehouse object, but the public access declaration from its interface days remains. Downstream refs inside the same project keep working through inlining, which hides the stale governance config until a full parse in CI."
+      },
+      {
+        "title": "Group membership assumed to require public access",
+        "body": "Teams sometimes set every model in a group to public believing group ownership needs it. Group membership and access are separate settings: a model can belong to a named group with an owner while remaining protected, which is the default visibility inside its own project."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Drop public access and keep the model internal",
+        "body": "Remove `access: public` from the ephemeral model, or set it explicitly to `protected` for same-project consumers and `private` when only models in the same group may reference it. Re-run `dbt parse` to confirm no other ephemeral node inherited the same folder-level setting."
+      },
+      {
+        "title": "Materialize the node when it is a genuine interface",
+        "body": "If another project or team must reference the model, change the materialization to `view` for cheap logic or `table`/`incremental` for expensive logic, then keep `access: public`. A view preserves most of the no-storage benefit while creating the relation a cross-project ref needs."
+      },
+      {
+        "title": "Scope folder config so helpers are excluded",
+        "body": "Move ephemeral helpers into their own subfolder without the public default, or override access per model in properties YAML. Directory-level governance defaults should describe the interface layer only; internal staging folders deserve their own explicit, narrower defaults."
+      },
+      {
+        "title": "Add a thin public wrapper over the ephemeral logic",
+        "body": "Keep the ephemeral model private and publish a small view model that selects from it with `access: public`. The wrapper becomes the stable contract, its columns can be documented and versioned, and the internal logic stays free to change shape."
+      },
+      {
+        "title": "Check consumers before deciding which fix applies",
+        "body": "Search the project and any dependent projects for refs to the node. Same-project consumers only means protected access suffices; a ref from another project, or a planned one, means the node needs a real materialization and probably a contract as well."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Internal ephemeral model with private access",
+        "code": "models:\n  - name: stg_order_lines\n    config:\n      materialized: ephemeral\n      group: finance\n      access: private",
+        "explanation": "Private access is valid on an ephemeral node because consumers inside the finance group inline it as a CTE; nothing outside the group can reference it."
+      },
+      {
+        "language": "sql",
+        "title": "Public view wrapper over ephemeral logic",
+        "code": "{{ config(materialized='view', access='public', group='finance') }}\nselect * from {{ ref('stg_order_lines') }}",
+        "explanation": "The wrapper creates a referenceable relation, so public access is accepted, while the ephemeral staging logic underneath stays an internal detail."
+      }
+    ],
+    "prevention": [
+      "Audit folder-level `+access` defaults whenever a new subfolder of ephemeral models is added under a public interface directory.",
+      "Run `dbt parse` in CI on every pull request so invalid materialization and access combinations fail before merge, not at deploy.",
+      "Document which models form the public interface in the project README or docs block, and treat additions to that list as reviewed changes.",
+      "Prefer explicit per-model access on interface models instead of broad directory defaults that silently cover future helpers.",
+      "When changing a materialization to ephemeral for cost, grep the properties YAML for access and contract settings that assumed a relation."
+    ],
+    "faqs": [
+      {
+        "question": "Can an ephemeral model be private or protected instead?",
+        "answer": "Yes. Both values are accepted because consumers inside the project, or inside the same group for private models, inline the ephemeral SQL as a CTE. Only public access is rejected, since it promises a cross-project reference to a relation that ephemeral materialization never creates."
+      },
+      {
+        "question": "Does removing public access break existing refs?",
+        "answer": "Refs from the same project keep working under protected access, and refs from the same group keep working under private access. Only a reference from another project would break, and that reference could never have worked against an ephemeral node in the first place."
+      },
+      {
+        "question": "Should the model become a view or stay ephemeral?",
+        "answer": "Stay ephemeral when every consumer lives in the same project and the logic is cheap to inline repeatedly. Choose a view when another project needs the node, when many consumers would each re-inline expensive logic, or when the output needs grants, documentation, or a contract."
+      },
+      {
+        "question": "Why does dbt fail at parse time instead of run time?",
+        "answer": "Access and materialization are both known from configuration before any SQL executes, so dbt validates the combination while building the manifest. Parse-time failure is helpful here: the whole project graph is checked at once and no warehouse objects are half-created."
+      },
+      {
+        "question": "Is a contract also invalid on an ephemeral model?",
+        "answer": "Yes, enforced contracts require a table, view, or incremental materialization, for the same reason public access fails: there is no relation whose columns can be checked. Publish a wrapper view and put the contract and public access on that wrapper instead."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "dbt-projects-snowflake-structure"
+    ],
+    "relatedGlossary": [
+      "dbt-model-access",
+      "dbt-mesh",
+      "dbt"
+    ],
+    "relatedHowto": [
+      "how-to-make-staging-models-private-groups-access-in-dbt",
+      "how-to-cross-project-ref-dependencies-yml-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-private-model-access-group-reference-error",
+      "dbt-ambiguous-ref-multiple-packages-error",
+      "dbt-model-contract-enforcement-type-mismatch"
+    ],
+    "relatedCheatsheets": [
+      "dbt-mesh-governance",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt ephemeral access public",
+      "ephemeral materialization invalid access",
+      "dbt model access",
+      "dbt groups private protected public",
+      "cross-project ref ephemeral"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim parse-error wording quoted in the dbt model-access documentation, checked 2026-12-27; node name elided as in the demand scan. The model-access docs govern which access values each materialization allows."
+  },
+  {
+    "slug": "dbt-found-a-cycle-circular-ref-error",
+    "title": "dbt Found a Cycle: Circular ref Between Models — Fix",
+    "errorMessage": "Found a cycle: model.<project>.<a> --> model.<project>.<b>",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "dbt found two or more models that reference each other in a loop, so no build order exists and parsing stops. Break the loop by extracting the shared logic into an upstream model both sides can reference, or by pointing one side at the underlying source instead of at its sibling.",
+    "intro": "The cycle error is dbt protecting the DAG: every model must be buildable after its parents, and a loop makes that ordering impossible. The message prints the loop as a chain of node names, which is the single most useful debugging artifact available, because the fix always consists of removing or rerouting one edge in that chain. Cycles rarely come from two models deliberately referencing each other. They usually arrive through a refactor: a shared CTE gets promoted into a model, a lookup gets added to a staging model that the mart already depended on, or a self-referencing incremental pattern gets written with `ref()` where `{{ this }}` belonged. Reading the printed chain slowly, model by model, and asking what each edge is for, almost always reveals one edge that carries convenience rather than necessity. That edge is the one to replace with a source, a seed, or a new shared upstream model. Lineage tooling helps here: rendering the DAG around the named nodes shows whether the loop is a tight pair or a long chain through intermediate models. Tight pairs usually need extraction or splitting, while long chains usually contain one convenience edge added during a refactor. Either way, the printed chain remains the authoritative list of edges to examine.",
+    "causes": [
+      {
+        "title": "Two models each added a lookup against the other",
+        "body": "A orders model enriches itself from a customers model while the customers model later gains a lifetime-value column computed from orders. Each change looked reasonable alone, but together they close a loop, and dbt reports the pair as soon as both refs exist in the manifest."
+      },
+      {
+        "title": "Self-reference written with ref instead of this",
+        "body": "An incremental model that needs its own previous state references itself by name through `ref()`, creating a one-node cycle. dbt provides `{{ this }}` for exactly this pattern, which resolves to the target relation without adding a DAG edge back into the same node."
+      },
+      {
+        "title": "Shared logic promoted into a model that depends on a consumer",
+        "body": "A repeated CTE is extracted into a helper model, but the helper keeps a filter or join against one of the marts that used to contain it. The mart now refs the helper and the helper refs the mart, closing a loop through the extraction."
+      },
+      {
+        "title": "A macro or generic test adds a hidden ref edge",
+        "body": "Refs inside macros and tests still register as dependencies when they are rendered for a node. A utility macro that refs a reference model can quietly connect two branches of the DAG that were previously independent, and the cycle only appears on models calling that macro."
+      },
+      {
+        "title": "Renamed model left a ref pointing at its replacement",
+        "body": "During a rename, the new model is built from the old one for a transition period while downstream models are repointed. If the old model is then edited to select from the new one to keep both in sync, the pair references each other and parsing fails."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Read the printed chain and remove the weakest edge",
+        "body": "The error lists the loop in order. For each arrow, ask whether that dependency carries data the model truly needs. The edge added for convenience, a single lookup column, or a transitional sync is the one to delete or replace first."
+      },
+      {
+        "title": "Extract shared logic into a new upstream model",
+        "body": "When both sides need common logic, move that logic into a staging or intermediate model that refs only sources, then point both original models at it. The loop becomes a fork, build order is obvious, and the shared definition now has one home."
+      },
+      {
+        "title": "Point one side at the source table instead",
+        "body": "If one model only needs raw columns from the other, reference the underlying source directly and apply the small transformation locally. Duplicating a light staging step is cheaper than a circular dependency, and lineage stays honest about what is actually read."
+      },
+      {
+        "title": "Use this for incremental self-reference",
+        "body": "Replace a self-directed `ref()` with `{{ this }}` inside the incremental filter or merge condition, guarded by `is_incremental()`. The compiled SQL reads the existing target table while the DAG keeps a single node with no edge back into itself."
+      },
+      {
+        "title": "Split a model that serves two grains",
+        "body": "A model that both aggregates detail and feeds detail-level enrichment back is doing two jobs. Split it into a detail model and an aggregate model with a one-way dependency, and let consumers choose the grain they need instead of forcing a loop."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Incremental self-reference with this",
+        "code": "select * from {{ ref('stg_orders') }}\n{% if is_incremental() %}\nwhere order_id not in (select order_id from {{ this }})\n{% endif %}",
+        "explanation": "The `this` relation reads the model's own target table during incremental runs without creating a ref edge, so no cycle is registered."
+      },
+      {
+        "language": "sql",
+        "title": "Shared upstream model breaking a two-model loop",
+        "code": "-- int_order_customers.sql refs only sources\nselect o.order_id, o.customer_id, c.segment\nfrom {{ ref('stg_orders') }} o\njoin {{ ref('stg_customers') }} c using (customer_id)",
+        "explanation": "Both former cycle members now reference this intermediate model, turning the loop into a one-way fork with a clear build order."
+      }
+    ],
+    "prevention": [
+      "Sketch the intended DAG layer for a new model, staging, intermediate, or mart, and only reference models from earlier layers.",
+      "Never hardcode a warehouse table name to hide a ref and dodge the cycle check; lineage and build order both become wrong silently.",
+      "Treat a cycle error in CI as a design review trigger, since the loop usually signals two models that have grown into each other's responsibilities.",
+      "Keep lookup and dimension models free of refs to fact models, so enrichment edges always point in one direction.",
+      "Run `dbt parse` after refactors that move logic between models, before running anything against the warehouse."
+    ],
+    "faqs": [
+      {
+        "question": "Does dbt allow a model to reference itself at all?",
+        "answer": "Not through `ref()`, because that creates a cycle in the DAG. The supported pattern is `{{ this }}`, which names the model's own target relation in compiled SQL. Incremental models use it to compare incoming rows against what is already loaded."
+      },
+      {
+        "question": "Can a cycle involve more than two models?",
+        "answer": "Yes, and the error message prints the whole chain, which may pass through several intermediate models, tests, or snapshots. The fix is unchanged: find the edge in the chain that is not a true data dependency and reroute or remove it."
+      },
+      {
+        "question": "Will hardcoding the table name make the error go away?",
+        "answer": "The parse error disappears, but dbt no longer knows the dependency exists, so build order, selection, deferral, and lineage all become unreliable. The model may read a stale or missing table in CI. Restructuring the DAG is the durable fix."
+      },
+      {
+        "question": "Why did the cycle appear after an unrelated change?",
+        "answer": "A new ref, macro call, or test can close a loop that was previously an open chain. The change that triggered the error is usually the final edge, not necessarily the wrong one, so the whole printed chain deserves inspection."
+      },
+      {
+        "question": "Do snapshots and seeds participate in cycles?",
+        "answer": "Any node that refs another node adds an edge, including snapshots, seeds referenced by models, and tests. A snapshot of a model that later refs the snapshot for history is a classic loop; the history lookup belongs in a separate downstream model."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-mesh",
+      "dbt-snapshots"
+    ],
+    "relatedHowto": [
+      "how-to-use-graph-selectors-in-dbt",
+      "how-to-write-reusable-macros-in-dbt",
+      "how-to-incremental-load-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-compilation-error-ref-not-found",
+      "dbt-compilation-error-depends-on-disabled-node",
+      "dbt-duplicate-resource-name-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt found a cycle",
+      "dbt circular ref",
+      "dbt cycle model dependency",
+      "dbt DAG cycle fix",
+      "dbt this self reference incremental"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in the dbt debug-errors guide, checked 2026-12-27; project and model names shown as placeholders as in the demand scan."
+  },
+  {
+    "slug": "dbt-ambiguous-ref-multiple-packages-error",
+    "title": "dbt Ambiguous ref: Found Nodes in Multiple Packages — Fix",
+    "errorMessage": "Compilation Error — When referencing 'model_a', dbt found nodes in multiple packages: … To fix this, use two-argument 'ref', with the package name first",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "Two installed packages each define a model with the name being referenced, so a one-argument `ref()` cannot tell which one is meant. Use the two-argument form, `ref('package_name', 'model_name')`, to name the intended package explicitly, or rename the local model if the collision is accidental.",
+    "intro": "Ambiguous ref errors arrive with package adoption. A project installs a package for utilities or a shared model library, and somewhere inside that package sits a model whose name matches one already in the project or in another package: `stg_orders`, `dim_customers`, and similar obvious names collide first. Nothing is wrong with either model; dbt simply refuses to guess which node a bare `ref('dim_customers')` means, because guessing would silently wire lineage and build order to the wrong table. The error message lists the candidate packages, which turns the fix into a naming decision. Where the reference is intentional, the two-argument ref states the package and ends the ambiguity permanently. Where the collision is accidental, renaming the local model to something project-specific prevents the same clash recurring with the next package upgrade. This is distinct from the duplicate-resource error, which fires when two resources share a name inside one project. It is worth checking how the ambiguity entered the project before choosing a fix, because the entry route predicts recurrence. A newly installed package argues for disabling its unused models and qualifying refs to the ones actually consumed. A package upgrade argues for changelog review and version pinning. A copied model argues for renaming. A cross-project dependency argues for treating the public model as a published interface whose name is now part of a contract, so local models should move out of its way. Recording which route applied, in the commit message or project notes, gives the next engineer a head start when a different name collides. The two-argument ref itself is cheap insurance: it costs a few characters, documents provenance at the call site, and keeps working no matter how many packages are installed later.",
+    "causes": [
+      {
+        "title": "An installed package ships a model with a generic name",
+        "body": "Utility and domain packages often include example or staging models named after common entities. Installing the package adds those nodes to the manifest, and any existing bare ref to the same name suddenly matches two packages at once."
+      },
+      {
+        "title": "Two domain packages model the same entity",
+        "body": "A finance package and a marketing package may both publish a customers model with different definitions. References that were unambiguous with one package installed become ambiguous the moment the second package is added to `packages.yml`."
+      },
+      {
+        "title": "A local model shadows a package model unintentionally",
+        "body": "Copying a package model into the project to tweak it keeps the original name, creating a local node and a package node with identical names. Bare refs elsewhere in the project can no longer be resolved without knowing which copy each author intended."
+      },
+      {
+        "title": "Package upgrade adds a model that collides",
+        "body": "A routine `dbt deps` upgrade pulls a new package version that introduces a model whose name matches a local one. The project code did not change, so the error feels unrelated to the upgrade until the candidate list in the message is read."
+      },
+      {
+        "title": "Cross-project dependency brings in a same-named public model",
+        "body": "With project dependencies, public models from another project enter the manifest alongside local ones. A public model sharing a name with a local staging model makes bare refs ambiguous even though each project was internally consistent."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Use the two-argument ref with the package name first",
+        "body": "Rewrite the reference as `ref('package_name', 'model_name')`, taking the package name from the candidate list in the error. This is the fix the message itself prescribes, and it keeps working through future package installs that add more same-named models."
+      },
+      {
+        "title": "Rename the local model when the collision is accidental",
+        "body": "If the local model is project-specific, give it a prefixed name that a package is unlikely to ship. Renaming touches every ref to it, so do it deliberately with a project-wide search, and update tests and exposures that name the model."
+      },
+      {
+        "title": "Disable package models that are not needed",
+        "body": "Packages allow disabling unused models through configuration in `dbt_project.yml`. Turning off example or staging models that the project never references removes them from the manifest and clears the ambiguity without touching local code."
+      },
+      {
+        "title": "Pin and review package upgrades for new node names",
+        "body": "Before upgrading a package, check its changelog or diff the manifest node list after `dbt deps`. A new model name colliding with a local one is visible in `dbt ls` output long before it breaks a production run."
+      },
+      {
+        "title": "Adopt a naming convention that packages cannot collide with",
+        "body": "Prefix local staging models with the source system and marts with the business domain. Names like `stg_shopify__orders` rarely exist in a published package, which keeps bare refs unambiguous as the package list grows."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Two-argument ref naming the package",
+        "code": "select * from {{ ref('finance_package', 'dim_customers') }}",
+        "explanation": "The first argument selects the package and the second the model inside it, so dbt no longer has to choose between same-named nodes."
+      },
+      {
+        "language": "yaml",
+        "title": "Disabling unused package models",
+        "code": "models:\n  some_package:\n    staging:\n      +enabled: false",
+        "explanation": "Disabling a package folder removes its nodes from the manifest, which clears ambiguity caused by example models that are never referenced."
+      }
+    ],
+    "prevention": [
+      "Run `dbt ls --resource-type model` after every `dbt deps` change and scan for names that now appear in more than one package.",
+      "Prefer two-argument refs for any model that comes from a package, even before a collision forces the issue.",
+      "Keep local model names source-prefixed and domain-specific so published packages are unlikely to ship the same name.",
+      "Pin package versions and review changelogs for newly added models before upgrading in production.",
+      "Document which package owns each shared entity model so authors reference the intended definition the first time."
+    ],
+    "faqs": [
+      {
+        "question": "How is this different from the duplicate resource name error?",
+        "answer": "Duplicate resource errors occur when two resources with the same name exist inside one project, which dbt forbids outright. Ambiguous ref errors occur across packages, where same-named models are allowed to coexist and only the bare reference needs disambiguating."
+      },
+      {
+        "question": "Does the two-argument ref work for seeds and snapshots?",
+        "answer": "Yes, the package-qualified form applies to ref-able nodes generally, including seeds and snapshots defined in a package. The first argument is always the package name exactly as declared in that package's project configuration."
+      },
+      {
+        "question": "Which package name goes in the first argument?",
+        "answer": "The name declared in the package's own `dbt_project.yml`, which is also the name printed in the error's candidate list. It is not necessarily the repository or folder name, so copying it from the error message avoids a second failed parse."
+      },
+      {
+        "question": "Can a local model intentionally override a package model?",
+        "answer": "Shadowing by name creates exactly this ambiguity rather than a clean override. The supported approach is to reference the package model explicitly where it is wanted and give the local variant its own distinct name everywhere else."
+      },
+      {
+        "question": "Will disabling the package model break its other consumers?",
+        "answer": "Only nodes that reference the disabled model break, and dbt reports those dependents at parse time. If nothing in the project refs the package's staging models, disabling them is safe and also shrinks the manifest and docs."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "dbt-state-selection-defer-slim-ci-advanced"
+    ],
+    "relatedGlossary": [
+      "dbt-mesh",
+      "dbt-model-access",
+      "dbt"
+    ],
+    "relatedHowto": [
+      "how-to-cross-project-ref-dependencies-yml-in-dbt",
+      "how-to-manage-dbt-packages",
+      "how-to-make-staging-models-private-groups-access-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-duplicate-resource-name-error",
+      "dbt-compilation-error-ref-not-found",
+      "dbt-package-dependency-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-mesh-governance",
+      "dbt-commands"
+    ],
+    "keywords": [
+      "dbt ambiguous ref",
+      "dbt found nodes in multiple packages",
+      "two argument ref dbt",
+      "dbt package model name collision",
+      "ref package name first"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted from dbt-labs/dbt issue 8327 in the demand scan, checked 2026-12-27; the package list is elided. The project-dependencies docs govern two-argument ref syntax."
+  },
+  {
+    "slug": "dbt-approximate-match-relation-error",
+    "title": "dbt Found an Approximate Match for a Relation — Fix",
+    "errorMessage": "Compilation Error in model … When searching for a relation, dbt found an approximate match. Instead of guessing which relation to use, dbt will move on. Please delete …, or rename it to be less ambiguous.",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "dbt looked for the relation a model should build or read and found an existing warehouse object whose name matches only approximately, usually differing by letter case or quoting. Delete or rename the ambiguous object, or align the model's alias and quoting config with the warehouse's casing rules so the match becomes exact.",
+    "intro": "This error is about identity in the warehouse, not about SQL logic. Before materializing a model, dbt checks whether the target relation already exists, comparing database, schema, and identifier against what the adapter reports. Warehouses fold unquoted identifiers to a default case, upper on Snowflake and lower on several others, while quoted identifiers preserve case exactly. When a relation exists as `\"Orders\"` but the model expects `ORDERS`, or the reverse, dbt finds something close enough to be suspicious and refuses to guess whether it is the same object. Guessing wrong would mean dropping, replacing, or appending to a table that might belong to another process. The message names the searched-for and found relations, and that pair is the whole diagnosis: compare them character by character, including quotes, and the fix is to make the warehouse object and the model configuration agree on one unambiguous name. Warehouse-side evidence settles arguments quickly. Listing relations in the schema with their exact stored names, checking query history for who created the ambiguous object, and comparing grants on both spellings shows whether the object is a leftover, a hand-built predecessor, or another team's live table. That evidence decides between dropping, renaming, and reconfiguring quoting, and it prevents the worst outcome here: deleting a relation that a report still reads because its name looked like a typo. Once resolved, a short note in the project documentation about the naming convention prevents a repeat.",
+    "causes": [
+      {
+        "title": "A manually created table used quoted mixed-case naming",
+        "body": "Someone created a table outside dbt with a quoted identifier such as `\"dimCustomers\"`. The dbt model with alias `dim_customers` or `DIMCUSTOMERS` searches for its relation, finds the quoted object nearby in name, and stops rather than adopting a table it did not create."
+      },
+      {
+        "title": "Alias casing differs from the warehouse default",
+        "body": "A model sets an alias with capital letters while the adapter folds unquoted identifiers to its default case. The relation created by an earlier run, a seed, or another tool carries the folded form, and the next run sees two spellings that might or might not be one object."
+      },
+      {
+        "title": "Seed file name casing was not preserved",
+        "body": "A seed named with mixed case creates a relation in the warehouse's folded casing, while dbt later searches using the file's original casing. The approximate-match error then appears on the seed or on models referencing it, even though the seed itself loaded successfully."
+      },
+      {
+        "title": "Quoting configuration changed after objects were created",
+        "body": "Enabling identifier quoting in `dbt_project.yml` changes how dbt renders and searches for relation names. Objects created under the old unquoted regime no longer match exactly, so the first run after the config change hits approximate matches across many models."
+      },
+      {
+        "title": "A leftover relation from a renamed model still exists",
+        "body": "Renaming a model or changing its alias leaves the old relation in the schema. If the old and new names differ only by case or a trailing character pattern the adapter treats as near-identical, dbt flags the leftover as ambiguous instead of ignoring it."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Compare the searched-for and found names exactly",
+        "body": "The error prints both relations. Diff them character by character, including quotation marks and case, to see whether the difference is casing, quoting, or a genuinely different object that happens to share a similar name in the same schema."
+      },
+      {
+        "title": "Delete or rename the ambiguous warehouse object",
+        "body": "Following the message's own advice, drop the stray relation if it is a leftover, or rename it to something clearly distinct if another process owns it. Confirm ownership first through query history or the owning team, since the object may feed a report."
+      },
+      {
+        "title": "Align alias and quoting with warehouse casing rules",
+        "body": "Set the model alias in the warehouse's folded case, or configure quoting deliberately in `dbt_project.yml` so dbt renders identifiers the way existing objects were created. Consistency between config and warehouse is what makes the match exact."
+      },
+      {
+        "title": "Recreate the relation under dbt control",
+        "body": "Drop the manually created object and let the next dbt run create it with the configured name, materialization, and grants. This is the cleanest outcome when the approximate match is a hand-built predecessor of the model now being onboarded."
+      },
+      {
+        "title": "Fix seed naming to plain lowercase snake_case",
+        "body": "Rename mixed-case seed files to lowercase and reload with a full refresh so the created relation matches what dbt searches for. Seed names become relation names directly, so file naming discipline prevents this class of error entirely."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Deliberate quoting configuration",
+        "code": "quoting:\n  database: false\n  schema: false\n  identifier: false",
+        "explanation": "Explicit quoting settings stop dbt rendering mixed-case identifiers that the warehouse then folds differently, which is a common source of approximate matches."
+      },
+      {
+        "language": "sql",
+        "title": "Inspecting existing relations in the schema (Snowflake)",
+        "code": "show tables like '%CUSTOMER%' in schema analytics.marts;",
+        "explanation": "Listing near-identical relation names in the target schema reveals the quoted or differently cased object that dbt is refusing to guess about."
+      }
+    ],
+    "prevention": [
+      "Create warehouse objects through dbt rather than by hand, so relation names always follow the project's alias and quoting configuration.",
+      "Keep model aliases, seed file names, and schema names in plain lowercase snake_case unless the warehouse convention demands otherwise.",
+      "Treat quoting config as a migration: changing it requires renaming or recreating existing relations in the same change.",
+      "Clean up leftover relations when a model is renamed, instead of leaving near-duplicate names in shared schemas.",
+      "Check the searched-for and found pair in the error before dropping anything, since the ambiguous object may belong to another team."
+    ],
+    "faqs": [
+      {
+        "question": "Is the approximate match always about letter case?",
+        "answer": "Case and quoting are the most common triggers, because warehouses fold unquoted identifiers while quoted ones preserve case. Any near-identical naming in the same schema can produce it, which is why comparing the two printed relation names is the first diagnostic step."
+      },
+      {
+        "question": "Why does dbt refuse instead of using the found relation?",
+        "answer": "Adopting the wrong relation could drop, replace, or append to a table owned by another process. dbt treats an inexact match as a safety stop and asks a human to delete or rename one side, rather than guessing about object identity."
+      },
+      {
+        "question": "Does a full refresh fix this error?",
+        "answer": "Not reliably. The ambiguity is detected while searching for the relation, before materialization logic runs, so `--full-refresh` often hits the same stop. Removing or renaming the ambiguous object, or fixing quoting, is what clears it."
+      },
+      {
+        "question": "Which adapters hit this most often?",
+        "answer": "Adapters whose warehouses fold identifier case, such as Snowflake folding to upper case, surface it whenever quoted mixed-case objects exist nearby. The mechanism is adapter-independent, but the casing direction of the mismatch depends on the warehouse."
+      },
+      {
+        "question": "Can two models legitimately differ only by case?",
+        "answer": "Not safely. Most warehouses and dbt's own relation cache treat such names as collision-prone, and tooling downstream will confuse them. Give the models genuinely distinct names that differ in words, not only in capitalization."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "schema-change-playbook-snowflake-dbt-additive-breaking",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-contracts",
+      "dbt-snapshots"
+    ],
+    "relatedHowto": [
+      "how-to-use-seeds-in-dbt",
+      "how-to-handle-schema-changes-in-dbt",
+      "how-to-migrate-table-schema-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-relation-already-exists-view-table-conflict",
+      "dbt-relation-does-not-exist-error",
+      "dbt-duplicate-resource-name-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt approximate match relation",
+      "dbt found an approximate match",
+      "dbt rename it to be less ambiguous",
+      "dbt quoting identifier case",
+      "dbt relation casing Snowflake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in dbt-labs/dbt-core issue 4581 in the demand scan and confirmed in dbt adapter documentation checked 2026-12-27; relation names elided."
+  },
+  {
+    "slug": "dbt-snowflake-insufficient-privileges-create-schema-error",
+    "title": "dbt on Snowflake: Insufficient Privileges to Create Schema — Fix",
+    "errorMessage": "003001 (42501): SQL access control error: Insufficient privileges to operate on database 'ANALYTICS'",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "dbt tried to create the target schema in Snowflake and the executing role lacks the privilege to do so, usually CREATE SCHEMA on the database or USAGE on an existing schema it cannot see. Grant the role the needed privilege, pre-create the schema as an administrator, or point the profile at a schema the role already owns.",
+    "intro": "This failure surprises teams because the models themselves may be fine and the role may happily create tables in schemas that already exist. The break happens one step earlier: before running models, dbt ensures the target schema exists, issuing a create-schema statement when it cannot find one. Snowflake answers with an access control error when the role has neither the privilege to create a schema in that database nor visibility of the schema that is already there. A schema without USAGE granted looks exactly like a missing schema to the role, so dbt attempts creation and collides with privileges. Custom schema names make this more likely, because dbt concatenates the target schema with the model's custom schema by default, producing names nobody pre-created. The diagnosis is therefore about role privileges and schema naming, and the fix belongs as much to Snowflake administration as to the dbt project. A practical verification sequence is to connect as the dbt role itself, rather than as an administrator, and attempt to list the database, list schemas inside it, and create a throwaway table in the target schema. Each step isolates one grant: database usage, schema visibility, and object creation respectively. Whichever step fails names the missing privilege precisely, and the administrator can grant exactly that instead of broadening the role until the error disappears. Repeating the sequence in CI after grant changes confirms the pipeline role, not just a personal role, can build.",
+    "causes": [
+      {
+        "title": "Role lacks CREATE SCHEMA on the target database",
+        "body": "Development roles are often granted table creation inside existing schemas but not schema creation at database level. The first run into a fresh personal or CI schema then fails at the ensure-schema step, before any model SQL executes."
+      },
+      {
+        "title": "Schema exists but the role has no USAGE on it",
+        "body": "Without USAGE, Snowflake hides the schema from the role, so dbt concludes it must create it. The creation attempt fails on privileges, and the error mentions the database rather than the schema, which sends debugging in the wrong direction."
+      },
+      {
+        "title": "Custom schema concatenation produced an unexpected name",
+        "body": "A model configures `schema='marts'` while the profile target schema is a personal dev schema, so dbt targets a combined name such as `dev_alice_marts`. That combined schema was never created or granted, and the role cannot create it."
+      },
+      {
+        "title": "CI role differs from the developer role that worked locally",
+        "body": "Local runs use a personal role with broad grants, while CI uses a restricted service role. The pipeline fails on schema creation even though the same commit built successfully on a laptop, because the privilege difference is environmental, not code-related."
+      },
+      {
+        "title": "Database itself is not visible to the executing role",
+        "body": "If the role lacks USAGE on the database named in the profile, every schema operation inside it fails with the same access control error. The database name in the message is the clue that the missing grant may sit one level above the schema."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Grant CREATE SCHEMA and USAGE to the dbt role",
+        "body": "As a Snowflake administrator, grant USAGE on the database and CREATE SCHEMA on the database to the role dbt runs as, or grant ownership of the specific schemas dbt manages. Scope the grant to the databases dbt actually targets rather than account-wide."
+      },
+      {
+        "title": "Pre-create schemas and grant the role full control inside them",
+        "body": "Where schema creation is reserved for administrators, create the dev, CI, and production schemas up front and grant USAGE, CREATE TABLE, and CREATE VIEW on each to the dbt role. dbt then finds the schema existing and skips the creation step entirely."
+      },
+      {
+        "title": "Check the generated schema name before granting anything",
+        "body": "Inspect the compiled relation names or run `dbt compile` and look at the target schema dbt computed, especially with custom schema configs. Granting privileges on the intended schema does nothing if concatenation sent dbt to a differently named one."
+      },
+      {
+        "title": "Override generate_schema_name when concatenation is unwanted",
+        "body": "Projects that want custom schema names used verbatim override the `generate_schema_name` macro to return the custom name as-is. That change must be coordinated with existing objects, since every model with a custom schema moves to a new location."
+      },
+      {
+        "title": "Align CI and local roles, then verify with SHOW GRANTS",
+        "body": "Compare the grants of the failing role against a working one using `SHOW GRANTS TO ROLE`. Matching the CI role's privileges to the documented minimum, rather than copying a developer's broad grants, keeps the pipeline working without over-privileging automation."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Grants that let dbt create and use schemas (Snowflake)",
+        "code": "grant usage on database analytics to role dbt_runner;\ngrant create schema on database analytics to role dbt_runner;",
+        "explanation": "Database-level USAGE plus CREATE SCHEMA lets dbt ensure its target schema exists; narrower setups pre-create schemas and grant rights inside them instead."
+      },
+      {
+        "language": "sql",
+        "title": "Pre-created schema with object privileges (Snowflake)",
+        "code": "create schema if not exists analytics.marts;\ngrant usage, create table, create view\n  on schema analytics.marts to role dbt_runner;",
+        "explanation": "When administrators own schema creation, granting object privileges inside a pre-created schema lets dbt build without database-level CREATE SCHEMA."
+      }
+    ],
+    "prevention": [
+      "Provision dev, CI, and production schemas through infrastructure code so dbt never depends on ad-hoc manual creation.",
+      "Document the minimum Snowflake grants for the dbt role next to the profile example, and test new environments against that list.",
+      "Decide deliberately whether custom schema names concatenate with the target schema, and encode the decision in `generate_schema_name`.",
+      "Give CI its own role with least-privilege grants and run a smoke build whenever grants or schema layout change.",
+      "Check schema visibility with the executing role, not an admin role, when a schema appears to be missing."
+    ],
+    "faqs": [
+      {
+        "question": "Why does the error mention the database, not the schema?",
+        "answer": "Schema creation is an operation on the containing database, so Snowflake reports insufficient privileges to operate on that database. The schema dbt wanted may also be invisible to the role, which is why both database and schema grants need checking."
+      },
+      {
+        "question": "Can dbt be told to skip creating the schema?",
+        "answer": "dbt ensures the schema exists as part of materialization, and there is no general switch to skip that check. Pre-creating the schema and granting USAGE makes the check pass silently, which achieves the same effect through Snowflake administration."
+      },
+      {
+        "question": "Why did a new schema name appear that nobody configured?",
+        "answer": "By default dbt appends a model's custom schema to the target schema from the profile, producing combined names in development. Overriding `generate_schema_name` changes that behaviour, but existing objects then live under different names than new runs expect."
+      },
+      {
+        "question": "Does the role need ownership of the schema?",
+        "answer": "Ownership is sufficient but not required. USAGE plus CREATE TABLE and CREATE VIEW inside the schema, with CREATE SCHEMA on the database only if dbt must create schemas itself, covers normal model, seed, and snapshot builds."
+      },
+      {
+        "question": "Is this the same as a generic insufficient-privileges error on a table?",
+        "answer": "No. Table-level privilege errors occur during a model's SQL and name the object being read or written. This error occurs earlier, at schema creation, and names the database, which points at role setup rather than model logic."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dbt-projects-airflow-orchestration",
+      "dbt-projects-snowflake-structure",
+      "snowflake-native-dbt-integration-2025-guide"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-mesh",
+      "dbt-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-configure-model-grants-in-dbt",
+      "how-to-clone-production-schema-dev-in-dbt",
+      "how-to-implement-row-level-security-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-database-error-in-model-wrapper",
+      "dbt-relation-does-not-exist-error",
+      "dbt-adapter-connection-failed-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt Snowflake insufficient privileges create schema",
+      "003001 42501 dbt",
+      "dbt create schema privilege Snowflake",
+      "dbt custom schema concatenation",
+      "generate_schema_name dbt"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim Snowflake error wording quoted in the demand scan from a reproduced dbt schema-creation failure, checked 2026-12-27; database name as quoted there."
+  },
+  {
+    "slug": "dbt-retry-no-operation-error",
+    "title": "dbt retry Does Nothing: No Operation After a Failed Run — Fix",
+    "errorMessage": "no operation",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "`dbt retry` replays only nodes recorded as failed or skipped in `target/run_results.json`. It does nothing when the previous run succeeded, when the failure happened before any node ran, or when another command overwrote the results file. Fix the cause, then rerun the original command or restore the failed run's artifacts before retrying.",
+    "intro": "Retry feels broken precisely when it is working as designed. The command does not remember that a pipeline failed an hour ago; it reads one file, `run_results.json`, written by the most recent invocation, and re-executes the nodes that file records as error, fail, or skipped, using the original command's selection and flags. Three common situations leave that file with nothing to replay. A successful run records no failures, so retry correctly reports no operation. A failure before execution, such as a connection error, a permission problem, or a parse error, records no executed nodes at all. And any intervening dbt command, even a quick `dbt show` or a test run, overwrites the results file with its own outcome. Understanding retry as artifact replay rather than pipeline memory turns the fix into bookkeeping: preserve the failed run's artifacts, avoid overwriting them, and rerun the full command when no node-level record exists. Orchestrator design determines how often this bites. A single task running the whole build, with artifacts persisted on failure, gives retry something meaningful to resume. Many small tasks each running one model leave retry almost nothing to do, because the orchestrator's own task retry is the recovery mechanism there. Mixing both models without deciding which layer owns recovery produces the confusing middle ground where dbt retry is invoked but no node record exists. Choosing one recovery layer, and documenting it in the runbook, removes a whole category of 3 a.m. ambiguity. Where dbt retry is the chosen layer, artifact persistence and a tested failure drill are part of the design, not optional extras.",
+    "causes": [
+      {
+        "title": "The previous invocation actually succeeded",
+        "body": "Retry after a green run has no failed or skipped nodes to replay, so it returns no operation. This happens when an orchestrator retries a task whose dbt command succeeded but a later step in the same task failed, misdirecting the retry at dbt."
+      },
+      {
+        "title": "Failure occurred before any node executed",
+        "body": "Connection failures, profile errors, permission denials at startup, and parse errors stop dbt before nodes run. The results file then contains no failed node records, and the retry documentation directs users to fix the cause and rerun the full job instead."
+      },
+      {
+        "title": "Another dbt command overwrote run_results.json",
+        "body": "Every invocation rewrites the results artifact, including compiles, tests, and ad-hoc shows run while debugging. By the time retry executes, it replays the debugging command's outcome, which may be a success with nothing to redo."
+      },
+      {
+        "title": "Artifacts were lost with an ephemeral worker",
+        "body": "In Kubernetes or CI, the failed job's filesystem disappears with the pod. A retry task starting on a fresh worker finds no `run_results.json`, or an empty target directory, so there is no record of which nodes failed."
+      },
+      {
+        "title": "Retry ran against a different target or state path",
+        "body": "Pointing retry at another `--target-path` or `--state` directory reads a different results file than the failed run wrote. The nodes recorded there may all have succeeded, producing a no-operation result while the real failures remain untouched."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Inspect run_results.json before retrying",
+        "body": "Open `target/run_results.json` and check which nodes carry error, fail, or skipped status, and confirm the recorded command matches the run being resumed. If the file shows a success or a different command, retry has nothing valid to replay."
+      },
+      {
+        "title": "Rerun the original command when no nodes were recorded",
+        "body": "For connection, permission, and parse failures, fix the underlying cause and execute the original build command in full. Node-level replay is impossible without node-level records, and a full rerun is the documented recovery path."
+      },
+      {
+        "title": "Persist artifacts from failed jobs in orchestrators",
+        "body": "In Airflow or Kubernetes, upload `run_results.json` and `manifest.json` from the failed task to durable storage and restore them into the retry task's target directory. Scoping the stored artifacts per DAG run prevents one run resuming another's failures."
+      },
+      {
+        "title": "Avoid running other dbt commands before retrying",
+        "body": "Debugging with `dbt show`, `dbt test`, or a selective run overwrites the results file. Copy the artifact aside first if investigation is needed, or investigate from logs and the warehouse while keeping the original file intact."
+      },
+      {
+        "title": "Use result selection as an explicit alternative",
+        "body": "Where artifact replay is fragile, select failures directly with `result:error+` against a saved state directory. That makes the resumed node set visible in the command itself and composes with deferral, at the cost of managing state paths deliberately."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Inspecting recorded node statuses before retry",
+        "code": "jq -r '.results[] | \"\\(.unique_id) \\(.status)\"' target/run_results.json",
+        "explanation": "Listing statuses shows whether any error, fail, or skipped nodes exist for retry to replay, and whether the file belongs to the expected run."
+      },
+      {
+        "language": "bash",
+        "title": "Explicit failure selection against saved state",
+        "code": "dbt build --select result:error+ --state ./saved-artifacts --defer",
+        "explanation": "Result selection rebuilds failed nodes and their downstream dependents from saved artifacts, a visible alternative when plain retry finds nothing to do."
+      }
+    ],
+    "prevention": [
+      "Treat `run_results.json` as a recovery artifact: persist it from every production job, successful or not, with the run identifier attached.",
+      "Configure orchestrator retries to distinguish dbt command failure from later task steps, so a green dbt run is never retried pointlessly.",
+      "Fix connection, credential, and parse failures as full-rerun incidents in the runbook, since retry cannot resume them.",
+      "Copy the target directory before debugging a failed production run locally or in CI.",
+      "Test the retry path deliberately by failing a model in a staging job and confirming only failed and skipped nodes replay."
+    ],
+    "faqs": [
+      {
+        "question": "Does dbt retry rerun skipped nodes as well as failed ones?",
+        "answer": "Yes. Nodes skipped because an upstream model or test failed are recorded as skipped and are replayed once the failure is fixed. That is what makes retry finish a partially completed build rather than only repeating the single broken node."
+      },
+      {
+        "question": "Which commands can dbt retry resume?",
+        "answer": "Retry works with the execution commands that write node results, such as build, run, test, seed, snapshot, and compile-family invocations. The resumed command reuses the original selection and supported flags recorded with the failed run."
+      },
+      {
+        "question": "Can retry flags change the original selection?",
+        "answer": "In dbt v1, retry reuses the original invocation's selection, with only a small set of flags such as threads and vars accepted. Newer v2 behaviour allows passing a fresh selection, so checking the installed version matters before relying on it."
+      },
+      {
+        "question": "Why did retry rerun a test but not the model that caused it?",
+        "answer": "The model succeeded and only the test failed, so only the test and its skipped dependents were recorded for replay. Fixing the model's logic requires rebuilding the model explicitly, for example with a selection covering it and its downstream nodes."
+      },
+      {
+        "question": "How long should run artifacts be kept?",
+        "answer": "At least until the pipeline's recovery window closes, typically the same retention as job logs. Artifacts are small JSON files, and keeping them per run makes both retry and post-incident analysis possible after workers are gone."
+      }
+    ],
+    "relatedArticles": [
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill",
+      "cosmos-dbt-airflow-production-pattern",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ],
+    "relatedGlossary": [
+      "dbt-state",
+      "dbt",
+      "dbt-unit-tests"
+    ],
+    "relatedHowto": [
+      "how-to-rerun-only-failed-models-dbt-retry-in-dbt",
+      "how-to-retry-failed-dbt-models-in-airflow-kubernetes-in-dbt",
+      "how-to-implement-slim-ci-with-state-selection-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-state-manifest-previous-state-not-found",
+      "dbt-manifest-load-failed-dbt1150-error",
+      "dbt-defer-silently-does-nothing-missing-manifest-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt retry no operation",
+      "dbt retry does nothing",
+      "run_results.json retry",
+      "dbt retry failed nodes skipped",
+      "result:error dbt retry"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Phrase verbatim from the dbt retry documentation description quoted in the demand scan and confirmed 2026-12-27: after a successful prior run, retry returns 'no operation'. The exact full log line was not verbatim-verified, so only the documented phrase is quoted here."
+  },
+  {
+    "slug": "dbt-manifest-load-failed-dbt1150-error",
+    "title": "dbt ManifestLoadFailed (dbt1150): State Manifest Not Found — Fix",
+    "errorMessage": "[ManifestLoadFailed (dbt1150)]: Failed to load manifest.json from state path 'tmp/state'",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "State selection or deferral was pointed at a directory that does not contain a readable `manifest.json`, so dbt v2 stops with ManifestLoadFailed (dbt1150). Fix the `--state` path, remembering that v2 resolves relative paths from the current working directory, and make sure the production manifest artifact is actually downloaded before the command runs.",
+    "intro": "Slim CI and deferral both depend on a manifest from a previous production run, and this error is dbt v2 refusing to proceed without it. The message names the state path it tried, which makes the first check mechanical: does that directory, resolved the way the engine resolves it, contain a `manifest.json` file? Two changes catch teams during the v2 migration. Relative state paths resolve from the current working directory in v2, even when `--project-dir` points elsewhere, so a path that worked under v1 quietly points at a different folder. And CI jobs that download artifacts into a workspace subdirectory may pass a path that is correct relative to the project but wrong relative to where the shell started. Unlike deferral with a missing manifest, which can succeed silently, state selection fails loudly here, which is the safer behaviour: comparing against nothing would select the wrong models with complete confidence. The manifest deserves the same operational respect as the code it describes. It should come from a known production run, carry a timestamp, and be replaced atomically so a half-uploaded file never reaches a CI job. Teams that treat it as a casual cache file rediscover its importance through exactly this error, usually during a release. A small amount of plumbing, versioned storage, an existence assertion, and an absolute path, converts state selection from a fragile optimisation into dependable infrastructure. The credit savings from slim CI then stop depending on luck, and a missing manifest becomes an obvious artifact incident instead of a mysterious dbt failure.",
+    "causes": [
+      {
+        "title": "Relative state path resolved from the wrong directory",
+        "body": "Under v2, a relative `--state` path starts from the current working directory rather than the project directory. Scripts that cd elsewhere, or pass `--project-dir` from a monorepo root, end up looking for the manifest in a folder that never contained it."
+      },
+      {
+        "title": "Production manifest artifact was never downloaded",
+        "body": "The CI step that fetches the production manifest failed, was skipped on a cache miss, or wrote to a different directory than the dbt step reads. dbt then reports the state path faithfully, and the missing piece is pipeline plumbing rather than dbt configuration."
+      },
+      {
+        "title": "State path points at the file instead of its directory",
+        "body": "Passing `--state path/to/manifest.json` instead of `--state path/to` makes dbt look for a manifest inside a path that is itself a file. The error still names the supplied path, so reading it literally reveals the extra filename segment."
+      },
+      {
+        "title": "Manifest exists but is unreadable or truncated",
+        "body": "An interrupted artifact upload can leave a partial JSON file, and restrictive file permissions can make a complete one unreadable to the CI user. Both surface as a load failure at the same path, so file size and permissions deserve a check."
+      },
+      {
+        "title": "Environment variable points at a stale location",
+        "body": "`DBT_ENGINE_STATE` or `DBT_ENGINE_DEFER_STATE` set in a base image or job template overrides the intended path. The command line looks correct while the effective state directory comes from the environment, which the error message exposes."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Resolve the path the way v2 does and test it",
+        "body": "Print the working directory in the CI step, resolve the relative state path from there, and list the directory before invoking dbt. Switching to an absolute path removes the entire class of resolution surprises across engines and working directories."
+      },
+      {
+        "title": "Assert the manifest exists as a pipeline step",
+        "body": "Add an explicit check that `manifest.json` exists and is non-empty at the state path before the dbt command, failing the job with a clear message. Artifact download problems then surface as download problems, not as dbt state errors."
+      },
+      {
+        "title": "Pass the directory, not the manifest file",
+        "body": "Correct `--state` to name the folder containing `manifest.json`. The same applies to `--defer-state` when separate manifests are used for selection and deferral, a setup worth documenting because the two paths are easy to swap."
+      },
+      {
+        "title": "Regenerate or re-download a corrupt manifest",
+        "body": "If the file exists but fails to load, replace it from the production artifact store rather than editing JSON by hand. A manifest from a successful production run, on a compatible dbt version, is the only trustworthy comparison baseline."
+      },
+      {
+        "title": "Audit state-related environment variables in CI",
+        "body": "Print `DBT_ENGINE_STATE`, `DBT_ENGINE_DEFER`, and related variables in the job log when this error appears. Removing stale values from base images and templates prevents the effective path drifting away from the reviewed command line."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Verifying the state directory before running dbt",
+        "code": "ls -lh \"$PWD/tmp/state/manifest.json\" && dbt build --select state:modified+ --state \"$PWD/tmp/state\" --defer",
+        "explanation": "An absolute state path plus a listing step proves the manifest is where v2 will look, before selection or deferral depends on it."
+      },
+      {
+        "language": "bash",
+        "title": "Failing fast when the manifest is absent",
+        "code": "test -s tmp/state/manifest.json || { echo 'production manifest missing'; exit 1; }",
+        "explanation": "A pipeline assertion turns a confusing dbt load error into an explicit artifact problem at the step that owns downloading the manifest."
+      }
+    ],
+    "prevention": [
+      "Use absolute state paths in CI scripts so working-directory changes and engine upgrades cannot silently relocate the manifest lookup.",
+      "Store the production manifest as a versioned artifact from every successful production run, with retention covering the CI comparison window.",
+      "Keep the dbt version producing the manifest compatible with the version consuming it, and record both in job logs.",
+      "Add a manifest-exists assertion to every job that uses state selection or deferral, including scheduled and manual runs.",
+      "Document which manifest feeds selection and which feeds deferral when `--defer-state` separates the two."
+    ],
+    "faqs": [
+      {
+        "question": "Is dbt1150 a v2-only error code?",
+        "answer": "Yes, the coded ManifestLoadFailed message belongs to the v2 engine. Under v1 the same missing-manifest situation produces differently worded errors, so runbooks and log alerts should match on the state path and manifest wording as well as the code."
+      },
+      {
+        "question": "Why does state selection fail loudly while defer can stay silent?",
+        "answer": "Comparing against a missing manifest would select an arbitrary set of models, so selection stops. Deferral with a missing manifest can skip deferring and still succeed, which is a separate silent-failure mode that needs its own pipeline assertion."
+      },
+      {
+        "question": "Can the manifest come from a compile instead of a run?",
+        "answer": "A manifest from `dbt compile` or `dbt parse` describes the project graph and can serve as a comparison baseline, but production run artifacts also reflect the deployed code and configuration. Teams usually standardise on the last successful production run."
+      },
+      {
+        "question": "Does the state directory need run_results.json too?",
+        "answer": "State selection and deferral need `manifest.json`. Result-based selection and retry need `run_results.json`. Keeping both artifacts together in the state directory covers every recovery and slim-CI pattern without extra plumbing."
+      },
+      {
+        "question": "What changed about relative paths in v2?",
+        "answer": "Relative `--state` paths resolve from the current working directory in v2, including when `--project-dir` is supplied. Scripts written for v1 resolution should switch to absolute paths or adjust the relative path to the shell's starting directory."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-slim-ci-snowflake-credit-maths",
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "dbt-state-skip-unchanged-models"
+    ],
+    "relatedGlossary": [
+      "dbt-state",
+      "dbt-oss",
+      "dbt-fusion"
+    ],
+    "relatedHowto": [
+      "how-to-what-counts-as-modified-state-selection-in-dbt",
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-state-manifest-previous-state-not-found",
+      "dbt-defer-silently-does-nothing-missing-manifest-error",
+      "dbt-v2-migration-invalid-config-dbt1005-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-mesh-governance"
+    ],
+    "keywords": [
+      "ManifestLoadFailed dbt1150",
+      "dbt failed to load manifest.json state path",
+      "dbt state manifest missing v2",
+      "dbt relative state path working directory",
+      "slim CI manifest not found"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim v2 error wording quoted in the dbt configure-state documentation in the demand scan, checked 2026-12-27; state path as quoted there. This error code is v2-specific and v1 wording differs."
+  },
+  {
+    "slug": "dbt-defer-silently-does-nothing-missing-manifest-error",
+    "title": "dbt --defer Silently Does Nothing When the Manifest Is Missing",
+    "errorMessage": "With --defer, a missing manifest doesn't raise an error. dbt skips deferral and the command still succeeds",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "When the state manifest is missing, `--defer` can skip deferral entirely while the command still succeeds, so refs resolve to development or CI tables instead of production. Assert the manifest exists before running, use an absolute state path, and verify compiled SQL points at production relations for unselected parents.",
+    "intro": "Silent wrong answers are worse than loud failures, and deferral has exactly that failure mode. Defer exists so a developer or CI job can build a subset of models while reading unselected parents from production, using a manifest from a previous production run to know where those parents live. If that manifest is missing, dbt documentation states the command can skip deferral and still succeed. Refs then resolve inside the current target: to stale development tables left from earlier work, to empty CI schema objects, or to relations that happen to exist for unrelated reasons. Tests pass against the wrong data, numbers look plausible, and the first symptom is a reviewer asking why CI results differ from production. Because nothing errors, the defence has to be procedural: prove the manifest is present, prove the path resolves where intended, and spot-check that compiled SQL for a deferred parent names the production relation. The deeper lesson is that successful exit codes are weak evidence in data pipelines. A deferred build can succeed while reading the wrong environment, just as a model can succeed while producing stale rows. Where correctness depends on configuration actually taking effect, the pipeline needs positive proof: an asserted manifest, a compiled-SQL check, a row-count or freshness comparison against production. Building one such proof into the slim-CI job protects against this failure and its cousins, including wrong state paths, stale artifacts, and environment variables quietly redirecting configuration. The cost is a few lines of shell; the benefit is that silent misconfiguration becomes a loud, attributable job failure before merge.",
+    "causes": [
+      {
+        "title": "Manifest download step failed or was skipped in CI",
+        "body": "The artifact fetch that supplies the production manifest can fail soft, hit a cache miss, or write to a directory the dbt step does not read. Deferral then has nothing to defer with, and the build proceeds against local relations without complaint."
+      },
+      {
+        "title": "Relative state path resolves somewhere unexpected",
+        "body": "Engine and working-directory differences change where a relative `--state` path points, especially with `--project-dir` in a monorepo. The manifest exists in the repository layout, just not at the resolved location, so deferral quietly turns itself off."
+      },
+      {
+        "title": "Only one of the two required settings was supplied",
+        "body": "Deferral needs both the defer switch and a state path, via flags or the `DBT_ENGINE_DEFER` and `DBT_ENGINE_STATE` environment variables. Supplying `--defer` without a state path, or the reverse, leaves refs resolving in the current target."
+      },
+      {
+        "title": "Stale development tables mask the missing deferral",
+        "body": "Parents built during earlier local work exist in the dev schema, so refs resolve successfully to old data. The run looks healthy precisely because the fallback tables exist, and only data freshness reveals that production was never read."
+      },
+      {
+        "title": "Favor-state expectations hide which schema was read",
+        "body": "Without `--favor-state`, an existing development relation wins over the deferred production one by design. Teams expecting production reads may already be reading dev tables, and a missing manifest then changes nothing visible in the logs."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Assert manifest presence before every deferred run",
+        "body": "Add a pipeline step that fails unless `manifest.json` exists and is non-empty at the state path. Converting the silent skip into a loud artifact error is the single highest-value fix, because it protects every future run automatically."
+      },
+      {
+        "title": "Use absolute paths for state and defer-state",
+        "body": "Absolute paths remove working-directory and engine-version resolution differences from the equation. Log the resolved path in CI so a future failure shows exactly where dbt was told to look for the production manifest."
+      },
+      {
+        "title": "Verify compiled SQL names production relations",
+        "body": "After compiling with deferral, grep the compiled output for a known unselected parent and confirm it resolves to the production database and schema. This check catches missing manifests, wrong paths, and favor-state surprises in one inspection."
+      },
+      {
+        "title": "Drop or isolate stale development schemas",
+        "body": "Periodically dropping personal dev schemas, or using ephemeral CI schemas, removes the stale tables that mask missing deferral. A ref that cannot resolve locally fails loudly instead of silently reading last week's data."
+      },
+      {
+        "title": "Pass favor-state when production reads are the point",
+        "body": "Where CI must validate against production parents even if local copies exist, add `--favor-state` so state definitions win. Document the choice, because it changes which environment's data tests actually exercise."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Deferred build guarded by a manifest assertion",
+        "code": "test -s \"$PWD/prod-state/manifest.json\" || { echo 'defer manifest missing'; exit 1; }\ndbt build --select state:modified+ --defer --state \"$PWD/prod-state\"",
+        "explanation": "The assertion fails the job before dbt can skip deferral silently, and the absolute path pins resolution regardless of working directory."
+      },
+      {
+        "language": "bash",
+        "title": "Checking compiled SQL for the production relation",
+        "code": "dbt compile --select fct_orders --defer --state \"$PWD/prod-state\"\ngrep -R \"prod.marts.dim_customers\" target/compiled | head",
+        "explanation": "Grepping compiled output for the production relation proves an unselected parent was deferred rather than resolved to a development table."
+      }
+    ],
+    "prevention": [
+      "Treat the production manifest as a required CI input with the same failure handling as source code checkout.",
+      "Log the state path, manifest timestamp, and dbt version at the start of every deferred job for later incident reconstruction.",
+      "Use ephemeral CI schemas so missing deferral produces missing-relation errors instead of stale-data successes.",
+      "Add a compiled-SQL spot check for one deferred parent to the slim-CI job definition.",
+      "Review defer and favor-state settings together whenever CI data starts disagreeing with production."
+    ],
+    "faqs": [
+      {
+        "question": "Why does dbt not error when the defer manifest is missing?",
+        "answer": "The documented v2 behaviour is to skip deferral and let the command succeed, on the reasoning that building without deferral is still a valid run. That design makes pipeline-side assertions essential wherever production reads are required for correctness."
+      },
+      {
+        "question": "How can a team tell deferral actually happened?",
+        "answer": "Compile with deferral enabled and inspect the compiled SQL for an unselected parent: the relation should name the production database and schema. Log output alone is not proof, because a successful run looks identical either way."
+      },
+      {
+        "question": "Does state selection have the same silent behaviour?",
+        "answer": "No. State selection against a missing manifest fails with a load error, coded dbt1150 in v2. The silent path is specific to deferral, which is why jobs combining both still need the manifest assertion for the defer half."
+      },
+      {
+        "question": "What is the difference between defer and favor-state?",
+        "answer": "Defer resolves unselected parents from the state manifest when they do not exist in the current target. Favor-state goes further and prefers state definitions even when a local relation exists, which matters in long-lived development schemas."
+      },
+      {
+        "question": "Can environment variables enable deferral accidentally?",
+        "answer": "Yes. `DBT_ENGINE_DEFER` and `DBT_ENGINE_STATE` in a base image or job template can enable or redirect deferral without appearing in the command line. Printing both variables in job logs makes the effective configuration visible."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "dbt-slim-ci-snowflake-credit-maths",
+      "dbt-state-skip-unchanged-models"
+    ],
+    "relatedGlossary": [
+      "dbt-state",
+      "dbt-oss",
+      "dbt"
+    ],
+    "relatedHowto": [
+      "how-to-defer-to-production-in-dbt-development",
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-clone-production-schema-dev-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-manifest-load-failed-dbt1150-error",
+      "dbt-state-manifest-previous-state-not-found",
+      "dbt-retry-no-operation-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt defer silently does nothing",
+      "dbt defer missing manifest",
+      "defer skips deferral command succeeds",
+      "dbt favor-state stale dev table",
+      "DBT_ENGINE_STATE defer"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim sentence from the dbt configure-state documentation quoted in the demand scan and confirmed 2026-12-27. This is a documented behaviour statement, not an emitted error: no error message is produced in this failure mode, and the page title describes the symptom."
+  },
+  {
+    "slug": "dbt-microbatch-full-scan-upstream-event-time-error",
+    "title": "dbt Microbatch Full-Scans Upstream Every Batch: Missing event_time",
+    "errorMessage": "For incremental microbatch models, if your upstream models don't have event_time configured, dbt cannot automatically filter them during batch processing and will perform full table scans on every batch run.",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "A microbatch model only auto-filters upstream inputs that declare `event_time`. A parent without it is read in full for every batch, turning a year-long backfill into hundreds of full table scans. Configure `event_time` on each time-filtered upstream model or source, and verify per-batch compiled SQL contains the window predicates.",
+    "intro": "Microbatch promises incremental processing without hand-written time filters: dbt splits the run into batches, filters each input to the batch window, and replaces that window in the target idempotently. The promise has a precondition that is easy to miss because nothing fails when it is unmet. Automatic filtering applies only to refs and sources whose node configuration declares an `event_time` column. A large upstream fact model without that declaration is scanned completely for every batch, so a daily model backfilling a year reads the full parent table 365 times while producing correct results at ruinous cost. The symptom is a warehouse bill and slow batches, not an error message. Diagnosis means reading compiled SQL for one batch and checking which inputs carry start and end predicates, then deciding per parent whether full reads are intended, as they are for small dimensions, or accidental, as they usually are for event-grain facts. Cost attribution makes the problem undeniable. Tagging dbt queries by model, then grouping warehouse credits or bytes scanned by batch, shows whether spend scales with the number of batches or with the size of the window being processed. Healthy microbatch spend tracks window size; spend that tracks batch count multiplied by parent size is the full-scan signature. That measurement also verifies the fix: after declaring upstream event time, per-batch scanned bytes should collapse to roughly the window's slice of the parent. Keeping that metric on a dashboard catches the next unfiltered parent when a new model joins the DAG.",
+    "causes": [
+      {
+        "title": "Event time configured only on the microbatch model itself",
+        "body": "The model's own `event_time` defines its output batches, which feels like the complete setup. Filtering of inputs is a separate mechanism keyed on each parent's configuration, so the model batches correctly while every parent read remains unfiltered."
+      },
+      {
+        "title": "Upstream staging model never declared its time column",
+        "body": "Staging models built before microbatch adoption often lack `event_time` because nothing needed it. When a microbatch mart starts referencing them, the missing declaration turns each batch into a full scan of the staging table."
+      },
+      {
+        "title": "Source table read directly without event_time config",
+        "body": "Microbatch models that read a raw source instead of a staging model need `event_time` on the source definition. Without it, the largest table in the pipeline, the raw event table, is the one scanned in full per batch."
+      },
+      {
+        "title": "Dimension joins mistaken for the problem, or vice versa",
+        "body": "Small dimension tables should be read whole in every batch, so some unfiltered inputs are correct. Trouble starts when an event-grain parent hides among the dimensions, or when someone adds `event_time` to a dimension and breaks historical joins."
+      },
+      {
+        "title": "Lookback and batch size multiply the scan count",
+        "body": "A generous lookback reprocesses extra batches on every run, and small batch sizes create many batches. Either setting multiplies how often an unfiltered parent is fully scanned, turning a tolerable oversight into the dominant cost of the model."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Declare event_time on every time-filtered parent",
+        "body": "Add `event_time` to the properties YAML of each upstream model, and to source definitions read directly, naming the column that represents when the event occurred. Different parents may use different column names; dbt filters each on its own declared field."
+      },
+      {
+        "title": "Inspect one batch of compiled SQL before production",
+        "body": "Compile or run a single batch window and check that each large input carries greater-than-or-equal start and less-than end predicates. Parents without predicates are either deliberate full reads or missing configuration, and the distinction should be explicit."
+      },
+      {
+        "title": "Leave dimensions unfiltered on purpose, and say so",
+        "body": "Customer or product dimensions usually need full history in every batch. Keep `event_time` off them, or opt a specific ref out of auto-filtering, and document the decision so a future cost review does not 'fix' correct behaviour into broken joins."
+      },
+      {
+        "title": "Measure scan volume per batch in the warehouse",
+        "body": "Compare bytes scanned per batch query against the parent table size. A batch scanning close to the full parent, repeated across batches, is the quantitative signature of missing upstream `event_time`, visible in Snowflake query history or equivalent tooling."
+      },
+      {
+        "title": "Backfill with explicit event-time bounds after fixing config",
+        "body": "Once parents declare `event_time`, reprocess history with `--event-time-start` and `--event-time-end` in bounded windows. Each batch then scans only its slice, and the idempotent window replacement makes rerunning a window safe."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Declaring event_time on upstream model and source",
+        "code": "models:\n  - name: stg_page_views\n    config:\n      event_time: viewed_at\nsources:\n  - name: web\n    tables:\n      - name: raw_page_views\n        config:\n          event_time: received_at",
+        "explanation": "Each parent names its own event column, which is what allows dbt to inject batch-window predicates into reads of that parent."
+      },
+      {
+        "language": "sql",
+        "title": "Microbatch model configuration with bounded backfill",
+        "code": "{{ config(materialized='incremental', incremental_strategy='microbatch',\n    event_time='viewed_at', batch_size='day', begin='2026-01-01',\n    lookback=2, full_refresh=false) }}\nselect * from {{ ref('stg_page_views') }}",
+        "explanation": "The model config defines batching; the upstream declaration in properties YAML is the separate half that makes input filtering happen."
+      }
+    ],
+    "prevention": [
+      "Add `event_time` declarations to staging models and sources when they are created, before any microbatch consumer exists.",
+      "Review compiled SQL for one batch as part of the pull request that introduces or changes a microbatch model.",
+      "Alert on warehouse bytes scanned per microbatch run so a new unfiltered parent shows up as a cost anomaly within a day.",
+      "Document which parents are intentionally read in full, with the dimension rationale, next to the model definition.",
+      "Keep lookback as small as late-arriving data allows, since every extra batch repeats all input reads."
+    ],
+    "faqs": [
+      {
+        "question": "Does microbatch require event_time on the model and its parents?",
+        "answer": "The model requires `event_time`, `batch_size`, and `begin` to define batches. Parents require `event_time` only if they should be auto-filtered, which is every large time-grain input. Small dimensions are the deliberate exception and stay unfiltered."
+      },
+      {
+        "question": "Why is there no error when a parent lacks event_time?",
+        "answer": "Reading a parent in full is sometimes correct, so dbt cannot treat it as invalid. The documentation warns about full scans instead, and the responsibility sits with model authors to declare event time or consciously accept the scan."
+      },
+      {
+        "question": "How can compiled SQL prove filtering is happening?",
+        "answer": "Each batch query should contain window predicates on the declared event column of every filtered parent. Compiling a bounded window and grepping for those predicates distinguishes real filtering from a model that merely batches its output."
+      },
+      {
+        "question": "Can one ref opt out of auto-filtering while others filter?",
+        "answer": "Yes, rendering a ref directly opts that input out of batch filtering while other parents still filter. That escape hatch suits reference data that must be read whole, and it should be commented because it reintroduces full scans deliberately."
+      },
+      {
+        "question": "Does fixing event_time change model results?",
+        "answer": "Results should stay identical, because filtering only removes rows outside the batch window that the model would discard or that belong to other batches. Any result change after adding declarations signals the model's own logic depended on out-of-window rows."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "snowflake-true-cost-per-dbt-model",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
+    ],
+    "relatedGlossary": [
+      "dbt-microbatch",
+      "dbt",
+      "dbt-snapshots"
+    ],
+    "relatedHowto": [
+      "how-to-use-microbatch-incremental-models-in-dbt",
+      "how-to-backfill-one-microbatch-window-in-dbt",
+      "how-to-find-models-burning-snowflake-credits-query-tag-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-incremental-schema-change-fail",
+      "dbt-incremental-unique-key-duplicate-error",
+      "dbt-source-freshness-failure"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt microbatch full table scan",
+      "microbatch upstream event_time missing",
+      "dbt microbatch batch filtering",
+      "event_time upstream model dbt",
+      "microbatch backfill scan cost"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim warning from the dbt microbatch and event_time documentation, checked 2026-12-27. No runtime error is emitted in this failure mode; the quoted text is the documentation warning describing the silent cost behaviour."
+  },
+  {
+    "slug": "dbt-macro-takes-no-keyword-argument-error",
+    "title": "dbt Macro Takes No Keyword Argument: Compilation Error Fix",
+    "errorMessage": "Compilation Error — macro 'my_macro' takes no keyword argument 'limit'",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "A macro was called with a keyword argument its definition does not declare, so Jinja compilation fails before any SQL runs. Align the call with the macro signature: rename the argument, add the parameter with a sensible default, or check whether a stale partial-parse cache or a package version is supplying an older macro definition.",
+    "intro": "This compilation error is a signature mismatch between a macro definition and one of its call sites. Jinja macros accept exactly the parameters they declare, and passing an undeclared keyword is an error rather than being ignored, which protects callers from believing an option took effect when it did not. The message names the macro and the offending argument, so the first step is reading the current definition and comparing parameter names. Mismatches usually come from a rename that updated the definition but not every caller, a package upgrade that changed a macro's interface, or a call written against documentation for a different version. A subtler variant involves partial parsing: dbt caches parsed project state, and a macro edited on disk can appear unchanged until the cache is bypassed, making a correct fix look ineffective. Distinguishing a real signature drift from a stale cache saves a round of pointless edits. Macro interfaces deserve the same care as function signatures in application code, because callers are scattered across models, tests, and packages. A short docstring-style comment listing parameters, defaults, and an example call turns the next signature change into a searchable, reviewable event. When a parameter must be renamed, supporting the old name briefly, or updating every caller in the same change, keeps compilation green throughout. The error itself is a friend here: it fails at compile time, names the offending argument, and prevents an option from being silently ignored in generated SQL.",
+    "causes": [
+      {
+        "title": "Macro parameter renamed without updating all callers",
+        "body": "Renaming `row_limit` to `limit` in the definition, or the reverse, leaves older call sites passing the previous keyword. The error names the argument the current definition rejects, which identifies which side of the rename each caller sits on."
+      },
+      {
+        "title": "Package upgrade changed a macro interface",
+        "body": "Upgrading a package such as a utility library can rename or remove macro parameters. Project code calling the macro with the old keyword then fails compilation even though no project file changed in the same commit."
+      },
+      {
+        "title": "Call written against a different macro with a similar name",
+        "body": "Two macros with similar purposes, one local and one from a package, may accept different options. Calling the wrong one with the other's keyword produces this error, and the fix is choosing the intended macro rather than editing either signature."
+      },
+      {
+        "title": "Partial-parse cache serving the old definition",
+        "body": "After editing a macro, dbt's partial parsing may reuse cached state in some workflows, so compilation still sees the previous signature. The fix on disk is correct but invisible, which makes the error appear to survive its own remedy."
+      },
+      {
+        "title": "Keyword passed positionally in the wrong order elsewhere",
+        "body": "A related call-site drift: arguments added to a macro shift positional parameters, and a caller mixing positional and keyword forms can end up naming a parameter that the resolved macro, possibly an adapter-dispatched variant, does not declare."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Compare the call against the current macro definition",
+        "body": "Open the macro definition and list its declared parameters, then compare with the failing call. Correct the keyword spelling at the call site when the definition is the intended interface, and search the project for other callers using the same wrong name."
+      },
+      {
+        "title": "Add the parameter with a default when the option is real",
+        "body": "If callers legitimately need the option, extend the macro signature with the new parameter and a default that preserves existing behaviour. Every current caller keeps working, and the new keyword becomes part of the documented interface."
+      },
+      {
+        "title": "Check which macro actually resolved, including packages",
+        "body": "Search the project and installed packages for definitions with that macro name. Namespace-qualifying the call, such as `package_name.macro_name(...)`, removes doubt about which definition dbt selected when several exist."
+      },
+      {
+        "title": "Bypass partial parsing to rule out a stale cache",
+        "body": "Re-run with `--no-partial-parse` after editing macro signatures. If the error disappears, the cache was serving the old definition; if it persists, the mismatch is real and the definition-versus-call comparison needs another look."
+      },
+      {
+        "title": "Pin package versions and read macro changelogs on upgrade",
+        "body": "Treat macro interfaces as APIs: pin package versions, and when upgrading, check release notes for renamed parameters. Updating call sites in the same change as the version bump keeps compilation green throughout."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Macro definition with an explicit defaulted parameter",
+        "code": "{% macro limited_select(relation, limit=100) %}\n  select * from {{ relation }} limit {{ limit }}\n{% endmacro %}",
+        "explanation": "Declaring `limit` with a default makes the keyword legal for callers that pass it and harmless for callers that omit it."
+      },
+      {
+        "language": "bash",
+        "title": "Recompiling without the partial-parse cache",
+        "code": "dbt compile --no-partial-parse --select fct_orders",
+        "explanation": "Bypassing partial parsing forces dbt to re-read macro definitions from disk, separating stale-cache ghosts from genuine signature mismatches."
+      }
+    ],
+    "prevention": [
+      "Search every call site whenever a macro parameter is renamed, using the old keyword as the search string.",
+      "Give new macro parameters defaults so existing callers keep compiling through interface extensions.",
+      "Namespace-qualify package macro calls where a local macro shares a similar name or purpose.",
+      "Pin package versions and review macro interface changes as part of dependency upgrades.",
+      "Add `dbt compile` to CI so signature drift fails on the pull request rather than in a scheduled run."
+    ],
+    "faqs": [
+      {
+        "question": "How is this different from the macro undefined error?",
+        "answer": "Macro undefined means no definition with that name was found at all. Takes-no-keyword-argument means the macro exists and resolved, but the call passes an option its signature does not declare, so the fix is aligning names rather than adding a definition."
+      },
+      {
+        "question": "Can a macro accept arbitrary keyword arguments?",
+        "answer": "Jinja macros in dbt declare explicit parameters, and undeclared keywords are errors by design. The practical pattern is declaring each supported option with a default, which documents the interface and catches misspelled options at compile time."
+      },
+      {
+        "question": "Why did the error survive fixing the macro definition?",
+        "answer": "Partial parsing may have cached the previous definition, or another macro with the same name in a package is the one resolving. Recompiling with `--no-partial-parse` and checking for duplicate definitions distinguishes the two causes."
+      },
+      {
+        "question": "Does the v2 engine word this error the same way?",
+        "answer": "The quoted wording is Core v1 Jinja phrasing, and v2 parser messages may differ in format. The underlying cause and fix are unchanged: the call passes a keyword the resolved macro definition does not declare."
+      },
+      {
+        "question": "Should the fix edit the call or the definition?",
+        "answer": "Edit whichever side drifted from the intended interface. A misspelled or outdated keyword at one call site means fixing the call; a genuinely needed option that several callers pass means extending the definition with a defaulted parameter."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "spec-first-ai-dbt-development-workflow",
+      "dbt-unit-testing-complete-guide"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-unit-tests",
+      "dbt-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-write-reusable-macros-in-dbt",
+      "how-to-write-adapter-macros-with-dispatch-in-dbt",
+      "how-to-unit-test-a-macro-wrapper-model-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-macro-undefined-compilation-error",
+      "dbt-jinja-unexpected-end-of-template",
+      "dbt-required-var-not-found-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt macro takes no keyword argument",
+      "Jinja macro keyword argument compilation error",
+      "dbt macro signature mismatch",
+      "no-partial-parse macro cache",
+      "dbt package macro renamed parameter"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in the demand scan from Jinja debugging guidance, checked 2026-12-27; macro and argument names as quoted there. Core v1 Jinja wording; v2 parser messages may differ."
+  },
+  {
+    "slug": "dbt-required-var-not-found-error",
+    "title": "dbt Required Var Not Found in Config: Compilation Error Fix",
+    "errorMessage": "Compilation Error in model … Required var 'high_value_threshold' not found in config: Vars supplied to fct_high_value_orders = {}",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "A model calls `var('name')` without a default and no value was supplied through `--vars`, project configuration, or a vars file, so compilation stops. Supply the variable at the right precedence level, or give the `var()` call a default if a safe fallback exists. This is distinct from a missing `env_var()`.",
+    "intro": "Variables are dbt's mechanism for parameterising models at compile time: thresholds, dates, feature flags, and environment-specific values flow in through `var()` calls. When a call has no default and nothing supplies the name, dbt fails compilation and helpfully prints the vars that were supplied to that node, which in the quoted message is an empty set. That detail separates the two common causes. If the supplied set is empty everywhere, the variable was simply never defined for this invocation. If other vars appear but not this one, a name mismatch or a scoping issue is likely, since vars can be defined for specific packages or folders. Precedence also matters: command-line `--vars` override file-based definitions, which override package defaults, which override the default in the `var()` call itself. Choosing where a value belongs, rather than sprinkling it wherever compilation stops complaining, keeps environments predictable. Variable design is part of model design. Each required var is effectively an input contract for the project, and like any contract it should be documented, minimal, and validated early. Projects accumulate vars the way they accumulate models, and an occasional audit, listing every var call, its default, and which environment supplies it, usually finds dead parameters and accidental requirements. Removing a var that nothing needs, or defaulting one that every environment sets identically, simplifies every future invocation. The compile-time failure is the safety net; the audit is what keeps the net from being needed.",
+    "causes": [
+      {
+        "title": "Variable defined for one environment but not another",
+        "body": "A threshold supplied through CI job variables exists in production runs but not in local or pull-request jobs. The model compiles where the value is injected and fails everywhere else, making the error look environment-specific rather than code-related."
+      },
+      {
+        "title": "Name mismatch between definition and var call",
+        "body": "The project defines `high_value_threshold` while the model asks for `highvalue_threshold`, or the reverse. dbt treats them as unrelated names, and the supplied-vars list in the error shows the defined name sitting unused next to the missing one."
+      },
+      {
+        "title": "Var scoped to a different package or folder",
+        "body": "Vars defined under a package or directory scope apply only within that scope. A model moved between folders, or a var defined for one package, leaves models outside the scope compiling without the value they expect."
+      },
+      {
+        "title": "Default removed during a refactor",
+        "body": "A `var('name', default)` call loses its second argument when SQL is rewritten, converting an optional parameter into a required one. Every invocation that relied on the default then fails until a value is supplied explicitly."
+      },
+      {
+        "title": "Command-line vars JSON malformed or not passed through",
+        "body": "Orchestrators building a `--vars` argument can drop it through quoting mistakes or template rendering. dbt receives no vars at all, which the empty supplied set in the error message confirms before any project configuration is suspected."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Read the supplied-vars list in the error first",
+        "body": "The message prints exactly which vars reached the failing node. An empty set points at invocation or environment configuration; a populated set missing one name points at spelling or scoping. That single detail halves the debugging space immediately."
+      },
+      {
+        "title": "Supply the value at the correct precedence level",
+        "body": "Pass run-specific values with `--vars`, project-wide values in `dbt_project.yml` or a vars file where supported, and package defaults inside the package. Matching the level to how often the value changes prevents overrides accumulating in job definitions."
+      },
+      {
+        "title": "Add a default only when a safe fallback truly exists",
+        "body": "`var('name', default)` suits values with an obvious safe fallback, such as a lookback window. Thresholds that change business meaning deserve no default, because silently compiling with a guessed value is worse than failing loudly."
+      },
+      {
+        "title": "Fix scoping so the definition covers its consumers",
+        "body": "Move the var definition to the scope that contains every model using it, or define it at project level when usage is widespread. After moving, compile one model from each consuming folder to confirm coverage."
+      },
+      {
+        "title": "Validate vars in CI for every environment profile",
+        "body": "Compile the project in CI with the same variable sets each environment uses, including an empty-set compile where defaults are expected to carry. Missing required vars then fail on the pull request instead of in a scheduled job."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Var call with and without a default",
+        "code": "where order_total >= {{ var('high_value_threshold') }}\n-- optional parameter with a safe fallback:\nwhere order_date >= current_date - {{ var('lookback_days', 7) }}",
+        "explanation": "The threshold has no default because a guessed value would change results silently; the lookback defaults safely when no value is supplied."
+      },
+      {
+        "language": "bash",
+        "title": "Supplying vars on the command line",
+        "code": "dbt build --select fct_high_value_orders --vars '{high_value_threshold: 500}'",
+        "explanation": "Command-line vars sit at the top of the precedence order, overriding file-based definitions for that invocation only."
+      }
+    ],
+    "prevention": [
+      "Document every required var, its meaning, and which environment supplies it, next to the project configuration.",
+      "Reserve defaults for values with a genuinely safe fallback, and let business-meaning thresholds fail compilation when absent.",
+      "Compile in CI with each environment's variable set so missing values surface before scheduled runs do.",
+      "Keep var names in one naming convention and grep both definitions and call sites when renaming.",
+      "Prefer environment variables for secrets and connection details, and vars for compile-time model parameters, without mixing the two."
+    ],
+    "faqs": [
+      {
+        "question": "How is a missing var different from a missing env_var?",
+        "answer": "`var()` reads compile-time project variables supplied through configuration or `--vars`, while `env_var()` reads operating-system environment variables, typically in profiles. The errors name different mechanisms, and supplying one does not satisfy a call to the other."
+      },
+      {
+        "question": "What is the precedence order for var values?",
+        "answer": "Command-line `--vars` win over vars files and project configuration, which win over package-level definitions, which win over the default inside the `var()` call. Knowing the order explains why a value set in one place may not be the value a model compiled with."
+      },
+      {
+        "question": "Should every var call carry a default?",
+        "answer": "No. Defaults suit optional tuning parameters with safe fallbacks. Values that change business meaning, such as revenue thresholds or cutover dates, should fail compilation when absent so a human supplies them deliberately for each environment."
+      },
+      {
+        "question": "Why does the error list vars supplied to the model?",
+        "answer": "That list shows what actually reached the failing node after scoping and precedence were applied. Comparing it with what was intended distinguishes a missing definition from a spelling mismatch or a scope that excludes the model."
+      },
+      {
+        "question": "Can vars be defined per package or folder?",
+        "answer": "Yes, var definitions can be scoped so they apply within a package or directory subtree. Scoping keeps package internals configurable without polluting the whole project, but models outside the scope compile without those values."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "snowflake-dbt-projects-airflow-orchestration"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-oss",
+      "dbt-state"
+    ],
+    "relatedHowto": [
+      "how-to-manage-variables-and-env-vars-in-dbt",
+      "how-to-backfill-pipeline-in-dbt",
+      "how-to-handle-late-arriving-data-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-env-var-required-but-not-provided",
+      "dbt-macro-takes-no-keyword-argument-error",
+      "dbt-additional-properties-not-allowed-project-yml-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt required var not found in config",
+      "dbt var no default compilation error",
+      "vars supplied to model dbt",
+      "dbt vars precedence command line",
+      "dbt_project.yml vars scope"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in the demand scan from variables guidance, checked 2026-12-27; model and variable names as quoted there."
+  },
+  {
+    "slug": "dbt-additional-properties-not-allowed-project-yml-error",
+    "title": "dbt Additional Properties Are Not Allowed in dbt_project.yml — Fix",
+    "errorMessage": "ERROR: Runtime Error at path []: Additional properties are not allowed ('hello' was unexpected)",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "dbt_project.yml contains a top-level key dbt does not recognise, usually a typo, a config placed at the wrong level, or a key from a newer dbt version than the one installed. Remove or rename the unexpected key, move model configuration under the correct section, and confirm the installed dbt version supports any newer keys in use.",
+    "intro": "Project configuration is validated against a schema, and unknown top-level keys are rejected rather than ignored. That strictness catches real mistakes early: a misspelled `model-paths`, a `models:` block pasted at the wrong indentation, or a custom setting invented in the hope dbt would read it. The error names the unexpected property and the path where validation failed, with an empty path meaning the top level of the file. Three causes cover nearly every occurrence. The key is a typo of a real one. The key is real but belongs nested under another section, such as model configuration that must live under `models:` with the project name. Or the key belongs to a newer dbt release than the environment runs, which the debug-errors guide explicitly suggests checking with `dbt --version`. Custom project metadata has a legitimate home under `meta:` in newer configuration styles, so inventing top-level keys is never necessary. Configuration files reward the same review discipline as model SQL, because a one-character key error stops the entire project rather than one model. Keeping dbt_project.yml small, pushing model defaults into well-organised folder configuration, and reviewing its diffs explicitly all reduce the blast radius. When the file must grow, grouping related settings and commenting why each block exists helps reviewers spot a key that does not belong. Strict schema validation then becomes an ally: it rejects the typo in CI, on the pull request, instead of letting it reach a scheduled production run.",
+    "causes": [
+      {
+        "title": "Typo in a top-level configuration key",
+        "body": "Keys such as `model-paths`, `seed-paths`, and `require-dbt-version` are easy to mistype, and the schema rejects the misspelling instead of guessing. The unexpected name in the error, compared against the documented key list, usually differs by one word or a hyphen."
+      },
+      {
+        "title": "Model config pasted at the top level",
+        "body": "Settings like `materialized` or `schema` belong under `models:` and the project name, or in a model's own config block. Placed at the top level of `dbt_project.yml`, they are unknown properties and validation stops before parsing any model."
+      },
+      {
+        "title": "Key from a newer dbt version than installed",
+        "body": "Configuration options added in recent releases, including newer governance and vars features, are unknown to older installations. A project developed against a current version then fails validation in CI or production environments still running an older dbt."
+      },
+      {
+        "title": "Custom metadata invented as a top-level key",
+        "body": "Teams add keys for ownership, cost centres, or tooling flags expecting dbt to carry them along. Unknown top-level keys are rejected, so such metadata belongs under supported containers such as `meta:` where the version supports it."
+      },
+      {
+        "title": "YAML indentation shifted a nested block upward",
+        "body": "A block that was correctly nested loses indentation during an edit or merge, promoting its keys to the top level. The file still looks structured to a casual reader, but the parser sees unexpected top-level properties and reports the first one."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Compare the unexpected key against documented top-level keys",
+        "body": "Take the name from the error and check it against the project configuration reference. Fix spelling and hyphenation exactly, since dbt does not fuzzy-match configuration keys, then re-run `dbt parse` to surface any further unknown keys behind the first."
+      },
+      {
+        "title": "Move model configuration under models and the project name",
+        "body": "Relocate materialization, schema, and similar settings into the `models:` hierarchy for the project, or into individual model config blocks. Directory-level defaults use the `+` prefix convention inside that hierarchy, which the top level does not accept."
+      },
+      {
+        "title": "Check the installed version against the keys in use",
+        "body": "Run `dbt --version` in the failing environment and compare with where the project was developed. Either upgrade the environment or remove and replace keys the installed version does not know, and pin the version so environments stop drifting."
+      },
+      {
+        "title": "Relocate custom metadata under meta",
+        "body": "Move invented keys into a supported metadata container, or into a separate project-owned YAML file that other tooling reads. dbt validates its own configuration strictly, and external tooling should not squat on its top-level namespace."
+      },
+      {
+        "title": "Validate YAML structure after merges",
+        "body": "Run a YAML linter and `dbt parse` in CI on every change touching `dbt_project.yml`. Indentation accidents from merges then fail on the pull request with the unexpected key named, instead of breaking the next scheduled run."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Correctly nested model configuration",
+        "code": "name: analytics\nversion: 1.0.0\nmodels:\n  analytics:\n    marts:\n      +materialized: table\n      +schema: marts",
+        "explanation": "Model defaults live under `models:` and the project name with `+` prefixed keys; the same settings at the top level are rejected as unexpected."
+      },
+      {
+        "language": "bash",
+        "title": "Checking the installed dbt version",
+        "code": "dbt --version",
+        "explanation": "Version output confirms whether newer configuration keys are supported in the failing environment or whether the environment needs upgrading."
+      }
+    ],
+    "prevention": [
+      "Pin dbt versions across local, CI, and production so configuration keys mean the same thing everywhere.",
+      "Run `dbt parse` in CI whenever `dbt_project.yml` changes, treating unknown-key errors as merge blockers.",
+      "Keep custom project metadata under supported containers or in separate files owned by the tooling that reads it.",
+      "Review indentation carefully in configuration merges, since YAML nesting errors surface as schema errors.",
+      "Consult the project configuration reference before adding a new top-level key, rather than guessing its name."
+    ],
+    "faqs": [
+      {
+        "question": "Does dbt ignore unknown keys in other YAML files too?",
+        "answer": "Validation strictness varies by file and version, but project configuration is schema-checked and unknown top-level keys fail. Properties YAML also validates known fields, so invented keys there deserve the same suspicion when parse errors mention unexpected properties."
+      },
+      {
+        "question": "What does the empty path in the error mean?",
+        "answer": "The path shows where in the configuration structure validation failed, and an empty path means the top level of `dbt_project.yml`. A non-empty path would point into a nested section, narrowing which block contains the unexpected key."
+      },
+      {
+        "question": "Can a newer key be kept while running an older dbt?",
+        "answer": "No, the older version does not know the key and rejects the file. Either upgrade every environment that parses the project or express the setting in a form the installed version supports, and pin versions to prevent recurrence."
+      },
+      {
+        "question": "Where should custom project metadata live?",
+        "answer": "Under supported metadata containers such as `meta:` where available, or in a separate YAML file read by the tooling that needs it. Inventing top-level keys in `dbt_project.yml` will always collide with schema validation."
+      },
+      {
+        "question": "Why did this appear after a merge with no config intent?",
+        "answer": "Indentation changes during conflict resolution can promote nested keys to the top level without changing any visible text. The first unexpected key in the error identifies the block whose nesting shifted during the merge."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "dbr-fusion-engine-migration-guide",
+      "dbt-state-snowflake-configuration"
+    ],
+    "relatedGlossary": [
+      "dbt-oss",
+      "dbt-fusion",
+      "dbt"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt",
+      "how-to-manage-variables-and-env-vars-in-dbt",
+      "how-to-manage-dbt-packages"
+    ],
+    "relatedErrors": [
+      "dbt-no-dbt-project-yml-found-error",
+      "dbt-version-incompatibility-require-dbt-version",
+      "dbt-v2-migration-invalid-config-dbt1005-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "dbt additional properties are not allowed",
+      "dbt_project.yml unexpected key",
+      "dbt runtime error at path additional properties",
+      "dbt unknown top level config key",
+      "dbt --version config key support"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in the dbt debug-errors guide in the demand scan, checked 2026-12-27; unexpected key name as quoted there."
+  },
+  {
+    "slug": "dbt-no-dbt-project-yml-found-error",
+    "title": "dbt No dbt_project.yml Found at Expected Path — Fix",
+    "errorMessage": "Runtime Error — No dbt_project.yml found at expected path <dir>/dbt_project.yml",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "dbt was invoked from a directory that does not contain `dbt_project.yml`, or `--project-dir` points somewhere without one. Run dbt from the project root, pass the correct `--project-dir`, or set `DBT_PROJECT_DIR` in CI and Docker so every invocation resolves the same project location.",
+    "intro": "Every dbt invocation starts by locating the project file, because `dbt_project.yml` defines the project name, model paths, and configuration everything else builds on. When the file is not at the expected path, dbt stops immediately with a runtime error naming the exact location it checked. That path is the diagnosis: compare it with where the project actually lives and the mismatch is usually obvious. Monorepos are the classic setting, where the repository root contains several projects and CI runs dbt from the root instead of the project subdirectory. Docker images that copy the project into a subdirectory but set the working directory elsewhere produce the same failure, as do orchestrator tasks whose working directory differs from a developer's shell. This error is distinct from profile-not-found, which occurs later, after the project file has been read and dbt goes looking for connection configuration. Path discipline sounds trivial until a project has four execution environments: laptop, CI, orchestrator, and container, each with its own working directory conventions. Standardising how every environment names the project location, ideally one explicit flag or variable with the same value everywhere, removes a class of failures that otherwise recurs with every new runner or image. It also makes logs comparable across environments, because the expected path in any future error can be checked against the standard immediately. The few minutes spent encoding that convention repay themselves the first time a pipeline moves machines. New team members benefit too: a documented invocation that works from any directory removes the rite of passage where a first dbt command fails for reasons unrelated to data. Onboarding guides should show the exact command, including project and profiles directories, rather than assuming a particular shell location. That small documentation habit prevents the error from being rediscovered by every hire and every new automation tool.",
+    "causes": [
+      {
+        "title": "Command run from the repository root of a monorepo",
+        "body": "The project lives in a subdirectory such as `analytics/dbt`, but CI or a developer runs dbt from the repository root. dbt checks the root for `dbt_project.yml`, does not find it, and reports the root path in the error."
+      },
+      {
+        "title": "Docker working directory differs from the copied project path",
+        "body": "An image copies the project to one directory but sets `WORKDIR` to another, or an entrypoint changes directory before invoking dbt. The container starts successfully and fails instantly, which makes the image layout the first thing to inspect."
+      },
+      {
+        "title": "Project-dir flag points at a package or models folder",
+        "body": "Passing `--project-dir` at a subdirectory inside the project, such as `models/`, or at an installed package folder, misses the project file one level up. The expected path in the error shows the extra segment that should not be there."
+      },
+      {
+        "title": "Checkout or artifact step did not materialise the project",
+        "body": "A sparse checkout, a failed artifact download, or a volume mount that did not attach leaves the working directory empty or partial. dbt then correctly reports that no project file exists where the pipeline expected the code to be."
+      },
+      {
+        "title": "Environment variable overrides the intended location",
+        "body": "`DBT_PROJECT_DIR` set in a base image, job template, or shell profile redirects every invocation to a stale path. The command line looks correct while the effective project directory comes from the environment, visible in the expected path printed."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Run dbt from the project root directory",
+        "body": "Change into the directory containing `dbt_project.yml` before invoking dbt, and confirm with a directory listing in CI logs. For monorepos, make the project subdirectory the working directory of the dbt step explicitly rather than relying on defaults."
+      },
+      {
+        "title": "Pass an explicit project-dir in scripts and orchestrators",
+        "body": "Add `--project-dir` with an absolute or repository-relative path to every automated invocation. Explicit paths survive working-directory changes in CI runners, Airflow tasks, and container entrypoints that relative assumptions do not."
+      },
+      {
+        "title": "Set DBT_PROJECT_DIR where flags cannot be added",
+        "body": "When a tool invokes dbt without exposing flags, set `DBT_PROJECT_DIR` in that job's environment to the project location. Audit base images for stale values of the same variable, since an inherited setting overrides good intentions silently."
+      },
+      {
+        "title": "Verify the checkout actually contains the project",
+        "body": "List the working directory in the failing job before the dbt step. An empty or partial listing redirects debugging toward checkout, sparse-checkout patterns, or volume mounts, none of which dbt configuration can fix."
+      },
+      {
+        "title": "Align Docker layout and working directory",
+        "body": "Copy the project into the image at a known path and set `WORKDIR` to that path, or invoke dbt with `--project-dir` naming it. Testing the built image with a parse command catches layout drift before deployment."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Explicit project directory from a monorepo root",
+        "code": "dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt",
+        "explanation": "Naming the project directory explicitly lets automation run from the repository root while dbt still finds `dbt_project.yml` where it lives."
+      },
+      {
+        "language": "bash",
+        "title": "Confirming the project file location before running",
+        "code": "ls analytics/dbt/dbt_project.yml && dbt parse --project-dir analytics/dbt",
+        "explanation": "Listing the file first separates checkout and path problems from dbt configuration problems, and parse validates the project without warehouse writes."
+      }
+    ],
+    "prevention": [
+      "Standardise on explicit `--project-dir` in every automated dbt invocation, even when the working directory seems obvious.",
+      "Print the working directory and project file listing at the start of CI dbt steps to make path failures self-diagnosing.",
+      "Audit base images and job templates for inherited `DBT_PROJECT_DIR` values whenever projects move.",
+      "Keep monorepo layout documented with the exact project subdirectory each pipeline targets.",
+      "Smoke-test built Docker images with `dbt parse` before publishing them to a registry."
+    ],
+    "faqs": [
+      {
+        "question": "How is this different from profile not found?",
+        "answer": "Project-file errors happen first, before dbt reads any configuration. Profile errors happen after the project is located, when dbt looks for connection settings in `profiles.yml`. Fixing paths in the order dbt checks them avoids chasing the second error while the first persists."
+      },
+      {
+        "question": "Does dbt search parent directories for the project file?",
+        "answer": "dbt expects the project file at the project directory it resolves, from the working directory, `--project-dir`, or `DBT_PROJECT_DIR`. Running from a subdirectory of the project without pointing back at the root produces this error."
+      },
+      {
+        "question": "Can several dbt projects share one repository?",
+        "answer": "Yes, monorepos with multiple projects are common. Each invocation must name its project directory explicitly, and state paths, profiles, and artifacts should be kept separate per project to avoid cross-project confusion."
+      },
+      {
+        "question": "Why does the error print the full expected path?",
+        "answer": "The expected path shows exactly where dbt looked, which distinguishes a wrong working directory from a missing checkout in one reading. Comparing it with the repository layout usually identifies the extra or missing path segment immediately."
+      },
+      {
+        "question": "Is DBT_PROJECT_DIR or the flag preferable in CI?",
+        "answer": "The flag is visible in the reviewed command line, which makes it easier to audit. The environment variable suits tools that invoke dbt indirectly, provided its value is printed in job logs so the effective path is never a guess."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-projects-snowflake-structure",
+      "snowflake-dbt-projects-airflow-orchestration",
+      "cosmos-dbt-airflow-production-pattern"
+    ],
+    "relatedGlossary": [
+      "dbt",
+      "dbt-oss",
+      "dbt-state"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-dbt-project-between-warehouses-in-dbt",
+      "how-to-manage-dbt-packages",
+      "how-to-retry-failed-dbt-models-in-airflow-kubernetes-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-profile-not-found-error",
+      "dbt-additional-properties-not-allowed-project-yml-error",
+      "dbt-package-dependency-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-best-practices"
+    ],
+    "keywords": [
+      "no dbt_project.yml found at expected path",
+      "dbt project-dir monorepo",
+      "DBT_PROJECT_DIR dbt",
+      "dbt not a dbt project missing dbt_project.yml",
+      "dbt Docker working directory project"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim error wording quoted in the demand scan from a reproduced Core 1.12 failure, checked 2026-12-27; directory shown as a placeholder. Older versions worded this as a not-a-dbt-project fatal error."
+  },
+  {
+    "slug": "dbt-v2-migration-invalid-config-dbt1005-error",
+    "title": "dbt v2 InvalidConfig (dbt1005): on_schema_change With Contracts — Fix",
+    "errorMessage": "[error] [InvalidConfig (dbt1005)]: Invalid value for on_schema_change: ignore. Models materialized as incremental with contracts enabled must set on_schema_change to 'append_new_columns' or 'fail'",
+    "platform": "dbt",
+    "category": "errors",
+    "shortAnswer": "The v2 engine rejects an incremental model that combines an enforced contract with `on_schema_change: ignore`, because ignoring schema changes contradicts the contract's promise. Set `on_schema_change` to `append_new_columns` or `fail` on contracted incrementals, then audit the project for other v1-tolerated configurations before completing the migration.",
+    "intro": "Migration errors like dbt1005 are the v2 engine enforcing rules that v1 documented but tolerated. A model contract promises consumers an exact set of columns and types. An incremental model with `on_schema_change: ignore` promises the opposite: new columns in the query are silently dropped and the target table keeps its old shape. Holding both promises at once means the contract can pass against a table that no longer matches the model definition, which is precisely the drift contracts exist to prevent. The v2 parser therefore rejects the combination at validation time and names the two acceptable values. `append_new_columns` lets additive changes flow into the table while the contract checks them; `fail` stops the run so a human reviews any schema change. Choosing between them is a governance decision about how breaking changes are reviewed, and the migration is a good moment to audit every contracted incremental rather than fixing only the first one the parser names. Coded errors are a gift during migration, because each code is searchable, documentable, and countable. Collecting the codes a project hits, with the fix applied for each, builds a migration runbook that transfers to the next project almost unchanged. It also separates configuration debt, which the project owns, from engine behaviour changes, which need testing rather than fixing. Treating dbt1005 as the first entry in that catalogue, rather than an isolated annoyance, turns a blocking error into reusable migration knowledge for the whole team. It also gives stakeholders a concrete progress measure: codes found, codes fixed, codes remaining, instead of a vague sense that migration is nearly done.",
+    "causes": [
+      {
+        "title": "Contract added to an incremental model that kept ignore",
+        "body": "Enforcing a contract on an existing incremental model rarely prompts a review of its schema-change setting. The model ran under v1 with `ignore` for months, and the invalid combination only surfaces when the v2 engine validates the project."
+      },
+      {
+        "title": "Folder-level on_schema_change default covers contracted models",
+        "body": "A directory default sets `on_schema_change: ignore` for all incrementals in a folder, including the few with enforced contracts. The contracted models inherit a value that is invalid for them specifically, while their neighbours remain perfectly legal."
+      },
+      {
+        "title": "Schema-change setting copied from an uncontracted template",
+        "body": "Model templates and starter examples often include `on_schema_change: ignore` as a safe-looking default. Copying that template into a contracted public model imports the invalid combination along with the boilerplate."
+      },
+      {
+        "title": "Migration autofix surfaced a pre-existing contradiction",
+        "body": "Deprecation autofix tooling during the v1-to-v2 move rewrites configuration into current forms, and validation then evaluates combinations v1 never checked. The error is new, but the contradictory configuration predates the migration."
+      },
+      {
+        "title": "Contract enforced through YAML while config lives in SQL",
+        "body": "The contract is declared in properties YAML and `on_schema_change` in the model's SQL config block, so no single file shows both halves. Reviewers see a contract being added and a schema setting that looks untouched, missing their interaction."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Set append_new_columns where additive change is acceptable",
+        "body": "For contracted incrementals whose consumers tolerate new columns, use `on_schema_change='append_new_columns'`. Additive columns land in the table and are checked against the contract, while removed or retyped columns still surface as contract failures."
+      },
+      {
+        "title": "Set fail where every schema change needs review",
+        "body": "For public models with strict consumers, use `on_schema_change='fail'` so any divergence between query and target stops the run. Pair it with a documented process for applying intentional schema changes, including contract and version updates."
+      },
+      {
+        "title": "Audit every contracted incremental, not just the first error",
+        "body": "List incremental models with enforced contracts and check each one's effective `on_schema_change`, including folder defaults. Fixing them in one change prevents a sequence of migration failures naming one model at a time."
+      },
+      {
+        "title": "Scope folder defaults so contracted models override them",
+        "body": "Keep broad defaults for uncontracted incrementals if they serve the project, but set an explicit valid value on each contracted model. Explicit per-model configuration survives folder reorganisations that silently change inherited values."
+      },
+      {
+        "title": "Trial the v2 parser before the full migration",
+        "body": "Where the installed version supports a parser trial, validate the project under v2 rules while still running v1 in production. Coded errors like dbt1005 then arrive as a fixable list during preparation instead of blocking the migration window."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Contracted incremental with a valid schema-change setting",
+        "code": "{{ config(materialized='incremental', unique_key='order_id',\n    on_schema_change='append_new_columns') }}\nselect order_id, customer_id, order_total from {{ ref('stg_orders') }}",
+        "explanation": "Append-new-columns is one of the two values v2 accepts alongside an enforced contract, letting additive change flow while the contract checks it."
+      },
+      {
+        "language": "yaml",
+        "title": "Contract declaration paired with the model config",
+        "code": "models:\n  - name: fct_orders\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: integer",
+        "explanation": "The enforced contract in properties YAML is the half of the combination that makes `on_schema_change: ignore` invalid under v2 validation."
+      }
+    ],
+    "prevention": [
+      "Inventory contracted incremental models and their effective schema-change settings before starting a v2 migration.",
+      "Decide per public model whether additive schema change is acceptable or every change needs human review, and encode that choice explicitly.",
+      "Run v2 validation in CI during migration preparation so coded config errors arrive as a list, not one per deploy.",
+      "Keep contract declarations and materialization config reviewable together, even when they live in different files.",
+      "Record migration error codes encountered, such as dbt1005, in the upgrade runbook with their fixes for the next project."
+    ],
+    "faqs": [
+      {
+        "question": "Why is ignore invalid only when a contract is enforced?",
+        "answer": "Ignoring schema change means the target table can silently diverge from the model definition. Without a contract that is a deliberate, if risky, choice; with an enforced contract it contradicts the guarantee consumers rely on, so v2 rejects the combination."
+      },
+      {
+        "question": "Which value should a contracted incremental use?",
+        "answer": "Choose `append_new_columns` when consumers tolerate additive columns and the contract should verify them as they land. Choose `fail` when any schema divergence needs human review before the table changes, accepting more operational interruptions."
+      },
+      {
+        "question": "Did v1 allow this combination?",
+        "answer": "The combination could exist in v1 projects without this coded validation error, which is why it surfaces during migration. The underlying contradiction existed already; v2 enforcement is what makes it visible and blocking."
+      },
+      {
+        "question": "Are there other v2 coded config errors to expect?",
+        "answer": "Migration catalogues list sibling codes for unexpected configuration keys and package-lock parsing, among others. Validating the whole project under v2 rules early collects them together instead of discovering one per migration attempt."
+      },
+      {
+        "question": "Does changing on_schema_change alter existing table data?",
+        "answer": "The setting governs how future runs reconcile query columns with the target table; changing it does not rewrite existing rows. The next run applies the new policy, so the first run after the change deserves the same review as a schema change."
+      }
+    ],
+    "relatedArticles": [
+      "dbr-fusion-engine-migration-guide",
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "schema-change-playbook-snowflake-dbt-additive-breaking"
+    ],
+    "relatedGlossary": [
+      "dbt-oss",
+      "dbt-fusion",
+      "dbt-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-handle-schema-changes-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-model-contract-enforcement-type-mismatch",
+      "dbt-incremental-schema-change-fail",
+      "dbt-additional-properties-not-allowed-project-yml-error"
+    ],
+    "relatedCheatsheets": [
+      "dbt-commands",
+      "dbt-mesh-governance"
+    ],
+    "keywords": [
+      "InvalidConfig dbt1005",
+      "dbt v2 on_schema_change contract ignore",
+      "incremental contract append_new_columns fail",
+      "dbt v2 migration config error",
+      "dbt Fusion migration validation"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim v2 error wording quoted in the demand scan from a v2 migration error catalogue, checked 2026-12-27. This coded error is v2/Fusion-engine specific; v1 projects may accept the same configuration until migration."
   }
 ]

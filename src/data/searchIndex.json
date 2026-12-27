@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27T04:56:02.319Z",
+  "version": "2026-12-27T05:51:30.438Z",
   "glossary": [
     {
       "term": "ACCOUNT_USAGE",
@@ -449,25 +449,61 @@
       "term": "dbt Fusion",
       "slug": "dbt-fusion",
       "category": "etl-elt",
-      "shortDefinition": "dbt Fusion was the codename for dbt Labs' Rust-based engine, which reached general availability as dbt v2 on 16 September 2026, bringing faster parsing, deeper SQL understanding, and column-level lineage to dbt projects."
+      "shortDefinition": "dbt Fusion was the development codename for the Rust-based dbt engine that reached general availability in September 2026 and is now simply called dbt, distributed as dbt v2 alongside dbt OSS, the Apache 2.0 open-source distribution."
     },
     {
       "term": "dbt Mesh",
       "slug": "dbt-mesh",
       "category": "etl-elt",
-      "shortDefinition": "dbt Mesh is an approach and feature set for splitting one large dbt project into multiple governed projects with public models, cross-project references, and versioned interfaces."
+      "shortDefinition": "dbt Mesh is the multi-project pattern and feature set for splitting a large dbt estate into governed domain projects whose public models other projects reference through cross-project refs declared in dependencies.yml."
+    },
+    {
+      "term": "dbt Microbatch",
+      "slug": "dbt-microbatch",
+      "category": "etl-elt",
+      "shortDefinition": "dbt microbatch is an incremental strategy, available since dbt v1.9, that splits a time-series model into event_time batches such as hours or days, runs one query per batch, filters upstream inputs automatically, and reprocesses a configurable lookback window for late-arriving data."
+    },
+    {
+      "term": "dbt Model Access",
+      "slug": "dbt-model-access",
+      "category": "data-governance",
+      "shortDefinition": "dbt model access is a governance modifier, private, protected, or public, paired with a named group and owner, that controls which other models may ref a given model inside a project, across packages, or across projects, without changing warehouse SELECT permissions."
     },
     {
       "term": "dbt Model Contracts",
       "slug": "dbt-contracts",
       "category": "etl-elt",
-      "shortDefinition": "dbt model contracts enforce declared column names and data types at build time, failing runs when a model output drifts from its published schema interface."
+      "shortDefinition": "dbt model contracts enforce declared column names and data types at build time on published models, failing the build when output drifts from the interface consumers depend on."
+    },
+    {
+      "term": "dbt Model Version",
+      "slug": "dbt-model-version",
+      "category": "data-governance",
+      "shortDefinition": "A dbt model version is a governed revision of a single logical model, declared in YAML with a v identifier, optional defined_in file, latest_version pointer, and deprecation_date, letting producers ship breaking changes while consumers migrate from a pinned ref on a published schedule."
+    },
+    {
+      "term": "dbt OSS",
+      "slug": "dbt-oss",
+      "category": "etl-elt",
+      "shortDefinition": "dbt OSS is the Apache 2.0 open-source distribution of dbt v2, installed as the dbt-oss package and built from the shared Rust engine code, while the default dbt v2 distribution adds proprietary capabilities under the dbt Product Licensing Agreement and dbt v1 remains the Python line."
+    },
+    {
+      "term": "dbt Semantic Model",
+      "slug": "dbt-semantic-model",
+      "category": "analytics",
+      "shortDefinition": "A dbt semantic model is YAML metadata attached to a dbt model that declares entities, dimensions, a default time dimension, and simple metrics, so MetricFlow can generate correct joins and aggregations for Semantic Layer queries instead of each dashboard hand-writing metric SQL."
     },
     {
       "term": "dbt Snapshots",
       "slug": "dbt-snapshots",
       "category": "etl-elt",
       "shortDefinition": "dbt's built-in mechanism for capturing slowly changing dimension history, tracking how source rows change over time with validity windows."
+    },
+    {
+      "term": "dbt State",
+      "slug": "dbt-state",
+      "category": "etl-elt",
+      "shortDefinition": "dbt State is an account-authenticated dbt service that tracks model logic and upstream data changes across environments, skipping or reusing nodes whose inputs have not changed beyond a configured lag_tolerance, instead of rebuilding every selected model on every run."
     },
     {
       "term": "dbt Unit Tests",
@@ -779,7 +815,7 @@
       "term": "MetricFlow",
       "slug": "metricflow",
       "category": "analytics",
-      "shortDefinition": "MetricFlow is the semantic modelling framework behind the dbt Semantic Layer, defining metrics, dimensions, and entities once and generating consistent SQL for each query."
+      "shortDefinition": "MetricFlow is the open-source metric query engine behind the dbt Semantic Layer: semantic model YAML goes in, a metric-plus-dimensions request gets compiled into warehouse SQL with correct joins, aggregations, filters, and time truncation, locally through the mf CLI or hosted through dbt platform."
     },
     {
       "term": "Micro-Partition",
@@ -1855,6 +1891,24 @@
       "winner": "dbt Tests for assertions on dbt models; Soda for raw source validation"
     },
     {
+      "title": "dbt tests vs Unit/contract",
+      "slug": "dbt-data-tests-vs-unit-tests-vs-contracts",
+      "category": "data-quality",
+      "toolA": "dbt tests",
+      "toolB": "Unit/contract",
+      "shortVerdict": "Data tests, unit tests, and model contracts answer three different questions at three different moments. Unit tests ask whether transformation logic produces the expected rows from fixed inputs, before anything is materialised. Enforced contracts ask whether a model still returns exactly the promised columns and types, while it builds. Data tests ask whether the built data satisfies assertions such as uniqueness or accepted values, after materialisation. Treating any one as a substitute for the others leaves a predictable blind spot; production projects layer all three, weighted by model criticality.",
+      "winner": "No single winner: unit tests guard logic before materialisation, contracts guard shape during materialisation, and data tests guard real values after materialisation."
+    },
+    {
+      "title": "dbt v1 vs dbt v2 / OSS",
+      "slug": "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+      "category": "data-transformation",
+      "toolA": "dbt v1",
+      "toolB": "dbt v2 / OSS",
+      "shortVerdict": "Three names hide two decisions. First, engine generation: the Python-based dbt v1 line (formerly dbt Core 1.x) against the Rust-based v2 line that reached general availability in September 2026. Second, distribution within v2: the full dbt v2 package, free to use under the dbt Product Licensing Agreement, against dbt OSS, the Apache 2.0 subset. New projects should start on dbt v2, licence-constrained estates should evaluate dbt OSS, and working v1 projects should migrate on a planned schedule rather than by accident through an unpinned install.",
+      "winner": "dbt v2 is the default for new installs; dbt OSS fits a strict Apache 2.0 requirement, and dbt v1 fits pinned projects not yet ready to move."
+    },
+    {
       "title": "dbt vs Apache Spark",
       "slug": "dbt-vs-spark",
       "category": "data-transformation",
@@ -2179,6 +2233,15 @@
       "winner": "Kestra for declarative, language-agnostic workflow orchestration; Prefect for Python-native dataflow orchestration with dynamic, code-first flows"
     },
     {
+      "title": "Legacy YAML vs Latest YAML",
+      "slug": "dbt-semantic-layer-legacy-vs-latest-yaml-spec",
+      "category": "analytics",
+      "toolA": "Legacy YAML",
+      "toolB": "Latest YAML",
+      "shortVerdict": "The legacy Semantic Layer YAML spec defines standalone `semantic_models:` with measures and `type_params`; the latest spec embeds `semantic_model:` inside each model, replaces measures with `type: simple` metrics, and promotes nested parameters to top-level keys. Latest is supported on dbt platform v1 Latest, dbt v2, and dbt v1.12, and is where new authorship should happen. Legacy remains necessary where cross-project semantic references are in use, because that capability is not yet supported in the latest spec, or where versions and packages have not caught up.",
+      "winner": "Latest YAML spec for new semantic models on supported versions; legacy spec only where cross-project semantic references or older versions block migration."
+    },
+    {
       "title": "Lightdash vs Looker",
       "slug": "lightdash-vs-looker",
       "category": "analytics",
@@ -2393,6 +2456,15 @@
       "toolB": "Segment",
       "shortVerdict": "Segment is the packaged CDP incumbent. RudderStack is the warehouse-first, developer-led alternative. Data ownership philosophy decides.",
       "winner": "RudderStack for warehouse-first customer data pipelines with open-source roots; Segment for the mature packaged CDP with the broadest destination ecosystem"
+    },
+    {
+      "title": "Slim CI vs dbt State",
+      "slug": "dbt-slim-ci-vs-dbt-state",
+      "category": "data-transformation",
+      "toolA": "Slim CI",
+      "toolB": "dbt State",
+      "shortVerdict": "Slim CI and dbt State both reduce warehouse compute, but they decide different things. Slim CI compares a branch against a production manifest, selects modified nodes and their children with `state:modified+`, and defers unselected parents to production relations, so a pull request builds only what changed. dbt State is a managed service that tracks logic and upstream data freshness across runs, reusing or cloning nodes whose logic is unchanged and whose data is within a configured `lag_tolerance`, in development and production alike. Mature estates commonly run both.",
+      "winner": "Complements, not rivals: Slim CI scopes pull-request validation to changed code, while dbt State avoids rebuilding unchanged nodes across development and production."
     },
     {
       "title": "Snowflake Cortex AI vs Databricks AI",

@@ -1754,5 +1754,172 @@
     "relatedArticles": [
       "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost"
     ]
+  },
+  {
+    "id": "dbt-model-access",
+    "term": "dbt Model Access",
+    "slug": "dbt-model-access",
+    "category": "data-governance",
+    "shortDefinition": "dbt model access is a governance modifier, private, protected, or public, paired with a named group and owner, that controls which other models may ref a given model inside a project, across packages, or across projects, without changing warehouse SELECT permissions.",
+    "practitionerIntro": "Every mature dbt project accumulates accidental interfaces. A staging model built for one mart gets referenced by three other teams, a rename becomes a multi-week negotiation, and nobody remembers which columns were ever promised stable. Model access turns that social fact into a declared boundary. Private models stay inside a group, protected models serve the home project, and public models advertise a stable interface for other groups, packages, or projects. The mechanism only governs ref resolution, yet that narrow enforcement changes behaviour: taking a dependency on an implementation detail stops compiling, so the conversation about stability happens at design time instead of during an incident.",
+    "fullDefinition": "## Groups first, access second\n\nAccess modifiers gain meaning from groups. A group is a named collection of models with a shared owner, declared in YAML with a name plus owner name or email. Each model belongs to at most one group, and groups cannot nest. Group assignment can cover a directory through project configuration, which keeps ownership aligned with folder structure instead of scattering labels file by file. Since dbt v1.10, `group` and `access` live under the model `config:` block in YAML properties, a placement detail that older examples frequently show incorrectly.\n\n```yaml\ngroups:\n  - name: customer_success\n    owner:\n      name: Customer Success Team\n      email: cx@example.com\n\nmodels:\n  - name: dim_customers\n    config:\n      group: customer_success\n      access: public\n  - name: int_customer_events\n    config:\n      group: customer_success\n      access: private\n```\n\nOwnership is the point as much as restriction. A public model with a named group owner gives consumers a team to contact before a breaking change, a reviewer for contract changes, and an escalation path when freshness fails. Governance without an owner decays into labels nobody maintains.\n\n## The three levels\n\nPrivate models can be referenced only from within the same group. Intermediate transformations, source-specific cleanup, and experimental logic belong here, because consumers inside the group can refactor freely without external coordination. Protected is the default for every model, allowing references from anywhere in the same project, and from a consuming project when the model arrives through an installed package. The default exists for backward compatibility: projects that predate groups keep compiling. Public models can be referenced from any group, package, or project, marking a deliberate, stable interface; after defining a public model for cross-project consumption, a production job rerun applies the change for downstream projects.\n\n| Access | Referenceable by | Typical use |\n| --- | --- | --- |\n| private | Same group | Intermediate and implementation-detail models |\n| protected | Same project, or installed package | Shared internal models without external promise |\n| public | Any group, package, or project | Stable governed interfaces for other teams |\n\nReferencing outside the permitted boundary fails at parse or compile time with an access error, which is precisely the desired friction. A compile error during development costs minutes; a silent dependency discovered during a rename costs a release cycle.\n\n## What access does not control\n\nModel access governs dbt ref resolution, not warehouse permissions. Marking a model public does not grant SELECT to any warehouse role, and marking a model private does not revoke SELECT from roles that already hold grants. Sensitive data still needs warehouse roles, grants, masking policies, and row access policies appropriate to the platform. Developers with access to a dbt project can also view and modify private models in that project; privacy here means dependency boundary, not secrecy from project collaborators. In dbt platform, users without development access to a project cannot view private models and can depend only on public models, which adds an account-level dimension to the same declaration.\n\nTwo further limits matter operationally. Ephemeral models cannot carry public access, because an ephemeral model has no warehouse relation for external consumers to reference. Macro invocation through `dbt run-operation` does not enforce access or group controls in current documentation, so operational macros retain an escape hatch that code review should treat carefully.\n\n## Rollout without locking a team out\n\nRetrofitting access onto a large project works best as a ratchet. Start by defining groups around existing team boundaries and assigning ownership by directory. Inventory cross-group references to intermediate models, since each such reference signals either a missing public interface or an accidental dependency to unwind. Set new models to private by default through project configuration, promote deliberately to protected or public during review, and pair every public model with an enforced contract, documented columns, and tests so the advertised interface carries a shape guarantee. Package maintainers can additionally restrict external ref access to public models through project configuration, preventing package consumers from depending on internals.\n\nAccess, contracts, and versions form one governance trio. Access declares who may depend, contracts declare the shape dependents receive, and versions manage breaking change over time. Adopting access alone still helps, but a public model without a contract is a promise without a mechanism, and consumers learn that distinction during the first silent column type change.",
+    "gotchas": "The default traps teams: protected everywhere feels governed while permitting every internal dependency, so a project can add groups and change nothing. Deliberate private defaults for new intermediate models create the actual boundary. A second trap is treating public as a compliment for important models rather than a stability commitment; every public model acquires consumers, support expectations, and deprecation obligations. A third trap is confusing model groups with dbt platform user groups, which manage people and permissions rather than model ownership. Naming groups after owning teams, reviewing promotions to public, and auditing cross-group refs quarterly keeps the boundary real.",
+    "keyPoints": [
+      "Model access levels are private for same-group refs, protected as the project-wide default, and public for any group, package, or project.",
+      "Groups name an owner for a set of models; each model joins at most one group and groups cannot nest.",
+      "Since dbt v1.10, group and access sit under config: in model YAML properties.",
+      "Access controls ref resolution only, never warehouse SELECT grants, masking, or row-level security.",
+      "Ephemeral models cannot be public, and public models should pair with enforced contracts and documented columns."
+    ],
+    "faqs": [
+      {
+        "question": "What is the default access level for a dbt model?",
+        "answer": "Protected. Every model starts referenceable from anywhere in the same project, preserving compatibility for projects that predate groups. That default also means adding groups alone changes little. A deliberate rollout sets private for new intermediate models and promotes models to protected or public only when a wider dependency is intentional and reviewed."
+      },
+      {
+        "question": "Does private access hide a model from teammates?",
+        "answer": "No. Developers with access to the project can view and modify private models. Private restricts which models may ref the model, limiting dependencies to the same group. Warehouse confidentiality still requires roles, grants, masking, and row access policies, while dbt platform adds visibility rules for users without project development access."
+      },
+      {
+        "question": "Can an ephemeral model be public?",
+        "answer": "No. Ephemeral models cannot carry public access because no warehouse relation exists for external consumers to reference; the SQL inlines into downstream models instead. A model intended as a cross-group or cross-project interface needs a materialised relation, typically a table or view, plus a contract describing the promised columns and types."
+      },
+      {
+        "question": "Where do group and access belong in YAML?",
+        "answer": "Under the model config block since dbt v1.10, alongside other model configuration. Groups themselves are declared in a top-level groups list with a name and owner. Older examples placing group and access directly on the model entry reflect pre-v1.10 syntax and should be updated during project upgrades to avoid parse warnings or errors."
+      },
+      {
+        "question": "How does model access relate to contracts and versions?",
+        "answer": "Access declares who may depend on a model, an enforced contract guarantees column names and data types for those dependents, and model versions manage breaking changes through latest_version and deprecation dates. Public access without a contract advertises an interface without shape protection, so the three features work best as one governance package."
+      },
+      {
+        "question": "What happens when a model refs a private model from another group?",
+        "answer": "dbt raises an access error during parsing or compilation, naming the disallowed reference. That early failure is the intended behaviour: the dependency either moves inside the owning group, targets a public interface instead, or triggers a governance conversation about promoting the model with a contract, documentation, and an accountable owner."
+      }
+    ],
+    "relatedTerms": [
+      "dbt-mesh",
+      "dbt-contracts",
+      "dbt-model-version",
+      "dbt",
+      "dbt-exposures"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "GitHub"
+    ],
+    "externalLinks": [
+      {
+        "title": "Model access — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-access"
+      }
+    ],
+    "keywords": [
+      "dbt model access",
+      "dbt access private protected public",
+      "dbt groups owner",
+      "dbt Mesh governance",
+      "restrict-access dbt"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "dbt-data-tests-vs-unit-tests-vs-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-make-staging-models-private-groups-access-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-configure-model-grants-in-dbt"
+    ],
+    "relatedArticles": [
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "dbt-exposures-metrics-semantic-layer-governance"
+    ]
+  },
+  {
+    "id": "dbt-model-version",
+    "term": "dbt Model Version",
+    "slug": "dbt-model-version",
+    "category": "data-governance",
+    "shortDefinition": "A dbt model version is a governed revision of a single logical model, declared in YAML with a v identifier, optional defined_in file, latest_version pointer, and deprecation_date, letting producers ship breaking changes while consumers migrate from a pinned ref on a published schedule.",
+    "practitionerIntro": "Breaking changes to shared models create a coordination problem that good intentions cannot solve. Removing a column, renaming a status value, or changing grain breaks dashboards, downstream projects, and scheduled exports owned by people outside the producing team. Model versions give that change a migration window: publish the new shape beside the old shape, keep unpinned references on the declared latest version, let consumers pin explicitly during transition, and retire the old version after a deprecation date. The feature suits mature public models with external dependents. Applied to every staging model, versioning becomes ceremony that slows ordinary refactoring without protecting anyone.",
+    "fullDefinition": "## Three meanings of version\n\ndbt documentation separates three easily confused terms. A model version is the Mesh governance feature covered here. The optional version key in `dbt_project.yml` concerns project compatibility with dbt itself. Version numbers inside YAML property files tell dbt how to parse those files. Neither project nor property-file versioning has anything to do with consumer migration, and mixing the terms in a design review wastes the first ten minutes. A fourth meaning, the dbt release version such as v1.12 or v2, completes the ambiguity set that careful naming should avoid.\n\n## Declaring versions\n\nVersions live in the model YAML properties. Each entry carries a `v` identifier, numeric or string, and may override description, columns, contract, configuration, and the defining file through `defined_in`. Without `defined_in`, dbt expects a file named `<model_name>_v<v>`, and the materialised alias follows the same suffix convention. The latest version may also live in a file named exactly `<model_name>`. Model file names remain globally unique across versions, so file naming discipline matters in large projects.\n\n```yaml\nmodels:\n  - name: dim_customers\n    latest_version: 1\n    columns:\n      - name: customer_id\n        data_type: integer\n      - name: legacy_segment\n        data_type: varchar\n      - name: segment\n        data_type: varchar\n    versions:\n      - v: 1\n        deprecation_date: 2027-03-31\n        columns:\n          - include: all\n            exclude: [segment]\n      - v: 2\n        columns:\n          - include: all\n            exclude: [legacy_segment]\n```\n\nColumn `include` and `exclude` lists express the diff between versions without duplicating the full column catalogue. Contracts can differ per version, which is the point: version 2 enforces the new shape while version 1 continues enforcing the shape existing consumers depend on.\n\n## latest_version and pinned references\n\n`latest_version` names the version that an unpinned `ref('dim_customers')` resolves to. Without an explicit declaration, the highest version identifier becomes latest, which can promote a prerelease accidentally the moment YAML lands. Explicit `latest_version` therefore belongs in every versioned model, held at the current production version while a successor is built and validated, then advanced as a deliberate release step. Consumers who need stability pin a version in the ref, for example `ref('dim_customers', v=1)`, and cross-project consumers use the project-qualified form with the same version argument where Mesh cross-project references are available.\n\nSelection syntax understands version status, so jobs can build latest versions for production, prerelease versions for validation, or old versions during a migration window without hand-maintained model lists. Aliasing deserves attention for non-dbt consumers: dashboards querying a warehouse table directly need a stable relation name, and a view or alias pointing at the latest version keeps that name meaningful while versioned relations carry suffixes underneath.\n\n## Deprecation as a contract with a date\n\n`deprecation_date`, available since dbt v1.6 alongside versions from v1.5, publishes the retirement schedule. References to a deprecated version produce warnings, giving consumer teams a visible countdown in build logs rather than a surprise removal. Enforced contracts add teeth: a model with an enforced contract cannot be deleted before the deprecation date passes, protecting dependents from premature cleanup. After the date, producers remove the old version, and any remaining pinned reference fails loudly at parse time, which is preferable to silently resolving against a changed shape.\n\nA sound migration sequence runs in order. Decide that a change is genuinely breaking, since additive columns rarely need a new version. Create the new version beside the old one with latest held steady. Add the deprecation date and communicate through exposure owners and downstream project contacts. Let consumers test against the pinned new version. Advance latest_version once validation passes. Remove the old version after the deprecation date and confirm no pinned references remain. Skipping the communication step turns a governance feature into a slower way to break people.\n\n## Cost of running two versions\n\nParallel versions mean parallel builds, parallel tests, and warehouse storage for two relations during the window. Incremental models with large history make that cost tangible, and backfill strategy for a new version needs explicit planning: rebuild full history, backfill a bounded window, or seed from the old version with a transformation. Versioning also multiplies documentation and contract maintenance until retirement. Those costs argue for short, dated windows measured in weeks, reserved for public models with real external dependents, rather than permanent version sprawl across internal marts.",
+    "gotchas": "The sharpest trap is omitting latest_version, letting the highest identifier win and promoting an unfinished version to every unpinned consumer on merge. A second trap is versioning additive change: a new nullable column usually needs documentation and a contract update, not a parallel model. A third trap is setting a deprecation date without notifying exposure owners, then treating warnings in producer logs as consumer communication. Warnings surface where references compile, so downstream projects see them, but dashboards querying warehouse tables directly never do. Pair deprecation with owner outreach and a stable alias view for non-dbt consumers.",
+    "keyPoints": [
+      "Model versions declare v, defined_in, column diffs, and per-version contracts for one logical model in YAML properties.",
+      "latest_version controls unpinned ref resolution; omitting the declaration promotes the highest version automatically.",
+      "Consumers pin with ref('model', v=1) during migration, and selection syntax targets latest, prerelease, or old versions.",
+      "deprecation_date publishes retirement, warns on lingering references, and blocks early deletion of enforced-contract models.",
+      "Reserve versioning for public models with external dependents, since parallel versions cost builds, storage, and maintenance."
+    ],
+    "faqs": [
+      {
+        "question": "When does a change need a new model version?",
+        "answer": "When the change breaks dependents: removing or renaming columns, changing data types, altering grain, or redefining values that downstream logic filters on. Additive nullable columns and internal logic fixes that preserve output shape usually need documentation and tests rather than a parallel version. Versioning everything turns routine refactoring into permanent migration overhead."
+      },
+      {
+        "question": "What does latest_version control?",
+        "answer": "latest_version names the version an unpinned ref resolves to, acting as the canonical production shape. Holding latest at version 1 while version 2 is validated prevents accidental promotion. Without an explicit declaration, dbt treats the highest version identifier as latest, so explicit declaration belongs in every versioned model."
+      },
+      {
+        "question": "How do consumers pin a specific version?",
+        "answer": "Through the version argument in ref, such as ref('dim_customers', v=1), with a project-qualified form for cross-project Mesh references. Pinning freezes the shape during a migration window while producers publish a successor. After the deprecation date and removal of the old version, a lingering pinned reference fails at parse time."
+      },
+      {
+        "question": "What does defined_in do?",
+        "answer": "defined_in names the SQL or Python file implementing a version, without the file extension. The default convention expects <model_name>_v<v>, and the latest version may live in a file named exactly <model_name>. The materialised alias follows the suffix convention separately, so defined_in and alias need deliberate coordination in project standards."
+      },
+      {
+        "question": "Can a deprecated version be deleted early?",
+        "answer": "Not when an enforced contract protects the model: dbt blocks deletion before the deprecation date passes. That guardrail exists for downstream consumers who planned migration against the published date. Producers needing an earlier retirement should negotiate a new date with exposure owners rather than forcing removal and breaking pinned references."
+      },
+      {
+        "question": "How is a model version different from a dbt release version?",
+        "answer": "A model version governs one logical model's shape for consumers, declared with v and latest_version in YAML. A dbt release version, such as v1.12 or v2, identifies the engine. Project-file and property-file version keys form two further unrelated meanings, so design documents should name model version explicitly to avoid confusion."
+      }
+    ],
+    "relatedTerms": [
+      "dbt-model-access",
+      "dbt-contracts",
+      "dbt-mesh",
+      "dbt-exposures",
+      "dbt"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "GitHub"
+    ],
+    "externalLinks": [
+      {
+        "title": "Model versions — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-versions"
+      },
+      {
+        "title": "versions property reference — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/reference/resource-properties/versions"
+      }
+    ],
+    "keywords": [
+      "dbt model version",
+      "latest_version dbt",
+      "deprecation_date dbt",
+      "defined_in dbt versions",
+      "breaking change dbt model",
+      "ref version argument"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "dbt-data-tests-vs-unit-tests-vs-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-ship-breaking-change-model-versions-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-make-staging-models-private-groups-access-in-dbt"
+    ],
+    "relatedArticles": [
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "schema-change-playbook-snowflake-dbt-additive-breaking"
+    ]
   }
 ]

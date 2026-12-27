@@ -178,6 +178,18 @@ export const CHEATSHEET_FACETS = {
       "table",
       "tag:tag_name",
       "view"
+    ,
+      "dbt retry",
+      "dbt show",
+      "dbt clone",
+      "dbt freshness",
+      "dbt build --select state:modified+",
+      "--defer-state",
+      "result:error+",
+      "dbt ls",
+      "dbt parse",
+      "dbt v2",
+      "dbt OSS"
     ]
   },
   "airflow-essentials": {
@@ -2725,6 +2737,29 @@ export const CHEATSHEET_FACETS = {
           "MATCH_BY_COLUMN_NAME",
           "external stage"
       ]
+  },
+  "dbt-mesh-governance": {
+    "platforms": [
+      "dbt"
+    ],
+    "topics": [
+      "governance-rbac",
+      "orchestration"
+    ],
+    "level": "Intermediate",
+    "printable": null,
+    "searchTerms": [
+      "access: private",
+      "access: protected",
+      "access: public",
+      "groups.yml",
+      "dependencies.yml",
+      "latest_version",
+      "deprecation_date",
+      "contract: enforced",
+      "dbt Mesh governance",
+      "cross-project ref"
+    ]
   }
 };
 

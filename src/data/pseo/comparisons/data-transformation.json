@@ -1464,5 +1464,325 @@
         "url": "https://docs.Snowflake.com/user-guide/intro-editions"
       }
     ]
+  },
+  {
+    "id": "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+    "slug": "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+    "toolA": "dbt v1",
+    "toolB": "dbt v2 / OSS",
+    "category": "data-transformation",
+    "winner": "dbt v2 is the default for new installs; dbt OSS fits a strict Apache 2.0 requirement, and dbt v1 fits pinned projects not yet ready to move.",
+    "shortVerdict": "Three names hide two decisions. First, engine generation: the Python-based dbt v1 line (formerly dbt Core 1.x) against the Rust-based v2 line that reached general availability in September 2026. Second, distribution within v2: the full dbt v2 package, free to use under the dbt Product Licensing Agreement, against dbt OSS, the Apache 2.0 subset. New projects should start on dbt v2, licence-constrained estates should evaluate dbt OSS, and working v1 projects should migrate on a planned schedule rather than by accident through an unpinned install.",
+    "intro": "Naming is the first trap in this comparison, because dbt renamed every distribution during 2026. The engine developed under the Fusion name became simply dbt, at version 2. The open-source build of that engine, briefly called dbt Core v2, became dbt OSS. The long-lived Python line, formerly dbt Core 1.x, became dbt v1. Older tutorials, job descriptions, and internal runbooks still use Fusion and Core language, so a team searching those terms lands on material that describes the same software under retired names. Translating names first prevents a common planning error: treating Fusion, Core v2, and dbt v2 as three separate products with three separate migrations. There are two generations and, inside the newer generation, two distributions.\n\nThe practical difference between generations is the engine and its strictness. dbt v1 runs on the Python implementation that carried the ecosystem for years, installs as `dbt-core` plus a separate adapter package such as `dbt-snowflake`, and remains fully supported and Apache 2.0 licensed. dbt v2 runs on a shared Rust foundation, bundles adapters into the main package, and parses and compiles projects considerably faster on large DAGs. Speed is not the only change. Version 2 is stricter: deprecated functionality is removed, and unused or misspelled YAML keys that v1 tolerated with warnings can become errors. That strictness catches real configuration mistakes early, but it also means a v1 project with accumulated deprecations needs a cleanup pass before the engine swap, not after a failed production run.\n\nInside v2, the distribution choice is about licence and capability surface, not about project language. `pip install dbt` delivers the full dbt v2 distribution: free to install and run locally, proprietary under the dbt Product Licensing Agreement, with additional capabilities beyond the open-source subset, including editor and language-server support. Some features unlock after signing in to a dbt platform account, but an account is not required to run the distribution. `pip install dbt-oss` delivers the Apache 2.0 subset built from the same foundation. Both distributions share the same language specification, and dbt states that projects can move between them without modifying critical business logic. The OSS distribution is therefore not a fork with divergent SQL semantics; it is a narrower, fully open-source runtime for organisations whose procurement or compliance rules require Apache 2.0 throughout the toolchain.\n\nAdapter coverage deserves a check rather than an assumption. Version 2 bundles adapters, which removes the old matrix of core-plus-adapter version pairs, but supported adapters and their maturity still vary by warehouse. The official upgrade guidance lists supported adapters, and that list, checked against the actual warehouse and any community adapter in use, decides whether migration is a routine upgrade or a waiting game. A Snowflake, BigQuery, Databricks, or Redshift estate faces a different risk profile from a project depending on a niche community adapter that has not published a v2-compatible release. Package dependencies need the same audit: a project pinned to an old `dbt_utils` or a bespoke internal package with deprecated macros may hit v2 strictness through its dependencies before it hits any engine issue in first-party models.\n\nInstall mechanics create the most urgent operational risk, and it is a calendar risk. dbt has announced a namespace migration under which, from 2 February 2027, unpinned installs change what they resolve to: adapter packages such as `dbt-snowflake` pull in dbt v2, and an unpinned `dbt-core` install resolves to dbt OSS instead of v1. Pinned installs are unaffected. Any CI image, Docker file, orchestrator environment, or developer setup script that runs an unpinned `pip install dbt-core dbt-snowflake` is therefore scheduled for an unplanned engine change. Pinning exact versions everywhere is the immediate defensive move, whichever generation a team ultimately chooses, and it converts the February change from a surprise into a non-event.\n\nA sensible migration path uses the compatibility tooling dbt ships for the purpose. Projects on v1.12 can test parser compatibility before migrating by running with the `--use-v2-parser` flag, and the `dbt-autofix` helper rewrites known deprecated patterns. The v2 manifest format remains compatible with v1, which eases mixed-version periods across environments. A staged approach works well in production estates: pin versions, resolve deprecation warnings on v1, run the v2 parser check in CI, trial v2 against a development target with row-count and checksum comparisons on critical marts, then promote through environments with the same artifact discipline used for any engine change. Staying on v1 during that process is legitimate; v1 remains supported, and rushing an engine swap into a freeze period or a warehouse migration stacks two risks that are easier to debug separately.",
+    "features": [
+      {
+        "name": "Licence",
+        "toolAValue": "dbt v1 is Apache 2.0 open source, as is dbt OSS within v2. The full dbt v2 distribution is proprietary under the dbt Product Licensing Agreement, though free to use.",
+        "toolBValue": "Split decision inside v2: dbt OSS matches v1 on Apache 2.0 terms, while full dbt v2 trades open-source licensing for a broader capability set at no licence fee.",
+        "winner": "tie"
+      },
+      {
+        "name": "Install command",
+        "toolAValue": "`pip install dbt-core` plus a separate adapter package, with versions pinned as a pair. Unpinned installs change resolution in the February 2027 namespace migration.",
+        "toolBValue": "`pip install dbt` for full v2 with adapters bundled, or `pip install dbt-oss` for the Apache 2.0 subset. One package replaces the core-plus-adapter pairing.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Engine and speed",
+        "toolAValue": "Python engine, mature and predictable, with parse and compile times that grow painfully on projects with thousands of nodes and heavy macro use.",
+        "toolBValue": "Shared Rust foundation for both v2 distributions, designed for much faster parsing and compilation, which shortens CI loops and local iteration on large DAGs.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Strictness",
+        "toolAValue": "Tolerant of deprecated behaviour, often with warnings. Forgiving for legacy projects, but silent misconfiguration can survive for years under that tolerance.",
+        "toolBValue": "Deprecated functionality removed and malformed or unused YAML treated as errors. Cleaner projects result, after an upfront cleanup of accumulated deprecations.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Capability surface",
+        "toolAValue": "Full classic feature set through core plus community and vendor adapters, with editor tooling supplied by separate extensions and packages.",
+        "toolBValue": "Full dbt v2 adds capabilities beyond the OSS subset, including language-server support, with some features unlocked by platform sign-in. dbt OSS is deliberately narrower.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Adapter ecosystem",
+        "toolAValue": "Widest adapter coverage, including community adapters that may not yet publish v2-compatible releases. The safe choice for exotic warehouses today.",
+        "toolBValue": "Adapters bundled into the distribution for supported warehouses, removing version-pair friction, but coverage must be verified per warehouse on the upgrade page.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Migration tooling",
+        "toolAValue": "Staying put needs no tooling, and v1.12 offers the `--use-v2-parser` flag to rehearse v2 parsing before committing to the move.",
+        "toolBValue": "`dbt-autofix` rewrites deprecated patterns, the v2 manifest stays compatible with v1, and shared language spec keeps model SQL portable across distributions.",
+        "winner": "tie"
+      },
+      {
+        "name": "Support horizon",
+        "toolAValue": "Still fully supported, so no forced deadline exists today, but new engine investment lands in v2 and the namespace migration makes unpinned v1 installs fragile.",
+        "toolBValue": "The actively developed line and the default recommendation for new installs, with the full distribution positioned as the standard local and CI runtime.",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Apache 2.0 licensing with no proprietary component anywhere in the toolchain",
+        "Widest adapter and package compatibility, including community adapters",
+        "Known behaviour on legacy projects full of deprecated patterns",
+        "Still fully supported, so migration can be scheduled rather than rushed"
+      ],
+      "toolB": [
+        "Rust engine with substantially faster parsing and compilation on large projects",
+        "Single bundled install replaces core-plus-adapter version pairing",
+        "Stricter validation catches misspelled and unused YAML before production",
+        "dbt OSS preserves an Apache 2.0 path inside the v2 generation"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Slower parse and compile cycles tax every CI run and local iteration",
+        "Unpinned installs silently change resolution from February 2027",
+        "New engine capabilities land in v2 first or only",
+        "Deprecation debt accumulates the longer migration is deferred"
+      ],
+      "toolB": [
+        "Full distribution is proprietary, which some compliance regimes reject",
+        "Strictness turns legacy deprecations into blocking errors until cleaned",
+        "Adapter coverage must be verified warehouse by warehouse before moving",
+        "Two distributions with similar names confuse procurement and onboarding"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Is dbt Fusion the same thing as dbt v2?",
+        "answer": "Yes. Fusion was the development name for the Rust engine; at general availability in September 2026 it was renamed dbt, and its version line is v2. Material referring to Fusion describes dbt v2 under the earlier name, and the companion rename turned dbt Core v2 into dbt OSS and dbt Core 1.x into dbt v1."
+      },
+      {
+        "question": "Does dbt v2 cost money to run locally?",
+        "answer": "No. The full dbt v2 distribution is free to install and run, including locally and in CI, under the dbt Product Licensing Agreement. Some features unlock after signing in to a dbt platform account, but an account is not required for the distribution itself. Platform subscriptions are a separate hosted product with separate terms."
+      },
+      {
+        "question": "When is dbt OSS the right choice over full dbt v2?",
+        "answer": "When organisational policy requires every component of the toolchain to be Apache 2.0 open source, for example in regulated estates, embedded redistribution, or strict procurement reviews. The trade is a narrower capability set. Project language stays the same, so moving between dbt OSS and full dbt v2 later does not require rewriting model logic."
+      },
+      {
+        "question": "Can a v1 project move to v2 without rewriting models?",
+        "answer": "Generally yes, because the project language and DAG semantics carry over. The work is deprecation cleanup: removed functionality, malformed YAML that v2 rejects, and package or adapter compatibility. Running v1.12 with `--use-v2-parser` and applying `dbt-autofix` surfaces most issues before the engine swap reaches a shared environment."
+      },
+      {
+        "question": "What happens to unpinned pip installs in February 2027?",
+        "answer": "Under the announced namespace migration, unpinned adapter installs such as `dbt-snowflake` resolve to dbt v2, and unpinned `dbt-core` resolves to dbt OSS, from 2 February 2027. Pinned versions are unaffected. Auditing CI images, Docker files, and setup scripts for unpinned dbt installs is the urgent action regardless of migration plans."
+      },
+      {
+        "question": "How long will dbt v1 remain supported?",
+        "answer": "dbt describes v1 as still fully supported and Apache 2.0, with no forced migration deadline stated in the licensing and upgrade guidance reviewed for this page. Support posture changes over time, so the upgrade documentation should be rechecked before committing to a multi-year stay on v1, especially for security patch expectations."
+      },
+      {
+        "question": "Which distribution should a brand-new project install in 2027?",
+        "answer": "Full dbt v2 via `pip install dbt`, unless a strict open-source requirement points to dbt OSS. Starting on v1 only makes sense when a required adapter or package has no v2-compatible release, and even then the pin should carry a review date so the exception does not become permanent by inertia."
+      }
+    ],
+    "finalVerdict": "The decision separates cleanly once names are translated. Generation first: v2 is where engine investment, speed, and strictness live, and v1 is a supported but legacy line. Distribution second: full dbt v2 for the complete capability set, dbt OSS where Apache 2.0 is a hard requirement. Timing third: pin every install now, then migrate on a schedule with parser checks and autofix, rather than letting the February 2027 namespace change choose the date.\n\n| Situation | Recommended choice | Reason |\n| --- | --- | --- |\n| New project, mainstream warehouse | dbt v2 (`pip install dbt`) | Fastest engine, bundled adapters, default supported path |\n| Strict Apache 2.0 toolchain policy | dbt OSS (`pip install dbt-oss`) | Open-source runtime on the v2 foundation |\n| Legacy project with deprecation debt | dbt v1, pinned, with a migration plan | Avoid stacking cleanup onto a production incident |\n| Community adapter without v2 release | dbt v1, pinned, review date set | Compatibility beats engine speed until the adapter lands |\n| Unpinned installs anywhere in CI or images | Pin exact versions immediately | February 2027 namespace migration changes resolution |\n\nChoose dbt v1 if:\n- A required adapter or package has no v2-compatible release yet\n- The project carries deprecations that need a planned cleanup window\n- Change freezes make an engine swap the wrong risk this quarter\n\nChoose dbt v2 if:\n- Starting a new project or modernising CI performance on a large DAG\n- Stricter YAML validation and faster parsing matter to the team\n- Bundled adapters simplify environment management across warehouses\n\nChoose dbt OSS if:\n- Compliance or procurement requires Apache 2.0 throughout the toolchain\n- Redistribution or embedding terms rule out proprietary components\n- The narrower capability set still covers the project requirements",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-vs-sqlmesh",
+      "dbt-slim-ci-vs-dbt-state"
+    ],
+    "relatedTerms": [
+      "dbt",
+      "dbt-fusion",
+      "dbt-oss",
+      "dbt-mesh"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt",
+      "how-to-manage-dbt-packages",
+      "how-to-implement-slim-ci-with-state-selection-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbr-fusion-engine-migration-guide",
+      "dbt-projects-snowflake-structure",
+      "snowflake-native-dbt-integration-2025-guide"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against official dbt licensing, upgrade, and namespace-migration documentation; licence terms, adapter support, and install resolution dates should be rechecked on the linked pages before acting.",
+    "sources": [
+      {
+        "title": "dbt licensing",
+        "url": "https://docs.getdbt.com/docs/dbt-licensing"
+      },
+      {
+        "title": "What's the difference between dbt and dbt OSS?",
+        "url": "https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss"
+      },
+      {
+        "title": "Upgrading to v2",
+        "url": "https://docs.getdbt.com/docs/dbt-versions/dbt-upgrade/upgrading-to-v2"
+      },
+      {
+        "title": "dbt namespace migration",
+        "url": "https://docs.getdbt.com/docs/dbt/dbt-namespace-migration"
+      }
+    ]
+  },
+  {
+    "id": "dbt-slim-ci-vs-dbt-state",
+    "slug": "dbt-slim-ci-vs-dbt-state",
+    "toolA": "Slim CI",
+    "toolB": "dbt State",
+    "category": "data-transformation",
+    "winner": "Complements, not rivals: Slim CI scopes pull-request validation to changed code, while dbt State avoids rebuilding unchanged nodes across development and production.",
+    "shortVerdict": "Slim CI and dbt State both reduce warehouse compute, but they decide different things. Slim CI compares a branch against a production manifest, selects modified nodes and their children with `state:modified+`, and defers unselected parents to production relations, so a pull request builds only what changed. dbt State is a managed service that tracks logic and upstream data freshness across runs, reusing or cloning nodes whose logic is unchanged and whose data is within a configured `lag_tolerance`, in development and production alike. Mature estates commonly run both.",
+    "intro": "Compute waste in dbt estates comes from two distinct habits. The first is validating every pull request by building the entire DAG, including hundreds of models the change never touched. The second is rebuilding models on a schedule even when neither their logic nor their upstream data has meaningfully changed. Slim CI attacks the first habit with manifest comparison and deferral. dbt State attacks the second with a managed record of node logic, configuration, and data freshness. Comparing them as alternatives misses that a team can suffer from both habits at once, and usually does once a project passes a few hundred models.\n\nSlim CI is a technique assembled from selection and deferral primitives available in dbt itself. A production run saves its artifacts, including `manifest.json`. A CI run then executes `dbt build --select state:modified+ --defer --state path/to/prod/artifacts`, which selects nodes whose definitions differ from the production manifest, plus their downstream children, and resolves references to unselected parents against production relations instead of rebuilding them. The `--favor-state` flag prioritises state definitions for unselected nodes even when development versions exist, and separate `--state` and `--defer-state` manifests allow comparing against one environment while deferring to another. No account or managed service is required for self-hosted setups, behaviour is deterministic from artifacts, and the same pattern works in any CI system or orchestrator. The costs are operational: artifacts must be stored, refreshed, and kept trustworthy, a stale or overwritten manifest silently widens or narrows selection, and deferral mixes production and development data in one run, which can produce results that surprise anyone assuming a fully isolated sandbox.\n\ndbt State, the successor to state-aware orchestration, moves the decision into a service. It requires a dbt account even when running locally or in external CI, with a trial flow and usage-based terms described in current dbt documentation, and it is natively available across dbt platform, dbt v2, and recent v1 releases, with a plugin path for older v1 versions. For each selected node, State asks whether logic changed, whether configuration changed, and whether upstream data is fresh beyond the configured `lag_tolerance`, which defaults to 45 minutes and can be set per project, environment, or model. Logic or configuration changes always rebuild. Fresh data inside the tolerance window does not force a rebuild, and `require_fresh_data_from` controls whether any parent or all parents must have new data before a node reruns. Freshness propagates through the DAG, including through views, which removes the manual `build_after` bookkeeping that state-aware orchestration required; migration guidance maps `freshness.build_after` settings to `state.lag_tolerance`.\n\nScope of benefit separates the two most clearly. Slim CI saves compute only in validation runs, and only in proportion to how small a change is relative to the DAG. It does nothing for a production schedule that rebuilds unchanged marts every hour, and nothing for a developer iterating locally against stale upstream tables. dbt State saves compute wherever it is enabled: development runs reuse or clone instead of rebuilding, production jobs skip nodes whose inputs have not moved beyond tolerance, and orchestrated runs outside dbt platform still benefit. In exchange, State introduces account, authentication, and billing considerations into environments that previously needed none, including service tokens for CI and careful project organisation so teams share one State project rather than fragmenting allowances across standalone accounts. Pricing and allowance terms change, so current dbt documentation governs any cost model; no figure should be copied from secondary summaries.\n\nRisk profiles differ in kind. Slim CI fails through artifact hygiene: missing manifests, manifests from the wrong environment, or merge volume moving the production baseline mid-review, all of which produce confusing selection rather than wrong production data, because CI writes to a sandbox schema. Deferral caveats are real but contained, notably ephemeral models, which cannot be deferred to a production relation and must build in the run. dbt State fails through tolerance misconfiguration: a `lag_tolerance` set longer than a freshness SLA serves stale marts with complete confidence, while one set too short rebuilds constantly and saves nothing. The platform surfaces lag tolerance recommendations from build history, but the SLA decision remains a data-product decision, not a tuning detail. Both mechanisms also interact with selectors: dbt guidance still recommends selector discipline in development even with State enabled, because selecting a reusable node still counts toward usage.\n\nA practical adoption order emerges from those profiles. Slim CI first, because it needs no account, pays back on the first large pull request, and forces artifact discipline that every later optimisation benefits from. dbt State next, trialled on development environments where reuse is obvious and stale-data risk is low, then extended to production schedules model by model with explicit lag tolerances tied to freshness SLAs. Full builds remain the baseline for comparison and the fallback when manifests, accounts, or tolerances misbehave. Teams that measure warehouse credits per merged pull request and per production run, before and after each step, can attribute savings honestly instead of crediting whichever tool was installed most recently.",
+    "features": [
+      {
+        "name": "Decision being made",
+        "toolAValue": "Which nodes a validation run must build, decided by comparing branch definitions against a saved production manifest with `state:modified+`.",
+        "toolBValue": "Whether a selected node must rebuild at all, decided from logic changes, configuration changes, and upstream data freshness against `lag_tolerance`.",
+        "winner": "tie"
+      },
+      {
+        "name": "Where savings occur",
+        "toolAValue": "Pull-request and CI validation runs only, in proportion to change size relative to the full DAG. Production schedules are untouched.",
+        "toolBValue": "Development, CI, and production runs wherever State is enabled, including scheduled jobs that would otherwise rebuild unchanged nodes.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Account requirement",
+        "toolAValue": "No dbt account needed for self-hosted Slim CI; artifacts in object storage or CI cache are sufficient to compare and defer.",
+        "toolBValue": "A dbt account is required even for local and external-orchestrator runs, with trial, authentication, and usage terms to manage.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Upstream handling",
+        "toolAValue": "Unselected parents resolve through deferral to production relations, with `--favor-state` and separate defer-state manifests for finer control.",
+        "toolBValue": "Unchanged nodes are reused or cloned based on tracked freshness propagating through the DAG, including through view materialisations.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Fresh-data behaviour",
+        "toolAValue": "Selection is code-driven; fresh upstream data does not widen a Slim CI run, and production freshness policy stays with the schedule.",
+        "toolBValue": "Fresh data triggers rebuilds only beyond `lag_tolerance` (45 minutes by default), tunable per environment and model against freshness SLAs.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Operational burden",
+        "toolAValue": "Artifact storage, refresh, and trust must be maintained by the team; stale or overwritten manifests distort selection silently.",
+        "toolBValue": "Managed service removes manifest plumbing, but adds account organisation, service tokens, allowance tracking, and tolerance governance.",
+        "winner": "tie"
+      },
+      {
+        "name": "Failure mode",
+        "toolAValue": "Wrong or stale manifests produce confusing CI selection in a sandbox; production data is not written by validation runs.",
+        "toolBValue": "Excessive lag tolerance serves stale production marts confidently; insufficient tolerance rebuilds constantly and saves little.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Version and platform reach",
+        "toolAValue": "Works across dbt v1, dbt v2, platform CI, and any external CI system that can pass flags and store artifacts.",
+        "toolBValue": "Native in dbt platform, dbt v2, and recent v1 releases, with a plugin path for older v1; works with external orchestrators once authenticated.",
+        "winner": "tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "No account or managed service required for self-hosted setups",
+        "Deterministic selection from artifacts, auditable in any CI system",
+        "Pays back immediately on large DAGs with small pull requests",
+        "Failure blast radius stays inside CI sandbox schemas"
+      ],
+      "toolB": [
+        "Avoids rebuilds in development and production, not only in CI",
+        "Freshness-aware reuse with per-model `lag_tolerance` against SLAs",
+        "Removes manual manifest and `build_after` bookkeeping",
+        "Works across platform, self-hosted, and external orchestrators"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Artifact hygiene is entirely the team's responsibility",
+        "Deferral mixes production and development data in validation runs",
+        "No savings on production schedules rebuilding unchanged nodes",
+        "Stale baselines under high merge volume distort selection"
+      ],
+      "toolB": [
+        "Account, trial, and usage terms enter every environment",
+        "Lag tolerance misconfiguration can serve stale production data",
+        "Selector discipline still matters for usage counting",
+        "Allowance and billing terms must be tracked as they evolve"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Does dbt State replace Slim CI?",
+        "answer": "No. Slim CI decides which nodes a pull request must validate by comparing code against a production manifest. dbt State decides whether selected nodes need rebuilding based on logic and data freshness. A pull request can use Slim CI selection while State avoids rebuilding unchanged nodes inside that selection, and dbt guidance still recommends selectors in development with State enabled."
+      },
+      {
+        "question": "What does `state:modified+` actually select?",
+        "answer": "Nodes whose definitions differ from the comparison manifest, including new nodes and changes to model logic, configuration, access, versions, and related attributes, plus all downstream children of those nodes. Combined with `--defer` and `--state`, unselected parents resolve to production relations instead of being rebuilt in the CI sandbox."
+      },
+      {
+        "question": "How does `lag_tolerance` differ from the old `build_after`?",
+        "answer": "State-aware orchestration used `freshness.build_after` compared against a model's last successful execution. dbt State uses `state.lag_tolerance`, defaulting to 45 minutes, compared against underlying data freshness, and propagates freshness through the DAG including views. Migration guidance maps existing `build_after` settings into the new `state` configuration block."
+      },
+      {
+        "question": "Is a dbt account required for dbt State locally?",
+        "answer": "Yes. dbt State authenticates against a dbt account even for local runs, CI pipelines, and external orchestrators, with a trial flow described in the setup documentation. Slim CI in a self-hosted setup needs no account, only stored production artifacts, which is one reason it is usually adopted first."
+      },
+      {
+        "question": "Can ephemeral models be deferred in Slim CI?",
+        "answer": "Ephemeral models have no production relation to defer to, because they compile into downstream queries as common table expressions. They build as part of the consuming node's query during the run. Selection and deferral planning should account for ephemeral-heavy subgraphs when estimating CI savings."
+      },
+      {
+        "question": "What should lag tolerance be set to in production?",
+        "answer": "At or below the freshness SLA promised to consumers of each model, expressed per environment or model rather than one global value. dbt documentation suggests patterns such as hours in production and days in development, and the platform offers recommendations from build history, but the SLA decision belongs to the data product owner."
+      },
+      {
+        "question": "How should savings be measured honestly?",
+        "answer": "Track warehouse credits and run duration per merged pull request and per production run before and after each change, separately for Slim CI and dbt State. Selection size, deferral rate, reuse rate, and stale-data incidents belong in the same report, so compute savings are never claimed while freshness silently degrades."
+      }
+    ],
+    "finalVerdict": "Slim CI and dbt State solve adjacent problems, and the strongest position uses each where its decision belongs. Manifest-based selection keeps pull-request validation proportional to the change, with no account and a contained failure radius. State-based reuse keeps development and production from rebuilding nodes whose logic and data have not moved beyond an explicit tolerance. Adopting State without Slim CI leaves oversized validation runs; adopting Slim CI without State leaves production schedules rebuilding unchanged marts.\n\n| Situation | Recommended mechanism | Reason |\n| --- | --- | --- |\n| Large DAG, expensive pull-request builds | Slim CI with `state:modified+` and deferral | Validation cost scales with change size, not DAG size |\n| Production schedule rebuilds unchanged marts | dbt State with SLA-bound `lag_tolerance` | Freshness-aware reuse skips work Slim CI never touches |\n| Developers rebuild upstream chains locally | dbt State in development targets | Reuse and cloning shorten iteration without sandbox copies |\n| No account or billing process available yet | Slim CI first | Artifact-based, deterministic, no managed service needed |\n| High merge volume, moving production baseline | Slim CI plus manifest discipline, then State trial | Selection trust must be restored before reuse decisions |\n\nChoose Slim CI if:\n- Pull-request validation cost is the immediate pain\n- Self-hosted CI must stay account-free and deterministic\n- Artifact storage and refresh can be owned reliably\n\nChoose dbt State if:\n- Production and development rebuilds of unchanged nodes dominate spend\n- Freshness SLAs can be expressed as explicit lag tolerances\n- Account, token, and usage governance are acceptable operational costs\n\nRun both when the DAG is large enough that validation scope and rebuild avoidance each pay for their own operational overhead.",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+      "dbt-vs-sqlmesh"
+    ],
+    "relatedTerms": [
+      "dbt-state",
+      "dbt",
+      "dbt-mesh",
+      "dbt-fusion"
+    ],
+    "relatedHowto": [
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-defer-to-production-in-dbt-development",
+      "how-to-use-graph-selectors-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-slim-ci-snowflake-credit-maths",
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "dbt-airflow-cicd-testing-models-dags-before-merge"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against official dbt deferral, dbt State setup, migration, and configuration documentation; trial, allowance, and billing terms change and should be rechecked on the linked pages before budgeting.",
+    "sources": [
+      {
+        "title": "Defer",
+        "url": "https://docs.getdbt.com/reference/node-selection/defer"
+      },
+      {
+        "title": "Setting up dbt State",
+        "url": "https://docs.getdbt.com/docs/deploy/dbt-state-setup"
+      },
+      {
+        "title": "Migrating from state-aware orchestration to dbt State",
+        "url": "https://docs.getdbt.com/docs/deploy/dbt-state-migration"
+      },
+      {
+        "title": "dbt State configurations",
+        "url": "https://docs.getdbt.com/reference/resource-configs/dbt-state-configs"
+      }
+    ]
   }
 ]
