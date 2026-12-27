@@ -22,6 +22,9 @@ const SECTIONS = [
   { name: 'Reference', href: '/reference' },
   { name: 'Cheat sheets', href: '/cheatsheets' },
   { name: 'Free tools', href: '/tools' },
+  // W3 (27 Dec 2026): DE agent skills on Stackpile. External, first-party
+  // (follow, consistent with guestLinkPolicy). No count in footer copy.
+  { name: 'DE Agent Skills', href: 'https://stackpile.dev/skills', external: true },
   { name: 'Data Stack Weekly', href: '/weekly' },
   { name: 'Interview prep', href: '/interview-prep' },
   { name: 'Practice tests', href: '/practice' },
@@ -154,9 +157,16 @@ const Footer = () => (
           <Column title="Sections" className="order-2 border-t border-paper-500 pt-3 lg:order-none lg:border-t-0 lg:pt-0">
             {SECTIONS.map((l) => (
               <li key={l.href}>
-                <Link to={l.href} className={colLink}>
-                  <span className="group-hover:underline underline-offset-4">{l.name}</span>
-                </Link>
+                {l.external ? (
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className={colLink}>
+                    <span className="group-hover:underline underline-offset-4">{l.name}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link to={l.href} className={colLink}>
+                    <span className="group-hover:underline underline-offset-4">{l.name}</span>
+                  </Link>
+                )}
               </li>
             ))}
           </Column>

@@ -353,6 +353,32 @@ const HomePage = () => {
                 </Link>
               ))}
             </div>
+            {/* DE agent skills cross-link (W3, 27 Dec 2026): full-width
+                pill under the 4-tool grid so the 2x2 mobile / 4-col
+                desktop symmetry and Articles-first order stay untouched.
+                First Stackpile mention on the homepage — no duplication.
+                Copy is honest: SKILL.md files to copy into an agent;
+                no tested-install claim for any specific agent. */}
+            <a
+              href="https://stackpile.dev/skills"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-deh-reveal
+              className="group mt-4 flex min-h-11 flex-col gap-1.5 rounded-2xl border border-dashed border-rust-300 bg-paper-50 p-4 transition-colors hover:border-rust-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+            >
+              <span className="kicker shrink-0">Agent skills · Stackpile</span>
+              <span className="min-w-0">
+                <span className="block font-serif text-[18px] font-semibold leading-snug text-ink group-hover:text-rust-600 sm:text-[20px]">
+                  60 DE agent skills, installable SKILL.md
+                </span>
+                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-muted">
+                  Data-engineering workflows as SKILL.md files — copy one into your agent and let it run the playbook.
+                </span>
+              </span>
+              <span className="shrink-0 text-[13px] font-bold text-rust-600 sm:ml-auto">
+                Browse skills →
+              </span>
+            </a>
             <p className="mt-4 text-[15px] leading-relaxed text-ink-body">
               Keep the reference open:{' '}
               {hubCrossLinks().home.map((sheet, i, arr) => (

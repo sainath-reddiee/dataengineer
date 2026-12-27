@@ -1021,6 +1021,38 @@ export default function ToolsHubPage() {
             className="mb-0 mt-14"
           />
 
+          {/* DE agent skills cross-link (W3, 27 Dec 2026): sits directly
+              above the existing generic Stackpile card so the two read as
+              one family — skills for agents first, generic file tools
+              second. Same dashed-card language, rust border to tell them
+              apart. Honest copy: SKILL.md files to copy into an agent;
+              no tested-install claim for any specific agent. */}
+          <section
+            className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-rust-300 bg-paper-50 p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
+            aria-label="DE agent skills on Stackpile"
+          >
+            <div className="font-serif text-2xl font-bold text-ink">
+              Stack<span className="text-rust-500">pile</span>
+              <span className="mt-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500">Agent skills</span>
+            </div>
+            <div>
+              <h2 className="font-serif text-[23px] font-semibold text-ink">Prefer your agent to run it? 60 DE skills</h2>
+              <p className="mt-1.5 max-w-xl text-[14.5px] leading-relaxed text-ink-muted">
+                Data-engineering workflows as installable SKILL.md files — copy one into
+                your agent instead of running each step by hand.
+              </p>
+            </div>
+            <a
+              href="https://stackpile.dev/skills"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-ink bg-paper-50 px-5 py-3 text-[15px] font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:ml-auto lg:self-center"
+            >
+              Browse DE agent skills
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </section>
+
           <section
             className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-paper-600 bg-paper-50 p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
             aria-label="Stackpile"

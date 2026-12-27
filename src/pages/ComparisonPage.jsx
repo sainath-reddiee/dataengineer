@@ -39,6 +39,7 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { DarkNewsletterBlock } from '@/components/hybrid';
+import SkillGuideCard from '@/components/SkillGuideCard';
 import { buildTechArticleSchema, normalizeSources } from '@/lib/pseo/pageMeta';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
@@ -721,9 +722,13 @@ const ComparisonPage = () => {
                             </div>
                         </aside>
 
-                        {/* The one dark Weekly block — very end, after related */}
+                        {/* Skill card (verified pairs only), then the one
+                            dark Weekly block — very end, after related */}
                         <div className="order-4 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0">
-                            <DarkNewsletterBlock source="comparison_detail" />
+                            <SkillGuideCard path={`/compare/${slug}/`} className="mb-10" />
+                            <div>
+                                <DarkNewsletterBlock source="comparison_detail" />
+                            </div>
                         </div>
                     </div>
                 </div>

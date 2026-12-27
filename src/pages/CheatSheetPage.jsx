@@ -42,6 +42,7 @@ import {
 } from '@/data/cheatsheetData';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { DarkNewsletterBlock } from '@/components/hybrid';
+import SkillGuideCard from '@/components/SkillGuideCard';
 import relatedBySheet from '@/data/interview/relatedBySheet.json';
 import { ADSENSE_REVIEW_MODE, isReviewAllowlistedCheatsheet } from '@/data/adsenseQualityGate';
 import { cheatsheetTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
@@ -867,9 +868,13 @@ export default function CheatSheetPage() {
               </div>
             </aside>
 
-            {/* The one dark Weekly block — very end, after related */}
+            {/* Skill card (verified pairs only), then the one dark
+                Weekly block — very end, after related */}
             <div className="order-5 mt-10 min-w-0 lg:col-span-2 lg:row-start-3 lg:mt-0" data-story="rise">
-              <DarkNewsletterBlock source="cheatsheet_detail" />
+              <SkillGuideCard path={`/cheatsheets/${sheet.slug}/`} className="mb-10" />
+              <div>
+                <DarkNewsletterBlock source="cheatsheet_detail" />
+              </div>
             </div>
           </div>
         </div>

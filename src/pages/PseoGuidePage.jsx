@@ -7,6 +7,7 @@ import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { groupLinks } from '@/lib/pseo/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import SkillGuideCard from '@/components/SkillGuideCard';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { loadFacetMap, facetOptions, facetLabel, matchesQuery, paramList, withParam, toggleParam, passesFacet, FIX_TIME_ORDER } from '@/lib/pseo/facetTags';
 import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor, fitLongTitle } from '@/lib/pseo/pageMeta';
@@ -1159,9 +1160,13 @@ export const PseoGuidePage = ({ kind }) => {
                 <h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">Same topic, other dialects</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">{sameTopic.map((g) => <li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{facetMap?.get(g.slug)?.platformLabel || platformLabel(g.platform)}</Link></li>)}</ul>
               </section>); })()}
-          {/* The one newsletter block, at the end of the content column */}
+          {/* "Run this with your agent" skill card (verified pairs only,
+              renders nothing otherwise), then the one newsletter block. */}
           <div className="order-5 mt-14 min-w-0 lg:col-span-2 lg:mt-2">
-            <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
+            <SkillGuideCard path={`/${kind}/${slug}/`} className="mb-10" />
+            <div>
+              <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
+            </div>
           </div>
         </div>
       </div>

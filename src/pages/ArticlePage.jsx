@@ -86,6 +86,10 @@ const NextStepLadder = React.lazy(() => import('@/components/NextStepLadder'));
 // SSG generator emits the same links in static HTML, so crawl equity
 // does not depend on this chunk; it is prefetched on article mount.
 const ArticleToolDeepLinks = React.lazy(() => import('@/components/ArticleToolDeepLinks'));
+// "Run this with your agent" skill card (27 Dec 2026): data-driven, renders
+// only on guides with a verified Stackpile skill; SSG twin is injected
+// before the newsletter aside. Lazy like its neighbours.
+const SkillGuideCard = React.lazy(() => import('@/components/SkillGuideCard'));
 
 const ArticleSkeleton = () => (
   <div className="container mx-auto max-w-4xl px-6 py-8">
@@ -1751,6 +1755,9 @@ const ArticlePage = () => {
             </div>
 
             <div className="mx-auto mt-10 max-w-2xl lg:max-w-[784px]">
+              <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
+                <SkillGuideCard path={`/articles/${slug}/`} className="mx-auto mb-10" />
+              </Suspense></SilentBoundary>
               <SilentBoundary label="article-enhancement"><Suspense fallback={null}>
                 <DarkNewsletterBlock source="article_detail" />
               </Suspense></SilentBoundary>
