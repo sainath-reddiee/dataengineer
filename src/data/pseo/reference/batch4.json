@@ -9935,5 +9935,1005 @@
       "snowflake-create-semantic-view-reference",
       "snowflake-account-usage-views-reference"
     ]
+  },
+  {
+    "slug": "dbt-node-selection-syntax-reference",
+    "title": "dbt Node Selection Syntax Reference: Methods, Graph and Set Operators, state and result",
+    "task": "dbt node selection syntax reference",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "dbt selection combines a method (`method:value`), graph operators (`+`, `@`) and set operators: a space is a union, a comma with no spaces is an intersection, and `--exclude` subtracts. Preview every non-trivial selector with `dbt list` before running it, because selection resolves first and the command then drops resource types it does not execute.",
+    "intro": "Selection is the contract between an invocation and the DAG. `dbt build --select tag:nightly` and `dbt build --select \"tag:nightly,config.materialized:incremental\"` look similar, yet the second is an intersection that can quietly select far fewer nodes than intended.\n\nThis reference covers the current method list on docs.getdbt.com, graph expansion, union and intersection, YAML selectors through the `selector:` method (dbt v1.12 and later), and the two stateful families, `state:` and `result:`, which need artifacts from an earlier invocation. Resolution order matters throughout: methods match a set, graph operators expand that set along DAG edges, set operators combine the expanded sets, `--exclude` subtracts, and finally the command keeps only the resource types it acts on. A selector can therefore be correct for `dbt list` and still build nothing under `dbt run` if it matched only tests or exposures.",
+    "steps": [
+      {
+        "title": "Method syntax and the implicit methods",
+        "body": "Every explicit selector has the form `method:value`. Omitting the method is allowed, and dbt then treats the value as a `path`, `file` or `fqn` match, which is convenient interactively and ambiguous in committed job definitions. `dbt run --select fct_orders`, `dbt run --select file:fct_orders.sql` and `dbt run --select fqn:analytics.marts.fct_orders` can all reach the same model, but only the explicit forms survive a rename or a second package with the same model name. Many methods accept Unix-style wildcards: `*` matches any run of characters, `?` one character, and bracket expressions such as `[abc]` or `[a-z]` one character from a set, so `package:*_source` and `*.folder_name.*` are valid patterns."
+      },
+      {
+        "title": "Identity methods: path, file, fqn, package, resource_type",
+        "body": "`path:` selects models, sources or functions defined at or under a directory or file, for example `path:models/staging/github`. `file:` selects a model or function by filename including the `.sql` extension. `fqn:` uses the fully qualified name printed by `dbt list`: project, subdirectories and file name joined with periods. `package:` selects nodes from an installed package, and `package:this` pins selection to the root project, which prevents a package model with a familiar name from joining a production run. `resource_type:` selects one node type such as `model`, `test`, `source`, `exposure` or `function`; it mirrors the `--resource-type` flag available on `dbt build`, `dbt test`, `dbt clone` and `dbt list`."
+      },
+      {
+        "title": "Property methods: tag, config, group, access, version",
+        "body": "`tag:nightly` matches nodes carrying that tag. `config.` reaches into node configuration, including nested dictionaries, list membership and booleans: `config.materialized:incremental`, `config.schema:audit`, `config.unique_key:column_a`, `config.grants.select:reporter`, `config.meta.contains_pii:true` and `config.transient:true` are all documented forms. Governance properties have dedicated methods: `group:finance` selects models in a group, `access:public`, `access:private` and `access:protected` select by model access, and `version:latest`, `version:prerelease`, `version:old` and `version:none` partition versioned and unversioned models relative to `latest_version`."
+      },
+      {
+        "title": "Dependency methods: source, exposure, metric, semantic_model, saved_query",
+        "body": "Several methods select a node whose useful set is its parents, so they are normally paired with a leading `+`. `source:snowplow+` selects models downstream of every Snowplow source, and `source:snowplow.events+` narrows that to one source table. `+exposure:weekly_kpis` selects everything feeding that exposure, and `+exposure:*` covers all exposures; adding `--resource-type source` lists only the source tables in that ancestry. The same pattern applies to `+metric:weekly_active_users`, `+semantic_model:orders` and `+saved_query:orders_saved_query`."
+      },
+      {
+        "title": "Graph operators: +, quantified depth and @",
+        "body": "A leading `+` adds ancestors, a trailing `+` adds descendants, and `+model+` adds both. Quantifying the operator limits edge distance: `2+fct_orders` reaches two levels upstream, `fct_orders+1` one level downstream, and `1+result:fail+` reaches the model behind a failed test plus its downstream. The `@` operator goes only at the front and selects the node, all of its descendants, and all ancestors of those descendants. Use `@` when the environment may not already contain upstream relations, and plain `+` when deferral or an existing production schema supplies them."
+      },
+      {
+        "title": "Set operators, exclude and YAML selectors",
+        "body": "Within one `--select` value, space-separated arguments form a union (OR) and comma-separated arguments with no spaces form an intersection (AND). `dbt build --select 'selector:staging selector:nightly'` runs either set; `dbt build --select 'selector:staging,selector:nightly'` runs only the overlap. `--exclude` subtracts its resolved set after selection. Named YAML selectors in `selectors.yml` can be composed from dbt v1.12 with the `selector:` method inside `--select` or `--exclude`, including graph operators such as `1+selector:staging`. The legacy `--selector` flag still works alone, but combined with `--select` or `--exclude` it wins and the other flags are ignored, with a warning from v1.12; migrate such commands to `selector:` instead of debugging silent flag loss."
+      },
+      {
+        "title": "Stateful methods: state, result and source_status",
+        "body": "`state:` compares the project against a previous manifest supplied with `--state` or the `DBT_ENGINE_STATE` environment variable. `state:new` matches nodes with no matching `unique_id` in that manifest, `state:modified` matches new plus changed nodes, and `state:old` and `state:unmodified` are the inverses. Subselectors narrow `modified`: `.body` for SQL or seed content, `.configs` for config changes excluding `database`, `schema`, `alias`, `tags` and `meta`, `.relation` for those identity fields, `.persisted_descriptions`, `.macros` for upstream macro changes, and `.contract` for column name and `data_type` changes. Tags and meta alone never trigger `state:modified`. `result:error` and `result:fail` read `run_results.json` from a prior `run`, `test`, `build` or `seed` in the state directory, while `source_status:fresher+` reads `sources.json` after `dbt source freshness`. Keep the state manifest outside `target/`, or parsing overwrites the very file being compared."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Intersection, union and graph expansion in one command",
+        "code": "dbt list --select \"tag:nightly,config.materialized:incremental\"\ndbt build --select \"@fct_orders\" --exclude \"tag:slow\"\ndbt build --select \"state:modified+\" --state state/prod --defer",
+        "explanation": "The first line previews the nightly incremental overlap without executing anything. The second builds the full ancestry needed by downstream consumers of `fct_orders`, minus slow-tagged nodes. The third is the slim-CI shape: changed nodes and their downstream, resolved against a saved production manifest kept outside `target/`."
+      },
+      {
+        "language": "bash",
+        "title": "Governance and dependency selectors",
+        "code": "dbt list --select \"access:public,version:latest\"\ndbt build --select \"+exposure:weekly_kpis\"\ndbt test --select \"1+result:fail+\" --state state/last-run",
+        "explanation": "Public latest-version models form the publishable surface of a governed project. The exposure selector rebuilds exactly what a dashboard depends on. The result selector reruns models behind failed tests together with their downstream, which `result:fail+` alone cannot do because tests have no downstream nodes."
+      },
+      {
+        "language": "yaml",
+        "title": "Named selector composed through selector:",
+        "code": "# selectors.yml\nselectors:\n  - name: nightly_marts\n    definition: \"tag:nightly,path:models/marts\"\n# then: dbt build --select 'selector:nightly_marts selector:finance'",
+        "explanation": "YAML selectors give a reviewed name to a set that several jobs share. From dbt v1.12 the `selector:` method composes that name with other methods and set operators, replacing the legacy `--selector` flag whenever combination is needed."
+      }
+    ],
+    "pitfalls": [
+      "Writing a space after a comma turns an intersection into a union; `tag:a, tag:b` selects far more than `tag:a,tag:b`.",
+      "Unquoted `*` and `+` are expanded by the shell before dbt sees them, producing selectors that fail only in some terminals and CI images.",
+      "`result:fail+` returns the failed test alone, because tests have no downstream; reaching the model needs `1+result:fail`.",
+      "Pointing `--state` at `target/` lets parsing overwrite `manifest.json`, after which state comparison compares the project against itself.",
+      "Selecting only tests or exposures and running `dbt run` executes nothing, because the command drops resource types it does not build.",
+      "Relying on implicit path or fqn matching in scheduled jobs breaks silently when a package ships a model with the same name."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between a space and a comma in --select?",
+        "answer": "A space is a union: nodes matching either argument are selected. A comma with no surrounding spaces is an intersection: a node must match every comma-separated argument. `tag:nightly tag:finance` runs both sets, while `tag:nightly,tag:finance` runs only models carrying both tags. Preview ambiguous expressions with `dbt list` before executing them."
+      },
+      {
+        "question": "When should @ replace + in a selector?",
+        "answer": "Use `@model` when descendants must actually build in an environment that may lack their other parents. It selects the model, its descendants, and every ancestor of those descendants. Plain `model+` assumes sibling upstream relations already exist or are deferred to production. Fresh CI schemas usually need `@`; deferred slim CI usually does not."
+      },
+      {
+        "question": "Which selectors require artifacts from an earlier run?",
+        "answer": "`state:` needs a comparison `manifest.json`, `result:` needs `run_results.json` from a prior run, test, build or seed, and `source_status:` needs `sources.json` from `dbt source freshness`. All three read from the directory given by `--state` or `DBT_ENGINE_STATE`. Without those artifacts the selector has nothing to compare against."
+      },
+      {
+        "question": "Does changing a tag or meta value make a node state:modified?",
+        "answer": "No. dbt treats `tags` and `meta` as metadata-only at resource and column level, so editing them does not trigger `state:modified`. Config changes that can affect materialization do count, as do body, relation, macro and contract changes. Descriptions count only when `persist_docs` is enabled at the relevant level."
+      },
+      {
+        "question": "How are YAML selectors combined with other selectors?",
+        "answer": "From dbt v1.12, reference the named selector with the `selector:` method inside `--select` or `--exclude`, for example `selector:staging,tag:nightly` for an intersection or `1+selector:staging` for graph expansion. The legacy `--selector` flag ignores `--select` and `--exclude` when combined, so it cannot express composition."
+      },
+      {
+        "question": "Why did a correct selector build nothing?",
+        "answer": "Selection resolves across all resource types, then the command discards types it does not execute. A test-only selection under `dbt run`, or an exposure-only selection without a leading `+`, leaves nothing to build. `dbt list` with the same selector shows the matched set, and `--resource-type` narrows the preview to what the command will keep."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-state-selection-defer-slim-ci-advanced",
+      "dbt-slim-ci-snowflake-credit-maths"
+    ],
+    "relatedGlossary": [
+      "dbt-state",
+      "dbt-mesh"
+    ],
+    "relatedComparisons": [
+      "dbt-slim-ci-vs-dbt-state"
+    ],
+    "relatedHowto": [
+      "how-to-use-graph-selectors-in-dbt",
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-what-counts-as-modified-state-selection-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-selection-criterion-does-not-match-any-enabled-nodes",
+      "dbt-state-manifest-previous-state-not-found",
+      "dbt-defer-silently-does-nothing-missing-manifest-error"
+    ],
+    "relatedReference": [
+      "dbt-model-properties-versions-access-contract-reference",
+      "dbt-exposure-properties-reference"
+    ],
+    "keywords": [
+      "dbt node selection",
+      "dbt selector syntax",
+      "state:modified",
+      "result:error",
+      "graph operators",
+      "selector method",
+      "config selector"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-incremental-strategy-by-adapter-reference",
+    "title": "dbt Incremental Strategy by Adapter Reference: append, merge, delete+insert, insert_overwrite, microbatch",
+    "task": "dbt incremental strategy by adapter",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "Five built-in strategies decide how an incremental batch enters the target table: `append` inserts blindly, `merge` upserts on `unique_key`, `delete+insert` replaces matching keys, `insert_overwrite` replaces whole partitions, and `microbatch` replaces time windows. Support is adapter-specific; Snowflake and Databricks support all five, BigQuery supports `merge`, `insert_overwrite` and `microbatch` only.",
+    "intro": "An incremental model has two separate decisions that are often conflated. The `is_incremental()` filter decides which rows the SELECT returns on a given run; `incremental_strategy` decides what dbt does with that batch once it exists.\n\nThis reference states the behaviour of each built-in strategy and the adapter support table published on docs.getdbt.com for dbt v2 and the v1 Latest release track. That scope matters: a strategy listed for an adapter may be unavailable on the v1 Compatible track until the feature reaches it, and community adapters maintain their own support. Strategy names are exact strings in config, including the plus sign in `delete+insert`, and each maps to a macro named `get_incremental_<strategy>_sql`, which is also the extension point for custom strategies.",
+    "steps": [
+      {
+        "title": "append: insert without matching",
+        "body": "`append` inserts the batch into the target without updating or deleting existing rows and without checking for duplicates. It is the cheapest strategy and the correct one for genuinely immutable event streams where the source never resends a row and the incremental filter never re-reads a window. Its failure mode is silent duplication: rerunning the same window, widening a lookback, or receiving a corrected file inserts the same records again, and no `unique_key` rescues the table because append ignores matching entirely. Choose it only when idempotency is guaranteed upstream or duplicates are handled by a downstream deduplication model."
+      },
+      {
+        "title": "merge: upsert on unique_key",
+        "body": "`merge` inserts batch rows whose `unique_key` is absent from the target and updates rows whose key already exists, overwriting matched rows entirely by default. The key may be one column or a list composing a composite key. Two refinements control partial updates: `merge_update_columns` restricts updates to the named columns, and `merge_exclude_columns` updates everything except the named columns, which protects columns such as `created_at` from being restated on every run. Without a `unique_key`, merge behaves like append, a configuration that reads as safe and is not. Merge is idempotent per key and handles late corrections well, but on large tables it can scan much of the destination to find matches; `incremental_predicates` limits that scan with raw SQL expressions using the `DBT_INTERNAL_DEST` and `DBT_INTERNAL_SOURCE` aliases for target and batch."
+      },
+      {
+        "title": "delete+insert: replace matching keys in two statements",
+        "body": "`delete+insert` deletes every target row whose `unique_key` appears in the batch, then inserts the whole batch. The visible result resembles merge, but the mechanics differ in ways that matter. Replacement is total rather than column-wise, so it suits batches that are the complete new state of each key. It also tolerates a key that is not truly unique in the target, where merge semantics would be ambiguous, and it remains available on adapters where merge is unsupported or expensive. Like merge, it overwrites history rather than tracking it; slowly changing dimension history belongs in a snapshot, not in either strategy."
+      },
+      {
+        "title": "insert_overwrite: replace partitions, not rows",
+        "body": "`insert_overwrite` replaces entire partitions present in the batch instead of matching individual rows. Granularity is therefore the partition, and the batch must contain the complete intended content of every partition it touches; a partial batch deletes the rest of that partition. That makes the strategy excellent for date-partitioned facts refreshed by day, where recomputing one day wholesale is cheaper and more correct than merging millions of row keys, and dangerous for sparse correction feeds that touch one row in a partition. Partition configuration is adapter-specific, so the exact config keys belong to the adapter page rather than to portable model code."
+      },
+      {
+        "title": "microbatch: replace time windows in batches",
+        "body": "`microbatch`, available from dbt v1.9, splits an incremental run into time-based batches driven by a configured `event_time` column, with `batch_size`, `begin` and lookback settings controlling window size, start and reprocessing of recent windows. Each batch replaces its time slice, which makes reruns and backfills of a single window idempotent and lets large time-series models process in parallel, resilient units instead of one long statement. The requirements are strict: upstream models need usable `event_time` metadata or dbt falls back to wider scans, and the model SQL must be correct when restricted to one window. Microbatch is a strategy, not a materialization, so it composes with the usual incremental config surface. It rewards event-time discipline and punishes models whose output for a day depends on rows outside that day."
+      },
+      {
+        "title": "Adapter support table (dbt v2 / v1 Latest)",
+        "body": "The documented support matrix is: dbt-postgres, dbt-redshift, dbt-trino, dbt-fabric, dbt-teradata and dbt-duckdb support `append`, `merge`, `delete+insert` and `microbatch` but not `insert_overwrite`. dbt-bigquery supports `merge`, `insert_overwrite` and `microbatch`, with neither `append` nor `delete+insert`. dbt-spark and dbt-athena support `append`, `merge`, `insert_overwrite` and `microbatch` without `delete+insert`. dbt-databricks and dbt-snowflake support all five. dbt-clickhouse supports `append`, `delete+insert` and `insert_overwrite`, without `merge` or `microbatch`."
+      },
+      {
+        "title": "Choosing and configuring a strategy explicitly",
+        "body": "Set `incremental_strategy` explicitly on any model whose correctness depends on it, either in the model config block or for a subtree in `dbt_project.yml` with `+incremental_strategy`. Match the strategy to the data contract: immutable append-only feeds take `append`; keyed current-state tables take `merge` or `delete+insert`; partition-complete daily recomputation takes `insert_overwrite`; large event-time series with backfill needs take `microbatch`. Custom strategies are defined by a macro named `get_incremental_<name>_sql` receiving target relation, temp relation, unique key, destination columns and predicates, but custom strategies are not supported on the BigQuery and Spark adapters, and dbt does not validate a custom name beyond looking for that macro."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Merge with protected columns and a scan-limiting predicate",
+        "code": "{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    merge_exclude_columns=['created_at'],\n    incremental_predicates=[\n      \"DBT_INTERNAL_DEST.ordered_at > dateadd(day, -7, current_date)\"]\n) }}",
+        "explanation": "Matched orders update every column except `created_at`. The predicate limits how much of the existing table the MERGE scans, using the documented destination alias; the model body still needs its own `is_incremental()` filter to limit the incoming batch."
+      },
+      {
+        "language": "yaml",
+        "title": "Strategy set for a model subtree in dbt_project.yml",
+        "code": "models:\n  analytics:\n    marts:\n      +materialized: incremental\n      +incremental_strategy: delete+insert",
+        "explanation": "Project-level config keeps a folder consistent, but a model that needs different semantics should override the strategy in its own config block where reviewers will see it. The plus sign in `delete+insert` is part of the exact strategy name."
+      },
+      {
+        "language": "sql",
+        "title": "Microbatch window configuration",
+        "code": "{{ config(\n    materialized='incremental',\n    incremental_strategy='microbatch',\n    event_time='ordered_at',\n    batch_size='day',\n    begin='2026-01-01',\n    lookback=2\n) }}",
+        "explanation": "Each daily window is replaced independently, and the lookback reprocesses recent windows so late data lands without a full refresh. Upstream models must expose event-time information, or each batch risks scanning far more than its window."
+      }
+    ],
+    "pitfalls": [
+      "`merge` without `unique_key` behaves like `append`, so the config looks protective while duplicates accumulate.",
+      "`append` plus a widened lookback window duplicates every re-read row; nothing in the strategy detects the overlap.",
+      "An `insert_overwrite` batch that contains only changed rows deletes the unchanged remainder of every partition it touches.",
+      "Assuming strategy portability across warehouses: `delete+insert` is absent on BigQuery, `insert_overwrite` is absent on Postgres and Redshift.",
+      "Microbatch models whose SQL aggregates across window boundaries produce different results per batch than in a full refresh.",
+      "Custom incremental strategies do not work on the BigQuery and Spark adapters, regardless of macro correctness."
+    ],
+    "faqs": [
+      {
+        "question": "Which adapters support all five incremental strategies?",
+        "answer": "On the documented dbt v2 and v1 Latest matrix, dbt-snowflake and dbt-databricks support `append`, `merge`, `delete+insert`, `insert_overwrite` and `microbatch`. Every other listed adapter misses at least one: BigQuery lacks `append` and `delete+insert`, Postgres and Redshift lack `insert_overwrite`, and ClickHouse lacks `merge` and `microbatch`."
+      },
+      {
+        "question": "What is the practical difference between merge and delete+insert?",
+        "answer": "Merge updates matched rows in place, optionally restricting which columns change through `merge_update_columns` or `merge_exclude_columns`. Delete+insert removes every target row whose key appears in the batch and inserts the batch wholesale. Merge suits partial column updates; delete+insert suits complete row replacement and keys that are not unique in the target."
+      },
+      {
+        "question": "Does microbatch replace the incremental filter?",
+        "answer": "No. Microbatch changes how dbt executes the run, splitting it into event-time windows that each replace their slice. The model still needs correct window-scoped SQL and upstream `event_time` metadata. A model whose daily output depends on rows outside that day will not produce full-refresh-equivalent results under microbatch."
+      },
+      {
+        "question": "Why did an append model duplicate rows after a rerun?",
+        "answer": "Append inserts the batch without checking existing keys. Rerunning the same window, or widening a lookback so the filter re-reads processed rows, inserts those rows again. Idempotency has to come from the source, the filter, or a different strategy such as merge on a stable `unique_key`."
+      },
+      {
+        "question": "Can a custom incremental strategy be defined?",
+        "answer": "Yes, by writing a macro named `get_incremental_<strategy>_sql` and referencing that strategy name in config; dbt passes the target relation, temp relation, unique key, destination columns and predicates. Custom strategies are not supported on BigQuery and Spark, and dbt raises an error only when the macro cannot be found."
+      },
+      {
+        "question": "Should incremental_strategy be left to the adapter default?",
+        "answer": "Explicit configuration is safer. Defaults differ by adapter, so a model migrated between warehouses can change write semantics without any code diff. Setting the strategy in the model config, or for a subtree with `+incremental_strategy` in `dbt_project.yml`, makes the intended behaviour reviewable and portable where support allows."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
+    ],
+    "relatedGlossary": [
+      "dbt-microbatch",
+      "dbt"
+    ],
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-configure-incremental-merge-models-in-dbt",
+      "how-to-use-microbatch-incremental-models-in-dbt",
+      "how-to-change-unique-key-live-incremental-model-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-incremental-unique-key-duplicate-error",
+      "dbt-microbatch-full-scan-upstream-event-time-error"
+    ],
+    "relatedReference": [
+      "dbt-on-schema-change-reference",
+      "dbt-snapshot-config-reference"
+    ],
+    "keywords": [
+      "dbt incremental_strategy",
+      "merge delete+insert",
+      "insert_overwrite",
+      "microbatch",
+      "unique_key",
+      "adapter support",
+      "incremental_predicates"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-on-schema-change-reference",
+    "title": "dbt on_schema_change Reference: ignore, fail, append_new_columns and sync_all_columns",
+    "task": "dbt on_schema_change behaviour",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "`on_schema_change` controls what an incremental model does when its SELECT columns diverge from the existing table. `ignore` (the default) leaves the table unchanged and drops new columns, `fail` errors, `append_new_columns` adds new columns without removing any, and `sync_all_columns` adds new columns, drops missing ones and applies data type changes. No setting backfills old rows.",
+    "intro": "Incremental models are the one materialization where the table already exists with yesterday's shape while the SELECT describes today's.\n\nThis reference states the four documented values, their behaviour for added, removed, renamed and retyped columns, and the limits that apply to all of them. Two limits deserve emphasis before the detail. First, none of the settings backfills values for existing rows; a newly added column is null for history until a full refresh or a manual update fills it. Second, tracking covers top-level columns only, so changes inside nested structures are outside its protection.",
+    "steps": [
+      {
+        "title": "ignore: the default that drops new columns",
+        "body": "With `ignore`, dbt does not alter the existing table. The insert uses the columns the table already has, so a column added to the SELECT is silently left out and the run reports success. A column removed from the SELECT is the opposite experience: the batch no longer supplies a column the table expects, and the run can fail at the warehouse. Ignore is therefore asymmetric — additive changes vanish quietly, subtractive changes break loudly. For evolving marts it converts a routine schema change into a delayed incident, because nothing in the run output announces that data was discarded."
+      },
+      {
+        "title": "fail: stop and let a person decide",
+        "body": "`fail` raises an error when source and target schemas diverge, before writing the batch. Nothing is added, dropped or silently discarded, and the stored table keeps its previous shape and rows. This is the right setting for regulated or contract-bound tables where a schema change is a reviewed event: the failure forces the change through whatever process governs full refreshes, downstream notifications and contract updates. Teams adopting `fail` should rehearse the recovery path — usually a deliberate `--full-refresh` in a controlled window — before the first 2 a.m. occurrence."
+      },
+      {
+        "title": "append_new_columns: additive change without deletion",
+        "body": "`append_new_columns` adds columns that appear in the SELECT to the existing table and never removes columns that disappear from the SELECT. Existing rows receive null in the new column; only newly inserted or merged rows carry values. This is the pragmatic default for most evolving incremental models, because additive change is the common case and the setting makes it work without a rebuild. The residue is deliberate: a renamed column produces both the old column, frozen with historical values, and the new column, null for history, which downstream consumers must be told about."
+      },
+      {
+        "title": "sync_all_columns: full reconciliation including drops and types",
+        "body": "`sync_all_columns` reconciles the table to the SELECT: new columns are added, missing columns are dropped with their stored values, and data type changes are applied — the documentation notes the setting is inclusive of type changes. That completeness is exactly its risk. A rename is indistinguishable from a drop plus an add, so historical values under the old name are destroyed and the new column starts null for old rows. A column accidentally removed from SQL is dropped from the table on the next run. Sync is appropriate when the model is cheaply rebuildable, the SELECT is the unquestioned source of truth, and column removal is a normal reviewed operation. It is also the documented remedy when platform type defaults shift under existing tables, as in the Snowflake string and binary size change discussed below."
+      },
+      {
+        "title": "Renames, type changes and nested columns",
+        "body": "No `on_schema_change` value understands a rename as a rename. Under `append_new_columns` both names coexist; under `sync_all_columns` the old column and its history are dropped; under `ignore` the new name is discarded; under `fail` the run stops. Preserving history through a rename requires a manual `ALTER TABLE ... RENAME COLUMN` or a full refresh, coordinated with the code change. Type widening, such as integer to bigint or a longer varchar, is applied by `sync_all_columns`; narrower or incompatible changes can still fail at the warehouse depending on platform rules. Nested column changes inside structs or variants are not tracked, because the config compares top-level columns only, so semi-structured schema evolution needs its own checks and tests."
+      },
+      {
+        "title": "Snowflake string and binary default size change",
+        "body": "dbt documentation flags that Snowflake planned to increase the default column size for string and binary data types in September 2026, which can make newly compiled batches disagree with existing incremental tables on column length. The documented responses are to use `on_schema_change='sync_all_columns'` so type differences reconcile, or to identify affected models first with a selector such as `dbt ls -s config.materialized:incremental,config.on_schema_change:sync_all_columns --resource-type model` and audit the rest. A periodic inventory of incremental models by their `on_schema_change` value, using the `config.` selector, is cheap insurance before any warehouse upgrade window."
+      },
+      {
+        "title": "Where to set it and how it interacts with full refresh",
+        "body": "The config can be set in a model `config()` block, in model YAML under `config:`, or for a subtree in `dbt_project.yml` with `+on_schema_change`. Project-level setting is how a team standardises on `append_new_columns` while allowing individual contract-bound models to override with `fail`. A `--full-refresh` bypasses the question entirely by rebuilding the table from the current SELECT, which is also the only built-in way to backfill a new column across history. Adapter support is not perfectly uniform: some community adapters document subsets, for example Vertica supports `ignore`, `fail` and `append_new_columns` but not `sync_all_columns`, so portable projects should confirm the value against the adapter page before standardising on it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Append-only schema evolution on an incremental model",
+        "code": "{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    on_schema_change='append_new_columns'\n) }}",
+        "explanation": "New columns reach the table on the next run and removed columns stay put. Historical rows hold null in any added column until a full refresh or manual update backfills them."
+      },
+      {
+        "language": "yaml",
+        "title": "Project-wide default with a stricter override",
+        "code": "# dbt_project.yml\nmodels:\n  analytics:\n    marts:\n      +on_schema_change: append_new_columns\n# models/marts/fct_revenue.yml\nmodels:\n  - name: fct_revenue\n    config:\n      on_schema_change: fail",
+        "explanation": "The subtree default keeps routine additive change flowing, while the revenue model stops the run on any divergence so a person reviews the schema change before data moves."
+      },
+      {
+        "language": "bash",
+        "title": "Auditing incremental models by schema-change behaviour",
+        "code": "dbt ls -s \"config.materialized:incremental,config.on_schema_change:ignore\" --resource-type model\ndbt ls -s \"config.materialized:incremental,config.on_schema_change:sync_all_columns\" --resource-type model",
+        "explanation": "The `config.` selector turns schema-change policy into an inventory. Models still on the `ignore` default are the ones that will silently drop the next added column; models on `sync_all_columns` are the ones that can drop stored data."
+      }
+    ],
+    "pitfalls": [
+      "Leaving the `ignore` default in place, then adding a column and watching a green run produce a table without it.",
+      "Expecting any setting to backfill historical rows; new columns are null for existing data until a full refresh.",
+      "Renaming a column under `sync_all_columns`, which drops the old column and its history instead of renaming it.",
+      "Treating nested struct or variant changes as covered; tracking is top-level columns only.",
+      "Standardising on `sync_all_columns` without checking adapter support, since some adapters do not implement it.",
+      "Letting `append_new_columns` accumulate dead columns for years with no periodic full refresh to clean the table."
+    ],
+    "faqs": [
+      {
+        "question": "What does on_schema_change do by default?",
+        "answer": "The default is `ignore`: dbt leaves the existing table unchanged and inserts using its current columns. A column added to the SELECT is silently dropped, while a column removed from the SELECT can cause a warehouse error. Setting the config explicitly is the only way to make schema evolution deliberate."
+      },
+      {
+        "question": "Which value should most incremental models use?",
+        "answer": "`append_new_columns` fits most evolving models, because additive change is common and it never deletes stored columns. Contract-bound or regulated tables are better served by `fail`, which stops the run for human review. `sync_all_columns` suits cheaply rebuildable tables where the SELECT is the unquestioned source of truth."
+      },
+      {
+        "question": "Does append_new_columns backfill the new column for old rows?",
+        "answer": "No. None of the four settings backfills existing records. Rows already in the table hold null in a newly added column, and only new or merged rows carry values. Filling history requires a `--full-refresh` rebuild or a manual update outside dbt."
+      },
+      {
+        "question": "What happens to a renamed column under each setting?",
+        "answer": "A rename looks like a removal plus an addition. `ignore` discards the new name, `fail` stops the run, `append_new_columns` keeps both columns with history split between them, and `sync_all_columns` drops the old column with its values. Preserving history needs a manual rename or a full refresh."
+      },
+      {
+        "question": "Are data type changes handled?",
+        "answer": "`sync_all_columns` is inclusive of data type changes and reconciles them. The other settings do not alter existing column types, so a widened type in the SELECT may not reach the table. Incompatible type changes can still fail at the warehouse depending on platform conversion rules."
+      },
+      {
+        "question": "Does on_schema_change track nested columns?",
+        "answer": "No, it tracks top-level column changes only. Changes inside structs, variants or other nested structures are not detected or reconciled by this config. Semi-structured schema evolution needs explicit tests, casts or contract checks in the model itself."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "data-contracts-dbt-model-contracts-ci-breaking-changes"
+    ],
+    "relatedGlossary": [
+      "dbt-contracts"
+    ],
+    "relatedComparisons": [
+      "dbt-data-tests-vs-unit-tests-vs-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-handle-schema-changes-in-dbt",
+      "how-to-migrate-table-schema-in-dbt",
+      "how-to-configure-incremental-merge-models-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-incremental-schema-change-fail"
+    ],
+    "relatedReference": [
+      "dbt-incremental-strategy-by-adapter-reference",
+      "dbt-model-properties-versions-access-contract-reference"
+    ],
+    "keywords": [
+      "dbt on_schema_change",
+      "append_new_columns",
+      "sync_all_columns",
+      "incremental schema change",
+      "ignore fail",
+      "column added incremental"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-unit-test-yaml-reference",
+    "title": "dbt Unit Test YAML Reference: given, expect, formats, fixtures and overrides",
+    "task": "dbt unit test YAML reference",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "A unit test is declared under `unit_tests:` in a YAML file inside `models/`, naming the `model` under test, mock `given` inputs for each `ref()` or `source()`, and the `expect` rows. Inputs and expectations accept `dict`, `csv` or `sql` formats or named fixtures, and `overrides` pin macros, `vars` and `env_vars` the model references directly.",
+    "intro": "Unit tests, available from dbt v1.8, validate SQL modelling logic against small static inputs before a model is materialized on production data.\n\nThree boundaries frame everything below. Unit tests support SQL models in the current project only; Python models, materialized views, recursive SQL and introspective queries are unsupported. Definitions must live in YAML under `model-paths`, by default `models/`, never in `tests/`, which belongs to data tests. And every `ref()` or `source()` the model uses must be declared as a `given` input, including inputs whose rows do not matter, or compilation fails with node-not-found style errors.",
+    "steps": [
+      {
+        "title": "Top-level keys: name, model, versions and config",
+        "body": "Each entry under `unit_tests:` requires a unique `name` and the `model` being tested. For a versioned model, the test runs against all versions by default; the optional `versions:` block narrows that with `include` and `exclude` lists of version identifiers. The optional `config:` block accepts `meta` as a dictionary and `tags` as a string or list, which makes tests selectable and documentable like other resources. `config.enabled` (dbt v1.9 and later) defaults to true and disables a test without deleting it. On dbt v2.0 and later, `config.compute` accepts `local` or `remote`, defaulting to `remote`, with local execution gated behind an experimental environment flag."
+      },
+      {
+        "title": "given: mocking every ref and source",
+        "body": "The `given` list declares one entry per input, with `input` written as the literal call the model makes, such as `ref('stg_orders')` or `source('raw', 'orders')`; the input key is optional only for seeds. Omitting an input the model references is a compile error, not an implicit empty table, so an irrelevant input still gets an entry, with empty rows where appropriate. With the default `dict` format and with `csv`, only the columns the logic reads need to be listed; dbt fills omitted columns with null, using column types read from the input relation in the warehouse. The exception is ephemeral upstream models, which have no physical relation to read types from and therefore require the `sql` format with a complete column shape."
+      },
+      {
+        "title": "expect: asserting only the columns that matter",
+        "body": "The `expect` block states the rows the model SQL should return for the given inputs, in the same three formats. Like `given`, it can list a subset of columns: dbt compares the columns named in `expect`, so a test about which customers survive a filter does not need to restate every output column. Row order is not the assertion; the result set is. For incremental models, `expect` is the output of the model SQL — the batch dbt would merge or insert — not the final state of the target table after the strategy runs, which is a frequent source of wrong expectations."
+      },
+      {
+        "title": "Formats and fixtures: dict, csv and sql",
+        "body": "`format: dict` is the default and writes each row as a YAML mapping, ideal for a handful of rows and sparse columns. `format: csv` takes rows as CSV text, inline as a block scalar or from a fixture file, and reads better once fixtures grow past a few columns. `format: sql` takes a SELECT statement, inline or from a fixture, and is required for ephemeral inputs and for complex warehouse types that YAML literals cannot express faithfully; Jinja does not render inside SQL fixtures, so they must be plain dialect SQL. Either `rows:` inline or `fixture: <name>` naming a file under `tests/fixtures/` supplies the data, for both `given` and `expect`."
+      },
+      {
+        "title": "overrides: macros, vars and env_vars",
+        "body": "The `overrides` block pins values the execution environment would otherwise supply. `overrides.macros` maps macro names to replacement outputs, `overrides.vars` overrides project variables, and `overrides.env_vars` overrides environment variables, each as a dictionary. Scope is strict: overrides apply only to macros, vars and env vars referenced directly in the model under test. A var read inside a macro the model calls is not overridden by naming it in the test, and a warehouse function such as `current_date` written in SQL is entirely outside dbt's reach. Two overrides are effectively mandatory in their situations: `is_incremental` must be set explicitly to true or false when testing an incremental model, and `dbt_utils.star` must be overridden with an explicit column list because mock inputs replace the relation the macro would inspect."
+      },
+      {
+        "title": "Testing incremental models with this and is_incremental",
+        "body": "An incremental model has two code paths and deserves two tests. With `is_incremental: false`, the test exercises the full-refresh branch against upstream inputs alone. With `is_incremental: true`, the current target contents are mocked by adding `input: this` to `given`, so watermark filters that read `max(ordered_at)` from `{{ this }}` resolve against fixture rows instead of a real table. Expectations in both cases describe the batch the SQL returns. Neither test validates the merge itself; strategy behaviour against a real table remains an integration concern."
+      },
+      {
+        "title": "Running and selecting unit tests",
+        "body": "`dbt test --select test_type:unit` runs only unit tests, and `unit_test:<name>` selects by test name, with graph operators available for ancestry. Keeping unit tests out of production builds is a selection discipline: scheduled production jobs that run `dbt build` without exclusion will execute unit tests against the warehouse on every run, spending compute to re-verify logic that CI already checked. Tagging unit tests or selecting `test_type:data` for production test steps keeps the boundary clean."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Dict-format test with sparse given and expect columns",
+        "code": "unit_tests:\n  - name: test_valid_email_flag\n    model: dim_customers\n    given:\n      - input: ref('stg_customers')\n        rows:\n          - {customer_id: 1, email: \"a@example.com\"}\n          - {customer_id: 2, email: \"not-an-email\"}\n    expect:\n      rows:\n        - {customer_id: 1, is_valid_email: true}\n        - {customer_id: 2, is_valid_email: false}",
+        "explanation": "Only the columns the logic reads are listed in `given`; omitted columns become null. `expect` asserts the flag and key without restating the full customer row, so unrelated column additions do not break the test."
+      },
+      {
+        "language": "yaml",
+        "title": "CSV fixture input and SQL-format expectation",
+        "code": "unit_tests:\n  - name: test_order_totals\n    model: fct_orders\n    given:\n      - input: ref('stg_order_items')\n        format: csv\n        fixture: order_items_two_orders\n    expect:\n      format: sql\n      rows: |\n        select 101 as order_id, 42.50 as order_total\n        union all\n        select 102 as order_id, 10.00 as order_total",
+        "explanation": "CSV fixtures suit wider tabular inputs, while SQL expectations express typed literals precisely. Fixture files live under `tests/fixtures/` and are referenced by name without extension."
+      },
+      {
+        "language": "yaml",
+        "title": "Overrides for incremental logic, vars and env vars",
+        "code": "unit_tests:\n  - name: test_incremental_watermark\n    model: fct_events\n    overrides:\n      macros:\n        is_incremental: true\n      vars:\n        reporting_currency: EUR\n      env_vars:\n        DBT_TARGET_REGION: emea\n    given:\n      - input: ref('stg_events')\n        rows: [{event_id: 3, ordered_at: \"2026-12-27\"}]\n      - input: this\n        rows: [{event_id: 2, ordered_at: \"2026-12-26\"}]\n    expect:\n      rows: [{event_id: 3}]",
+        "explanation": "`is_incremental` is pinned explicitly and `this` mocks the existing target, so the watermark branch runs deterministically. Var and env var overrides apply because the model references them directly."
+      }
+    ],
+    "pitfalls": [
+      "Defining unit test YAML under `tests/` instead of `models/`, where the parser never discovers it.",
+      "Omitting a `given` input for a `ref()` the model uses, which fails compilation instead of mocking an empty table.",
+      "Using `dict` or `csv` format for an ephemeral upstream model, which has no relation to infer column types from.",
+      "Expecting `overrides` to reach vars or macros referenced indirectly inside another macro; scope is direct references only.",
+      "Writing `expect` as the final target table for an incremental model instead of the batch the SQL returns.",
+      "Leaving unit tests in production `dbt build` selections, re-spending warehouse compute on logic CI already verified."
+    ],
+    "faqs": [
+      {
+        "question": "Where must unit test YAML live?",
+        "answer": "In a YAML file under `model-paths`, by default the `models/` directory, alongside the model under test. The `tests/` directory is reserved for data tests and unit tests placed there are not discovered. Fixture files referenced by `fixture:` are the exception; they live under `tests/fixtures/`."
+      },
+      {
+        "question": "Which models cannot be unit tested?",
+        "answer": "Python models, models using the materialized view materialization, recursive SQL and introspective queries are unsupported, and unit tests can only target models in the current project. SQL models with aliased table names in joins are the supported shape."
+      },
+      {
+        "question": "When is format: sql required?",
+        "answer": "When an input is an ephemeral model, because no physical relation exists for dbt to read column names and types from, and when fixtures need warehouse types that YAML literals cannot express. SQL fixtures must supply the full column shape and cannot contain Jinja."
+      },
+      {
+        "question": "What do overrides actually reach?",
+        "answer": "Only macros, vars and env vars referenced directly in the model under test. A var read inside a called macro is not overridden, and warehouse functions written in SQL, such as `current_date`, are unaffected. `is_incremental` and `dbt_utils.star` must be overridden explicitly in their respective situations."
+      },
+      {
+        "question": "How is an incremental model unit tested?",
+        "answer": "Pin `is_incremental` in `overrides.macros` and write separate tests for the true and false branches. For the incremental branch, mock the existing target with `input: this`. Expectations describe the batch the model SQL returns, not the merged final table."
+      },
+      {
+        "question": "Do unit tests run against all versions of a versioned model?",
+        "answer": "By default, yes. The optional `versions:` block on the test narrows execution with `include` and `exclude` lists of version identifiers, which matters when a logic fix applies to the latest version while an old version is being deprecated."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-unit-testing-complete-guide",
+      "dbt-unit-tests-given-expect-fixtures-ci"
+    ],
+    "relatedGlossary": [
+      "dbt-unit-tests"
+    ],
+    "relatedComparisons": [
+      "dbt-data-tests-vs-unit-tests-vs-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-write-unit-tests-in-dbt",
+      "how-to-unit-test-incremental-model-is-incremental-in-dbt",
+      "how-to-unit-test-a-macro-wrapper-model-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-unit-test-fixture-column-mismatch"
+    ],
+    "relatedReference": [
+      "dbt-model-properties-versions-access-contract-reference",
+      "dbt-node-selection-syntax-reference"
+    ],
+    "keywords": [
+      "dbt unit_tests YAML",
+      "given expect fixture",
+      "unit test overrides",
+      "is_incremental override",
+      "format dict csv sql",
+      "test_type unit"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-semantic-layer-yaml-reference",
+    "title": "dbt Semantic Layer YAML Reference: Latest Spec semantic_model, Entities, Dimensions and Metrics",
+    "task": "dbt Semantic Layer YAML latest spec",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "In the latest Semantic Layer YAML spec (dbt v1.12 and later, dbt v2, platform v1 Latest), `semantic_model` is nested under each entry in `models:`, entities and dimensions are declared at column level, `agg_time_dimension` sits at model level, and measures are replaced by `type: simple` metrics in a `metrics:` list alongside `columns:`.",
+    "intro": "The Semantic Layer YAML spec changed shape, and most stale tutorials still teach the legacy form: top-level `semantic_models:`, a `model: ref(...)` pointer, `defaults.agg_time_dimension`, entities and dimensions as separate lists, `measures:` aggregated into metrics through `type_params`.\n\nThis reference covers the latest spec only, with legacy keys named solely so they can be recognised and migrated. Two boundaries matter. Cross-project semantic references are not yet supported in the latest spec, so a mesh project consuming metrics across projects stays on the legacy spec for that path. And metrics defined inside a model can reference only that semantic model; cross-model metrics belong in a top-level `metrics:` block outside `models:`.",
+    "steps": [
+      {
+        "title": "semantic_model block and agg_time_dimension",
+        "body": "Each dbt model defines at most one semantic model through a `semantic_model` key in its `models:` entry. The value is either a boolean or a mapping; in mapping form, `enabled: true` turns semantic modelling on, optional `name` overrides the semantic model name (which defaults to the model name and must avoid double underscores), and `group` plus a nested `config` with `meta` are supported. `agg_time_dimension` is a required model-level key naming the default time dimension for simple metrics, and an individual metric can override it with its own `agg_time_dimension`. This replaces the legacy `defaults:` block. `primary_entity` is a model-level fallback used only when no column declares a primary entity; when a column does, the top-level key is unnecessary."
+      },
+      {
+        "title": "Entities at column level",
+        "body": "Entities are join keys, declared by adding an `entity:` block under a column in `columns:`. Each entity has a `type` of `primary`, `foreign`, `unique` or `natural`, plus optional `name`, `description`, `label`, `config`, and `expr` when the join key differs from the physical column. Primary means one row per entity with complete coverage; unique means one row per entity but possibly a subset with nulls; foreign means many rows may reference the entity; natural means a real-world identifier. MetricFlow joins semantic models by matching entity names, so the same customer key must carry the same entity name in fact and dimension models."
+      },
+      {
+        "title": "Dimensions at column level and granularity",
+        "body": "Dimensions are grouping and slicing attributes, declared with a `dimension:` block under a column, with `type: categorical` or `type: time` and optional `name`, `description` and `label`. Time dimensions require a column-level `granularity`, such as `granularity: day`, written on the column entry itself rather than inside the dimension block; this replaces the legacy `type_params.time_granularity`. Dimensions bind to the primary entity of their semantic model, so a dimension is referenced in qualified form such as `customer__first_name`, and dimension names must be unique within a primary entity scope while remaining reusable under different entities."
+      },
+      {
+        "title": "Simple metrics replace measures",
+        "body": "Simple metrics are direct aggregations over a column expression and are the building blocks for every other metric type. In the latest spec they live in a `metrics:` list on the model entry, alongside `semantic_model:` and `columns:` — not nested inside `semantic_model`. Required keys are `name`, `type: simple` and `agg`; `expr` defaults to the metric name, and optional keys include `description`, `label`, `filter`, `hidden`, `config`, `agg_time_dimension`, `time_granularity`, `join_to_timespine`, `fill_nulls_with`, `non_additive_dimension`, and percentile settings. Aggregation values include `sum`, `average`, `median` and `count`. The legacy pattern of a measure plus a separate simple metric referencing it through `type_params.measure` collapses into this single definition, which is the core simplification of the latest spec."
+      },
+      {
+        "title": "Ratio, derived, cumulative and conversion metrics",
+        "body": "Advanced metric types use type-specific top-level keys, with no `type_params` wrapper. Ratio metrics require `numerator` and `denominator`, each a metric name or a dictionary with `name`, `filter` and `alias`. Derived metrics require `expr` and `input_metrics`, where each input may carry `alias`, `filter` and `offset_window` for lagged comparisons. Cumulative metrics require `input_metric` and accept `window` or `grain_to_date` (not both), plus `period_agg`; a time spine model must exist before cumulative metrics are defined. Conversion metrics require `entity`, `calculation`, `base_metric` and `conversion_metric`, with optional `window` and `constant_properties`. All types accept `name`, `type`, `description`, `label`, `hidden`, `filter` and `config`. Metrics referencing other semantic models go in a top-level `metrics:` block outside `models:`."
+      },
+      {
+        "title": "derived_semantics for non-physical entities and dimensions",
+        "body": "When an entity or dimension does not correspond to a single physical column — a concatenated key, a truncated timestamp, a case-normalised category — `derived_semantics` at model level declares it with a required `expr`. Its `dimensions:` and `entities:` lists follow the same typing rules as column-level declarations. This keeps expression logic in the semantic definition instead of forcing a helper column into the model SQL solely for MetricFlow. Prefer physical columns for heavily used dimensions and reserve `derived_semantics` for genuinely derived semantics."
+      },
+      {
+        "title": "Legacy keys to migrate away from",
+        "body": "Migration is mechanical once the mapping is clear. Top-level `semantic_models:` with `model: ref('x')` becomes a `semantic_model` block inside the `models:` entry for x. `defaults.agg_time_dimension` becomes model-level `agg_time_dimension`. Entity and dimension lists become column-level `entity:` and `dimension:` blocks, with `expr` retained where the key differs from the column. `type_params.time_granularity` becomes column-level `granularity`. Each measure becomes a `type: simple` metric carrying its `agg` and `expr`, and metric `type_params` wrappers unwrap into top-level keys such as `numerator`, `input_metrics` and `input_metric`. The one capability that does not migrate yet is cross-project semantic referencing, which remains legacy-spec only; projects depending on it should migrate the rest and keep that boundary explicit."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Latest-spec semantic model with entities, dimensions and a simple metric",
+        "code": "models:\n  - name: fct_orders\n    semantic_model:\n      enabled: true\n    agg_time_dimension: ordered_at\n    columns:\n      - name: order_id\n        entity: {type: primary, name: order}\n      - name: customer_id\n        entity: {type: foreign, name: customer}\n      - name: ordered_at\n        granularity: day\n        dimension: {type: time}\n      - name: order_status\n        dimension: {type: categorical}\n    metrics:\n      - name: order_total\n        type: simple\n        label: Order Total\n        agg: sum\n        expr: order_total",
+        "explanation": "`semantic_model`, `agg_time_dimension`, `columns` and `metrics` are siblings on the model entry. Entities and dimensions annotate physical columns, granularity sits on the time column, and the simple metric replaces what legacy YAML split into a measure plus a metric."
+      },
+      {
+        "language": "yaml",
+        "title": "Cross-model ratio and cumulative metrics at top level",
+        "code": "metrics:\n  - name: revenue_per_order\n    type: ratio\n    numerator: order_total\n    denominator: order_count\n  - name: order_total_mtd\n    type: cumulative\n    grain_to_date: month\n    input_metric: order_total",
+        "explanation": "Metrics that reference other semantic models, or combine metrics across models, live in a top-level `metrics:` block outside `models:`. Type-specific keys such as `numerator` and `input_metric` sit directly on the metric, with no `type_params` wrapper."
+      },
+      {
+        "language": "yaml",
+        "title": "Derived dimension through derived_semantics",
+        "code": "models:\n  - name: fct_orders\n    semantic_model: {enabled: true}\n    agg_time_dimension: ordered_at\n    derived_semantics:\n      dimensions:\n        - name: order_month_label\n          type: categorical\n          expr: to_char(ordered_at, 'YYYY-MM')",
+        "explanation": "`derived_semantics` declares dimensions and entities that have no single physical column, with `expr` required. The expression evaluates at query time, so heavily used dimensions usually belong in the model SQL as real columns instead."
+      }
+    ],
+    "pitfalls": [
+      "Copying legacy YAML with top-level `semantic_models:` and `measures:` into a v1.12 or v2 project and debugging parse errors key by key.",
+      "Nesting `metrics:` inside the `semantic_model` block instead of alongside it on the model entry.",
+      "Putting `granularity` inside the `dimension:` block; in the latest spec it is a column-level key.",
+      "Declaring a foreign key as `type: primary`, which misstates grain and corrupts MetricFlow joins.",
+      "Defining cross-model metrics inside one model entry, where they can only reference that semantic model.",
+      "Assuming cross-project semantic references work in the latest spec; that path remains legacy-spec only."
+    ],
+    "faqs": [
+      {
+        "question": "Which dbt versions support the latest Semantic Layer YAML spec?",
+        "answer": "dbt v1.12 and later, dbt v2, and the dbt platform v1 Latest release track. Older v1 versions use the legacy spec with top-level `semantic_models:` and measures. Checking the project version before copying YAML from any tutorial avoids most parse failures."
+      },
+      {
+        "question": "What replaced measures in the latest spec?",
+        "answer": "`type: simple` metrics defined in a `metrics:` list on the model entry. A simple metric carries `agg` and optional `expr` directly, collapsing the legacy measure plus metric pair into one definition. Other metric types then reference simple metrics by name."
+      },
+      {
+        "question": "Where do entities and dimensions go now?",
+        "answer": "At column level, as `entity:` and `dimension:` blocks under entries in `columns:`. Time dimensions also carry a column-level `granularity`. The legacy separate `entities:` and `dimensions:` lists inside a top-level semantic model no longer apply."
+      },
+      {
+        "question": "Where do cross-model metrics belong?",
+        "answer": "In a top-level `metrics:` block outside `models:`. Metrics inside a model entry can reference only that semantic model. Ratio, derived, cumulative and conversion metrics spanning models therefore sit at top level, with type-specific keys unwrapped from `type_params`."
+      },
+      {
+        "question": "Is agg_time_dimension still required?",
+        "answer": "Yes, for a semantic model that defines metrics. It is a model-level key naming the default time dimension, and individual simple metrics can override it. It replaces the legacy `defaults.agg_time_dimension` nesting."
+      },
+      {
+        "question": "Can the latest spec reference semantic models in another project?",
+        "answer": "Not yet. Cross-project semantic references are supported only in the legacy spec. A mesh project consuming metrics across project boundaries should keep that path on legacy YAML and treat latest-spec migration as partial until support lands."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "dbt-mcp-server-snowflake-semantic-layer"
+    ],
+    "relatedGlossary": [
+      "dbt-semantic-model",
+      "metricflow"
+    ],
+    "relatedComparisons": [
+      "dbt-semantic-layer-legacy-vs-latest-yaml-spec",
+      "cube-vs-dbt-semantic-layer"
+    ],
+    "relatedHowto": [
+      "how-to-define-metrics-in-dbt-semantic-layer"
+    ],
+    "relatedErrors": [
+      "dbt-ambiguous-ref-multiple-packages-error"
+    ],
+    "relatedReference": [
+      "dbt-exposure-properties-reference",
+      "dbt-node-selection-syntax-reference"
+    ],
+    "keywords": [
+      "dbt semantic layer YAML",
+      "semantic_model latest spec",
+      "simple metric agg",
+      "agg_time_dimension",
+      "entity dimension granularity",
+      "MetricFlow metrics"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-exposure-properties-reference",
+    "title": "dbt Exposure Properties Reference: type, maturity, owner, depends_on and config",
+    "task": "dbt exposure properties reference",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "An exposure is a YAML node under `exposures:` describing a downstream consumer such as a dashboard. Required keys are `name` (snake case), `type` (one of `dashboard`, `notebook`, `analysis`, `ml`, `application`) and `owner` with a name or email; `depends_on` lists the `ref()`, `source()` and `metric()` nodes it consumes, and `maturity` records confidence as `high`, `medium` or `low`.",
+    "intro": "Exposures close the lineage loop. Models, sources and metrics describe how data is produced; an exposure describes who consumes it, where, and how much trust that consumer places in it. Because an exposure is a definition-only node, it is never executed or materialized, which makes it cheap to add and easy to neglect — until an incident, when the question of which dashboards a broken model feeds has to be answered from memory instead of the DAG.\n\nThis reference covers the documented property surface: identity keys, the five exposure types, maturity, owner, `depends_on` including metric dependencies, and the `config` block that absorbed `tags`, `meta` and `enabled` in dbt v1.10. It also covers how exposures participate in selection, since `+exposure:<name>` is the operational payoff of declaring them accurately.",
+    "steps": [
+      {
+        "title": "name, label, description and url",
+        "body": "`name` is required, must be unique, and may contain only letters, numbers and underscores, so snake case is mandatory rather than stylistic. `label` supplies a human-readable display name for documentation, `description` accepts markdown and should state what decision the consumer supports, and `url` points at the live dashboard, notebook or application. These four keys decide whether an exposure is findable during an incident: a name like `weekly_kpis` with a label, a one-sentence purpose and a working URL answers the first three questions an on-call engineer asks."
+      },
+      {
+        "title": "type: the five consumer categories",
+        "body": "`type` is required and must be one of `dashboard`, `notebook`, `analysis`, `ml` or `application`. The value organises exposures in the documentation site and signals how the consumer behaves: a dashboard is read continuously and breaks visibly, a notebook or analysis is episodic and often owner-specific, an `ml` exposure feeds a model whose training or scoring may fail silently on stale inputs, and an `application` embeds the data in a product surface where staleness becomes a user-facing defect. Choosing the honest type matters for incident triage, because maturity and type together prioritise notification: a high-maturity application exposure outranks a low-maturity analysis every time. Inventing finer categories is not possible; the enum is fixed, and nuance belongs in `description` and `meta`."
+      },
+      {
+        "title": "maturity: high, medium or low",
+        "body": "`maturity` is optional and takes `high`, `medium` or `low`, indicating confidence and stability. High maturity marks exposures that business decisions depend on and that deserve paging, freshness guarantees and change notification. Medium marks established consumers still being hardened. Low marks experimental or exploratory use where breakage is acceptable and notification is courtesy. Maturity is also one of the resource-specific criteria in state comparison, so changing an exposure's maturity can mark it modified for `state:` selection. The failure mode is maturity inflation: when every dashboard is high, the field carries no triage signal. Assign high sparingly, review it when ownership changes, and let low-maturity exposures be deleted freely when the experiment ends."
+      },
+      {
+        "title": "owner: name, email and accountability",
+        "body": "`owner` is required, with at least a `name` or an `email`; the properties reference notes the block supports `name` and `email`. Ownership is the point of the exercise: lineage without a contact only localises blame to a dashboard nobody claims. Use a team alias email rather than an individual where possible, because individuals change teams and exposures outlive them. Owner information surfaces in documentation and catalog tooling, and pairs with model groups, which own the producing side, to give both ends of a dependency a named contact. An exposure whose owner has left and whose URL is dead should be removed; stale exposures actively mislead incident response by suggesting consumers that no longer exist."
+      },
+      {
+        "title": "depends_on: ref, source and metric dependencies",
+        "body": "`depends_on` is expected on every exposure and lists the nodes the consumer reads, written as `ref('model')`, `ref('seed')`, `source('name', 'table')` or `metric('metric_name')`. Metric dependencies are the modern path for Semantic Layer consumers, tying a dashboard to the governed metric rather than to whichever table currently backs it. Depending directly on a source is possible but rarely right, since it usually means the consumer bypasses modelled logic. Do not confuse this YAML property with the `-- depends_on` SQL comment directive in model files, which adds DAG dependencies for execution ordering; exposure `depends_on` declares consumption, not build order. Accuracy here is everything: selection, impact analysis and freshness alerting all trust this list completely."
+      },
+      {
+        "title": "config: tags, meta and enabled since v1.10",
+        "body": "Since dbt v1.10, `tags` and `meta` live under a `config:` block on the exposure, together with `enabled`. Tags make exposures selectable and groupable, for example by team or criticality tier. Meta carries arbitrary dictionary metadata — cost centre, BI workspace, refresh cadence, data classification — for catalog and governance tooling. `enabled: false` disables the exposure without deleting its definition, which suits a dashboard being rebuilt. Older YAML with top-level `tags:` or `meta:` on exposures should be migrated into `config:`, particularly because dbt v2 parsing is stricter about misplaced or misspelled keys. Keep meta keys consistent across exposures; free-form metadata with per-author spellings defeats the filtering it exists to enable."
+      },
+      {
+        "title": "Selection and operational use of exposures",
+        "body": "Exposures pay off through selection. `dbt build --select '+exposure:weekly_kpis'` rebuilds everything feeding one dashboard, `+exposure:*` covers all declared consumers, and adding `--resource-type source` lists the source tables in that ancestry. During an upstream incident, the same selector scopes the rebuild to affected consumers instead of the whole DAG. Exposures also anchor impact analysis before a breaking model change: the downstream exposure list is the notification list. Automatic exposures from supported BI integrations can supplement manual definitions, but manual YAML remains the portable baseline. The discipline is maintenance: create the exposure when the dashboard ships, update `depends_on` when its queries change, and delete it when the consumer dies."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Dashboard exposure with metric dependency",
+        "code": "exposures:\n  - name: weekly_kpis\n    label: Weekly KPIs\n    type: dashboard\n    maturity: high\n    url: https://bi.example.com/dashboards/weekly-kpis\n    description: >\n      Executive weekly review of orders, revenue and fulfilment.\n    depends_on:\n      - ref('fct_orders')\n      - ref('dim_customers')\n      - metric('order_total')\n    owner:\n      name: Analytics Engineering\n      email: analytics@example.com",
+        "explanation": "Name, type and owner are required; maturity, label, URL and description make the node useful during incidents. The metric dependency ties the dashboard to the governed definition rather than only to backing tables."
+      },
+      {
+        "language": "yaml",
+        "title": "ML exposure with config tags and meta",
+        "code": "exposures:\n  - name: churn_scoring\n    type: ml\n    maturity: medium\n    depends_on:\n      - ref('fct_customer_features')\n    owner:\n      email: ml-platform@example.com\n    config:\n      tags: ['ml', 'customer']\n      meta:\n        refresh_cadence: daily\n        classification: internal",
+        "explanation": "Since dbt v1.10, tags and meta belong under `config:`. Meta keys should follow a team convention so catalog filtering works across exposures instead of fragmenting by author."
+      },
+      {
+        "language": "bash",
+        "title": "Rebuilding everything one exposure depends on",
+        "code": "dbt build --select \"+exposure:weekly_kpis\"\ndbt ls --select \"+exposure:*\" --resource-type source",
+        "explanation": "The leading `+` selects the exposure's ancestors, which is the rebuild set after an upstream fix. The second command inventories every source table feeding any declared consumer, a useful audit before source migrations."
+      }
+    ],
+    "pitfalls": [
+      "Declaring an exposure with no `depends_on`, which documents a consumer while contributing nothing to lineage or selection.",
+      "Letting `depends_on` drift from the dashboard's actual queries, so impact analysis misses the model that matters.",
+      "Marking every exposure `maturity: high`, which destroys the triage signal the field exists to provide.",
+      "Using an individual's email as owner and never updating it after team changes.",
+      "Leaving `tags` and `meta` at top level on v1.10 and later projects instead of under `config:`.",
+      "Confusing exposure `depends_on` with the `-- depends_on` SQL comment directive that controls build ordering."
+    ],
+    "faqs": [
+      {
+        "question": "Is an exposure executed during dbt build?",
+        "answer": "No. An exposure is a definition-only DAG node describing a downstream consumer. It is never materialized or run, but it participates in lineage, documentation and selection, so `+exposure:<name>` can rebuild everything it depends on."
+      },
+      {
+        "question": "Which exposure properties are required?",
+        "answer": "`name`, `type` and `owner` with at least a name or email. `depends_on` is expected on every exposure, and `label`, `description`, `url` and `maturity` are optional but strongly recommended for incident usefulness."
+      },
+      {
+        "question": "What values can type and maturity take?",
+        "answer": "Type is one of `dashboard`, `notebook`, `analysis`, `ml` or `application`. Maturity is `high`, `medium` or `low`, expressing confidence and stability. Both enums are fixed; finer distinctions belong in description and meta."
+      },
+      {
+        "question": "Can an exposure depend on a metric?",
+        "answer": "Yes. `depends_on` accepts `metric('metric_name')` alongside `ref()` and `source()` entries. Metric dependencies suit Semantic Layer consumers, because the dashboard is tied to the governed metric definition rather than to a backing table that may change."
+      },
+      {
+        "question": "Where do tags and meta go on an exposure?",
+        "answer": "Under the `config:` block, since dbt v1.10, together with `enabled`. Top-level `tags:` and `meta:` are the legacy placement and should be migrated, especially before moving to stricter v2 parsing."
+      },
+      {
+        "question": "How do exposures help during an incident?",
+        "answer": "They name the consumers of a broken model, their owners and their maturity, and they scope recovery through selection such as `dbt build --select '+exposure:weekly_kpis'`. That turns notification and rebuild decisions into DAG queries instead of tribal knowledge."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-exposures-metrics-semantic-layer-governance"
+    ],
+    "relatedGlossary": [
+      "dbt-exposures",
+      "dbt-semantic-model"
+    ],
+    "relatedComparisons": [
+      "cube-vs-dbt-semantic-layer"
+    ],
+    "relatedHowto": [
+      "how-to-define-exposures-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-selection-criterion-does-not-match-any-enabled-nodes"
+    ],
+    "relatedReference": [
+      "dbt-semantic-layer-yaml-reference",
+      "dbt-node-selection-syntax-reference"
+    ],
+    "keywords": [
+      "dbt exposures YAML",
+      "exposure depends_on metric",
+      "exposure maturity owner",
+      "exposure type dashboard ml",
+      "config tags meta enabled"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-model-properties-versions-access-contract-reference",
+    "title": "dbt Model Properties Reference: versions, latest_version, access, group and contract",
+    "task": "dbt model versions access contract properties",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "Model governance properties live in model YAML: `versions:` with `v`, `defined_in`, `columns` include/exclude and `deprecation_date`; `latest_version` for unpinned `ref()` resolution; and under `config:` (dbt v1.10 and later) `access`, `group` and `contract: {enforced: true}`. Versions and contracts arrived in v1.5, deprecation dates in v1.6.",
+    "intro": "Governance properties answer three questions about a model: who may reference it, what shape it guarantees, and how it changes without breaking consumers. Access and groups answer the first, contracts the second, and versions with deprecation dates the third. All three are model-specific; they do not apply to snapshots, seeds or sources, whose structures evolve differently.\n\nThis reference states the YAML surface precisely, including placement rules that changed over versions. The most consequential placement change is dbt v1.10 moving `access` and `group` under `config:`, alongside `contract`.",
+    "steps": [
+      {
+        "title": "versions: v, defined_in and file convention",
+        "body": "A versioned model declares `versions:` in its YAML entry, each item carrying a required `v` identifier that may be numeric or a string, without the letter v itself. By convention version 2 of `dim_customers` is defined in `dim_customers_v2.sql` and materializes with alias `dim_customers_v2`; `defined_in` overrides the file name when the convention cannot hold, and the latest version may also live in the unsuffixed file. Versions are a YAML-only property: they cannot be set through a `config()` block or `dbt_project.yml`. Consumers pin a version with `ref('dim_customers', v=1)` or `version=1`, and cross-project references add the project name as the first argument."
+      },
+      {
+        "title": "latest_version and unpinned ref resolution",
+        "body": "`latest_version` declares which version unpinned `ref()` calls resolve to, and it must be one of the declared version identifiers. When omitted, the highest identifier wins — numerically greatest for numbers, alphabetically last for strings. Explicitly setting `latest_version` below the newest version is the standard rollout pattern: publish v2, keep latest at 1 while consumers test with pinned refs, then flip latest when migration is ready. The `version:` selector partitions models by this setting into `version:latest`, `version:prerelease` for versions newer than latest, `version:old` for older, and `version:none` for unversioned models. Changing `latest_version` is itself a modification for state selection, because every unpinned downstream reference silently repoints."
+      },
+      {
+        "title": "Version columns: include, exclude and overrides",
+        "body": "Each version may declare `columns:` to describe how its shape differs from the top-level column list. A single include/exclude element selects from the top-level definition: `include` is either a list of column names or `'*'`/`'all'`, and `exclude` lists names to drop, allowed only when include is `'*'` or `'all'`. Additional columns specific to that version are listed as normal column entries with name and, under contract, data_type. If no version declares columns, all versions share the top-level list and the keys can be omitted entirely. The recommended pattern defines the latest version's shape at top level and expresses older versions as diffs through exclude, which keeps the canonical contract readable and makes each version's divergence explicit in review."
+      },
+      {
+        "title": "deprecation_date and the deletion guardrail",
+        "body": "`deprecation_date`, available from dbt v1.6, is set on a version (or an unversioned model) to announce when it will be removed. References to a deprecated version warn consumers while migration is still possible. The hard guardrail is contractual: a model or version with an enforced contract cannot be deleted before its deprecation date has passed, and attempting it fails builds, protecting downstream consumers from a producer deleting a guaranteed interface early. The full lifecycle is therefore mechanical: create the new version, keep `latest_version` stable, set the old version's `deprecation_date`, communicate, flip latest, wait for pinned references to move, then delete after the date. Skipping the date removes the enforcement and reduces deprecation to a comment nobody is obliged to honour."
+      },
+      {
+        "title": "access and group under config",
+        "body": "Model access controls which other models may `ref()` a model. `access: private` restricts references to the same group, `protected` (the default) allows references within the project, and `public` allows references from other projects in a mesh deployment. `group` assigns the model to exactly one group, defined with an owner, and groups do not nest. Since dbt v1.10 both settings live under `config:` in model YAML; earlier placement at the top level of the model entry is legacy. Access governs dbt references, not warehouse permissions: a private model is still selectable by anyone with warehouse grants, so access is an interface discipline, not a security boundary. Private staging models with public marts is the canonical shape, enforced at parse time when a cross-group reference is attempted."
+      },
+      {
+        "title": "contract: enforced, columns, data_type and constraints",
+        "body": "Setting `config.contract.enforced: true` makes dbt verify the model's output shape against YAML: every column must declare `name` and a `data_type` the platform understands, and a mismatch fails the build instead of reaching consumers. Optional `constraints` add platform DDL guarantees on `table` and `incremental` models, at column level or model level with a `columns` list; constraint types are `not_null`, `unique`, `primary_key`, `foreign_key`, `check` and `custom`, with optional `expression` and `name`. Enforcement is platform-dependent: on Snowflake, `not_null` is definable and enforced, `primary_key`, `foreign_key` and `unique` are definable but not enforced, and `check` is not supported, so a primary key constraint still needs a data test behind it. Contracts do not apply to ephemeral or Python models in the same way, and constraint support must be checked per adapter."
+      },
+      {
+        "title": "How versions, access and contracts compose",
+        "body": "The three features are designed as one interface mechanism. A public model with an enforced contract promises a shape to other teams; a breaking change to that shape requires a new version rather than an in-place edit, because the contract will fail the build when columns are removed or retyped. The old version receives a `deprecation_date`, consumers migrate pinned refs at their pace, and `latest_version` flips when the producer is ready. Access scopes who may depend on the interface at all, keeping staging internals private while marts are public. Within one team and one project, protected access plus tests usually suffices until a second consumer appears."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Versioned public model with enforced contract",
+        "code": "models:\n  - name: dim_customers\n    latest_version: 2\n    config:\n      access: public\n      group: customer_domain\n      contract:\n        enforced: true\n    columns:\n      - name: customer_id\n        data_type: integer\n        constraints:\n          - type: not_null\n          - type: primary_key\n      - name: customer_name\n        data_type: varchar\n      - name: is_returning\n        data_type: boolean\n    versions:\n      - v: 1\n        deprecation_date: 2027-03-01\n        columns:\n          - include: all\n            exclude: [is_returning]\n      - v: 2",
+        "explanation": "Version 2 is latest and defines the top-level shape; version 1 excludes the new column and carries a deprecation date. Access, group and contract sit under `config:`, and every contracted column declares a data_type."
+      },
+      {
+        "language": "sql",
+        "title": "Pinned and unpinned references to a versioned model",
+        "code": "select * from {{ ref('dim_customers') }}          -- resolves to latest_version\nselect * from {{ ref('dim_customers', v=1) }}      -- pinned to version 1\nselect * from {{ ref('upstream_project', 'dim_customers', v=2) }}",
+        "explanation": "Unpinned references follow `latest_version` and repoint automatically when it flips. Pinned references keep consuming the old shape through the deprecation window, which is the migration mechanism versions exist to provide."
+      },
+      {
+        "language": "bash",
+        "title": "Selecting models by governance properties",
+        "code": "dbt list --select \"access:public,version:latest\"\ndbt list --select \"group:customer_domain\"\ndbt list --select \"version:old\" ",
+        "explanation": "Governance properties are selectable, so the publishable surface, one domain's models, and versions awaiting deletion are all DAG queries rather than spreadsheet audits."
+      }
+    ],
+    "pitfalls": [
+      "Setting `access` or `group` at the top level of the model entry on v1.10 and later, instead of under `config:`.",
+      "Enforcing a contract without declaring `data_type` for every column, which fails the build the contract was meant to protect.",
+      "Assuming a `primary_key` constraint enforces uniqueness on Snowflake; it is definable but not enforced there.",
+      "Deleting a contracted version before its `deprecation_date`, which dbt blocks to protect downstream consumers.",
+      "Treating `access: private` as warehouse security; it governs dbt references, not SELECT grants.",
+      "Versioning every model from day one, adding migration overhead before any external consumer exists."
+    ],
+    "faqs": [
+      {
+        "question": "Where do access, group and contract go in YAML?",
+        "answer": "Under `config:` in the model entry, since dbt v1.10 for access and group. `versions:` and `latest_version` remain top-level model properties and cannot be set through `config()` blocks or `dbt_project.yml`."
+      },
+      {
+        "question": "What does latest_version default to?",
+        "answer": "The highest declared version identifier: numerically greatest for numeric identifiers, alphabetically last for strings. Setting it explicitly below the newest version keeps unpinned refs stable while consumers test the new version with pinned references."
+      },
+      {
+        "question": "What must an enforced contract declare?",
+        "answer": "Every output column's `name` and a platform-valid `data_type`. Optional constraints such as `not_null` or `primary_key` can be added on table and incremental models, but enforcement varies by platform, so unsupported or unenforced constraints still need data tests."
+      },
+      {
+        "question": "When is a new model version required?",
+        "answer": "When a change breaks the guaranteed shape: removing or renaming a column, changing a data type, or altering semantics consumers rely on. Additive columns and bug fixes that preserve the contract do not need a new version."
+      },
+      {
+        "question": "What does deprecation_date enforce?",
+        "answer": "It announces removal and warns referencing consumers. For a model or version with an enforced contract, dbt blocks deletion before the date passes, so producers cannot remove a guaranteed interface early."
+      },
+      {
+        "question": "Does model access restrict warehouse queries?",
+        "answer": "No. Access controls which dbt models may `ref()` the model — private within a group, protected within the project, public across projects. Warehouse SELECT permissions are a separate grants concern."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "dbt-exposures-metrics-semantic-layer-governance"
+    ],
+    "relatedGlossary": [
+      "dbt-model-access",
+      "dbt-model-version",
+      "dbt-contracts",
+      "dbt-mesh"
+    ],
+    "relatedComparisons": [
+      "dbt-data-tests-vs-unit-tests-vs-contracts"
+    ],
+    "relatedHowto": [
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-ship-breaking-change-model-versions-in-dbt",
+      "how-to-make-staging-models-private-groups-access-in-dbt"
+    ],
+    "relatedErrors": [
+      "dbt-private-model-access-group-reference-error",
+      "dbt-model-contract-enforcement-type-mismatch",
+      "dbt-ephemeral-model-access-public-error"
+    ],
+    "relatedReference": [
+      "dbt-node-selection-syntax-reference",
+      "dbt-unit-test-yaml-reference"
+    ],
+    "keywords": [
+      "dbt model versions YAML",
+      "latest_version deprecation_date",
+      "model access group config",
+      "contract enforced data_type",
+      "defined_in include exclude"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "dbt-snapshot-config-reference",
+    "title": "dbt Snapshot Config Reference: YAML Snapshots, Strategies, hard_deletes and Meta Columns",
+    "task": "dbt snapshot config reference",
+    "platform": "dbt",
+    "category": "reference",
+    "shortAnswer": "Since dbt v1.9, snapshots are declared in YAML under `snapshots:` with a `relation` and a `config:` block holding `strategy` (`timestamp` or `check`), `unique_key`, and `updated_at` or `check_cols`. The same release added `hard_deletes` (`ignore`, `invalidate`, `new_record`), `dbt_valid_to_current` and `snapshot_meta_column_names`.",
+    "intro": "A snapshot is dbt's slowly changing dimension Type 2 mechanism: each run compares the current source state against the snapshot table, closes rows that changed by setting `dbt_valid_to`, and inserts new versions with `dbt_valid_from`. The configuration surface is small, but every key decides a correctness property — what identifies a record, what counts as a change, what happens when a record disappears, and what the history columns are called.\n\ndbt v1.9 modernised that surface. Snapshots moved from Jinja `{% snapshot %}` SQL blocks to YAML definitions with a `relation` and `config:` block, `target_schema` stopped being mandatory so snapshots became environment-aware, and three configs arrived: `hard_deletes`, `dbt_valid_to_current` and `snapshot_meta_column_names`. Legacy SQL blocks still work, but new snapshots should use YAML, and existing snapshots adopting the new configs need a deliberate table migration rather than a config flip.",
+    "steps": [
+      {
+        "title": "YAML definition: name, relation and config",
+        "body": "A YAML snapshot declares `name`, a `relation` written as `source('jaffle_shop', 'orders')` or `ref('stg_orders')`, and a `config:` block. Transformations do not belong inside the snapshot definition; the documented pattern is an ephemeral or staging model referenced through `relation`, keeping the snapshot a pure capture mechanism. Placement configs `schema`, `database` and `alias` follow the conventions of other resources, and since v1.9 they are optional: without them, `generate_schema_name` and `generate_database_name` decide placement, so a snapshot lands in environment-appropriate schemas instead of one hard-coded target. Configs can also be set hierarchically in `dbt_project.yml` under `snapshots:`, with more specific paths overriding broader ones, and data tests can be attached to snapshots through the `tests` property."
+      },
+      {
+        "title": "unique_key: record identity",
+        "body": "`unique_key` is required and names the column, list of columns, or expression identifying a record across time, such as `id` or `[order_id, product_id]`. It is the join key between source state and snapshot history, so it must be stable and genuinely unique in the source; duplicates in the source produce corrupted history that no later config repairs. Composite keys should be preferred over concatenated expressions where the adapter supports list form, because expression keys hide type and null-handling behaviour. The key also feeds the `dbt_scd_id` hash together with the strategy inputs. Changing `unique_key` on an existing snapshot redefines record identity mid-history and should be treated as creating a new snapshot, with the old table retained for audit."
+      },
+      {
+        "title": "timestamp strategy and updated_at",
+        "body": "With `strategy: timestamp`, change detection uses the required `updated_at` column: when a source row's `updated_at` is more recent than the snapshot's record of it, the old version is invalidated and a new version inserted, with validity timestamps derived from `updated_at`. This is the recommended strategy whenever the source maintains a reliable update timestamp that advances on every change. Reliability is the whole question: an `updated_at` that application code forgets to touch, or that records creation rather than modification, makes changes invisible. Depending on platform, `updated_at` may accept ISO date strings or unix epoch integers. Because validity comes from the source timestamp, late-arriving updates with old timestamps can produce overlapping or out-of-order history that needs explicit handling."
+      },
+      {
+        "title": "check strategy and check_cols",
+        "body": "With `strategy: check`, dbt compares the columns named in `check_cols` between source and snapshot and versions a record when any differ; `check_cols: all` tracks every column. Check is the fallback for sources without a trustworthy `updated_at`. Its costs are comparison work on every run and sensitivity to column selection: a column omitted from `check_cols` can change forever without creating history, while `all` versions records for changes nobody cares about, including volatile audit columns. When source columns are added, `check_cols` must be reviewed, because a new column is not automatically tracked unless `all` is set. Validity timestamps under check strategy come from snapshot execution time, so history records when dbt observed the change, not when the source changed."
+      },
+      {
+        "title": "hard_deletes: ignore, invalidate and new_record",
+        "body": "`hard_deletes` (v1.9 and later) controls records that vanish from the source. `ignore`, the default, leaves the snapshot row open as if the record still exists. `invalidate` closes the row by setting its valid-to timestamp, replacing the legacy `invalidate_hard_deletes=true`. `new_record` inserts an explicit deletion row with the `dbt_is_deleted` meta column set true, preserving continuous history with no gaps and making deletions queryable events rather than inferred closures. The choice is a downstream contract: consumers filtering `dbt_valid_to is null` for current state need `invalidate` or `new_record`, or deleted records haunt current-state queries indefinitely. Adopting `new_record` on an existing snapshot adds the `dbt_is_deleted` column and requires the migration care described below."
+      },
+      {
+        "title": "dbt_valid_to_current and snapshot_meta_column_names",
+        "body": "By default, current rows carry `dbt_valid_to` as null. `dbt_valid_to_current` substitutes a sentinel such as a far-future date, written as an expression like `to_date('9999-12-31')`, which simplifies range joins that dislike null handling. `snapshot_meta_column_names` renames the meta columns — `dbt_valid_from`, `dbt_valid_to`, `dbt_scd_id`, `dbt_updated_at` and `dbt_is_deleted` — to organisational conventions such as `start_date` and `end_date`. Both configs are safest on new snapshots. On existing tables, dbt does not rename columns automatically and will error if config and table disagree; existing rows also keep null valid-to values while new rows receive the sentinel, producing mixed conventions until the table is migrated. Rename columns and backfill sentinels with explicit DDL before flipping the config."
+      },
+      {
+        "title": "Migrating an existing snapshot safely",
+        "body": "The documented migration sequence is conservative for good reason. First back up the snapshot table with a copy. Then alter the existing table to add or rename columns the new configs expect. Then update the YAML config, and test in development or staging before production. Skipping the table step produces either an error, when renamed meta columns do not exist, or silent inconsistency, when `dbt_valid_to_current` applies to new rows while history keeps nulls. The same caution applies to moving a legacy Jinja snapshot block to YAML: keep name, unique key, strategy and placement identical so the existing table is adopted rather than recreated, and verify row counts and open-row counts before and after. A snapshot table is historical evidence; migrations must never rewrite it casually."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Timestamp-strategy YAML snapshot with hard delete tracking",
+        "code": "snapshots:\n  - name: orders_snapshot\n    relation: source('jaffle_shop', 'orders')\n    config:\n      schema: snapshots\n      unique_key: id\n      strategy: timestamp\n      updated_at: updated_at\n      hard_deletes: new_record",
+        "explanation": "The relation points at the source, identity is `id`, and change detection trusts `updated_at`. Deleted orders produce explicit `dbt_is_deleted` rows instead of remaining open in current-state queries."
+      },
+      {
+        "language": "yaml",
+        "title": "Check-strategy snapshot with renamed meta columns",
+        "code": "snapshots:\n  - name: customers_snapshot\n    relation: ref('stg_customers')\n    config:\n      unique_key: customer_id\n      strategy: check\n      check_cols: [status, segment, region]\n      dbt_valid_to_current: \"to_date('9999-12-31')\"\n      snapshot_meta_column_names:\n        dbt_valid_from: start_date\n        dbt_valid_to: end_date\n        dbt_scd_id: scd_id",
+        "explanation": "Only the listed columns trigger new versions, current rows carry a far-future end date instead of null, and meta columns follow house naming. On an existing table, the renames and sentinel backfill must be applied by DDL first."
+      },
+      {
+        "language": "yaml",
+        "title": "Project-level snapshot defaults in dbt_project.yml",
+        "code": "snapshots:\n  analytics:\n    +schema: snapshots\n    +hard_deletes: invalidate",
+        "explanation": "Hierarchical config in `dbt_project.yml` standardises placement and delete behaviour for a project's snapshots, while individual YAML definitions override where a source needs different semantics."
+      }
+    ],
+    "pitfalls": [
+      "Snapshotting a final mart instead of source-shaped data, capturing derived logic changes as if they were source history.",
+      "Trusting an `updated_at` column that application code does not advance on every update, making changes invisible.",
+      "Omitting a meaningful column from `check_cols`, so it changes forever without creating history.",
+      "Leaving `hard_deletes: ignore` in place while downstream current-state queries filter on null `dbt_valid_to`.",
+      "Flipping `snapshot_meta_column_names` or `dbt_valid_to_current` on an existing table without migrating columns and backfilling rows.",
+      "Changing `unique_key` mid-history, which redefines record identity inside an existing snapshot table."
+    ],
+    "faqs": [
+      {
+        "question": "What changed for snapshots in dbt v1.9?",
+        "answer": "YAML definitions with `relation` and `config:` replaced Jinja snapshot blocks as the preferred form, `target_schema` became optional so placement follows generate-schema macros, and `hard_deletes`, `dbt_valid_to_current` and `snapshot_meta_column_names` were added. Legacy SQL blocks still work."
+      },
+      {
+        "question": "Timestamp or check strategy: which should a snapshot use?",
+        "answer": "Timestamp when the source has an `updated_at` that reliably advances on every change; it is the recommended strategy and derives validity from source time. Check when no trustworthy timestamp exists, comparing `check_cols` instead and stamping validity at observation time."
+      },
+      {
+        "question": "What does hard_deletes: new_record add?",
+        "answer": "An explicit deletion row with `dbt_is_deleted` set true when a record disappears from the source, preserving continuous history. `invalidate` merely closes the open row, and the default `ignore` leaves deleted records looking current."
+      },
+      {
+        "question": "Can meta column names be customised on an existing snapshot?",
+        "answer": "Yes, through `snapshot_meta_column_names`, but dbt does not rename existing table columns automatically. The table must be altered to match first, after a backup, or the snapshot run errors. New snapshots can adopt custom names directly."
+      },
+      {
+        "question": "Why do current rows have null dbt_valid_to?",
+        "answer": "Null is the default marker for the currently valid version. `dbt_valid_to_current` substitutes a sentinel such as `9999-12-31` for range-join convenience, but existing rows keep null until backfilled during migration."
+      },
+      {
+        "question": "Where do snapshot transformations belong?",
+        "answer": "In a staging or ephemeral model referenced through `relation`, not inside the snapshot definition. Keeping the snapshot as pure capture over source-shaped data preserves history when downstream logic changes."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshot-scd2-failure-modes-diagnosis-recovery",
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "relatedGlossary": [
+      "dbt-snapshots"
+    ],
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-choose-snapshot-strategy-in-dbt",
+      "how-to-scd-type-2-in-dbt",
+      "how-to-handle-hard-deletes-in-dbt-snapshots"
+    ],
+    "relatedErrors": [
+      "dbt-snapshot-unique-key-error"
+    ],
+    "relatedReference": [
+      "dbt-incremental-strategy-by-adapter-reference",
+      "dbt-on-schema-change-reference"
+    ],
+    "keywords": [
+      "dbt snapshot YAML config",
+      "hard_deletes new_record",
+      "dbt_valid_to_current",
+      "snapshot_meta_column_names",
+      "strategy timestamp check",
+      "check_cols unique_key"
+    ],
+    "lastUpdated": "2026-12-27"
   }
 ]

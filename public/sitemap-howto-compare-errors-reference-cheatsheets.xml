@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/orchestration/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/cloud/</loc>
@@ -152,6 +152,10 @@
   <url>
     <loc>https://dataengineerhub.blog/compare/streamlit-vs-dash/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/dbt-semantic-layer-legacy-vs-latest-yaml-spec/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/databricks-sql-vs-snowflake/</loc>
@@ -474,6 +478,10 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/compare/dbt-data-tests-vs-unit-tests-vs-contracts/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/compare/dbt-vs-dataform/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -511,6 +519,14 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowpark-vs-snowflake-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/dbt-v1-vs-dbt-v2-vs-dbt-oss/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/dbt-slim-ci-vs-dbt-state/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -1351,7 +1367,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-microbatch-incremental-models-in-dbt/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-hard-deletes-in-dbt-snapshots/</loc>
@@ -1363,11 +1379,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-enforce-model-contracts-in-dbt/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-unit-tests-in-dbt/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-define-exposures-in-dbt/</loc>
@@ -1395,7 +1411,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-configure-source-freshness-in-dbt/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-graph-selectors-in-dbt/</loc>
@@ -1403,11 +1419,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-implement-slim-ci-with-state-selection-in-dbt/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-defer-to-production-in-dbt-development/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-generate-and-host-dbt-docs/</loc>
@@ -1440,6 +1456,70 @@
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-run-operations-with-run-operation-in-dbt/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-rerun-only-failed-models-dbt-retry-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-retry-failed-dbt-models-in-airflow-kubernetes-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-preview-model-output-dbt-show-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-cross-project-ref-dependencies-yml-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-ship-breaking-change-model-versions-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-make-staging-models-private-groups-access-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-what-counts-as-modified-state-selection-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-clone-production-schema-dev-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-model-freshness-build-after-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-change-unique-key-live-incremental-model-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-unit-test-a-macro-wrapper-model-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-unit-test-incremental-model-is-incremental-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-find-models-burning-snowflake-credits-query-tag-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-migrate-dbt-project-between-warehouses-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-migrate-dbt-core-v1-to-v2-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-backfill-one-microbatch-window-in-dbt/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-query-parquet-on-s3-in-duckdb/</loc>
@@ -2382,6 +2462,62 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-ephemeral-model-access-public-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-found-a-cycle-circular-ref-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-ambiguous-ref-multiple-packages-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-approximate-match-relation-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-snowflake-insufficient-privileges-create-schema-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-retry-no-operation-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-manifest-load-failed-dbt1150-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-defer-silently-does-nothing-missing-manifest-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-microbatch-full-scan-upstream-event-time-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-macro-takes-no-keyword-argument-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-required-var-not-found-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-additional-properties-not-allowed-project-yml-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-no-dbt-project-yml-found-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/dbt-v2-migration-invalid-config-dbt1005-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -3038,6 +3174,38 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-node-selection-syntax-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-incremental-strategy-by-adapter-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-on-schema-change-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-unit-test-yaml-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-semantic-layer-yaml-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-exposure-properties-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-model-properties-versions-access-contract-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/dbt-snapshot-config-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-window-functions-reference/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -3167,7 +3335,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/dbt-commands/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/airflow-essentials/</loc>
@@ -3463,6 +3631,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/snowflake-data-loading/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/dbt-mesh-governance/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

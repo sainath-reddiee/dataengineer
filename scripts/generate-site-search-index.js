@@ -72,11 +72,14 @@ const SECTION_BASE = {
 // Wave 3 (24 Dec 2026): 662 more practice questions took the index to
 // 354.5 KB gzip. Tuples trimmed again instead of raising the budget:
 // global caps below, practice-question tuples 48/48/40/4 -> 28/28/24/3.
+// Wave 2 dbt (27 Dec 2026): 49 new pSEO pages took headroom to 8.5 KB;
+// caps trimmed again (excerpt 76->72, headings 92->88, bodyTokens 14->12)
+// instead of raising the budget. Keywords cap kept: error codes live there.
 const CAPS = {
-  excerpt: 76,
-  headings: 92,
+  excerpt: 72,
+  headings: 88,
   keywords: 56,
-  bodyTokens: 14, // backlog sweep bodyTokens trim on wave-3 caps
+  bodyTokens: 12,
 };
 
 const STOPWORDS = new Set(

@@ -12,21 +12,21 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-27",
-  "totalPages": 3828,
+  "totalPages": 3877,
   "totalArticles": 315,
   "countsBySection": {
     "home": 1,
     "articles": 316,
     "weekly": 1,
     "practice": 2084,
-    "how-to": 374,
-    "errors": 155,
-    "reference": 95,
-    "glossary": 215,
-    "compare": 157,
+    "how-to": 390,
+    "errors": 169,
+    "reference": 103,
+    "glossary": 221,
+    "compare": 161,
     "tools": 121,
     "concepts": 102,
-    "cheatsheets": 85,
+    "cheatsheets": 86,
     "roadmaps": 4,
     "interview-prep": 14,
     "category": 13,
@@ -18251,6 +18251,118 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/how-to/how-to-rerun-only-failed-models-dbt-retry-in-dbt/",
+      "section": "how-to",
+      "title": "How to Rerun Only Failed Models with dbt retry in dbt",
+      "summary": "Run dbt retry immediately after a failed invocation, in the same project directory and target, so dbt reads target/run_results.json and re-executes only the nodes recorded as failed, errored, or skipped downstream of…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-retry-failed-dbt-models-in-airflow-kubernetes-in-dbt/",
+      "section": "how-to",
+      "title": "How to Retry Failed dbt Models in Airflow and Kubernetes in dbt",
+      "summary": "Persist run_results.json and manifest.json from the failed Airflow task to durable storage scoped to the DAG run, then launch the retry pod with dbt build --select result:error+ result:fail+ --state so only errored,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-preview-model-output-dbt-show-in-dbt/",
+      "section": "how-to",
+      "title": "How to Preview Model Output with dbt show in dbt",
+      "summary": "Run dbt show --select --limit 20 to compile and execute a model's query with a row limit and print the result in the terminal, without materializing anything; use --inline with ref() for ad-hoc checks against existing…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-cross-project-ref-dependencies-yml-in-dbt/",
+      "section": "how-to",
+      "title": "How to Use Cross-Project ref with dependencies.yml in dbt",
+      "summary": "On dbt platform Enterprise or Enterprise+, mark the upstream model access: public, ensure its project has a successful production job, declare the project in the consumer's dependencies.yml, then reference it with the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-ship-breaking-change-model-versions-in-dbt/",
+      "section": "how-to",
+      "title": "How to Ship a Breaking Change with Model Versions in dbt",
+      "summary": "Add the new shape as v: 2 alongside v: 1 in the model's versions: list, keep latest_version: 1 until consumers migrate, set a deprecation_date on the old version, then advance latest_version and remove v1 after the date…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-make-staging-models-private-groups-access-in-dbt/",
+      "section": "how-to",
+      "title": "How to Make Staging Models Private with Groups and Access in dbt",
+      "summary": "Define a group with a named owner, assign staging models to it, and set access: private under config: — ideally as a directory default in dbt_project.yml — so only models in the same group can ref() them.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-what-counts-as-modified-state-selection-in-dbt/",
+      "section": "how-to",
+      "title": "How to Tell What Counts as Modified in dbt State Selection",
+      "summary": "state:modified selects new nodes plus nodes whose body, configs, relation, upstream macros, contract, or persisted descriptions differ from the --state manifest; audit each subselector with dbt ls to see exactly which…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-clone-production-schema-dev-in-dbt/",
+      "section": "how-to",
+      "title": "How to Clone a Production Schema into Dev with dbt clone in dbt",
+      "summary": "Run dbt clone --state prod-artifacts/ to copy selected production relations into the target schema — zero-copy clones on Snowflake, pointer views where zero-copy is unsupported — and prefer --defer when no physical…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-model-freshness-build-after-in-dbt/",
+      "section": "how-to",
+      "title": "How to Use Model Freshness and build_after in dbt",
+      "summary": "In dbt v2, declare freshness: thresholds on models and check them with dbt freshness; build_after build scheduling was an Enterprise state-aware orchestration feature, now superseded by dbt State's state: block with…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-change-unique-key-live-incremental-model-in-dbt/",
+      "section": "how-to",
+      "title": "How to Change the unique_key on a Live Incremental Model in dbt",
+      "summary": "Changing unique_key changes the merge grain, so existing rows were written under the old identity: validate the new key's uniqueness, then rebuild with --full-refresh in a controlled window, or stage the new grain…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-unit-test-a-macro-wrapper-model-in-dbt/",
+      "section": "how-to",
+      "title": "How to Unit Test a Macro Through a Wrapper Model in dbt",
+      "summary": "dbt unit tests target SQL models, not macros, so wrap the macro in a minimal passthrough model that selects from a mocked input and applies the macro, then write given/expect unit tests against that wrapper.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-unit-test-incremental-model-is-incremental-in-dbt/",
+      "section": "how-to",
+      "title": "How to Unit Test an Incremental Model with is_incremental in dbt",
+      "summary": "Write two unit tests per incremental model: override is_incremental: false for full-refresh behaviour and is_incremental: true with a mocked this input for incremental behaviour, expecting the rows that would be merged,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-find-models-burning-snowflake-credits-query-tag-in-dbt/",
+      "section": "how-to",
+      "title": "How to Find dbt Models Burning Snowflake Credits with query_tag in dbt",
+      "summary": "Tag every model's queries with its name through the Snowflake query_tag config or a set_query_tag macro, then sum credits_attributed_compute in QUERY_ATTRIBUTION_HISTORY grouped by tag to rank models by warehouse…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-migrate-dbt-project-between-warehouses-in-dbt/",
+      "section": "how-to",
+      "title": "How to Migrate a dbt Project Between Warehouses in dbt",
+      "summary": "Inventory adapter-specific configs, SQL dialect, and incremental strategies; add the target adapter profile beside the old one; dispatch dialect differences through macros; then compile and build against both targets in…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-migrate-dbt-core-v1-to-v2-in-dbt/",
+      "section": "how-to",
+      "title": "How to Migrate from dbt Core v1 to dbt v2 in dbt",
+      "summary": "Upgrade to v1.12 and clear every deprecation warning, run dbt-autofix in dry-run then for real, trial the Rust parser with --use-v2-parser, then switch environments to dbt v2 or dbt OSS one at a time starting with…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-backfill-one-microbatch-window-in-dbt/",
+      "section": "how-to",
+      "title": "How to Backfill One Microbatch Window in dbt",
+      "summary": "Run the microbatch model with both --event-time-start and --event-time-end bounding the single window to repair, in UTC, so dbt reprocesses exactly those batches and replaces their event-time ranges idempotently.",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/how-to/how-to-query-parquet-on-s3-in-duckdb/",
       "section": "how-to",
       "title": "How to Query Parquet on S3 in DuckDB",
@@ -19903,6 +20015,104 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/errors/dbt-ephemeral-model-access-public-error/",
+      "section": "errors",
+      "title": "dbt Ephemeral Model Cannot Have access: public — Fix",
+      "summary": "An ephemeral model is inlined as a CTE into its consumers and never becomes a warehouse relation, so dbt rejects access: public on it at parse time. Remove the public setting, keep the model protected or private, or…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-found-a-cycle-circular-ref-error/",
+      "section": "errors",
+      "title": "dbt Found a Cycle: Circular ref Between Models — Fix",
+      "summary": "dbt found two or more models that reference each other in a loop, so no build order exists and parsing stops. Break the loop by extracting the shared logic into an upstream model both sides can reference, or by pointing…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-ambiguous-ref-multiple-packages-error/",
+      "section": "errors",
+      "title": "dbt Ambiguous ref: Found Nodes in Multiple Packages — Fix",
+      "summary": "Two installed packages each define a model with the name being referenced, so a one-argument ref() cannot tell which one is meant. Use the two-argument form, ref('package_name', 'model_name'), to name the intended…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-approximate-match-relation-error/",
+      "section": "errors",
+      "title": "dbt Found an Approximate Match for a Relation — Fix",
+      "summary": "dbt looked for the relation a model should build or read and found an existing warehouse object whose name matches only approximately, usually differing by letter case or quoting. Delete or rename the ambiguous object,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-snowflake-insufficient-privileges-create-schema-error/",
+      "section": "errors",
+      "title": "dbt on Snowflake: Insufficient Privileges to Create Schema — Fix",
+      "summary": "dbt tried to create the target schema in Snowflake and the executing role lacks the privilege to do so, usually CREATE SCHEMA on the database or USAGE on an existing schema it cannot see. Grant the role the needed…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-retry-no-operation-error/",
+      "section": "errors",
+      "title": "dbt retry Does Nothing: No Operation After a Failed Run — Fix",
+      "summary": "dbt retry replays only nodes recorded as failed or skipped in target/run_results.json. It does nothing when the previous run succeeded, when the failure happened before any node ran, or when another command overwrote…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-manifest-load-failed-dbt1150-error/",
+      "section": "errors",
+      "title": "dbt ManifestLoadFailed (dbt1150): State Manifest Not Found — Fix",
+      "summary": "State selection or deferral was pointed at a directory that does not contain a readable manifest.json, so dbt v2 stops with ManifestLoadFailed (dbt1150). Fix the --state path, remembering that v2 resolves relative paths…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-defer-silently-does-nothing-missing-manifest-error/",
+      "section": "errors",
+      "title": "dbt --defer Silently Does Nothing When the Manifest Is Missing",
+      "summary": "When the state manifest is missing, --defer can skip deferral entirely while the command still succeeds, so refs resolve to development or CI tables instead of production. Assert the manifest exists before running, use…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-microbatch-full-scan-upstream-event-time-error/",
+      "section": "errors",
+      "title": "dbt Microbatch Full-Scans Upstream Every Batch: Missing event_time",
+      "summary": "A microbatch model only auto-filters upstream inputs that declare event_time. A parent without it is read in full for every batch, turning a year-long backfill into hundreds of full table scans. Configure event_time on…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-macro-takes-no-keyword-argument-error/",
+      "section": "errors",
+      "title": "dbt Macro Takes No Keyword Argument: Compilation Error Fix",
+      "summary": "A macro was called with a keyword argument its definition does not declare, so Jinja compilation fails before any SQL runs. Align the call with the macro signature: rename the argument, add the parameter with a sensible…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-required-var-not-found-error/",
+      "section": "errors",
+      "title": "dbt Required Var Not Found in Config: Compilation Error Fix",
+      "summary": "A model calls var('name') without a default and no value was supplied through --vars, project configuration, or a vars file, so compilation stops. Supply the variable at the right precedence level, or give the var()…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-additional-properties-not-allowed-project-yml-error/",
+      "section": "errors",
+      "title": "dbt Additional Properties Are Not Allowed in dbt_project.yml — Fix",
+      "summary": "dbt_project.yml contains a top-level key dbt does not recognise, usually a typo, a config placed at the wrong level, or a key from a newer dbt version than the one installed. Remove or rename the unexpected key, move…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-no-dbt-project-yml-found-error/",
+      "section": "errors",
+      "title": "dbt No dbt_project.yml Found at Expected Path — Fix",
+      "summary": "dbt was invoked from a directory that does not contain dbt_project.yml, or --project-dir points somewhere without one. Run dbt from the project root, pass the correct --project-dir, or set DBT_PROJECT_DIR in CI and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/dbt-v2-migration-invalid-config-dbt1005-error/",
+      "section": "errors",
+      "title": "dbt v2 InvalidConfig (dbt1005): on_schema_change With Contracts — Fix",
+      "summary": "The v2 engine rejects an incremental model that combines an enforced contract with on_schema_change: ignore, because ignoring schema changes contradicts the contract's promise. Set on_schema_change to append_new_columns…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/",
       "section": "errors",
       "title": "Snowflake SQL compilation error: Object does not exist: Cause and Fix",
@@ -21058,6 +21268,62 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/reference/dbt-node-selection-syntax-reference/",
+      "section": "reference",
+      "title": "dbt Node Selection Syntax Reference: Methods, Graph and Set Operators, state and result",
+      "summary": "dbt selection combines a method (method:value), graph operators (+, @) and set operators: a space is a union, a comma with no spaces is an intersection, and --exclude subtracts. Preview every non-trivial selector with…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-incremental-strategy-by-adapter-reference/",
+      "section": "reference",
+      "title": "dbt Incremental Strategy by Adapter Reference: append, merge, delete+insert, insert_overwrite, microbatch",
+      "summary": "Five built-in strategies decide how an incremental batch enters the target table: append inserts blindly, merge upserts on unique_key, delete+insert replaces matching keys, insert_overwrite replaces whole partitions,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-on-schema-change-reference/",
+      "section": "reference",
+      "title": "dbt on_schema_change Reference: ignore, fail, append_new_columns and sync_all_columns",
+      "summary": "on_schema_change controls what an incremental model does when its SELECT columns diverge from the existing table. ignore (the default) leaves the table unchanged and drops new columns, fail errors, append_new_columns…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-unit-test-yaml-reference/",
+      "section": "reference",
+      "title": "dbt Unit Test YAML Reference: given, expect, formats, fixtures and overrides",
+      "summary": "A unit test is declared under unit_tests: in a YAML file inside models/, naming the model under test, mock given inputs for each ref() or source(), and the expect rows. Inputs and expectations accept dict, csv or sql…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-semantic-layer-yaml-reference/",
+      "section": "reference",
+      "title": "dbt Semantic Layer YAML Reference: Latest Spec semantic_model, Entities, Dimensions and Metrics",
+      "summary": "In the latest Semantic Layer YAML spec (dbt v1.12 and later, dbt v2, platform v1 Latest), semantic_model is nested under each entry in models:, entities and dimensions are declared at column level, agg_time_dimension…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-exposure-properties-reference/",
+      "section": "reference",
+      "title": "dbt Exposure Properties Reference: type, maturity, owner, depends_on and config",
+      "summary": "An exposure is a YAML node under exposures: describing a downstream consumer such as a dashboard. Required keys are name (snake case), type (one of dashboard, notebook, analysis, ml, application) and owner with a name…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-model-properties-versions-access-contract-reference/",
+      "section": "reference",
+      "title": "dbt Model Properties Reference: versions, latest_version, access, group and contract",
+      "summary": "Model governance properties live in model YAML: versions: with v, defined_in, columns include/exclude and deprecation_date; latest_version for unpinned ref() resolution; and under config: (dbt v1.10 and later) access,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/dbt-snapshot-config-reference/",
+      "section": "reference",
+      "title": "dbt Snapshot Config Reference: YAML Snapshots, Strategies, hard_deletes and Meta Columns",
+      "summary": "Since dbt v1.9, snapshots are declared in YAML under snapshots: with a relation and a config: block holding strategy (timestamp or check), unique_key, and updated_at or check_cols. The same release added hard_deletes…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/reference/snowflake-window-functions-reference/",
       "section": "reference",
       "title": "Snowflake Window Functions Reference: ROW_NUMBER, RANK, LAG, LEAD and QUALIFY",
@@ -21341,7 +21607,7 @@
       "url": "https://dataengineerhub.blog/glossary/metricflow/",
       "section": "glossary",
       "title": "MetricFlow",
-      "summary": "MetricFlow is the semantic modelling framework behind the dbt Semantic Layer, defining metrics, dimensions, and entities once and generating consistent SQL for each query.",
+      "summary": "MetricFlow is the open-source metric query engine behind the dbt Semantic Layer: semantic model YAML goes in, a metric-plus-dimensions request gets compiled into warehouse SQL with correct joins, aggregations, filters,…",
       "author": "Sainath Reddy"
     },
     {
@@ -21370,6 +21636,13 @@
       "section": "glossary",
       "title": "Semantic View",
       "summary": "A semantic view is a schema-level Snowflake object that defines logical tables, relationships, facts, dimensions, and metrics in business terms, giving SQL users and Cortex AI features one governed definition of…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-semantic-model/",
+      "section": "glossary",
+      "title": "dbt Semantic Model",
+      "summary": "A dbt semantic model is YAML metadata attached to a dbt model that declares entities, dimensions, a default time dimension, and simple metrics, so MetricFlow can generate correct joins and aggregations for Semantic…",
       "author": "Sainath Reddy"
     },
     {
@@ -21979,6 +22252,20 @@
       "section": "glossary",
       "title": "Tokenization Policy",
       "summary": "A tokenization policy is a schema-level Snowflake object that calls a tokenization function on values written to a column, storing only the returned token so sensitive raw values never land in the protected table,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-model-access/",
+      "section": "glossary",
+      "title": "dbt Model Access",
+      "summary": "dbt model access is a governance modifier, private, protected, or public, paired with a named group and owner, that controls which other models may ref a given model inside a project, across packages, or across…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-model-version/",
+      "section": "glossary",
+      "title": "dbt Model Version",
+      "summary": "A dbt model version is a governed revision of a single logical model, declared in YAML with a v identifier, optional defined_in file, latest_version pointer, and deprecation_date, letting producers ship breaking changes…",
       "author": "Sainath Reddy"
     },
     {
@@ -22650,21 +22937,21 @@
       "url": "https://dataengineerhub.blog/glossary/dbt-mesh/",
       "section": "glossary",
       "title": "dbt Mesh",
-      "summary": "dbt Mesh is an approach and feature set for splitting one large dbt project into multiple governed projects with public models, cross-project references, and versioned interfaces.",
+      "summary": "dbt Mesh is the multi-project pattern and feature set for splitting a large dbt estate into governed domain projects whose public models other projects reference through cross-project refs declared in dependencies.yml.",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/glossary/dbt-contracts/",
       "section": "glossary",
       "title": "dbt Model Contracts",
-      "summary": "dbt model contracts enforce declared column names and data types at build time, failing runs when a model output drifts from its published schema interface.",
+      "summary": "dbt model contracts enforce declared column names and data types at build time on published models, failing the build when output drifts from the interface consumers depend on.",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/glossary/dbt-fusion/",
       "section": "glossary",
       "title": "dbt Fusion",
-      "summary": "dbt Fusion was the codename for dbt Labs' Rust-based engine, which reached general availability as dbt v2 on 16 September 2026, bringing faster parsing, deeper SQL understanding, and column-level lineage to dbt projects.",
+      "summary": "dbt Fusion was the development codename for the Rust-based dbt engine that reached general availability in September 2026 and is now simply called dbt, distributed as dbt v2 alongside dbt OSS, the Apache 2.0 open-source…",
       "author": "Sainath Reddy"
     },
     {
@@ -22672,6 +22959,27 @@
       "section": "glossary",
       "title": "SQLMesh",
       "summary": "SQLMesh is an open-source transformation framework emphasising virtual data environments, column-level lineage, and plan-based deployment with automatic change categorisation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-oss/",
+      "section": "glossary",
+      "title": "dbt OSS",
+      "summary": "dbt OSS is the Apache 2.0 open-source distribution of dbt v2, installed as the dbt-oss package and built from the shared Rust engine code, while the default dbt v2 distribution adds proprietary capabilities under the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-state/",
+      "section": "glossary",
+      "title": "dbt State",
+      "summary": "dbt State is an account-authenticated dbt service that tracks model logic and upstream data changes across environments, skipping or reusing nodes whose inputs have not changed beyond a configured lag_tolerance, instead…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/dbt-microbatch/",
+      "section": "glossary",
+      "title": "dbt Microbatch",
+      "summary": "dbt microbatch is an incremental strategy, available since dbt v1.9, that splits a time-series model into event_time batches such as hours or days, runs one query per batch, filters upstream inputs automatically, and…",
       "author": "Sainath Reddy"
     },
     {
@@ -22959,6 +23267,13 @@
       "section": "compare",
       "title": "Streamlit vs Dash",
       "summary": "Streamlit turns Python scripts into data apps with minimal ceremony. Dash builds explicit callback-driven web applications with layout control. Speed of creation trades against application architecture control.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/dbt-semantic-layer-legacy-vs-latest-yaml-spec/",
+      "section": "compare",
+      "title": "Legacy YAML vs Latest YAML",
+      "summary": "The legacy Semantic Layer YAML spec defines standalone semantic_models: with measures and type_params; the latest spec embeds semantic_model: inside each model, replaces measures with type: simple metrics, and promotes…",
       "author": "Sainath Reddy"
     },
     {
@@ -23522,6 +23837,13 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/compare/dbt-data-tests-vs-unit-tests-vs-contracts/",
+      "section": "compare",
+      "title": "dbt tests vs Unit/contract",
+      "summary": "Data tests, unit tests, and model contracts answer three different questions at three different moments. Unit tests ask whether transformation logic produces the expected rows from fixed inputs, before anything is…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/compare/dbt-vs-dataform/",
       "section": "compare",
       "title": "dbt vs Dataform",
@@ -23589,6 +23911,20 @@
       "section": "compare",
       "title": "Snowpark vs Snowflake SQL",
       "summary": "Snowpark DataFrame operations push down as SQL to a warehouse, so the choice is rarely about raw engine speed. SQL wins on transparency, dbt-style modelling, and optimizer visibility. Snowpark wins when transformation…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/dbt-v1-vs-dbt-v2-vs-dbt-oss/",
+      "section": "compare",
+      "title": "dbt v1 vs dbt v2 / OSS",
+      "summary": "Three names hide two decisions. First, engine generation: the Python-based dbt v1 line (formerly dbt Core 1.x) against the Rust-based v2 line that reached general availability in September 2026. Second, distribution…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/dbt-slim-ci-vs-dbt-state/",
+      "section": "compare",
+      "title": "Slim CI vs dbt State",
+      "summary": "Slim CI and dbt State both reduce warehouse compute, but they decide different things. Slim CI compares a branch against a production manifest, selects modified nodes and their children with state:modified+, and defers…",
       "author": "Sainath Reddy"
     },
     {
@@ -25506,7 +25842,7 @@
       "url": "https://dataengineerhub.blog/cheatsheets/dbt-commands/",
       "section": "cheatsheets",
       "title": "dbt Commands Cheat Sheet",
-      "summary": "Complete reference for dbt CLI commands, Jinja macros, model selection syntax, and project configuration. Covers dbt Core and dbt Cloud.",
+      "summary": "dbt CLI commands, selection syntax and state/defer patterns for dbt v2, dbt OSS and dbt v1, including freshness, show, retry and clone.",
       "author": "Sainath Reddy"
     },
     {
@@ -26025,6 +26361,13 @@
       "section": "cheatsheets",
       "title": "Snowflake Data Loading Cheat Sheet",
       "summary": "Snowflake data loading commands: stages and file formats, COPY INTO with validation, Snowpipe and Snowpipe Streaming, PUT and GET, and load error handling.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/dbt-mesh-governance/",
+      "section": "cheatsheets",
+      "title": "dbt Mesh Governance Cheat Sheet",
+      "summary": "dbt Mesh governance on one page: groups, access, enforced contracts, model versions, deprecation, and cross-project ref rules with copy-ready YAML.",
       "author": "Sainath Reddy"
     },
     {

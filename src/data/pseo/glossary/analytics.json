@@ -910,95 +910,86 @@
     "term": "MetricFlow",
     "slug": "metricflow",
     "category": "analytics",
-    "shortDefinition": "MetricFlow is the semantic modelling framework behind the dbt Semantic Layer, defining metrics, dimensions, and entities once and generating consistent SQL for each query.",
-    "practitionerIntro": "**MetricFlow** exists because metric definitions duplicated across dashboards eventually disagree. Revenue calculated in one BI tool excludes refunds, another includes test orders, and a spreadsheet applies a third definition, leaving meetings to debate arithmetic instead of decisions. MetricFlow defines semantic models, entities, dimensions, and metrics once in YAML beside dbt models, then generates warehouse SQL per query so every consumer computes the same number the same way.\n\nAdoption value depends on consumption paths. BI tools and applications querying through the semantic layer inherit consistency; analysts bypassing it with hand-written SQL reintroduce drift. MetricFlow rewards organisations willing to govern metric definitions as products, with owners, descriptions, and change review, rather than treating the semantic layer as a modelling exercise disconnected from reporting habits.\n\nMetric inventory and reconciliation precede modelling in successful adoptions. Cataloguing existing dashboard definitions, identifying duplicates and conflicts, and securing stakeholder agreement on canonical formulas converts semantic layer implementation from tooling exercise into organisational alignment. Modelling unreconciled definitions merely enforces one faction's arithmetic faster, generating resistance that better sequencing avoids.",
-    "fullDefinition": "MetricFlow is the open-source semantic modelling framework developed by dbt Labs and underlying the dbt Semantic Layer. Semantic models describe warehouse tables in business terms: entities such as customer and order, dimensions such as region and order date, and measures such as revenue amount. Metrics build on measures with types including simple aggregations, ratio metrics, derived metrics combining other metrics, cumulative metrics over time windows, and conversion metrics for funnel analysis.\n\n## How MetricFlow generates SQL\n\nQuery generation is the mechanical core. A consumer requests metrics grouped by dimensions with filters, and MetricFlow resolves entity joins across semantic models, applies time spine logic for date handling, and emits optimised warehouse SQL. Join path resolution through declared entities prevents the fan-out errors that plague hand-written metric SQL, where joining fact tables at mismatched grains silently inflates sums. Time spine tables anchor cumulative and period-comparison calculations consistently across metrics.\n\n## Example: a semantic model and a simple metric\n\nA minimal semantic model declares the entity, a time dimension, and a measure; the metric then references that measure by name.\n\n```yaml\nsemantic_models:\n  - name: orders\n    model: ref('fct_orders')\n    entities:\n      - name: order_id\n        type: primary\n    dimensions:\n      - name: ordered_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: order_total\n        agg: sum\n        expr: amount\n\nmetrics:\n  - name: revenue\n    type: simple\n    type_params:\n      measure: order_total\n```\n\nQuerying `revenue` grouped by `metric_time__day` makes MetricFlow resolve the entity joins and generate the warehouse SQL, instead of each consumer hand-writing the aggregation. A wrong entity declaration still produces valid-looking SQL, so grain checks on the underlying model remain essential.\n\nGovernance features surround the definitions. Metric owners, descriptions, labels, and metadata travel with definitions into discovery tools, and version control review applies to metric changes like code changes. Saved queries and exports materialise frequently requested metric slices for tools without semantic layer connectivity. Access control considerations include which consumers may query sensitive metrics and how row-level restrictions in underlying warehouse tables interact with generated SQL.\n\n## Where MetricFlow fits poorly\n\nLimitations deserve honest assessment. Extremely custom calculations, complex window logic, or metrics requiring procedural steps may fit warehouse models better than semantic definitions. Performance depends on underlying table design; a semantic layer cannot rescue unclustered scans or missing aggregation tables for heavy dashboards. Migration from BI-tool metric definitions requires inventory and reconciliation, since surfacing definition disagreements is the point, and stakeholders need agreement on canonical definitions before tooling enforces them.\n\n## Semantic model design\n\nSemantic model design quality determines generated SQL correctness. Entity declarations must reflect true grain and key relationships, dimensions need consistent naming across models, and measures should expose additive components rather than pre-computed ratios wherever possible. Ratio metrics built from separate numerator and denominator measures aggregate correctly at any grouping, while averaged ratio columns do not. Design review of semantic models, with test queries validated against known warehouse totals, catches grain errors before consumers trust generated numbers.\n\nPerformance engineering for semantic queries combines warehouse layout with aggregation strategy. Frequently requested metric slices materialise through saved query exports or aggregation tables, while ad hoc exploration scans base models with clustering aligned to common dimension filters. Query history analysis identifying expensive generated SQL patterns feeds back into model design, such as adding aggregation awareness or restructuring measures. Semantic abstraction does not repeal warehouse physics.\n\nChange management for metrics mirrors interface governance. Definition changes announce through changelogs, versioned semantic models support transition periods where old and new definitions coexist for comparison, and dashboard owners validate movements before canonical definitions switch. Metric trust accumulates through transparent change handling; silent definition edits destroy confidence faster than definition disagreements ever did.\n\nConsumer onboarding for semantic layers needs example queries, metric catalogues with definitions and owners, and guidance on dimension compatibility. Analysts discovering that certain metric-dimension combinations lack valid join paths need clear error interpretation and modelling request channels. Adoption metrics tracking query volume through the semantic layer versus direct table access show whether consistency goals are being met or bypassed.",
+    "shortDefinition": "MetricFlow is the open-source metric query engine behind the dbt Semantic Layer: semantic model YAML goes in, a metric-plus-dimensions request gets compiled into warehouse SQL with correct joins, aggregations, filters, and time truncation, locally through the mf CLI or hosted through dbt platform.",
+    "practitionerIntro": "MetricFlow solves a narrow problem with outsized consequences: turning a governed metric request into SQL that respects grain. Analysts ask for revenue by month and customer country; the engine resolves which semantic models hold the metric and the dimension, finds the entity path between them, applies the aggregation at the right level, and emits one warehouse query. That compilation step replaces a pile of dashboard-specific joins that drift apart over quarters. Understanding MetricFlow means separating three layers that marketing language often blends: YAML definitions in the dbt project, the open-source compiler, and the hosted Semantic Layer service that serves metrics to BI tools and APIs.",
+    "fullDefinition": "## Engine, definitions, and hosted service\n\nMetricFlow began at Transform and became the engine powering the dbt Semantic Layer after dbt Labs acquired Transform. Definitions live in the dbt project as semantic models and metrics in YAML. The engine reads the semantic manifest produced from those definitions, validates the graph, and compiles requests. The hosted dbt Semantic Layer wraps the same engine with APIs, BI integrations, caching, exports, and access control on dbt platform plans. Conflating the engine with the hosted service leads to pricing confusion: defining metrics and querying locally through MetricFlow carries no dbt platform plan requirement, while serving metrics dynamically to downstream tools through hosted APIs requires a Starter, Enterprise, or Enterprise+ account according to dbt documentation checked on 27 December 2026.\n\nLicensing follows the same split. MetricFlow is open source under Apache 2.0, a status dbt Labs announced in October 2025. Local authoring, validation, and CLI querying therefore fit self-hosted dbt v1 and dbt v2 workflows. Hosted serving, declarative caching, saved query exports at scale, and supported BI connectors belong to the platform layer, with plan gating that should be verified against current dbt pricing pages before a procurement decision, since plan packaging changes faster than engine behaviour.\n\n## How a query compiles\n\nA request names metrics, group-by dimensions, filters, ordering, and a time range. Compilation proceeds through recognisable stages. MetricFlow resolves each metric to a semantic model, resolves each dimension to the semantic model that declares the dimension, finds entity join paths between those models, decides aggregation levels so that a sum over order lines does not fan out through a customer join, applies time dimension truncation to the requested granularity, and renders dialect-specific SQL for the warehouse. Ratio, derived, cumulative, and conversion metrics compose on top of simple metrics, so a conversion rate or a trailing thirty-day total still compiles from governed building blocks rather than from a copied SQL snippet.\n\nInspecting generated SQL remains the fastest trust-building exercise during adoption. Local commands expose an explain or compile view of the emitted query, letting a reviewer confirm join keys, filter placement, and aggregation grain against a hand-written reconciliation query. A metric that cannot survive that inspection should not reach a dashboard, regardless of how clean the YAML looks.\n\n## mf locally, dbt sl on the platform\n\nCommand prefixes signal where execution happens. Self-hosted projects install MetricFlow separately and run commands such as:\n\n```bash\nmf validate-configs\nmf list metrics\nmf list dimensions --metrics gross_revenue\nmf query --metrics gross_revenue,order_count --group-by metric_time__month\n```\n\ndbt platform contexts use the `dbt sl` prefix instead, in the Studio IDE, the dbt platform CLI, or editor integrations connected with a valid platform token:\n\n```bash\ndbt sl list metrics\ndbt sl query --metrics gross_revenue --group-by customer__country\ndbt sl validate\n```\n\nFlag spelling differs slightly between the two surfaces in places, so scripts should target one surface deliberately rather than assuming identical options. Validation deserves a place in CI either way: `mf validate-configs` locally or `dbt sl validate` in platform jobs catches broken entity references, invalid dimension names, and metric definitions that reference missing columns before a dashboard consumer finds the breakage.\n\n## Production behaviour and limits\n\nMetricFlow compiles SQL; warehouse compute still pays for execution. A poorly grained semantic model, an unclustered fact table, or a dimension with extreme cardinality produces expensive generated SQL just as surely as hand-written SQL would. Caching in the hosted layer reduces repeated query cost for common metric and dimension combinations, and saved queries with exports materialise recurring results on a schedule. Local querying has no such serving cache, which matters when an internal tool hammers `mf query` in a loop and rediscovers warehouse concurrency limits.\n\nJoin correctness depends entirely on declared entities matching physical reality. MetricFlow prevents certain classes of fan-out through aggregation-aware compilation, but a primary entity declared on a non-unique column still corrupts results. Time semantics need equal care: cumulative metrics, offset windows, and conversion windows all anchor on the aggregation time dimension, so an event-time versus load-time mix-up shifts every derived metric built on top. Semantic definitions therefore belong in the same review and testing discipline as mart models, with reconciliation checks for headline metrics after each definition change.\n\nAdoption works best incrementally. Start with a small set of high-disagreement metrics on curated marts, validate generated SQL against finance-approved queries, serve one consuming surface, and expand dimension coverage only where a named consumer needs the slice. A semantic layer with twelve trusted metrics beats a catalogue of two hundred unreconciled definitions that nobody dares to cite in a board meeting.",
+    "gotchas": "The common failure mode is treating MetricFlow as a BI replacement rather than a metric compiler. Visualisation, row-level security enforcement in a BI tool, and dashboard layout still live downstream. A second trap is assuming local CLI success proves hosted serving readiness: API access, caching behaviour, and connector support sit behind platform plans and need separate verification. A third trap is metric sprawl without ownership, where near-duplicate revenue definitions accumulate because adding YAML feels cheaper than resolving a definitional dispute. Every published metric needs an owner, a plain-language definition, and a reconciliation reference, or the catalogue becomes a faster route to conflicting numbers.",
     "keyPoints": [
-      "Semantic models define entities, dimensions, and measures beside dbt models",
-      "Metric types cover simple, ratio, derived, cumulative, and conversion patterns",
-      "Generated SQL resolves entity joins and prevents grain fan-out errors",
-      "Time spine logic anchors cumulative and period-comparison calculations",
-      "Version-controlled definitions give metrics owners and change review",
-      "Consistency holds only for consumers querying through the semantic layer"
+      "MetricFlow is the Apache 2.0 engine compiling semantic YAML plus a metric request into warehouse SQL with governed joins and aggregations.",
+      "Local querying runs through the mf CLI with self-hosted dbt; hosted serving through dbt sl and APIs requires a qualifying dbt platform plan.",
+      "Compilation resolves entities, join paths, aggregation grain, and time truncation, and generated SQL should be inspected during adoption.",
+      "Validation commands belong in CI so broken entity or dimension references fail before dashboard consumers encounter errors.",
+      "Engine correctness still depends on truthful grain declarations, tested entity keys, and curated marts underneath."
     ],
-    "gotchas": "- **Defining metrics without stakeholder agreement.** Tooling enforces definitions; it cannot settle which revenue definition the business trusts. Reconciliation precedes modelling.\n- **Bypass through hand-written SQL.** Dashboards querying tables directly reintroduce drift. Consumption paths must route through the semantic layer.\n- **Entity modelling errors.** Wrong entity keys or grain declarations produce fan-out or missing joins in generated SQL. Semantic models need testing against known totals.\n- **Expecting performance miracles.** Generated SQL still scans underlying tables. Clustering, aggregation tables, and warehouse sizing remain platform responsibilities.\n- **Forcing every calculation into metrics.** Procedural or highly custom logic may belong in warehouse models exposed as measures instead.\n- **No metric ownership.** Definitions without owners decay as business rules change. Ownership metadata and review keep metrics trustworthy.\n- **Pre-computed ratio measures.** Averaged ratios aggregate incorrectly at new groupings. Numerator and denominator measures keep ratio metrics correct everywhere.\n- **Silent metric definition edits.** Unexplained number movements destroy trust. Changelogs and transition comparisons govern definition evolution.",
     "faqs": [
       {
-        "question": "How does MetricFlow relate to the dbt Semantic Layer?",
-        "answer": "MetricFlow is the modelling framework and query generation engine; the dbt Semantic Layer exposes MetricFlow definitions through APIs and integrations for BI tools and applications."
+        "question": "Is MetricFlow the same thing as the dbt Semantic Layer?",
+        "answer": "No. MetricFlow is the open-source query engine that compiles metric requests into SQL. The dbt Semantic Layer is the broader product surface: YAML definitions in the project, MetricFlow compilation, plus hosted APIs, BI integrations, caching, and exports on dbt platform. Local MetricFlow use needs no platform plan, while dynamic serving to downstream tools does."
       },
       {
-        "question": "What metric types does MetricFlow support?",
-        "answer": "Simple aggregations, ratio metrics, derived metrics combining other metrics, cumulative metrics over time, and conversion metrics for funnel-style analysis."
+        "question": "What is the difference between mf and dbt sl commands?",
+        "answer": "The mf prefix runs MetricFlow locally in self-hosted dbt v1 or v2 setups, after installing MetricFlow separately. The dbt sl prefix runs Semantic Layer commands through dbt platform, in the Studio IDE, platform CLI, or connected editor. Commands cover listing metrics and dimensions, validating configs, and querying, with small flag differences between surfaces."
       },
       {
-        "question": "How does MetricFlow prevent join fan-out?",
-        "answer": "Declared entities and grains let the query generator resolve join paths deliberately, avoiding the duplicate-row inflation common in hand-written metric SQL across fact tables."
+        "question": "Does MetricFlow store metric results?",
+        "answer": "The engine compiles and executes SQL against the warehouse; result storage belongs to surrounding layers. Hosted Semantic Layer caching can reuse results for repeated metric and dimension combinations, and saved queries with exports materialise scheduled outputs. A local mf query simply runs generated SQL and returns rows, so warehouse cost and concurrency still apply."
       },
       {
-        "question": "Can BI tools consume MetricFlow metrics?",
-        "answer": "Supported BI integrations query the semantic layer directly, while exports and saved queries materialise metric slices for tools without native connectivity."
+        "question": "Which metric types can MetricFlow compile?",
+        "answer": "Simple metrics aggregate one expression inside a semantic model. Ratio metrics divide one metric by another, derived metrics combine metrics with arithmetic and offsets, cumulative metrics accumulate over a window or to date, and conversion metrics measure funnel progression between events. Complex types compose from governed simple metrics instead of duplicating raw SQL per dashboard."
       },
       {
-        "question": "What is a time spine?",
-        "answer": "A date dimension table anchoring time-based calculations, enabling cumulative metrics, period comparisons, and consistent date handling across semantic queries."
+        "question": "How does MetricFlow avoid double counting across joins?",
+        "answer": "Aggregation-aware compilation uses declared entities and grain to aggregate at the correct level before or during joins, preventing classic fan-out where a fact row repeats across dimension matches. Protection depends on truthful declarations: a primary entity on a non-unique column, or a missing foreign entity, still yields wrong numbers, so entity columns need uniqueness and relationships tests."
       },
       {
-        "question": "When should logic stay in warehouse models instead?",
-        "answer": "Highly procedural calculations, complex window logic, or performance-critical pre-aggregations often fit dbt models better, with results exposed as measures for metric definition."
-      },
-      {
-        "question": "How are semantic models validated?",
-        "answer": "Test queries compared against known warehouse totals, design review of entity grain, and reconciliation against legacy dashboard definitions during migration."
-      },
-      {
-        "question": "How is semantic query performance managed?",
-        "answer": "Aggregation tables or exports for frequent slices, clustering aligned to common filters, and query history analysis feeding model redesign."
+        "question": "What should a first MetricFlow rollout include?",
+        "answer": "A narrow set of disputed headline metrics on curated marts, semantic models with tested entities, validation in CI, generated-SQL inspection against reconciliation queries, and one consuming surface with a named owner per metric. Expanding to hundreds of definitions before trust exists usually reproduces dashboard sprawl inside YAML, with faster compilation and the same definitional arguments."
       }
     ],
     "relatedTerms": [
+      "dbt-semantic-model",
+      "dbt-exposures",
+      "dbt-contracts",
       "dbt",
-      "semantic-layer",
-      "data-modeling",
-      "dimensional-modeling",
-      "grain",
-      "acid",
-      "airbyte",
-      "anomaly-detection"
+      "dbt-mesh"
     ],
     "relatedTools": [
       "dbt",
-      "Tableau",
+      "MetricFlow",
+      "Snowflake",
       "Looker"
     ],
     "externalLinks": [
       {
-        "title": "dbt Documentation",
-        "url": "https://docs.getdbt.com/"
+        "title": "MetricFlow commands — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/build/metricflow-commands"
+      },
+      {
+        "title": "Semantic models — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/build/semantic-models"
       }
     ],
     "keywords": [
-      "metricflow",
-      "dbt semantic layer",
-      "semantic models dbt",
-      "metric definitions",
-      "time spine metricflow"
+      "MetricFlow",
+      "mf query",
+      "dbt sl query",
+      "metric query engine",
+      "dbt Semantic Layer engine",
+      "validate-configs"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedComparisons": [
-      "airbyte-vs-dlt",
-      "airbyte-vs-meltano",
-      "airflow-vs-argo-workflows"
+      "cube-vs-dbt-semantic-layer",
+      "dbt-semantic-layer-legacy-vs-latest-yaml-spec"
     ],
     "relatedHowto": [
-      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
-      "how-to-add-search-optimization-in-snowflake",
-      "how-to-apply-cluster-policies-in-databricks"
+      "how-to-define-metrics-in-dbt-semantic-layer",
+      "how-to-define-exposures-in-dbt"
     ],
     "relatedArticles": [
-      "20-ai-concepts-for-data-engineers",
-      "2extract-web-scraping-python-mcp",
-      "7-steps-autonomous-agent"
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "dbt-mcp-server-snowflake-semantic-layer"
     ]
   },
   {
@@ -1395,6 +1386,94 @@
       "cortex-analyst-evaluation-accuracy-semantic-view-testing",
       "dbt-mcp-server-snowflake-semantic-layer",
       "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost"
+    ]
+  },
+  {
+    "id": "dbt-semantic-model",
+    "term": "dbt Semantic Model",
+    "slug": "dbt-semantic-model",
+    "category": "analytics",
+    "shortDefinition": "A dbt semantic model is YAML metadata attached to a dbt model that declares entities, dimensions, a default time dimension, and simple metrics, so MetricFlow can generate correct joins and aggregations for Semantic Layer queries instead of each dashboard hand-writing metric SQL.",
+    "practitionerIntro": "A semantic model earns attention at the moment two dashboards disagree on revenue. The underlying mart can be perfectly tested and still produce conflicting answers when each BI tool joins customers, filters status, and truncates dates in a slightly different way. Declaring the join keys, sliceable attributes, time grain, and aggregation once, beside the model that owns the columns, moves that logic into code review and version control. The payoff is not a prettier YAML file. The payoff is a single governed definition that a query engine can compile consistently for a chart, an export, an API consumer, or an agent asking for revenue by country and month.",
+    "fullDefinition": "## What a semantic model actually declares\n\nA dbt semantic model is not another table and not a second copy of transformation logic. The dbt model still builds a relation in the warehouse with SQL or Python. The semantic model describes how that relation should be interpreted when a metric question arrives: which column identifies an order, which column links an order to a customer, which attributes can slice the result, which timestamp defines the reporting period, and which aggregations are valid over which columns. MetricFlow reads those declarations, builds a join graph across semantic models, and compiles a metric request into warehouse SQL with the required joins, grouping, filtering, and time truncation.\n\nThat separation matters in production. A fact table such as `fct_orders` can expose order count and gross revenue, while `dim_customers` exposes country and segment. Neither table needs a pre-joined reporting view for every possible question. A request for revenue by customer country works because the orders semantic model declares a foreign entity named `customer`, the customers semantic model declares a primary entity with the same name, and country is a categorical dimension on the customer side. Entity names, not hopeful column-name matching, carry the join contract.\n\n## Latest YAML shape\n\nUnder the latest Semantic Layer YAML spec, supported in dbt platform on the v1 Latest track, dbt v2, and dbt v1.12, the `semantic_model` block nests directly under an entry in `models:`. Entities and dimensions sit at column level, `agg_time_dimension` names the default time dimension for aggregation, and measures from the legacy spec become `type: simple` metrics inside the model. A compact example looks like this:\n\n```yaml\nmodels:\n  - name: fct_orders\n    semantic_model:\n      enabled: true\n    agg_time_dimension: ordered_at\n    columns:\n      - name: order_id\n        entity:\n          type: primary\n          name: order\n      - name: customer_id\n        entity:\n          type: foreign\n          name: customer\n      - name: ordered_at\n        granularity: day\n        dimension:\n          type: time\n      - name: order_status\n        dimension:\n          type: categorical\n    metrics:\n      - name: order_count\n        type: simple\n        agg: count\n        expr: order_id\n      - name: gross_revenue\n        type: simple\n        agg: sum\n        expr: amount\n```\n\nEntity types carry join semantics. A primary entity identifies the grain of the semantic model, a foreign entity points toward another semantic model, a unique entity supports joins where uniqueness holds without being the declared grain, and a natural entity serves slowly changing dimension patterns. Dimensions are time or categorical. Derived semantics cover a dimension or entity that does not map to one physical column, using an expression instead of pretending a raw column exists.\n\n## Legacy spec versus latest spec\n\nOlder projects often carry top-level `semantic_models:` blocks with separate `entities:`, `dimensions:`, and `measures:` lists, plus metrics that reference measures through `type_params`. That legacy shape still appears in tutorials and in projects pinned to older v1 releases, so reading old YAML remains a practical skill. New authoring should target the latest spec where the runtime supports the latest spec, because column-level declarations keep semantic meaning next to column documentation, tests, and contract types. One migration caveat deserves emphasis: cross-project semantic references were supported under the legacy spec, while the latest spec does not yet support cross-project references according to dbt documentation checked on 27 December 2026. A Mesh project that depends on cross-project metric consumption needs that constraint in the migration plan, not as a surprise after YAML conversion.\n\n## Grain, fan-out, and correctness\n\nSemantic modelling fails quietly when grain is wrong. Declaring `order_id` as primary on a table that actually holds one row per order line invites double counting after a join to a header-level table. Declaring a foreign entity without checking uniqueness on the target side creates fan-out, where revenue multiplies by the number of matching dimension rows. MetricFlow can only compile the graph that YAML describes; warehouse data still decides whether the described graph is true. Production practice therefore pairs semantic declarations with uniqueness and relationships tests on entity columns, not-null checks on the aggregation time dimension, and reconciliation queries that compare a compiled metric against a hand-checked warehouse query for a closed period.\n\nTime handling deserves the same discipline. `agg_time_dimension` should point at a column with a clear business meaning, such as order placement time, rather than load time. Granularity belongs with the time dimension declaration. Mixing event time, ingestion time, and fiscal reporting date across metrics produces numbers that reconcile in total and still mislead by month. Naming the time dimension explicitly in metric documentation prevents a common incident pattern where finance and product teams both query revenue, receive different monthly totals, and discover that each metric silently used a different clock.\n\n## Where semantic models sit in the stack\n\nSemantic models belong on curated marts with stable grain, documented columns, and owners who can defend definitions. Staging models that mirror source systems rarely make good semantic foundations because source quirks leak into metric definitions. A governed mart with an enforced contract, tested keys, and a named owner gives MetricFlow a stable surface. Exposures then record downstream dashboards and applications, while saved queries package recurring metric questions with filters and exports. The semantic layer does not replace data quality work; semantic definitions amplify whatever quality the underlying mart already has, for better or worse.",
+    "gotchas": "Three traps recur. First, a semantic model does not materialise anything, so a missing or stale mart still yields missing or stale metrics. Second, renaming a column without updating entity, dimension, and metric expressions breaks compilation or, worse, leaves a metric pointing at a semantically different column with a similar name. Third, adding every column as a dimension creates an ungoverned surface where analysts slice revenue by load batch, surrogate key, or raw status code and publish numbers nobody can reproduce. Curate dimensions as deliberately as columns in a public mart, and treat a new simple metric as a definition change that needs review, reconciliation, and a changelog note for consumers.",
+    "keyPoints": [
+      "A semantic model is metadata on a dbt model, declaring entities, dimensions, agg_time_dimension, and simple metrics for MetricFlow compilation.",
+      "Latest spec nests semantic_model under models:, puts entities and dimensions at column level, and replaces measures with type: simple metrics.",
+      "Entity names define the join graph; wrong grain or non-unique targets cause fan-out and double counting that YAML alone cannot prevent.",
+      "Cross-project semantic references remain a legacy-spec capability, so Mesh consumers need a migration check before converting YAML.",
+      "Pair declarations with uniqueness, relationships, and reconciliation tests on curated marts rather than staging tables."
+    ],
+    "faqs": [
+      {
+        "question": "How does a dbt semantic model differ from a regular dbt model?",
+        "answer": "A regular dbt model builds a warehouse relation from SQL or Python. A semantic model attaches interpretation metadata to that relation: entities for joins, dimensions for slicing, a default aggregation time dimension, and simple metrics. One dbt model can carry one semantic model, and the semantic layer compiles questions against that metadata instead of requiring a pre-built view for every metric and slice combination."
+      },
+      {
+        "question": "What replaced measures in the latest Semantic Layer YAML spec?",
+        "answer": "Measures became type: simple metrics declared inside the model, each with an aggregation such as sum, count, average, or count_distinct and an expression naming the column or calculation. Legacy YAML with top-level semantic_models and type_params still appears in older projects, but new authoring on dbt v1.12, dbt v2, or dbt platform v1 Latest should use the nested semantic_model shape."
+      },
+      {
+        "question": "Why does agg_time_dimension matter so much?",
+        "answer": "agg_time_dimension names the default clock for metric aggregation, such as ordered_at rather than loaded_at. Monthly revenue, weekly active accounts, and cumulative metrics all inherit that choice unless a metric overrides the time dimension. An ambiguous clock produces totals that reconcile overall while monthly reporting disagrees across teams, which is harder to detect than an outright query failure."
+      },
+      {
+        "question": "Can a semantic model join to another semantic model automatically?",
+        "answer": "Yes, when entity declarations line up. A foreign entity named customer on an orders semantic model joins to a primary or unique entity named customer on a customers semantic model, letting MetricFlow compile revenue by customer country without hand-written join SQL. The join is only correct when grain and uniqueness in the warehouse match the declarations, so entity columns need tests."
+      },
+      {
+        "question": "Should every mart column become a dimension?",
+        "answer": "No. Dimensions form a governed reporting surface, and exposing surrogate keys, load metadata, or raw source codes invites irreproducible slices. Publish dimensions with business meaning, stable values, and an owner who can explain each category. Derived semantics handle calculated attributes that lack a single physical column, with an explicit expression that reviewers can inspect."
+      },
+      {
+        "question": "Does the latest spec support cross-project semantic references?",
+        "answer": "Not yet, according to dbt documentation checked on 27 December 2026. Cross-project references work under the legacy spec, while support in the latest spec remains planned for a future release. Projects consuming metrics across dbt Mesh project boundaries should verify that constraint before migrating YAML, or keep the affected definitions on the legacy spec until support lands."
+      }
+    ],
+    "relatedTerms": [
+      "metricflow",
+      "dbt-mesh",
+      "dbt-contracts",
+      "dbt-exposures",
+      "dbt"
+    ],
+    "relatedTools": [
+      "dbt",
+      "MetricFlow",
+      "Snowflake",
+      "Tableau"
+    ],
+    "externalLinks": [
+      {
+        "title": "Semantic models — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/build/semantic-models"
+      },
+      {
+        "title": "Migrate to the latest YAML spec — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/build/latest-metrics-spec"
+      }
+    ],
+    "keywords": [
+      "dbt semantic model",
+      "semantic_model yaml",
+      "agg_time_dimension",
+      "dbt entities dimensions",
+      "simple metrics dbt",
+      "semantic layer yaml spec"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "dbt-semantic-layer-legacy-vs-latest-yaml-spec",
+      "cube-vs-dbt-semantic-layer"
+    ],
+    "relatedHowto": [
+      "how-to-define-metrics-in-dbt-semantic-layer",
+      "how-to-define-exposures-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "snowflake-semantic-views-cortex-analyst-dbt-gold"
     ]
   }
 ]
