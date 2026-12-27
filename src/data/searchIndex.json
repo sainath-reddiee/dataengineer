@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27T07:22:25.011Z",
+  "version": "2026-12-27T08:15:54.499Z",
   "glossary": [
     {
       "term": "ACCOUNT_USAGE",
@@ -192,6 +192,18 @@
       "slug": "aws-glue",
       "category": "cloud-platforms",
       "shortDefinition": "Amazon's serverless data integration service providing a data catalog, Spark-based ETL jobs, crawlers and connectors for AWS data lakes."
+    },
+    {
+      "term": "AWS Glue Data Catalog",
+      "slug": "glue-data-catalog",
+      "category": "cloud-platforms",
+      "shortDefinition": "The AWS Glue Data Catalog is the managed Hive-compatible metastore holding databases, tables, partitions, and schema versions for data in Amazon S3, shared by Athena, Glue ETL, EMR, Redshift Spectrum, and Lake Formation governance. Crawlers populate the catalog from stored data, while DDL and API calls manage entries directly."
+    },
+    {
+      "term": "AWS Lake Formation",
+      "slug": "lake-formation",
+      "category": "cloud-platforms",
+      "shortDefinition": "AWS Lake Formation is the AWS governance layer over the Glue Data Catalog and registered Amazon S3 locations, granting database, table, column, row, and cell-level permissions to IAM principals and external identities instead of relying on bucket policies and IAM alone. Integrated services such as Athena, Glue, EMR, and Redshift Spectrum enforce those grants when querying governed tables."
     },
     {
       "term": "Backfill",
@@ -800,6 +812,12 @@
       "shortDefinition": "The practice of managing and provisioning infrastructure through machine-readable definition files, rather than physical hardware configuration or interactive configuration tools."
     },
     {
+      "term": "ISR and min.insync.replicas",
+      "slug": "isr-min-insync-replicas",
+      "category": "streaming",
+      "shortDefinition": "The in-sync replica set (ISR) of a Kafka partition is the group of replicas caught up with the leader closely enough to be eligible for leadership, and min.insync.replicas is the minimum ISR size required before a producer using acks=all may write successfully. Together the two settings decide whether a partition favours durability or availability when brokers fail, lag, or restart."
+    },
+    {
       "term": "Kafka Connect",
       "slug": "kafka-connect",
       "category": "data-integration",
@@ -1262,6 +1280,12 @@
       "shortDefinition": "SodaCL is the YAML-based checks language of Soda v3, declaring data quality expectations such as freshness, row counts, missing values, and schema checks over warehouse tables. Soda Core v4 replaces it with data contracts."
     },
     {
+      "term": "Spark Declarative Pipelines",
+      "slug": "spark-declarative-pipelines",
+      "category": "streaming",
+      "shortDefinition": "Spark Declarative Pipelines (SDP) is the declarative pipeline framework added to Apache Spark in the 4.1 line, where datasets and flows are declared in SQL or Python and Spark derives the dependency graph, execution order, incremental processing, and checkpointing instead of hand-written orchestration code. Auto CDC arrived for SCD Type 1 in Spark 4.2, with SCD Type 2 support in Spark 4.3, so feature availability must always be checked against the exact runtime version in use."
+    },
+    {
       "term": "SQLMesh",
       "slug": "sqlmesh",
       "category": "etl-elt",
@@ -1647,7 +1671,7 @@
       "category": "streaming",
       "toolA": "Apache Kafka",
       "toolB": "RabbitMQ",
-      "shortVerdict": "Kafka is a distributed event log built for high-throughput streaming and replay. RabbitMQ is a traditional message broker built for routing, queues, and task distribution. They overlap less than comparison charts suggest.",
+      "shortVerdict": "Kafka is a distributed event log built for high-throughput streaming, retention, and replay; RabbitMQ is a message broker built for routing, queues, and task distribution with per-message acknowledgement. Kafka share groups (KIP-932) and RabbitMQ streams each narrow the gap from opposite sides, but neither changes the core decision: events to retain and reprocess point to Kafka, work to route and complete points to RabbitMQ.",
       "winner": "Apache Kafka for analytics event pipeline with replay; RabbitMQ for background job queue for workers"
     },
     {
@@ -1748,6 +1772,15 @@
       "toolB": "Debezium",
       "shortVerdict": "DMS is AWS's managed replication service. Debezium is the open-source CDC engine feeding Kafka. Destination and control decide.",
       "winner": "AWS DMS for managed database migration and replication into AWS targets; Debezium for open, Kafka-native CDC streaming you control end to end"
+    },
+    {
+      "title": "AWS Glue DynamicFrame vs Spark DataFrame",
+      "slug": "glue-dynamicframe-vs-spark-dataframe",
+      "category": "cloud-platforms",
+      "toolA": "AWS Glue DynamicFrame",
+      "toolB": "Spark DataFrame",
+      "shortVerdict": "A Glue DynamicFrame is a schema-flexible, self-describing collection built for inconsistent source data, with choice types, error records, and Glue catalog integration. A Spark DataFrame is the typed, Catalyst-optimised structure carrying the full transformation API. Production Glue jobs commonly read with DynamicFrame, resolve schema problems, convert through toDF, and transform as DataFrame.",
+      "winner": "DynamicFrame at the messy ingest boundary inside Glue jobs; Spark DataFrame for transformation logic, joins, windows, and everything after schema stabilises"
     },
     {
       "title": "AWS Glue vs Amazon EMR",
@@ -2299,6 +2332,15 @@
       "winner": "Informatica for enterprise integration plus quality, MDM and catalog; Talend for jobs treated as versionable code"
     },
     {
+      "title": "Kafka Consumer Groups vs Kafka Share Groups",
+      "slug": "kafka-consumer-groups-vs-share-groups",
+      "category": "streaming",
+      "toolA": "Kafka Consumer Groups",
+      "toolB": "Kafka Share Groups",
+      "shortVerdict": "Consumer groups assign each partition to exactly one member, preserve per-partition ordering, and track progress as committed offsets. Share groups, KIP-932 queues for Kafka and production-ready in Kafka 4.2, let many consumers draw records from the same partitions under per-record acquisition locks with ACCEPT, RELEASE, and REJECT acknowledgements. Ordering and replay trade against elastic work distribution and poison-record handling.",
+      "winner": "Consumer groups for ordered stream processing and offset-based replay; share groups for queue-style work distribution where consumers outnumber partitions and per-record acknowledgement matters"
+    },
+    {
       "title": "Kedro vs Apache Airflow",
       "slug": "kedro-vs-airflow",
       "category": "data-orchestration",
@@ -2720,6 +2762,24 @@
       "toolB": "Snowpipe Streaming",
       "shortVerdict": "Both services load without a customer-managed warehouse, but the unit of arrival differs. Snowpipe reacts to files in a stage through a pipe definition holding a COPY INTO statement. Snowpipe Streaming receives rows from an SDK, REST API, or the Kafka connector and makes them queryable with much lower latency. File shape, freshness target, and client ownership decide the fit more than headline throughput.",
       "winner": "Snowpipe Streaming for row-level events needed in seconds; Snowpipe for files already landing in cloud storage"
+    },
+    {
+      "title": "Spark Declarative Pipelines vs Lakeflow Declarative Pipelines",
+      "slug": "spark-declarative-pipelines-vs-lakeflow",
+      "category": "streaming",
+      "toolA": "Spark Declarative Pipelines",
+      "toolB": "Lakeflow Declarative Pipelines",
+      "shortVerdict": "Spark Declarative Pipelines is the open-source framework in Apache Spark 4.1 and later, declaring streaming tables, materialized views, flows, and Auto CDC without a managed control plane. Lakeflow Declarative Pipelines is the Databricks managed product, formerly Delta Live Tables, wrapping the same declarative model with Unity Catalog governance, managed compute, expectations, and an event log. Portability and control trade against operational depth and feature maturity.",
+      "winner": "Lakeflow for managed Databricks estates needing governance and quality tooling today; Spark Declarative Pipelines for portable open-source execution under direct cluster control"
+    },
+    {
+      "title": "Spark Micro-Batch Streaming vs Spark Real-Time Mode",
+      "slug": "spark-micro-batch-vs-real-time-mode",
+      "category": "streaming",
+      "toolA": "Spark Micro-Batch Streaming",
+      "toolB": "Spark Real-Time Mode",
+      "shortVerdict": "Micro-batch Structured Streaming processes input in discrete triggered batches with mature state, watermark, and sink support, landing latency in seconds to minutes. Real-Time Mode, introduced in the Spark 4.1 line with stateful support expanding in 4.3, processes records continuously through long-running tasks for sub-second to seconds latency, inside a narrower supported matrix. Latency requirement and operator support decide; novelty decides nothing.",
+      "winner": "Micro-batch for general Structured Streaming workloads; Real-Time Mode for latency-sensitive queries inside the supported source, sink, and operator matrix of the exact runtime"
     },
     {
       "title": "SQLMesh vs Coalesce",

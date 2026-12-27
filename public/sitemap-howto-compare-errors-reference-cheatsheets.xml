@@ -35,7 +35,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/programming/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/architecture/</loc>
@@ -335,6 +335,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-editions-standard-vs-enterprise/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/glue-dynamicframe-vs-spark-dataframe/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -683,7 +687,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-rabbitmq/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-flink/</loc>
@@ -708,6 +712,18 @@
   <url>
     <loc>https://dataengineerhub.blog/compare/confluent-vs-redpanda/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/spark-declarative-pipelines-vs-lakeflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/spark-micro-batch-vs-real-time-mode/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/kafka-consumer-groups-vs-share-groups/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-airflow/</loc>
@@ -963,6 +979,30 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-human-in-the-loop-approval-gates-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-glue-job-bookmarks-incremental-loads-in-aws/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-athena-partition-projection-in-aws/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-athena-ctas-csv-json-to-parquet-in-aws/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-register-s3-partitions-athena-in-aws/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-glue-iceberg-merge-upsert-in-aws/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-lake-formation-row-column-filters-in-aws/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -1731,7 +1771,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-rebalance-kafka-consumers-safely/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-poison-pill-messages-in-kafka/</loc>
@@ -1783,7 +1823,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-migrate-kafka-from-zookeeper-to-kraft/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-secure-kafka-with-acls-and-tls/</loc>
@@ -1796,6 +1836,26 @@
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-test-kafka-producers-and-consumers/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-reset-kafka-consumer-group-offsets/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-increase-kafka-partitions-without-breaking-ordering/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-migrate-kafka-consumers-to-kip-848/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-use-kafka-share-groups-queues/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-fix-kafka-advertised-listeners/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-up-logical-replication-in-postgres/</loc>
@@ -2202,6 +2262,34 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-keep-latest-row-in-pyspark/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-read-jdbc-in-parallel-in-apache-spark/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-handle-corrupt-records-in-apache-spark/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-choose-streaming-triggers-in-apache-spark/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-read-spark-explain-plan/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-auto-cdc-scd-type-2-spark-declarative-pipelines/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-migrate-spark-3-5-to-spark-4/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-tune-partitioning-in-apache-spark/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -2211,7 +2299,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-adaptive-query-execution-in-apache-spark/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-delta-lake-and-iceberg-with-apache-spark/</loc>
@@ -2223,7 +2311,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-cache-dataframes-effectively-in-apache-spark/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-udfs-vs-native-functions-in-apache-spark/</loc>
@@ -2786,6 +2874,90 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/errors/spark-cast-invalid-input-ansi-mode/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/spark-divide-by-zero-arithmetic-overflow-ansi/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/pyspark-python-worker-exited-unexpectedly-crashed/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/spark-analysis-exception-datatype-mismatch/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/spark-parse-exception-parse-syntax-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/spark-malformed-record-in-parsing-failfast/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/spark-driver-max-result-size-exceeded/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-not-enough-replicas-min-insync/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-topic-not-present-in-metadata-timeout/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-connect-task-failed-manual-restart/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-unknown-magic-byte-schema-registry/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-topic-group-authorization-exception/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/kafka-producer-fenced-invalid-producer-epoch/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/athena-hive-partition-schema-mismatch/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/aws-glue-insufficient-lake-formation-permissions/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/step-functions-states-timeout/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/step-functions-states-data-limit-exceeded/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/aws-s3-503-slowdown-request-rate/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/aws-glue-out-of-memory-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/athena-returns-zero-rows-partition-desync/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/athena-hive-bad-data-parsing-field/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -2991,7 +3163,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/spark-fetch-failed-exception-shuffle/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/delta-merge-multiple-source-rows-matched/</loc>
@@ -3015,7 +3187,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/kafka-deserialization-poison-pill/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/python-pandas-cannot-convert-non-finite-to-integer/</loc>
@@ -3423,7 +3595,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/spark-sql-pivot-lateral-view-explode-reference/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-create-semantic-view-reference/</loc>
@@ -3535,6 +3707,18 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/sql-logical-execution-order-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/pyspark-dataframe-api-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/kafka-producer-consumer-config-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/athena-ddl-reference/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -3759,11 +3943,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/pyspark/</loc>
-    <lastmod>2026-04-16</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/aws-for-data-engineers/</loc>
-    <lastmod>2026-04-16</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/azure-for-data-engineers/</loc>
