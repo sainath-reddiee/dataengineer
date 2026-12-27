@@ -479,12 +479,13 @@
       "readTime": "8 min read"
     }
   ],
-  "generatedAt": "2026-12-27T17:55:54.234Z",
+  "generatedAt": "2026-12-27T19:20:49.179Z",
   "articles": 314,
   "reference": {
     "concepts": 101,
     "how-to": 439,
     "glossary": 238,
+    "plain-english": 101,
     "comparisons": 169,
     "errors": 219,
     "reference": 121,

@@ -16,6 +16,8 @@ export const REFERENCE_SECTION_META = [
     blurb: 'Step-by-step tasks with the exact syntax and the traps that follow it.' },
   { id: 'glossary', name: 'Glossary', path: '/glossary',
     blurb: 'Data engineering terms defined plainly, with where each one actually matters.' },
+  { id: 'plain-english', name: 'Plain English', path: '/plain-english',
+    blurb: 'Tech words explained like a friend would — analogy first, jargon last.' },
   { id: 'comparisons', name: 'Comparisons', path: '/compare',
     blurb: 'Tool against tool, pattern against pattern — with a verdict, not a feature dump.' },
   { id: 'errors', name: 'Error guides', path: '/errors',

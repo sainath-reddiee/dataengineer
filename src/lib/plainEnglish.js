@@ -1,0 +1,117 @@
+// plainEnglish.js — shared normaliser for the Plain English dictionary.
+// Canonical term schema (content source: plain-english-terms.json, synced
+// into src/data/plainEnglish.json by scripts/syncPlainEnglish.js):
+//   { slug, title, shelf, tldr, analogy, howItWorks, deExample,
+//     confusion, goDeeper }
+// Legacy sample fields (term/category/oneLiner/inRealLife/notThis/
+// crosslinks/tryIt) are accepted so the section never breaks mid-sync.
+// Pure functions only: imported by React, the SSG generator and the
+// sitemap/search/llms generators alike.
+
+export const PLAIN_ENGLISH_SHELVES = [
+  { id: 'ai-agents', name: 'AI & agents', blurb: 'The words AI tools throw at you, translated.' },
+  { id: 'web-apis', name: 'Web & APIs', blurb: 'How software talks to other software.' },
+  { id: 'code-craft', name: 'Code & craft', blurb: 'How programmers think about the work itself.' },
+  { id: 'git-shipping', name: 'Git & shipping', blurb: 'Saving work, sharing it, and putting it live.' },
+  { id: 'cloud-infra', name: 'Cloud & computers', blurb: 'Where programs actually live and run.' },
+  { id: 'data-formats', name: 'Data & files', blurb: 'Shapes data takes, and keeping it safe.' },
+];
+
+// Cream-cute card pastels (design A), cycled by position on the shelf.
+export const PLAIN_ENGLISH_PASTELS = ['#ffe3c2', '#d9efe8', '#fde8d7', '#e6def7', '#dcecfb', '#ffe9ec'];
+
+// Cute hero illustration (v1) + editorial diagram (v2) slots shipped with
+// the section. A term may override either via `illustration` / `diagram`
+// (site-absolute path or URL); unknown terms get the generic slots.
+// Every term ships its own cream-cute hero + diagram-v2 SVG in
+// public/plain-english/ (<slug>-hero.svg / <slug>-diagram.svg, 202 files
+// for 101 terms); a term may still override either path explicitly.
+const artFor = (slug) => (slug ? {
+  illustration: `/plain-english/${slug}-hero.svg`,
+  diagram: `/plain-english/${slug}-diagram.svg`,
+} : {});
+
+const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+// Body fields may arrive as a string or an array of paragraphs/bullets.
+const body = (v) => {
+  if (Array.isArray(v)) {
+    const items = v.map(text).filter(Boolean);
+    return items.length ? items : null;
+  }
+  return text(v);
+};
+
+function normaliseGoDeeper(raw) {
+  const out = [];
+  const push = (label, href, kind) => {
+    if (href) out.push({ label: label || 'Go deeper', href, kind: kind || 'link' });
+  };
+  const fromSlug = (kind, slug, label) => {
+    if (!slug) return;
+    const base = { glossary: '/glossary/', concept: '/concepts/', concepts: '/concepts/', article: '/articles/', tool: '/tools/' }[kind];
+    push(label || ({ glossary: 'Precise definition in the Glossary', concept: 'The production decision in Concepts', concepts: 'The production decision in Concepts', guide: 'Step-by-step how-to guide', tool: 'Try the free tool on Stackpile', skill: 'Run it with your agent (skill)' }[kind] || 'Go deeper'),
+      slug.startsWith('/') || /^https?:/.test(slug) ? slug : (base ? base + slug : slug), kind);
+  };
+  const gd = raw.goDeeper ?? raw.crosslinks;
+  if (typeof gd === 'string') push('Go deeper', gd);
+  else if (Array.isArray(gd)) {
+    for (const item of gd) {
+      if (typeof item === 'string') push('Go deeper', item);
+      else if (item && typeof item === 'object') {
+        if (item.href || item.url) push(item.label || item.title, item.href || item.url, item.kind);
+        else if (item.slug) fromSlug(item.kind || 'glossary', item.slug, item.label || item.title);
+      }
+    }
+  } else if (gd && typeof gd === 'object') {
+    for (const [kind, slug] of Object.entries(gd)) {
+      if (typeof slug === 'string') fromSlug(kind, slug);
+    }
+  }
+  return out;
+}
+
+export function normalisePlainEnglishTerm(raw = {}) {
+  const slug = text(raw.slug) || '';
+  const tldr = body(raw.tldr ?? raw.oneLiner);
+  const analogy = body(raw.analogy);
+  const hasContent = Boolean(tldr && analogy);
+  const status = text(raw.status) || (hasContent ? 'published' : 'planned');
+  const art = artFor(slug);
+  return {
+    slug,
+    title: text(raw.title ?? raw.term) || slug,
+    shelf: text(raw.shelf ?? raw.category) || 'code-craft',
+    status,
+    live: (status === 'published' || status === 'sample') && hasContent,
+    aliases: Array.isArray(raw.aliases) ? raw.aliases.filter(Boolean) : [],
+    fullForm: text(raw.fullForm ?? raw.expansion),
+    pronunciation: text(raw.pronunciation ?? raw.sayIt),
+    tldr,
+    analogy,
+    howItWorks: body(raw.howItWorks),
+    deExample: body(raw.deExample ?? raw.inRealLife),
+    confusion: body(raw.confusion ?? raw.notThis),
+    tryIt: body(raw.tryIt),
+    goDeeper: normaliseGoDeeper(raw),
+    related: Array.isArray(raw.related) ? raw.related.filter(Boolean) : [],
+    illustration: text(raw.illustration ?? raw.heroImage) || art.illustration || null,
+    diagram: text(raw.diagram ?? raw.diagramImage) || art.diagram || null,
+    diagramCaption: text(raw.diagramCaption),
+  };
+}
+
+/** Accepts { shelves, terms }, { terms } or a bare term array. */
+export function normalisePlainEnglishData(raw = {}) {
+  const rawTerms = Array.isArray(raw) ? raw : (raw.terms || []);
+  const shelves = (!Array.isArray(raw) && Array.isArray(raw.shelves) && raw.shelves.length)
+    ? raw.shelves : PLAIN_ENGLISH_SHELVES;
+  const terms = rawTerms.map(normalisePlainEnglishTerm).filter((t) => t.slug);
+  return { shelves, terms, liveTerms: terms.filter((t) => t.live) };
+}
+
+export const plainEnglishShelfName = (shelves, id) =>
+  shelves.find((s) => s.id === id)?.name || id;
+
+/** Flatten a body field (string | string[]) to plain text for meta/search. */
+export const plainEnglishText = (v) =>
+  Array.isArray(v) ? v.join(' ') : (v || '');

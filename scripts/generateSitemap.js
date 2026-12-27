@@ -10,6 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { THIN_TAG_SLUGS, MIN_INDEXABLE_TAG_COUNT, MIN_INDEXABLE_CATEGORY_COUNT, MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
 import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
+import { normalisePlainEnglishData } from '../src/lib/plainEnglish.js';
 import {
   ADSENSE_REVIEW_MODE,
   getCheatsheetIndexableWordCount,
@@ -99,6 +100,7 @@ const STATIC_PAGES = [
   { url: '/interview-prep', lastmod: 'today' },
   // Gate lifted 23 Dec 2026: every public hub is indexable and in the sitemap.
   { url: '/glossary', lastmod: 'today' },
+  { url: '/plain-english', lastmod: 'today' },
   { url: '/compare', lastmod: 'today' },
   { url: '/how-to', lastmod: 'today' },
   { url: '/errors', lastmod: 'today' },
@@ -358,7 +360,7 @@ const SITEMAP_SECTIONS = [
   ['sitemap-interview.xml', (p) => p.startsWith('/interview-prep/')],
   ['sitemap-practice.xml', (p) => p.startsWith('/practice/')],
   ['sitemap-tools.xml', (p) => p.startsWith('/tools/')],
-  ['sitemap-concepts-glossary.xml', (p) => p.startsWith('/concepts/') || p.startsWith('/glossary/')],
+  ['sitemap-concepts-glossary.xml', (p) => p.startsWith('/concepts/') || p.startsWith('/glossary/') || p.startsWith('/plain-english/')],
   ['sitemap-howto-compare-errors-reference-cheatsheets.xml', (p) =>
     ['/how-to/', '/compare/', '/errors/', '/reference/', '/cheatsheets/'].some((x) => p.startsWith(x))],
   ['sitemap-tags-categories.xml', (p) => p.startsWith('/tag/') || p.startsWith('/category/')],
@@ -467,6 +469,15 @@ function loadPSEOData() {
       entries.push({ url: `${SITE_URL}/concepts/${slug}` });
     }
   } catch (e) { console.warn(`  Warning: concepts: ${e.message}`); }
+
+  // Plain English dictionary: hub is core (above); only written terms enter
+  // the sitemap — planned terms have no page content yet (no thin pages).
+  try {
+    const pe = normalisePlainEnglishData(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'plainEnglish.json'), 'utf8')));
+    for (const t of pe.liveTerms) {
+      entries.push({ url: `${SITE_URL}/plain-english/${t.slug}` });
+    }
+  } catch (e) { console.warn(`  Warning: plain-english: ${e.message}`); }
 
   // Every tool route declared in App.jsx (120 tools).
   try {

@@ -51,6 +51,7 @@ const SECTION_ICON = {
   tool: Wrench,
   howto: ListChecks,
   glossary: Library,
+  plainenglish: MessagesSquare,
   compare: GitCompare,
   cheatsheet: BookOpen,
   reference: ScrollText,

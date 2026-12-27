@@ -238,6 +238,10 @@ export function GlossaryHubPage() {
               <Link to="/concepts"
                 className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper">
                 Concepts atlas →
+              </Link>{' '}
+              <Link to="/plain-english"
+                className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper">
+                Plain English, analogy first →
               </Link>
             </p>
           </motion.div>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="staging-vs-production-hero-title staging-vs-production-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="staging-vs-production-hero-title">Staging vs production — plain-English illustration</title>
+<desc id="staging-vs-production-hero-desc">A friendly git &amp; shipping character for the term Staging vs production. Rehearse on a copy; perform for real users.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="147" cy="223" r="4" fill="#c4532a" opacity=".5"/><circle cx="93" cy="329" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="66" cy="207" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="53" cy="237" r="4" fill="#c4532a" opacity=".5"/><circle cx="326" cy="331" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="463" cy="297" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="531" cy="293" r="4" fill="#c4532a" opacity=".5"/><circle cx="285" cy="129" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="442" cy="362" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="241" cy="121" r="4" fill="#c4532a" opacity=".5"/><circle cx="420" cy="136" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="230" cy="363" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="135" cy="346" r="4" fill="#c4532a" opacity=".5"/><circle cx="367" cy="164" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="160" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="116" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">GIT &amp; SHIPPING</text>
+<g transform="rotate(0 320 235)">
+<path d="M272 322V196q0-40 48-40h22" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round"/><path d="M272 262q76 0 76-58" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round"/><circle cx="272" cy="326" r="19" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><circle cx="272" cy="262" r="19" fill="#fde8d7" stroke="#3b2314" stroke-width="5"/><circle cx="348" cy="196" r="24" fill="#c4532a" stroke="#3b2314" stroke-width="5"/><circle cx="354" cy="156" r="19" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/>
+<circle cx="340" cy="192" r="2.1" fill="#3b2314"/><circle cx="356" cy="192" r="2.1" fill="#3b2314"/><path d="M343 198q5 4 11 0" fill="none" stroke="#3b2314" stroke-width="2.1" stroke-linecap="round"/><circle cx="334" cy="197" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="362" cy="197" r="4" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="413" y="34" width="191" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="508" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">rehearsal first</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Staging vs production</text>
+</svg>

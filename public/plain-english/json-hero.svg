@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="json-hero-title json-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="json-hero-title">JSON — plain-English illustration</title>
+<desc id="json-hero-desc">A friendly data &amp; files character for the term JSON. A universal envelope for structured data.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="439" cy="315" r="4" fill="#c4532a" opacity=".5"/><circle cx="519" cy="295" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="559" cy="113" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="579" cy="135" r="4" fill="#c4532a" opacity=".5"/><circle cx="589" cy="93" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="594" cy="358" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="597" cy="211" r="4" fill="#c4532a" opacity=".5"/><circle cx="598" cy="355" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="319" cy="345" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="179" cy="74" r="4" fill="#c4532a" opacity=".5"/><circle cx="109" cy="265" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="74" cy="244" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="57" cy="377" r="4" fill="#c4532a" opacity=".5"/><circle cx="48" cy="123" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="142" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="107" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">DATA &amp; FILES</text>
+<g transform="rotate(2 320 235)">
+<path d="M226 196q0-18 18-18h58l24 26h96q18 0 18 18v92q0 18-18 18H244q-18 0-18-18z" fill="#ffe3c2" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M226 238h214" stroke="#3b2314" stroke-width="4"/><rect x="262" y="262" width="116" height="14" rx="7" fill="#fffdf6"/><rect x="262" y="288" width="78" height="14" rx="7" fill="#c4532a" opacity=".55"/>
+<circle cx="310" cy="214" r="2.8" fill="#3b2314"/><circle cx="330" cy="214" r="2.8" fill="#3b2314"/><path d="M313 222q7 5 14 0" fill="none" stroke="#3b2314" stroke-width="2.8" stroke-linecap="round"/><circle cx="301" cy="221" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="339" cy="221" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">{ &quot;tea&quot;: 1 }</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >JSON</text>
+</svg>

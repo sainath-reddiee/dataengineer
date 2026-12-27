@@ -16,6 +16,7 @@ const SECTIONS = [
   { name: 'Article tags', href: '/tag' },
   { name: 'Concepts', href: '/concepts' },
   { name: 'Glossary', href: '/glossary' },
+  { name: 'Plain English', href: '/plain-english' },
   { name: 'Comparisons', href: '/compare' },
   { name: 'How-to guides', href: '/how-to' },
   { name: 'Errors & fixes', href: '/errors' },

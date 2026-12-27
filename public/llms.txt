@@ -5,7 +5,7 @@
 Updated: 2026-12-27
 
 - [Main Website](https://dataengineerhub.blog/): Official homepage and tutorial platform
-- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (4,028) indexed by section for AI systems
+- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (4,130) indexed by section for AI systems
 - [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable catalog of every indexable page in JSON format
 - [Articles Catalog JSON](https://dataengineerhub.blog/articles.json): Every article with author, dates, summary, explicit takeaways and ready-to-paste citations
 - [How to Cite](https://dataengineerhub.blog/how-to-cite/): Attribution, citation formats, honesty labels and catalogs
@@ -55,12 +55,13 @@ Author: Sainath Reddy is a data engineer and founder of DataEngineer Hub, writin
 
 ## Section Directory
 
-Every section below is fully indexed in llms-full.txt and llm-sitemap.json (4,028 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (4,130 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
 
 - [Articles](https://dataengineerhub.blog/articles/): 316 long-form tutorials (honesty label per page)
 - [Practice Tests](https://dataengineerhub.blog/practice/): 2,084 indexable pages — 15 tracks, topic guides and 1995 explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
 - [How-to Guides](https://dataengineerhub.blog/how-to/): 439 step-by-step tasks with exact syntax
 - [Glossary](https://dataengineerhub.blog/glossary/): 238 data-engineering terms defined plainly
+- [Plain English](https://dataengineerhub.blog/plain-english/): 101 tech terms explained analogy-first (glossary = definition, concepts = production decision, plain English = everyday picture)
 - [Comparisons](https://dataengineerhub.blog/compare/): 169 tool-vs-tool verdicts
 - [Error Guides](https://dataengineerhub.blog/errors/): 219 exact error messages decoded with fixes
 - [Tools](https://dataengineerhub.blog/tools/): 120 free in-browser data-engineering tools

@@ -206,6 +206,7 @@ export default defineConfig({
         '/news',
         '/articles',
         '/glossary',
+        '/plain-english',
         '/compare',
         '/cheatsheets',
         '/tools',

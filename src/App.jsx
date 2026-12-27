@@ -58,6 +58,8 @@ const GlossaryHubPage = lazy(() => import('./pages/GlossaryHubPage'));
 const ConceptsHubPage = lazy(() => import('./pages/ConceptsPage').then(m => ({ default: m.ConceptsHubPage })));
 const ConceptDetailPage = lazy(() => import('./pages/ConceptsPage').then(m => ({ default: m.ConceptDetailPage })));
 const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
+const PlainEnglishHubPage = lazy(() => import('./pages/PlainEnglishPage').then(m => ({ default: m.PlainEnglishHubPage })));
+const PlainEnglishTermPage = lazy(() => import('./pages/PlainEnglishPage').then(m => ({ default: m.PlainEnglishTermPage })));
 const ComparisonHubPage = lazy(() => import('./pages/ComparisonHubPage'));
 const ComparisonPage = lazy(() => import('./pages/ComparisonPage'));
 const CheatSheetHubPage = lazy(() => import('./pages/CheatSheetHubPage'));
@@ -563,6 +565,7 @@ function App() {
       [/^\/weekly\/?$/, () => import('./pages/WeeklyPage')],
       [/^\/concepts(\/|$)/, () => import('./pages/ConceptsPage')],
       [/^\/glossary(\/|$)/, () => import('./pages/GlossaryHubPage')],
+      [/^\/plain-english(\/|$)/, () => import('./pages/PlainEnglishPage')],
       [/^\/compare(\/|$)/, () => import('./pages/ComparisonHubPage')],
       [/^\/cheatsheets(\/|$)/, () => import('./pages/CheatSheetHubPage')],
       [/^\/interview-prep(\/|$)/, () => import('./pages/InterviewPrepHubPage')],
@@ -618,6 +621,8 @@ function App() {
           <Route path="concepts/:slug" element={<SafeRoute fallbackText="Loading Concept..."><ConceptDetailPage /></SafeRoute>} />
           <Route path="glossary" element={<SafeRoute fallbackText="Loading Glossary..."><GlossaryHubPage /></SafeRoute>} />
           <Route path="glossary/:term" element={<SafeRoute fallbackText="Loading Term..."><GlossaryPage /></SafeRoute>} />
+          <Route path="plain-english" element={<SafeRoute fallbackText="Loading Plain English..."><PlainEnglishHubPage /></SafeRoute>} />
+          <Route path="plain-english/:slug" element={<SafeRoute fallbackText="Loading Term..."><PlainEnglishTermPage /></SafeRoute>} />
           <Route path="compare" element={<SafeRoute fallbackText="Loading Comparisons..."><ComparisonHubPage /></SafeRoute>} />
           <Route path="compare/:slug" element={<SafeRoute fallbackText="Loading Comparison..."><ComparisonPage /></SafeRoute>} />
           <Route path="cheatsheets" element={<SafeRoute fallbackText="Loading Cheat Sheets..."><CheatSheetHubPage /></SafeRoute>} />
