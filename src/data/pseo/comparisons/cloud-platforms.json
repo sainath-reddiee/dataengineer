@@ -2001,5 +2001,157 @@
         "url": "https://docs.Snowflake.com/user-guide/intro-supported-features"
       }
     ]
+  },
+  {
+    "id": "glue-dynamicframe-vs-spark-dataframe",
+    "slug": "glue-dynamicframe-vs-spark-dataframe",
+    "toolA": "AWS Glue DynamicFrame",
+    "toolB": "Spark DataFrame",
+    "category": "cloud-platforms",
+    "winner": "DynamicFrame at the messy ingest boundary inside Glue jobs; Spark DataFrame for transformation logic, joins, windows, and everything after schema stabilises",
+    "shortVerdict": "A Glue DynamicFrame is a schema-flexible, self-describing collection built for inconsistent source data, with choice types, error records, and Glue catalog integration. A Spark DataFrame is the typed, Catalyst-optimised structure carrying the full transformation API. Production Glue jobs commonly read with DynamicFrame, resolve schema problems, convert through toDF, and transform as DataFrame.",
+    "intro": "**DynamicFrame** exists because landing-zone data misbehaves: a column arrives as integer in one file and string in the next, nested JSON shapes drift, and records fail parsing outright. DynamicFrame represents such ambiguity with choice types holding multiple possible types per field, keeps error records accessible instead of failing the job, and integrates with Glue crawlers, the Data Catalog, job bookmarks, and relationalize operations that flatten nested structures into tables. The API surface is deliberately smaller than DataFrame and tied to the Glue runtime.\n\n**Spark DataFrame** is the general transformation engine: typed schema, Catalyst optimisation, the full functions library, joins, windows, aggregations, and identical code across Glue, EMR, Databricks, and open-source Spark. Schema strictness is the point; malformed input fails visibly rather than flowing downstream as ambiguous types. The comparison is therefore a boundary decision inside one job rather than a platform contest, and version labelling covers Glue version and bundled Spark version together, since API availability follows both.",
+    "features": [
+      {
+        "name": "Schema handling",
+        "toolAValue": "Schema-flexible with choice types for fields arriving in multiple types",
+        "toolBValue": "Strict typed schema; mismatches fail or coerce explicitly",
+        "winner": "toolA"
+      },
+      {
+        "name": "Error records",
+        "toolAValue": "Failed records captured and inspectable without stopping the job",
+        "toolBValue": "Parse failures follow mode settings: permissive, drop, or fail fast",
+        "winner": "toolA"
+      },
+      {
+        "name": "Transformation API",
+        "toolAValue": "Glue-specific transforms: ApplyMapping, ResolveChoice, relationalize, Filter",
+        "toolBValue": "Full DataFrame API: joins, windows, aggregations, functions library",
+        "winner": "toolB"
+      },
+      {
+        "name": "Optimisation",
+        "toolAValue": "Spark execution underneath with Glue transform overhead at boundaries",
+        "toolBValue": "Catalyst plan optimisation, predicate pushdown, AQE on supported runtimes",
+        "winner": "toolB"
+      },
+      {
+        "name": "Catalog and bookmarks",
+        "toolAValue": "Native Glue Data Catalog sources, sinks, and job bookmark tracking",
+        "toolBValue": "Catalog access through Spark configuration; bookmarks are Glue-job features",
+        "winner": "toolA"
+      },
+      {
+        "name": "Nested data",
+        "toolAValue": "Relationalize flattens nested structures into related DynamicFrames",
+        "toolBValue": "explode, struct access, and from_json with declared schemas",
+        "winner": "tie"
+      },
+      {
+        "name": "Portability",
+        "toolAValue": "Glue runtime only; code does not move to EMR or Databricks unchanged",
+        "toolBValue": "Portable across Glue, EMR, Databricks, and open-source Spark",
+        "winner": "toolB"
+      },
+      {
+        "name": "Write path",
+        "toolAValue": "Glue sinks with catalog registration and partition handling built in",
+        "toolBValue": "Spark writers for Parquet, Delta, Iceberg, JDBC with explicit options",
+        "winner": "tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Absorbs inconsistent types through choice types instead of failing reads",
+        "Error records stay inspectable for quarantine and replay workflows",
+        "Native catalog, crawler, and job bookmark integration inside Glue",
+        "Relationalize handles deeply nested JSON without hand-written flattening"
+      ],
+      "toolB": [
+        "Complete transformation API with Catalyst optimisation and AQE",
+        "Typed schema catches contract breaks at the boundary",
+        "Portable code and skills across every Spark runtime",
+        "Window, join, and aggregation logic stays readable and testable"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Glue-only API with a smaller transform surface than DataFrame",
+        "Choice types left unresolved push ambiguity into downstream tables",
+        "Debugging and local testing outside Glue are awkward",
+        "Performance tuning options are narrower than native Spark"
+      ],
+      "toolB": [
+        "Strict schema fails messy sources without defensive read options",
+        "No built-in error-record collection comparable to DynamicFrame",
+        "Job bookmarks and catalog conveniences need explicit wiring",
+        "Nested inconsistent JSON demands declared schemas up front"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nThe durable pattern uses both structures in sequence. DynamicFrame reads from catalog tables or S3 landing zones, ResolveChoice settles ambiguous fields into declared types, error records route to quarantine, and toDF converts the stabilised result into a Spark DataFrame for joins, windows, aggregations, and writes. Jobs that stay in DynamicFrame for complex logic fight a smaller API; jobs that read raw landing data directly as DataFrame fight schema drift without error-record capture.\n\n| Situation | Choose | Reason |\n|---|---|---|\n| Landing data with drifting types and nested JSON | DynamicFrame first | Choice types and relationalize absorb inconsistency at ingest |\n| Joins, windows, aggregations, complex logic | Spark DataFrame | Full API with Catalyst optimisation |\n| Incremental loads with job bookmarks | DynamicFrame source | Bookmark tracking integrates with Glue catalog reads |\n| Code shared across Glue, EMR, and Databricks | Spark DataFrame | DynamicFrame exists only inside the Glue runtime |\n| Quarantine of unparseable records | DynamicFrame | Error records are collected for inspection and replay |\n| Typed contract enforcement for curated tables | Spark DataFrame | Strict schema fails contract breaks visibly |\n\nConversion points deserve explicit schema decisions. toDF on unresolved choice types produces struct columns that surprise downstream consumers, so ResolveChoice actions, cast, make_struct, make_cols, or project, belong before conversion with the chosen behaviour documented per field. Writing back through DynamicFrame sinks suits catalog registration convenience; writing DataFrames directly suits Delta and Iceberg targets with explicit table properties. Testing follows the same split: transformation logic in DataFrame form unit-tests with local Spark sessions and small typed fixtures, while DynamicFrame ingest behaviour, choice resolution, error-record capture, and bookmark state, needs Glue-environment integration tests against representative landing files, because local emulation of Glue transforms diverges from the managed runtime in exactly the edge cases ingest code exists to handle.",
+    "faqs": [
+      {
+        "question": "What is a choice type in a DynamicFrame?",
+        "answer": "A choice type records that one field arrives with multiple possible types across records, such as integer in some files and string in others. ResolveChoice settles each choice field by casting, structuring, splitting into columns, or projecting one type before downstream use."
+      },
+      {
+        "question": "How does conversion between the two structures work?",
+        "answer": "dynamic_frame.toDF() converts to a Spark DataFrame once schema stabilises, and DynamicFrame.fromDF wraps a DataFrame for Glue sinks or transforms. Conversion after ResolveChoice avoids struct-typed choice columns leaking into curated tables."
+      },
+      {
+        "question": "Do job bookmarks work with DataFrame reads?",
+        "answer": "Job bookmarks track processed input for Glue catalog and S3 sources read through DynamicFrame APIs. Plain Spark reads bypass bookmark state, so incremental Glue jobs either read through DynamicFrame or manage incremental state explicitly."
+      },
+      {
+        "question": "Which structure handles nested JSON better?",
+        "answer": "DynamicFrame relationalize flattens nested structures into related tables with generated keys, suiting unknown or drifting shapes. DataFrame explode and struct access suit known schemas where flattening logic should stay explicit and typed."
+      },
+      {
+        "question": "Is DynamicFrame slower than DataFrame?",
+        "answer": "Both execute on Spark, and transformation-heavy logic benefits from Catalyst optimisation on DataFrames. DynamicFrame overhead concentrates at ingest and conversion boundaries; measured job profiles on the target Glue version settle any specific claim."
+      },
+      {
+        "question": "Can DynamicFrame code run outside AWS Glue?",
+        "answer": "No. DynamicFrame is part of the Glue runtime libraries, while Spark DataFrame code runs on EMR, Databricks, Kubernetes, and local Spark. Portability requirements push transformation logic into DataFrame form with DynamicFrame confined to the ingest boundary."
+      }
+    ],
+    "relatedComparisons": [
+      "aws-glue-vs-emr",
+      "aws-glue-vs-databricks",
+      "pyspark-vs-pandas"
+    ],
+    "relatedTerms": [
+      "aws-glue",
+      "glue-data-catalog",
+      "apache-spark",
+      "schema-drift"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedHowto": [
+      "how-to-glue-job-bookmarks-incremental-loads-in-aws",
+      "how-to-glue-iceberg-merge-upsert-in-aws",
+      "how-to-explode-nested-json-in-apache-spark"
+    ],
+    "relatedArticles": [
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "s3-data-lake-partitioning-layout-file-sizing",
+      "serverless-data-pipeline-aws"
+    ],
+    "sources": [
+      {
+        "title": "AWS Glue Developer Guide: DynamicFrame programming",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format.html"
+      },
+      {
+        "title": "AWS Glue Developer Guide: ResolveChoice transform",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-transforms-ResolveChoice.html"
+      },
+      {
+        "title": "Apache Spark SQL, DataFrames and Datasets guide",
+        "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+      }
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against current AWS Glue DynamicFrame documentation and Spark DataFrame documentation; Glue version and bundled Spark version together decide API availability on the target job."
   }
 ]

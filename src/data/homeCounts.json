@@ -475,15 +475,15 @@
       "readTime": "10 min read"
     }
   ],
-  "generatedAt": "2026-12-27T07:23:17.899Z",
+  "generatedAt": "2026-12-27T08:17:13.578Z",
   "articles": 314,
   "reference": {
     "concepts": 101,
-    "how-to": 421,
-    "glossary": 234,
-    "comparisons": 165,
-    "errors": 198,
-    "reference": 118,
+    "how-to": 439,
+    "glossary": 238,
+    "comparisons": 169,
+    "errors": 219,
+    "reference": 121,
     "cheatsheets": 81
   },
   "tools": 120,

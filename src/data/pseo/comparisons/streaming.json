@@ -656,7 +656,7 @@
     "toolB": "RabbitMQ",
     "category": "streaming",
     "winner": "Apache Kafka for analytics event pipeline with replay; RabbitMQ for background job queue for workers",
-    "shortVerdict": "Kafka is a distributed event log built for high-throughput streaming and replay. RabbitMQ is a traditional message broker built for routing, queues, and task distribution. They overlap less than comparison charts suggest.",
+    "shortVerdict": "Kafka is a distributed event log built for high-throughput streaming, retention, and replay; RabbitMQ is a message broker built for routing, queues, and task distribution with per-message acknowledgement. Kafka share groups (KIP-932) and RabbitMQ streams each narrow the gap from opposite sides, but neither changes the core decision: events to retain and reprocess point to Kafka, work to route and complete points to RabbitMQ.",
     "intro": "### Apache Kafka vs RabbitMQ\n\nKafka versus RabbitMQ is one of the most searched messaging comparisons and one of the most misleading, because the tools were designed for different jobs. Kafka is a commit log: producers append events, consumers read at their own pace, and data is retained for replay. RabbitMQ is a broker: producers send messages to exchanges, routing rules deliver them to queues, and consumers acknowledge and remove them.\n\n**Kafka's approach** favors throughput and durability of the stream itself. Partitioned topics scale horizontally, consumer groups parallelize processing, and retention lets new consumers reprocess history. Kafka Streams, Kafka Connect, and schema registries build a streaming platform around the log. The cost is operational complexity and a model that fits events better than individual tasks.\n\n**RabbitMQ's approach** favors flexible routing and delivery semantics. Exchanges, bindings, routing keys, dead-letter queues, priorities, and per-message TTL make it excellent for work queues, RPC-style patterns, and integrating heterogeneous systems over AMQP, MQTT, or STOMP. Messages are typically consumed once and deleted, so replay and stream processing are not its strengths.\n\nThe deciding question is what happens to a message after consumption. If the event stream is an asset that multiple systems will read, re-read, and derive new streams from, Kafka fits. If a message is a unit of work that one worker should process, acknowledge, and forget, RabbitMQ fits. Many architectures legitimately use both.\n\n### Architecture in plain language\n\n-   **Apache Kafka:** Partitioned, replicated append-only log; consumers track offsets; retention by time or size enables replay.\n-   **RabbitMQ:** Exchange-to-queue routing with acknowledgements; quorum queues replicate for availability; messages deleted after consumption.\n\n### Pricing and operational trade-offs\n\nOperational economics differ by pattern. Kafka clusters, managed or self-hosted, carry storage for retained events and the platform cost of partitions, replication, and schema governance; that spend buys replay and multiple independent consumers. RabbitMQ is lighter for classic messaging, with memory and disk tied to queued messages rather than long retention. Managed offerings exist for both, from Confluent Cloud and MSK to CloudAMQP and Amazon MQ. The expensive mistake is forcing one pattern onto the other tool and then paying engineers to rebuild acknowledgements, retries, or replay by hand.\n\n### How to evaluate\n\nPrototype the message pattern that worries you most. For Kafka, test consumer rebalancing, replay after a bad deploy, and schema evolution. For RabbitMQ, test routing rules, dead-letter handling, and worker failure mid-task. Measure behavior under your real message sizes and acknowledgement settings, because throughput claims collapse when durability settings differ between the two setups.",
     "finalVerdict": "**Choose Apache Kafka if:**\n\n-   Event streaming with multiple independent consumers per topic.\n-   You need replay, reprocessing, or long retention of events.\n-   Throughput is high and ordering within partitions matters.\n-   Stream processing or CDC pipelines feed analytics systems.\n-   Kafka Connect and schema registry fit your integration plan.\n\n**Choose RabbitMQ if:**\n\n-   Task queues, job distribution, and worker pools are the core need.\n-   Complex routing rules decide which queue gets which message.\n-   Per-message acknowledgement, priority, or TTL semantics matter.\n-   You need AMQP, MQTT, or STOMP protocol support.\n-   Lower operational overhead for modest message volumes.\n\n### Common gotchas\n\n-   Kafka: using it as a simple job queue leads to awkward retries, no per-message acknowledgement, and head-of-line blocking within a partition.\n-   RabbitMQ: using it as an event store leads to memory pressure and lost history, because queues are not designed for long retention and replay.\n-   Both: exactly-once end-to-end is an application design problem, not a checkbox either broker grants for free.\n\nChoose Kafka when events are data to be retained and reprocessed. Choose RabbitMQ when messages are work to be routed and completed. If your architecture has both shapes, using both is not indecision; it is matching tools to patterns.\n\n### When to switch (and when not to)\n\nMove from RabbitMQ to Kafka when messages become events that multiple systems must consume independently, when replay after a bug becomes a requirement, or when throughput outgrows queue-centric scaling. Move from Kafka to RabbitMQ when the workload is really task distribution with routing, priorities, and per-message acknowledgement. Many systems keep both and draw the boundary by message pattern. During migration, dual-publish, verify consumer behavior under failure, and retire the old path only after replay and dead-letter handling are proven.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Analytics event pipeline with replay | Apache Kafka | Retention and consumer groups are native |\n| Background job queue for workers | RabbitMQ | Acknowledgements and dead-letter queues fit tasks |\n| IoT devices over MQTT | RabbitMQ | Native MQTT support and routing |\n| CDC into a data warehouse | Apache Kafka | Kafka Connect ecosystem is built for it |\n\n### Cost structure to budget against\n\n",
     "faqs": [
@@ -687,6 +687,22 @@
       {
         "question": "How do Kafka and RabbitMQ handle ordering?",
         "answer": "Kafka orders records within a partition, so keying by entity preserves per-entity sequence. RabbitMQ orders within a queue, but competing consumers can process messages out of order. Ordering guarantees need design in both systems; neither provides global order by default."
+      },
+      {
+        "question": "Do Kafka share groups make Kafka a RabbitMQ replacement?",
+        "answer": "They narrow one gap: share groups (KIP-932) deliver records to multiple consumers with per-record acknowledgement and redelivery, which suits task distribution better than partition-owning consumer groups. Routing keys, exchanges, priorities, per-message TTL, and protocol breadth remain RabbitMQ territory, and share group availability depends on Kafka version and client support. Queue semantics alone no longer force a second system; routing semantics still can."
+      },
+      {
+        "question": "Do RabbitMQ streams make RabbitMQ a Kafka replacement?",
+        "answer": "Streams add append-only retention and offset-based replay to RabbitMQ, which covers moderate event-retention needs inside an existing RabbitMQ estate. High-throughput partitioned streaming, many independent consumer groups replaying long history, schema registry governance, and the Connect and Streams ecosystem remain Kafka strengths. Streams reduce the need for Kafka at small scale; they do not reproduce the log platform."
+      },
+      {
+        "question": "Which handles delayed, priority, and dead-letter work better?",
+        "answer": "RabbitMQ, natively: per-message TTL, priority queues, dead-letter exchanges, and delayed delivery patterns are broker features. Kafka expresses delay and retry through additional topics, timestamps, and consumer-side scheduling, which works but is application design rather than broker behaviour. Workloads dominated by delayed or prioritised tasks point to RabbitMQ even when event volume is high."
+      },
+      {
+        "question": "What does the Kafka 4.x and KRaft era change in this comparison?",
+        "answer": "Operationally, Kafka no longer requires ZooKeeper (removed in 4.0), and the KIP-848 group protocol plus share groups reduce two historical friction points: rebalance disruption and queue semantics. The core trade is unchanged: retained, replayable events with partition ordering versus routed work with per-message acknowledgement."
       }
     ],
     "features": [
@@ -725,6 +741,30 @@
         "toolAValue": "Kafka protocol, HTTP via proxies",
         "toolBValue": "AMQP, MQTT, STOMP",
         "winner": "RabbitMQ"
+      },
+      {
+        "name": "Queue and Task Semantics",
+        "toolAValue": "Consumer groups own partitions with offset commits; share groups (KIP-932) add per-record acknowledgement and redelivery for queue-like delivery where version and client support them",
+        "toolBValue": "Native work queues: per-message ack and nack, redelivery, priorities, per-message TTL, dead-letter exchanges, and delayed delivery patterns",
+        "winner": "RabbitMQ"
+      },
+      {
+        "name": "Retention, Streams, and Replay",
+        "toolAValue": "Log retention by time or size is the core model; any consumer group can replay from an offset, and tiered storage extends retention beyond local disk where configured",
+        "toolBValue": "Queues delete on acknowledgement; RabbitMQ streams add an append-only log with offset-based consumption for replay, separate from classic and quorum queues",
+        "winner": "Apache Kafka"
+      },
+      {
+        "name": "Metadata and Cluster Operations",
+        "toolAValue": "KRaft controller quorum inside Kafka since ZooKeeper removal in 4.0; partition count, replication, and schema governance are the operational surface",
+        "toolBValue": "Quorum queues replicate queue data for availability; cluster metadata, mirrored and quorum queue behaviour, and memory alarms are the operational surface",
+        "winner": "Tie"
+      },
+      {
+        "name": "Schema and Stream Processing Ecosystem",
+        "toolAValue": "Schema registry compatibility checks, Kafka Connect, and Kafka Streams or external processors form a streaming platform around the log",
+        "toolBValue": "Protocol breadth (AMQP, MQTT, STOMP) and routing flexibility lead; schema governance and stream processing come from surrounding tooling",
+        "winner": "Apache Kafka"
       }
     ],
     "pros": {
@@ -757,19 +797,21 @@
       "kafka-vs-pulsar",
       "kafka-vs-kinesis",
       "kafka-vs-redpanda",
-      "flink-vs-spark-streaming"
+      "flink-vs-spark-streaming",
+      "kafka-consumer-groups-vs-share-groups"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedTerms": [
       "apache-kafka",
       "apache-airflow",
       "apache-arrow",
-      "apache-flink"
+      "apache-flink",
+      "isr-min-insync-replicas"
     ],
     "relatedHowto": [
-      "how-to-cache-dataframes-effectively-in-apache-spark",
-      "how-to-choose-udfs-vs-native-functions-in-apache-spark",
-      "how-to-fix-skewed-joins-in-apache-spark"
+      "how-to-use-kafka-share-groups-queues",
+      "how-to-rebalance-kafka-consumers-safely",
+      "how-to-migrate-kafka-consumers-to-kip-848"
     ],
     "relatedArticles": [
       "20-ai-concepts-for-data-engineers",
@@ -1634,5 +1676,457 @@
       "https://www.scalytics.io/blog/redpanda-license-change-three-ways-out"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures. 2026 licence/ownership/pricing status checked against sources listed in the sources field."
+  },
+  {
+    "id": "spark-declarative-pipelines-vs-lakeflow",
+    "slug": "spark-declarative-pipelines-vs-lakeflow",
+    "toolA": "Spark Declarative Pipelines",
+    "toolB": "Lakeflow Declarative Pipelines",
+    "category": "streaming",
+    "winner": "Lakeflow for managed Databricks estates needing governance and quality tooling today; Spark Declarative Pipelines for portable open-source execution under direct cluster control",
+    "shortVerdict": "Spark Declarative Pipelines is the open-source framework in Apache Spark 4.1 and later, declaring streaming tables, materialized views, flows, and Auto CDC without a managed control plane. Lakeflow Declarative Pipelines is the Databricks managed product, formerly Delta Live Tables, wrapping the same declarative model with Unity Catalog governance, managed compute, expectations, and an event log. Portability and control trade against operational depth and feature maturity.",
+    "intro": "**Spark Declarative Pipelines** and **Lakeflow Declarative Pipelines** share a lineage and a vocabulary: streaming tables ingest incrementally, materialized views store precomputed results, temporary views share logic inside one run, and Auto CDC applies change feeds as SCD Type 1 or Type 2. The decision is therefore rarely about the programming model. The decision is about where pipelines run, which catalog governs the tables, how much operational machinery comes managed, and how much version risk an estate accepts while the open-source framework matures through the Spark 4.x line.\n\nVersion labelling matters on both sides. Open-source SDP arrived in Spark 4.1, gained Auto CDC SCD Type 1 in 4.2, and SCD Type 2 in 4.3, so a cluster on an earlier runtime lacks pieces that current documentation describes. Lakeflow feature availability follows Databricks runtime and edition rather than Spark release numbers, with Auto CDC historically tied to higher pipeline editions or serverless compute. Adjacent-tier honesty applies throughout: syntax and documented behaviour ground the comparison, while throughput and cost claims require measurement on the target estate, and no pricing figures appear because managed compute charges vary by region, edition, and workload shape.",
+    "features": [
+      {
+        "name": "Execution environment",
+        "toolAValue": "Self-managed Spark clusters on any infrastructure, run through the spark-pipelines command",
+        "toolBValue": "Managed Databricks compute, classic or serverless, inside a workspace",
+        "winner": "toolB"
+      },
+      {
+        "name": "Catalog and governance",
+        "toolAValue": "External catalog chosen by the estate, with row-level-operation formats required for Auto CDC",
+        "toolBValue": "Unity Catalog governance, lineage, and access control integrated with pipeline datasets",
+        "winner": "toolB"
+      },
+      {
+        "name": "Dataset model",
+        "toolAValue": "Streaming tables, materialized views, temporary views, and flows in SQL or Python",
+        "toolBValue": "Same dataset model, with CREATE OR REFRESH conventions and Databricks SQL surface",
+        "winner": "tie"
+      },
+      {
+        "name": "Auto CDC and SCD handling",
+        "toolAValue": "SCD Type 1 from Spark 4.2, SCD Type 2 from Spark 4.3, streaming-table target required",
+        "toolBValue": "Mature Auto CDC with SCD Type 1 and 2, snapshot variants, and edition gating to verify",
+        "winner": "toolB"
+      },
+      {
+        "name": "Data quality expectations",
+        "toolAValue": "Younger quality surface; validation patterns assembled per estate and version",
+        "toolBValue": "Expectations with warn, drop, or fail actions and metrics in the pipeline event log",
+        "winner": "toolB"
+      },
+      {
+        "name": "Incremental refresh behaviour",
+        "toolAValue": "Streaming tables incremental; materialized views recompute fully on refresh in Spark 4.3",
+        "toolBValue": "Incremental refresh optimisations for supported materialized view shapes on managed compute",
+        "winner": "toolB"
+      },
+      {
+        "name": "Portability and lock-in",
+        "toolAValue": "Open-source Apache Spark, portable across clouds and on-premises clusters",
+        "toolBValue": "Databricks platform commitment for control plane, compute, and governance features",
+        "winner": "toolA"
+      },
+      {
+        "name": "Operational burden",
+        "toolAValue": "Cluster sizing, scheduling, monitoring, and upgrades owned by the platform team",
+        "toolBValue": "Managed scaling, retries, event log, and pipeline observability supplied by the platform",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Runs anywhere Apache Spark runs, without workspace or edition commitment",
+        "Direct control over cluster sizing, catalog choice, and upgrade timing",
+        "Declarative graph and Auto CDC without a managed control plane",
+        "Suits estates standardising on open table formats and portable code"
+      ],
+      "toolB": [
+        "Managed compute, scaling, retries, and pipeline event log included",
+        "Unity Catalog governance and lineage integrated with datasets",
+        "Expectations give warn, drop, and fail quality actions with metrics",
+        "Mature Auto CDC, incremental refresh, and ingestion integrations"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Young framework; feature timing follows Spark 4.x releases closely",
+        "Materialized views recompute fully on refresh in Spark 4.3",
+        "Scheduling, monitoring, and cluster operations stay with the estate",
+        "Managed runtimes on older Spark versions lack current SDP features"
+      ],
+      "toolB": [
+        "Platform commitment to Databricks compute and Unity Catalog",
+        "Edition gating can place Auto CDC behind higher pipeline tiers",
+        "Managed cost structure needs workload-level measurement before commitment",
+        "Syntax and features diverge from open-source SDP over time"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nEstates already standardised on Databricks, Unity Catalog, and Delta Lake gain the most from Lakeflow: governance, expectations, event-log observability, and managed compute arrive together, and Auto CDC maturity removes hand-written merge logic. Estates running Spark on EMR, Kubernetes, or on-premises clusters, or deliberately avoiding platform lock-in, gain from open-source SDP once the runtime reaches the Spark version carrying required features, accepting operational ownership in exchange for portability.\n\n| Situation | Choose | Reason |\n|---|---|---|\n| Databricks estate with Unity Catalog governance | Lakeflow Declarative Pipelines | Governance, lineage, expectations, and managed compute integrate natively |\n| Spark on EMR, Kubernetes, or on-premises | Spark Declarative Pipelines | No Databricks control plane required; cluster control stays local |\n| SCD Type 2 CDC needed on open-source Spark | Spark Declarative Pipelines on Spark 4.3+ | Auto CDC SCD Type 2 landed in the 4.3 line; older runtimes reject the syntax |\n| Data quality metrics as a first-class requirement | Lakeflow Declarative Pipelines | Expectations record warn, drop, and fail outcomes in the event log |\n| Portability across clouds as a hard constraint | Spark Declarative Pipelines | Open-source execution avoids workspace and edition commitment |\n| Small team without platform operations capacity | Lakeflow Declarative Pipelines | Managed scaling and retries replace cluster operations work |\n\nMigration between the two surfaces is plausible at the dataset-definition level and unrealistic as a lift-and-shift promise. Shared concepts and much SQL carry across, while compute configuration, catalog references, quality expectations, and edition-gated features need rework and retesting. A proof pipeline on the target surface, with refresh cost and failure behaviour measured, settles the decision more reliably than feature lists.",
+    "faqs": [
+      {
+        "question": "Is Lakeflow Declarative Pipelines the same product as Spark Declarative Pipelines?",
+        "answer": "The two share lineage, dataset types, and much syntax. Lakeflow is the Databricks managed product, formerly Delta Live Tables, adding Unity Catalog governance, managed compute, expectations, and an event log. Spark Declarative Pipelines is the open-source framework in Apache Spark 4.1 and later."
+      },
+      {
+        "question": "Which Spark version is needed for Auto CDC SCD Type 2 in open-source SDP?",
+        "answer": "Spark 4.3. Auto CDC arrived in Spark 4.2 for SCD Type 1, and SCD Type 2 followed in 4.3 through STORED AS SCD TYPE 2 or stored_as_scd_type=2. Managed runtimes shipping older Spark versions reject that syntax until upgraded."
+      },
+      {
+        "question": "Do materialized views refresh incrementally on both surfaces?",
+        "answer": "Not identically. Open-source SDP in Spark 4.3 recomputes materialized views from full input on refresh, while streaming tables process incrementally. Lakeflow applies incremental refresh optimisations to supported materialized view shapes on managed compute, with eligibility depending on query structure."
+      },
+      {
+        "question": "What do expectations add in Lakeflow?",
+        "answer": "Expectations declare record-level quality rules with warn, drop, or fail actions, and pass and fail counts land in the pipeline event log. Quality behaviour becomes part of the dataset definition instead of separate validation jobs reconciled after publication."
+      },
+      {
+        "question": "Can pipeline code move between the two surfaces?",
+        "answer": "Dataset definitions and core SQL move with moderate rework; compute settings, catalog references, expectations, and edition-gated features need translation and retesting. Portability improves when definitions avoid platform-specific functions and governance hooks from the start."
+      },
+      {
+        "question": "Which option suits a team without Databricks today?",
+        "answer": "Open-source SDP on existing Spark infrastructure avoids a platform adoption decision driven by one framework. Lakeflow becomes compelling when Databricks already hosts the lakehouse or when managed operations and Unity Catalog governance justify the platform commitment on broader grounds."
+      }
+    ],
+    "relatedComparisons": [
+      "aws-glue-vs-databricks",
+      "databricks-vs-emr",
+      "spark-micro-batch-vs-real-time-mode"
+    ],
+    "relatedTerms": [
+      "spark-declarative-pipelines",
+      "cdc",
+      "scd",
+      "delta-lake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedHowto": [
+      "how-to-auto-cdc-scd-type-2-spark-declarative-pipelines",
+      "how-to-upsert-with-delta-merge-in-apache-spark",
+      "how-to-read-kafka-with-spark-structured-streaming"
+    ],
+    "relatedArticles": [
+      "spark-structured-streaming-watermarks-late-data-state",
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "apache-flink-vs-spark-structured-streaming-decision"
+    ],
+    "sources": [
+      {
+        "title": "Spark Declarative Pipelines Programming Guide",
+        "url": "https://apache.github.io/spark/declarative-pipelines-programming-guide.html"
+      },
+      {
+        "title": "Apache Spark 4.3.0 release announcement",
+        "url": "https://spark.apache.org/news/spark-4-3-0-released.html"
+      },
+      {
+        "title": "Databricks Lakeflow Declarative Pipelines documentation",
+        "url": "https://docs.databricks.com/aws/en/ldp/"
+      }
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Spark 4.1 to 4.3 declarative pipeline documentation and current Lakeflow product documentation; edition gating and managed pricing require confirmation on the target workspace, so no figures are quoted."
+  },
+  {
+    "id": "spark-micro-batch-vs-real-time-mode",
+    "slug": "spark-micro-batch-vs-real-time-mode",
+    "toolA": "Spark Micro-Batch Streaming",
+    "toolB": "Spark Real-Time Mode",
+    "category": "streaming",
+    "winner": "Micro-batch for general Structured Streaming workloads; Real-Time Mode for latency-sensitive queries inside the supported source, sink, and operator matrix of the exact runtime",
+    "shortVerdict": "Micro-batch Structured Streaming processes input in discrete triggered batches with mature state, watermark, and sink support, landing latency in seconds to minutes. Real-Time Mode, introduced in the Spark 4.1 line with stateful support expanding in 4.3, processes records continuously through long-running tasks for sub-second to seconds latency, inside a narrower supported matrix. Latency requirement and operator support decide; novelty decides nothing.",
+    "intro": "**Micro-batch** execution is the default Structured Streaming model: a trigger fires, available input forms a batch, state and watermarks advance, output commits, and the cycle repeats. Triggers range from processing-time intervals to AvailableNow draining and one-time runs, and the model supports the full operator surface, including stateful aggregation, stream-stream joins, deduplication, and arbitrary state through mapGroupsWithState. Checkpointed offsets and state give restart recovery with exactly-once sink semantics where sinks cooperate.\n\n**Real-Time Mode** changes the execution shape for latency. Tasks stay running and process records as input arrives, rather than waiting for batch boundaries, targeting end-to-end latency far below a micro-batch interval. The trade is a supported matrix: source types, sink types, and stateful operators qualify incrementally across releases, with the Spark 4.3 line expanding stateful query support, and managed runtimes such as Databricks shipping Real-Time Mode on separate schedules and terms. Version and runtime labelling is therefore the first design step, ahead of any latency arithmetic, and adjacent-tier honesty means latency figures belong to measured runs rather than documentation reading.",
+    "features": [
+      {
+        "name": "Latency profile",
+        "toolAValue": "Seconds to minutes, bounded by trigger interval plus batch processing time",
+        "toolBValue": "Sub-second to seconds for supported queries, records processed continuously",
+        "winner": "toolB"
+      },
+      {
+        "name": "Execution model",
+        "toolAValue": "Discrete triggered batches with checkpointed offsets and state per batch",
+        "toolBValue": "Long-running tasks processing records on arrival without batch boundaries",
+        "winner": "tie"
+      },
+      {
+        "name": "Operator support",
+        "toolAValue": "Full Structured Streaming surface: aggregations, joins, dedup, arbitrary state",
+        "toolBValue": "Supported matrix expanding by release; stateful support widened in Spark 4.3",
+        "winner": "toolA"
+      },
+      {
+        "name": "Source and sink coverage",
+        "toolAValue": "Kafka, files, Delta, Iceberg, JDBC, foreachBatch, and custom sinks",
+        "toolBValue": "Narrower qualified source and sink list per runtime; verification required",
+        "winner": "toolA"
+      },
+      {
+        "name": "State and watermark maturity",
+        "toolAValue": "Battle-tested state stores, watermarking, and late-data handling",
+        "toolBValue": "State handling inside the supported matrix; behaviour varies by version",
+        "winner": "toolA"
+      },
+      {
+        "name": "Resource profile",
+        "toolAValue": "Clusters can idle between triggers or run AvailableNow on a schedule",
+        "toolBValue": "Tasks and executors stay allocated continuously while the query runs",
+        "winner": "toolA"
+      },
+      {
+        "name": "Failure and recovery",
+        "toolAValue": "Restart from checkpoint offsets and state; batch replay is well understood",
+        "toolBValue": "Recovery semantics follow the runtime implementation and checkpoint design",
+        "winner": "toolA"
+      },
+      {
+        "name": "Operational familiarity",
+        "toolAValue": "Widely documented triggers, metrics, and tuning practice across runtimes",
+        "toolBValue": "Young feature surface; fewer runbooks and tighter version coupling",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Full operator, source, and sink support across Spark runtimes",
+        "Trigger flexibility from continuous intervals to scheduled AvailableNow drains",
+        "Mature checkpoint, state, and watermark behaviour with known failure modes",
+        "Resource use can follow arrival patterns instead of constant allocation"
+      ],
+      "toolB": [
+        "Latency far below micro-batch trigger intervals for supported queries",
+        "Continuous processing removes batch-boundary waiting from the pipeline",
+        "Fits alerting, fraud, and operational dashboards with strict freshness budgets",
+        "Stays inside Structured Streaming APIs rather than a separate engine"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Latency floor set by trigger interval and batch duration",
+        "Small frequent batches raise scheduling and commit overhead",
+        "Freshness budgets under a few seconds are hard to honour reliably",
+        "State-heavy batches can stretch duration and delay later triggers"
+      ],
+      "toolB": [
+        "Supported source, sink, and operator matrix is narrower and version-bound",
+        "Continuous allocation costs resources during quiet input periods",
+        "Stateful support history is short; Spark 4.3 expanded coverage recently",
+        "Managed runtime availability and terms differ from open-source Spark"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nMicro-batch remains the correct default. Most ingestion, CDC application, aggregation, and lakehouse loading workloads tolerate seconds-to-minutes freshness, and micro-batch brings the full operator surface, mature state handling, and trigger patterns that let compute follow input volume. Real-Time Mode earns adoption when a named latency budget, such as alerting or operational decisioning inside a few seconds, cannot be met by a short trigger interval, and when every source, sink, and operator in the query sits inside the supported matrix of the exact runtime version.\n\n| Situation | Choose | Reason |\n|---|---|---|\n| Lakehouse ingestion and CDC application | Micro-batch | Freshness in minutes is acceptable; sink and merge support is widest |\n| Stateful aggregation with watermarks and late data | Micro-batch | State and watermark behaviour is mature and fully supported |\n| Alerting or fraud checks inside a few seconds | Real-Time Mode | Continuous processing removes batch-boundary latency |\n| Scheduled incremental loads | Micro-batch with AvailableNow | Drain available input, commit, and release compute between runs |\n| Query using operators outside the Real-Time matrix | Micro-batch | Unsupported operators block Real-Time Mode regardless of latency goals |\n| Managed runtime without Real-Time Mode enabled | Micro-batch | Runtime availability decides before design preference |\n\nA short trigger interval deserves measurement before a mode change: a one-second processing-time trigger with small state often meets freshness budgets while keeping micro-batch maturity. Where measurement shows batch overhead dominating, Real-Time Mode evaluation starts with the supported matrix for the deployed version, then a load test covering failure recovery, not only steady-state latency. Cost modelling belongs in the same evaluation: continuous allocation for Real-Time Mode runs through quiet periods that micro-batch triggers or AvailableNow schedules would leave idle, so freshness gains should be priced against executor hours across a full traffic cycle, including weekends and seasonal troughs, before a latency feature becomes a permanent capacity commitment.",
+    "faqs": [
+      {
+        "question": "What latency does micro-batch streaming realistically deliver?",
+        "answer": "End-to-end latency combines trigger interval, batch processing duration, and sink commit time, landing most production queries between a few seconds and a few minutes. Short triggers help until scheduling and commit overhead per batch dominates the interval."
+      },
+      {
+        "question": "Which Spark versions carry Real-Time Mode?",
+        "answer": "Real-Time Mode entered the Spark 4.1 line, with stateful query support expanding in Spark 4.3. Managed runtimes ship the feature on independent schedules, so the deployed runtime documentation, not the Spark release number alone, decides availability."
+      },
+      {
+        "question": "Does Real-Time Mode support stateful aggregation and joins?",
+        "answer": "Support expanded across releases, with the 4.3 line widening stateful coverage, and exact operator eligibility depends on version. Query plans using unsupported stateful operators stay on micro-batch until the matrix covers the required shapes."
+      },
+      {
+        "question": "How does AvailableNow trigger fit the comparison?",
+        "answer": "AvailableNow processes all available input in one or more batches and stops, suiting scheduled incremental loads that share streaming code. Latency follows the schedule rather than the engine, which is correct behaviour for batch-cadence pipelines."
+      },
+      {
+        "question": "What happens to exactly-once semantics in each mode?",
+        "answer": "Micro-batch exactly-once rests on checkpointed offsets, state, and idempotent or transactional sinks. Real-Time Mode recovery semantics follow the runtime implementation; sink guarantees need verification per connector before exactly-once claims attach to a design."
+      },
+      {
+        "question": "When is a separate streaming engine the better answer?",
+        "answer": "Sub-second latency with complex stateful logic beyond the Real-Time Mode matrix points toward engines built for continuous processing, such as Apache Flink. Staying inside Spark suits estates where batch and streaming share code, catalogs, and operations."
+      }
+    ],
+    "relatedComparisons": [
+      "apache-spark-vs-apache-flink",
+      "flink-vs-spark-streaming",
+      "spark-declarative-pipelines-vs-lakeflow"
+    ],
+    "relatedTerms": [
+      "spark-declarative-pipelines",
+      "watermark",
+      "checkpointing",
+      "stateful-processing"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedHowto": [
+      "how-to-choose-streaming-triggers-in-apache-spark",
+      "how-to-set-watermarks-in-spark-structured-streaming",
+      "how-to-read-kafka-with-spark-structured-streaming"
+    ],
+    "relatedArticles": [
+      "spark-structured-streaming-watermarks-late-data-state",
+      "apache-flink-vs-spark-structured-streaming-decision",
+      "apache-flink-watermarks-state-checkpoints-data-engineers"
+    ],
+    "sources": [
+      {
+        "title": "Apache Spark Structured Streaming Programming Guide",
+        "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+      },
+      {
+        "title": "Apache Spark 4.3.0 release announcement",
+        "url": "https://spark.apache.org/news/spark-4-3-0-released.html"
+      }
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Spark 4.x Structured Streaming documentation; Real-Time Mode source, sink, and operator eligibility is version-bound and requires confirmation on the deployed runtime before adoption."
+  },
+  {
+    "id": "kafka-consumer-groups-vs-share-groups",
+    "slug": "kafka-consumer-groups-vs-share-groups",
+    "toolA": "Kafka Consumer Groups",
+    "toolB": "Kafka Share Groups",
+    "category": "streaming",
+    "winner": "Consumer groups for ordered stream processing and offset-based replay; share groups for queue-style work distribution where consumers outnumber partitions and per-record acknowledgement matters",
+    "shortVerdict": "Consumer groups assign each partition to exactly one member, preserve per-partition ordering, and track progress as committed offsets. Share groups, KIP-932 queues for Kafka and production-ready in Kafka 4.2, let many consumers draw records from the same partitions under per-record acquisition locks with ACCEPT, RELEASE, and REJECT acknowledgements. Ordering and replay trade against elastic work distribution and poison-record handling.",
+    "intro": "**Consumer groups** are the original Kafka consumption model: partitions divide among group members, each partition has one active reader, ordering holds inside a partition, and committed offsets mark progress for restart and replay. Parallelism caps at partition count, a slow record blocks later records in the same partition, and poison records need application-level dead-letter handling. Decades of tooling, lag monitoring, and operational practice assume exactly that model.\n\n**Share groups** add queue semantics inside Kafka. Members fetch records from shared partitions cooperatively, the broker tracks each record through available, acquired, acknowledged, and archived states, and an acquisition lock, thirty seconds by default, hides an acquired record from other members until acknowledgement or expiry. Delivery counting with a default limit of five archives records that repeatedly fail or expire, bounding poison-record circulation. Early access in Kafka 4.0 and preview in 4.1 preceded production-ready status in 4.2, with dead-letter routing for rejected records arriving in later releases, so version labelling decides which failure-handling pieces exist on a given cluster.",
+    "features": [
+      {
+        "name": "Parallelism ceiling",
+        "toolAValue": "One active consumer per partition; extra members idle",
+        "toolBValue": "Consumers can outnumber partitions and share the same partition cooperatively",
+        "winner": "toolB"
+      },
+      {
+        "name": "Ordering guarantee",
+        "toolAValue": "Strict order inside each partition, key-based ordering design",
+        "toolBValue": "No ordering guarantee across records drawn by different members",
+        "winner": "toolA"
+      },
+      {
+        "name": "Progress tracking",
+        "toolAValue": "Committed offsets per partition, replay by resetting offsets",
+        "toolBValue": "Per-record state on the broker; offset replay is not the model",
+        "winner": "toolA"
+      },
+      {
+        "name": "Acknowledgement granularity",
+        "toolAValue": "Offset commits covering batches of processed records",
+        "toolBValue": "Per-record ACCEPT, RELEASE, REJECT, and RENEW for lock extension",
+        "winner": "toolB"
+      },
+      {
+        "name": "Poison record handling",
+        "toolAValue": "Application dead-letter topics and skip logic required",
+        "toolBValue": "Delivery count limit archives repeatedly failing records automatically",
+        "winner": "toolB"
+      },
+      {
+        "name": "Slow record impact",
+        "toolAValue": "Blocks later records in the partition until processed or skipped",
+        "toolBValue": "Other records proceed through other members while one record waits",
+        "winner": "toolB"
+      },
+      {
+        "name": "Client API and maturity",
+        "toolAValue": "KafkaConsumer everywhere, deep tooling and lag monitoring",
+        "toolBValue": "KafkaShareConsumer, production-ready since Kafka 4.2, younger ecosystem",
+        "winner": "toolA"
+      },
+      {
+        "name": "Rebalancing behaviour",
+        "toolAValue": "Partition reassignment on membership change, classic or KIP-848 protocol",
+        "toolBValue": "No partition assignment to rebalance; locks expire and records redeliver",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Per-partition ordering supports key-based sequencing and stream processing",
+        "Offset commits enable replay, backfill, and lag measurement per partition",
+        "Universal client, connector, and monitoring support across Kafka versions",
+        "Exactly-once processing patterns build on consumer group offsets"
+      ],
+      "toolB": [
+        "Elastic parallelism beyond partition count for work-queue workloads",
+        "Per-record acknowledgement isolates failures without blocking a partition",
+        "Delivery limits bound poison-record redelivery without custom skip logic",
+        "Slow tasks stop head-of-line blocking unrelated records"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Parallelism capped by partition count, chosen at topic creation",
+        "One slow or poison record stalls the whole partition behind the record",
+        "Rebalances pause consumption and complicate commit timing",
+        "Queue-style retry and dead-letter behaviour is application-built"
+      ],
+      "toolB": [
+        "Ordering guarantees disappear across members sharing a partition",
+        "Offset replay and traditional lag tooling do not map to record state",
+        "Production-ready only from Kafka 4.2; older clusters lack the feature",
+        "Archived records need capture before REJECT where retention matters"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nOrdered event processing stays on consumer groups: stream joins, aggregations, CDC application, and any design where key order or offset replay carries correctness. Share groups fit task queues where records are independent units of work, processing time varies widely, and scaling consumers beyond partition count matters more than sequence. Running both models on separate topics in one cluster is a legitimate architecture; forcing one model onto both workload shapes is where designs strain.\n\n| Situation | Choose | Reason |\n|---|---|---|\n| Key-ordered events, CDC, stream aggregation | Consumer groups | Partition ordering and offset progress carry correctness |\n| Independent jobs with variable processing time | Share groups | Per-record locks prevent slow tasks blocking unrelated work |\n| Replay and backfill from an earlier offset | Consumer groups | Offset reset is a first-class operation |\n| Consumers must outnumber partitions | Share groups | Cooperative fetching removes the partition parallelism ceiling |\n| Poison records stall partitions repeatedly | Share groups | Delivery counting archives failing records at the limit |\n| Cluster older than Kafka 4.2 | Consumer groups | Share groups reach production-ready status in 4.2 |\n\nFailure design differs as much as throughput design. Consumer groups need idempotent sinks and dead-letter topics because redelivery arrives in batches after rebalance or restart. Share groups need acknowledgement discipline: RELEASE for transient failure, REJECT only after capturing records that must survive, and RENEW or lock sizing for long tasks, since lock expiry consumes a delivery attempt exactly like an explicit release. Capacity planning also inverts: consumer groups scale by adding partitions ahead of demand, a one-way operation affecting key ordering, while share groups scale by adding members against existing partitions, shifting the bottleneck toward broker record-state throughput and downstream sink capacity instead of partition count chosen months earlier.",
+    "faqs": [
+      {
+        "question": "Which Kafka version made share groups production-ready?",
+        "answer": "Kafka 4.2. Share groups under KIP-932 shipped as early access in 4.0, preview in 4.1, and production-ready in 4.2, with later releases adding dead-letter routing for rejected and delivery-exhausted records. Cluster version decides available failure-handling features."
+      },
+      {
+        "question": "Do share groups preserve ordering?",
+        "answer": "No ordering guarantee holds across records processed by different members of a share group. Workloads needing key sequence, such as CDC application or session aggregation, belong on consumer groups where partition assignment preserves order."
+      },
+      {
+        "question": "What do ACCEPT, RELEASE, and REJECT mean?",
+        "answer": "ACCEPT marks successful processing and completes the record. RELEASE returns the record for redelivery after transient failure. REJECT declares the record unprocessable and ends delivery. RENEW extends the acquisition lock for long-running processing."
+      },
+      {
+        "question": "How does the delivery count limit handle poison records?",
+        "answer": "Each acquisition increments a delivery count, and reaching the limit, five by default, archives the record instead of redelivering indefinitely. Lock expiry counts as an attempt, so slow processing consumes retries exactly like explicit releases."
+      },
+      {
+        "question": "Can lag be monitored for share groups like consumer groups?",
+        "answer": "Traditional per-partition offset lag does not map directly, because progress is per-record state rather than a committed offset. Monitoring follows share-group metrics for acquired, available, and archived records on the deployed Kafka version."
+      },
+      {
+        "question": "Should an existing consumer group migrate to share groups?",
+        "answer": "Migration suits queue-shaped workloads suffering partition ceilings or head-of-line blocking. Ordered processing, replay requirements, and exactly-once offset patterns argue for staying. A separate topic and group type for queue work avoids destabilising the ordered path."
+      }
+    ],
+    "relatedComparisons": [
+      "kafka-vs-rabbitmq",
+      "kafka-vs-amazon-sqs",
+      "kafka-vs-kinesis"
+    ],
+    "relatedTerms": [
+      "apache-kafka",
+      "consumer-lag",
+      "dead-letter-queue",
+      "at-least-once"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedHowto": [
+      "how-to-use-kafka-share-groups-queues",
+      "how-to-rebalance-kafka-consumers-safely",
+      "how-to-diagnose-consumer-lag-in-kafka"
+    ],
+    "relatedArticles": [
+      "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+      "data-contracts-schema-registry-breaking-changes-producers-consumers",
+      "debezium-cdc-postgres-to-snowflake-kafka-connect"
+    ],
+    "sources": [
+      {
+        "title": "Apache Kafka documentation: share groups and KIP-932",
+        "url": "https://kafka.apache.org/documentation/#sharegroups"
+      },
+      {
+        "title": "Apache Kafka documentation: consumer configuration",
+        "url": "https://kafka.apache.org/documentation/#consumerconfigs"
+      },
+      {
+        "title": "Apache Kafka upgrading guide: share group readiness by version",
+        "url": "https://kafka.apache.org/documentation/#upgrade"
+      }
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Kafka 4.2 to 4.4 share group documentation; lock duration, delivery limit defaults, and dead-letter availability are version-bound and require confirmation on the target cluster."
   }
 ]

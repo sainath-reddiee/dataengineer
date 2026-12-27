@@ -1714,5 +1714,173 @@
       "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost",
       "meeting-notes-rag-snowflake-ai-assistant"
     ]
+  },
+  {
+    "id": "lake-formation",
+    "term": "AWS Lake Formation",
+    "slug": "lake-formation",
+    "category": "cloud-platforms",
+    "shortDefinition": "AWS Lake Formation is the AWS governance layer over the Glue Data Catalog and registered Amazon S3 locations, granting database, table, column, row, and cell-level permissions to IAM principals and external identities instead of relying on bucket policies and IAM alone. Integrated services such as Athena, Glue, EMR, and Redshift Spectrum enforce those grants when querying governed tables.",
+    "practitionerIntro": "S3 plus IAM answers whether a principal may read objects in a bucket; Lake Formation answers whether a principal may see particular tables, columns, and rows inside a data lake. That shift from storage permissions to data permissions is the entire point, and also the source of most confusion, because IAM policies, bucket policies, catalog resource policies, and Lake Formation grants all participate in a single query decision. A decision-level reading treats Lake Formation as the fine-grained layer added deliberately, with a migration path that grants first and revokes legacy access second.",
+    "fullDefinition": "Lake Formation sits on top of the AWS Glue Data Catalog. Databases and tables registered in the catalog become governable resources, S3 locations are registered with a service-linked or custom IAM role that Lake Formation assumes for data access, and grants then attach permissions such as SELECT, ALTER, DROP, and DESCRIBE to principals on databases, tables, or table subsets. When an integrated engine queries a governed table, the engine requests temporary credentials scoped to the granted data, so the querying principal needs Lake Formation permission rather than direct S3 object access. That credential vending is what makes column and row restrictions enforceable against principals who never hold raw bucket rights.\n\nFine-grained control is the differentiator. Column-level grants expose named columns or all columns except an exclusion list. Data filters add row-level expressions written in PartiQL syntax and cell-level combinations of row filter plus column subset, so one shared table can serve different teams with different visible slices. LF-Tags provide attribute-based control: tags attach to databases, tables, and columns, and grant expressions over tag values replace long lists of per-resource grants as the catalog grows. Tag-based grants suit estates where classification labels such as sensitivity or domain drive access policy more naturally than table names.\n\nThe migration trap has a name: IAMAllowedPrincipals. Catalog resources created through Glue historically carry a Super grant to IAMAllowedPrincipals, meaning IAM policies alone govern access and Lake Formation grants add nothing until that legacy grant is revoked. Revoking before equivalent Lake Formation grants exist breaks running jobs, so the documented order grants the required permissions, verifies integrated engines, then revokes the legacy entry resource by resource. Hybrid access mode eases the transition by letting Lake Formation permissions and IAM policies coexist per resource during migration, at the cost of a longer period where two models must be reasoned about together.\n\nScope limits deserve equal clarity. Lake Formation governs catalog-registered tables in integrated engines; direct S3 reads by a principal with bucket access bypass table-level filters entirely, so bucket policies must deny ungoverned paths for the model to hold. Cross-account sharing, data lake administrators, and grantable permissions add delegation power that needs the same least-privilege discipline as IAM. Pricing is not quoted here because service charges and integrated-engine costs vary by region and usage pattern; current AWS pricing pages carry the authoritative figures at decision time. Audit trails through CloudTrail record grant changes and data access events, giving governance reviews evidence about who granted access, who exercised access, and when each event occurred across accounts, engines, and registered locations. Grant reviews on a fixed cadence, covering administrators, grantable permissions, cross-account shares, and stale data filters, keep the permission model aligned with team changes instead of accumulating exceptions that nobody can explain during an access audit or incident review.",
+    "keyPoints": [
+      "Lake Formation grants database, table, column, row, and cell-level permissions over Glue Data Catalog resources and registered S3 locations",
+      "Integrated engines receive temporary scoped credentials from Lake Formation, so principals need data grants rather than raw S3 object access",
+      "Data filters express row and cell restrictions in PartiQL, while LF-Tags enable attribute-based grants that scale past per-table lists",
+      "The IAMAllowedPrincipals Super grant leaves IAM in sole control until revoked, so migration grants first, verifies, then revokes",
+      "Direct S3 access bypasses table filters, meaning bucket policies must close ungoverned read paths for governance to hold"
+    ],
+    "gotchas": "Lake Formation rollout traps:\n\n- **Revoking IAMAllowedPrincipals first.** Jobs break immediately when legacy access disappears before equivalent Lake Formation grants and data-location permissions exist.\n- **Forgetting the data-location grant.** Table SELECT without permission on the underlying registered S3 location still fails, surfacing as insufficient Lake Formation permission errors in Glue and Athena.\n- **Leaving direct bucket reads open.** A principal with S3 GetObject on the lake bucket reads every row and column regardless of data filters.\n- **Row filters expected on every operation.** Data filters apply to SELECT-style reads in integrated engines; write paths and non-integrated tools follow different rules and need separate checks.\n- **Administrator sprawl.** Data lake administrators can grant broadly, so the administrator list deserves the same review cadence as IAM administrator access.",
+    "faqs": [
+      {
+        "question": "What problem does Lake Formation solve beyond IAM?",
+        "answer": "IAM and bucket policies govern storage access at bucket and prefix level. Lake Formation governs data access at database, table, column, row, and cell level inside the Glue Data Catalog, with integrated engines enforcing grants through temporary scoped credentials."
+      },
+      {
+        "question": "Which services enforce Lake Formation permissions?",
+        "answer": "Amazon Athena, AWS Glue, Amazon EMR, and Amazon Redshift Spectrum are the principal integrated engines, alongside other AWS analytics services documented as Lake Formation aware. Direct S3 reads outside those engines bypass table-level restrictions, so bucket policy design remains part of the model."
+      },
+      {
+        "question": "What is IAMAllowedPrincipals and why does the grant matter?",
+        "answer": "IAMAllowedPrincipals is the legacy catalog principal holding Super permission on resources created before Lake Formation governance, leaving IAM policies in sole control. Fine-grained grants only take effect after that legacy grant is revoked, in grant-first then revoke order."
+      },
+      {
+        "question": "How do data filters restrict rows and columns?",
+        "answer": "A data filter combines a PartiQL row expression with a column inclusion or exclusion list, and grants reference the filter instead of the whole table. Cell-level security is the combination of a row filter with a column subset on the same table."
+      },
+      {
+        "question": "What are LF-Tags used for?",
+        "answer": "LF-Tags attach classification attributes to catalog resources, and grants written over tag expressions apply wherever matching tags appear. Attribute-based grants scale better than per-table grant lists in catalogs with hundreds of tables across domains."
+      },
+      {
+        "question": "Does Lake Formation replace the Glue Data Catalog?",
+        "answer": "No. The Glue Data Catalog remains the metadata store for databases, tables, and partitions. Lake Formation layers permission grants, data filters, tag-based control, and credential vending over that catalog and its registered S3 locations."
+      }
+    ],
+    "relatedTerms": [
+      "glue-data-catalog",
+      "aws-glue",
+      "data-governance",
+      "row-level-security",
+      "attribute-based-access-control"
+    ],
+    "relatedTools": [
+      "AWS"
+    ],
+    "externalLinks": [
+      {
+        "title": "AWS Lake Formation Developer Guide: data filtering",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html"
+      },
+      {
+        "title": "AWS Lake Formation Developer Guide: upgrading Glue permissions",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/upgrade-glue-lake-formation.html"
+      }
+    ],
+    "keywords": [
+      "aws lake formation",
+      "lake formation data filters row column",
+      "iamallowedprincipals migration",
+      "lf-tags attribute based access",
+      "lake formation glue data catalog permissions"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "aws-glue-vs-databricks",
+      "unity-catalog-vs-apache-polaris"
+    ],
+    "relatedHowto": [
+      "how-to-lake-formation-row-column-filters-in-aws",
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-athena-partition-projection-in-aws"
+    ],
+    "relatedArticles": [
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "s3-data-lake-partitioning-layout-file-sizing"
+    ]
+  },
+  {
+    "id": "glue-data-catalog",
+    "term": "AWS Glue Data Catalog",
+    "slug": "glue-data-catalog",
+    "category": "cloud-platforms",
+    "shortDefinition": "The AWS Glue Data Catalog is the managed Hive-compatible metastore holding databases, tables, partitions, and schema versions for data in Amazon S3, shared by Athena, Glue ETL, EMR, Redshift Spectrum, and Lake Formation governance. Crawlers populate the catalog from stored data, while DDL and API calls manage entries directly.",
+    "practitionerIntro": "Query engines over S3 need a shared answer to three questions: which tables exist, where the files for each partition live, and which schema describes the columns. The Glue Data Catalog is that shared answer on AWS, which is why a partition registered once becomes visible to Athena queries, Glue jobs, and EMR Spark sessions alike. The same centrality makes catalog drift painful: stale partitions return zero rows silently, and per-partition schema divergence surfaces as Hive partition schema mismatch errors far from the crawler run that caused the divergence.",
+    "fullDefinition": "The catalog hierarchy runs account, database, table, and partition. A database groups related tables; a table records column names and types, partition keys, storage descriptor details such as S3 location, input and output formats, and the SerDe that parses files; a partition records one combination of partition-key values plus the location and schema for that slice. Table versions accumulate as schemas change, allowing rollback to an earlier definition. Because the model descends from the Hive metastore, partition values are strings in the catalog even when queries compare them as dates or numbers, a detail that explains several projection and pruning surprises.\n\nPopulation happens through three routes. Glue crawlers scan S3 prefixes or JDBC sources, infer schemas and partition structure, and create or update tables on a schedule. DDL through Athena or Spark registers external tables explicitly, the route that suits curated layouts where inference guesses wrong. API and SDK calls automate registration from pipelines, including batch partition creation after each load. Partition registration is the operational crux: Athena reads only partitions present in the catalog, so new S3 prefixes stay invisible until MSCK REPAIR TABLE, ALTER TABLE ADD PARTITION, a crawler run, or partition projection makes the slices discoverable. Projection deserves separate mention because projected partitions are computed from table properties at query time rather than stored, removing registration work for predictable date or integer layouts.\n\nSchema behaviour cuts both ways. Each partition carries a schema snapshot, so a column added to newer files can leave older partitions describing a narrower table; Athena then raises HIVE_PARTITION_SCHEMA_MISMATCH when partition schema and table schema disagree beyond tolerance. Crawler settings decide whether reruns update table definitions, add new columns only, or ignore changes, and a crawler pointed at hand-curated tables without those settings overwrites deliberate fixes. Schema evolution for Iceberg tables registered in the catalog follows Iceberg metadata instead, with the catalog holding the pointer to current table metadata.\n\nGovernance and sharing layer over the same entries. Lake Formation grants attach to catalog databases and tables, catalog resource policies enable cross-account access, and table optimizers and statistics features attach to registered Iceberg tables in supported configurations. Cost behaviour follows request patterns and stored objects rather than data volume scanned, and current AWS pricing pages carry region-specific figures; quoting a number without region and date would mislead, so no figure appears here. Operationally, catalog changes belong in version control alongside pipeline code: table definitions exported through SHOW CREATE TABLE, partition registration automated in the load step, and crawler schedules reviewed after layout changes, because metadata drift otherwise accumulates silently until query results or governance grants stop matching the data actually stored in S3 prefixes across accounts and regions. Audit trails through CloudTrail record grant changes and data access requests, giving governance reviews evidence about who granted access, who exercised access, and when each event occurred across accounts and integrated engines.",
+    "keyPoints": [
+      "The Glue Data Catalog is the shared Hive-compatible metastore for S3 data across Athena, Glue, EMR, Redshift Spectrum, and Lake Formation",
+      "Databases contain tables, tables define schema plus partition keys, and partitions map key values to S3 locations with per-partition schema snapshots",
+      "Crawlers infer and update entries, DDL registers curated tables explicitly, and API calls automate partition creation from pipelines",
+      "Athena sees only registered or projected partitions, so unregistered S3 prefixes return zero rows without any error",
+      "Per-partition schema divergence behind HIVE_PARTITION_SCHEMA_MISMATCH traces back to crawler and schema-change settings"
+    ],
+    "gotchas": "Glue Data Catalog traps:\n\n- **New data written, partitions never registered.** Queries return zero rows for the new period while files sit plainly in S3; registration or projection closes the gap.\n- **Crawler overwriting curated schema.** Default crawler behaviour updates table definitions on rerun; add-new-columns-only or ignore-change settings protect hand-fixed tables.\n- **Partition values typed by assumption.** Catalog partition values are strings, so date layouts and zero-padded integers need consistent formatting for pruning to work.\n- **MSCK REPAIR TABLE expected to fix everything.** Repair discovers Hive-style key=value prefixes only; non-Hive layouts and colon or underscore naming fail silently.\n- **Catalog treated as the data.** Deleting a catalog table removes metadata, not S3 objects, and recreating the table over the same prefix restores query access.",
+    "faqs": [
+      {
+        "question": "What is stored in the Glue Data Catalog?",
+        "answer": "Databases, table definitions with column schema and storage details, partition entries mapping key values to S3 locations, table versions, and related metadata. The data files themselves stay in S3; the catalog holds the map engines consult before reading."
+      },
+      {
+        "question": "How do partitions become visible to Athena?",
+        "answer": "Through crawler runs, MSCK REPAIR TABLE over Hive-style prefixes, ALTER TABLE ADD PARTITION statements, API batch creation, or partition projection computed from table properties at query time. Unregistered prefixes are invisible and queries return zero rows for those slices."
+      },
+      {
+        "question": "Why does HIVE_PARTITION_SCHEMA_MISMATCH occur?",
+        "answer": "Each partition stores a schema snapshot, and Athena compares partition schema against table schema during query planning. Columns added to newer files without updating older partitions, often through crawler behaviour, create the mismatch the error names."
+      },
+      {
+        "question": "Crawler or explicit DDL for table registration?",
+        "answer": "Crawlers suit discovery over raw landing zones where inference is acceptable. Explicit DDL through Athena or Spark suits curated tables where column types, partition keys, and SerDe choices must stay exactly as designed, with crawlers restricted or excluded."
+      },
+      {
+        "question": "How does the catalog relate to Lake Formation?",
+        "answer": "Lake Formation governs access to catalog databases and tables with column, row, and cell-level grants plus credential vending to integrated engines. The catalog remains the metadata store; Lake Formation is the permission layer over the same entries."
+      },
+      {
+        "question": "Does deleting a catalog table delete the S3 data?",
+        "answer": "No. Dropping an external table removes catalog metadata only; S3 objects remain until deleted through S3 operations. Recreating the table definition over the same location restores query access, which also means catalog cleanup never substitutes for data retention work."
+      }
+    ],
+    "relatedTerms": [
+      "lake-formation",
+      "aws-glue",
+      "data-catalog",
+      "partition-pruning",
+      "apache-iceberg"
+    ],
+    "relatedTools": [
+      "AWS"
+    ],
+    "externalLinks": [
+      {
+        "title": "AWS Glue Developer Guide: Data Catalog and crawlers",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html"
+      },
+      {
+        "title": "Amazon Athena User Guide: MSCK REPAIR TABLE",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/msck-repair-table.html"
+      }
+    ],
+    "keywords": [
+      "aws glue data catalog",
+      "glue catalog partitions athena",
+      "msck repair table partitions",
+      "hive partition schema mismatch catalog",
+      "glue crawler schema changes"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "aws-glue-vs-emr",
+      "glue-dynamicframe-vs-spark-dataframe"
+    ],
+    "relatedHowto": [
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-athena-partition-projection-in-aws",
+      "how-to-glue-job-bookmarks-incremental-loads-in-aws"
+    ],
+    "relatedArticles": [
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "s3-data-lake-partitioning-layout-file-sizing"
+    ]
   }
 ]

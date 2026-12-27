@@ -1347,5 +1347,173 @@
       "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
       "cdc-into-snowflake-streams-merge-deletes-replay"
     ]
+  },
+  {
+    "id": "spark-declarative-pipelines",
+    "term": "Spark Declarative Pipelines",
+    "slug": "spark-declarative-pipelines",
+    "category": "streaming",
+    "shortDefinition": "Spark Declarative Pipelines (SDP) is the declarative pipeline framework added to Apache Spark in the 4.1 line, where datasets and flows are declared in SQL or Python and Spark derives the dependency graph, execution order, incremental processing, and checkpointing instead of hand-written orchestration code. Auto CDC arrived for SCD Type 1 in Spark 4.2, with SCD Type 2 support in Spark 4.3, so feature availability must always be checked against the exact runtime version in use.",
+    "practitionerIntro": "Imperative Spark jobs leave ordering, restart behaviour, incremental reads, and change-data-capture merges to application code, and every pipeline reinvents those decisions slightly differently. SDP inverts the model: a pipeline declares streaming tables, materialized views, and temporary views plus the queries that define each dataset, and the framework schedules flows in dependency order. The honest framing is decision-level rather than production-proven for every estate: SDP is young in open-source Spark, managed runtimes differ, and a version check against the target cluster, catalog, and table format comes before any adoption decision.",
+    "fullDefinition": "A flow is the foundational unit in SDP: a flow reads from a source, applies transformation logic, and writes into a target dataset. Three dataset types cover most designs. A streaming table is written by one or more streaming flows and processes only input that arrived since the previous run, which suits append-heavy ingestion from a Kafka topic, a file landing zone, or an upstream streaming table. A materialized view has exactly one batch flow and stores a precomputed result; in Spark 4.3 the view is recomputed from the full input on refresh rather than maintained incrementally, so refresh cost follows total input size, not new-row volume. A temporary view is scoped to a single pipeline execution and exists to share intermediate logic without publishing a table.\n\nDefinitions come in two dialects that describe the same graph. In SQL, CREATE STREAMING TABLE with a STREAM(...) read marks incremental processing, while CREATE MATERIALIZED VIEW defines a batch-recomputed dataset. In Python, the pyspark.pipelines module provides decorators such as @dp.table and @dp.materialized_view, plus explicit constructors such as dp.create_streaming_table when a target must exist before a flow writes into the target. A pipeline project groups SQL and Python definitions with a pipeline specification, and the spark-pipelines command runs the graph in open-source Spark. Mixing dialects in one pipeline is supported, which matters when ingestion reads naturally in Python and gold-layer aggregates read naturally in SQL.\n\nAuto CDC is the feature that separates SDP from a thin orchestration layer. A change feed of inserts, updates, and deletes is applied to a streaming-table target by declaring keys, a sequence column that orders events per key, delete conditions, and the storage type. Spark 4.2 introduced Auto CDC for SCD Type 1, keeping the latest row per key; Spark 4.3 added SCD Type 2 through STORED AS SCD TYPE 2 in SQL or stored_as_scd_type=2 in Python, keeping version history with validity columns derived from the sequence value. Requirements are strict and worth stating plainly: the target must be a streaming table, the target format must support row-level operations through a Data Source V2 connector, the source must be a streaming source, and catalog metadata must survive between runs so later runs resolve earlier tables. Plain Parquet targets without row-level operations fail that contract.\n\nExecution semantics differ from a long-running Structured Streaming query. Streaming-table flows run incrementally against checkpoints, processing available new data and stopping, so a pipeline run is a bounded unit that an external scheduler can trigger on a cadence. Full refresh remains the escape hatch when logic changes invalidate earlier output: stored data is recomputed from source, at a cost proportional to retained history. That trade-off, incremental by default and recompute on demand, is the operational heart of the framework and the main reason dataset-type choice deserves care at design time rather than after the first expensive refresh.",
+    "keyPoints": [
+      "SDP entered open-source Apache Spark in the 4.1 line; Auto CDC SCD Type 1 followed in 4.2 and SCD Type 2 in 4.3, so version labels belong on every design claim",
+      "Streaming tables process only new input incrementally, materialized views recompute from full input on refresh in Spark 4.3, and temporary views live for one pipeline run",
+      "SQL (CREATE STREAMING TABLE, CREATE MATERIALIZED VIEW, STREAM(...)) and Python (pyspark.pipelines decorators) declare the same dependency graph",
+      "Auto CDC requires a streaming-table target, a streaming source, keys plus a sequence column, and a table format with row-level operations",
+      "Pipeline runs are bounded incremental executions driven by checkpoints, with full refresh as the recompute escape hatch after logic changes"
+    ],
+    "gotchas": "SDP adoption traps:\n\n- **Assuming managed-runtime parity.** Lakeflow Declarative Pipelines on Databricks and open-source SDP share concepts and much syntax, but feature timing, compute management, and quality tooling differ; a pipeline that runs on one surface needs verification on the other.\n- **Materialized views treated as incremental.** In Spark 4.3 a refresh recomputes the full input, so a gold aggregate over years of history costs accordingly on every run.\n- **Auto CDC aimed at the wrong target.** Materialized views, external tables, and formats without row-level operations cannot serve as Auto CDC targets, and a target fed by multiple flows where one flow is Auto CDC fails validation.\n- **Sequence column chosen casually.** Auto CDC ordering depends on a per-key monotonic sequence value such as a log sequence number or commit timestamp; wall-clock ingestion time reorders late events incorrectly.\n- **Version-blind deployment.** Glue, EMR, and Databricks runtimes ship their own Spark versions; SCD Type 2 syntax from Spark 4.3 does not exist on an older managed runtime.",
+    "faqs": [
+      {
+        "question": "What is Spark Declarative Pipelines in one sentence?",
+        "answer": "Spark Declarative Pipelines is a framework, added in the Apache Spark 4.1 line, where streaming tables, materialized views, and flows are declared in SQL or Python and Spark derives the dependency graph, execution order, and incremental processing from those declarations."
+      },
+      {
+        "question": "How does a streaming table differ from a materialized view?",
+        "answer": "A streaming table is written by streaming flows and processes only new input since the previous run, suiting ingestion and CDC targets. A materialized view has one batch flow, stores a precomputed result, and in Spark 4.3 recomputes from the full input on every refresh."
+      },
+      {
+        "question": "Which Spark version added Auto CDC SCD Type 2?",
+        "answer": "Auto CDC arrived in Spark 4.2 for SCD Type 1, and SCD Type 2 support followed in Spark 4.3 through STORED AS SCD TYPE 2 in SQL or stored_as_scd_type=2 in Python. Older runtimes, including managed services on earlier Spark versions, reject that syntax."
+      },
+      {
+        "question": "Does SDP replace Structured Streaming?",
+        "answer": "No. Streaming-table flows are Structured Streaming queries underneath, executed incrementally against checkpoints. SDP adds the declarative graph, dataset typing, and Auto CDC layer on top; hand-written Structured Streaming remains the route for custom triggers, arbitrary stateful logic, and sink behaviour outside the declarative model."
+      },
+      {
+        "question": "What does Auto CDC require from the target table?",
+        "answer": "The target must be a streaming table backed by a format with row-level operations, fed by exactly one Auto CDC flow from a streaming source, with declared keys and a sequence column. Catalog metadata must also persist between runs so incremental execution resolves tables created earlier."
+      },
+      {
+        "question": "When does full refresh become necessary?",
+        "answer": "Full refresh recomputes stored datasets from source and fits logic changes that invalidate earlier output, schema corrections, or recovery from a bad incremental state. The cost follows retained history volume, so refresh scope and retention deserve planning before the first production run."
+      }
+    ],
+    "relatedTerms": [
+      "apache-spark",
+      "checkpointing",
+      "cdc",
+      "scd",
+      "delta-lake"
+    ],
+    "relatedTools": [
+      "Apache Spark"
+    ],
+    "externalLinks": [
+      {
+        "title": "Spark Declarative Pipelines Programming Guide",
+        "url": "https://apache.github.io/spark/declarative-pipelines-programming-guide.html"
+      },
+      {
+        "title": "Apache Spark 4.3.0 release announcement",
+        "url": "https://spark.apache.org/news/spark-4-3-0-released.html"
+      }
+    ],
+    "keywords": [
+      "spark declarative pipelines",
+      "sdp streaming table materialized view",
+      "spark auto cdc scd type 2",
+      "pyspark pipelines dp.table",
+      "spark 4.3 declarative pipelines"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "spark-declarative-pipelines-vs-lakeflow",
+      "spark-micro-batch-vs-real-time-mode"
+    ],
+    "relatedHowto": [
+      "how-to-auto-cdc-scd-type-2-spark-declarative-pipelines",
+      "how-to-read-kafka-with-spark-structured-streaming",
+      "how-to-upsert-with-delta-merge-in-apache-spark"
+    ],
+    "relatedArticles": [
+      "spark-structured-streaming-watermarks-late-data-state",
+      "apache-flink-vs-spark-structured-streaming-decision"
+    ]
+  },
+  {
+    "id": "isr-min-insync-replicas",
+    "term": "ISR and min.insync.replicas",
+    "slug": "isr-min-insync-replicas",
+    "category": "streaming",
+    "shortDefinition": "The in-sync replica set (ISR) of a Kafka partition is the group of replicas caught up with the leader closely enough to be eligible for leadership, and min.insync.replicas is the minimum ISR size required before a producer using acks=all may write successfully. Together the two settings decide whether a partition favours durability or availability when brokers fail, lag, or restart.",
+    "practitionerIntro": "Replication factor alone says how many copies exist; ISR says how many copies currently count. A partition with replication factor 3 and min.insync.replicas 2 tolerates one replica falling behind or disappearing while acks=all writes continue, then rejects writes rather than risk data loss once a second replica drops out. Reading ISR shrink as an early-warning signal, instead of waiting for producer errors, separates calm broker maintenance from an incident where acknowledged records sit on a single disk.",
+    "fullDefinition": "Every partition has one leader replica handling reads and writes, plus follower replicas fetching from the leader. A follower stays in the ISR while fetch progress keeps pace with the leader log end offset within the bound set by replica.lag.time.max.ms, ten seconds by default in recent Kafka versions. A follower that stops fetching, falls too far behind, or sits on a failed broker leaves the ISR; a follower that catches up rejoins. The ISR is therefore a live health set, not a static configuration list, and the high watermark, the offset up to which all ISR members hold the record, gates consumer visibility for committed data.\n\nmin.insync.replicas is a topic-level setting with a broker-level default of 1, a default that provides almost no protection on its own. The setting only bites in combination with producer acks=all: the leader accepts a write only when the current ISR size meets the minimum, and the write is acknowledged after every ISR member appends the record. With acks=1 or acks=0 the minimum is effectively bypassed, which is why durability reviews check producer configuration and topic configuration together. The classic production pairing is replication factor 3, min.insync.replicas 2, and acks=all, tolerating one broker loss with zero acknowledged-data loss, at the cost of write unavailability when a second replica is out of sync.\n\nFailure behaviour follows directly. When ISR size falls below the minimum, producers with acks=all receive NotEnoughReplicasException, with the broker message stating that messages are rejected since fewer in-sync replicas exist than required; a related variant covers a write that started with a healthy ISR and lost members mid-append. Retrying producers ride out brief shrinks caused by rolling restarts, while a sustained shrink points at broker overload, disk pressure, network saturation, or a follower stuck on recovery. Lowering min.insync.replicas during an incident restores writes by accepting weaker durability, a deliberate trade that belongs in an incident log rather than a quiet config edit.\n\nTwo neighbouring settings complete the picture. unclean.leader.election.enable, false by default in modern Kafka, decides whether an out-of-sync replica may become leader when every ISR member is unavailable; enabling the setting restores availability by accepting possible loss of acknowledged records. Monitoring surfaces include under-replicated partition counts, under-min-ISR partition counts, and per-partition ISR size from topic description output, each distinguishing a partition that is merely catching up from a partition that has crossed into write rejection. Broker restart sequencing belongs in the same runbook: restarting one broker at a time, waiting for ISR recovery between restarts, keeps a replication factor 3 topic writable throughout planned maintenance instead of stacking replica loss. Topic-level overrides deserve periodic audit against broker defaults, since a min.insync.replicas value set during an early experiment can persist unnoticed through later replication-factor increases and quietly change the failure behaviour of a production topic during the next broker incident or planned upgrade window.",
+    "keyPoints": [
+      "ISR is the live set of replicas caught up with the leader within replica.lag.time.max.ms, and only ISR members are eligible for clean leader election",
+      "min.insync.replicas only constrains producers using acks=all; weaker acks settings bypass the durability floor entirely",
+      "Replication factor 3 with min.insync.replicas 2 and acks=all tolerates one replica loss with no acknowledged-data loss",
+      "ISR below the minimum surfaces to producers as NotEnoughReplicasException, turning broker trouble into visible write rejection",
+      "unclean.leader.election.enable trades acknowledged-data safety for availability and stays disabled in durability-first configurations"
+    ],
+    "gotchas": "ISR configuration traps:\n\n- **Replication factor mistaken for durability.** Three replicas with min.insync.replicas 1 and acks=1 can still lose acknowledged records when the leader dies before followers fetch.\n- **min.insync.replicas equal to replication factor.** Any single replica lag then blocks acks=all writes, converting routine restarts into write outages.\n- **ISR shrink ignored until producers fail.** Under-replicated partitions during a rolling restart are normal; a shrink that never recovers signals disk, network, or broker overload.\n- **Lowering the minimum silently during an incident.** Writes resume, but acknowledged records may exist on one replica until followers recover; the trade needs explicit recording and reversal.\n- **Acks checked on one producer only.** A single service writing with acks=1 undermines a topic-level durability design regardless of broker settings.",
+    "faqs": [
+      {
+        "question": "What does ISR stand for in Kafka?",
+        "answer": "ISR stands for in-sync replicas: the replicas of a partition that are caught up with the leader within the lag bound set by replica.lag.time.max.ms. Only ISR members hold every committed record and qualify for clean leader election after a broker failure."
+      },
+      {
+        "question": "What happens when ISR falls below min.insync.replicas?",
+        "answer": "Producers using acks=all receive NotEnoughReplicasException and writes are rejected until enough replicas catch up. Consumers continue reading committed data, so the failure mode is write unavailability chosen deliberately over acknowledged-data loss."
+      },
+      {
+        "question": "Why pair replication factor 3 with min.insync.replicas 2?",
+        "answer": "The pairing tolerates one broker or replica loss while acks=all writes continue with every acknowledged record on at least two brokers. A second simultaneous loss blocks writes instead of silently weakening durability, which matches most production requirements."
+      },
+      {
+        "question": "Does min.insync.replicas matter with acks=1?",
+        "answer": "Barely. The minimum is enforced for acks=all writes; acks=1 acknowledges after the leader append alone, so a leader failure before followers fetch can lose acknowledged records whatever the topic setting says. Durability reviews therefore audit producer acks alongside topic configuration."
+      },
+      {
+        "question": "How does a replica leave and rejoin the ISR?",
+        "answer": "A follower leaves after failing to fetch or lagging beyond replica.lag.time.max.ms, commonly through broker failure, restart, disk pressure, or network saturation. Catching up to the leader log end offset returns the replica to the ISR automatically."
+      },
+      {
+        "question": "Should unclean leader election stay disabled?",
+        "answer": "Durability-first estates keep unclean.leader.election.enable disabled so an out-of-sync replica never becomes leader and discards acknowledged records. Enabling the setting restores write availability during total ISR loss at the price of possible data loss, a trade suited only to loss-tolerant topics."
+      }
+    ],
+    "relatedTerms": [
+      "apache-kafka",
+      "exactly-once",
+      "at-least-once",
+      "consumer-lag",
+      "log-compaction"
+    ],
+    "relatedTools": [
+      "Apache Kafka"
+    ],
+    "externalLinks": [
+      {
+        "title": "Apache Kafka documentation: replication and durability",
+        "url": "https://kafka.apache.org/documentation/#replication"
+      },
+      {
+        "title": "Apache Kafka topic configuration reference",
+        "url": "https://kafka.apache.org/documentation/#topicconfigs"
+      }
+    ],
+    "keywords": [
+      "kafka isr in-sync replicas",
+      "min.insync.replicas acks all",
+      "kafka not enough replicas",
+      "replication factor 3 min isr 2",
+      "unclean leader election kafka"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "kafka-consumer-groups-vs-share-groups",
+      "kafka-vs-rabbitmq"
+    ],
+    "relatedHowto": [
+      "how-to-monitor-kafka-broker-health-and-isr",
+      "how-to-configure-exactly-once-producer-in-kafka",
+      "how-to-choose-partition-count-for-kafka-topic"
+    ],
+    "relatedArticles": [
+      "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+      "data-contracts-schema-registry-breaking-changes-producers-consumers"
+    ]
   }
 ]
