@@ -3877,5 +3877,269 @@
       "native-tables-to-dynamic-iceberg-v3-snowflake",
       "snowflake-aiceberg-v3-migration-guide"
     ]
+  },
+  {
+    "id": "qualify",
+    "term": "QUALIFY Clause in SQL",
+    "slug": "qualify",
+    "category": "data-warehousing",
+    "shortDefinition": "QUALIFY is a SELECT clause that filters rows on the result of a window function, such as keeping only the latest row per key with ROW_NUMBER() = 1, without wrapping the query in a subquery or CTE. Snowflake, BigQuery and DuckDB support it; PostgreSQL does not.",
+    "practitionerIntro": "The recurring production shape is deduplication and top-N-per-group: rank rows inside a partition, then keep rank one or ranks up to three. Without QUALIFY that intent needs an inner query that computes the rank and an outer query that filters it, which buries the business rule under plumbing and invites column-list drift between the two layers. QUALIFY states the filter where the window function is defined, so a latest-row-per-order model reads as one SELECT with an explicit partition, ordering and tiebreaker.",
+    "fullDefinition": "## What QUALIFY does\n\nWindow functions are evaluated after WHERE, GROUP BY and HAVING, so a plain WHERE clause cannot reference ROW_NUMBER(), RANK() or LAG() output. QUALIFY fills that gap: it is evaluated after window functions and before the final ORDER BY and LIMIT, acting for window results the way HAVING acts for aggregates. The predicate must involve a window function, directly or through a select-list alias where the engine permits alias reference.\n\n```sql\n-- Latest version of each order: Snowflake, BigQuery, DuckDB\nSELECT order_id, customer_id, status, amount, updated_at\nFROM orders\nWHERE updated_at >= DATE '2026-01-01'\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id\n  ORDER BY updated_at DESC, ingest_seq DESC\n) = 1;\n```\n\nThe WHERE clause still runs first and should carry every ordinary row filter, because shrinking input before the window sort is cheaper than ranking rows that will be discarded anyway. QUALIFY then ranks only the survivors. The second ORDER BY term matters as much as the first: updated_at alone ties whenever two versions share a timestamp, and an untied ROW_NUMBER() picks an arbitrary winner that can flip between runs, warehouses or parallel executions. A monotonic ingest sequence, source primary key or load batch identifier turns the choice into a deterministic contract.\n\n## Dialect support\n\n| Engine | QUALIFY | Portable fallback |\n| --- | --- | --- |\n| Snowflake | Yes, including alias reference such as QUALIFY rn = 1 | Ranked CTE plus outer WHERE |\n| BigQuery | Yes | Ranked subquery plus outer WHERE, or ARRAY_AGG with LIMIT 1 per group |\n| DuckDB | Yes, including alias reference | Ranked CTE plus outer WHERE |\n| PostgreSQL | No | Ranked CTE, or DISTINCT ON for top-one-per-key |\n| MySQL, SQL Server, SQLite | No | Ranked CTE or derived table |\n\nQUALIFY is not part of the core SQL standard that every engine implements, so portability is a design decision rather than a default. A dbt project targeting both Snowflake and PostgreSQL, or tested on a different engine from production, fails at parse time on the unsupported side. The ranked-CTE form runs everywhere and costs one extra query layer; QUALIFY earns its place when the whole codebase already targets a supporting warehouse and the shorter form is used consistently.\n\n## Worked example: top three per category\n\nSuppose product_revenue holds one row per product and category with a revenue column. RANK() with a QUALIFY threshold keeps the three highest-revenue products per category, including ties at the boundary:\n\n```sql\nSELECT category, product_id, revenue\nFROM product_revenue\nQUALIFY RANK() OVER (\n  PARTITION BY category\n  ORDER BY revenue DESC\n) <= 3\nORDER BY category, revenue DESC;\n```\n\nRANK() and ROW_NUMBER() answer different questions here. RANK() <= 3 can return four rows for a category when two products tie at third place, which is correct for a leaderboard and wrong for a fixed-size shortlist. ROW_NUMBER() <= 3 always returns at most three, but the tied product dropped is arbitrary unless a tiebreaker is added. DENSE_RANK() <= 3 keeps three distinct revenue levels, which can be many rows. Choosing the ranking function is part of the specification, not a stylistic detail.\n\nQUALIFY also composes with non-ranking windows. Keeping rows where a running total first crosses a threshold, or where LAG() shows a status change, is the same pattern: compute the window value, filter on it in QUALIFY, and avoid materialising every intermediate row in an outer query. Multiple window predicates can be combined with AND and OR in one QUALIFY clause, although mixing unrelated windows in one clause quickly becomes hard to review.\n\n## Performance and when not to use it\n\nQUALIFY does not remove the window sort. Partitioning and ordering still require data movement proportional to the filtered input, and a partition key with extreme skew concentrates work the same way it does in the CTE form. The clause is syntax, not an optimisation guarantee; query profiles should be compared on real volumes before assuming either form is faster.\n\nAvoid QUALIFY when the ranked result feeds several downstream branches, because a named CTE documents the intermediate grain and can be reused or tested. Avoid it when the filter is not a window result at all, since WHERE and HAVING express row and group filters more clearly. Avoid it in shared SQL that must run on PostgreSQL or another non-supporting engine. Finally, avoid hiding a deduplication rule inside a view with QUALIFY unless the surviving-row rule, including tiebreakers, is documented, because consumers otherwise see one row per key with no visible reason for which version survived.",
+    "gotchas": "The most damaging trap is a missing tiebreaker: ORDER BY updated_at DESC alone makes the surviving row nondeterministic on timestamp ties, and the failure appears as flaky row counts or values that change between identical runs. A second trap is filtering in QUALIFY what belongs in WHERE, forcing the window sort over rows that a cheap predicate would have removed. Alias reference in QUALIFY, such as QUALIFY rn = 1, works in Snowflake and DuckDB but should be verified before assuming identical behaviour in every supporting engine or version. QUALIFY also cannot replace HAVING for aggregate filters, and combining QUALIFY with DISTINCT or set operations without checking clause order produces parse errors that differ by dialect. In incremental models, ranking only the new batch instead of the full key history silently resurrects older versions, so the partition scope must match the deduplication contract.",
+    "keyPoints": [
+      "QUALIFY filters on window-function results after WHERE, GROUP BY and HAVING, removing the ranked-subquery wrapper for dedupe and top-N patterns.",
+      "Snowflake, BigQuery and DuckDB support QUALIFY; PostgreSQL, MySQL, SQL Server and SQLite require a ranked CTE or derived table.",
+      "ROW_NUMBER(), RANK() and DENSE_RANK() give different tie behaviour, so the ranking function and a deterministic tiebreaker are part of the specification.",
+      "Ordinary row filters belong in WHERE before the window sort; QUALIFY is not a performance guarantee and does not remove partitioning cost.",
+      "A named CTE remains clearer when the ranked intermediate result is reused, tested or shared across engines."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between QUALIFY, WHERE and HAVING?",
+        "answer": "WHERE filters individual rows before grouping and window functions, HAVING filters groups after GROUP BY aggregation, and QUALIFY filters rows after window functions such as ROW_NUMBER() or LAG() are computed. Each clause sees a different stage of the query, which is why a window result cannot be tested in WHERE."
+      },
+      {
+        "question": "Which databases support the QUALIFY clause?",
+        "answer": "Snowflake, BigQuery and DuckDB support QUALIFY natively, as do some other analytical engines. PostgreSQL, MySQL, SQL Server and SQLite do not, so SQL that must run there needs a ranked CTE or derived table with an outer WHERE rn = 1 filter, or DISTINCT ON in PostgreSQL for top-one-per-key."
+      },
+      {
+        "question": "Does QUALIFY make deduplication faster?",
+        "answer": "Not by itself. QUALIFY removes a query layer but the engine still partitions and sorts rows to compute the window function. Real gains come from filtering in WHERE first, partitioning on a well-distributed key and avoiding unnecessary columns. Compare query profiles on production volumes before claiming a speedup."
+      },
+      {
+        "question": "Why does QUALIFY ROW_NUMBER() = 1 sometimes keep different rows between runs?",
+        "answer": "The ORDER BY inside OVER() does not fully determine a winner, usually because timestamps tie. ROW_NUMBER() then assigns rank one arbitrarily among tied rows. Adding a unique tiebreaker such as an ingest sequence or source key makes the surviving row deterministic and auditable."
+      },
+      {
+        "question": "Can QUALIFY reference a window function alias from the SELECT list?",
+        "answer": "Snowflake and DuckDB allow forms such as SELECT ROW_NUMBER() OVER (...) AS rn ... QUALIFY rn = 1. Alias rules are an engine detail rather than a portable guarantee, so shared SQL should either repeat the window expression in QUALIFY or verify alias support on every target engine and version."
+      },
+      {
+        "question": "When is a subquery or CTE better than QUALIFY?",
+        "answer": "A CTE is better when the ranked result is reused by several branches, needs its own tests, or must run on engines without QUALIFY. It also documents the intermediate grain explicitly. QUALIFY suits single-purpose dedupe and top-N filters inside a codebase standardised on a supporting warehouse."
+      }
+    ],
+    "relatedTerms": [
+      "deduplication",
+      "grain",
+      "lateral-join",
+      "anti-join",
+      "grouping-sets"
+    ],
+    "relatedTools": [
+      "SQL",
+      "Snowflake",
+      "BigQuery",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "SELECT — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/select"
+      },
+      {
+        "title": "Window function calls — BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs/reference/standard-sql/window-function-calls"
+      }
+    ],
+    "keywords": [
+      "qualify clause sql",
+      "qualify row_number dedupe",
+      "filter window function results",
+      "qualify vs subquery",
+      "snowflake qualify",
+      "bigquery qualify duckdb"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "qualify-vs-subquery-vs-distinct-on",
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-top-n-per-group-in-sql",
+      "how-to-deduplicate-rows-in-snowflake",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedArticles": [
+      "snowflake-interview-sql-patterns-window-qualify-merge",
+      "sql-window-frames-rows-range-groups-exclude"
+    ]
+  },
+  {
+    "id": "sargable",
+    "term": "Sargable Predicate",
+    "slug": "sargable",
+    "category": "data-warehousing",
+    "shortDefinition": "A sargable predicate is a filter written so the engine can use an index, partition pruning or clustering metadata to locate matching rows directly, instead of evaluating a function or cast on every row. The name comes from search argument able.",
+    "practitionerIntro": "Slow warehouse and database queries often trace back to one innocent-looking filter: a date column wrapped in a truncation function, a string column compared after upper-casing, or a numeric key compared to a string literal. The predicate returns correct rows, so code review passes it, while the engine quietly reads far more data than the filter suggests. Sargability is the discipline of writing predicates against the stored column in its stored type and layout, so physical structures built for lookup can actually be used.",
+    "fullDefinition": "## The core idea\n\nA predicate is sargable when one side is a bare column and the other side is a value or range the engine can seek to in an ordered structure. Equality and range comparisons on the column itself qualify. Wrapping the column in a function, arithmetic or cast usually breaks the seek, because the index or pruning metadata describes stored values, not transformed values, and the engine must compute the transformation row by row before it can decide.\n\n```sql\n-- Not sargable: function on the filtered column\nSELECT * FROM events\nWHERE DATE(created_at) = DATE '2026-12-01';\n\n-- Sargable: half-open range on the stored column\nSELECT * FROM events\nWHERE created_at >= TIMESTAMP '2026-12-01 00:00:00'\n  AND created_at <  TIMESTAMP '2026-12-02 00:00:00';\n```\n\nThe half-open range also fixes a correctness issue: equality on a truncated date hides time-zone and boundary assumptions, while an explicit start-inclusive, end-exclusive interval states exactly which instants belong to the day. The same rewrite applies to month filters, year extraction and age calculations: move arithmetic to the constant side so the column stays bare.\n\n## What breaks sargability\n\nCommon patterns include functions on the column such as UPPER(email), SUBSTRING(code, 1, 3) or YEAR(order_date); arithmetic such as amount * 1.1 > 100 instead of amount > 100 / 1.1; implicit type conversion, where comparing a numeric column to a string literal forces a cast per row in some engines; leading-wildcard LIKE patterns such as '%gmail.com', which cannot seek in a left-ordered index; and OR combinations across different columns, which can prevent a single index path unless the engine supports index union. Negations such as <> and NOT IN are rarely seekable in a useful way because they describe almost the whole table.\n\nNone of these forms is automatically wrong. An expression index in PostgreSQL can index LOWER(email) directly, making the function form seekable. Trigram indexes support substring search. The point is that sargability is a property of predicate plus physical design together, not of syntax alone, and the query plan is the evidence.\n\n## Dialect and warehouse translation\n\n| Engine | Physical structure a sargable predicate enables |\n| --- | --- |\n| PostgreSQL | B-tree index seek, expression and partial indexes, partition pruning |\n| Snowflake | Micro-partition pruning from clustering and min-max metadata, search optimisation where configured |\n| BigQuery | Partition pruning on the partition column, clustering block pruning |\n| DuckDB | Zone-map pruning on sorted or partitioned data, index lookup for point queries |\n\nThe warehouse analogue matters because Snowflake and BigQuery have no user-managed B-tree indexes on ordinary tables. There, a sargable-style predicate is one that references the partition or clustering column directly, in a form the pruner can evaluate against stored metadata. Wrapping a BigQuery partition date in a function, or filtering on a derived expression instead of the partition column, can defeat pruning and scan every partition. Predicate pushdown into external or lakehouse files follows the same rule: simple column-versus-constant comparisons push down, transformed columns often do not.\n\n## Worked example\n\nAn orders table clustered or partitioned by order_date receives a daily report filter written as WHERE DATE_TRUNC('day', order_ts) = CURRENT_DATE. The truncation prevents direct comparison with partition bounds, so the engine scans broadly and evaluates the function per row. Rewriting to order_ts >= CURRENT_DATE AND order_ts < CURRENT_DATE + INTERVAL '1 day' keeps the column bare, enables pruning to the relevant partitions, and makes the boundary semantics explicit. Row counts should be reconciled before and after the rewrite, because truncation in a session time zone and a bare timestamp range can disagree near midnight; the rewrite is also the moment to decide which definition the report actually promises.\n\n## When sargability does not matter\n\nOn a small dimension table, a full scan is cheaper than index maintenance and the predicate form is irrelevant. When a filter matches most of the table, the planner correctly chooses a scan even for a perfectly sargable predicate. Analytical queries that aggregate a large fraction of a fact table gain little from seekability and more from pruning, column selection and pre-aggregation. Sargability is a tool for selective filters on large tables, not a style rule to apply blindly; the plan and the bytes scanned decide whether a rewrite helped.",
+    "gotchas": "The subtle trap is implicit casting: comparing a timestamp column to a date string, or a numeric key to a quoted literal, can insert a per-row cast that defeats pruning while looking like a bare-column predicate, and the behaviour differs by engine. A second trap is rewriting a function filter into a range without checking time-zone semantics, which changes results at day boundaries. OR predicates and leading-wildcard LIKE patterns may still use specialised indexes, so blanket rewrites without reading the plan can make queries worse. Finally, a sargable predicate on a column with no index, partition or clustering support gains nothing; physical design and predicate form have to be fixed together, and bytes scanned or plan shape should confirm the improvement.",
+    "keyPoints": [
+      "A sargable predicate compares a bare stored column to a constant or range, letting indexes, partition pruning or clustering metadata seek instead of scanning.",
+      "Functions, arithmetic and implicit casts on the filtered column are the usual causes of lost seekability; move computation to the constant side.",
+      "In Snowflake and BigQuery the analogue is pruning: filters must reference partition or clustering columns directly to skip data.",
+      "Half-open ranges replace date-truncation equality with explicit boundaries and better pruning, after checking time-zone semantics.",
+      "Sargability only pays for selective filters on large tables; small tables and low-selectivity filters scan correctly regardless."
+    ],
+    "faqs": [
+      {
+        "question": "What does sargable mean in SQL?",
+        "answer": "Sargable is short for search argument able. A sargable predicate is written so the engine can use an index, partition pruning or clustering metadata to find matching rows directly. The typical shape is a bare column compared with a constant or range, with no function or cast applied to the column."
+      },
+      {
+        "question": "Why is WHERE DATE(created_at) = '2026-12-01' slow?",
+        "answer": "The DATE() function wraps the stored column, so index or partition metadata describing created_at values cannot be used to seek. The engine evaluates the function across scanned rows. A half-open range on created_at itself, from midnight inclusive to the next midnight exclusive, restores pruning and states boundaries explicitly."
+      },
+      {
+        "question": "Does sargability apply in Snowflake and BigQuery without indexes?",
+        "answer": "Yes, through pruning rather than B-tree seeks. Snowflake prunes micro-partitions using clustering and min-max metadata, and BigQuery prunes partitions and clustered blocks. Both need predicates that reference the relevant column directly; wrapping that column in a function can force a much larger scan."
+      },
+      {
+        "question": "Are LIKE predicates sargable?",
+        "answer": "A prefix pattern such as 'abc%' can seek in a left-ordered index in many engines, while a leading wildcard such as '%abc' cannot. Substring search needs a specialised structure such as a trigram index in PostgreSQL. Collation and case-insensitivity settings also affect whether the index is usable."
+      },
+      {
+        "question": "Can a function on a column ever use an index?",
+        "answer": "Yes, when an expression index stores that exact function result, such as a PostgreSQL index on LOWER(email). The predicate then matches the indexed expression. Without such an index, the function form forces per-row evaluation, which is why predicate and physical design must be considered together."
+      },
+      {
+        "question": "How is a sargability fix verified?",
+        "answer": "Compare the query plan and data scanned before and after the rewrite: index seek versus sequential scan in PostgreSQL, partitions or bytes scanned in BigQuery, and partitions scanned in Snowflake query profile. Also reconcile row counts, because range rewrites can change time-zone boundary behaviour."
+      }
+    ],
+    "relatedTerms": [
+      "partition-pruning",
+      "predicate-pushdown",
+      "clustering-key",
+      "qualify",
+      "grouping-sets"
+    ],
+    "relatedTools": [
+      "SQL",
+      "PostgreSQL",
+      "Snowflake",
+      "BigQuery"
+    ],
+    "externalLinks": [
+      {
+        "title": "Indexes — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/indexes.html"
+      },
+      {
+        "title": "Clustering keys and micro-partitions — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions"
+      }
+    ],
+    "keywords": [
+      "sargable predicate sql",
+      "search argument able",
+      "non sargable date filter",
+      "index seek vs scan",
+      "partition pruning predicate",
+      "function on column slow query"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-read-explain-analyze-in-postgres",
+      "how-to-choose-clustering-keys-in-snowflake",
+      "how-to-partition-table-in-bigquery"
+    ],
+    "relatedArticles": [
+      "query-pushdown-predicate-pushdown-snowflake-lakehouse-performance",
+      "full-table-scan-explained"
+    ]
+  },
+  {
+    "id": "lateral-join",
+    "term": "LATERAL Join in SQL",
+    "slug": "lateral-join",
+    "category": "data-warehousing",
+    "shortDefinition": "A LATERAL join lets a subquery or table function in FROM reference columns from tables listed before it, so the subquery is evaluated per left row. It powers top-N-per-group lookups, per-row function calls and array or JSON expansion.",
+    "practitionerIntro": "Ordinary FROM subqueries are evaluated independently and cannot see sibling tables, which blocks a natural class of questions: the three latest orders for this customer, the nearest price for this trade, the elements of this row's array. LATERAL lifts that restriction in a controlled way. The right-hand subquery becomes a correlated, row-producing lookup, closer to a function call per left row than to a set join, with all the power and cost that implies.",
+    "fullDefinition": "## How LATERAL works\n\nIn a standard join both sides are independent relations combined by a condition. A lateral item may reference columns of preceding FROM items, and conceptually it is evaluated once for each combination of those rows. Visibility runs left to right only: a lateral subquery sees tables before it, never tables after it, which makes FROM order part of the query's meaning.\n\n```sql\n-- Top three orders per customer: PostgreSQL and DuckDB\nSELECT c.customer_id, c.customer_name, t.order_id, t.amount, t.ordered_at\nFROM customers c\nCROSS JOIN LATERAL (\n  SELECT o.order_id, o.amount, o.ordered_at\n  FROM orders o\n  WHERE o.customer_id = c.customer_id\n  ORDER BY o.amount DESC, o.order_id DESC\n  LIMIT 3\n) t;\n```\n\nCROSS JOIN LATERAL behaves like an inner join: customers with no orders disappear. LEFT JOIN LATERAL ... ON TRUE keeps them with NULLs from the subquery. Choosing between the two is a grain decision that should be visible in review, exactly like choosing inner versus left join. The tiebreaker in ORDER BY matters for the same reason as in window ranking: LIMIT 3 over tied amounts otherwise selects arbitrarily.\n\n## Dialect support\n\n| Engine | LATERAL form | Notes |\n| --- | --- | --- |\n| PostgreSQL | CROSS JOIN LATERAL, LEFT JOIN LATERAL, comma form | Table functions in FROM are implicitly lateral |\n| DuckDB | LATERAL subqueries, keyword often optional | Engine detects lateral references automatically |\n| Snowflake | Comma form: FROM t, LATERAL (subquery) | Also LATERAL FLATTEN for arrays and objects |\n| BigQuery | No LATERAL keyword | CROSS JOIN UNNEST for arrays; QUALIFY or ARRAY_AGG for top-N per group |\n\nBigQuery deserves care because correlated subqueries exist in other positions, yet the FROM-clause lateral pattern is expressed differently. Expanding an array column uses CROSS JOIN UNNEST(array_col), with LEFT JOIN UNNEST to preserve rows with empty or NULL arrays. Top-N per group uses QUALIFY ROW_NUMBER() or ARRAY_AGG with ORDER BY and LIMIT inside a grouped query. Porting lateral SQL to BigQuery is a rewrite, not a keyword deletion.\n\n## Worked example: latest state per account\n\nA lateral lookup also emulates an ASOF join where no native operator exists. For each event, a subquery selects the most recent account state at or before the event time:\n\n```sql\nSELECT e.event_id, e.account_id, e.event_ts, s.status, s.effective_at\nFROM events e\nLEFT JOIN LATERAL (\n  SELECT st.status, st.effective_at\n  FROM account_state st\n  WHERE st.account_id = e.account_id\n    AND st.effective_at <= e.event_ts\n  ORDER BY st.effective_at DESC\n  LIMIT 1\n) s ON TRUE;\n```\n\nWith an index on account_id and effective_at in PostgreSQL, each lookup is a short index descent that stops at the first qualifying row. Without that index, the same query scans the state table per event and collapses at scale. Lateral performance is therefore a physical-design question: the pattern is excellent for selective per-row lookups against indexed or clustered data, and poor for bulk joins where a hash join over both sets is far cheaper.\n\n## Other production uses\n\nTable-valued functions are the second major use. Expanding JSON arrays, generating a date series per contract, or calling a geospatial function per row all fit the lateral shape, because the function's input comes from the current left row. In Snowflake, LATERAL FLATTEN turns semi-structured arrays into rows while retaining parent columns; in PostgreSQL, set-returning functions such as jsonb_array_elements behave likewise. A third use is computing several aggregates from a different grain in one pass, where scalar correlated subqueries would each rescan the child table but one lateral subquery returns all values together.\n\n## When not to use a LATERAL join\n\nPlain top-N-per-group over a whole table is usually clearer and faster with ROW_NUMBER() plus QUALIFY or a ranked CTE, because the engine sorts once instead of probing per group. Equality joins between two large tables belong in hash or merge joins. Lateral subqueries that reference many preceding tables become hard to reason about and hard for optimisers to reorder, so complexity should be capped and documented. When the left side is huge and the subquery is not index-supported, the per-row evaluation model is a liability rather than a feature, and a set-based rewrite should be benchmarked before shipping.\n\nReview practice for lateral queries should include the plan shape on representative data, because the same SQL can be an indexed probe in one environment and a per-row scan in another after statistics or clustering changes. Naming the lateral subquery alias after its contract, such as latest_state or top_orders, and commenting the intended cardinality per left row, helps reviewers spot grain changes when the subquery is edited later. Tests should cover left rows with zero, one and many subquery matches, since those three cases exercise the outer form, the ordinary path and the fan-out path respectively.",
+    "gotchas": "Forgetting the outer form is the common grain bug: CROSS JOIN LATERAL drops left rows whose subquery returns nothing, while LEFT JOIN LATERAL ON TRUE preserves them. Visibility runs only left to right, so referencing a later FROM item fails or binds unexpectedly. LIMIT inside the subquery without a tiebreaker selects arbitrary rows among ties. Performance collapses when the subquery lacks index or clustering support, because evaluation is per left row. BigQuery has no LATERAL keyword, so ported code needs UNNEST, QUALIFY or ARRAY_AGG rewrites. Nested lateral items referencing several predecessors also resist optimiser reordering and deserve explicit plan checks.",
+    "keyPoints": [
+      "A LATERAL subquery in FROM can reference preceding tables and is evaluated per left row, returning zero, one or many rows.",
+      "CROSS JOIN LATERAL drops unmatched left rows; LEFT JOIN LATERAL ON TRUE preserves them with NULLs.",
+      "PostgreSQL, DuckDB and Snowflake support LATERAL; BigQuery uses CROSS JOIN UNNEST, QUALIFY or ARRAY_AGG instead.",
+      "Top-N per group, nearest-prior lookups and per-row table functions are the main production uses.",
+      "Per-row evaluation demands index or clustering support; bulk set joins and whole-table ranking usually belong in hash joins or window functions."
+    ],
+    "faqs": [
+      {
+        "question": "What does LATERAL mean in a SQL join?",
+        "answer": "LATERAL allows a subquery or table function in the FROM clause to reference columns from tables listed before it. The subquery is conceptually evaluated for each left row with that row's values bound, and the rows it returns are joined to the left row."
+      },
+      {
+        "question": "How is a lateral join different from a correlated subquery?",
+        "answer": "A correlated scalar subquery returns one value per outer row, while a lateral join returns a set of rows and columns per left row. That makes lateral joins suitable for top-N lookups and array expansion, where a scalar subquery cannot express the result shape."
+      },
+      {
+        "question": "Which databases support LATERAL joins?",
+        "answer": "PostgreSQL, DuckDB and Snowflake support LATERAL subqueries, with Snowflake using the comma form and DuckDB often making the keyword optional. BigQuery has no LATERAL keyword; array expansion uses CROSS JOIN UNNEST and top-N per group uses QUALIFY or ARRAY_AGG."
+      },
+      {
+        "question": "When should LEFT JOIN LATERAL be used instead of CROSS JOIN LATERAL?",
+        "answer": "Use LEFT JOIN LATERAL ... ON TRUE when left rows must survive even if the subquery returns nothing, such as customers with no orders or events before any state record. CROSS JOIN LATERAL behaves like an inner join and silently drops those left rows."
+      },
+      {
+        "question": "Are lateral joins slow?",
+        "answer": "They can be, because the subquery runs per left row. With an index on the lookup keys, each evaluation is a short probe that often stops early under LIMIT, which can beat sorting the whole child table. Without index support on a large left side, a set-based join or window function is usually faster."
+      },
+      {
+        "question": "Can a lateral join emulate an ASOF join?",
+        "answer": "Yes. A lateral subquery filtering reference rows to effective_at <= event_ts, ordered descending with LIMIT 1, returns the nearest prior state per event. That is the standard emulation in PostgreSQL, which has no native ASOF operator, provided an index supports the lookup."
+      }
+    ],
+    "relatedTerms": [
+      "asof-join",
+      "anti-join",
+      "qualify",
+      "grain",
+      "broadcast-join"
+    ],
+    "relatedTools": [
+      "SQL",
+      "PostgreSQL",
+      "DuckDB",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "Table expressions and LATERAL subqueries — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      },
+      {
+        "title": "FROM and JOIN clauses — DuckDB documentation",
+        "url": "https://duckdb.org/docs/stable/sql/query_syntax/from"
+      }
+    ],
+    "keywords": [
+      "lateral join sql",
+      "cross join lateral top n per group",
+      "left join lateral on true",
+      "correlated subquery from clause",
+      "postgres lateral join",
+      "bigquery lateral alternative unnest"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "postgresql-vs-duckdb",
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-top-n-per-group-in-sql",
+      "how-to-first-last-event-per-user-in-sql",
+      "how-to-read-explain-analyze-in-postgres"
+    ],
+    "relatedArticles": [
+      "sql-join-types-anti-semi-joins-explained",
+      "point-in-time-correctness-feature-leakage-ml-data-engineering"
+    ]
   }
 ]

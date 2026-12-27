@@ -1,0 +1,1834 @@
+[
+  {
+    "slug": "how-to-gaps-and-islands-in-sql",
+    "title": "Gaps and Islands in SQL: Consecutive Login Streaks",
+    "task": "gaps and islands consecutive streaks row_number date",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Deduplicate to one row per user per day, subtract `ROW_NUMBER()` days from each date to form an island key, then group by user and that key: consecutive dates share a key, so each group is one streak. Logins on Jan 1, 2, 3, 5 and 6 produce two islands, Jan 1-3 (3 days) and Jan 5-6 (2 days).",
+    "intro": "A streak question — consecutive login days, uninterrupted subscription months, back-to-back days above a threshold — looks like it needs a self-join or recursion. It does not. Inside an unbroken run, the date and the row number advance in lockstep, so date minus row number stays constant; a gap breaks the lockstep and the constant changes. Grouping on that constant collapses each run into one row with a start, an end and a length. Only the date arithmetic spelling differs by dialect, and the one silent failure is forgetting to deduplicate before numbering.",
+    "steps": [
+      {
+        "body": "Streaks are defined at a grain, usually a calendar day in a named timezone. Convert event timestamps to that date first, then `SELECT DISTINCT user_id, login_date`. This step is not cosmetic: a duplicate login on Jan 2 consumes a row number without advancing the date, so the island key shifts mid-run and one streak splits into overlapping fragments. On the worked fixture, skipping dedupe turns the two correct islands into Jan 1-6 (4 rows) plus Jan 2-3 (2 rows) — plausible-looking, and wrong.",
+        "title": "Reduce the input to one row per user per day"
+      },
+      {
+        "body": "`ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)` gives 1, 2, 3, 4, 5 for Jan 1, 2, 3, 5, 6. Without `PARTITION BY user_id`, one user's row numbers leak into another's key and unrelated streaks merge or split. The ordering must be the streak unit itself (the date), not an event timestamp, or two logins on one day reintroduce the duplicate problem.",
+        "title": "Number the days inside each user partition"
+      },
+      {
+        "body": "For Jan 1, 2, 3 the keys are Dec 31, Dec 31, Dec 31 (date minus 1, 2, 3 days); for Jan 5, 6 they are Jan 1, Jan 1 (minus 4, 5). Same key, same island. The subtraction spelling is dialect-specific: Snowflake `DATEADD(day, -rn, login_date)`, PostgreSQL and DuckDB `login_date - rn`, BigQuery `DATE_SUB(login_date, INTERVAL rn DAY)`. The key value itself is meaningless — only equality matters — so never expose it as a business date.",
+        "title": "Subtract the row number to form the island key"
+      },
+      {
+        "body": "`GROUP BY user_id, island_key` with `MIN(login_date)`, `MAX(login_date)` and `COUNT(*)` returns one row per streak. Because the input was deduplicated to days, `COUNT(*)` is the streak length and also equals `MAX - MIN + 1`; if those disagree, duplicates survived step 1. The fixture returns two rows: Jan 1-3 with 3 days, Jan 5-6 with 2 days. Longest streak is then `MAX(streak_days)` over this result, and current streak is the island ending today or yesterday, by product definition.",
+        "title": "Group by user and island key for start, end and length"
+      },
+      {
+        "body": "The same arithmetic works for consecutive months if the unit is a month index rather than a date: `EXTRACT(YEAR FROM d) * 12 + EXTRACT(MONTH FROM d)` minus row number. For runs of a value rather than dates — consecutive days with the same status — flag rows where the value differs from `LAG(value)`, running-sum the flag into a group id, and group by that id; that is the sessionization shape applied to state changes instead of time gaps.",
+        "title": "Adapt the unit: months, weeks and value runs"
+      },
+      {
+        "body": "Run the query on a five-row fixture with one gap and one duplicate, and check the island count by hand before pointing it at the event table. Then check three invariants: no island has `streak_days` different from its date span plus one, islands for one user never overlap, and total streak days equal distinct user-days in the source. A timezone change upstream silently moves logins across midnight and rewrites streaks, so the date conversion belongs in the model, documented.",
+        "title": "Prove the fixture before trusting production output"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH days AS (\n  SELECT DISTINCT user_id, login_date\n  FROM logins\n),\nkeyed AS (\n  SELECT user_id, login_date,\n         login_date - CAST(ROW_NUMBER() OVER (\n           PARTITION BY user_id ORDER BY login_date) AS INTEGER) AS island_key\n  FROM days\n)\nSELECT user_id,\n       MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end,\n       COUNT(*)        AS streak_days\nFROM keyed\nGROUP BY user_id, island_key\nORDER BY user_id, streak_start;",
+        "explanation": "Executed in DuckDB on logins Jan 1, 2, 2, 3, 5, 6 for one user: the duplicate Jan 2 is removed by DISTINCT and the result is two rows, 2026-01-01 to 2026-01-03 (3 days) and 2026-01-05 to 2026-01-06 (2 days). Snowflake spells the key DATEADD(day, -rn, login_date); BigQuery DATE_SUB(login_date, INTERVAL rn DAY).",
+        "language": "sql",
+        "title": "Login streaks with the date-minus-row-number key (DuckDB/Postgres form)"
+      },
+      {
+        "code": "WITH islands AS (\n  -- the grouped query above, one row per streak\n  SELECT user_id, streak_start, streak_end, streak_days FROM streaks\n)\nSELECT user_id,\n       MAX(streak_days) AS longest_streak,\n       MAX(CASE WHEN streak_end >= CURRENT_DATE - 1\n                THEN streak_days ELSE 0 END) AS current_streak\nFROM islands\nGROUP BY user_id;",
+        "explanation": "Current streak is a product rule, not a SQL fact: ending yesterday usually still counts because today is not over. CURRENT_DATE minus an integer is PostgreSQL/DuckDB spelling; Snowflake uses DATEADD(day, -1, CURRENT_DATE) and BigQuery DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY).",
+        "language": "sql",
+        "title": "Longest and current streak per user from the islands"
+      }
+    ],
+    "pitfalls": [
+      "Skipping the DISTINCT day step: a duplicate login consumes a row number, shifts the island key mid-run, and splits one streak into overlapping fragments.",
+      "Numbering by event timestamp instead of the streak unit (date or month), which reintroduces duplicates and makes the key depend on intraday ordering.",
+      "Forgetting PARTITION BY user_id, so row numbers run across users and islands merge or split based on global sort order.",
+      "Treating the island key as a real date in downstream models; it is an arbitrary grouping constant whose value changes if the input window changes.",
+      "Deriving the date in UTC while the product defines a day in local time, moving near-midnight logins across the boundary and rewriting streak history."
+    ],
+    "faqs": [
+      {
+        "answer": "In an unbroken run each next row adds one day and one row number, so the difference never changes. A missing day adds two or more days but one row number, so the difference jumps to a new constant. Grouping on the difference groups exactly the consecutive rows, with no self-join or recursion.",
+        "question": "Why does date minus row number stay constant inside a streak?"
+      },
+      {
+        "answer": "Yes, with a month index as the unit: year times 12 plus month, minus the row number. Subtracting row numbers from a month-start date directly fails because months have unequal lengths, so the integer month index is the reliable form. The same trick handles consecutive weeks with a week index.",
+        "question": "Does gaps and islands work for consecutive months instead of days?"
+      },
+      {
+        "answer": "Flag each row where the value differs from LAG(value) over the partition, running-sum the flag to assign a group id, then group by entity and group id. That variant detects value changes instead of calendar gaps and is the right shape for status spells, price regimes and similar state runs.",
+        "question": "How are runs of the same status value handled, rather than dates?"
+      },
+      {
+        "answer": "Duplicates. Two events on one day take two row numbers for one date step, shifting the key and splitting the island. The fix is to aggregate or DISTINCT to the streak grain first, and to assert that streak length equals end minus start plus one as a regression check.",
+        "question": "What breaks if the source has one row per event, not per day?"
+      },
+      {
+        "answer": "All of Snowflake, PostgreSQL, BigQuery and DuckDB: ROW_NUMBER and grouping are standard. Only the date subtraction differs — DATEADD in Snowflake, DATE_SUB with INTERVAL in BigQuery, date minus integer in PostgreSQL and DuckDB. No QUALIFY or vendor function is required.",
+        "question": "Which dialects support this pattern?"
+      },
+      {
+        "answer": "Aggregate the islands with MAX(streak_days) grouped by user. Selecting the island row itself needs a ranking step over islands — ROW_NUMBER ordered by streak_days descending with a deterministic tiebreaker such as streak_start, keeping rank 1 per user.",
+        "question": "How is the longest streak per user selected?"
+      }
+    ],
+    "relatedArticles": [
+      "sql-window-frames-rows-range-groups-exclude",
+      "snowflake-interview-sql-patterns-window-qualify-merge"
+    ],
+    "relatedGlossary": [
+      "event-time",
+      "grain"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb",
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-sessionize-events-in-sql",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-deduplicate-rows-in-snowflake"
+    ],
+    "relatedErrors": [
+      "sql-window-function-not-allowed-in-where",
+      "snowflake-ambiguous-column-name-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "sql-interview-questions"
+    ],
+    "keywords": [
+      "gaps and islands SQL consecutive days",
+      "login streak ROW_NUMBER date minus",
+      "consecutive months island key SQL",
+      "streak length group by island",
+      "duplicate day breaks streak SQL"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-sessionize-events-in-sql",
+    "title": "How to Sessionize Events in SQL (30-Minute Inactivity Gap)",
+    "task": "sessionize events inactivity gap LAG running sum flag",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Order each user's events, flag an event as a new session when `LAG(event_ts)` is NULL or the gap from the previous event exceeds 30 minutes, then running-sum the flag to number sessions and group by user and session number. Seven events with gaps of 5, 45 and 10 minutes form two sessions for the first user, not one.",
+    "intro": "Sessionization turns a raw event stream into visits: a new session starts after a period of inactivity, conventionally 30 minutes. In SQL it is a three-stage window pattern — LAG to see the previous event, a CASE flag for session starts, and a running SUM of the flag as the session id — followed by an ordinary GROUP BY. The pattern ports across Snowflake, PostgreSQL, BigQuery and DuckDB with only the timestamp-difference spelling changing. The decisions that matter are the boundary rule at exactly 30 minutes and what happens to late events.",
+    "steps": [
+      {
+        "body": "Sessionize at the identity the product reports on — user, device or anonymous id — and state it in the model, because mixing identities merges strangers' sessions. Order by event timestamp inside `PARTITION BY user_id`, with a stable tiebreaker such as event id when timestamps can tie. Deduplicate exact event replays first: a duplicated event creates a zero gap, which does not split a session but inflates event counts.",
+        "title": "Fix the grain and order events per user"
+      },
+      {
+        "body": "An event starts a session when there is no previous event (`LAG(event_ts) IS NULL`) or the gap exceeds the threshold. The fixture makes the boundary explicit: events at 09:00, 09:05, 09:50, 10:00 and 10:30 have gaps of 5, 45, 10 and exactly 30 minutes. With the rule gap greater than 1800 seconds, the 45-minute gap splits and the exactly-30 gap does not, giving sessions 09:00-09:05 and 09:50-10:30. Choosing greater-than-or-equal instead is defensible, but it is a definition change that moves session counts, so it belongs in documentation, not in one analyst's CASE.",
+        "title": "Flag session starts with LAG and the inactivity threshold"
+      },
+      {
+        "body": "The flag logic is portable; the subtraction is not. DuckDB: `epoch(event_ts) - epoch(prev_ts) > 1800`. PostgreSQL: `EXTRACT(EPOCH FROM event_ts - prev_ts) > 1800`. Snowflake: `DATEDIFF(second, prev_ts, event_ts) > 1800`. BigQuery: `TIMESTAMP_DIFF(event_ts, prev_ts, SECOND) > 1800`. Beware Snowflake DATEDIFF boundary counting on larger units — DATEDIFF(minute, ...) counts minute boundaries crossed, not elapsed minutes, so second granularity is the safe unit for a 30-minute rule.",
+        "title": "Spell the timestamp difference per dialect"
+      },
+      {
+        "body": "`SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_ts ROWS UNBOUNDED PRECEDING)` turns flags 1, 0, 1, 0, 0 into session numbers 1, 1, 2, 2, 2. The explicit ROWS frame matters: with the default RANGE frame, events sharing a timestamp are peers and receive the same running sum including all peers, which can misnumber sessions at a tie. A globally unique session key is user_id plus session number, or a hash of user_id and session start.",
+        "title": "Running-sum the flag into a session number"
+      },
+      {
+        "body": "Group by user and session number for `MIN(event_ts)`, `MAX(event_ts)` and `COUNT(*)`. On the full fixture — the five events above plus a second user at 09:10 and 09:15 — the result is three sessions: user 1 from 09:00 to 09:05 with 2 events, user 1 from 09:50 to 10:30 with 3 events, and user 2 from 09:10 to 09:15 with 2 events. Duration is end minus start; single-event sessions have zero duration, which is a reporting choice to surface rather than hide, since bounce-style metrics depend on it.",
+        "title": "Aggregate each session to start, end and event count"
+      },
+      {
+        "body": "A late-arriving event can bridge two sessions into one, so session tables are usually rebuilt over a lookback window rather than appended; positional session ids change when history is restated, while ids derived from user plus session start survive unless the start itself moves. Keep timestamps in UTC through sessionization — inactivity gaps are elapsed time, and local-time conversion with daylight-saving shifts creates artificial gaps and overlaps.",
+        "title": "Handle late events, timezones and reruns deliberately"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH flagged AS (\n  SELECT user_id, event_ts,\n         CASE WHEN LAG(event_ts) OVER w IS NULL\n               OR epoch(event_ts) - epoch(LAG(event_ts) OVER w) > 1800\n              THEN 1 ELSE 0 END AS is_new_session\n  FROM events\n  WINDOW w AS (PARTITION BY user_id ORDER BY event_ts)\n),\nnumbered AS (\n  SELECT user_id, event_ts,\n         SUM(is_new_session) OVER (\n           PARTITION BY user_id ORDER BY event_ts\n           ROWS UNBOUNDED PRECEDING) AS session_no\n  FROM flagged\n)\nSELECT user_id, session_no,\n       MIN(event_ts) AS session_start,\n       MAX(event_ts) AS session_end,\n       COUNT(*)      AS events\nFROM numbered\nGROUP BY user_id, session_no\nORDER BY user_id, session_no;",
+        "explanation": "Executed in DuckDB on seven events (user 1 at 09:00, 09:05, 09:50, 10:00, 10:30; user 2 at 09:10, 09:15): three sessions — 09:00-09:05 (2 events), 09:50-10:30 (3 events, the exactly-30-minute gap does not split), 09:10-09:15 (2 events). Replace epoch difference with DATEDIFF(second,...) in Snowflake, TIMESTAMP_DIFF in BigQuery, EXTRACT(EPOCH FROM ...) in PostgreSQL.",
+        "language": "sql",
+        "title": "Sessionize with LAG flag and running sum (DuckDB form)"
+      },
+      {
+        "code": "SELECT user_id,\n       MIN(event_ts) AS session_start,\n       MAX(event_ts) AS session_end,\n       COUNT(*)      AS events,\n       MD5(CAST(user_id AS VARCHAR) || '|' ||\n           CAST(MIN(event_ts) AS VARCHAR)) AS session_key\nFROM numbered\nGROUP BY user_id, session_no;",
+        "explanation": "A key built from user and session start survives reruns that do not move the start, unlike the positional session number. MD5 exists in Snowflake, PostgreSQL, DuckDB and BigQuery (where it returns BYTES, so wrap with TO_HEX). The numbered CTE is the one from the first example.",
+        "language": "sql",
+        "title": "Stable session key from user and session start"
+      }
+    ],
+    "pitfalls": [
+      "Leaving the exactly-30-minutes boundary undefined, so two models disagree on session counts while both claim a 30-minute rule.",
+      "Using Snowflake DATEDIFF(minute, ...) for the gap, which counts minute boundaries crossed rather than elapsed time and splits sessions early.",
+      "Omitting the ROWS frame on the running sum, letting peer timestamps share a RANGE-frame total and misnumbering sessions at ties.",
+      "Sessionizing in local time, where daylight-saving transitions fabricate gaps and overlaps that elapsed-time logic in UTC avoids.",
+      "Appending sessions incrementally with positional ids, so a late event bridging two sessions corrupts ids instead of restating a window."
+    ],
+    "faqs": [
+      {
+        "answer": "Every user's first event has no predecessor, so it must start session one. If the CASE only tests the gap, the comparison with NULL yields NULL, the flag becomes 0, and the first session is numbered 0 — merging conceptually with nothing and breaking downstream joins that assume numbering from 1.",
+        "question": "Why is the first event's LAG NULL handled as a new session?"
+      },
+      {
+        "answer": "Either rule is defensible; consistency is what matters. The common analytics convention is that 30 minutes of inactivity ends the session, which many implementations encode as gap greater than 1800 seconds, keeping an exactly-30 gap in the same session. Whichever is chosen, fixture-test the boundary event explicitly.",
+        "question": "Should a gap of exactly 30 minutes split the session?"
+      },
+      {
+        "answer": "Gaps and islands groups consecutive calendar units (days, months) using date minus row number. Sessionization groups events by elapsed inactivity using LAG and a running sum of start flags. Both assign a group id with window functions, but one measures calendar consecutiveness and the other measures time since the previous event.",
+        "question": "How does sessionization differ from gaps and islands?"
+      },
+      {
+        "answer": "Yes, by adding conditions to the start flag: a new session when the reporting-timezone date differs from the previous event's date, or when time since session start exceeds a cap — the cap needs the session start carried forward, usually a second pass over the numbered result. State such rules as product definitions, since they change counts.",
+        "question": "Can sessions be capped at midnight or a maximum duration?"
+      },
+      {
+        "answer": "Ordering in the window functions fixes out-of-order arrival within a rebuild, but a late event can bridge two previously separate sessions. Production session tables therefore rebuild a lookback window and use start-derived session keys, accepting that bridged sessions restate rather than append.",
+        "question": "What happens when events arrive late or out of order?"
+      },
+      {
+        "answer": "No. LAG, SUM with a ROWS frame and GROUP BY are standard across Snowflake, PostgreSQL, BigQuery and DuckDB. Only the elapsed-seconds expression differs by dialect, so isolating it in the flag CASE keeps the rest portable.",
+        "question": "Does this pattern need QUALIFY or vendor functions?"
+      }
+    ],
+    "relatedArticles": [
+      "activity-schema-event-modeling-vs-dimensional-warehouse",
+      "sql-window-frames-rows-range-groups-exclude"
+    ],
+    "relatedGlossary": [
+      "event-time",
+      "watermark"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-gaps-and-islands-in-sql",
+      "how-to-sessionize-events-in-apache-spark",
+      "how-to-funnel-conversion-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-window-function-not-allowed-in-where",
+      "snowflake-session-variable-does-not-exist-view"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "duckdb-for-data-engineers"
+    ],
+    "keywords": [
+      "sessionize events SQL 30 minute gap",
+      "LAG running sum session id SQL",
+      "inactivity session boundary exactly 30",
+      "session start end count group by",
+      "DATEDIFF second sessionization Snowflake"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-top-n-per-group-in-sql",
+    "title": "How to Get Top 3 per Group in SQL — and What Ties Do",
+    "task": "top N per group ROW_NUMBER RANK ties QUALIFY",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Rank inside each group with a window function partitioned by the group, then filter the rank in an outer query or with `QUALIFY` where supported: `ROW_NUMBER() <= 3` returns exactly three rows per group, while `RANK() <= 3` returns every row tied at third place, which can be more than three. The tie rule is the decision; the syntax is the easy part.",
+    "intro": "Top-N-per-group — best three products per category, latest orders per customer, highest salaries per department — cannot be written with a plain LIMIT, which caps the whole result, or with GROUP BY, which collapses rows. The standard shape ranks rows within each partition and filters on the rank. Three ranking functions give three different answers when values tie, and picking one without stating the tie rule is how a top-3 report quietly returns seven rows for one group and three for another, or drops a tied row arbitrarily between runs.",
+    "steps": [
+      {
+        "body": "The fixture: books revenue 100, 95, 80, 80, 70 and games 50, 40, 30. Exactly three rows per group means ROW_NUMBER, and one of the two 80s is excluded by a tiebreaker that must be named. Every row tied at third place means RANK, returning four books and three games — seven rows for a top-3 request. DENSE_RANK counts distinct values, so it also returns both 80s here, and differs from RANK when a tie sits above the cutoff: values 100, 90, 90, 80 get RANK 1, 2, 2, 4 but DENSE_RANK 1, 2, 2, 3, so dense top-3 includes the 80 and rank top-3 does not.",
+        "title": "State the tie rule before choosing the ranking function"
+      },
+      {
+        "body": "`ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product)` — the secondary sort on a unique key makes the survivor of a tie deterministic and reproducible across runs and engines. Without it, which 80 survives is unspecified and can flip after a recluster, a parallel plan change or a data reload, producing diffs nobody can explain. For RANK and DENSE_RANK the tiebreaker must not be added to the ORDER BY, because that would break the ties the function exists to preserve; order the final output by it instead.",
+        "title": "Rank inside the partition with a deterministic order"
+      },
+      {
+        "body": "Window functions are evaluated after WHERE, so `WHERE ROW_NUMBER() OVER (...) <= 3` is invalid everywhere. The portable form wraps the ranked rows in a CTE or subquery and filters `rn <= 3` outside. Snowflake, BigQuery and DuckDB offer QUALIFY, which filters on window results directly in one level; PostgreSQL has no QUALIFY and needs the wrapper. Both forms return identical rows; QUALIFY is brevity, not different semantics, and mixing the two in one codebase costs readability for no gain.",
+        "title": "Filter the rank outside WHERE: CTE or QUALIFY"
+      },
+      {
+        "body": "Executed in DuckDB, the fixture ranks books A=1, B=2, C=3, D=4, E=5 by ROW_NUMBER (C before D on the product tiebreaker), while RANK and DENSE_RANK both give C and D rank 3 and E rank 5 or 4 respectively. Filtering ROW_NUMBER at 3 returns 6 rows; filtering RANK at 3 returns 7. Asserting those two counts on a fixture with a deliberate tie at the cutoff is the cheapest regression test a top-N model can have, and it documents the chosen tie rule in executable form.",
+        "title": "Check the fixture counts for each function"
+      },
+      {
+        "body": "A NULL revenue sorts first in some dialects and last in others under DESC: Snowflake and PostgreSQL treat NULL as larger than any value by default, BigQuery and DuckDB treat it as smallest. A top-3 query moved between engines can therefore promote NULL rows into the result. Write `ORDER BY revenue DESC NULLS LAST` where the dialect accepts it (Snowflake, PostgreSQL, DuckDB and BigQuery all support NULLS LAST syntax) or filter NULLs in WHERE when a missing metric should never rank.",
+        "title": "Handle NULL ordering explicitly"
+      },
+      {
+        "body": "Ranking sorts each partition; on a huge table with few groups that is a large sort, and filtering after ranking does not reduce the scan. Pre-filtering rows in WHERE (date range, status) before the window is the main lever, since WHERE runs first. Some engines optimize top-N per group with a bounded heap, but the safe assumption is a full partition sort, so materializing a daily top-N table beats ranking raw events in every dashboard query.",
+        "title": "Watch the cost shape on large partitions"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH ranked AS (\n  SELECT category, product, revenue,\n         ROW_NUMBER() OVER (\n           PARTITION BY category\n           ORDER BY revenue DESC NULLS LAST, product) AS rn\n  FROM products\n)\nSELECT category, product, revenue\nFROM ranked\nWHERE rn <= 3\nORDER BY category, rn;",
+        "explanation": "Executed in DuckDB on books 100/95/80/80/70 and games 50/40/30: six rows, with C kept and D dropped at the tied 80 because product breaks the tie deterministically. This CTE form runs unchanged on Snowflake, PostgreSQL, BigQuery and DuckDB.",
+        "language": "sql",
+        "title": "Exactly three per group, deterministic on ties (portable CTE form)"
+      },
+      {
+        "code": "SELECT category, product, revenue\nFROM products\nQUALIFY RANK() OVER (\n          PARTITION BY category\n          ORDER BY revenue DESC NULLS LAST) <= 3\nORDER BY category, revenue DESC, product;",
+        "explanation": "QUALIFY is Snowflake, BigQuery and DuckDB syntax; PostgreSQL needs the CTE wrapper with RANK in place of ROW_NUMBER. On the fixture this returns seven rows because both products tied at 80 hold rank 3 — correct only if the report definition says ties are kept.",
+        "language": "sql",
+        "title": "Keep every row tied at third place (QUALIFY form)"
+      }
+    ],
+    "pitfalls": [
+      "Filtering a window function in WHERE, which fails because WHERE is evaluated before window functions; use a CTE wrapper or QUALIFY.",
+      "Using ROW_NUMBER without a unique tiebreaker, so the row surviving a tie at the cutoff changes arbitrarily between runs.",
+      "Adding the tiebreaker to RANK's ORDER BY, which silently converts it into ROW_NUMBER behaviour and drops tied rows the definition meant to keep.",
+      "Assuming NULLs sort last under DESC everywhere; Snowflake and PostgreSQL default to NULLS FIRST on DESC, BigQuery and DuckDB to NULLS LAST.",
+      "Writing LIMIT 3 for a per-group request, which returns three rows total rather than three per group."
+    ],
+    "faqs": [
+      {
+        "answer": "ROW_NUMBER for exactly N rows per group with a named tiebreaker. RANK when every row tied at the cutoff belongs in the result, accepting more than N rows. DENSE_RANK when the cutoff is on distinct values — top three distinct revenue levels — which includes more rows still when ties sit above the cutoff.",
+        "question": "ROW_NUMBER, RANK or DENSE_RANK for top N?"
+      },
+      {
+        "answer": "Logical evaluation order: FROM, WHERE, GROUP BY, HAVING, then window functions, then ORDER BY and LIMIT. At WHERE time the rank does not exist yet. Snowflake, BigQuery and DuckDB add QUALIFY, evaluated after window functions, for exactly this filter; PostgreSQL requires wrapping the ranked query and filtering outside.",
+        "question": "Why does filtering the rank in WHERE fail?"
+      },
+      {
+        "answer": "It is the same pattern with N=1 and a time ordering, and the tiebreaker matters even more: two rows sharing the maximum timestamp need a secondary key such as an ingestion sequence, or the survivor is arbitrary. PostgreSQL also offers DISTINCT ON for this case, which keeps the first row per group under a matching ORDER BY.",
+        "question": "How is top 1 per group (latest row per key) different?"
+      },
+      {
+        "answer": "No meaningful difference on engines that support it; both rank the partition and filter. QUALIFY removes one nesting level. The cost driver is the partition sort and how much WHERE filtering happens before the window, not the filter spelling.",
+        "question": "Does QUALIFY change performance versus a CTE?"
+      },
+      {
+        "answer": "They simply return what they have; games with three products returns three, and a group with two returns two. If the report needs exactly N rows with placeholders, left-join the result to a group-by-rank scaffold — a presentation requirement, not part of the ranking query.",
+        "question": "How are groups with fewer than N rows handled?"
+      },
+      {
+        "answer": "A correlated subquery counting rows ranked above each row works but is quadratic within partitions and hard to read. Window ranking is the standard, supported identically in Snowflake, PostgreSQL, BigQuery and DuckDB, with only QUALIFY availability differing.",
+        "question": "Can top N be computed without window functions?"
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-interview-sql-patterns-window-qualify-merge",
+      "sql-window-frames-rows-range-groups-exclude"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "deduplication"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-postgresql",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-gaps-and-islands-in-sql",
+      "how-to-deduplicate-rows-in-bigquery",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedErrors": [
+      "sql-window-function-not-allowed-in-where",
+      "sql-ambiguous-column-name"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "sql-interview-questions"
+    ],
+    "keywords": [
+      "top 3 per group SQL RANK ties",
+      "ROW_NUMBER partition by filter QUALIFY",
+      "DENSE_RANK vs RANK cutoff SQL",
+      "deterministic tiebreaker top N SQL",
+      "NULLS LAST descending rank dialect"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-rolling-7-day-metrics-in-sql",
+    "title": "Rolling 7/28-Day Metrics in SQL Without Double-Counting",
+    "task": "rolling 7 day sum average date spine ROWS RANGE frame",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Aggregate to one row per day, left-join a calendar spine so missing days exist as zeros, then apply `SUM(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`. Without the spine, a missing day makes the frame cover eight calendar days while still calling itself a 7-day window.",
+    "intro": "Rolling metrics fail quietly. A ROWS frame counts physical rows, not calendar time, so the moment a day has no sales — a holiday, an outage, a new market — the trailing seven rows stretch across eight or more days and every rolling total built on them drifts. The fix is structural: make the calendar explicit with a date spine, zero-fill the gaps, and only then window. A RANGE frame with an interval offset is the alternative where the dialect supports it.",
+    "steps": [
+      {
+        "body": "Rolling windows belong on a daily series, one row per day per entity, not on raw events: `SELECT day, SUM(revenue) FROM orders GROUP BY day`, partitioning later by store or channel if needed. Windowing raw events with a ROWS frame counts events, and a busy day pushes older days out of the frame. If the source is already daily but can contain duplicate days from reloads, the GROUP BY also collapses those first.",
+        "title": "Aggregate to daily grain before any window"
+      },
+      {
+        "body": "Generate every date in the reporting range and left-join the daily aggregate, coalescing revenue to zero. Spine spelling differs: DuckDB and PostgreSQL `generate_series(start, end, INTERVAL '1 day')`, BigQuery `GENERATE_DATE_ARRAY(start, end)` with UNNEST, Snowflake a GENERATOR table function with DATEADD, or a shared calendar dimension table — the durable production answer. The fixture has sales on Jan 1, 2, 4, 5, 6, 7, 8 and nothing on Jan 3; after the spine, Jan 3 exists with revenue 0.",
+        "title": "Join a calendar spine and zero-fill missing days"
+      },
+      {
+        "body": "`SUM(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` is now a true trailing seven calendar days, because every day occupies exactly one row. On the fixture (10, 20, 0, 40, 50, 60, 70, 80) the rolling sum reaches 250 on Jan 7 and 320 on Jan 8. For a 28-day window the frame is 27 PRECEDING; writing 7 PRECEDING for a 7-day window gives eight days — fixture-test the offset.",
+        "title": "Apply the ROWS frame on the completed calendar"
+      },
+      {
+        "body": "Without the spine, the same ROWS frame on Jan 8 sums the seven available rows Jan 1, 2, 4, 5, 6, 7, 8 for 330 — eight calendar days labelled as seven, overstating the correct 320. Worse, the error depends on how many days are missing inside each window, so the series is not even consistently wrong. Any rolling review should include a gap fixture: delete a day, and the correct implementation changes only by that day's zero.",
+        "title": "Prove the no-spine failure on the same fixture"
+      },
+      {
+        "body": "AVG over the frame divides by rows present in the frame, so early rows average over fewer days: on the fixture Jan 3 averages 30 over 3 rows for 10.0, not over seven calendar days. Decide the definition: trailing-7-day average usually means rolling sum divided by 7, with the first six days either suppressed, flagged partial via `COUNT(*) OVER (frame) < 7`, or computed over a spine that starts six days before the reporting range so every reported day has a full window. The spine-start trick is cleanest for dashboards.",
+        "title": "Divide averages by calendar days, and flag partial windows"
+      },
+      {
+        "body": "PostgreSQL, DuckDB and Snowflake accept value-based frames such as `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`, which measure calendar distance directly and tolerate missing days without a spine. BigQuery restricts RANGE offsets to numeric expressions, so the date is converted first: `ORDER BY UNIX_DATE(day) RANGE BETWEEN 6 PRECEDING AND CURRENT ROW`. RANGE frames do not emit zero days into the output, so when every date must appear, the spine is required regardless.",
+        "title": "Consider a RANGE interval frame where supported"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH daily AS (\n  SELECT day, SUM(revenue) AS revenue\n  FROM orders GROUP BY day\n),\nspine AS (\n  SELECT CAST(d AS DATE) AS day\n  FROM generate_series(DATE '2026-01-01', DATE '2026-01-08',\n                       INTERVAL 1 DAY) AS t(d)\n),\nfilled AS (\n  SELECT s.day, COALESCE(d.revenue, 0) AS revenue\n  FROM spine s LEFT JOIN daily d ON d.day = s.day\n)\nSELECT day, revenue,\n       SUM(revenue) OVER w AS rolling_7d_sum,\n       ROUND(SUM(revenue) OVER w / 7.0, 2) AS rolling_7d_avg,\n       COUNT(*) OVER w AS days_in_frame\nFROM filled\nWINDOW w AS (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)\nORDER BY day;",
+        "explanation": "Executed in DuckDB with sales 10, 20, missing Jan 3, 40, 50, 60, 70, 80: Jan 3 appears as 0, rolling sum is 250 on Jan 7 and 320 on Jan 8, average 45.71 on Jan 8. PostgreSQL generate_series is equivalent; BigQuery uses GENERATE_DATE_ARRAY with UNNEST; Snowflake uses GENERATOR with DATEADD or a calendar table.",
+        "language": "sql",
+        "title": "Spine plus ROWS frame for a true 7-day rolling sum (DuckDB form)"
+      },
+      {
+        "code": "-- No spine: seven ROWS, eight calendar days on Jan 8\nSELECT day,\n       SUM(revenue) OVER (\n         ORDER BY day\n         ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS wrong_7d\nFROM daily\nORDER BY day;",
+        "explanation": "On the same fixture this returns 330 for Jan 8 instead of 320, because the missing Jan 3 lets Jan 1 into the frame. Nothing errors; the metric is simply mislabelled, which is why the gap fixture belongs in tests.",
+        "language": "sql",
+        "title": "The silent failure: ROWS frame on gappy data"
+      }
+    ],
+    "pitfalls": [
+      "Applying a ROWS frame to a series with missing days, stretching a 7-day window across eight or more calendar days silently.",
+      "Writing 7 PRECEDING for a 7-day window, producing an eight-day frame; the current row is the seventh day, so the offset is 6.",
+      "Windowing raw events instead of a daily aggregate, so busy days push older days out of a row-counted frame.",
+      "Letting AVG divide by rows present in a partial frame while labelling the result a 7-day average.",
+      "Partitioning by entity after zero-filling globally, or forgetting the partition, so one store's days fill another store's window."
+    ],
+    "faqs": [
+      {
+        "answer": "ROWS on a spine-completed calendar is portable everywhere and emits zero days. RANGE with an interval offset measures calendar distance without a spine on PostgreSQL, DuckDB and Snowflake; BigQuery needs the date converted to a number via UNIX_DATE first. If the output must contain every date, the spine is needed either way.",
+        "question": "ROWS or RANGE frame for rolling days?"
+      },
+      {
+        "answer": "Three defensible choices: suppress them, flag them partial with a frame row count, or start the spine six days before the reporting range so every reported day has a full window. Averaging over however many rows exist, without saying so, is the indefensible one because early values are not comparable with later ones.",
+        "question": "How are the first six days handled?"
+      },
+      {
+        "answer": "Yes: the spine becomes a cross join of calendar and entities, the daily aggregate groups by entity and day, and the window partitions by entity. The cross join size is days times entities, the honest cost of zero-filled series, usually small at daily grain.",
+        "question": "Does the same pattern work per store or channel?"
+      },
+      {
+        "answer": "It works and is sometimes clearer for irregular windows, but it is quadratic in series length and easy to get wrong at boundaries. The window frame over a spine is linear after sorting and states the window in one clause that reviewers can check against the definition.",
+        "question": "Why not compute rolling sums with a self-join on date ranges?"
+      },
+      {
+        "answer": "Only the frame offset: 27 or 89 PRECEDING, with the spine starting that many days before the reporting range for full windows. Longer windows hide missing days better, which makes the spine more important, not less, because the drift becomes harder to spot.",
+        "question": "What changes for a 28-day or 90-day window?"
+      },
+      {
+        "answer": "A restated day changes every rolling value whose window includes it — seven values for a 7-day window. Models should rebuild at least the window length beyond the restatement horizon, or consumers see a step change that looks like a trend.",
+        "question": "How do late-arriving orders affect rolling metrics?"
+      }
+    ],
+    "relatedArticles": [
+      "sql-window-frames-rows-range-groups-exclude",
+      "aggregate-tables-rollups-performance"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "late-arriving-data"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-generate-a-date-spine-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-month-over-month-growth-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-window-function-not-allowed-in-where",
+      "sql-integer-division-returns-zero"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "rolling 7 day sum SQL date spine",
+      "ROWS frame missing day double count",
+      "RANGE interval frame trailing days",
+      "zero fill calendar spine rolling average",
+      "28 day rolling metric SQL window"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-month-over-month-growth-in-sql",
+    "title": "Month-over-Month Growth in SQL When a Month Is Missing",
+    "task": "month over month growth LAG missing month spine",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Aggregate revenue by month, join a month spine so empty months exist as zeros, then compare each month with `LAG(revenue)` and guard the division with `NULLIF(prev, 0)`. Without the spine, April silently compares against February when March is missing and reports a two-month change as month-over-month growth.",
+    "intro": "Month-over-month growth is one LAG away — until a month has no rows. LAG reads the previous row, not the previous calendar month, so a missing March makes April compare with February and the report shows growth that never happened in one month. The same family of traps includes integer division returning 0 percent on some dialects and division by a zero prior month erroring on others. A month spine, an explicit division guard and a stated rule for zero-base months make the metric boring, which is the goal.",
+    "steps": [
+      {
+        "body": "Snowflake, PostgreSQL and DuckDB write `DATE_TRUNC('month', order_date)`; BigQuery reverses the arguments, `DATE_TRUNC(order_date, MONTH)`. Truncating to the month start (not extracting month number) keeps years distinct and gives the spine something to join on. Decide the timezone before truncating: an order near midnight UTC can belong to different months in different reporting zones, and the truncation must happen after conversion to the reporting zone, consistently, in the model layer.",
+        "title": "Truncate to month start with the dialect's argument order"
+      },
+      {
+        "body": "Generate month starts across the reporting range — DuckDB and PostgreSQL `generate_series` with a one-month interval, BigQuery `GENERATE_DATE_ARRAY(start, end, INTERVAL 1 MONTH)`, Snowflake GENERATOR with DATEADD(month, ...) or a calendar table — and left-join monthly revenue with COALESCE to zero. The fixture has January 100, February 150, no March, April 180. After the spine, March exists at 0, which is the truth the growth calculation needs: revenue fell to nothing, then recovered.",
+        "title": "Join a month spine so missing months become zero rows"
+      },
+      {
+        "body": "`LAG(revenue) OVER (ORDER BY month)` now reads the previous calendar month by construction. On the fixture: February grows 50.0 percent over January, March falls 100.0 percent to zero, and April's change is plus 180 in absolute terms with an undefined percentage, because the base is zero. Reporting April as NULL percent with the absolute change beside it is honest; reporting infinity, zero, or a capped number invents a fact. The no-spine version reports April up 20.0 percent over February — a two-month move wearing a one-month label.",
+        "title": "Compare with LAG over the completed calendar"
+      },
+      {
+        "body": "`100.0 * (revenue - prev) / NULLIF(prev, 0)` handles both traps in one expression. NULLIF turns a zero base into NULL, so the percentage is NULL instead of an error — division by zero raises in Snowflake, PostgreSQL and BigQuery (BigQuery offers SAFE_DIVIDE, Snowflake DIV0NULL, for the same purpose). The 100.0 literal forces fractional arithmetic: PostgreSQL truncates integer division, so `(150 - 100) / 100` is 0 there, while Snowflake, BigQuery and DuckDB return a fractional result for `/` on integers. Writing the decimal form makes the query mean the same thing on every engine.",
+        "title": "Guard division by zero and integer division together"
+      },
+      {
+        "body": "Year-over-year is `LAG(revenue, 12)` over the monthly spine, and it inherits every protection above: the spine guarantees twelve rows back is the same month last year, and NULLIF guards a zero base. Without a spine, LAG 12 reads twelve present rows back, which drifts further from a year with every missing month. Seasonality makes YoY the more meaningful comparison for most revenue series; presenting MoM and YoY side by side, both spine-based, costs one extra LAG.",
+        "title": "Extend to year-over-year with LAG 12 on the same spine"
+      },
+      {
+        "body": "Percentage change from a zero base is undefined, from a negative base (refunds exceeding sales, net churn) it inverts sign meaning, and from a tiny base it explodes. The metric definition should say: NULL percent with absolute change shown when the base is zero, and a minimum-base threshold below which percentages are suppressed. These are reporting rules, and encoding them in the model — rather than letting each dashboard improvise — is what makes two teams' growth numbers reconcile.",
+        "title": "State the zero and negative base rules in the metric definition"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH monthly AS (\n  SELECT DATE_TRUNC('month', order_date) AS month,\n         SUM(revenue) AS revenue\n  FROM orders GROUP BY 1\n),\nspine AS (\n  SELECT CAST(d AS DATE) AS month\n  FROM generate_series(DATE '2026-01-01', DATE '2026-04-01',\n                       INTERVAL 1 MONTH) AS t(d)\n),\nfilled AS (\n  SELECT s.month, COALESCE(m.revenue, 0) AS revenue\n  FROM spine s LEFT JOIN monthly m ON m.month = s.month\n),\nlagged AS (\n  SELECT month, revenue,\n         LAG(revenue) OVER (ORDER BY month) AS prev_revenue\n  FROM filled\n)\nSELECT month, revenue, prev_revenue,\n       revenue - prev_revenue AS change,\n       ROUND(100.0 * (revenue - prev_revenue)\n             / NULLIF(prev_revenue, 0), 1) AS mom_pct\nFROM lagged ORDER BY month;",
+        "explanation": "Executed in DuckDB on January 100, February 150, April 180 with March missing: February +50.0%, March 0 revenue at -100.0%, April +180 absolute with NULL percent. BigQuery spells truncation DATE_TRUNC(order_date, MONTH) and the spine GENERATE_DATE_ARRAY; Snowflake uses GENERATOR/DATEADD or a calendar table.",
+        "language": "sql",
+        "title": "MoM growth on a month spine with guarded division (DuckDB form)"
+      },
+      {
+        "code": "-- March missing: April compares against February\nSELECT month,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))\n             / LAG(revenue) OVER (ORDER BY month), 1) AS wrong_mom_pct\nFROM monthly\nORDER BY month;",
+        "explanation": "On the fixture this reports April up 20.0 percent, a two-month change labelled month-over-month, and March's collapse to zero never appears. No error is raised on any dialect; only the spine makes LAG mean previous calendar month.",
+        "language": "sql",
+        "title": "The silent failure: LAG without a spine"
+      }
+    ],
+    "pitfalls": [
+      "Using LAG on present rows only, so a missing month turns the comparison into a two-month change with a one-month label.",
+      "Dividing by a zero prior month unguarded, erroring in Snowflake, PostgreSQL and BigQuery instead of returning NULL percent.",
+      "Writing integer division that truncates to 0 percent in PostgreSQL while returning a fraction in Snowflake, BigQuery and DuckDB.",
+      "Truncating timestamps to month in UTC while reporting in a local timezone, moving boundary orders between months.",
+      "Extracting month number instead of truncating to month start, merging the same month across years into one bucket."
+    ],
+    "faqs": [
+      {
+        "answer": "LAG returns the previous row in the ordered result, not the previous calendar period. If March produced no row, February is the previous row. Joining a month spine inserts March as a zero row, after which LAG and previous calendar month coincide by construction.",
+        "question": "Why does April compare with February when March is missing?"
+      },
+      {
+        "answer": "NULL percent with the absolute change displayed. Percentage change from zero is undefined, and substitutes like 0 percent, 100 percent or infinity each assert something false. NULLIF(prev, 0) in the denominator produces the NULL cleanly on every dialect.",
+        "question": "What should growth from a zero base show?"
+      },
+      {
+        "answer": "PostgreSQL performs integer division when both operands are integers, truncating toward zero, so 50 divided by 100 is 0. Snowflake, BigQuery and DuckDB return fractional results for the slash operator. Multiplying by 100.0 before dividing forces fractional arithmetic everywhere and removes the dialect dependence.",
+        "question": "Why does the percentage show 0 in PostgreSQL but work elsewhere?"
+      },
+      {
+        "answer": "LAG(revenue, 12) over the same month spine, with the same NULLIF guard. The spine is what makes twelve rows back equal the same month last year; without it, each missing month shifts the comparison further from a true year.",
+        "question": "How is year-over-year growth computed safely?"
+      },
+      {
+        "answer": "Only with a label. A month-to-date figure compared with a full prior month understates growth mechanically. Common choices are excluding the open month from growth, or comparing month-to-date against the same elapsed days last month — either is defensible if the definition says which.",
+        "question": "Should the current partial month be included?"
+      },
+      {
+        "answer": "The function exists but the argument order reverses: DATE_TRUNC(order_date, MONTH) in BigQuery versus DATE_TRUNC('month', order_date) in Snowflake, PostgreSQL and DuckDB. The spine generator differs too — GENERATE_DATE_ARRAY in BigQuery, generate_series in PostgreSQL and DuckDB, GENERATOR in Snowflake.",
+        "question": "Does DATE_TRUNC work the same in BigQuery?"
+      }
+    ],
+    "relatedArticles": [
+      "aggregate-tables-rollups-performance",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "metricflow",
+      "grain"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "snowflake-vs-postgresql"
+    ],
+    "relatedHowto": [
+      "how-to-rolling-7-day-metrics-in-sql",
+      "how-to-generate-a-date-spine-in-snowflake",
+      "how-to-define-metrics-in-dbt-semantic-layer"
+    ],
+    "relatedErrors": [
+      "sql-division-by-zero",
+      "sql-integer-division-returns-zero"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "bigquery-for-data-engineers"
+    ],
+    "keywords": [
+      "month over month growth SQL LAG",
+      "missing month spine MoM percent",
+      "NULLIF division by zero growth SQL",
+      "integer division percent PostgreSQL trap",
+      "year over year LAG 12 spine"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-cohort-retention-matrix-in-sql",
+    "title": "Cohort Retention Matrix in SQL (Signup Month × Age)",
+    "task": "cohort retention matrix signup month age distinct users",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Assign each user a cohort month, compute activity age as months between cohort and activity month, count distinct active users per cohort and age, and divide by the cohort size — never by the users active that month. A January cohort of four with two active in February retains 50 percent at month 1, however many times those two users appear.",
+    "intro": "A cohort retention matrix reads across signup cohorts and down age: of the users who joined in January, what share were active one, two, three months later. Three ingredients decide whether the numbers mean anything — a fixed cohort assignment per user, an age computed in whole months from that cohort, and a denominator frozen at cohort size. Each has a silent failure mode: cohorts reassigned by later activity, ages computed from raw date differences that drift with month lengths, and denominators that shrink to whoever showed up, flattering retention toward 100 percent.",
+    "steps": [
+      {
+        "body": "The cohort is a property of the user, assigned once: `DATE_TRUNC('month', signup_date)` in Snowflake, PostgreSQL and DuckDB spelling, `DATE_TRUNC(signup_date, MONTH)` in BigQuery. Users who churn and return keep their original cohort; re-cohorting returners as new signups double-counts them and inflates young cohorts. If signup dates are unreliable, first-activity month is the usual proxy — state which definition is in force, because retention curves from the two are not comparable.",
+        "title": "Freeze each user's cohort at signup"
+      },
+      {
+        "body": "Age is months between cohort month and activity month, both truncated to month start so month lengths cannot drift the result. DuckDB and Snowflake: `DATEDIFF(month, cohort_month, active_month)` (Snowflake counts month boundaries, which is exactly right on truncated dates). BigQuery: `DATE_DIFF(active_month, cohort_month, MONTH)`. PostgreSQL has no month-difference function; use `(EXTRACT(YEAR FROM active) - EXTRACT(YEAR FROM cohort)) * 12 + EXTRACT(MONTH FROM active) - EXTRACT(MONTH FROM cohort)`. Age 0 is the signup month itself.",
+        "title": "Compute age in whole months from cohort to activity"
+      },
+      {
+        "body": "Join activity to users, group by cohort month and age, and `COUNT(DISTINCT user_id)`. The DISTINCT is load-bearing: in the fixture, user 1 is active twice in February, and counting rows instead of users would report three active January-cohort users at age 1 instead of two, overstating retention as 75 percent instead of 50. Activity should be pre-filtered to the qualifying action — login, purchase, core feature use — since retention of any event and retention of value are different metrics.",
+        "title": "Count distinct active users per cohort and age"
+      },
+      {
+        "body": "The denominator is the number of users in the cohort, computed once from the users table, not the active count in any month. January cohort size 4 with active users 4, 2, 1 at ages 0, 1, 2 gives retention 100, 50 and 25 percent; February cohort size 2 with 2 then 1 active gives 100 and 50. Dividing age-1 actives by age-0 actives happens to match here only because everyone was active at signup; when signup-month activity is below 100 percent, that shortcut silently rebases the curve.",
+        "title": "Divide by cohort size, frozen at signup"
+      },
+      {
+        "body": "A February cohort has no age-2 cell in March data — the future has not happened — while a January cohort age-2 cell of zero active users is a real observation. The long-form query naturally omits unobservable cells; when pivoting to a matrix with conditional aggregation, leave those cells NULL rather than coalescing to zero, or young cohorts look like they collapsed. The same applies to the current partial month: age cells for the open month are incomplete and should be flagged or excluded.",
+        "title": "Mark unobservable cells as NULL, not zero"
+      },
+      {
+        "body": "Keep the model in long form — cohort, age, active users, cohort size, retention percent — and pivot with `MAX(CASE WHEN age = 1 THEN retention_pct END)` per age column for display, or pivot in the BI tool. Long form joins cleanly to cohort attributes (channel, plan, geography) for segmented curves, where each segment needs its own denominator. Segmented retention with a shared denominator is another silent flattery: a small segment's retention must divide by that segment's cohort size.",
+        "title": "Pivot to the matrix only at the presentation layer"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH sizes AS (\n  SELECT cohort_month, COUNT(*) AS cohort_size\n  FROM users GROUP BY cohort_month\n),\ncells AS (\n  SELECT u.cohort_month,\n         datediff('month', u.cohort_month, a.active_month) AS age_months,\n         COUNT(DISTINCT a.user_id) AS active_users\n  FROM users u\n  JOIN activity a ON a.user_id = u.user_id\n  GROUP BY u.cohort_month, age_months\n)\nSELECT c.cohort_month, s.cohort_size, c.age_months, c.active_users,\n       ROUND(100.0 * c.active_users / s.cohort_size, 1) AS retention_pct\nFROM cells c\nJOIN sizes s ON s.cohort_month = c.cohort_month\nORDER BY c.cohort_month, c.age_months;",
+        "explanation": "Executed in DuckDB: January cohort of 4 retains 100.0, 50.0, 25.0 percent at ages 0-2; February cohort of 2 retains 100.0 and 50.0 at ages 0-1, with no age-2 row. A duplicate February activity row for one user does not inflate the count. Snowflake datediff drops the quotes around month; BigQuery uses DATE_DIFF(active, cohort, MONTH); PostgreSQL needs the year/month arithmetic form.",
+        "language": "sql",
+        "title": "Long-form cohort retention with frozen denominator (DuckDB form)"
+      },
+      {
+        "code": "SELECT cohort_month, cohort_size,\n       MAX(CASE WHEN age_months = 0 THEN retention_pct END) AS m0,\n       MAX(CASE WHEN age_months = 1 THEN retention_pct END) AS m1,\n       MAX(CASE WHEN age_months = 2 THEN retention_pct END) AS m2\nFROM retention_long\nGROUP BY cohort_month, cohort_size\nORDER BY cohort_month;",
+        "explanation": "Conditional aggregation pivots portably across Snowflake, PostgreSQL, BigQuery and DuckDB. Cells with no observation stay NULL — the February cohort shows NULL at m2 rather than a false zero — because MAX over no matching row is NULL and no COALESCE is applied.",
+        "language": "sql",
+        "title": "Pivot ages into matrix columns for display"
+      }
+    ],
+    "pitfalls": [
+      "Dividing by users active in the current or signup month instead of frozen cohort size, rebasing the curve and flattering retention.",
+      "Counting activity rows instead of COUNT(DISTINCT user_id), so repeat activity by one user inflates retained users.",
+      "Reassigning returning users to a new cohort, double-counting them and inflating young cohort sizes.",
+      "Coalescing unobservable future cells to zero in the pivot, making young cohorts look collapsed.",
+      "Computing age from untruncated dates, letting month lengths and signup day-of-month drift users between age buckets."
+    ],
+    "faqs": [
+      {
+        "answer": "Retention asks what share of the original cohort remains. Dividing by whoever was active last month, or at signup, changes the base every period and can show improving retention while the cohort shrinks. Frozen cohort size is the definition; anything else is a different metric that needs its own name.",
+        "question": "Why must the denominator be cohort size rather than active users?"
+      },
+      {
+        "answer": "On month-truncated dates: DATEDIFF(month, cohort, active) in Snowflake, datediff('month', cohort, active) in DuckDB, DATE_DIFF(active, cohort, MONTH) in BigQuery, and year/month extraction arithmetic in PostgreSQL, which has no month-difference function. Truncation first is what makes boundary-counting functions exact.",
+        "question": "How is age in months computed in each dialect?"
+      },
+      {
+        "answer": "Only if cohort assignment requires activity in the signup month. When cohorts come from signup records and some users never activate, month 0 below 100 percent is real and informative — it is activation, the first retention step. Forcing it to 100 hides the activation problem.",
+        "question": "Should month 0 retention always be 100 percent?"
+      },
+      {
+        "answer": "The structure is identical with a finer truncation and age unit: week-start cohorts with age in weeks, using datediff on truncated weeks. Finer grains need larger cohorts for stable percentages, and daily retention usually reports specific ages (day 1, 7, 30) rather than a full matrix.",
+        "question": "How are weekly or daily cohorts different?"
+      },
+      {
+        "answer": "A product decision that must be stated: any login, a core action, or revenue-generating activity give different curves. The SQL is unchanged — the activity table is filtered to qualifying events before the join — but mixing definitions across reports makes curves incomparable.",
+        "question": "What activity qualifies a user as retained?"
+      },
+      {
+        "answer": "Add the segment to both the cohort-size aggregation and the cell aggregation, so each segment divides by its own size. Keeping the model in long form makes this a grouping change; pivoting happens afterwards per segment for display.",
+        "question": "How are segmented cohorts handled?"
+      }
+    ],
+    "relatedArticles": [
+      "activity-schema-event-modeling-vs-dimensional-warehouse",
+      "aggregate-tables-rollups-performance"
+    ],
+    "relatedGlossary": [
+      "data-retention",
+      "grain"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-funnel-conversion-in-sql",
+      "how-to-sessionize-events-in-sql",
+      "how-to-month-over-month-growth-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-count-column-avg-null-denominator",
+      "sql-join-fanout-inflates-sum"
+    ],
+    "relatedCheatsheets": [
+      "sql-interview-questions",
+      "sql-joins"
+    ],
+    "keywords": [
+      "cohort retention matrix SQL signup month",
+      "retention denominator cohort size distinct users",
+      "age months datediff cohort SQL",
+      "unobservable cohort cell NULL not zero",
+      "pivot retention ages conditional aggregation"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-funnel-conversion-in-sql",
+    "title": "Funnel Conversion in SQL With Ordered Steps",
+    "task": "funnel conversion ordered steps conditional aggregation timestamps",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Carry each user's first qualifying timestamp forward step by step — first view, then first cart at or after that view, then first pay at or after that cart — and count non-NULL timestamps per step. Counting steps independently lets users pay without viewing, and on the fixture inflates paid users from the correct 3 to an impossible 6 against 5 carts.",
+    "intro": "An unordered funnel counts how many users ever did each step; an ordered funnel counts how many users progressed through the steps in sequence, which is what conversion means. The difference is not academic: test purchases, direct checkout links, restored carts and event-ordering bugs all produce pay events with no preceding cart, and independent step counts absorb them silently until the funnel shows more conversions than entrants to the previous step. The ordered pattern chains first-qualifying timestamps with left joins, one CTE per step, and ports across dialects unchanged.",
+    "steps": [
+      {
+        "body": "User or session, conversion window (same session, 7 days, ever), and whether steps must be strictly increasing or may share a timestamp are product definitions that change every number. The fixture uses per-user, unbounded window, at-or-after ordering: eight users with view, cart and pay events in various orders and subsets. A bounded window adds a condition that each step falls within the window of the first; session-scoped funnels partition by session id from a sessionization step instead of user.",
+        "title": "Define the funnel unit, window and step order first"
+      },
+      {
+        "body": "`SELECT user_id, MIN(event_ts) AS view_ts FROM events WHERE step = 'view' GROUP BY user_id` gives the seven users who ever viewed. Users who only paid — user 5 in the fixture — never enter the funnel, correctly: they did not convert through it, whatever revenue they produced. Anchoring on first occurrence is the standard choice; anchoring on last view before purchase is a different attribution model and should be named as such.",
+        "title": "Anchor on the first step's first qualifying timestamp"
+      },
+      {
+        "body": "Left-join cart events for the same user with `event_ts >= view_ts` and take `MIN(event_ts)` as cart_ts; then left-join pay events with `event_ts >= cart_ts`. The left joins keep users who drop off, with NULL marking the drop. User 7 carted before viewing and paid after viewing: no cart exists at or after the view, so cart_ts is NULL, and the pay join against a NULL cart_ts matches nothing — user 7 counts as viewed only. User 6 viewed then paid with no cart: viewed only. Duplicate carts, as with user 8, collapse through MIN.",
+        "title": "Chain each next step at or after the previous timestamp"
+      },
+      {
+        "body": "COUNT(view_ts), COUNT(cart_ts) and COUNT(pay_ts) over the chained result give 7 viewed, 4 carted, 3 paid on the fixture. Step rates divide by the previous step — cart conversion 57.1 percent, pay conversion 75.0 percent — and overall conversion divides by the first step, 42.9 percent. Guard each division with NULLIF on the denominator and multiply by 100.0 first, so PostgreSQL integer division cannot truncate the rate to zero while other dialects return a fraction.",
+        "title": "Count non-NULL step timestamps and derive rates"
+      },
+      {
+        "body": "Counting distinct users per step independently on the same fixture gives 7 viewed, 5 carted, 6 paid: paid exceeds carted, an impossible funnel that nonetheless renders as a plausible chart if only percentages of the first step are shown. The gap between ordered and unordered counts is itself a diagnostic — a large gap means direct-entry paths, instrumentation order problems, or steps recorded by different systems with clock skew. Report ordered conversion as the metric; investigate the gap as data quality.",
+        "title": "Contrast with the unordered count to expose inflation"
+      },
+      {
+        "body": "Each step CTE aggregates to one row per user before the next join, so row counts never multiply; joining raw events step-to-step without the MIN aggregation fans out combinatorially for active users. For many steps the chain lengthens mechanically, and conditional aggregation over a pivoted per-user timestamp set is an alternative when steps are few and order violations are known to be rare — but the chained form states the ordering rule in the join condition, where reviewers can see it, and behaves identically on Snowflake, PostgreSQL, BigQuery and DuckDB.",
+        "title": "Scale the pattern and watch join fanout"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "WITH views AS (\n  SELECT user_id, MIN(event_ts) AS view_ts\n  FROM events WHERE step = 'view' GROUP BY user_id\n),\ncarts AS (\n  SELECT v.user_id, v.view_ts, MIN(e.event_ts) AS cart_ts\n  FROM views v\n  LEFT JOIN events e\n    ON e.user_id = v.user_id AND e.step = 'cart'\n   AND e.event_ts >= v.view_ts\n  GROUP BY v.user_id, v.view_ts\n),\npays AS (\n  SELECT c.user_id, c.view_ts, c.cart_ts, MIN(e.event_ts) AS pay_ts\n  FROM carts c\n  LEFT JOIN events e\n    ON e.user_id = c.user_id AND e.step = 'pay'\n   AND e.event_ts >= c.cart_ts\n  GROUP BY c.user_id, c.view_ts, c.cart_ts\n)\nSELECT COUNT(*) AS viewed,\n       COUNT(cart_ts) AS carted,\n       COUNT(pay_ts) AS paid,\n       ROUND(100.0 * COUNT(cart_ts) / COUNT(*), 1) AS view_to_cart_pct,\n       ROUND(100.0 * COUNT(pay_ts) / NULLIF(COUNT(cart_ts), 0), 1)\n         AS cart_to_pay_pct,\n       ROUND(100.0 * COUNT(pay_ts) / COUNT(*), 1) AS overall_pct\nFROM pays;",
+        "explanation": "Executed in DuckDB on eight users including pay-only, view-then-pay, cart-before-view and duplicate-cart cases: 7 viewed, 4 carted, 3 paid; 57.1 percent view-to-cart, 75.0 percent cart-to-pay, 42.9 percent overall. The query is standard SQL and runs unchanged on Snowflake, PostgreSQL and BigQuery.",
+        "language": "sql",
+        "title": "Ordered funnel by chaining first-qualifying timestamps"
+      },
+      {
+        "code": "SELECT COUNT(DISTINCT user_id) FILTER (WHERE step = 'view') AS viewed,\n       COUNT(DISTINCT user_id) FILTER (WHERE step = 'cart') AS carted,\n       COUNT(DISTINCT user_id) FILTER (WHERE step = 'pay')  AS paid\nFROM events;",
+        "explanation": "On the same fixture this returns 7, 5, 6 — more paid than carted. FILTER is PostgreSQL and DuckDB syntax; Snowflake uses COUNT(DISTINCT CASE WHEN ... THEN user_id END) or COUNT_IF, BigQuery COUNT(DISTINCT IF(step = 'view', user_id, NULL)). Useful as a data-quality contrast, wrong as a conversion metric.",
+        "language": "sql",
+        "title": "Unordered step counts, for contrast and diagnosis"
+      }
+    ],
+    "pitfalls": [
+      "Counting each step independently, letting pay-without-cart users inflate conversion until paid exceeds carted.",
+      "Joining raw step events without aggregating to first qualifying timestamp, fanning out rows for users with repeated events.",
+      "Anchoring on any occurrence instead of first qualifying occurrence, so a later view retroactively legitimizes an earlier cart.",
+      "Forgetting the conversion window definition, mixing same-session conversions with purchases months later in one rate.",
+      "Dividing counts as integers in PostgreSQL, truncating conversion rates to 0 percent."
+    ],
+    "faqs": [
+      {
+        "answer": "Ordered, for conversion: a user converts by progressing through steps in sequence. Unordered counts measure step reach and are useful diagnostically, but presenting them as a funnel allows later steps to exceed earlier ones and overstates conversion wherever direct-entry paths exist.",
+        "question": "Ordered or unordered funnel — which is correct?"
+      },
+      {
+        "answer": "Each chained join gains an upper bound relative to the anchor: cart_ts within, for example, seven days of view_ts, spelled with DATEADD in Snowflake, INTERVAL arithmetic in PostgreSQL and DuckDB, and TIMESTAMP_ADD or TIMESTAMP_DIFF in BigQuery. Users whose steps fall outside the window count as dropped at that step.",
+        "question": "How is a conversion window added?"
+      },
+      {
+        "answer": "Repeatable steps still work: MIN picks the first qualifying occurrence after the previous step. Skippable steps need explicit alternate paths — a second chain or a COALESCE of step timestamps — defined as product rules, not by relaxing the ordering joins, which would readmit the unordered inflation.",
+        "question": "What if steps can legitimately repeat or be skipped?"
+      },
+      {
+        "answer": "Per session measures visit quality; per user over a window measures journey conversion. The SQL differs only in the grouping key carried through the chain, but the numbers answer different questions and must be labelled. Session funnels depend on a sessionization step upstream.",
+        "question": "Per user or per session?"
+      },
+      {
+        "answer": "The pay join condition event_ts >= cart_ts is never true when cart_ts is NULL, because comparisons with NULL yield NULL, not true. That three-valued-logic behaviour is exactly the ordered semantics wanted: no qualifying cart, no qualifying pay through this funnel.",
+        "question": "Why does a NULL cart timestamp block the pay step?"
+      },
+      {
+        "answer": "The chained timestamps support duration analysis directly: median of cart_ts minus view_ts over users who reached cart, using the dialect's timestamp difference. Reporting medians rather than means matters here, since a few very slow converters dominate an average.",
+        "question": "How are step-to-step times reported?"
+      }
+    ],
+    "relatedArticles": [
+      "activity-schema-event-modeling-vs-dimensional-warehouse",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ],
+    "relatedGlossary": [
+      "event-time",
+      "grain"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-sessionize-events-in-sql",
+      "how-to-cohort-retention-matrix-in-sql",
+      "how-to-top-n-per-group-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-join-fanout-inflates-sum",
+      "sql-integer-division-returns-zero"
+    ],
+    "relatedCheatsheets": [
+      "sql-joins",
+      "sql-interview-questions"
+    ],
+    "keywords": [
+      "ordered funnel conversion SQL timestamps",
+      "view cart pay funnel left join chain",
+      "unordered funnel inflates conversion SQL",
+      "first qualifying event per step SQL",
+      "funnel step rate NULLIF division"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-median-percentile-per-group-in-sql",
+    "title": "Median and p90 per Group in SQL (Exact vs Approximate)",
+    "task": "median percentile per group PERCENTILE_CONT approx quantile",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Use the dialect's ordered-set aggregate grouped by the category: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)` in PostgreSQL and Snowflake, `MEDIAN(salary)` or `quantile_cont(salary, 0.5)` in DuckDB, and `PERCENTILE_CONT(salary, 0.5) OVER (PARTITION BY dept)` with DISTINCT in BigQuery, which has no aggregate form. Continuous percentiles interpolate; discrete ones return an observed value.",
+    "intro": "Median and p90 per group is where SQL dialects diverge most visibly: the same concept is an ordered-set aggregate in PostgreSQL, a window-only function in BigQuery, a plain aggregate in DuckDB, and all three in Snowflake. Copying a query between engines fails loudly, which is preferable to the quiet failure — an approximate sketch or a discrete percentile substituted for the exact continuous one, shifting reported medians on small groups. Knowing which form each engine offers, and what interpolation does to even-sized groups, makes the metric portable in meaning even when the syntax is not. A worked fixture with even-sized groups, where interpolation is visible rather than theoretical, separates the definitions before any dialect syntax is chosen.",
+    "steps": [
+      {
+        "body": "PERCENTILE_CONT interpolates between the two nearest values; PERCENTILE_DISC returns the smallest observed value whose cumulative share reaches the percentile. On engineering salaries 80, 90, 100, 110 the continuous median is 95 — a value nobody earns — and the discrete median is 90. Continuous suits latency, revenue and salary distributions; discrete suits values that must exist, such as a delivery slot or a price point. The fixture also separates p90: continuous 107, discrete 110. Naming the choice in the metric definition prevents silent swaps during dialect migrations.",
+        "title": "Decide continuous versus discrete before writing syntax"
+      },
+      {
+        "body": "`SELECT dept, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median, PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY salary) AS p90 FROM salaries GROUP BY dept`. In PostgreSQL this is an aggregate only — it cannot take an OVER clause — and there is no MEDIAN function. Snowflake accepts the same aggregate form, adds MEDIAN(salary) as shorthand, and also allows the window form with OVER (PARTITION BY dept) when the group median must ride along on detail rows. The percentile argument is a constant between 0 and 1 in both.",
+        "title": "Write the PostgreSQL and Snowflake ordered-set form"
+      },
+      {
+        "body": "BigQuery has no percentile aggregate and no MEDIAN: `SELECT DISTINCT dept, PERCENTILE_CONT(salary, 0.5) OVER (PARTITION BY dept) AS median FROM salaries`. The value and percentile both sit inside the parentheses, the OVER clause accepts PARTITION BY but no ORDER BY or frame, and DISTINCT collapses the per-row repetition to one row per group. The aggregate alternative is APPROX_QUANTILES(salary, 100)[OFFSET(50)] with GROUP BY, which is approximate by design and labelled as such.",
+        "title": "Write the BigQuery window-only form"
+      },
+      {
+        "body": "DuckDB treats quantiles as ordinary aggregates: `median(salary)`, `quantile_cont(salary, 0.9)`, `quantile_disc(salary, 0.9)`, and it also accepts the WITHIN GROUP spelling. Executed on the fixture, engineering (80, 90, 100, 110) returns median 95.0, p90 continuous 107.0, p90 discrete 110; sales (50, 60, 70) returns median 60.0 and p90 continuous 68.0; support (40, 45) returns median 42.5. Even-count interpolation is visible in two of the three groups, which is the fixture doing its job.",
+        "title": "Write the DuckDB aggregate form and check the fixture"
+      },
+      {
+        "body": "Exact percentiles sort each group, which is fine at reporting scale and expensive over billions of event rows. Approximate sketches trade accuracy for speed: Snowflake APPROX_PERCENTILE(salary, 0.9) using t-Digest, BigQuery APPROX_QUANTILES, DuckDB approx_quantile. PostgreSQL has no built-in approximate percentile. On small groups approximation is pointless and visibly wrong — a sketch over four salaries estimates what sorting computes exactly — while on latency firehoses exact p99 can dominate query cost. Billing, compensation and SLA evidence stay exact; exploratory dashboards can approximate with the label in the column name. A practical split is to compute exact percentiles in the daily model, where sorting happens once, and let dashboards read the result; approximate sketches earn their place only when the input is an event firehose that cannot be sorted per query, and even then the sketch column should carry its method in its name so nobody reconciles it against an exact finance figure and opens a defect.",
+        "title": "Choose exact or approximate by group size and stakes"
+      },
+      {
+        "body": "Percentile aggregates ignore NULL inputs, so a group with salaries missing for half its members reports the median of the rest; pair the median with COUNT(salary) and COUNT(*) so coverage is visible. A group with no non-NULL values returns NULL, not zero. Medians do not compose: the median of daily medians is not the monthly median, so pre-aggregated tables must store raw values, histograms or mergeable sketches — Snowflake's APPROX_PERCENTILE_ACCUMULATE and COMBINE exist for exactly this — rather than daily percentile columns.",
+        "title": "Handle NULLs, empty groups and percentile-of-percentiles"
+      }
+    ],
+    "codeExamples": [
+      {
+        "code": "SELECT dept,\n       COUNT(*)                    AS n,\n       ROUND(AVG(salary), 1)       AS mean_salary,\n       median(salary)              AS median_salary,\n       quantile_cont(salary, 0.9)  AS p90_cont,\n       quantile_disc(salary, 0.9)  AS p90_disc\nFROM salaries\nGROUP BY dept\nORDER BY dept;",
+        "explanation": "Executed in DuckDB: eng n=4 median 95.0, p90_cont 107.0, p90_disc 110; sales n=3 median 60.0, p90_cont 68.0; support n=2 median 42.5, p90_cont 44.5. Snowflake equivalents are MEDIAN and PERCENTILE_CONT/PERCENTILE_DISC WITHIN GROUP; PostgreSQL only the WITHIN GROUP form.",
+        "language": "sql",
+        "title": "Exact median and p90 per department (DuckDB form)"
+      },
+      {
+        "code": "-- PostgreSQL / Snowflake (ordered-set aggregate)\nSELECT dept,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median,\n       PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY salary) AS p90\nFROM salaries GROUP BY dept;\n\n-- BigQuery (window function only, DISTINCT collapses to one row/group)\nSELECT DISTINCT dept,\n       PERCENTILE_CONT(salary, 0.5) OVER (PARTITION BY dept) AS median,\n       PERCENTILE_CONT(salary, 0.9) OVER (PARTITION BY dept) AS p90\nFROM salaries;",
+        "explanation": "Both return the fixture values above. The BigQuery form fails as a GROUP BY aggregate and rejects ORDER BY inside OVER; the PostgreSQL form rejects an OVER clause. Snowflake accepts both shapes and adds MEDIAN plus APPROX_PERCENTILE for sketch-based estimates.",
+        "language": "sql",
+        "title": "The same metric in PostgreSQL/Snowflake and BigQuery spellings"
+      }
+    ],
+    "pitfalls": [
+      "Copying the WITHIN GROUP form into BigQuery, or the OVER form into PostgreSQL; each engine rejects the other's spelling.",
+      "Substituting PERCENTILE_DISC or an approximate sketch for the exact continuous percentile without renaming the metric, shifting small-group values.",
+      "Reporting a median without the group count and non-NULL coverage, hiding that half the salaries were missing.",
+      "Averaging daily medians into a monthly median; percentiles do not compose from pre-aggregated values.",
+      "Using approximate percentiles on tiny groups where exact sorting is trivial and sketch error is proportionally largest."
+    ],
+    "faqs": [
+      {
+        "answer": "With an even count, the continuous median interpolates halfway between the two middle values, 90 and 100. PERCENTILE_DISC instead returns 90, the smallest observed value reaching the halfway cumulative share. Both are legitimate definitions; the metric must say which one it reports.",
+        "question": "Why is the median of 80, 90, 100, 110 equal to 95?"
+      },
+      {
+        "answer": "No. Exact medians use PERCENTILE_CONT(value, 0.5) OVER (PARTITION BY ...) with SELECT DISTINCT to collapse rows, since BigQuery implements percentiles only as window functions. APPROX_QUANTILES(value, 100)[OFFSET(50)] is the grouped approximate alternative.",
+        "question": "Does BigQuery have a MEDIAN function?"
+      },
+      {
+        "answer": "No: PERCENTILE_CONT in PostgreSQL is an ordered-set aggregate used with GROUP BY and does not accept OVER. Attaching a group median to detail rows requires computing it in a CTE and joining back, or a subquery. Snowflake and BigQuery support window forms natively.",
+        "question": "Can PostgreSQL compute a median as a window function?"
+      },
+      {
+        "answer": "On very large event volumes for exploratory reporting, where exact sorting dominates cost and small sketch error does not change decisions — Snowflake APPROX_PERCENTILE, BigQuery APPROX_QUANTILES, DuckDB approx_quantile. Label the column approximate, and keep exact computation for billing, compensation and SLA evidence.",
+        "question": "When is an approximate percentile acceptable?"
+      },
+      {
+        "answer": "Ignored by percentile aggregates in Snowflake, PostgreSQL, BigQuery and DuckDB alike. The median describes the non-NULL subset, so coverage counts belong beside it; a group with only NULLs returns NULL rather than zero.",
+        "question": "How are NULL salaries treated?"
+      },
+      {
+        "answer": "Yes: repeat the aggregate per percentile in PostgreSQL, Snowflake and BigQuery forms, or pass a list in DuckDB, quantile_cont(salary, [0.5, 0.9, 0.99]), returning a list. Either way the group is sorted once per query, not once per percentile column in any engine that matters.",
+        "question": "Can several percentiles be computed in one pass?"
+      }
+    ],
+    "relatedArticles": [
+      "aggregate-tables-rollups-performance",
+      "snowflake-unique-aggregations-hidden-functions"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "duckdb"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb",
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-top-n-per-group-in-sql",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-funnel-conversion-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-count-column-avg-null-denominator",
+      "bigquery-no-matching-signature-for-function"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "duckdb-for-data-engineers"
+    ],
+    "keywords": [
+      "median per group SQL PERCENTILE_CONT",
+      "p90 percentile BigQuery OVER DISTINCT",
+      "quantile_cont DuckDB median aggregate",
+      "PERCENTILE_DISC vs CONT interpolation",
+      "APPROX_PERCENTILE sketch vs exact"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-pivot-rows-to-columns-in-sql",
+    "title": "How to Pivot Rows to Columns in SQL",
+    "task": "pivot rows to columns conditional aggregation",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Pivot with conditional aggregation first: `SUM(CASE WHEN category = 'books' THEN amount END)` per output column, grouped by the row key. That form is standard SQL and runs everywhere. Native `PIVOT` (Snowflake, BigQuery, DuckDB) is shorter but not dynamic in BigQuery, and Postgres has no `PIVOT` keyword at all.",
+    "intro": "A pivot turns distinct values of one column into columns of their own: order lines by category become one row per customer with a `books`, `games`, and `music` column. Every pivot, including the native operator, is conditional aggregation underneath — group by the row key, aggregate one `CASE` per output column. Decide the row grain, the pivot values, the aggregate, and whether an absent combination means `NULL` or `0` before writing anything; those four choices are the whole design.",
+    "steps": [
+      {
+        "title": "Fix the row grain, pivot column, and value column",
+        "body": "Name the three roles explicitly. In the worked example the grain is `customer_id`, the pivot column is `category`, and the value is `amount` summed. If the source is finer than the grain — one row per order line — the aggregate collapses it; if a second dimension such as channel must survive, it belongs in the `GROUP BY`, not silently in the input, where native `PIVOT` would treat it as an extra grouping key."
+      },
+      {
+        "title": "Write one conditional aggregate per output column",
+        "body": "`SUM(CASE WHEN category = 'books' THEN amount END)` returns `NULL` for non-matching rows, and `SUM` ignores those nulls, so each column totals only its category. This is plain standard SQL: it runs unchanged on Snowflake, Postgres, BigQuery, and DuckDB. Postgres and DuckDB also accept `SUM(amount) FILTER (WHERE category = 'books')`, which reads cleaner but is not portable to Snowflake or BigQuery."
+      },
+      {
+        "title": "Choose NULL or 0 for absent combinations deliberately",
+        "body": "Without `COALESCE`, a customer with no music orders gets `NULL` for `music` — the honest answer for 'no such rows'. Wrapping in `COALESCE(..., 0)` asserts zero spend, which is right for revenue reporting and wrong for averages or prices, where a fabricated 0 drags the mean down. Native `PIVOT` returns `NULL` for absent cells; Snowflake can override with `DEFAULT ON NULL (0)`. Pick per column and document it."
+      },
+      {
+        "title": "Use native PIVOT only with a projected three-role input",
+        "body": "Snowflake, BigQuery, and DuckDB accept `PIVOT (SUM(amount) FOR category IN ('books','games','music'))` after a subquery. Every other column in that subquery becomes an implicit grouping key, so projecting an extra `channel` column silently splits one customer row into one row per channel — verified in the second example. Project exactly grain, pivot column, and value, and alias the output columns where the dialect allows it."
+      },
+      {
+        "title": "Handle unknown category lists as a generation problem",
+        "body": "A pivot's columns are fixed when the query is compiled, so 'whatever categories exist' needs machinery: Snowflake `PIVOT (... FOR category IN (ANY ORDER BY category))` or `IN (SELECT ...)` resolves values at compile time, and DuckDB's `PIVOT orders ON category USING SUM(amount) GROUP BY customer_id` discovers them. BigQuery requires an explicit list, and Postgres has no `PIVOT` — only `crosstab()` from the `tablefunc` extension, which still needs declared output columns."
+      },
+      {
+        "title": "Reconcile the pivoted total back to the source",
+        "body": "Sum the output columns and compare with `SUM(amount)` on the unpivoted rows, and count distinct pivot values against the columns written. A category present in data but missing from the `CASE` list vanishes without error — the classic silent pivot failure. An `other` bucket, `SUM(CASE WHEN category NOT IN ('books','games','music') THEN amount END)`, makes that loss visible instead of hiding it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Conditional aggregation pivot, executed in DuckDB",
+        "code": "WITH orders(customer_id, category, amount) AS (\n  VALUES (1,'books',30),(1,'games',20),(1,'books',10),\n         (2,'games',15),(2,'music',5)\n)\nSELECT customer_id,\n  COALESCE(SUM(CASE WHEN category='books' THEN amount END),0) AS books,\n  COALESCE(SUM(CASE WHEN category='games' THEN amount END),0) AS games,\n  COALESCE(SUM(CASE WHEN category='music' THEN amount END),0) AS music\nFROM orders GROUP BY customer_id ORDER BY customer_id;\n-- customer_id | books | games | music\n-- 1           | 40    | 20    | 0\n-- 2           | 0     | 15    | 5",
+        "explanation": "Executed in DuckDB; output shown exactly as returned. Customer 1's two book rows sum to 40, and absent combinations read 0 only because of the explicit `COALESCE`. Drop it and those cells become `NULL`."
+      },
+      {
+        "language": "sql",
+        "title": "Native PIVOT and the extra-column grain trap",
+        "code": "-- Snowflake / BigQuery / DuckDB form (executed in DuckDB):\nSELECT * FROM (SELECT customer_id, category, amount FROM orders)\nPIVOT (SUM(amount) FOR category IN ('books','games','music'))\nORDER BY customer_id;\n-- 1 | 40 | 20 | NULL      2 | NULL | 15 | 5\n\n-- Adding channel to the subquery changes the grain silently:\nSELECT * FROM (SELECT customer_id, channel, category, amount FROM orders)\nPIVOT (SUM(amount) FOR category IN ('books','games'));\n-- one row per (customer_id, channel), not per customer",
+        "explanation": "Native `PIVOT` leaves absent cells `NULL`, unlike the coalesced `CASE` version. The extra projected column is not ignored — it joins the grouping key, which is the most common reason a pivot returns more rows than expected."
+      }
+    ],
+    "pitfalls": [
+      "Assuming `PIVOT` discovers columns dynamically: in BigQuery the `IN` list is explicit and hardcoded, exactly like the `CASE` version; only Snowflake `IN (ANY ...)` and DuckDB's `ON ... USING` form resolve values from data.",
+      "Projecting extra columns into a native `PIVOT` subquery, which silently adds them to the grouping grain and multiplies output rows.",
+      "Coalescing absent cells to 0 for averages, prices, or rates, fabricating observations that pull downstream means toward zero.",
+      "Forgetting a category that exists in the data: its amount disappears from every column with no error, so totals no longer reconcile.",
+      "Using `COUNT(*)` inside native `PIVOT` where the dialect expects an aggregate over a column — count a value column or a constant expression instead, and check the dialect's rule."
+    ],
+    "faqs": [
+      {
+        "question": "Does Postgres have a PIVOT operator?",
+        "answer": "No. Postgres pivots with conditional aggregation — `SUM(CASE WHEN ...)` or the cleaner `SUM(amount) FILTER (WHERE category = 'books')` — or with `crosstab()` from the `tablefunc` extension. `crosstab` still requires the output columns to be declared in the query and the input ordered by row key then category, so conditional aggregation is usually the better default."
+      },
+      {
+        "question": "How are unknown or changing pivot values handled?",
+        "answer": "The column list must exist at compile time, so generate it: query the distinct values, then build the `CASE` expressions or `IN` list in dbt, a stored procedure, or application code. Snowflake `IN (ANY ORDER BY category)` and DuckDB `PIVOT ... ON category USING SUM(amount)` resolve values from the data directly. BigQuery has no dynamic form."
+      },
+      {
+        "question": "Should absent combinations be NULL or 0?",
+        "answer": "`NULL` means no contributing rows; `0` asserts a measured zero. For summed revenue or counts, 0 is usually the reporting truth. For averages, prices, and ratios, 0 is a fabricated data point. Native `PIVOT` returns `NULL`; Snowflake `DEFAULT ON NULL (0)` and `COALESCE` in the `CASE` form are the explicit opt-ins."
+      },
+      {
+        "question": "Why did the pivot return more rows than the grain?",
+        "answer": "With native `PIVOT`, every subquery column that is neither the pivot column nor the aggregated value becomes part of the grouping key. An extra `channel` or `order_date` column splits each grain row. Project only grain, pivot column, and value — or add the extra dimension to the intended grain on purpose."
+      },
+      {
+        "question": "Can several aggregates be pivoted at once?",
+        "answer": "Yes, but each aggregate-by-value pair becomes its own column, so three categories with sum and count produce six columns. Column naming for multi-aggregate native `PIVOT` varies by dialect, so alias explicitly; conditional aggregation names every column directly."
+      },
+      {
+        "question": "How is a pivot verified before it ships?",
+        "answer": "Reconcile: the sum of pivoted columns plus an `other` bucket must equal the source total, the row count must equal the distinct grain count, and the distinct pivot values in data must match the columns written. Run those three checks on production-shaped data, because a missing category fails silently."
+      }
+    ],
+    "relatedArticles": [
+      "what-is-a-pivot-table",
+      "sql-patterns-that-show-up-in-interviews"
+    ],
+    "relatedGlossary": [
+      "grouping-sets",
+      "deduplication"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-postgresql"
+    ],
+    "relatedHowto": [
+      "how-to-pivot-and-unpivot-data-in-snowflake",
+      "how-to-pivot-and-unpivot-data-in-duckdb",
+      "how-to-compare-two-tables-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-column-must-appear-in-group-by",
+      "sql-count-column-avg-null-denominator"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "sql-cross-dialect-function-translator"
+    ],
+    "keywords": [
+      "pivot rows to columns sql",
+      "conditional aggregation pivot case when",
+      "snowflake pivot any dynamic columns",
+      "postgres crosstab pivot filter",
+      "pivot null vs zero absent category"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-compare-two-tables-in-sql",
+    "title": "How to Compare Two Tables in SQL",
+    "task": "compare two tables except minus hash diff reconciliation",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Compare in both directions with `EXCEPT` to find rows present on one side only, then classify by key with a `FULL JOIN` and null-safe equality to separate changed from missing and extra. `EXCEPT` deduplicates and treats `NULL` as equal; a changed row appears on both sides of the set difference, so the key join is what labels it.",
+    "intro": "Reconciliation asks three different questions: which keys are missing, which are extra, and which exist on both sides with different values. A single `EXCEPT` answers none of them cleanly — it returns distinct whole rows, so one changed amount produces two diff rows (the old version and the new), and a duplicated row on one side is invisible because duplicates collapse before comparison. The worked fixture has six source keys: one changed, one missing in target, one extra in target, and a `NULL` amount that must count as matching.",
+    "steps": [
+      {
+        "title": "Align columns, types, and normalisation before comparing",
+        "body": "Set operators match columns by position, not name, and require compatible types, so list columns explicitly in the same order on both sides — never `SELECT *` against tables whose column order may drift. Normalise what should not count as a difference first: trim and case-fold text, round floats to the stored precision, and convert timestamps to one timezone."
+      },
+      {
+        "title": "Run EXCEPT in both directions for the whole-row verdict",
+        "body": "`source EXCEPT target` returns distinct source rows absent from target; swapping sides returns the reverse. On the fixture that is four rows: id 2 at amount 50 and id 3 from the source side, id 2 at 55 and id 6 from the target side. Spelling differs by dialect: Postgres, DuckDB, and Snowflake use bare `EXCEPT` (Snowflake also accepts `MINUS`), while BigQuery requires `EXCEPT DISTINCT`. Both directions empty means the distinct row sets are identical — nothing more."
+      },
+      {
+        "title": "Remember what EXCEPT cannot see: duplicate counts",
+        "body": "Set difference deduplicates before comparing, so source holding id 5 twice and target holding it once still compares equal. When multiplicity matters — exactly the case after a fan-out join or a double load — compare `GROUP BY` counts per key, or use `EXCEPT ALL` where supported (Postgres and DuckDB do; Snowflake and BigQuery do not offer it for `EXCEPT`). A row-count and per-key-count check belongs beside every set-difference check."
+      },
+      {
+        "title": "Classify by key with FULL JOIN and null-safe equality",
+        "body": "Join on the business key with `FULL JOIN`, then label: target key null means missing in target, source key null means extra in target, and otherwise compare each value column with `IS NOT DISTINCT FROM` so `NULL` versus `NULL` matches and `NULL` versus a value differs. Plain `=` or `<>` returns unknown for null comparisons and silently drops exactly the rows under investigation. Snowflake spells the predicate `EQUAL_NULL(a, b)` as well as supporting `IS NOT DISTINCT FROM`; BigQuery, Postgres, and DuckDB support the standard form."
+      },
+      {
+        "title": "Use a row hash only as a cheap pre-filter",
+        "body": "Hashing the value columns (`MD5` over a delimited concatenation, Snowflake `HASH`, BigQuery `FARM_FINGERPRINT` over a struct) lets a join compare one column instead of many, which helps on wide tables. Two traps: concatenating a `NULL` poisons the whole hash to `NULL` in most dialects, so coalesce each field to a sentinel that cannot occur in data; and ambiguous concatenation (`'ab'||'c'` versus `'a'||'bc'`) collides, so include delimiters and lengths or hash a structured value."
+      },
+      {
+        "title": "Report counts by class, then sample the offenders",
+        "body": "A reconciliation result should read as numbers first — matched, changed, missing, extra — with a bounded sample of keys per class for debugging. Counts that move between runs are the signal; a dump of differing rows is not."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Both-direction EXCEPT plus key classification, executed in DuckDB",
+        "code": "WITH src(id,status,amount) AS (VALUES\n  (1,'paid',100),(2,'paid',50),(3,'open',70),(4,'paid',NULL),(5,'paid',10)),\ntgt(id,status,amount) AS (VALUES\n  (1,'paid',100),(2,'paid',55),(4,'paid',NULL),(5,'paid',10),(6,'open',20))\nSELECT COALESCE(s.id,t.id) AS id,\n  CASE WHEN t.id IS NULL THEN 'missing_in_target'\n       WHEN s.id IS NULL THEN 'extra_in_target'\n       WHEN s.status IS NOT DISTINCT FROM t.status\n        AND s.amount IS NOT DISTINCT FROM t.amount THEN 'match'\n       ELSE 'changed' END AS diff,\n  s.amount AS src_amt, t.amount AS tgt_amt\nFROM src s FULL JOIN tgt t USING (id) ORDER BY id;\n-- 1 match 100 100 | 2 changed 50 55 | 3 missing_in_target 70 NULL\n-- 4 match NULL NULL | 5 match 10 10 | 6 extra_in_target NULL 20",
+        "explanation": "Executed in DuckDB. Three keys differ — one changed, one missing, one extra — and id 4 matches because null-safe equality treats `NULL` amount on both sides as equal. The same fixture through `EXCEPT` both ways returns four rows, because changed id 2 appears once from each side."
+      },
+      {
+        "language": "sql",
+        "title": "Set difference spelling by dialect",
+        "code": "-- Postgres / DuckDB / Snowflake (Snowflake also: MINUS)\nSELECT id, status, amount FROM src\nEXCEPT\nSELECT id, status, amount FROM tgt;\n\n-- BigQuery: DISTINCT is mandatory\nSELECT id, status, amount FROM src\nEXCEPT DISTINCT\nSELECT id, status, amount FROM tgt;\n\n-- Duplicate-count check EXCEPT cannot do:\nSELECT id, COUNT(*) AS n FROM src GROUP BY id\nEXCEPT\nSELECT id, COUNT(*) FROM tgt GROUP BY id;",
+        "explanation": "Column lists are explicit and identically ordered because set operators match by position. The count comparison catches multiplicity differences that plain `EXCEPT` deduplicates away; Postgres and DuckDB `EXCEPT ALL` is the alternative where available."
+      }
+    ],
+    "pitfalls": [
+      "Running `EXCEPT` in one direction only, which finds missing rows but never extra rows in the target.",
+      "Reading four `EXCEPT` rows as four problems when one changed row contributes one row from each side — classify by key before counting.",
+      "Trusting set difference on tables that may contain duplicates: `EXCEPT` deduplicates, so a double-loaded key compares clean.",
+      "Comparing value columns with `=` or `<>`, which yields unknown whenever either side is `NULL` and hides null-to-value changes.",
+      "Hashing a raw concatenation, where a `NULL` field nulls the whole hash and undelimited fields collide across boundaries."
+    ],
+    "faqs": [
+      {
+        "question": "EXCEPT or MINUS — which spelling is portable?",
+        "answer": "`EXCEPT` is the standard spelling: Postgres, DuckDB, and Snowflake accept it bare, and Snowflake additionally accepts `MINUS` as a synonym. BigQuery requires `EXCEPT DISTINCT` and has no `MINUS`. Oracle uses `MINUS` only. Portable code writes `EXCEPT`, adding `DISTINCT` for BigQuery."
+      },
+      {
+        "question": "Why does one changed row produce two diff rows?",
+        "answer": "Set difference compares whole rows, not keys. The old version of the row exists only in the source and the new version only in the target, so each direction of `EXCEPT` returns one of them. A key-based `FULL JOIN` collapses that pair into a single 'changed' classification with both values side by side."
+      },
+      {
+        "question": "Do NULLs count as equal in EXCEPT?",
+        "answer": "Yes. Set operators and `DISTINCT` treat two `NULL`s as the same value for comparison purposes, unlike `=` in a join or `WHERE`. That is why id 4 with `NULL` amount on both sides produces no diff row. In key joins, reproduce the same semantics with `IS NOT DISTINCT FROM`."
+      },
+      {
+        "question": "How are duplicate-count differences detected?",
+        "answer": "Compare counts, not just rows: `SELECT id, COUNT(*) FROM src GROUP BY id EXCEPT SELECT id, COUNT(*) FROM tgt GROUP BY id`, in both directions. Postgres and DuckDB also support `EXCEPT ALL`, which subtracts multiplicities directly; Snowflake and BigQuery do not, so the grouped-count form is the portable one."
+      },
+      {
+        "question": "When is a row hash worth using?",
+        "answer": "On wide tables where comparing dozens of columns in a join is unwieldy, a hash pre-filter narrows candidates cheaply. Coalesce nulls to a sentinel, delimit fields, and use the dialect function — Snowflake `HASH`, BigQuery `FARM_FINGERPRINT`, `MD5` elsewhere."
+      },
+      {
+        "question": "What should a reconciliation job output?",
+        "answer": "Counts per class (match, changed, missing, extra), the key list or a bounded sample per non-match class, and the run context: tables, filters, and timestamp. Gate loads on the counts, debug from the samples, and persist the classified keys when the result must be auditable later."
+      }
+    ],
+    "relatedArticles": [
+      "reconciliation-checks-snowflake-control-totals-tie-outs",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "reconciliation",
+      "anti-join"
+    ],
+    "relatedComparisons": [
+      "in-vs-exists-vs-join-anti-semi"
+    ],
+    "relatedHowto": [
+      "how-to-anti-join-in-sql",
+      "how-to-detect-changed-rows-in-sql",
+      "how-to-pivot-rows-to-columns-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-not-equal-drops-null-rows",
+      "sql-join-fanout-inflates-sum"
+    ],
+    "relatedCheatsheets": [
+      "sql-debugging-checklist",
+      "sql-joins"
+    ],
+    "keywords": [
+      "compare two tables sql except minus",
+      "table reconciliation full join classify changed missing",
+      "except distinct bigquery minus snowflake",
+      "null safe equality is not distinct from",
+      "row hash diff md5 reconciliation"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-anti-join-in-sql",
+    "title": "How to Write an Anti-Join in SQL",
+    "task": "anti-join rows with no match not exists",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "An anti-join returns rows from one table with no match in another: `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)`. Prefer `NOT EXISTS` over `NOT IN`, because a single `NULL` in the subquery makes `NOT IN` return zero rows silently. `LEFT JOIN ... WHERE o.id IS NULL` is the equivalent join form.",
+    "intro": "'Customers who never ordered', 'products with no sales', 'keys in source missing from target' — all are anti-joins, and SQL offers three spellings with very different failure modes. `NOT EXISTS` states the intent directly and is null-safe. `NOT IN` looks simplest and is the trap: it compares against a list, and if that list contains one `NULL`, every comparison becomes unknown and the query returns nothing — no error, just an empty, plausible-looking result. The fixture makes the trap concrete: four customers, orders for two of them, and one order whose `customer_id` is `NULL`.",
+    "steps": [
+      {
+        "title": "State the question as existence, not list membership",
+        "body": "An anti-join asks 'does a matching row exist?' — so write `NOT EXISTS` with a correlated predicate on the join key. The subquery's select list is irrelevant (`SELECT 1` by convention); only whether any row satisfies the predicate matters."
+      },
+      {
+        "title": "See why NOT IN collapses on a single NULL",
+        "body": "`c.id NOT IN (1, 3, NULL)` expands to `c.id <> 1 AND c.id <> 3 AND c.id <> NULL`. The last term is unknown for every customer, so the whole predicate is never true and the result is empty — executed on the fixture, `NOT IN` returns zero rows where the correct answer is Ben and Dee. `NOT IN` is only safe when the subquery column is provably `NOT NULL` or filtered with `WHERE customer_id IS NOT NULL`, and even then it states the wrong intent."
+      },
+      {
+        "title": "Use LEFT JOIN ... IS NULL when right-side columns help",
+        "body": "`LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL` keeps customers with no match; filtering on the right table's primary key (never null on a real match) is the safe test. This form is handy when debugging, because dropping the `WHERE` shows the matched rows beside the unmatched."
+      },
+      {
+        "title": "Add extra match conditions inside the existence test",
+        "body": "Real anti-joins rarely match on key alone: 'customers with no paid order' puts `AND o.status = 'paid'` inside the `NOT EXISTS` subquery, or in the `ON` clause of the left join. Putting that condition in the outer `WHERE` of the join form breaks it — unmatched rows have `NULL` status and get filtered out. The rule: conditions defining a match belong with the match test; conditions defining the left population belong in `WHERE`."
+      },
+      {
+        "title": "Guard against duplicate left rows and fan-out",
+        "body": "An anti-join never multiplies left rows — each left row either has a match or not — which is precisely why it beats joining and deduplicating with `DISTINCT`. If the result contains duplicates, they existed in the left table itself; deduplicate the left side by its grain first. Conversely, duplicates on the right side are harmless to `NOT EXISTS`, however many orders a customer has."
+      },
+      {
+        "title": "Verify with a NULL planted in the right table",
+        "body": "Test the query against a fixture that includes a `NULL` join key on the right, a left row with matches, and a left row without. The expected result is known by construction, and the `NULL` row is what separates a correct anti-join from the `NOT IN` version that silently returns empty. Add the same fixture as a regression test wherever the query feeds a pipeline."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "NOT EXISTS anti-join and the NOT IN trap, executed in DuckDB",
+        "code": "WITH customers(id,name) AS (VALUES (1,'Ana'),(2,'Ben'),(3,'Cy'),(4,'Dee')),\norders(id,customer_id) AS (VALUES (101,1),(102,3),(103,NULL))\nSELECT c.id, c.name FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)\nORDER BY c.id;\n-- 2 Ben\n-- 4 Dee\n\n-- Same fixture, NOT IN form: returns ZERO rows (the NULL poisons it)\nWITH customers(id,name) AS (VALUES (1,'Ana'),(2,'Ben'),(3,'Cy'),(4,'Dee')),\norders(id,customer_id) AS (VALUES (101,1),(102,3),(103,NULL))\nSELECT c.id FROM customers c\nWHERE c.id NOT IN (SELECT customer_id FROM orders);",
+        "explanation": "Executed in DuckDB. `NOT EXISTS` returns the two customers with no orders. `NOT IN` returns nothing at all because order 103 has a `NULL` customer, making every `NOT IN` comparison unknown — a silent wrong answer, not an error."
+      },
+      {
+        "language": "sql",
+        "title": "LEFT JOIN form with a match condition",
+        "code": "-- Customers with no PAID order (Snowflake/Postgres/BigQuery/DuckDB):\nSELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.id\n AND o.status = 'paid'          -- match condition stays in ON\nWHERE o.id IS NULL               -- test the right primary key\nORDER BY c.id;\n\n-- Equivalent NOT EXISTS:\nSELECT c.id, c.name FROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id AND o.status = 'paid'\n) ORDER BY c.id;",
+        "explanation": "Both forms agree. Moving `o.status = 'paid'` into the outer `WHERE` of the join form would discard the unmatched customers it is meant to keep, because their `o.status` is `NULL`."
+      }
+    ],
+    "pitfalls": [
+      "Using `NOT IN` against a nullable column: one `NULL` in the subquery makes the predicate unknown for every row and the result silently empty.",
+      "Filtering the left-join form on a nullable right column instead of the right primary key, so genuinely matched rows with a `NULL` in that column leak into the anti-join result.",
+      "Putting match conditions in the outer `WHERE` of a `LEFT JOIN`, converting it into an inner join and losing the unmatched rows.",
+      "Joining first and deduplicating with `DISTINCT` afterwards, which pays fan-out cost and can still be wrong when the join condition is not the anti-join condition.",
+      "Forgetting that the left table's own duplicates pass through unchanged — an anti-join preserves left grain, it does not clean it."
+    ],
+    "faqs": [
+      {
+        "question": "NOT EXISTS, LEFT JOIN, or NOT IN — which should be the default?",
+        "answer": "`NOT EXISTS` as the default: it states the intent, is null-safe on both sides, and every major dialect plans it as an anti-join. `NOT IN` only when the subquery column is guaranteed `NOT NULL` — and even then it is the least clear of the three."
+      },
+      {
+        "question": "Why does NOT IN return no rows instead of an error?",
+        "answer": "`x NOT IN (a, b, NULL)` means `x <> a AND x <> b AND x <> NULL`. Comparison with `NULL` is unknown, never true, so the conjunction can never be true for any `x`. Three-valued logic makes it a silent empty result rather than a failure, which is why it survives code review and breaks reports."
+      },
+      {
+        "question": "Does the anti-join handle NULL keys on the left?",
+        "answer": "A left row whose key is `NULL` matches nothing — `o.customer_id = NULL` is never true — so `NOT EXISTS` keeps it. Decide whether that is wanted: a customer row with a `NULL` id is usually a data-quality problem to filter explicitly with `WHERE c.id IS NOT NULL`, not a legitimate 'never ordered' result."
+      },
+      {
+        "question": "How is the opposite question — rows WITH a match — written?",
+        "answer": "That is a semi-join: `WHERE EXISTS (...)` with the same correlated predicate, or `WHERE c.id IN (SELECT customer_id FROM orders)`. `EXISTS` is again the null-safe, grain-preserving form; a plain inner join would duplicate customers with several orders."
+      },
+      {
+        "question": "Can an anti-join match on several columns?",
+        "answer": "Yes — put every equality in the correlated predicate: `o.customer_id = c.id AND o.region = c.region`. Nulls in any compared column prevent a match, so composite keys with nullable parts need `IS NOT DISTINCT FROM` per column (Snowflake: `EQUAL_NULL`) if null-versus-null should count as matching."
+      },
+      {
+        "question": "Will the optimiser turn NOT EXISTS into a real anti-join?",
+        "answer": "On Snowflake, Postgres, BigQuery, and DuckDB, yes — the plan shows an anti-join (or equivalent) rather than a per-row subquery execution, provided the predicate is a straightforward equality correlation. Check the plan when the tables are large; exotic predicates can force slower strategies."
+      }
+    ],
+    "relatedArticles": [
+      "sql-join-types-anti-semi-joins-explained",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "anti-join",
+      "lateral-join"
+    ],
+    "relatedComparisons": [
+      "in-vs-exists-vs-join-anti-semi"
+    ],
+    "relatedHowto": [
+      "how-to-compare-two-tables-in-sql",
+      "how-to-detect-changed-rows-in-sql",
+      "how-to-deduplicate-rows-in-bigquery"
+    ],
+    "relatedErrors": [
+      "sql-not-in-null-returns-no-rows",
+      "sql-left-join-where-becomes-inner-join"
+    ],
+    "relatedCheatsheets": [
+      "sql-joins",
+      "sql-debugging-checklist"
+    ],
+    "keywords": [
+      "anti join sql not exists",
+      "not in null returns no rows",
+      "left join is null no match",
+      "customers never ordered sql",
+      "semi join vs anti join exists"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-recursive-cte-hierarchy-in-sql",
+    "title": "How to Traverse a Hierarchy with a Recursive CTE in SQL",
+    "task": "recursive cte hierarchy org chart depth path",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Use `WITH RECURSIVE`: an anchor query selects the roots, `UNION ALL`, and a recursive member joins children to the previous level while carrying `depth + 1` and a path string. Add a depth cap or visited-path check, because a cycle in the data otherwise recurses until the statement times out.",
+    "intro": "Org charts, category trees, and bills of materials share one shape: rows point at a parent, and the depth is not known when the query is written. A fixed number of self-joins only works for a fixed depth, so the standard tool is the recursive CTE — an anchor member that seeds the roots, then a recursive member that repeatedly joins the table to the rows produced by the previous round until a round produces nothing. The fixture is seven employees across three levels, rooted at Ada.",
+    "steps": [
+      {
+        "title": "Identify roots and the parent pointer",
+        "body": "Roots are rows whose `manager_id IS NULL` — or a chosen starting node for a subtree query. Confirm the pointer direction before writing anything: the recursive member joins `employees.manager_id = tree.id` to walk downward from parent to children; reversing it walks upward to ancestors, which is the right shape for 'chain of command for one employee' but wrong for a full tree."
+      },
+      {
+        "title": "Write the anchor, then the recursive member with UNION ALL",
+        "body": "The anchor selects roots with `depth = 0` and `path = name`. The recursive member selects children of the previous round's rows with `depth + 1` and the extended path. Join the two with `UNION ALL`: plain `UNION` deduplicates every round, which costs a sort or hash per level and can mask a cycle instead of surfacing it. Column types are fixed by the anchor, so cast the path to a wide string type there if names are long."
+      },
+      {
+        "title": "Carry depth and path as data, not decoration",
+        "body": "Depth drives indentation, level filters ('managers two levels down'), and the safety cap. The path string (`Ada > Cy > Gil`) is both a breadcrumb for reports and a depth-first sort key: ordering by path prints each subtree contiguously."
+      },
+      {
+        "title": "Bound the recursion before the data bounds it for you",
+        "body": "A cycle — A manages B, B manages A — makes the recursive member produce rows forever. Postgres has no default recursion limit, so the query runs until statement timeout; BigQuery caps recursive iterations (500 at the time of writing) and errors instead. Defence in depth: `WHERE depth < 20` as a hard cap, plus a visited check that refuses to revisit an id already in the path, which stops a cycle at the exact row that closes it."
+      },
+      {
+        "title": "Respect the recursive member's restrictions",
+        "body": "In most dialects the recursive member may reference the CTE only once and cannot aggregate, `DISTINCT`, or `LIMIT` over that reference. Compute rollups — headcount per manager, total BOM cost — in the outer query over the finished tree, or in a second CTE."
+      },
+      {
+        "title": "Know the dialect spellings: RECURSIVE keyword and CONNECT BY",
+        "body": "Postgres, BigQuery, and DuckDB require `WITH RECURSIVE`; Snowflake accepts `WITH RECURSIVE` and also offers Oracle-style `CONNECT BY PRIOR id = manager_id` with `LEVEL` and `SYS_CONNECT_BY_PATH`. The recursive CTE form is the portable one — write it once, and reserve `CONNECT BY` for Snowflake-only code that already uses it. String concatenation for the path also varies: `||` in Postgres, DuckDB, and Snowflake; `CONCAT` in BigQuery."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Org tree with depth and path, executed in DuckDB",
+        "code": "WITH RECURSIVE employees(id,name,manager_id) AS (VALUES\n  (1,'Ada',NULL),(2,'Ben',1),(3,'Cy',1),(4,'Dee',2),\n  (5,'Eli',2),(6,'Fay',3),(7,'Gil',3)),\ntree AS (\n  SELECT id, name, manager_id, 0 AS depth, name AS path\n  FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id, t.depth + 1,\n         t.path || ' > ' || e.name\n  FROM employees e JOIN tree t ON e.manager_id = t.id\n  WHERE t.depth < 20\n)\nSELECT id, name, depth, path FROM tree ORDER BY path;\n-- 1 Ada 0 Ada | 2 Ben 1 Ada > Ben | 4 Dee 2 Ada > Ben > Dee\n-- 5 Eli 2 Ada > Ben > Eli | 3 Cy 1 Ada > Cy\n-- 6 Fay 2 Ada > Cy > Fay | 7 Gil 2 Ada > Cy > Gil",
+        "explanation": "Executed in DuckDB; seven rows, three levels (depths 0–2). Ordering by the path string prints the tree depth-first. In BigQuery the concatenation becomes `CONCAT(t.path, ' > ', e.name)`; the rest is unchanged."
+      },
+      {
+        "language": "sql",
+        "title": "Cycle guard with a visited-id path",
+        "code": "WITH RECURSIVE tree AS (\n  SELECT id, name, manager_id, 0 AS depth,\n         '/' || id || '/' AS visited\n  FROM employees WHERE id = 1\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id, t.depth + 1,\n         t.visited || e.id || '/'\n  FROM employees e JOIN tree t ON e.manager_id = t.id\n  WHERE t.depth < 20\n    AND POSITION('/' || e.id || '/' IN t.visited) = 0\n)\nSELECT id, name, depth FROM tree ORDER BY depth;",
+        "explanation": "On cyclic data (Ada managed by Cy, Cy by Ben, Ben by Ada) this terminates after three rows instead of looping: the next step would revisit id 1, which the visited check rejects. Delimiters around ids prevent id 1 matching inside id 12."
+      }
+    ],
+    "pitfalls": [
+      "No depth cap and no cycle check: one bad parent pointer turns the query into a timeout on Postgres or an iteration-limit error on BigQuery.",
+      "Using `UNION` instead of `UNION ALL`, paying deduplication every round and potentially hiding the cycle that should have been reported.",
+      "Letting the anchor fix a narrow path type, so deeper levels truncate or error when the breadcrumb outgrows it — cast wide in the anchor.",
+      "Trying to aggregate inside the recursive member, which most dialects reject; rollups belong in the outer query.",
+      "Assuming output order: without `ORDER BY path` (or depth), rows arrive in round order at best and arbitrary order at worst."
+    ],
+    "faqs": [
+      {
+        "question": "When is a recursive CTE the wrong tool?",
+        "answer": "When depth is fixed and small — two known levels are clearer as two self-joins — or when the schema already stores a materialised path or closure table, making the traversal a plain filter. Recursion earns its keep when depth is genuinely unbounded: org charts, category trees, BOMs, and graph walks."
+      },
+      {
+        "question": "How does the recursion actually execute?",
+        "answer": "In rounds. The anchor produces the first working set; the recursive member runs against only the previous round's rows, not everything accumulated so far, and its output becomes the next working set. Execution stops when a round produces zero rows — which is why a cycle, whose rounds never empty, needs an explicit guard."
+      },
+      {
+        "question": "What stops infinite recursion on cyclic data?",
+        "answer": "Two guards together: a depth cap (`WHERE depth < 20`) that bounds damage, and a visited-path check that refuses to revisit a node already on the current path, stopping at the row that closes the cycle. Postgres 14+ `CYCLE` clause does the second declaratively; BigQuery's iteration cap only converts the hang into an error."
+      },
+      {
+        "question": "How are subtree rollups computed, like headcount per manager?",
+        "answer": "Finish the tree first, then aggregate outside the recursion: join the tree to itself on path prefix, or carry the root-to-node path and group by ancestor. Aggregates inside the recursive member are rejected by most dialects."
+      },
+      {
+        "question": "Does Snowflake need the RECURSIVE keyword?",
+        "answer": "Snowflake accepts `WITH RECURSIVE` and the same anchor/`UNION ALL`/recursive-member shape, so portable code includes the keyword — Postgres, BigQuery, and DuckDB require it. Snowflake also supports `CONNECT BY` with `LEVEL` and `SYS_CONNECT_BY_PATH` for hierarchies, but that form does not port."
+      },
+      {
+        "question": "How is one employee's chain of command queried?",
+        "answer": "Anchor on the employee instead of the roots and reverse the join: each round finds the manager of the previous round's row (`employees.id = tree.manager_id`) until `manager_id IS NULL`. Depth then counts distance upward, and the same cycle guards apply."
+      }
+    ],
+    "relatedArticles": [
+      "sql-cte-vs-subquery-vs-temp-table-snowflake",
+      "sql-patterns-that-show-up-in-interviews"
+    ],
+    "relatedGlossary": [
+      "lateral-join",
+      "scd"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-postgresql"
+    ],
+    "relatedHowto": [
+      "how-to-anti-join-in-sql",
+      "how-to-first-last-event-per-user-in-sql",
+      "how-to-compare-two-tables-in-sql"
+    ],
+    "relatedErrors": [
+      "airflow-dag-cycle-detected",
+      "sql-scalar-subquery-more-than-one-row"
+    ],
+    "relatedCheatsheets": [
+      "sql-interview-questions",
+      "sql-joins"
+    ],
+    "keywords": [
+      "recursive cte hierarchy sql",
+      "org chart query depth path",
+      "with recursive union all anchor",
+      "recursive cte cycle guard visited path",
+      "snowflake connect by vs recursive cte"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-first-last-event-per-user-in-sql",
+    "title": "How to Get the First and Last Event per User in SQL",
+    "task": "first last event per user row_number",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Rank events per user with `ROW_NUMBER()` in both directions and pick rank 1 each way, so every attribute comes from an actual event row. `MAX(event_ts)` with bare columns mixes rows, and `LAST_VALUE` over the default frame returns the current row, not the partition's last event.",
+    "intro": "First channel, last status, nth purchase — per-user event questions look like aggregation but are really row selection: the answer attributes must all come from the same event. `SELECT user_id, MAX(event_ts), status ... GROUP BY user_id` either errors (Postgres, BigQuery, Snowflake strict grouping) or, where bare columns are tolerated, pairs the maximum timestamp with an arbitrary row's status. The portable pattern ranks rows within each user and keeps rank 1 ascending for first and rank 1 descending for last. The fixture has two users whose first and last events differ in both channel and status, so any row-mixing is visible in the output.",
+    "steps": [
+      {
+        "title": "Define first and last with a total order, including ties",
+        "body": "Order by `event_ts` plus a unique tiebreaker such as `event_id`. Two events sharing a timestamp otherwise rank arbitrarily, and the 'first' channel can flip between runs or after a repartition. If ties are genuinely simultaneous, decide the business rule — lowest event id, highest priority channel — and encode it in the `ORDER BY` rather than inheriting whatever the optimiser returns."
+      },
+      {
+        "title": "Rank in both directions with ROW_NUMBER",
+        "body": "`ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_ts, event_id)` marks the first event `rn_first = 1`; the same window descending marks the last. One scan produces both rankings. `QUALIFY` (Snowflake, BigQuery, DuckDB) can filter a single ranking inline, but Postgres has no `QUALIFY`, so the CTE-plus-`WHERE` form is the portable spelling."
+      },
+      {
+        "title": "Collapse to one row per user without mixing attributes",
+        "body": "With both ranks computed, `MAX(CASE WHEN rn_first = 1 THEN channel END)` extracts the first event's channel and `MAX(CASE WHEN rn_last = 1 THEN status END)` the last event's status — each `CASE` is non-null on exactly one row, so the aggregate is a selector, not a mixer. Alternatively filter `WHERE rn_first = 1 OR rn_last = 1` and self-join or pivot the two rows when many attributes are needed."
+      },
+      {
+        "title": "Beware LAST_VALUE and its default frame",
+        "body": "`LAST_VALUE(status) OVER (PARTITION BY user_id ORDER BY event_ts)` uses the default frame `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, whose last row is the current row — so it repeats each row's own status, verified on the fixture. The partition's last value needs `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`. `FIRST_VALUE` escapes the trap only because the default frame starts at the partition's first row."
+      },
+      {
+        "title": "Use dialect shortcuts knowingly: DISTINCT ON and arg_max",
+        "body": "Postgres `SELECT DISTINCT ON (user_id) ... ORDER BY user_id, event_ts DESC` returns the last whole row per user in one clause; DuckDB supports `DISTINCT ON` too, and its `arg_max(status, event_ts)` / `arg_min(channel, event_ts)` aggregates pick the value at the extreme timestamp directly. BigQuery and Snowflake have neither `DISTINCT ON` nor `arg_max` — there, `ROW_NUMBER` with `QUALIFY` or the ranked CTE is the idiom. Shortcuts also hide tie behaviour, so check what they return on equal timestamps."
+      },
+      {
+        "title": "Extend to nth event and first/last within a window",
+        "body": "The nth event is `rn_first = n`; users with fewer events simply produce no row, so left-join back to the user list if they must appear with nulls. For first/last inside a period, filter events before ranking — ranking first and filtering after answers a different question. Keep the filter in the ranked CTE so both directions see the same population."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Ranked first/last per user, executed in DuckDB",
+        "code": "WITH events(user_id,event_ts,channel,status) AS (VALUES\n  (1,TIMESTAMP '2026-01-01 09:00','web','signup'),\n  (1,TIMESTAMP '2026-01-03 10:00','app','paid'),\n  (1,TIMESTAMP '2026-01-02 08:00','email','trial'),\n  (2,TIMESTAMP '2026-01-05 12:00','app','signup'),\n  (2,TIMESTAMP '2026-01-06 12:00','web','churned')),\nranked AS (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_ts) AS rn_first,\n    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_ts DESC) AS rn_last\n  FROM events)\nSELECT user_id,\n  MAX(CASE WHEN rn_first=1 THEN channel END) AS first_channel,\n  MAX(CASE WHEN rn_last=1 THEN status END) AS last_status,\n  MAX(CASE WHEN rn_last=1 THEN channel END) AS last_channel\nFROM ranked GROUP BY user_id ORDER BY user_id;\n-- 1 web paid app\n-- 2 app churned web",
+        "explanation": "Executed in DuckDB. User 1's first channel is `web` and last status `paid` with last channel `app` — all from real event rows, despite the fixture listing events out of chronological order."
+      },
+      {
+        "language": "sql",
+        "title": "The LAST_VALUE default-frame trap",
+        "code": "SELECT event_ts, status,\n  LAST_VALUE(status) OVER (\n    PARTITION BY user_id ORDER BY event_ts) AS default_frame,\n  LAST_VALUE(status) OVER (\n    PARTITION BY user_id ORDER BY event_ts\n    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n  ) AS whole_partition\nFROM events WHERE user_id = 1 ORDER BY event_ts;\n-- 2026-01-01 signup signup paid\n-- 2026-01-02 trial  trial  paid\n-- 2026-01-03 paid   paid   paid",
+        "explanation": "Executed in DuckDB. The default frame ends at the current row, so `LAST_VALUE` echoes each row's own status; only the explicit full-partition frame returns `paid` on every row. The same default applies in Postgres, BigQuery, and Snowflake window frames."
+      }
+    ],
+    "pitfalls": [
+      "Pairing `MAX(event_ts)` with bare attribute columns, which errors under strict `GROUP BY` or silently mixes attributes from different events where tolerated.",
+      "Using `LAST_VALUE` without an explicit frame, so the default frame returns the current row's value on every row.",
+      "Ranking on timestamp alone with no tiebreaker, making first/last nondeterministic whenever events share a timestamp.",
+      "Filtering to a period after ranking instead of before, answering 'first ever, if it fell in the period' rather than 'first in the period'.",
+      "Reaching for `DISTINCT ON` or `arg_max` in code that must also run on BigQuery or Snowflake, where neither exists."
+    ],
+    "faqs": [
+      {
+        "question": "Why not GROUP BY with MAX(event_ts) and the status column?",
+        "answer": "`MAX(event_ts)` is an aggregate over the group; `status` belongs to one specific row. Strict dialects (Postgres, BigQuery, Snowflake) reject the bare column unless it is grouped or aggregated, and engines that tolerate it pick an arbitrary row's status. Ranking selects the actual last row, so every attribute provably comes from that event."
+      },
+      {
+        "question": "FIRST_VALUE works but LAST_VALUE does not — why?",
+        "answer": "Both use the default frame `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` when the window has `ORDER BY`. The frame's first row is the partition's first row, so `FIRST_VALUE` looks correct; its last row is the current row, so `LAST_VALUE` echoes the current value. Add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` for the partition's true last value."
+      },
+      {
+        "question": "How are ties on the same timestamp handled?",
+        "answer": "Add a deterministic tiebreaker — event id, ingestion sequence, or a priority column — to every ranking `ORDER BY`. Without one, `ROW_NUMBER`, `DISTINCT ON`, and `arg_max` may each pick a different tied row, and the pick can change between runs. If ties should all be returned, use `RANK` and accept multiple first/last rows per user."
+      },
+      {
+        "question": "What is the Postgres idiom for last row per user?",
+        "answer": "`SELECT DISTINCT ON (user_id) * FROM events ORDER BY user_id, event_ts DESC, event_id DESC` — the `ORDER BY` must start with the `DISTINCT ON` columns, and the remaining keys decide which row wins. DuckDB supports the same syntax. BigQuery and Snowflake use `QUALIFY ROW_NUMBER() OVER (...) = 1` instead."
+      },
+      {
+        "question": "How is the nth event per user selected?",
+        "answer": "Rank ascending and filter `rn_first = n`. Users with fewer than n events produce no row; left-join the result to the full user list when they must appear with `NULL` attributes. For 'nth from the end', rank descending the same way."
+      },
+      {
+        "question": "Does arg_max handle ties and nulls safely?",
+        "answer": "DuckDB `arg_max(status, event_ts)` returns the status at the maximum timestamp; on tied timestamps the chosen row is unspecified, and rows with `NULL` timestamps need explicit handling. It is concise for exploration, but the ranked form makes tie and null rules visible, which is why production code usually prefers it."
+      }
+    ],
+    "relatedArticles": [
+      "sql-window-frames-rows-range-groups-exclude",
+      "snowflake-interview-sql-patterns-window-qualify-merge"
+    ],
+    "relatedGlossary": [
+      "qualify",
+      "deduplication"
+    ],
+    "relatedComparisons": [
+      "qualify-vs-subquery-vs-distinct-on"
+    ],
+    "relatedHowto": [
+      "how-to-top-n-per-group-in-sql",
+      "how-to-forward-fill-in-sql",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedErrors": [
+      "sql-column-must-appear-in-group-by",
+      "sql-window-function-not-allowed-in-where"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "sql-interview-questions"
+    ],
+    "keywords": [
+      "first last event per user sql",
+      "row_number partition by first last",
+      "last_value default frame trap",
+      "distinct on postgres latest row per group",
+      "arg_max arg_min duckdb"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-detect-changed-rows-in-sql",
+    "title": "How to Detect Changed Rows in SQL with LAG",
+    "task": "detect changed rows lag null-safe compare cdc-lite",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Compare each snapshot row with its predecessor using `LAG` per key, and test every tracked column with `IS DISTINCT FROM` so `NULL`-to-value transitions count as changes. Plain `<>` returns unknown against `NULL` and silently misses exactly those transitions. Keep the first row per key as the baseline.",
+    "intro": "Snapshot tables land daily; the question is which customers actually changed. Comparing consecutive snapshots with `LAG` turns a full history into a change feed — the CDC-lite pattern behind dbt snapshots and slowly changing dimensions. Two details decide correctness. First, the comparison must be null-safe: a credit limit moving from `NULL` to 500, or 1000 back to `NULL`, is a real change that `<>` cannot see because any comparison with `NULL` is unknown, and unknown rows fail the `WHERE`. The fixture has two customers, both changing only through null transitions.",
+    "steps": [
+      {
+        "title": "Order snapshots by key and snapshot time, with a tiebreaker",
+        "body": "`LAG` is meaningless without a total order: partition by the business key, order by snapshot date, and add a load sequence or timestamp tiebreaker if two snapshots can share a date. Duplicate snapshots for the same key and date — a rerun that appended instead of replacing — otherwise produce phantom changes as `LAG` compares a row with its own duplicate."
+      },
+      {
+        "title": "Pull every tracked column's previous value with LAG",
+        "body": "One `LAG` per tracked column, all over the same named window: `LAG(plan) OVER w`, `LAG(credit_limit) OVER w`, plus `LAG(snapshot_date) OVER w` to detect the baseline row."
+      },
+      {
+        "title": "Compare with IS DISTINCT FROM, never <>",
+        "body": "`credit_limit IS DISTINCT FROM prev_credit` is true for 500 versus `NULL` and for `NULL` versus 1000, false for equal values including `NULL` versus `NULL`. The `<>` version returns unknown in both transition cases, and the row disappears from the change feed without error — executed on the fixture, both customers' changes are null transitions, so `<>` would report no changes at all. Postgres, DuckDB, BigQuery, and Snowflake all support `IS DISTINCT FROM`; Snowflake also offers `NOT EQUAL_NULL(a, b)`."
+      },
+      {
+        "title": "Emit the baseline row per key explicitly",
+        "body": "The first snapshot has `prev_date IS NULL` and no change to compare, but downstream consumers need it as the starting state. `WHERE prev_date IS NULL OR <any column changed>` keeps it. Label it — a `change_type` of `baseline` versus `update` — so consumers can distinguish 'first seen' from 'changed', and so a genuinely new key appearing mid-history is visible rather than blended in."
+      },
+      {
+        "title": "Consider a row hash for wide snapshot tables",
+        "body": "With dozens of tracked columns, hashing them into one value (`MD5` over delimited, null-coalesced fields; Snowflake `HASH`; BigQuery `FARM_FINGERPRINT`) reduces the comparison to one `IS DISTINCT FROM`. The traps carry over from table comparison: a raw concatenation with a `NULL` field hashes to `NULL`, and undelimited fields collide. Coalesce each field to an impossible sentinel and delimit, and keep the column list generated from the schema so new columns join the hash automatically."
+      },
+      {
+        "title": "Decide what a missing snapshot means",
+        "body": "`LAG` compares against the previous row that exists, so a customer absent from February's snapshot and back in March compares March against January. If absence means deletion, that gap must be detected separately — compare key sets per snapshot date, or join against a date spine and flag missing keys as deletes. Change detection and delete detection are different checks; running only the first silently resurrects deleted keys."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "LAG change detection with null transitions, executed in DuckDB",
+        "code": "WITH snapshots(customer_id,snapshot_date,plan,credit_limit) AS (VALUES\n  (1,DATE '2026-01-01','free',NULL),\n  (1,DATE '2026-02-01','free',500),\n  (1,DATE '2026-03-01','free',500),\n  (2,DATE '2026-01-01','pro',1000),\n  (2,DATE '2026-02-01','pro',NULL)),\nwith_prev AS (\n  SELECT *,\n    LAG(plan) OVER w AS prev_plan,\n    LAG(credit_limit) OVER w AS prev_credit,\n    LAG(snapshot_date) OVER w AS prev_date\n  FROM snapshots\n  WINDOW w AS (PARTITION BY customer_id ORDER BY snapshot_date))\nSELECT customer_id, snapshot_date, plan, credit_limit\nFROM with_prev\nWHERE prev_date IS NULL\n   OR plan IS DISTINCT FROM prev_plan\n   OR credit_limit IS DISTINCT FROM prev_credit\nORDER BY customer_id, snapshot_date;\n-- 1 2026-01-01 free NULL   (baseline)\n-- 1 2026-02-01 free 500    (NULL -> 500)\n-- 2 2026-01-01 pro  1000   (baseline)\n-- 2 2026-02-01 pro  NULL   (1000 -> NULL)",
+        "explanation": "Executed in DuckDB. Customer 1's unchanged March snapshot is filtered out; both null transitions are caught. Replacing `IS DISTINCT FROM` with `<>` returns only the two baselines — both real changes vanish silently."
+      },
+      {
+        "language": "sql",
+        "title": "Why <> misses null transitions, and the hash variant",
+        "code": "SELECT 500 <> NULL AS neq_null_to_value,      -- NULL (unknown)\n       NULL <> 1000 AS neq_value_to_null,     -- NULL (unknown)\n       500 IS DISTINCT FROM NULL AS distinct_check;  -- true\n\n-- Wide-table variant: one hash, nulls coalesced to a sentinel\nSELECT customer_id, snapshot_date,\n  MD5(plan || '|' || COALESCE(CAST(credit_limit AS VARCHAR), '∅'))\n    AS row_hash\nFROM snapshots;",
+        "explanation": "Executed in DuckDB: both `<>` comparisons are unknown, so a `WHERE` on them drops the row. In the hash, coalescing `NULL` to a sentinel keeps the hash non-null and distinct from every real value; without it the whole concatenation — and hash — becomes `NULL`."
+      }
+    ],
+    "pitfalls": [
+      "Comparing with `<>` or `!=`, which returns unknown against `NULL` and silently drops null-to-value and value-to-null changes.",
+      "Dropping the baseline row per key, so the change feed has updates with no starting state and new keys are indistinguishable from changes.",
+      "Ordering `LAG` by snapshot date alone when duplicate or same-date snapshots exist, producing phantom changes between a row and its duplicate.",
+      "Hashing raw concatenations where a `NULL` field nulls the hash, or undelimited fields collide across column boundaries.",
+      "Ignoring keys missing from a snapshot: `LAG` compares across the gap, so deletions are never reported unless key sets are checked separately."
+    ],
+    "faqs": [
+      {
+        "question": "Why does <> miss changes involving NULL?",
+        "answer": "Any comparison with `NULL` using `=`, `<>`, or `!=` evaluates to unknown, and `WHERE` keeps only true rows. A credit limit moving `NULL` to 500 gives `500 <> NULL` = unknown, so the changed row is filtered out. `IS DISTINCT FROM` is the null-safe inequality: true when values differ or exactly one side is `NULL`."
+      },
+      {
+        "question": "Is IS DISTINCT FROM available in every dialect?",
+        "answer": "Yes for the major warehouses: Postgres, DuckDB, BigQuery, and Snowflake all support `IS DISTINCT FROM` / `IS NOT DISTINCT FROM`. Snowflake additionally provides `EQUAL_NULL(a, b)` and its negation. MySQL spells it `<=>` for the equality form. It is standard SQL, so portable code should prefer it over hand-rolled `COALESCE` comparisons."
+      },
+      {
+        "question": "How does this relate to dbt snapshots and SCD Type 2?",
+        "answer": "It is the same comparison dbt snapshots run: track columns, detect changes against the previous state, and close/open validity rows. Hand-written `LAG` detection suits one-off audits and change feeds; when the output is a maintained history table with `valid_from`/`valid_to`, a snapshot tool or merge pattern handles deletes, late arrivals, and idempotent reruns more safely."
+      },
+      {
+        "question": "Should the first snapshot per key be emitted?",
+        "answer": "Yes, labelled as baseline. Without it, consumers cannot reconstruct state, and a key first appearing mid-history looks like an update to a row that never existed. `LAG(snapshot_date) IS NULL` identifies it. If the feed is strictly 'changes after day one', filter baselines downstream where the choice is explicit."
+      },
+      {
+        "question": "When is a row hash better than column-by-column comparison?",
+        "answer": "When tracked columns number in the dozens and the list changes with schema evolution — one hash comparison stays readable, and generating the hash expression from the schema keeps new columns included. Coalesce nulls to a sentinel and delimit fields, or the hash inherits the null-poisoning and collision traps."
+      },
+      {
+        "question": "How are deleted keys detected between snapshots?",
+        "answer": "Separately from value changes: compare the key set of consecutive snapshots with an anti-join — keys in the earlier snapshot with no match in the later one are deletes. `LAG` alone cannot see them, because the deleted key simply has no next row. A complete CDC-lite feed runs both checks per snapshot pair."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshot-scd2-failure-modes-diagnosis-recovery",
+      "scd-type-1-2-3-6-choice-guide-warehouse"
+    ],
+    "relatedGlossary": [
+      "cdc",
+      "dbt-snapshots"
+    ],
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-compare-two-tables-in-sql",
+      "how-to-anti-join-in-sql",
+      "how-to-choose-snapshot-strategy-in-dbt"
+    ],
+    "relatedErrors": [
+      "sql-not-equal-drops-null-rows",
+      "dbt-snapshot-unique-key-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "cdc-debezium"
+    ],
+    "keywords": [
+      "detect changed rows sql lag",
+      "is distinct from null safe comparison",
+      "cdc lite snapshot change detection",
+      "lag previous row compare columns",
+      "row hash change detection md5"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-forward-fill-in-sql",
+    "title": "How to Forward-Fill Missing Values in SQL",
+    "task": "forward fill last value carried forward ignore nulls",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Forward-fill with `LAST_VALUE(price IGNORE NULLS) OVER (PARTITION BY symbol ORDER BY trade_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`: each `NULL` takes the most recent non-null value in its partition, and leading nulls stay `NULL`. Snowflake, BigQuery, and DuckDB support `IGNORE NULLS`; Postgres 18 and earlier needs the count-group workaround.",
+    "intro": "Prices, sensor readings, and account balances arrive with gaps, and downstream calculations usually want the last known value carried forward — LOCF, last observation carried forward. SQL expresses it as a window over each series: look back through the partition in time order and take the latest non-null value at or before the current row. Two details make or break it. The frame must end at the current row, or values leak backward from the future; and the partition must be the series key, or one symbol's price fills another's gap. Leading nulls — before the first observation — have nothing to carry and correctly stay `NULL`.",
+    "steps": [
+      {
+        "title": "Partition by series, order by time, end the frame at the current row",
+        "body": "The window is `PARTITION BY symbol ORDER BY trade_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. `ROWS` matters: the default `RANGE` frame includes peers with equal timestamps, which can pull a same-timestamp value from a sibling row. Add a tiebreaker to the `ORDER BY` if timestamps can repeat within a series."
+      },
+      {
+        "title": "Use LAST_VALUE with IGNORE NULLS where the dialect supports it",
+        "body": "`LAST_VALUE(close_price IGNORE NULLS)` over that frame returns the most recent non-null price — the current row's own value when present, the carried value when null. Snowflake, BigQuery, and DuckDB support `IGNORE NULLS` on `LAST_VALUE` (DuckDB places it inside the parentheses, as written here). Without `IGNORE NULLS`, `LAST_VALUE` over a frame ending at the current row just returns the current `NULL`."
+      },
+      {
+        "title": "On older Postgres, group by the running count of non-null values",
+        "body": "Postgres 18 and earlier has no `IGNORE NULLS` for window functions. The classic workaround: `COUNT(close_price) OVER (PARTITION BY symbol ORDER BY trade_date ROWS UNBOUNDED PRECEDING)` increments only on observed rows, so it labels each gap with the group of the last observation; then `MAX(close_price) OVER (PARTITION BY symbol, grp)` fills within the group. Leading nulls form group 0 with no observation and stay `NULL`. The same form runs on every dialect, including SQLite."
+      },
+      {
+        "title": "Keep the observed and filled values distinguishable",
+        "body": "Output both `close_price` and `close_price_filled`, plus ideally an `is_filled` flag (`close_price IS NULL AND filled IS NOT NULL`). Overwriting the source column destroys the evidence of which values were measured and which were carried — a distinction audits, backtests, and data-quality checks all need."
+      },
+      {
+        "title": "Fill on a complete spine, not only on existing rows",
+        "body": "Forward-fill repairs nulls in rows that exist; it does not invent rows for missing dates. If a symbol has no row at all for Tuesday, the filled series still jumps Monday to Wednesday. Generate a date spine per series, left-join observations onto it, then fill — the combination that produces a true daily series. Decide explicitly which of the two problems is being solved."
+      },
+      {
+        "title": "Verify boundaries: leading nulls, partition edges, future leakage",
+        "body": "Three checks on the fixture shape: a leading `NULL` stays `NULL` (nothing to carry), the second series never inherits the first series' last value (partition boundary), and no filled value equals a future observation (frame ends at current row). Each failure mode is silent and plausible-looking, so encode the fixture as a test wherever the fill feeds reporting."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "IGNORE NULLS forward-fill, executed in DuckDB",
+        "code": "WITH prices(symbol,trade_date,close_price) AS (VALUES\n  ('AAA',DATE '2026-01-01',NULL),('AAA',DATE '2026-01-02',10.0),\n  ('AAA',DATE '2026-01-03',NULL),('AAA',DATE '2026-01-04',NULL),\n  ('AAA',DATE '2026-01-05',12.0),\n  ('BBB',DATE '2026-01-01',7.0),('BBB',DATE '2026-01-02',NULL))\nSELECT symbol, trade_date, close_price,\n  LAST_VALUE(close_price IGNORE NULLS) OVER (\n    PARTITION BY symbol ORDER BY trade_date\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS filled\nFROM prices ORDER BY symbol, trade_date;\n-- AAA 2026-01-01 NULL NULL   (leading gap stays NULL)\n-- AAA 2026-01-02 10.0 10.0\n-- AAA 2026-01-03 NULL 10.0\n-- AAA 2026-01-04 NULL 10.0\n-- AAA 2026-01-05 12.0 12.0\n-- BBB 2026-01-01 7.0  7.0\n-- BBB 2026-01-02 NULL 7.0    (filled from BBB, not AAA)",
+        "explanation": "Executed in DuckDB. AAA's leading null stays null, its mid-series gap carries 10.0, and BBB fills from its own 7.0 — partition boundaries hold. Snowflake and BigQuery accept the same `IGNORE NULLS` form."
+      },
+      {
+        "language": "sql",
+        "title": "Count-group workaround for Postgres without IGNORE NULLS",
+        "code": "WITH grouped AS (\n  SELECT *,\n    COUNT(close_price) OVER (\n      PARTITION BY symbol ORDER BY trade_date\n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS grp\n  FROM prices)\nSELECT symbol, trade_date, close_price,\n  MAX(close_price) OVER (PARTITION BY symbol, grp) AS filled\nFROM grouped ORDER BY symbol, trade_date;",
+        "explanation": "Executed in DuckDB with identical results on the fixture. `COUNT(close_price)` counts only non-null observations, so each gap shares the group number of the last observed row, and `MAX` within the group returns that observation. This is the portable form for Postgres versions without `IGNORE NULLS` and for SQLite."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting `IGNORE NULLS`, so `LAST_VALUE` over a frame ending at the current row returns the current `NULL` and nothing is filled.",
+      "Ending the frame at `UNBOUNDED FOLLOWING`, which fills gaps with the series' final value — future leakage that backtests will happily exploit.",
+      "Omitting the partition, carrying the previous series' last value across the boundary into the next symbol, account, or sensor.",
+      "Filling over sparse rows without a date spine, leaving missing dates absent while believing the series is daily and complete.",
+      "Overwriting the observed column with filled values, erasing which points were measured and how stale each carried value is."
+    ],
+    "faqs": [
+      {
+        "question": "Which dialects support IGNORE NULLS on LAST_VALUE?",
+        "answer": "Snowflake, BigQuery, and DuckDB do, with the keyword inside the function parentheses: `LAST_VALUE(x IGNORE NULLS)`. On Postgres 18 and earlier it is a syntax error, so use the count-group workaround and check `SELECT version()` before assuming support — the failure is at parse time, not silently wrong results."
+      },
+      {
+        "question": "Why do leading NULLs stay NULL after forward-fill?",
+        "answer": "There is no earlier observation to carry forward, so the frame contains only nulls and `LAST_VALUE ... IGNORE NULLS` returns `NULL`. That is correct behaviour: filling a leading gap requires a different decision — backward-fill from the first observation, a default, or dropping the rows — each of which should be explicit rather than a side effect."
+      },
+      {
+        "question": "How is backward-fill written?",
+        "answer": "Mirror the frame: `FIRST_VALUE(x IGNORE NULLS) OVER (PARTITION BY symbol ORDER BY trade_date ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING)` takes the next observed value. Backward-fill uses future information, so it suits reference data and dimension attributes, not prices or features feeding a model evaluated on the past."
+      },
+      {
+        "question": "Forward-fill or interpolation?",
+        "answer": "Forward-fill asserts the value held until it changed — right for prices, balances, plan tiers, and status. Interpolation asserts smooth movement between observations — right for some sensor and environmental series, wrong for anything step-shaped. The choice is a modelling decision; SQL can express both, but the filled column should be named for the method used."
+      },
+      {
+        "question": "How are missing dates handled, not just NULL values?",
+        "answer": "Generate a spine — one row per series per date — left-join the observations, then forward-fill the joined result. Without the spine, absent dates stay absent and window calculations over 'previous row' silently span multi-day gaps. BigQuery `GENERATE_DATE_ARRAY`, Postgres `generate_series`, and DuckDB `range`/`unnest` all build the spine."
+      },
+      {
+        "question": "Can fill age be capped so stale values expire?",
+        "answer": "Yes: also carry the date of the last observation (the same `LAST_VALUE ... IGNORE NULLS` over a case expression that yields the date only on observed rows), then null the filled value when `trade_date - last_observed_date` exceeds the allowed staleness. Uncapped fill turns a dead feed into a flat, confident-looking series."
+      }
+    ],
+    "relatedArticles": [
+      "sql-window-frames-rows-range-groups-exclude",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "qualify",
+      "incremental-model"
+    ],
+    "relatedComparisons": [
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-first-last-event-per-user-in-sql",
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedErrors": [
+      "sql-count-column-avg-null-denominator",
+      "sql-not-equal-drops-null-rows"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "sql-cross-dialect-function-translator"
+    ],
+    "keywords": [
+      "forward fill sql last value carried forward",
+      "last_value ignore nulls window frame",
+      "postgres forward fill count group workaround",
+      "locf sql missing values time series",
+      "fill null with previous value partition"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-safe-cast-quarantine-in-sql",
+    "title": "How to Safe-Cast Dirty Strings and Quarantine Failures in SQL",
+    "task": "safe cast dirty strings quarantine failures try_cast",
+    "platform": "sql",
+    "category": "how-to",
+    "shortAnswer": "Parse with the dialect's safe cast — `TRY_CAST` in Snowflake and DuckDB, `SAFE_CAST` in BigQuery, a regex-guarded `CASE` in Postgres — then split rows by verdict: parsed values to the clean table, failures to a quarantine table with the raw text and a reason. A safe cast alone turns bad data into silent `NULL`s.",
+    "intro": "Ingested text columns contain `'10.50'`, `'n/a'`, empty strings, and the occasional `'1,234.50'`. A hard `CAST` fails the whole load on the first bad value; a safe cast loads everything and quietly converts failures to `NULL`, indistinguishable from genuinely missing data. Production ingestion needs the third option: parse defensively, classify every row, land clean rows in the target, and quarantine failures with the raw value and a reason code so they can be fixed and replayed. The fixture's seven amounts cover the usual suspects, including a locale decimal comma that must not be guessed at.",
+    "steps": [
+      {
+        "title": "Normalise blanks before casting, and keep them distinct from missing",
+        "body": "`NULLIF(TRIM(amount_text), '')` turns empty and whitespace-only strings into `NULL` before the cast, so blanks get their own verdict instead of masquerading as parse failures. Keep three states separate throughout: source `NULL` (missing), blank string (present but empty), and non-blank unparseable text. Collapsing them destroys the diagnostic value of the quarantine table."
+      },
+      {
+        "title": "Use the dialect's safe cast, knowing Postgres has none",
+        "body": "Snowflake and DuckDB: `TRY_CAST(x AS DECIMAL(12,2))`, with Snowflake also offering `TRY_TO_NUMBER` and `TRY_TO_DATE` with format masks. BigQuery: `SAFE_CAST(x AS NUMERIC)`. Postgres has no `TRY_CAST` — guard with a pattern first, `CASE WHEN amount_text ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN CAST(amount_text AS NUMERIC) END`, or validate with `pg_input_is_valid` on Postgres 16+. SQLite casts leniently and truncates junk, so it needs the regex guard too."
+      },
+      {
+        "title": "Classify every row with a verdict, not just a value",
+        "body": "A `CASE` over the raw text and parsed value assigns `ok`, `missing`, `blank`, or `unparseable`. The verdict is what makes quarantine possible: without it, a `NULL` amount could mean any of the three failure states. Extend the taxonomy as new failure shapes appear — currency symbols, percent signs, scientific notation — each with its own reason code rather than one undifferentiated reject bucket."
+      },
+      {
+        "title": "Split clean and quarantined rows in one pass",
+        "body": "Clean rows (`verdict = 'ok'`, plus `missing`/`blank` if the target allows null amounts) go to the typed table; failures go to quarantine with the full raw row, verdict, source file or batch id, and load timestamp. Writing both from the same parsed CTE guarantees every input row lands exactly once — reconcile counts: input = clean + quarantined, every run, or the split has a leak."
+      },
+      {
+        "title": "Refuse to guess locale formats",
+        "body": "`'1,234.50'` (thousands separator) and `'12,50'` (decimal comma) both fail the fixture's cast, correctly. Stripping commas would parse the first and corrupt the second into 1250. If a source genuinely uses a locale format, parse it with an explicit format mask — Snowflake `TRY_TO_NUMBER(x, '999G999D99')` with the right session parameters, or a documented replace step scoped to that source — never a global comma strip applied to every feed."
+      },
+      {
+        "title": "Replay quarantine after fixing the cause",
+        "body": "Quarantine is a queue, not a graveyard: when the source fixes its export or the parser learns a new format, re-run the same parse over quarantined rows and move successes to the target, keeping the original verdict history. Track quarantine rate per batch and alert on movement — a jump from 0.1% to 5% unparseable usually means the upstream format changed, and the clean table is silently missing a slice of reality."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Safe-cast with verdicts, executed in DuckDB",
+        "code": "WITH raw(id,amount_text) AS (VALUES\n  (1,'10.50'),(2,'n/a'),(3,''),(4,NULL),\n  (5,' 42 '),(6,'1,234.50'),(7,'12,50')),\nparsed AS (\n  SELECT id, amount_text,\n    TRY_CAST(NULLIF(TRIM(amount_text),'') AS DECIMAL(12,2)) AS amount\n  FROM raw)\nSELECT id, amount_text, amount,\n  CASE WHEN amount_text IS NULL THEN 'missing'\n       WHEN TRIM(amount_text) = '' THEN 'blank'\n       WHEN amount IS NULL THEN 'unparseable'\n       ELSE 'ok' END AS verdict\nFROM parsed ORDER BY id;\n-- 1 '10.50'    10.50 ok\n-- 2 'n/a'      NULL  unparseable\n-- 3 ''         NULL  blank\n-- 4 NULL       NULL  missing\n-- 5 ' 42 '     42.00 ok\n-- 6 '1,234.50' NULL  unparseable\n-- 7 '12,50'    NULL  unparseable",
+        "explanation": "Executed in DuckDB. Three distinct null-producing states get three verdicts, surrounding whitespace parses fine, and both comma formats are quarantined rather than guessed. BigQuery spells the cast `SAFE_CAST(... AS NUMERIC)`; Snowflake `TRY_CAST` behaves the same."
+      },
+      {
+        "language": "sql",
+        "title": "Postgres regex-guarded cast and the quarantine split",
+        "code": "-- Postgres has no TRY_CAST: validate, then cast\nSELECT id, amount_text,\n  CASE WHEN TRIM(amount_text) ~ '^-?[0-9]+(\\.[0-9]+)?$'\n       THEN CAST(TRIM(amount_text) AS NUMERIC(12,2)) END AS amount\nFROM raw;\n\n-- One parsed CTE feeding both destinations:\n-- INSERT INTO clean_amounts  SELECT ... FROM parsed WHERE verdict='ok';\n-- INSERT INTO quarantine     SELECT ..., verdict, CURRENT_TIMESTAMP\n--                            FROM parsed WHERE verdict <> 'ok';",
+        "explanation": "The regex admits an optional sign, digits, and an optional fractional part — nothing else reaches the cast, so it cannot throw. Tighten or widen the pattern per column (integers, dates) rather than sharing one permissive pattern everywhere."
+      }
+    ],
+    "pitfalls": [
+      "Using a safe cast with no verdict, so unparseable values become `NULL` indistinguishable from genuinely missing data and vanish from every report.",
+      "Treating empty string as a parse failure or as zero: blank, missing, and unparseable are different states with different fixes.",
+      "Stripping commas or currency symbols globally, which parses thousands separators by corrupting decimal-comma locales into values a hundred times too large.",
+      "Quarantining without batch context or raw payload, leaving rows that cannot be replayed once the parser or source is fixed.",
+      "Never reconciling input = clean + quarantined, so a leak in the split silently drops rows from both tables."
+    ],
+    "faqs": [
+      {
+        "question": "TRY_CAST, SAFE_CAST, or a regex guard — which per dialect?",
+        "answer": "Snowflake and DuckDB use `TRY_CAST` (Snowflake adds `TRY_TO_NUMBER`/`TRY_TO_DATE` with format masks). BigQuery uses `SAFE_CAST`. Postgres has neither: guard with a regex `CASE`, or `pg_input_is_valid` on Postgres 16+. All return `NULL` on failure, which is exactly why the verdict classification must accompany them."
+      },
+      {
+        "question": "Why not just let CAST fail the load?",
+        "answer": "Fail-fast is right when bad data means the batch is untrustworthy as a whole. It is wrong when 99.9% of rows are clean and the business needs them today: one `'n/a'` then blocks everything, repeatedly, until someone hand-edits source data. Quarantine loads the clean majority, isolates the failures with reasons, and keeps the failure rate measurable."
+      },
+      {
+        "question": "How are dates safe-cast the same way?",
+        "answer": "Same shape, format mask explicit: Snowflake `TRY_TO_DATE(x, 'YYYY-MM-DD')`, BigQuery `SAFE_CAST` or `SAFE.PARSE_DATE('%Y-%m-%d', x)`, DuckDB `TRY_CAST` or `try_strptime`, Postgres a regex shape check plus `TO_DATE`. Ambiguous formats like `01/02/2026` must be pinned to one interpretation per source, never inferred per row."
+      },
+      {
+        "question": "What belongs in the quarantine table?",
+        "answer": "The full raw row exactly as received, the verdict/reason code, the column that failed, source and batch identifiers, and the load timestamp. Enough to replay the row through a fixed parser and to answer 'which feed sent this, when, and how often' without re-reading source files."
+      },
+      {
+        "question": "Should blank and missing rows be quarantined too?",
+        "answer": "Only if the target requires a value. If the amount is legitimately optional, `missing` and `blank` rows load with `NULL` and their verdict recorded in a quality column; `unparseable` always quarantines, because a value was present and could not be read. The decision belongs in the column contract, not in the parser."
+      },
+      {
+        "question": "How is quarantine kept from becoming a silent data loss?",
+        "answer": "Reconcile counts every run (input = clean + quarantined), alert on quarantine-rate movement per source, and replay after fixes. A quarantine table nobody monitors is just a slower way to lose data; the rate trend is the early warning that an upstream format changed."
+      }
+    ],
+    "relatedArticles": [
+      "data-quarantine-pattern-runbook-snowflake-dbt",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "data-quality",
+      "reconciliation"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-sqlite"
+    ],
+    "relatedHowto": [
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-data-quality-checks-in-bigquery",
+      "how-to-compare-two-tables-in-sql"
+    ],
+    "relatedErrors": [
+      "sql-cast-fails-bad-value",
+      "snowflake-null-result-in-non-nullable-column"
+    ],
+    "relatedCheatsheets": [
+      "data-quality-testing",
+      "sql-debugging-checklist"
+    ],
+    "keywords": [
+      "try_cast safe_cast quarantine sql",
+      "safe cast dirty strings postgres regex",
+      "quarantine table unparseable rows reason",
+      "snowflake try_to_number bigquery safe_cast",
+      "blank vs null vs unparseable ingestion"
+    ],
+    "lastUpdated": "2026-12-27"
+  }
+]

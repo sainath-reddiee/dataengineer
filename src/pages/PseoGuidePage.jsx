@@ -32,7 +32,7 @@ import { useStoryLite } from '@/hooks/useStoryLite';
 //            nothing sticky/floating, no clamped/ellipsised text)
 // Shared hybrid components did not exist yet when this was built, so these
 // are implemented inline with Tailwind semantic tokens (paper/ink/rust).
-const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino', 'kafka', 'postgres', 'duckdb-batch4', 'spark-batch4', 'trino-batch4'];
+const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino', 'kafka', 'postgres', 'sql', 'duckdb-batch4', 'spark-batch4', 'trino-batch4'];
 
 async function loadGuides(kind) {
   // Chunk failures PROPAGATE: swallowing them as [] made a stale-deploy
@@ -65,7 +65,7 @@ const PLATFORM_ALIASES = {
 const PLATFORM_LABELS = {
   snowflake: 'Snowflake', dbt: 'dbt', bigquery: 'BigQuery', databricks: 'Databricks',
   airflow: 'Airflow', duckdb: 'DuckDB', spark: 'Spark', 'spark-sql': 'Spark SQL',
-  trino: 'Trino', kafka: 'Kafka', postgres: 'Postgres', python: 'Python',
+  trino: 'Trino', kafka: 'Kafka', postgres: 'Postgres', sql: 'SQL', python: 'Python',
   'delta lake / databricks': 'Delta Lake / Databricks',
   'databricks / spark': 'Databricks / Spark',
 };

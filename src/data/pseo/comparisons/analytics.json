@@ -3851,5 +3851,165 @@
         "url": "https://docs.getdbt.com/docs/build/measures"
       }
     ]
+  },
+  {
+    "id": "count-distinct-vs-approx-count-distinct",
+    "slug": "count-distinct-vs-approx-count-distinct",
+    "toolA": "Exact count",
+    "toolB": "Approx count",
+    "category": "analytics",
+    "winner": "Exact COUNT(DISTINCT) wins wherever the number must reconcile, bill, or gate a release; APPROX_COUNT_DISTINCT wins for high-cardinality dashboard metrics where a small documented error is acceptable and memory or latency binds.",
+    "shortVerdict": "COUNT(DISTINCT user_id) remembers every distinct value, directly or through hashing and shuffling, so cost grows with cardinality and large groups can spill or fail. APPROX_COUNT_DISTINCT feeds values into a HyperLogLog sketch of fixed small size and returns an estimate: Snowflake documents an average relative error of about 1.6 percent for its implementation, and BigQuery documents a statistical estimate with better performance on very large input, without publishing a single precision figure for the one-shot function. The choice is therefore a contract decision before a performance decision: exactness where money, reconciliation, or tests depend on the number, approximation where trend and magnitude carry the decision.",
+    "intro": "## What exact counting costs\n\nAn exact distinct count must distinguish every value from every other value. Engines hash or sort the input, shuffle distinct values across workers in distributed systems, and hold state that grows with the number of distinct values per group. A daily active users metric over billions of events, grouped by country and platform, multiplies that state by group count. Symptoms arrive as spilling, long-running aggregation stages, memory errors on the largest group, and dashboard queries that time out during peak traffic exactly when the metric matters. Exact counting also has quiet semantics worth stating: COUNT(DISTINCT x) ignores NULL values, counts each distinct non-null value once per group, and returns an integer that other systems can reconcile against. Those properties make the exact form the correct default for finance, billing, inventory, regulatory reporting, data-quality gates, and any test asserting equality between two counts.\n\n## What the sketch trades away\n\nHyperLogLog hashes each value, uses part of the hash to choose a register, and records the longest run of leading zeros seen in the remainder. Rare long runs imply many distinct values, and combining registers yields a cardinality estimate from a fixed-size sketch, independent of how many distinct values passed through. Duplicates change nothing, which is the point. Snowflake documents APPROX_COUNT_DISTINCT, also exposed through HLL functions, with an average relative error of about 1.6 percent; an exact count of one million therefore typically estimates within roughly sixteen thousand of the truth, with individual results sometimes further away because an average error is not a bound. BigQuery documents APPROX_COUNT_DISTINCT as a statistical estimate that performs better on very large input and does not let the one-shot function specify precision; the HLL_COUNT functions expose sketches with configurable precision for stored, mergeable rollups. DuckDB provides approx_count_distinct using HyperLogLog. PostgreSQL has no built-in approximate distinct count in core; extensions provide HyperLogLog types where approximation is required. Error figures belong to specific implementations and settings, so a percentage quoted for one engine must not be transferred to another.\n\n## Mergeability is the structural advantage\n\nSketches merge: the union of two HyperLogLog sketches estimates the distinct count of the combined input, without rescanning raw events. Daily sketches therefore roll into weekly and monthly unique counts, and per-region sketches roll into a global estimate. Exact daily counts cannot roll up at all, because a user active on three days appears in three daily counts and summing them overstates monthly uniques; exact rollups require distinct counting over the whole period or storing the distinct values themselves. This asymmetry changes modelling economics for product analytics: a small sketch per day and segment supports arbitrary range uniques at query time, while exact architecture pays a full scan or a large distinct-value table for every range. The sketch must be stored, though. The one-shot APPROX_COUNT_DISTINCT result is a number, and numbers do not merge; Snowflake HLL state functions and BigQuery HLL_COUNT.INIT, MERGE, and EXTRACT exist precisely to persist and combine sketches. Intersection estimates derived by inclusion-exclusion amplify relative error when overlap is small, so cohort overlap questions need exact counting or a different sketch design.\n\n## Where approximation breaks trust\n\nApproximate counts must never feed invoices, payouts, quota enforcement, reconciliation tie-outs, or equality tests, because an estimate that differs from a counterpart system by one percent reads as a defect even when the function behaved as documented. Small cardinalities deserve exact counting as well: the absolute saving is negligible, relative error can dominate a small segment, and stakeholders notice a segment reporting more uniques than total events. Ratios built from two estimates, such as conversion rate from approximate uniques in numerator and denominator, carry compounded uncertainty that dashboards rarely display. Labelling matters operationally: metric names, dashboard footnotes, and semantic-layer descriptions should carry the word approximate, so a later reader does not reconcile an estimate against an exact source and open an incident. Backfills and restatements also behave differently: an exact recount reproduces the same number, while sketch estimates depend on implementation and precision settings, so changing precision mid-series creates a visible step that mimics a product change.\n\n## Precision settings and series stability\n\nSketch precision is a configuration choice with reporting consequences. Higher precision stores more registers, narrows the error distribution, and costs more memory per group, while lower precision does the opposite. BigQuery exposes that dial through HLL_COUNT sketch precision; the one-shot APPROX_COUNT_DISTINCT function deliberately hides it. Snowflake fixes the behaviour behind its documented average error. A metric series therefore needs the engine, function, and precision recorded beside the definition, because migrating a dashboard from exact counting to approximation, or between engines with different defaults, shifts reported uniques by roughly the error magnitude in a single step. Stakeholders read that step as product movement unless the change is annotated, backfilled consistently, or dual-run during transition. Dual-running exact and approximate forms for a representative window also measures realised error on actual cardinality and skew, which outranks any documented average when the decision to switch is reviewed.\n\n## Cost honesty\n\nApproximation reduces aggregation state and shuffle, not necessarily bytes scanned. Columnar warehouses still read the counted column, so on-demand scan billing may barely move while slot time, memory, and failure rates improve substantially. The honest claim is bounded memory and predictable latency at high cardinality, plus mergeable rollups. Where cardinality is modest, exact counting costs little and approximation buys nothing except an error term. Where a single group holds hundreds of millions of distinct values and the consumer is a trend dashboard, exact counting buys precision nobody acts on at the price of timeouts everybody notices.",
+    "features": [
+      {
+        "name": "Result contract",
+        "toolAValue": "Exact integer, reproducible and reconcilable against other systems.",
+        "toolBValue": "Statistical estimate; Snowflake documents about 1.6 percent average relative error.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Memory and shuffle",
+        "toolAValue": "State grows with distinct values per group; large groups spill or fail.",
+        "toolBValue": "Fixed-size HyperLogLog sketch per group, independent of cardinality.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Latency at high cardinality",
+        "toolAValue": "Aggregation stage dominates; timeouts concentrate on the largest groups.",
+        "toolBValue": "Predictable aggregation cost; scan cost of the column remains.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Rollup across days or segments",
+        "toolAValue": "Daily counts cannot sum into monthly uniques; full-period recount required.",
+        "toolBValue": "Stored sketches merge into range and segment unions without rescanning.",
+        "winner": "toolB"
+      },
+      {
+        "name": "NULL handling",
+        "toolAValue": "COUNT(DISTINCT x) ignores NULL values in standard aggregate semantics.",
+        "toolBValue": "Approximate forms likewise estimate distinct non-null values; verify per engine.",
+        "winner": "tie"
+      },
+      {
+        "name": "Engine support",
+        "toolAValue": "Universal across Snowflake, BigQuery, DuckDB, and PostgreSQL.",
+        "toolBValue": "Native in Snowflake, BigQuery, and DuckDB; PostgreSQL core needs an extension.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Small cardinalities",
+        "toolAValue": "Cheap and exact; the correct choice for small segments.",
+        "toolBValue": "Relative error can dominate; savings are negligible.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Billing and reconciliation fitness",
+        "toolAValue": "Suitable for invoices, tie-outs, quota, and equality tests.",
+        "toolBValue": "Unsuitable; documented error reads as a defect against exact counterparts.",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Exact, reproducible integer that reconciles against source systems and tests",
+        "Universal support, including PostgreSQL core, with no extension or precision settings",
+        "Correct at small cardinality where approximation error would dominate",
+        "Safe input to billing, quota, regulatory, and data-quality gate logic"
+      ],
+      "toolB": [
+        "Bounded memory per group regardless of distinct-value count",
+        "Predictable latency for high-cardinality dashboard metrics",
+        "Stored HyperLogLog sketches merge across days and segments for range uniques",
+        "Documented error in Snowflake at about 1.6 percent average relative error"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Aggregation state grows with cardinality and group count, causing spill and failures",
+        "Daily exact counts cannot roll into weekly or monthly uniques",
+        "Shuffle of distinct values dominates cost on distributed engines",
+        "Timeouts concentrate on the largest, most-watched segments"
+      ],
+      "toolB": [
+        "Estimate must never feed billing, reconciliation, or equality assertions",
+        "One-shot function result cannot merge; sketch state must be stored deliberately",
+        "Precision and error figures differ by engine and must not be transferred",
+        "Unlabelled estimates trigger false incidents when compared with exact sources"
+      ]
+    },
+    "finalVerdict": "The contract decides. Numbers that reconcile, bill, enforce, or gate stay exact at any cardinality, with architecture changes absorbing the cost. Numbers that inform trend and magnitude decisions at high cardinality move to approximation, labelled as estimates, with sketches stored wherever rollups matter.\n\n| Situation | Choose | Reason |\n| --- | --- | --- |\n| Billing, payouts, quota, regulatory counts | Exact count | Estimate error is a financial defect |\n| Reconciliation tie-outs and equality tests | Exact count | Counterpart systems hold exact values |\n| Daily, weekly, monthly unique users on dashboards | Approx count with stored sketches | Mergeable rollups, bounded memory |\n| Small segments or modest cardinality | Exact count | Approximation saves nothing and adds error |\n| Single huge group timing out in BI | Approx count | Predictable latency, documented error |\n| Cohort overlap and intersection sizes | Exact count | Inclusion-exclusion amplifies sketch error |\n\nChoose exact COUNT(DISTINCT) if any downstream consumer compares the number for equality, charges money against it, or reports it to a regulator. Choose APPROX_COUNT_DISTINCT if cardinality drives memory or latency failures and consumers act on trend rather than exact value, and store HyperLogLog sketch state instead of the one-shot number wherever daily-to-monthly rollups are required. Name the metric as approximate in the semantic layer and dashboard, and keep precision settings stable across a series so restatements do not manufacture trends.",
+    "faqs": [
+      {
+        "question": "How accurate is APPROX_COUNT_DISTINCT?",
+        "answer": "Accuracy is implementation-specific. Snowflake documents an average relative error of about 1.6 percent for its HyperLogLog implementation, and an average is not a worst-case bound. BigQuery documents a statistical estimate without a single published precision for the one-shot function, while HLL_COUNT sketches expose configurable precision. Percentages from one engine must not be quoted for another."
+      },
+      {
+        "question": "Can daily approximate counts sum into a monthly count?",
+        "answer": "No. Summing daily numbers double-counts values active on multiple days, exactly as summing exact daily counts does. Stored HyperLogLog sketches merge instead: daily sketch state combines into a weekly or monthly estimate without rescanning events. The one-shot APPROX_COUNT_DISTINCT result is only a number and cannot merge, so rollup designs store sketch state."
+      },
+      {
+        "question": "Does approximation reduce warehouse scan cost?",
+        "answer": "Aggregation state, shuffle, and failure rates improve, but the counted column is still scanned in columnar engines, so bytes-billed charges may barely move. The dependable gains are bounded memory, predictable latency at high cardinality, and mergeable rollups. Scan reduction requires partitioning, clustering, or pre-aggregation, not a different counting function."
+      },
+      {
+        "question": "When is exact counting mandatory despite the cost?",
+        "answer": "Billing, payouts, quota enforcement, regulatory reporting, reconciliation tie-outs, and equality tests all require exact values, because an estimate differing from a counterpart system reads as a defect. Architecture absorbs the cost through pre-aggregation, distinct-value tables, or scheduled exact rollups rather than weakening the contract."
+      },
+      {
+        "question": "Does PostgreSQL support approximate distinct counts?",
+        "answer": "PostgreSQL core has no built-in approximate distinct-count aggregate comparable to Snowflake, BigQuery, or DuckDB. HyperLogLog extensions provide sketch types where approximation is required, with their own storage and merge semantics. Exact COUNT(DISTINCT) remains the core-supported option, backed by indexes and parallel aggregation where available."
+      },
+      {
+        "question": "How should approximate metrics be labelled?",
+        "answer": "Metric names, semantic-layer descriptions, and dashboard footnotes should carry the word approximate, together with the engine and any precision setting. Labelling prevents later reconciliation against exact sources, explains small movements between restatements, and keeps precision changes from masquerading as product trends when settings change mid-series."
+      },
+      {
+        "question": "Are NULL values counted by either form?",
+        "answer": "COUNT(DISTINCT x) ignores NULL values under standard aggregate semantics, so null keys never inflate an exact unique count. Approximate implementations likewise estimate distinct non-null values in the engines covered here, but the behaviour belongs on the verification list when porting a metric, alongside type handling for the counted column."
+      }
+    ],
+    "relatedComparisons": [
+      "in-vs-exists-vs-join-anti-semi",
+      "snowflake-vs-bigquery",
+      "duckdb-vs-sqlite"
+    ],
+    "relatedTerms": [
+      "grain",
+      "deduplication",
+      "reconciliation",
+      "data-quality"
+    ],
+    "relatedHowto": [
+      "how-to-use-approximate-aggregations-in-trino",
+      "how-to-deduplicate-rows-in-bigquery",
+      "how-to-deduplicate-rows-in-duckdb"
+    ],
+    "relatedArticles": [
+      "cardinality-data-modeling",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics",
+      "semantic-layer-fanout-metrics-double-count-prevention"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against Snowflake, BigQuery, and DuckDB documentation on approximate aggregation and HyperLogLog functions.",
+    "sources": [
+      {
+        "title": "APPROX_COUNT_DISTINCT — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/functions/approx_count_distinct"
+      },
+      {
+        "title": "Approximate aggregate functions — BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs/reference/standard-sql/approximate_aggregate_functions"
+      },
+      {
+        "title": "Aggregate functions — DuckDB documentation",
+        "url": "https://www.duckdb.org/docs/1.3/sql/functions/aggregates"
+      },
+      {
+        "title": "Aggregate functions — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+      }
+    ]
   }
 ]
