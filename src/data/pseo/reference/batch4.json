@@ -9268,7 +9268,7 @@
     "task": "pivot-lateral-view-explode",
     "platform": "spark-sql",
     "category": "reference",
-    "shortAnswer": "Spark SQL PIVOT rotates rows into columns with static category lists, LATERAL VIEW explode expands arrays and maps into rows, and stack melts wide columns. Together they reshape lake data for reporting.",
+    "shortAnswer": "Spark SQL PIVOT rotates rows into columns over a static category list, LATERAL VIEW explode and inline expand arrays and arrays of structs into rows, posexplode keeps element position, and stack melts wide columns back into rows. The reshaping rules that matter are static pivot categories, NULL versus zero in pivoted cells, empty-array handling (explode versus explode_outer), and keeping data long until the reporting boundary.",
     "intro": "Reshaping in Spark SQL combines PIVOT for wide reports, explode with LATERAL VIEW for nested expansion, and stack for melting columns into rows. Each has static-schema constraints: pivot categories must be listed, explode multiplies rows, and stack needs explicit column pairs.\n\nThe production pattern keeps data long through modelling and pivots at the reporting boundary, where category lists are governed. Exploding early multiplies shuffle volume, so filtering before explode and aggregating promptly after keep jobs efficient.\n\nReshaping in Spark also prepares feature matrices and report extracts: exploding attributes for aggregation, pivoting categories into feature columns, and stacking wide inputs into tidy training data. Governing category lists keeps feature schemas stable between training and serving.",
     "steps": [
       {
@@ -9314,6 +9314,22 @@
       {
         "title": "Testing reshaped outputs",
         "body": "Row-count and total reconciliation between long and wide forms catches category loss in pivot and NULL drops in stack. Asserting totals in pipeline tests, especially when categories change, prevents silent report shrinkage."
+      },
+      {
+        "title": "inline and inline_outer for arrays of structs",
+        "body": "explode on an array of structs produces one struct column needing field extraction. inline expands and unpacks in one step: LATERAL VIEW inline(items) t AS sku, qty turns an array of structs into typed columns. inline_outer preserves parents whose array is empty or NULL, mirroring explode_outer. Schema stability differs: inline output follows the struct fields, so an upstream field addition widens the output, while explode plus explicit field selection pins columns. Governed pipelines should pin; inline suits ad-hoc exploration."
+      },
+      {
+        "title": "Exploding maps: entries, keys, and ordering",
+        "body": "explode on a map produces key and value columns, one row per entry. map_entries converts a map to an array of key-value structs first, which composes with inline and with array functions such as filter and transform when entries need preprocessing before expansion. Map iteration order is not a contract: exploded map rows arrive in no guaranteed sequence, so any downstream logic that depends on entry order must sort explicitly or carry an ordering field inside the value. posexplode applies to arrays and maps and returns the position alongside each element, which is the tool when original element order carries meaning, such as ranked recommendations or ordered line items."
+      },
+      {
+        "title": "Conditional aggregation: the portable pivot",
+        "body": "PIVOT requires a static category list and Spark syntax. Conditional aggregation expresses the same rotation in portable SQL: SUM(CASE WHEN quarter = 'Q1' THEN revenue END) AS q1, repeated per category, grouped by the row keys. It works in every SQL dialect, allows different aggregates per column, and makes the NULL-versus-zero choice explicit per column through COALESCE. The cost is verbosity and the same static category list. Where categories are genuinely dynamic, neither form helps; generate the SQL from a governed category table, or keep the data long and pivot in the BI layer. Conditional aggregation is also the fallback when pivoting inside a larger query where PIVOT clause placement is awkward."
+      },
+      {
+        "title": "NULL, zero, and missing categories in pivoted output",
+        "body": "A pivoted cell with no matching rows is NULL, not zero: NULL says no data, zero says measured nothing, and sums over NULL cells return NULL until each column is coalesced. Categories in data but absent from the PIVOT IN list vanish silently, so reconciliation against the long-form total belongs in pipeline tests. In reverse, stack produces rows for NULL cells too, so melt-then-filter decides whether missing values become explicit rows. Spark 4 ANSI mode leaves reshaping semantics unchanged but fails casts inside stack pairs loudly on incompatible types."
       }
     ],
     "codeExamples": [
@@ -9346,6 +9362,18 @@
         "title": "Reconcile pivot totals",
         "code": "SELECT sum(mobile + web + other) AS pivoted_total FROM channel_report;",
         "explanation": "Comparing pivoted totals with long-form sums catches category loss."
+      },
+      {
+        "language": "sql",
+        "title": "inline_outer and posexplode_outer: keep parents, keep position",
+        "code": "-- Array of structs unpacked to columns; empty arrays keep the order\nSELECT order_id, sku, qty\nFROM orders\nLATERAL VIEW inline_outer(items) t AS sku, qty;\n\n-- Position preserved for ordered elements; empty arrays keep the parent\nSELECT session_id, pos, event_name\nFROM sessions\nLATERAL VIEW posexplode_outer(events) t AS pos, event_name;",
+        "explanation": "inline_outer expands an array of structs into typed columns while preserving parents with empty arrays. posexplode_outer adds element position, which explode alone discards."
+      },
+      {
+        "language": "sql",
+        "title": "Conditional aggregation pivot with explicit zero handling",
+        "code": "SELECT region,\n       COALESCE(SUM(CASE WHEN quarter = 'Q1' THEN revenue END), 0) AS q1,\n       COALESCE(SUM(CASE WHEN quarter = 'Q2' THEN revenue END), 0) AS q2,\n       COALESCE(SUM(CASE WHEN quarter = 'Q3' THEN revenue END), 0) AS q3,\n       COALESCE(SUM(CASE WHEN quarter = 'Q4' THEN revenue END), 0) AS q4\nFROM sales\nGROUP BY region;",
+        "explanation": "The portable equivalent of PIVOT. COALESCE makes the missing-category choice explicit: zero for measured-nothing reporting, omitted when NULL must signal no data."
       }
     ],
     "pitfalls": [
@@ -9354,7 +9382,11 @@
       "Exploding before filtering parents and multiplying shuffle volume.",
       "Using explode where explode_outer should preserve empty-array rows.",
       "Melting mixed-type columns with stack without casting.",
-      "Pivoting raw events instead of pre-aggregated report grain."
+      "Pivoting raw events instead of pre-aggregated report grain.",
+      "Assuming pivoted missing categories read as zero. They read as NULL, and arithmetic over NULL cells returns NULL until each column is coalesced deliberately.",
+      "Exploding a map and depending on entry order. Map expansion order is not guaranteed; sort explicitly or store ordering inside the value.",
+      "Using inline in governed pipelines without pinning columns. Output schema follows the struct fields, so an upstream field addition silently widens downstream tables.",
+      "Categories in data but not in the PIVOT IN list disappear without error. Reconcile pivoted totals against long-form totals in tests, especially after category changes."
     ],
     "faqs": [
       {
@@ -9409,7 +9441,7 @@
       "explode_outer spark",
       "spark reshape sql"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "columnar-storage",
       "olap",
@@ -9422,17 +9454,22 @@
     "relatedHowto": [
       "how-to-cache-dataframes-effectively-in-apache-spark",
       "how-to-fix-skewed-joins-in-apache-spark",
-      "how-to-flatten-json-in-databricks"
+      "how-to-flatten-json-in-databricks",
+      "how-to-deduplicate-keep-latest-row-in-pyspark",
+      "how-to-handle-corrupt-records-in-apache-spark"
     ],
     "relatedErrors": [
       "spark-analysis-exception-ambiguous-reference",
-      "spark-executor-lost-container-killed-memory"
+      "spark-executor-lost-container-killed-memory",
+      "spark-analysis-exception-datatype-mismatch",
+      "spark-malformed-record-in-parsing-failfast"
     ],
     "relatedReference": [
       "spark-sql-date-time-functions-reference",
       "spark-sql-merge-into-command-reference",
       "spark-sql-regexp-functions-reference",
-      "spark-sql-string-functions-reference"
+      "spark-sql-string-functions-reference",
+      "pyspark-dataframe-api-reference"
     ]
   },
   {
@@ -12949,6 +12986,384 @@
       "alias in where group by having",
       "window function not allowed in where",
       "logical query processing order"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "pyspark-dataframe-api-reference",
+    "title": "PySpark DataFrame API Reference: Core Transforms, Joins, Windows, IO",
+    "task": "pyspark dataframe api select filter groupby join window read write reference",
+    "platform": "spark-sql",
+    "category": "reference",
+    "shortAnswer": "The PySpark DataFrame API builds a lazy logical plan through transformations such as select, filter, withColumn, groupBy, join, and window functions, and executes only when an action such as show, count, collect, or write runs. Column expressions from pyspark.sql.functions carry most logic, Spark SQL remains available through spark.sql, and both routes compile to the same Catalyst plan on a given runtime version.",
+    "intro": "DataFrame code fails in predictable places: Python functions substituted for native expressions, actions triggered inside loops, collect pulling a cluster result onto the driver, and column ambiguity after joins. A compact reference organised by task, with version labelling where behaviour changed across Spark 3.5, 4.0 ANSI defaults, and 4.3 additions, prevents most of those failures. Spark here is decision-level territory: syntax shown follows documented APIs, while performance claims belong to a measured run on the target runtime, whether open-source Spark, Glue, EMR, or Databricks. API stability helps planning: core DataFrame transformations have remained consistent across the Spark 3.5 to 4.3 span, with ANSI defaults, new functions, and streaming additions arriving as labelled changes rather than silent redefinitions, so migration review concentrates on cast and division behaviour, timestamp handling, and runtime-specific connector differences instead of rewriting transformation logic wholesale.",
+    "steps": [
+      {
+        "title": "Create and inspect a DataFrame",
+        "body": "SparkSession is the entry point; spark.read loads files and tables, spark.createDataFrame builds small local data for tests, and spark.table reads catalog tables. printSchema shows column types, explain shows the physical plan, and columns plus dtypes support programmatic checks. Schema inference on read costs a scan and guesses types, so production reads declare an explicit StructType or read a format carrying schema such as Parquet or Delta."
+      },
+      {
+        "title": "Select, filter, and derive columns",
+        "body": "select projects columns or expressions, filter and where keep rows matching a boolean expression, and withColumn adds or replaces one column while withColumns handles several. Column references come from F.col, df.column_name, or string names in select; expressions compose with operators and functions from pyspark.sql.functions. Renaming through alias inside select avoids the repeated withColumnRenamed chain, and drop removes columns by name."
+      },
+      {
+        "title": "Aggregate with groupBy and pivot",
+        "body": "groupBy keys followed by agg expressions compute sums, counts, averages, and approximate distinct counts per group. Conditional aggregation through F.sum(F.when(...)) replaces pivot in many reports, while pivot itself rotates one column of values into columns and needs a bounded value list to avoid an extra distinct pass. Rollup and cube produce subtotal groupings, and grouping_id distinguishes subtotal rows from genuine null keys."
+      },
+      {
+        "title": "Join without ambiguity or explosion",
+        "body": "join takes the right DataFrame, a condition or key list, and a join type: inner, left, right, full, left_semi, and left_anti cover most needs. Passing key names as a list merges duplicate key columns into one; passing a boolean condition keeps both copies and invites ambiguous reference errors, resolved by aliasing frames and qualifying columns. Broadcast hints through F.broadcast suit small dimension frames, and row counts before and after the join expose many-to-many explosion early."
+      },
+      {
+        "title": "Window functions for ranking and running totals",
+        "body": "Window.partitionBy plus orderBy defines the frame each row sees; row_number, rank, and dense_rank handle ordering, lag and lead read neighbouring rows, and sum over an ordered frame builds running totals. Deduplication keeping the latest row per key is row_number over a descending timestamp filtered to one. Frame boundaries through rowsBetween and rangeBetween decide whether peers share a total, a distinction that changes results on tied ordering values."
+      },
+      {
+        "title": "Handle nulls, strings, dates, and nested types",
+        "body": "fillna and dropna manage nulls with subset scoping, coalesce picks the first non-null expression, and nullif guards division. String functions cover trim, lower, regexp_extract, and split; date functions cover date_trunc, datediff, and date_add with explicit formats. Nested data yields to explode for arrays, getField or dot access for structs, and from_json with a declared schema for JSON strings. ANSI mode, default since Spark 4.0, turns invalid casts and division by zero into errors, with try_cast and try_divide as the explicit lenient routes."
+      },
+      {
+        "title": "Write results and control partitioning",
+        "body": "write.format plus mode and save or saveAsTable persist results; partitionBy on write lays out directory partitions for pruning, while repartition and coalesce control file count and shuffle cost before writing. Cache and persist suit frames reused across actions, unpersist releases memory, and checkpoint truncates lineage for iterative jobs. Actions deserve discipline: count and show for inspection, write for results, collect only for genuinely small outputs, since driver memory bounds every collected row."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Core transforms: filter, derive, aggregate",
+        "code": "from pyspark.sql import functions as F\n\norders = spark.read.parquet(\"s3://lake/orders/\")\nsummary = (\n    orders.filter(F.col(\"status\") == \"paid\")\n    .withColumn(\"net\", F.col(\"amount\") - F.coalesce(F.col(\"discount\"), F.lit(0)))\n    .groupBy(F.date_trunc(\"month\", \"ordered_at\").alias(\"month\"), \"region\")\n    .agg(F.sum(\"net\").alias(\"revenue\"), F.countDistinct(\"customer_id\").alias(\"customers\"))\n    .orderBy(\"month\", \"region\")\n)\nsummary.write.mode(\"overwrite\").parquet(\"s3://lake/gold/monthly_revenue/\")",
+        "explanation": "Transformations stay lazy until write triggers execution. coalesce guards null discounts, date_trunc buckets timestamps to month grain, and the aggregation runs as a distributed shuffle rather than driver-side Python."
+      },
+      {
+        "language": "python",
+        "title": "Latest row per key with a window",
+        "code": "from pyspark.sql import Window, functions as F\n\nlatest = Window.partitionBy(\"customer_id\").orderBy(F.col(\"updated_at\").desc(), F.col(\"seq\").desc())\ncurrent = (\n    changes.withColumn(\"rn\", F.row_number().over(latest))\n    .filter(F.col(\"rn\") == 1)\n    .drop(\"rn\")\n)",
+        "explanation": "row_number over a per-key descending ordering keeps exactly one row per customer. A deterministic tiebreaker such as a sequence column prevents arbitrary choice between rows sharing the maximum timestamp."
+      },
+      {
+        "language": "python",
+        "title": "Join with broadcast hint and ambiguity control",
+        "code": "from pyspark.sql import functions as F\n\nenriched = orders.alias(\"o\").join(\n    F.broadcast(regions).alias(\"r\"),\n    F.col(\"o.region_id\") == F.col(\"r.region_id\"),\n    \"left\",\n).select(\"o.order_id\", \"o.amount\", \"r.region_name\")",
+        "explanation": "Aliasing both frames and qualifying columns in select prevents ambiguous reference errors after a condition join. The broadcast hint ships the small regions frame to every executor, avoiding a shuffle of the large orders frame when the size estimate holds."
+      }
+    ],
+    "pitfalls": [
+      "Calling collect or toPandas on an unbounded frame; driver memory, governed by spark.driver.maxResultSize, bounds the result and fails the job when exceeded.",
+      "Writing Python UDFs where native functions exist; UDFs block Catalyst optimisation and add serialisation cost per row.",
+      "Filtering on a column after renaming the column earlier in the chain, producing cannot-resolve errors that a single select with aliases avoids.",
+      "Joining on a boolean condition without aliasing, then referencing a duplicated key column name that Spark reports as ambiguous.",
+      "Relying on schema inference for CSV or JSON reads in scheduled jobs; inferred types drift with input content and break downstream contracts.",
+      "Assuming Spark 3.5 lenient cast and division behaviour on Spark 4.x, where ANSI mode is default and invalid input raises instead of returning null."
+    ],
+    "faqs": [
+      {
+        "question": "DataFrame API or Spark SQL for a given transformation?",
+        "answer": "Both compile to the same Catalyst plan. DataFrame code suits programmatic composition, conditional logic, and unit testing; Spark SQL suits analyst-readable queries and window-heavy reporting. Mixing routes through spark.sql over temporary views is normal and carries no performance penalty by itself."
+      },
+      {
+        "question": "Why does nothing run until an action appears?",
+        "answer": "Transformations build a lazy logical plan that Catalyst optimises as a whole. Actions such as show, count, collect, and write trigger execution, which lets Spark push filters, prune columns, and choose join strategies with full knowledge of the final query."
+      },
+      {
+        "question": "When does cache actually help?",
+        "answer": "Cache helps when one DataFrame feeds several actions or iterative steps and recomputation costs more than memory. A single-action pipeline gains nothing, and caching oversized frames evicts data or spills, so unpersist after the reuse window ends."
+      },
+      {
+        "question": "How is a many-to-many join explosion detected?",
+        "answer": "Compare row counts and key distinct counts before and after the join, and check duplicate keys on the side expected to be unique. Semi and anti joins answer existence questions without multiplying rows when matched columns are not needed."
+      },
+      {
+        "question": "What changed for DataFrame code in Spark 4.0?",
+        "answer": "ANSI SQL mode became the default, so invalid casts, division by zero, and arithmetic overflow raise errors instead of returning null. try_cast, try_divide, and explicit validation replace reliance on silent null production during migration from Spark 3.5."
+      },
+      {
+        "question": "Which write options control small files?",
+        "answer": "repartition or coalesce before writing sets output file count, partitionBy sets directory layout, and maxRecordsPerFile caps rows per file. Table formats such as Delta and Iceberg add compaction commands that fix layout after the fact."
+      }
+    ],
+    "relatedArticles": [
+      "pyspark-joins-shuffle-skew-broadcast-salt",
+      "spark-structured-streaming-watermarks-late-data-state"
+    ],
+    "relatedGlossary": [
+      "apache-spark",
+      "shuffle"
+    ],
+    "relatedComparisons": [
+      "pyspark-vs-pandas"
+    ],
+    "relatedHowto": [
+      "how-to-deduplicate-keep-latest-row-in-pyspark",
+      "how-to-use-broadcast-joins-in-apache-spark",
+      "how-to-fix-skewed-joins-in-apache-spark"
+    ],
+    "relatedErrors": [
+      "spark-analysis-exception-ambiguous-reference",
+      "spark-analysis-exception-cannot-resolve-column",
+      "spark-driver-max-result-size-exceeded"
+    ],
+    "relatedReference": [
+      "spark-sql-window-functions-reference",
+      "spark-sql-string-functions-reference"
+    ],
+    "keywords": [
+      "pyspark dataframe api reference",
+      "pyspark select filter groupby join",
+      "pyspark window row_number latest row",
+      "pyspark functions coalesce when",
+      "spark dataframe write partitionby"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "kafka-producer-consumer-config-reference",
+    "title": "Kafka Producer and Consumer Config Reference: Settings That Matter",
+    "task": "kafka producer consumer config acks linger batch max poll fetch reference",
+    "platform": "kafka",
+    "category": "reference",
+    "shortAnswer": "Producer durability rests on acks, enable.idempotence, retries, and delivery.timeout.ms; producer throughput rests on linger.ms, batch.size, and compression.type. Consumer stability rests on max.poll.records, max.poll.interval.ms, session.timeout.ms, and heartbeat.interval.ms; consumer throughput rests on fetch.min.bytes, fetch.max.wait.ms, and max.partition.fetch.bytes. Defaults cited follow recent Apache Kafka 4.x documentation and need confirmation against the exact client and broker versions in use.",
+    "intro": "Kafka client configuration fails quietly: a producer with acks=1 loses acknowledged records during leader failover, a consumer with oversized poll batches rebalances in a loop, and batching settings tuned for throughput add latency nobody budgeted. A reference grouped by concern, with defaults labelled by version and interactions stated plainly, beats alphabetical property lists. Managed services such as MSK and Confluent Cloud constrain some settings, so every value here is a starting point for verification against the target cluster rather than a universal prescription. Configuration review also belongs in code review: producer and consumer properties checked into version control beside application code, with environment overrides explicit, prevent the common failure where a tuning change applied to one service instance never reaches the rest of the fleet and behaviour diverges silently across members of the same group or producers writing the same topic.",
+    "steps": [
+      {
+        "title": "Producer durability: acks and idempotence",
+        "body": "acks=all waits for every in-sync replica and pairs with topic min.insync.replicas for the standard durability floor; acks=1 waits for the leader only; acks=0 waits for nothing. enable.idempotence, true by default since Kafka 3.0 producer defaults, assigns producer IDs and sequence numbers so broker-side deduplication absorbs retries, and requires acks=all with bounded in-flight requests. Transactional producers add transactional.id and exactly-once semantics across partitions, with fencing protecting against zombie instances."
+      },
+      {
+        "title": "Producer retries and delivery bounds",
+        "body": "retries defaults to a very large value in modern clients, making delivery.timeout.ms, default 120 seconds, the real bound on total delivery effort including batching delay and request time. request.timeout.ms bounds a single request attempt, retry.backoff.ms spaces attempts, and max.block.ms, default 60 seconds, bounds how long send blocks when metadata is unavailable or the buffer is full, surfacing as a topic-not-present-in-metadata timeout when a topic is missing or auto-creation is disabled."
+      },
+      {
+        "title": "Producer batching, compression, and buffer",
+        "body": "linger.ms defaults to 0, sending batches immediately; small positive values such as 5 to 20 milliseconds trade slight latency for far better batching under load. batch.size, default 16 KiB per partition, caps batch bytes before sending regardless of linger. compression.type accepts none, gzip, snappy, lz4, and zstd, with lz4 and zstd common production choices. buffer.memory, default 32 MiB, bounds total buffered records; exhaustion blocks or fails sends depending on max.block.ms, visible as buffer-exhausted stalls when brokers slow down."
+      },
+      {
+        "title": "Consumer group membership and rebalancing",
+        "body": "group.id names the consumer group and decides offset storage and partition assignment. session.timeout.ms, default 45 seconds in recent clients, bounds silence before the coordinator declares a member dead; heartbeat.interval.ms, default 3 seconds, should stay near one third of the session timeout. max.poll.interval.ms, default 5 minutes, bounds time between poll calls during processing, and exceeding the bound triggers rebalance and commit failures. KIP-848 consumer protocol, generally available in the 4.0 line through group.protocol=consumer, moves assignment server-side and retires several classic client-side settings."
+      },
+      {
+        "title": "Consumer fetch sizing",
+        "body": "fetch.min.bytes, default 1, and fetch.max.wait.ms, default 500, together decide how long a broker waits to accumulate data before answering a fetch; raising fetch.min.bytes suits throughput-oriented consumers at a latency cost. max.partition.fetch.bytes, default 1 MiB, caps per-partition fetch size, while fetch.max.bytes caps the whole response. max.poll.records, default 500, caps records returned per poll and directly sizes worst-case processing time between polls, the value to lower when records are expensive to process."
+      },
+      {
+        "title": "Consumer offsets and delivery semantics",
+        "body": "enable.auto.commit defaults to true with auto.commit.interval.ms at 5 seconds, committing offsets for records that may not be processed yet and weakening delivery guarantees. Manual commit through commitSync or commitAsync after processing gives at-least-once delivery paired with idempotent sinks. auto.offset.reset decides starting position for new groups or out-of-range offsets: earliest replays retained history, latest starts at the tail, and none raises instead of guessing. isolation.level=read_committed hides aborted transactional records for exactly-once pipelines."
+      },
+      {
+        "title": "Share groups and queue-style consumption",
+        "body": "Share groups under KIP-932, production-ready in Kafka 4.2, replace partition assignment with per-record acquisition locks and ACCEPT, RELEASE, and REJECT acknowledgements through KafkaShareConsumer. Lock duration defaults to 30 seconds and the delivery count limit defaults to 5 before a record is archived, with exact group configuration names varying by version. Share-group settings belong in the same review as consumer settings whenever work-queue semantics replace ordered stream consumption."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "properties",
+        "title": "Durable producer baseline",
+        "code": "bootstrap.servers=broker1:9092,broker2:9092,broker3:9092\nacks=all\nenable.idempotence=true\ndelivery.timeout.ms=120000\nlinger.ms=10\nbatch.size=65536\ncompression.type=lz4\nmax.block.ms=60000",
+        "explanation": "acks=all plus idempotence gives retry-safe durability when paired with replication factor 3 and min.insync.replicas 2 on the topic. A short linger and larger batch improve throughput with bounded added latency."
+      },
+      {
+        "language": "properties",
+        "title": "Stable consumer baseline",
+        "code": "bootstrap.servers=broker1:9092,broker2:9092,broker3:9092\ngroup.id=orders-sink-v1\nenable.auto.commit=false\nauto.offset.reset=earliest\nmax.poll.records=200\nmax.poll.interval.ms=300000\nsession.timeout.ms=45000\nheartbeat.interval.ms=3000\nfetch.min.bytes=1024\nfetch.max.wait.ms=500",
+        "explanation": "Manual commit after processing gives at-least-once delivery. max.poll.records sizes worst-case processing between polls, keeping poll interval headroom that prevents rebalance loops under slow sink writes."
+      },
+      {
+        "language": "bash",
+        "title": "Inspect effective topic and group state",
+        "code": "kafka-topics.sh --bootstrap-server broker1:9092 --describe --topic orders\nkafka-configs.sh --bootstrap-server broker1:9092 --entity-type topics --entity-name orders --describe\nkafka-consumer-groups.sh --bootstrap-server broker1:9092 --describe --group orders-sink-v1",
+        "explanation": "Topic description shows replication factor, ISR membership, and partition leaders. Config description shows min.insync.replicas overrides, and group description shows lag per partition before any client tuning begins."
+      }
+    ],
+    "pitfalls": [
+      "Setting acks=all on the producer while the topic keeps min.insync.replicas=1, leaving acknowledged records on a single broker during replica lag.",
+      "Raising max.poll.records for throughput while per-record processing stays slow, so poll interval expires and the group rebalances repeatedly.",
+      "Leaving enable.auto.commit on for a sink that must not skip records; committed offsets can run ahead of processed output.",
+      "Tuning linger.ms and batch.size for throughput on a latency-sensitive producer without measuring end-to-end delay.",
+      "Copying configuration between Kafka versions without checking defaults; idempotence, session timeout, and rebalance protocol defaults all changed across releases.",
+      "Treating buffer.memory exhaustion as a broker problem when the real cause is a producer rate exceeding broker or network capacity."
+    ],
+    "faqs": [
+      {
+        "question": "Which producer settings decide durability?",
+        "answer": "acks=all, enable.idempotence, and delivery.timeout.ms on the client, paired with replication factor and min.insync.replicas on the topic. Any single weak link, such as acks=1 or min.insync.replicas=1, caps durability regardless of the remaining settings."
+      },
+      {
+        "question": "Why does a consumer keep rebalancing?",
+        "answer": "Common causes are processing between polls exceeding max.poll.interval.ms, heartbeat silence beyond session.timeout.ms during long garbage-collection pauses, and members joining or leaving during deploys. Lower max.poll.records, faster per-record processing, and static membership or the KIP-848 protocol each address a different cause."
+      },
+      {
+        "question": "linger.ms or batch.size: which controls batching?",
+        "answer": "Both. A batch sends when batch.size fills or linger.ms expires, whichever comes first. Linger bounds added latency, batch size bounds memory and request size, and effective tuning sets linger for the latency budget and batch size for the throughput target."
+      },
+      {
+        "question": "What does max.block.ms failure look like?",
+        "answer": "send blocks up to max.block.ms, default 60 seconds, waiting for metadata or buffer space, then raises a timeout naming the topic as not present in metadata. Missing topics with auto-creation disabled and unreachable brokers produce the same surface symptom."
+      },
+      {
+        "question": "Auto-commit or manual commit for a database sink?",
+        "answer": "Manual commit after the sink write completes gives at-least-once delivery, with duplicates absorbed by idempotent upserts keyed on record identity. Auto-commit can advance offsets past unprocessed records during crashes, converting a restart into silent data loss."
+      },
+      {
+        "question": "Do share groups reuse consumer configuration?",
+        "answer": "Share consumers share bootstrap, deserialiser, and fetch basics, then add acknowledgement mode, lock duration, and delivery-limit settings specific to KIP-932. Group protocol and offset-commit settings from classic consumer groups do not carry over, so configuration review starts fresh."
+      }
+    ],
+    "relatedArticles": [
+      "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+      "data-contracts-schema-registry-breaking-changes-producers-consumers"
+    ],
+    "relatedGlossary": [
+      "isr-min-insync-replicas",
+      "consumer-lag"
+    ],
+    "relatedComparisons": [
+      "kafka-consumer-groups-vs-share-groups"
+    ],
+    "relatedHowto": [
+      "how-to-configure-exactly-once-producer-in-kafka",
+      "how-to-tune-kafka-consumer-fetch-and-poll-settings",
+      "how-to-tune-kafka-producer-batching-and-compression"
+    ],
+    "relatedErrors": [
+      "kafka-not-enough-replicas-min-insync",
+      "kafka-max-poll-interval-exceeded-rebalance",
+      "kafka-producer-buffer-memory-exhausted"
+    ],
+    "relatedReference": [
+      "athena-ddl-reference",
+      "spark-sql-window-functions-reference"
+    ],
+    "keywords": [
+      "kafka producer config acks idempotence",
+      "kafka consumer config max poll interval",
+      "kafka linger ms batch size compression",
+      "kafka fetch min bytes max poll records",
+      "kafka delivery timeout max block ms"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "athena-ddl-reference",
+    "title": "Athena DDL Reference: External Tables, CTAS, Partitions, Iceberg",
+    "task": "athena ddl create external table ctas msck add partition optimize vacuum reference",
+    "platform": "aws",
+    "category": "reference",
+    "shortAnswer": "Athena DDL registers external tables over S3 with CREATE EXTERNAL TABLE, derives new tables from queries with CREATE TABLE AS SELECT, registers partitions with MSCK REPAIR TABLE or ALTER TABLE ADD PARTITION, and maintains Iceberg tables with OPTIMIZE and VACUUM. Partition projection replaces stored partition registration for predictable layouts, and every statement writes metadata to the Glue Data Catalog rather than moving S3 data.",
+    "intro": "Athena DDL looks like Hive DDL and mostly behaves like Hive DDL, with AWS-specific edges around partition registration, CTAS output layout, Iceberg maintenance, and Lake Formation permissions. Syntax here follows documented Athena behaviour; engine version, workgroup settings, and table format change details, so statements deserve a trial run against a scratch database in the target account and region before scheduled pipelines depend on the exact form. Statement idempotency matters for automation: IF NOT EXISTS guards, explicit partition registration, and projection properties that survive table recreation all reduce the chance that a rerun pipeline fails on metadata state left behind by an earlier partial execution, an operator action, or a crawler run landing between load and registration steps in the same workflow window. Pricing stays unquoted because scan and request charges vary by region and change over time.",
+    "steps": [
+      {
+        "title": "Create an external table over S3",
+        "body": "CREATE EXTERNAL TABLE names columns and types, declares PARTITIONED BY keys separately from data columns, sets ROW FORMAT SERDE for the file parser, STORED AS INPUTFORMAT and OUTPUTFORMAT for the storage handler, and LOCATION for the S3 prefix. Parquet and ORC carry schema in files; CSV and JSON depend on the SerDe, with OpenCSVSerde handling quoted fields and LazySimpleSerDe handling simple delimiters. Table properties record format details such as classification for crawlers and console display."
+      },
+      {
+        "title": "Register partitions three ways",
+        "body": "MSCK REPAIR TABLE scans the table location for Hive-style key=value prefixes and registers matching partitions, silently skipping non-Hive layouts. ALTER TABLE ADD PARTITION registers explicit values with locations and suits pipeline-driven registration after each load, including batch forms. Partition projection, enabled through table properties projection.enabled with per-key type, range, and interval settings, computes partitions at query time and removes registration entirely for date, integer, enum, and injected layouts."
+      },
+      {
+        "title": "CTAS for format conversion and derived tables",
+        "body": "CREATE TABLE AS SELECT writes query results to S3 in Parquet, ORC, Avro, JSON, or text, registering the new table in the catalog with format, partitioning, bucketing, and compression set through WITH properties such as format, partitioned_by, bucketed_by, and write_compression. CTAS converts CSV or JSON landing data to columnar form in one statement and builds curated tables from raw ones. Writer parallelism caps open partitions per statement, so wide partition fan-out needs batched CTAS or INSERT steps rather than one giant statement."
+      },
+      {
+        "title": "INSERT, views, and schema change",
+        "body": "INSERT INTO appends query results to an existing table, including partitioned targets where partition values come from the select list. CREATE VIEW stores a query definition for reuse without materialising data, and CREATE OR REPLACE VIEW updates the definition in place. ALTER TABLE ADD COLUMNS extends table schema, REPLACE COLUMNS redefines the column list, and partition-level schema divergence between old and new slices remains a catalog problem that DDL on the table alone does not repair."
+      },
+      {
+        "title": "Iceberg table DDL and maintenance",
+        "body": "Iceberg tables in Athena use CREATE TABLE with table_type ICEBERG properties and a location, support schema evolution through ALTER TABLE ADD COLUMN and related statements, and accept row-level DELETE, UPDATE, and MERGE INTO in supported engine versions. OPTIMIZE rewrites small files into larger ones, optionally sorted, and VACUUM expires snapshots and removes unreferenced files. Maintenance needs delete permission on the S3 location; without s3:DeleteObject, VACUUM completes while removing nothing, a silent no-op worth checking in bucket policies."
+      },
+      {
+        "title": "Drop, repair, and catalog hygiene",
+        "body": "DROP TABLE removes catalog metadata for external tables while S3 objects remain, and DROP PARTITION unregisters slices without deleting files. SHOW CREATE TABLE prints the stored definition for review and version control, SHOW PARTITIONS lists registered values, and DESCRIBE shows columns and partition keys. Repair and registration statements belong in pipeline runbooks beside the load step, since zero-row query results after a successful load almost always trace to unregistered partitions."
+      },
+      {
+        "title": "Permissions around DDL",
+        "body": "Athena DDL needs Glue Data Catalog permissions for database and table operations, S3 permissions for result and data locations, and Lake Formation grants where governed tables are involved, including data-location permission on registered prefixes. Workgroup settings control result location, encryption, and bytes-scanned cutoffs that cancel runaway queries. Insufficient Lake Formation permission errors during CTAS or repair usually mean a missing grant on the target database or location rather than a syntax problem."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "External Parquet table with partitions",
+        "code": "CREATE EXTERNAL TABLE IF NOT EXISTS lake.orders (\n  order_id bigint,\n  customer_id bigint,\n  amount decimal(12,2),\n  status string\n)\nPARTITIONED BY (dt string, region string)\nSTORED AS PARQUET\nLOCATION 's3://lake-curated/orders/'\nTBLPROPERTIES ('parquet.compression'='SNAPPY');",
+        "explanation": "Partition keys sit outside the data column list and map to dt= and region= prefixes under the location. Registration still needs MSCK, ADD PARTITION, or projection before queries see any rows."
+      },
+      {
+        "language": "sql",
+        "title": "CTAS conversion from JSON landing data",
+        "code": "CREATE TABLE lake.orders_parquet\nWITH (\n  format = 'PARQUET',\n  partitioned_by = ARRAY['dt'],\n  write_compression = 'SNAPPY',\n  external_location = 's3://lake-curated/orders_parquet/'\n) AS\nSELECT order_id, customer_id, amount, status, dt\nFROM lake.orders_raw\nWHERE dt >= '2026-12-01';",
+        "explanation": "CTAS writes columnar files and registers the derived table in one statement. Partition fan-out stays bounded by the date filter, avoiding the open-writer ceiling that wide unfiltered conversions hit."
+      },
+      {
+        "language": "sql",
+        "title": "Partition registration and Iceberg maintenance",
+        "code": "ALTER TABLE lake.orders ADD IF NOT EXISTS\n  PARTITION (dt='2026-12-27', region='ap-south-1')\n  LOCATION 's3://lake-curated/orders/dt=2026-12-27/region=ap-south-1/';\n\nOPTIMIZE lake.events_iceberg REWRITE DATA USING BIN_PACK;\nVACUUM lake.events_iceberg;",
+        "explanation": "Explicit ADD PARTITION suits pipeline registration with known values. OPTIMIZE compacts Iceberg data files and VACUUM expires snapshots, provided the executing role holds delete permission on the table location."
+      }
+    ],
+    "pitfalls": [
+      "Creating the external table and querying immediately, forgetting partition registration, then debugging zero rows as a data problem.",
+      "Running MSCK REPAIR TABLE over non-Hive prefixes and assuming silence means success; unmatched layouts register nothing.",
+      "Declaring partition keys inside the data column list as well as PARTITIONED BY, duplicating columns and confusing SerDe mapping.",
+      "One unfiltered CTAS across years of daily partitions, exceeding open-writer limits instead of batching by period.",
+      "Expecting DROP TABLE to delete S3 objects; external table drops remove metadata only and leave storage cost behind.",
+      "Running VACUUM without s3:DeleteObject on the location, so snapshots expire in metadata while files accumulate in the bucket."
+    ],
+    "faqs": [
+      {
+        "question": "External table or CTAS for a new curated dataset?",
+        "answer": "CREATE EXTERNAL TABLE registers data already laid out in S3 without rewriting files. CTAS runs a query and writes new files in a chosen format and layout, suiting format conversion and derived tables. Landing zones favour external tables; curated layers favour CTAS output."
+      },
+      {
+        "question": "MSCK REPAIR TABLE, ADD PARTITION, or projection?",
+        "answer": "MSCK suits Hive-style layouts needing bulk discovery. ADD PARTITION suits pipelines that know exact new values. Projection suits predictable date or integer layouts at scale, computing partitions at query time with no registration step and no catalog partition entries."
+      },
+      {
+        "question": "Why does a query return zero rows after a successful load?",
+        "answer": "Athena reads registered or projected partitions only. Files under unregistered prefixes stay invisible, and MSCK silence over non-Hive layouts hides the cause. SHOW PARTITIONS against the expected values confirms registration state in seconds."
+      },
+      {
+        "question": "What does OPTIMIZE do that VACUUM does not?",
+        "answer": "OPTIMIZE rewrites Iceberg data files, compacting small files and optionally sorting rows for pruning. VACUUM expires old snapshots and deletes files no longer referenced. Deletes and updates shrink nothing in S3 until both maintenance steps run."
+      },
+      {
+        "question": "Can Athena DDL change column types safely?",
+        "answer": "ADD COLUMNS and REPLACE COLUMNS change catalog definitions, while existing files keep earlier physical types. Compatible widening usually reads cleanly; incompatible changes surface as HIVE_BAD_DATA parsing errors, so type changes belong in a rewrite through CTAS rather than metadata edits alone."
+      },
+      {
+        "question": "Which permissions does DDL need under Lake Formation?",
+        "answer": "Catalog permissions on the database and table, data-location permission on registered S3 prefixes, and S3 access for query results through the workgroup configuration. Missing location grants produce insufficient Lake Formation permission errors even when table grants look correct."
+      }
+    ],
+    "relatedArticles": [
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "s3-data-lake-partitioning-layout-file-sizing"
+    ],
+    "relatedGlossary": [
+      "glue-data-catalog",
+      "lake-formation"
+    ],
+    "relatedComparisons": [
+      "athena-vs-trino"
+    ],
+    "relatedHowto": [
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-athena-partition-projection-in-aws",
+      "how-to-athena-ctas-csv-json-to-parquet-in-aws"
+    ],
+    "relatedErrors": [
+      "athena-hive-partition-schema-mismatch",
+      "athena-returns-zero-rows-partition-desync",
+      "athena-hive-bad-data-parsing-field"
+    ],
+    "relatedReference": [
+      "kafka-producer-consumer-config-reference",
+      "spark-sql-merge-into-command-reference"
+    ],
+    "keywords": [
+      "athena ddl create external table",
+      "athena ctas parquet partitioned_by",
+      "msck repair table add partition athena",
+      "athena partition projection properties",
+      "athena iceberg optimize vacuum"
     ],
     "lastUpdated": "2026-12-27"
   }

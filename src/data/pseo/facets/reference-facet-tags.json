@@ -2565,6 +2565,73 @@
         ],
         "hasRelatedReference": true
       }
+    },
+    {
+      "slug": "pyspark-dataframe-api-reference",
+      "facets": {
+        "platform": "spark-sql",
+        "platformLabel": "Spark SQL",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "pyspark dataframe api select filter groupby join window",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "pyspark dataframe api reference",
+          "pyspark select filter groupby join",
+          "pyspark window row_number latest row",
+          "pyspark functions coalesce when",
+          "spark dataframe write partitionby"
+        ],
+        "functionNameCandidates": [
+          "SELECT",
+          "GROUPBY",
+          "JOIN"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "kafka-producer-consumer-config-reference",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "type": "command-cli",
+        "topic": "admin-cli",
+        "rawTask": "kafka producer consumer config acks linger batch max poll fetch",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "kafka producer config acks idempotence",
+          "kafka consumer config max poll interval",
+          "kafka linger ms batch size compression",
+          "kafka fetch min bytes max poll records",
+          "kafka delivery timeout max block ms"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "athena-ddl-reference",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "type": "command-cli",
+        "topic": "ddl-dml-commands",
+        "rawTask": "athena ddl create external table ctas msck add partition",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "athena ddl create external table",
+          "athena ctas parquet partitioned_by",
+          "msck repair table add partition athena",
+          "athena partition projection properties",
+          "athena iceberg optimize vacuum"
+        ],
+        "functionNameCandidates": [
+          "CTAS",
+          "MSCK"
+        ],
+        "hasRelatedReference": true
+      }
     }
   ]
 }

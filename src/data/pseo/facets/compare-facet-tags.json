@@ -5969,6 +5969,153 @@
           "Billing and reconciliation fitness"
         ]
       }
+    },
+    {
+      "slug": "spark-declarative-pipelines-vs-lakeflow",
+      "facets": {
+        "tools": [
+          {
+            "slug": "spark-declarative-pipelines",
+            "label": "Spark Declarative Pipelines"
+          },
+          {
+            "slug": "lakeflow-declarative-pipelines",
+            "label": "Lakeflow Declarative Pipelines"
+          }
+        ],
+        "toolSlugs": [
+          "spark-declarative-pipelines",
+          "lakeflow-declarative-pipelines"
+        ],
+        "category": "streaming",
+        "categoryLabel": "Streaming",
+        "useCase": [
+          "real-time-streaming",
+          "managed-vs-self-host"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Execution environment",
+          "Catalog and governance",
+          "Dataset model",
+          "Auto CDC and SCD handling",
+          "Data quality expectations",
+          "Incremental refresh behaviour",
+          "Portability and lock-in",
+          "Operational burden"
+        ]
+      }
+    },
+    {
+      "slug": "spark-micro-batch-vs-real-time-mode",
+      "facets": {
+        "tools": [
+          {
+            "slug": "spark-micro-batch",
+            "label": "Spark Micro-Batch Streaming"
+          },
+          {
+            "slug": "spark-real-time-mode",
+            "label": "Spark Real-Time Mode"
+          }
+        ],
+        "toolSlugs": [
+          "spark-micro-batch",
+          "spark-real-time-mode"
+        ],
+        "category": "streaming",
+        "categoryLabel": "Streaming",
+        "useCase": [
+          "real-time-streaming"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Latency profile",
+          "Execution model",
+          "Operator support",
+          "Source and sink coverage",
+          "State and watermark maturity",
+          "Resource profile",
+          "Failure and recovery",
+          "Operational familiarity"
+        ]
+      }
+    },
+    {
+      "slug": "kafka-consumer-groups-vs-share-groups",
+      "facets": {
+        "tools": [
+          {
+            "slug": "kafka-consumer-groups",
+            "label": "Kafka Consumer Groups"
+          },
+          {
+            "slug": "kafka-share-groups",
+            "label": "Kafka Share Groups"
+          }
+        ],
+        "toolSlugs": [
+          "kafka-consumer-groups",
+          "kafka-share-groups"
+        ],
+        "category": "streaming",
+        "categoryLabel": "Streaming",
+        "useCase": [
+          "real-time-streaming",
+          "cost-sensitive"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Parallelism ceiling",
+          "Ordering guarantee",
+          "Progress tracking",
+          "Acknowledgement granularity",
+          "Poison record handling",
+          "Slow record impact",
+          "Client API and maturity",
+          "Rebalancing behaviour"
+        ]
+      }
+    },
+    {
+      "slug": "glue-dynamicframe-vs-spark-dataframe",
+      "facets": {
+        "tools": [
+          {
+            "slug": "aws-glue",
+            "label": "AWS Glue DynamicFrame"
+          },
+          {
+            "slug": "spark",
+            "label": "Apache Spark"
+          }
+        ],
+        "toolSlugs": [
+          "aws-glue",
+          "spark"
+        ],
+        "category": "cloud-platforms",
+        "categoryLabel": "Cloud Platforms",
+        "useCase": [
+          "managed-vs-self-host",
+          "cost-sensitive"
+        ],
+        "verdictType": "complements-not-rivals",
+        "hasSources": true,
+        "featureNames": [
+          "Schema handling",
+          "Error records",
+          "Transformation API",
+          "Optimisation",
+          "Catalog and bookmarks",
+          "Nested data",
+          "Portability",
+          "Write path"
+        ]
+      }
     }
   ]
 }

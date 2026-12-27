@@ -2661,6 +2661,311 @@
         "dataLossRisk": false,
         "fixTime": "minutes"
       }
+    },
+    {
+      "slug": "spark-cast-invalid-input-ansi-mode",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [
+          "schema-types"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "spark-divide-by-zero-arithmetic-overflow-ansi",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [
+          "data-integrity"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "pyspark-python-worker-exited-unexpectedly-crashed",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "connectivity-config",
+        "secondaryErrorTypes": [
+          "resource-oom"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "spark-analysis-exception-datatype-mismatch",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [
+          "syntax-compilation"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "spark-parse-exception-parse-syntax-error",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "spark-malformed-record-in-parsing-failfast",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [
+          "data-integrity"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": true,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "spark-driver-max-result-size-exceeded",
+      "facets": {
+        "platform": "spark",
+        "platformLabel": "Spark",
+        "secondaryPlatforms": [],
+        "errorType": "resource-oom",
+        "secondaryErrorTypes": [
+          "quota-limits"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "kafka-not-enough-replicas-min-insync",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "streaming-offsets",
+        "secondaryErrorTypes": [
+          "quota-limits"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": true,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "kafka-topic-not-present-in-metadata-timeout",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "not-found",
+        "secondaryErrorTypes": [
+          "connectivity-config"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "kafka-connect-task-failed-manual-restart",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [
+          "connectivity-config"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "kafka-unknown-magic-byte-schema-registry",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [
+          "streaming-offsets"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "kafka-topic-group-authorization-exception",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "permissions-access",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "kafka-producer-fenced-invalid-producer-epoch",
+      "facets": {
+        "platform": "kafka",
+        "platformLabel": "Kafka",
+        "secondaryPlatforms": [],
+        "errorType": "concurrency-locking",
+        "secondaryErrorTypes": [
+          "streaming-offsets"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "athena-hive-partition-schema-mismatch",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "aws-glue-insufficient-lake-formation-permissions",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "permissions-access",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "step-functions-states-timeout",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [
+          "quota-limits"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "step-functions-states-data-limit-exceeded",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "quota-limits",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "aws-s3-503-slowdown-request-rate",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "quota-limits",
+        "secondaryErrorTypes": [
+          "connectivity-config"
+        ],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "aws-glue-out-of-memory-error",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [
+          "spark"
+        ],
+        "errorType": "resource-oom",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "half-day-plus"
+      }
+    },
+    {
+      "slug": "athena-returns-zero-rows-partition-desync",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [
+          "not-found"
+        ],
+        "severity": "degrades",
+        "dataLossRisk": true,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "athena-hive-bad-data-parsing-field",
+      "facets": {
+        "platform": "aws",
+        "platformLabel": "AWS",
+        "secondaryPlatforms": [],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [
+          "data-integrity"
+        ],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
     }
   ]
 }

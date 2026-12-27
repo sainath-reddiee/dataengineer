@@ -6362,8 +6362,8 @@
     "errorMessage": "org.apache.spark.shuffle.FetchFailedException: Failed to connect to executor-7/10.0.1.15:7337",
     "platform": "Apache Spark",
     "category": "errors",
-    "shortAnswer": "A task could not fetch shuffle blocks from another executor — that executor died, was preempted, its disk filled, or the network path broke. Spark will retry the stage, but repeated fetch failures mean executors are dying mid-job; find why they die instead of only raising retry counts.",
-    "intro": "FetchFailedException is a symptom with an address. The shuffle service on some executor stopped answering, and the interesting question is what happened to that executor: OOM-killed, spot preemption, disk full from shuffle spill, or a node failure. I go to the executor logs and the cluster events for the named host before touching Spark config, because each cause has a different remedy and none of them is 'more retries' beyond a point. On spot-heavy clusters some fetch failures are weather, and the right response is external shuffle service or decommissioning support so executor loss does not take shuffle data with it. On stable clusters, repeated fetch failures are an executor-health bug wearing a network costume. There is a configuration cousin worth checking: shuffle service ports blocked by security groups or network policies after a cluster change, so fetches fail between node groups while succeeding within them. The pattern — failures correlated with particular hosts or availability zones — is the tell. Infrastructure changes that 'only touched networking' have produced more fetch failures in my experience than any Spark setting, and the executor logs showing connection timeouts rather than refusals point that way.",
+    "shortAnswer": "A task could not fetch shuffle blocks from another executor: that executor died, was preempted or decommissioned, its disk filled, or the network path broke. Spark retries the stage and recomputes missing shuffle output, but repeated fetch failures mean executors are being lost mid-job. Triage starts from the named executor's fate (OOM kill, preemption, disk, network policy), not from retry counts.",
+    "intro": "FetchFailedException is a symptom with an address. The shuffle service on some executor stopped answering, and the interesting question is what happened to that executor: OOM-killed, spot preemption, disk full from shuffle spill, or a node failure. The executor logs and cluster events for the named host come before any Spark config change, because each cause has a different remedy and none of them is 'more retries' beyond a point. On spot-heavy clusters some fetch failures are weather, and the right response is external shuffle service or decommissioning support so executor loss does not take shuffle data with it. On stable clusters, repeated fetch failures are an executor-health bug wearing a network costume. There is a configuration cousin worth checking: shuffle service ports blocked by security groups or network policies after a cluster change, so fetches fail between node groups while succeeding within them. The pattern — failures correlated with particular hosts or availability zones — is the tell. Infrastructure changes that 'only touched networking' have produced more fetch failures in my experience than any Spark setting, and the executor logs showing connection timeouts rather than refusals point that way.",
     "causes": [
       {
         "title": "Executor died holding shuffle blocks",
@@ -6384,6 +6384,14 @@
       {
         "title": "Network policy blocking shuffle ports",
         "body": "Security group or network policy changes can block executor-to-executor shuffle traffic between node groups, producing fetch timeouts on otherwise healthy executors."
+      },
+      {
+        "title": "Executor decommissioned or scaled down with shuffle data on it",
+        "body": "Dynamic allocation and cluster autoscaling remove idle executors, but an executor holding shuffle blocks for a running stage is not idle in the sense that matters. Without shuffle tracking or an external shuffle service, scale-down takes the blocks with it and downstream tasks fail to fetch. The pattern is fetch failures correlated with scale-down events rather than with a particular stage's data volume."
+      },
+      {
+        "title": "Shuffle block corrupted or disk I/O error on the serving executor",
+        "body": "A failing local disk, filesystem error, or corrupted shuffle file makes blocks unfetchable while the executor process stays alive and heartbeating. This variant misleads triage toward networking because the host answers; executor logs showing I/O errors or checksum failures on shuffle files point at storage instead."
       }
     ],
     "fixes": [
@@ -6406,6 +6414,18 @@
       {
         "title": "Correlate failures with hosts and zones",
         "body": "If fetch failures cluster on particular hosts or zones, suspect networking or node health before Spark configuration. Patterns by location are infrastructure evidence."
+      },
+      {
+        "title": "Protect shuffle data from executor lifecycle",
+        "body": "Where an external shuffle service is unavailable, enable shuffle tracking (spark.dynamicAllocation.shuffleTracking.enabled) so executors holding shuffle blocks are not released until the blocks are consumed, and use graceful decommissioning where the cluster manager supports it. On Kubernetes and managed Spark services, check what the platform provides before assuming the classic external shuffle service exists; several managed offerings handle shuffle persistence differently, and the setting that matters is the platform's, not a copied YARN configuration."
+      },
+      {
+        "title": "Separate fetch retries from stage retries when tuning",
+        "body": "Two retry layers exist. spark.shuffle.io.maxRetries and spark.shuffle.io.retryWait govern how long a task retries fetching a block before declaring failure, which absorbs brief network or shuffle-service hiccups. spark.stage.maxConsecutiveAttempts governs how many times the stage itself is resubmitted after fetch failures, each time recomputing missing shuffle output. Raising fetch retries suits transient network faults; raising stage attempts suits occasional executor loss. Raising both blindly converts a fast, diagnosable failure into a long, expensive one."
+      },
+      {
+        "title": "Read the failure pattern before changing configuration",
+        "body": "One fetch failure followed by a successful stage retry is weather. Fetch failures on every run at the same stage suggest shuffle volume exceeding disk or memory sizing. Failures clustered on hosts or zones suggest node health or network policy. Failures timed with autoscaling suggest executor lifecycle. Each pattern has a different fix, and the executor-loss reason recorded by the cluster manager (OOMKilled, preempted, evicted, node lost) is the single most discriminating piece of evidence."
       }
     ],
     "codeExamples": [
@@ -6420,6 +6440,12 @@
         "title": "Retry and shuffle settings",
         "code": "spark = (SparkSession.builder\n    .config('spark.task.maxFailures', '8')\n    .config('spark.sql.shuffle.partitions', '600')\n    .config('spark.shuffle.service.enabled', 'true')\n    .getOrCreate())",
         "explanation": "External shuffle service keeps blocks fetchable after executor loss; retries absorb the occasional remaining failure."
+      },
+      {
+        "language": "python",
+        "title": "Shuffle protection and the two retry layers",
+        "code": "spark = (SparkSession.builder\n    # Keep executors that still hold unconsumed shuffle blocks\n    .config(\"spark.dynamicAllocation.shuffleTracking.enabled\", \"true\")\n    # Fetch-level retries: absorb brief network/shuffle hiccups\n    .config(\"spark.shuffle.io.maxRetries\", \"5\")\n    .config(\"spark.shuffle.io.retryWait\", \"10s\")\n    # Stage-level retries: recompute missing shuffle output\n    .config(\"spark.stage.maxConsecutiveAttempts\", \"4\")\n    .getOrCreate())",
+        "explanation": "Shuffle tracking prevents dynamic allocation from releasing executors whose blocks are still needed. Fetch retries and stage attempts solve different problems and should be tuned separately."
       }
     ],
     "prevention": [
@@ -6429,7 +6455,10 @@
       "Size shuffle partitions so per-task shuffle files stay manageable.",
       "Keep executor logs long enough to diagnose the named host after the fact.",
       "Include shuffle service health in cluster change checklists, especially after networking or node-pool changes.",
-      "Record executor loss reasons per job run so slow infrastructure degradation is distinguishable from one-off preemption."
+      "Record executor loss reasons per job run so slow infrastructure degradation is distinguishable from one-off preemption.",
+      "Record the cluster-manager executor-loss reason (OOMKilled, preempted, evicted, node lost) with each job run; the reason, not the exception, decides the fix.",
+      "On preemptible capacity, decide explicitly how shuffle data survives executor loss (external shuffle service, shuffle tracking, or accepted recomputation) and test it by killing an executor in staging.",
+      "Alert on stage retry counts, not only job failure: a job that succeeds after three stage recomputations is already paying the cost of the underlying problem."
     ],
     "faqs": [
       {
@@ -6451,6 +6480,14 @@
       {
         "question": "How much local disk should executors have?",
         "answer": "Enough for the largest stage's shuffle spill with headroom; watch actual spill metrics per job rather than guessing a universal number."
+      },
+      {
+        "question": "FetchFailedException versus ExecutorLostFailure: what is the difference?",
+        "answer": "ExecutorLostFailure reports that an executor process died. FetchFailedException reports that shuffle blocks could not be fetched, which often follows executor loss but also occurs with disk errors, network policy blocks, and decommissioning while the executor is still alive. The fetch failure names the consequence; executor and cluster events name the cause."
+      },
+      {
+        "question": "Does AQE prevent fetch failures?",
+        "answer": "No. AQE coalesces partitions and splits skewed joins, which can reduce shuffle volume and straggler exposure, but shuffle blocks still live on executor disks and are still lost when executors die. Executor lifecycle protection and adequate local disk remain separate decisions."
       }
     ],
     "relatedArticles": [
@@ -6463,7 +6500,7 @@
       "spark shuffle fetch failed",
       "spark external shuffle service"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "apache-spark",
       "apache-airflow",
@@ -6472,12 +6509,16 @@
     "relatedHowto": [
       "how-to-reduce-shuffle-in-apache-spark",
       "how-to-cache-dataframes-effectively-in-apache-spark",
-      "how-to-choose-udfs-vs-native-functions-in-apache-spark"
+      "how-to-choose-udfs-vs-native-functions-in-apache-spark",
+      "how-to-read-spark-explain-plan",
+      "how-to-migrate-spark-3-5-to-spark-4"
     ],
     "relatedErrors": [
       "spark-analysis-exception-ambiguous-reference",
       "spark-analysis-exception-cannot-resolve-column",
-      "spark-analysis-exception-table-or-view-not-found"
+      "spark-analysis-exception-table-or-view-not-found",
+      "pyspark-python-worker-exited-unexpectedly-crashed",
+      "spark-driver-max-result-size-exceeded"
     ],
     "relatedCheatsheets": [
       "apache-flink-streaming",
@@ -7124,8 +7165,8 @@
     "errorMessage": "org.apache.kafka.common.errors.SerializationException: Error deserializing key/value for partition order-events-3 at offset 1048576",
     "platform": "Apache Kafka",
     "category": "errors",
-    "shortAnswer": "One record on the topic cannot be deserialized — wrong schema, corrupted bytes, a producer writing a different format — and the consumer dies on it repeatedly, blocking the partition. Route bad records to a dead-letter topic with an error-handling deserializer, fix the producer, and decide explicitly whether to skip or replay the poison record.",
-    "intro": "Poison pills are where streaming systems earn their keep. A single malformed record — a producer deployed with a new schema before consumers, a test message written as plain text into an Avro topic, truncated bytes from a buggy client — sits at an offset, and every consumer restart walks into it again. The partition stalls, lag grows, and the pressure to 'just skip it' rises. My stance: skipping is sometimes right, but it must be a recorded decision with the record preserved somewhere, because that record is somebody's order. Error-handling deserializers that divert failures to a dead-letter topic turn an outage into a queue of inspectable evidence, and schema registry compatibility checks stop the next one at the producer. Ordering guarantees complicate skipping: on a keyed topic, dropping one record for a key while later records for the same key process normally can leave downstream state inconsistent in ways that surface days later. That is another argument for dead-lettering with full context and replaying in key order once fixed, rather than advancing the offset and forgetting. The offset is easy to move; the state it leaves behind is the actual decision, and it deserves to be made deliberately.",
+    "shortAnswer": "One record on the topic cannot be deserialized (wrong schema, wrong format, corrupted bytes, or a schema ID the registry does not know) and the consumer dies on it repeatedly, blocking its partition. The durable fix is an error-handling deserializer or framework error handler that diverts the raw record, with topic, partition, offset, and error context, to a dead-letter topic, then fixing the producer and deciding explicitly whether the preserved record is replayed or skipped.",
+    "intro": "Poison pills are where streaming systems earn their keep. A single malformed record — a producer deployed with a new schema before consumers, a test message written as plain text into an Avro topic, truncated bytes from a buggy client — sits at an offset, and every consumer restart walks into it again. The partition stalls, lag grows, and the pressure to 'just skip it' rises. Skipping is sometimes right, but it must be a recorded decision with the record preserved somewhere, because that record is somebody's order. Error-handling deserializers that divert failures to a dead-letter topic turn an outage into a queue of inspectable evidence, and schema registry compatibility checks stop the next one at the producer. Ordering guarantees complicate skipping: on a keyed topic, dropping one record for a key while later records for the same key process normally can leave downstream state inconsistent in ways that surface days later. That is another argument for dead-lettering with full context and replaying in key order once fixed, rather than advancing the offset and forgetting. The offset is easy to move; the state it leaves behind is the actual decision, and it deserves to be made deliberately.",
     "causes": [
       {
         "title": "Producer schema changed incompatibly",
@@ -7146,6 +7187,14 @@
       {
         "title": "Skipping breaks per-key ordering",
         "body": "Dropping one record for a key while later records for that key process leaves downstream state quietly inconsistent, surfacing long after the incident."
+      },
+      {
+        "title": "Schema ID the registry cannot resolve",
+        "body": "Avro and Protobuf serializers prefix records with a schema ID. A record produced against a different registry, a deleted subject, or a registry restored without its history carries an ID the consumer's registry cannot resolve, and deserialization fails before schema compatibility is even evaluated. The neighbouring symptom is an unknown magic byte error when the prefix itself is absent, which indicates a producer that never used the registry serializer at all."
+      },
+      {
+        "title": "Tombstone or null value reaching a non-null deserializer",
+        "body": "Compacted topics use null-valued tombstones to delete keys. A consumer chain assuming every value deserializes to an object turns a legitimate tombstone into a poison pill: the record is valid, the handling contract is wrong. Key deserialization failures have the same shape and are easier to miss because monitoring usually watches values."
       }
     ],
     "fixes": [
@@ -7168,6 +7217,18 @@
       {
         "title": "Replay in key order after the fix",
         "body": "Dead-letter with context, fix the cause, then replay preserved records respecting key order. Advancing the offset is easy; living with the state is the decision."
+      },
+      {
+        "title": "Put the error handling at the layer the framework actually uses",
+        "body": "Each Kafka ecosystem diverts failures at a different layer. Plain consumers and Spring Kafka use an error-handling deserializer wrapping the real one. Kafka Streams uses a DeserializationExceptionHandler that returns continue or fail per record, with the option to produce to a dead-letter topic. Kafka Connect sink connectors use errors.tolerance with a dead-letter queue topic and error context headers. Configuring the wrong layer leaves the consumer crashing exactly as before, so the first check is which component owns deserialization in the failing application."
+      },
+      {
+        "title": "Make the dead-letter topic replayable, not just a bin",
+        "body": "A useful dead-letter record preserves raw key and value bytes, original topic, partition and offset, exception type and message, and a timestamp. Raw bytes matter: re-serializing into a diagnostic format can make replay after the schema fix impossible. Replay should republish preserved records in key order with idempotent downstream processing, because later records for the same keys have already processed. Alert on DLQ rate and age; an unread dead-letter topic is silent data loss."
+      },
+      {
+        "title": "Offset reset is the last resort, with a paper trail",
+        "body": "Advancing the group past the poison offset unblocks the partition and destroys evidence unless the record was preserved first; applied carelessly it also skips intervening records. Reserve manual offset movement for cases where diversion is impossible, preserve the raw record beforehand, and record who approved deferring that event. The group must be inactive, which usually means stopping consumers first."
       }
     ],
     "codeExamples": [
@@ -7182,6 +7243,18 @@
         "title": "Inspect the poison record raw",
         "code": "kafka-console-consumer.sh --bootstrap-server broker1:9092 \\\n  --topic order-events --partition 3 --offset 1048576 --max-messages 1 \\\n  --property print.key=true",
         "explanation": "Reading raw bytes at the exact offset shows whether it is wrong format, wrong schema or corruption."
+      },
+      {
+        "language": "properties",
+        "title": "Kafka Connect sink: dead-letter queue with error context",
+        "code": "# Sink connector: divert bad records instead of failing the task\nerrors.tolerance=all\nerrors.deadletterqueue.topic.name=order-events-dlq\nerrors.deadletterqueue.topic.replication.factor=3\nerrors.deadletterqueue.context.headers.enable=true\n# Log the failure as well as diverting it\nerrors.log.enable=true\nerrors.log.include.messages=false",
+        "explanation": "Connect diverts deserialization and conversion failures to the DLQ topic with headers naming the original topic, partition, offset, and exception. include.messages=false keeps payloads out of logs while the DLQ preserves the record itself."
+      },
+      {
+        "language": "java",
+        "title": "Kafka Streams: continue past bad records, count them",
+        "code": "props.put(StreamsConfig.DEFAULT_DESERIALIZATION_EXCEPTION_HANDLER_CLASS_CONFIG,\n          LogAndContinueExceptionHandler.class.getName());\n// LogAndContinue skips the record. Where the record must be\n// preserved, implement DeserializationExceptionHandler to\n// produce the raw bytes plus context to a dead-letter topic\n// and return DeserializationHandlerResponse.CONTINUE.",
+        "explanation": "Streams handles deserialization failure through an exception handler, not a deserializer wrapper. LogAndContinue is the minimal form; a custom handler that dead-letters raw bytes is the replayable form."
       }
     ],
     "prevention": [
@@ -7190,7 +7263,11 @@
       "Never write test messages in a different format to production topics.",
       "Test producer schema changes against consumer deserializers in CI.",
       "Record skip/replay decisions with the preserved record attached.",
-      "Monitor dead-letter topics with the same seriousness as consumer lag; an unread DLQ is silent data loss."
+      "Monitor dead-letter topics with the same seriousness as consumer lag; an unread DLQ is silent data loss.",
+      "Set registry compatibility deliberately per subject (backward, forward, or full; transitive where history matters) and test producer changes against consumer deserializers in CI.",
+      "Decide the tombstone/null contract per topic before enabling compaction, and test consumers against tombstones.",
+      "Alert on dead-letter inflow rate and oldest unconsumed record; diversion without monitoring converts outages into silent loss.",
+      "Never let records cross registries carrying schema IDs the receiving registry cannot resolve."
     ],
     "faqs": [
       {
@@ -7208,6 +7285,18 @@
       {
         "question": "What belongs in the dead-letter topic?",
         "answer": "Raw bytes, original topic/partition/offset, error details and timestamps — enough to diagnose and replay without guessing."
+      },
+      {
+        "question": "Is a tombstone record a poison pill?",
+        "answer": "No. A null-valued tombstone on a compacted topic is a legitimate delete marker. It becomes a poison pill only when the consumer chain assumes non-null values. Handle nulls explicitly in the deserializer or handler contract for compacted topics."
+      },
+      {
+        "question": "How are dead-lettered records replayed safely?",
+        "answer": "Republish the preserved raw bytes to the original or a corrected topic after the cause is fixed, in key order where ordering matters, with idempotent downstream processing. Later records for the same keys have already been consumed, so replay is a state-correction decision, not a simple retry."
+      },
+      {
+        "question": "Error-handling deserializer or framework error handler?",
+        "answer": "Whichever layer owns deserialization: plain and Spring consumers wrap the deserializer, Kafka Streams uses a DeserializationExceptionHandler, Connect uses errors.tolerance with a DLQ topic. Configuring an unused layer changes nothing."
       }
     ],
     "relatedArticles": [
@@ -7220,7 +7309,7 @@
       "kafka poison pill dead letter",
       "kafka schema registry compatibility"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "apache-kafka",
       "apache-airflow",
@@ -7229,12 +7318,15 @@
     "relatedHowto": [
       "how-to-cache-dataframes-effectively-in-apache-spark",
       "how-to-choose-udfs-vs-native-functions-in-apache-spark",
-      "how-to-fix-skewed-joins-in-apache-spark"
+      "how-to-fix-skewed-joins-in-apache-spark",
+      "how-to-handle-poison-pill-messages-in-kafka",
+      "how-to-reset-kafka-consumer-group-offsets"
     ],
     "relatedErrors": [
       "kafka-offset-out-of-range-error",
       "kafka-record-too-large-exception",
-      "airflow-broken-dag-import-error"
+      "airflow-broken-dag-import-error",
+      "kafka-unknown-magic-byte-schema-registry"
     ],
     "relatedCheatsheets": [
       "apache-flink-streaming",
