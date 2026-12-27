@@ -12,21 +12,21 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-27",
-  "totalPages": 3877,
+  "totalPages": 3927,
   "totalArticles": 315,
   "countsBySection": {
     "home": 1,
     "articles": 316,
     "weekly": 1,
     "practice": 2084,
-    "how-to": 390,
-    "errors": 169,
-    "reference": 103,
-    "glossary": 221,
-    "compare": 161,
+    "how-to": 406,
+    "errors": 185,
+    "reference": 111,
+    "glossary": 228,
+    "compare": 163,
     "tools": 121,
     "concepts": 102,
-    "cheatsheets": 86,
+    "cheatsheets": 87,
     "roadmaps": 4,
     "interview-prep": 14,
     "category": 13,
@@ -17119,22 +17119,22 @@
     {
       "url": "https://dataengineerhub.blog/how-to/how-to-set-slas-and-alerts-in-airflow/",
       "section": "how-to",
-      "title": "How to Set SLAs and Alerts in Airflow",
-      "summary": "Airflow SLA settings flag tasks that miss an expected completion window relative to the schedule, while callbacks and email settings handle failure notification. SLA misses record an event and can trigger a callback;…",
+      "title": "How to Set Deadline Alerts and SLA Alerts in Airflow",
+      "summary": "Airflow 3 removed the task sla argument and sla_miss_callback; Deadline Alerts, new in 3.1 and still experimental in 3.4, are the replacement, firing a callback when a DAG run passes a reference time plus an interval.…",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/how-to/how-to-control-catchup-and-backfill-behaviour-in-airflow/",
       "section": "how-to",
       "title": "How to Control Catchup and Backfill Behaviour in Airflow",
-      "summary": "catchup=False stops a DAG from creating runs for every missed interval since start_date, while catchup=True backfills those intervals in order. max_active_runs bounds parallel backfill execution, and manual backfill…",
+      "summary": "catchup=False stops a DAG creating runs for every missed interval since start_date; Airflow 3 also defaults catchup off, so historical processing must be requested explicitly. Scheduler-managed backfills in Airflow 3…",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/how-to/how-to-use-datasets-and-data-aware-scheduling-in-airflow/",
       "section": "how-to",
-      "title": "How to Use Datasets and Data-Aware Scheduling in Airflow",
-      "summary": "Dataset-aware scheduling triggers a consumer DAG when producer tasks update named datasets, replacing time-based guessing with data-based dependency. Producer tasks declare outlets, consumer DAGs schedule on dataset…",
+      "title": "How to Use Assets and Data-Aware Scheduling in Airflow",
+      "summary": "Asset-aware scheduling in Airflow 3 triggers a consumer DAG when producer tasks update named assets, replacing cron guesses about upstream readiness. Producers declare outlets, consumers schedule on asset expressions,…",
       "author": "Sainath Reddy"
     },
     {
@@ -17197,14 +17197,14 @@
       "url": "https://dataengineerhub.blog/how-to/how-to-test-dags-in-airflow/",
       "section": "how-to",
       "title": "How to Test DAGs in Airflow",
-      "summary": "DAG testing layers parse tests, structure assertions, unit tests for task logic, and integration runs against test connections. Fast tests catch import errors and broken dependencies in CI, while a staging deployment…",
+      "summary": "DAG testing layers DagBag parse tests, graph structure assertions, unit tests for task logic, and integration runs against safe targets. On Airflow 3.4 the DagBag import used in official examples is…",
       "author": "Sainath Reddy"
     },
     {
       "url": "https://dataengineerhub.blog/how-to/how-to-trigger-dags-via-the-rest-api-in-airflow/",
       "section": "how-to",
       "title": "How to Trigger DAGs via the REST API in Airflow",
-      "summary": "The Airflow REST API triggers DAG runs through a POST to the dagRuns endpoint with optional conf parameters, authenticated with basic auth or tokens depending on version and configuration. Callers should handle…",
+      "summary": "On Airflow 3, trigger a DAG run with POST /api/v2/dags/{dag_id}/dagRuns, authenticated with a JWT bearer token from the configured auth manager. Send logical_date explicitly when the run represents a data interval,…",
       "author": "Sainath Reddy"
     },
     {
@@ -17218,7 +17218,7 @@
       "url": "https://dataengineerhub.blog/how-to/how-to-use-custom-timetables-in-airflow/",
       "section": "how-to",
       "title": "How to Use Custom Timetables in Airflow",
-      "summary": "Custom timetables encode scheduling logic cron cannot express, such as business-day calendars, market hours, or dataset-plus-time conditions. A timetable class defines how schedule intervals are calculated and when runs…",
+      "summary": "Choose cron for regular clock schedules, a built-in timetable for trigger-versus-interval semantics, asset scheduling when data readiness drives runs, and a custom timetable only for calendars none of those express,…",
       "author": "Sainath Reddy"
     },
     {
@@ -17232,7 +17232,7 @@
       "url": "https://dataengineerhub.blog/how-to/how-to-use-callbacks-in-airflow/",
       "section": "how-to",
       "title": "How to Use Callbacks in Airflow",
-      "summary": "Callbacks run Python functions on task success, failure, retry, or SLA miss, receiving context about the event. They suit notifications, metrics, and cleanup hooks, provided callback code stays fast, defensive, and free…",
+      "summary": "Callbacks run Python functions when a DAG or task changes state: on success, failure, retry, or execution start. They suit notifications, metrics, and cleanup hooks, provided the code stays fast and defensive. Deadline…",
       "author": "Sainath Reddy"
     },
     {
@@ -17240,6 +17240,118 @@
       "section": "how-to",
       "title": "How to Emit Lineage with OpenLineage in Airflow",
       "summary": "OpenLineage integration emits run, job, and dataset events from Airflow tasks to a lineage backend such as Marquez or a data catalog. Provider hooks extract inputs and outputs automatically for supported operators, with…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-clear-and-rerun-failed-tasks-in-airflow/",
+      "section": "how-to",
+      "title": "How to Clear and Rerun Failed Tasks in Airflow",
+      "summary": "Clear only the failed task instance and the downstream instances that consumed its output, after fixing the cause and confirming the rerun is idempotent. In the UI that is Clear on the failed task with Downstream…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-use-depends-on-past-without-deadlocks-in-airflow/",
+      "section": "how-to",
+      "title": "How to Use depends_on_past Without Deadlocks in Airflow",
+      "summary": "Set depends_on_past=True only on the task that genuinely reads its own previous output, never in default_args for the whole DAG. The previous instance must succeed or be skipped before the next runs, so one failure…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-alert-task-failures-to-slack-and-email-in-airflow/",
+      "section": "how-to",
+      "title": "How to Alert Task Failures to Slack and Email in Airflow",
+      "summary": "Attach provider notifiers to on_failure_callback: send_slack_notification from the Slack provider for chat, SmtpNotifier from the SMTP provider for email, set once in default_args for per-task alerts or on the DAG for…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-manage-metadata-database-growth-db-clean-in-airflow/",
+      "section": "how-to",
+      "title": "How to Manage Metadata Database Growth with db clean in Airflow",
+      "summary": "Run airflow db clean on a schedule with an explicit --clean-before-timestamp, after a backup and a --dry-run, and pass --skip-archive once retention is trusted — otherwise purged rows are copied into _airflow_deleted__*…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-upgrade-airflow-2-to-3-breaking-changes/",
+      "section": "how-to",
+      "title": "How to Upgrade Airflow 2 to 3: Breaking Changes Checklist",
+      "summary": "Upgrade from the latest 2.x (at least 2.7), run Ruff's AIR301 rules over DAG code, fix silent schedule changes — catchup off by default, cron strings using trigger timetables, default schedule None — then update config,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-keep-dag-parsing-fast-dag-processor-in-airflow/",
+      "section": "how-to",
+      "title": "How to Keep DAG Parsing Fast with the Dag-Processor in Airflow",
+      "summary": "Treat DAG files as code that runs constantly: no database calls, API requests, or heavy imports at top level, because the dag-processor re-imports every file on a loop. Measure with dag_processing.total_parse_time and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-template-dates-logical-date-data-interval-in-airflow/",
+      "section": "how-to",
+      "title": "How to Template Dates: logical_date and Data Interval in Airflow",
+      "summary": "Slice data with data_interval_start and data_interval_end, use ds only as the logical date formatted YYYY-MM-DD, and shift dates with macros.ds_add or Jinja filters. Removed 2.x variables such as execution_date and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-run-scheduler-dag-processor-triggerer-in-production-airflow/",
+      "section": "how-to",
+      "title": "How to Run Scheduler, Dag-Processor and Triggerer in Production",
+      "summary": "Run each Airflow 3 component as its own supervised service — api-server, scheduler, dag-processor, triggerer, plus executor workers — on identical images, with health checked through airflow jobs check per job type and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow/",
+      "section": "how-to",
+      "title": "How to Replace ExternalTaskSensor with Asset Scheduling in Airflow",
+      "summary": "Declare the produced data as an Asset, put it in the producer task's outlets, and set the consumer Dag's schedule=[asset] (or an &/| expression) instead of polling another Dag with ExternalTaskSensor. The consumer then…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-ship-task-logs-to-remote-storage-in-airflow/",
+      "section": "how-to",
+      "title": "How to Ship Task Logs to Remote Storage in Airflow",
+      "summary": "Set [logging] remote_logging = True, point remote_base_log_folder at an s3:// or gs:// prefix, and set remote_log_conn_id to a connection with read/write access to that bucket, on every component. Completed task…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-deploy-dags-with-git-bundles-in-airflow/",
+      "section": "how-to",
+      "title": "How to Deploy DAGs with Git Bundles in Airflow",
+      "summary": "Install apache-airflow-providers-git, then set [dag_processor] dag_bundle_config_list to a GitDagBundle entry with a name, the classpath airflow.providers.git.bundles.git.GitDagBundle, and kwargs tracking_ref plus…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-schedule-warehouse-loads-by-timezone-dst-in-airflow/",
+      "section": "how-to",
+      "title": "How to Schedule Warehouse Loads by Timezone and DST in Airflow",
+      "summary": "Decide whether the load follows local wall-clock time, UTC, or elapsed time, then encode that choice explicitly: a CronTriggerTimetable with an IANA timezone for wall-clock, UTC for a fixed global clock, or a timedelta…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-migrate-imports-to-task-sdk-airflow-sdk/",
+      "section": "how-to",
+      "title": "How to Migrate Imports to the Task SDK (airflow.sdk)",
+      "summary": "Run ruff check dags/ --select AIR301,AIR302 for breaking Airflow 3 import changes and AIR311,AIR312 for recommended ones, apply the fixes, then move authoring imports to airflow.sdk and everyday operators to…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-event-driven-scheduling-asset-watcher-rest-api-in-airflow/",
+      "section": "how-to",
+      "title": "How to Use Event-Driven Scheduling with Asset Watchers and the REST API in Airflow",
+      "summary": "For external events, either push asset events into Airflow with POST /api/v2/assets/events from the producing system, or pull them with an AssetWatcher whose trigger runs in the triggerer and updates the asset when a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-asset-partitioning-rerun-changed-partition-in-airflow/",
+      "section": "how-to",
+      "title": "How to Use Asset Partitioning to Rerun Only the Changed Partition in Airflow",
+      "summary": "Emit partitioned asset events from the producer, with CronPartitionTimetable for schedule-derived keys or add_partitions at runtime, and schedule the consumer with PartitionedAssetTimetable plus a partition mapper.…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-human-in-the-loop-approval-gates-in-airflow/",
+      "section": "how-to",
+      "title": "How to Build Human-in-the-Loop Approval Gates in Airflow",
+      "summary": "Place an ApprovalOperator or HITLOperator from airflow.providers.standard.operators.hitl between the work and its publication, with assigned_users, a defaults choice, and a response_timeout so the gate cannot wait…",
       "author": "Sainath Reddy"
     },
     {
@@ -20113,6 +20225,118 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/errors/airflow-dagrun-stuck-running-no-active-tasks-error/",
+      "section": "errors",
+      "title": "Airflow DagRun Stuck Running, No Active Tasks — Fix",
+      "summary": "A DagRun can stay running after every task instance has reached a terminal or skipped state when the run state was never recalculated, usually after clearing, marking states by hand, a scheduler outage, or a task…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-task-instance-did-not-exist-error/",
+      "section": "errors",
+      "title": "Airflow Task Instance Did Not Exist — Fix",
+      "summary": "This message usually means the task instance being cleared, marked, logged or rerun is not in the metadata database for that DAG, task and logical date — often because the task was renamed, the run was created under a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error/",
+      "section": "errors",
+      "title": "Airflow Jobs Check Heartbeat Failed — Fix",
+      "summary": "airflow jobs check failing means the named component — scheduler, triggerer or DAG processor — has not written a recent heartbeat to the metadata database. Check whether the process is running, whether it can reach the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-pool-does-not-exist-task-never-schedules-error/",
+      "section": "errors",
+      "title": "Airflow Pool Does Not Exist, Task Never Schedules",
+      "summary": "A task whose pool name does not exist in the metadata database waits forever: the scheduler cannot allocate slots from a pool that is not there, and the UI shows no error. Compare the task's pool name against airflow…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-deferred-task-never-resumes-triggerer-blocked-error/",
+      "section": "errors",
+      "title": "Airflow Deferred Task Never Resumes — Triggerer Fix",
+      "summary": "A deferred task that never resumes while a triggerer is running usually means the triggerer's single event loop is blocked by synchronous code in a trigger, the trigger class cannot be imported on the triggerer, or…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-task-queued-celery-queue-no-worker-error/",
+      "section": "errors",
+      "title": "Airflow Task Queued: Celery Queue Has No Worker",
+      "summary": "With CeleryExecutor, a task routed to a queue that no worker consumes stays queued forever while workers on other queues sit idle and healthy. Compare the task's queue value against the queues workers were started with,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-dag-not-found-stale-git-bundle-refresh-error/",
+      "section": "errors",
+      "title": "Airflow DAG Not Found: Stale Git Bundle Refresh",
+      "summary": "A DAG that exists in git but not in Airflow — or shows yesterday's version — usually means the DAG processor has not refreshed the bundle or synced folder yet, the bundle tracks a different ref or subfolder than…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-task-stuck-queued-timeout-no-logs-error/",
+      "section": "errors",
+      "title": "Airflow Task Stuck Queued, Timeout, No Logs — Fix",
+      "summary": "A task that sits in queued until task_queued_timeout retries or fails it — leaving no task log because no worker ever ran it — means executor delivery or worker capacity failed, not the task code. Work the delivery…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-task-stuck-scheduled-pool-concurrency-full-error/",
+      "section": "errors",
+      "title": "Airflow Task Stuck in Scheduled: Pool Full — Fix",
+      "summary": "A task in scheduled has met its dependencies but the scheduler has not handed it to the executor, almost always because a pool, the DAG's max_active_tasks, per-task concurrency, or global parallelism is full. Find which…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-schedule-interval-typeerror-upgrade-3-error/",
+      "section": "errors",
+      "title": "Airflow schedule_interval TypeError in 3.x — Fix",
+      "summary": "Airflow 3 removed the deprecated schedule_interval DAG argument, so any DAG still passing it fails to parse with this TypeError. Rename it to schedule= with the same cron string, timedelta, or timetable object, then…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-downstream-task-skipped-after-branching-error/",
+      "section": "errors",
+      "title": "Airflow Downstream Task Skipped After Branching — Fix",
+      "summary": "Branching marks every unchosen direct downstream task skipped, and a join task using the default all_success trigger rule is then skipped too, because a skipped upstream is not a success. Set the join to…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-externaltasksensor-poking-forever-logical-date-error/",
+      "section": "errors",
+      "title": "ExternalTaskSensor Poking Forever: Logical Date — Fix",
+      "summary": "ExternalTaskSensor waits for the external task instance at one exact logical date, so if the two DAGs' schedules are offset, the sensor pokes a timestamp that will never exist. Align the schedules, set execution_delta…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-kubernetes-pod-pending-imagepullbackoff-error/",
+      "section": "errors",
+      "title": "Airflow Pod Pending / ImagePullBackOff — Fix",
+      "summary": "The task's pod never started, so the task code never ran: Kubernetes could not pull the image, schedule the pod, or build its config. Read the pod events with kubectl describe pod — the event message names the exact…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-rest-api-trigger-401-403-422-error/",
+      "section": "errors",
+      "title": "Airflow REST API Trigger 401 / 403 / 422 — Fix",
+      "summary": "The three status codes are three different faults: 401 means the JWT is missing, expired, or the client still uses Airflow 2 basic auth against /api/v1; 403 means the authenticated role may not create DAG runs; 422…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-asset-consumer-dag-never-triggers-error/",
+      "section": "errors",
+      "title": "Airflow Asset Consumer DAG Never Triggers — Fix",
+      "summary": "Asset scheduling matches producer outlets to consumer schedules by exact URI string, so a case difference, trailing slash, or scheme change creates two different assets and the consumer waits forever in silence. Define…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/airflow-sla-miss-alerts-stopped-after-upgrade-3-error/",
+      "section": "errors",
+      "title": "Airflow SLA Miss Alerts Stopped After Upgrade — Fix",
+      "summary": "SLAs were removed in Airflow 3.0 and replaced by Deadline Alerts in 3.1, so sla arguments and sla_miss_callback carried over from 2.x no longer alert anyone — the failure is silent. Migrate each SLA to a deadline alert…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/",
       "section": "errors",
       "title": "Snowflake SQL compilation error: Object does not exist: Cause and Fix",
@@ -21324,6 +21548,62 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/reference/airflow-config-reference-settings-that-matter/",
+      "section": "reference",
+      "title": "Airflow Config Reference: The Settings That Matter in Airflow 3.4, With Defaults",
+      "summary": "On Airflow 3.4.1 the defaults that decide most behaviour are [core] parallelism = 32, max_active_tasks_per_dag = 16, max_active_runs_per_dag = 16, default_task_retries = 0, [scheduler] catchup_by_default = False and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-trigger-rules-reference/",
+      "section": "reference",
+      "title": "Airflow Trigger Rules Reference: All 13 Rules, Skipped and Failed Behaviour",
+      "summary": "Airflow 3.4 has 13 trigger rules. The default all_success runs a task only when every direct upstream task succeeded; a skipped upstream skips the downstream task and a failed upstream marks it upstream_failed. After…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-dag-run-task-instance-states-reference/",
+      "section": "reference",
+      "title": "Airflow Dag Run and Task Instance States Reference: Queued, Scheduled, Deferred, Removed",
+      "summary": "A Dag run is queued, running, success or failed. A task instance moves through none → scheduled → queued → running → success or failed, with skipped, upstream_failed, up_for_retry, up_for_reschedule, deferred and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-template-variables-macros-reference/",
+      "section": "reference",
+      "title": "Airflow Template Variables and Macros Reference: logical_date, ds, Data Interval, Removed Keys",
+      "summary": "In Airflow 3.4 templates, logical_date, data_interval_start and data_interval_end carry the run's timing, ds and ts are string forms of the logical date, and execution_date, prev_ds, next_ds, yesterday_ds and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-3-import-migration-map-reference/",
+      "section": "reference",
+      "title": "Airflow 3 Import Migration Map: airflow.sdk and Standard Provider Paths",
+      "summary": "In Airflow 3, Dag-authoring classes moved to the Task SDK: DAG, task, dag, Asset, Variable, Param and TriggerRule import from airflow.sdk. Operators and sensors that shipped in core, such as BashOperator, PythonOperator…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-scheduling-cron-timetable-asset-reference/",
+      "section": "reference",
+      "title": "Airflow Scheduling Reference: Cron Presets, Timetables and Asset Schedules",
+      "summary": "Airflow 3.4 Dags take one schedule argument: None for manual-only, a cron string or preset, a timedelta, a timetable object, an asset expression, or a combined asset-and-time schedule. A bare cron string uses…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-pools-concurrency-knobs-reference/",
+      "section": "reference",
+      "title": "Airflow Pools and Concurrency Knobs Reference: pool_slots, Priority Weight, Queues, Limits",
+      "summary": "Airflow concurrency is a stack of independent limits and the most restrictive one wins: [core] parallelism (default 32 per scheduler), Dag max_active_tasks (default 16) and max_active_runs (default 16), pool slots…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/airflow-asset-expressions-partition-mappers-reference/",
+      "section": "reference",
+      "title": "Airflow Asset Expressions and Partition Mappers Reference: AND/OR, Rollup, Fan-Out, Wait Policies",
+      "summary": "Asset schedules combine with & for all-required and | for any-required; a plain list of assets means all-required. Partitioned consumers use PartitionedAssetTimetable with a partition mapper: IdentityMapper keeps keys,…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/reference/snowflake-window-functions-reference/",
       "section": "reference",
       "title": "Snowflake Window Functions Reference: ROW_NUMBER, RANK, LAG, LEAD and QUALIFY",
@@ -21502,7 +21782,7 @@
       "url": "https://dataengineerhub.blog/reference/airflow-db-cli-reference/",
       "section": "reference",
       "title": "Airflow CLI Reference: airflow db migrate, check, clean and reset",
-      "summary": "The airflow db command group manages the metadata database schema: migrate applies schema upgrades, check verifies connectivity, clean purges old records, and reset reinitialises the database destructively. Schema…",
+      "summary": "The airflow db command group manages the metadata database: migrate applies schema upgrades, check and check-migrations verify connectivity and migration state, clean purges old records with dry-run and archive…",
       "author": "Sainath Reddy"
     },
     {
@@ -22517,7 +22797,7 @@
       "url": "https://dataengineerhub.blog/glossary/apache-airflow/",
       "section": "glossary",
       "title": "Apache Airflow",
-      "summary": "An open-source platform to programmatically author, schedule, and monitor workflows, commonly used for orchestrating data pipelines and ETL jobs.",
+      "summary": "Apache Airflow is an open-source workflow orchestrator that authors, schedules, and monitors DAGs of tasks in Python. Airflow 3.4.1 is the current release line, with asset-aware scheduling, a Task SDK authoring surface,…",
       "author": "Sainath Reddy"
     },
     {
@@ -22553,6 +22833,55 @@
       "section": "glossary",
       "title": "Asset-Based Orchestration",
       "summary": "Asset-based orchestration organises pipelines around data assets and their dependencies rather than task schedules, so the system materialises datasets when upstream data or freshness requirements demand.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-asset/",
+      "section": "glossary",
+      "title": "Airflow Asset",
+      "summary": "An Airflow Asset is a named data object, identified by a URI, whose update events can schedule consumer Dags in Airflow 3.4. Assets replaced Datasets in Airflow 3.0, turning producer completion into a first-class…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-deferrable-operator/",
+      "section": "glossary",
+      "title": "Airflow Deferrable Operator",
+      "summary": "A deferrable operator is an Airflow operator that suspends itself while waiting, handing the wait to a trigger running in the triggerer process and freeing the worker slot. When the trigger fires, the scheduler…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-triggerer/",
+      "section": "glossary",
+      "title": "Airflow Triggerer",
+      "summary": "The triggerer is the Apache Airflow component that runs asynchronous triggers for deferred tasks, async Deadline Alert callbacks, and asset watchers. One triggerer process watches many waits concurrently through an…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-dagbag-dag-processor/",
+      "section": "glossary",
+      "title": "Airflow DagBag and Dag Processor",
+      "summary": "A DagBag is the collection of Dags Airflow builds by importing Dag files, and the Dag processor is the Airflow 3.4 component that parses those files, serializes the resulting Dags, and stores them for the scheduler and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-xcom/",
+      "section": "glossary",
+      "title": "Airflow XCom",
+      "summary": "XCom, short for cross-communication, is the mechanism Airflow tasks use to exchange small values within a Dag run. Values are stored by key against the producing task instance, pulled by downstream tasks, cleared on…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-task-sdk/",
+      "section": "glossary",
+      "title": "Airflow Task SDK",
+      "summary": "The Airflow Task SDK, imported as airflow.sdk, is the stable authoring and execution interface introduced in Airflow 3.0. Dag and task code imports DAG, task, asset, and related definitions from the SDK, and running…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/airflow-deadline-alert/",
+      "section": "glossary",
+      "title": "Deadline Alert (Experimental)",
+      "summary": "Deadline Alert is the experimental Airflow feature, added in 3.1 and still labelled experimental in Airflow 3.4.1 documentation, that fires a callback when a Dag run passes a configured time threshold. Deadline Alerts…",
       "author": "Sainath Reddy"
     },
     {
@@ -23785,6 +24114,20 @@
       "section": "compare",
       "title": "Kestra vs Dagster",
       "summary": "Kestra favours declarative YAML flows that non-Python specialists can read and edit. Dagster favours Python asset definitions with lineage and partition awareness. Authoring style and data-model depth separate the pair.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/airflow-sensor-poke-vs-reschedule-vs-deferrable/",
+      "section": "compare",
+      "title": "Poke mode vs Reschedule/deferrable",
+      "summary": "Waiting strategy decides whether an Airflow 3.4 deployment spends worker capacity on computation or on staring at external systems. Poke mode holds a worker slot and checks repeatedly inside one task process. Reschedule…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/airflow-xcom-vs-task-state-store-vs-object-storage/",
+      "section": "compare",
+      "title": "XCom vs State store/object storage",
+      "summary": "Data passing defects in Airflow rarely announce themselves as design errors. A DataFrame pushed through XCom works in testing, then bloats the metadata database in production. An external job identifier stored in XCom…",
       "author": "Sainath Reddy"
     },
     {
@@ -25891,7 +26234,7 @@
       "url": "https://dataengineerhub.blog/cheatsheets/airflow-best-practices/",
       "section": "cheatsheets",
       "title": "Apache Airflow Best Practices for Production",
-      "summary": "Production-hardened Airflow best practices for DAG design, task management, monitoring, and deployment. Avoid common pitfalls that cause pipeline failures.",
+      "summary": "Production Airflow 3 best practices: idempotent tasks, asset scheduling, deadline alerting, light DAG parsing, DagBag tests, and bounded backfills.",
       "author": "Sainath Reddy"
     },
     {
@@ -26368,6 +26711,13 @@
       "section": "cheatsheets",
       "title": "dbt Mesh Governance Cheat Sheet",
       "summary": "dbt Mesh governance on one page: groups, access, enforced contracts, model versions, deprecation, and cross-project ref rules with copy-ready YAML.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/airflow-stuck-task-triage/",
+      "section": "cheatsheets",
+      "title": "Airflow Stuck Task Triage Cheat Sheet",
+      "summary": "Airflow stuck-task triage by state: queued, scheduled, deferred, up_for_reschedule, and running checks with first actions for Airflow 3.4.",
       "author": "Sainath Reddy"
     },
     {

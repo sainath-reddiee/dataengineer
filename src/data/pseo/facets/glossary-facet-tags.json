@@ -4755,6 +4755,153 @@
           "microbatch backfill"
         ]
       }
+    },
+    {
+      "slug": "airflow-asset",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow asset",
+          "airflow dataset rename",
+          "asset scheduling airflow",
+          "airflow outlets inlets",
+          "AssetAny AssetAll"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-deferrable-operator",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow deferrable operator",
+          "deferrable sensor airflow",
+          "airflow trigger",
+          "deferred task state",
+          "default_deferrable"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-triggerer",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow triggerer",
+          "triggerer heartbeat",
+          "airflow deferred task stuck",
+          "trigger queue airflow",
+          "asyncio trigger airflow"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-dagbag-dag-processor",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow dagbag",
+          "airflow dag processor",
+          "dag parsing slow airflow",
+          "airflow import errors",
+          "serialized dag airflow"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-xcom",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow xcom",
+          "xcom push pull",
+          "airflow return_value",
+          "xcom too large",
+          "xcom backend object storage"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-task-sdk",
+      "facets": {
+        "letter": "A",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "tool-product",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow task sdk",
+          "airflow.sdk imports",
+          "airflow 3 migration imports",
+          "task execution api airflow",
+          "airflow sdk DAG task asset"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-deadline-alert",
+      "facets": {
+        "letter": "D",
+        "category": "data-orchestration",
+        "pillar": "airflow-pipelines",
+        "platforms": [
+          "airflow"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "airflow deadline alert",
+          "airflow sla removed",
+          "deadline alert experimental",
+          "DeadlineReference airflow",
+          "AsyncCallback SyncCallback airflow"
+        ]
+      }
     }
   ]
 }

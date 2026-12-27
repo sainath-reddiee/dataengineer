@@ -9110,5 +9110,2069 @@
     ],
     "lastUpdated": "2026-12-27",
     "errorMessageSource": "Verbatim v2 error wording quoted in the demand scan from a v2 migration error catalogue, checked 2026-12-27. This coded error is v2/Fusion-engine specific; v1 projects may accept the same configuration until migration."
+  },
+  {
+    "slug": "airflow-dagrun-stuck-running-no-active-tasks-error",
+    "title": "Airflow DagRun Stuck Running, No Active Tasks — Fix",
+    "errorMessage": "DagRun stuck in running state with no active tasks (symptom label, no single verbatim Airflow message)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A DagRun can stay `running` after every task instance has reached a terminal or skipped state when the run state was never recalculated, usually after clearing, marking states by hand, a scheduler outage, or a task removed from the DAG. Recalculate by clearing or marking one task instance, or close the run deliberately once the task states prove nothing is left to execute.",
+    "intro": "This is a symptom page, not a verbatim error string: Airflow rarely prints one message for an orphaned run, so the evidence is the state combination itself — DagRun `running`, zero task instances in `running`, `queued`, `scheduled` or `deferred`, and no progress across several scheduler heartbeats. It is distinct from a task stuck in `queued` (the executor owns that wait), from the existing queued-pool-full page (a pool has no free slot), and from a zombie task (a task instance still claims to be running while its heartbeat is stale). Here nothing is executing at all; only the parent run record is wrong, yet the damage is real because the phantom run consumes a `max_active_runs` slot, blocks `depends_on_past` chains, and makes backfills and catchup look hung. Diagnose from task-instance states first, and preserve run history rather than deleting database rows.",
+    "causes": [
+      {
+        "title": "Task states were marked by hand without recalculating the run",
+        "body": "Marking tasks success, failed or skipped in the UI or through the API changes task instances, and the DagRun state is normally recalculated afterwards. If the scheduler was down, restarting, or the marking happened through direct database edits, that recalculation never ran and the run keeps its old `running` value indefinitely."
+      },
+      {
+        "title": "Scheduler died between the last task finishing and run closure",
+        "body": "Run-state evaluation happens in the scheduler loop. A scheduler crash, OOM kill, deployment rollout or metadata-database outage at exactly the moment the final task completed can leave every task terminal while nobody performs the closing evaluation, especially on single-scheduler installs with no second scheduler to pick the run up."
+      },
+      {
+        "title": "A task was removed or renamed while the run was in flight",
+        "body": "Editing the DAG mid-run can leave the run waiting on a task instance whose task no longer exists in the current DAG version, or conversely hide the unfinished instance from the graph view. The visible tasks all look finished, but the run still accounts for work the new definition no longer shows."
+      },
+      {
+        "title": "A deferred or mapped task instance is hidden from the obvious view",
+        "body": "Before declaring the run orphaned, check mapped task instances and deferred instances carefully. One expanded instance still `deferred` waiting on a trigger, or one mapped instance upstream-failed behind a collapsed group, means the run is legitimately running and the fix belongs to that task, not to the run record."
+      },
+      {
+        "title": "The run is queued behind max_active_runs, not orphaned",
+        "body": "A newer run may look stuck because older phantom or genuinely long runs occupy every `max_active_runs` slot. The newer run itself is usually `queued`, not `running`; confusing the two leads to clearing healthy work."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Prove nothing is active before touching state",
+        "body": "List every task instance in the run, including mapped and deferred instances, and confirm each is success, failed, skipped or upstream-failed. Check the scheduler heartbeat at the same time. If any instance is still scheduled, queued, running or deferred, stop: that instance owns the problem and this page no longer applies."
+      },
+      {
+        "title": "Trigger recalculation by clearing one terminal task",
+        "body": "Clearing a single task instance in the run forces Airflow to re-evaluate dependencies and the DagRun state. Choose the cheapest idempotent task, or clear with downstream disabled where the UI offers it, so the recovery does not rerun an expensive warehouse load just to fix bookkeeping."
+      },
+      {
+        "title": "Mark the run failed or success to match the evidence",
+        "body": "When the work genuinely finished, mark the DagRun success; when a task failed and the run should have closed as failed, mark it failed. Matching the recorded outcome matters for alerting, SLA or deadline reporting, and for operators reading history later — a cosmetic success hides a real failure."
+      },
+      {
+        "title": "Restart or restore the scheduler if evaluation stopped globally",
+        "body": "If several runs are orphaned at once, the scheduler loop or its database connection is the fault, not each run. Restore scheduler health first, watch one loop complete, and only then clean up individual runs; otherwise freshly closed runs will orphan again on the next completion."
+      },
+      {
+        "title": "Release the blocked downstream work explicitly",
+        "body": "After closing the phantom run, check what it was blocking: the next run under `max_active_runs`, `depends_on_past` tasks, and any waiting backfill. Confirm the next run actually starts."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Inspect task-instance states for one run",
+        "code": "airflow tasks state warehouse_load load_orders 2026-12-27\n# Or in the UI: DAG > run > Task Instances, filter out success/failed/skipped\n# Any scheduled/queued/running/deferred row means the run is not orphaned",
+        "explanation": "The state listing is the diagnostic of record. A run with only terminal task instances and a healthy scheduler is a bookkeeping problem; any non-terminal instance redirects the investigation to pools, queues, the triggerer or the executor."
+      },
+      {
+        "language": "bash",
+        "title": "Clear one cheap task to force re-evaluation",
+        "code": "airflow tasks clear warehouse_load \\\n  --task-regex '^notify_done$' \\\n  --start-date 2026-12-27 --end-date 2026-12-28 --yes",
+        "explanation": "Clearing resets that instance and makes the scheduler recompute the run. Pick a notification or checkpoint task rather than the main load, and verify the exact clear flags against the installed Airflow version before running it in production."
+      }
+    ],
+    "prevention": [
+      "Alert on DagRuns in `running` far beyond their normal duration with zero active task instances, not only on task failures; orphaned runs fail silently otherwise.",
+      "Avoid direct metadata-database state edits. Use the UI, CLI or API so run-state recalculation, callbacks and audit logging happen through supported paths.",
+      "Run scheduler high availability where the platform allows it, so one scheduler dying mid-evaluation does not strand run closure until a human notices.",
+      "Do not remove or rename tasks in a DAG with in-flight runs without a plan for those runs; drain, clear or close them as part of the change.",
+      "Keep `max_active_runs` deliberate per DAG and review it after incidents, because one phantom run can throttle every later run of a daily pipeline."
+    ],
+    "faqs": [
+      {
+        "question": "Is it safe to mark a stuck DagRun as success?",
+        "answer": "Only when every task instance is terminal and the successful outcome is true: required tasks succeeded, and any skipped tasks were skipped by design such as branching. If a required task failed or was never created because the DAG changed mid-run, mark the run failed instead so alerting and history stay honest."
+      },
+      {
+        "question": "Why does the run block the next scheduled run?",
+        "answer": "`max_active_runs` counts runs that are not yet in a terminal state. A phantom `running` run occupies a slot forever, so later runs stay queued even though no task is executing. Closing the orphaned run releases the slot; raising `max_active_runs` without closing it only hides the leak."
+      },
+      {
+        "question": "How is this different from a zombie task?",
+        "answer": "A zombie task instance still shows `running` while its heartbeat has stopped, and Airflow eventually fails it through heartbeat timeouts. Here no task instance claims to be running at all; the DagRun record alone failed to close, which is why heartbeat settings do not fix it."
+      },
+      {
+        "question": "Will clearing a task rerun expensive downstream work?",
+        "answer": "It can, if downstream clearing is enabled. Clear one cheap, idempotent task such as a notification, restrict the date range to the single run, and check the confirmation list before approving. The goal is state recalculation, not re-executing the pipeline."
+      },
+      {
+        "question": "Should the orphaned run be deleted from the database?",
+        "answer": "No. Deleting rows breaks history, log links, XCom references and asset lineage. Marking the run to its true terminal state through supported interfaces preserves the record and unblocks scheduling."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow",
+      "airflow-pools-concurrency-slots-design"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-deferrable-operator"
+    ],
+    "relatedHowto": [
+      "how-to-clear-and-rerun-failed-tasks-in-airflow",
+      "how-to-control-catchup-and-backfill-behaviour-in-airflow",
+      "how-to-use-depends-on-past-without-deadlocks-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-instance-did-not-exist-error",
+      "airflow-zombie-task-heartbeat-timeout",
+      "airflow-task-stuck-queued-pool-full"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow dagrun stuck running",
+      "dagrun no active tasks",
+      "airflow orphaned dag run",
+      "max_active_runs blocked",
+      "airflow run state recalculation"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27: no single verbatim Airflow message exists for an orphaned DagRun, so errorMessage is a labelled symptom description, not a quoted string. Demand scan E1 and official FAQ behaviour on clearing resetting run state govern the recovery steps."
+  },
+  {
+    "slug": "airflow-task-instance-did-not-exist-error",
+    "title": "Airflow Task Instance Did Not Exist — Fix",
+    "errorMessage": "Task instance did not exist (symptom label; exact wording varies by Airflow version and surface, not verified verbatim)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "This message usually means the task instance being cleared, marked, logged or rerun is not in the metadata database for that DAG, task and logical date — often because the task was renamed, the run was created under a different date, or the instance was never created. Verify the exact dag_id, task_id, run and date before retrying, then act on the instance that actually exists.",
+    "intro": "This page is deliberately symptom-based: the demand scan flagged the wording for verification, and no single verbatim string could be confirmed across Airflow versions and surfaces, so the quoted text above is a label for the symptom rather than a guaranteed log line. The underlying situation is consistent, though. Airflow identifies a task instance by DAG, task, run and map index, and operations such as clearing, marking state, fetching logs or rerunning fail when that combination has no row. That happens after task renames, after DAG edits that change structure between runs, when a manual run has no logical date matching the date being queried, and when mapped instances are addressed without their map index. It is distinct from the orphaned-DagRun page, where instances exist but the run never closed, and from a DAG-not-found failure, where the DAG itself is missing from the DagBag. Here the DAG loads fine; the specific instance being addressed does not exist, and guessing at dates or clearing broadly usually makes the state harder to reason about.",
+    "causes": [
+      {
+        "title": "The task was renamed or removed after the run was created",
+        "body": "Task instances belong to the DAG version that created them. Renaming `load_orders` to `load_orders_v2` means new runs create the new instance, while old runs still hold the old one. Addressing the new name against an old logical date, or the old name against a new run, finds nothing."
+      },
+      {
+        "title": "The logical date does not match the run being addressed",
+        "body": "Scheduled runs carry a logical date at the start of their data interval, which is rarely the wall-clock moment the run executed. Clearing or inspecting with today's date against a daily DAG whose interval started yesterday targets an instance that was never created for that date."
+      },
+      {
+        "title": "The run was manual, asset-triggered or backfilled differently",
+        "body": "Manual and asset-triggered runs may have no logical date in the scheduled sense, and backfills create instances only for the requested range. Scripts that assume every run has a neat daily logical date then address instances that do not exist for those runs."
+      },
+      {
+        "title": "A mapped task instance was addressed without its map index",
+        "body": "Dynamically mapped tasks create one instance per input, distinguished by map index. Tooling or CLI calls that omit the index, or assume index zero exists after the input list shrank, can target a mapped instance that the current run never produced."
+      },
+      {
+        "title": "The instance was cleared, deleted or never scheduled",
+        "body": "Database cleanup, run deletion, or a task that was skipped by branching before instance creation in some views can leave operators clicking stale links. Bookmarked log URLs and old alert links are frequent sources: the link outlives the instance it pointed to."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "List the instances that actually exist for the run",
+        "body": "Open the run's task-instance list or query state for the exact run before retrying the operation. Compare dag_id, task_id including TaskGroup prefix, logical date and map index character by character; most cases resolve at this step as a name or date mismatch."
+      },
+      {
+        "title": "Address the old task name for old runs",
+        "body": "For historical runs created before a rename, clear, mark or inspect using the original task_id, and use the new name only for runs created after the change. In Airflow 3, DAG versioning helps confirm which definition created the run being repaired."
+      },
+      {
+        "title": "Use the run identity, not an assumed date, for manual runs",
+        "body": "For manual or asset-triggered runs, work from the run_id shown in the UI or API rather than constructing a logical date. Automation that clears or monitors runs should store the run_id it created instead of deriving dates later."
+      },
+      {
+        "title": "Recreate work by clearing the run, not the missing instance",
+        "body": "When the goal is to rerun work and the instance truly does not exist, clear the DagRun or trigger a new run so Airflow creates fresh instances from the current DAG definition. That is safer than inserting rows or forcing state on a guessed identity."
+      },
+      {
+        "title": "Fix stale links and automation at the source",
+        "body": "Update alert templates, runbooks and scripts that hardcode task names or dates. Generate log and clear links from the task-instance context at failure time so they carry the real run and instance identity, including map index for mapped tasks."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Check state with the exact identity",
+        "code": "airflow tasks state warehouse_load load_orders 2026-12-26\n# Daily DAG: logical date is the interval start, often yesterday,\n# not the date the run appeared in the UI",
+        "explanation": "A state check with the interval-start date either finds the instance or proves the identity is wrong. Compare against the run list before clearing anything, and include the TaskGroup prefix in the task_id when the task lives in a group."
+      },
+      {
+        "language": "python",
+        "title": "Build alert links from context, not assumptions",
+        "code": "def on_failure(context):\n    ti = context['task_instance']\n    print(ti.dag_id, ti.task_id, ti.run_id, ti.map_index)\n    print(ti.log_url)",
+        "explanation": "The callback context carries the real instance identity, including run_id and map index. Links and identifiers captured here stay valid for manual, backfilled and mapped runs where date arithmetic would invent a non-existent instance."
+      }
+    ],
+    "prevention": [
+      "Treat task_id renames as migrations: note the effective run boundary, update runbooks and alerts, and avoid renaming while important runs are in flight.",
+      "Store run_id in any external system that later clears, monitors or links to a run; never reconstruct identity from dates alone.",
+      "Include map index in tooling that addresses mapped task instances, and test that tooling against a mapped DAG before relying on it in incidents.",
+      "Set metadata-database retention (`db clean`) expectations explicitly so operators know how long instance links and history remain valid.",
+      "Prefer clearing whole runs for structural DAG changes, letting Airflow recreate instances from the current definition instead of patching individual rows."
+    ],
+    "faqs": [
+      {
+        "question": "Is the quoted message the exact Airflow error text?",
+        "answer": "No, and the page says so deliberately. Wording varies by version and by whether the failure surfaces in the UI, CLI, API or logs, and no single verbatim string was verified for this entry. The symptom — addressing a task instance with no matching row — is the stable part to search and diagnose by."
+      },
+      {
+        "question": "Why does the task show in the graph but the instance is missing?",
+        "answer": "The graph shows the current DAG definition, while instances belong to a specific run. A renamed, newly added or conditionally created task can appear in today's graph without having an instance in yesterday's run, and the reverse holds for removed tasks in old runs."
+      },
+      {
+        "question": "Which date should be used to clear a daily task?",
+        "answer": "The logical date of the run, which for interval-based schedules is the start of the data interval — commonly the previous day for a daily load that runs after midnight. The run list in the UI shows the logical date; copy it rather than using the execution date."
+      },
+      {
+        "question": "Can a missing instance be created manually in the database?",
+        "answer": "That is unsupported and risky: dependencies, XComs, try numbers and run-state evaluation all assume Airflow created the row. Clear the run or trigger a new run so instances are created through the scheduler with consistent state."
+      },
+      {
+        "question": "How is this different from DAG not found?",
+        "answer": "DAG not found means the DAG definition itself is absent from the DagBag, usually a parsing, bundle or sync problem. Here the DAG loads and runs exist; only the specific task-instance identity being addressed has no matching row."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-dynamic-task-mapping-patterns-limits",
+      "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-dagbag-dag-processor",
+      "airflow-xcom"
+    ],
+    "relatedHowto": [
+      "how-to-clear-and-rerun-failed-tasks-in-airflow",
+      "how-to-template-dates-logical-date-data-interval-in-airflow",
+      "how-to-use-dynamic-task-mapping-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-dagrun-stuck-running-no-active-tasks-error",
+      "airflow-dag-not-found-stale-git-bundle-refresh-error",
+      "airflow-xcom-pull-returns-none"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow task instance did not exist",
+      "airflow clear task not found",
+      "airflow logical date mismatch",
+      "airflow renamed task old run",
+      "airflow map index instance"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27: demand scan E2 required verbatim verification, and no single exact string was confirmed across versions/surfaces, so errorMessage is explicitly labelled a symptom label rather than a quoted Airflow message."
+  },
+  {
+    "slug": "airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error",
+    "title": "Airflow Jobs Check Heartbeat Failed — Fix",
+    "errorMessage": "airflow jobs check exits non-zero: no recent heartbeat for the job type (symptom label, exact output varies by version)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "`airflow jobs check` failing means the named component — scheduler, triggerer or DAG processor — has not written a recent heartbeat to the metadata database. Check whether the process is running, whether it can reach the database, and whether the check is scoped to the right host before restarting anything; a failed check is a symptom, not a diagnosis.",
+    "intro": "This is a symptom page: the official health-check documentation describes the command and its non-zero exit on failure, but the precise output line varies, so no invented verbatim string is quoted here. Airflow components record heartbeats in the metadata database, and `airflow jobs check --job-type SchedulerJob` (or TriggererJob) verifies a recent one exists. In Airflow 3 the component list is longer — scheduler, DAG processor, triggerer and API server — and the health endpoint moved to `/api/v2/monitor/health`, so a check written for 2.x can fail for scoping reasons while the system is healthy. This page is distinct from the existing scheduler-does-not-appear-to-be-running page, which covers the UI banner, and from the deferred-task page, where the triggerer heartbeats fine but its event loop is blocked. Here the heartbeat itself is missing or stale, which points at process death, database connectivity, clock or threshold misconfiguration, or a check aimed at the wrong host in a high-availability deployment.",
+    "causes": [
+      {
+        "title": "The component process is down or crash-looping",
+        "body": "The simplest cause remains the common one: the scheduler or triggerer container was OOM-killed, evicted, failed a rollout, or is crash-looping on a bad config or provider import. Heartbeats stop because nothing is running to write them, and orchestrator restart counts usually confirm it quickly."
+      },
+      {
+        "title": "The component cannot reach the metadata database",
+        "body": "Heartbeats are database writes. Network policy changes, credential rotation, connection-pool exhaustion or a database failover can leave the process alive but unable to record heartbeats — and unable to schedule. `airflow db check` separates this from process death."
+      },
+      {
+        "title": "The check is scoped to the wrong host or job type",
+        "body": "With multiple schedulers, a `--local` or hostname-scoped check fails on a host that legitimately runs no scheduler, while `--allow-multiple` passes. Likewise, checking SchedulerJob when the triggerer is the dead component gives false comfort; each component needs its own check."
+      },
+      {
+        "title": "Heartbeat threshold is tighter than real loop latency",
+        "body": "An overloaded scheduler parsing huge DAGs, or a triggerer with a blocked event loop, can heartbeat late enough to trip a strict threshold while still working. The check then flaps, and treating every flap as death causes restart storms that make the overload worse."
+      },
+      {
+        "title": "Clock skew between component, database and checker",
+        "body": "Heartbeat freshness compares timestamps across machines. Skewed clocks on workers, the database host or the monitoring runner can make fresh heartbeats look stale, or stale ones look fresh. Managed platforms reduce this risk; self-hosted VMs without time sync still hit it."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Check each component with the right scope",
+        "body": "Run the check per job type, using `--allow-multiple` for high-availability fleets and `--local` only where that host should run the component. Record which component actually failed before restarting anything; scheduler, triggerer and DAG processor failures have different blast radii."
+      },
+      {
+        "title": "Separate process death from database failure",
+        "body": "Confirm the process or pod is running and read its last log lines, then run `airflow db check` from the same environment. A live process plus a failing database check points at connectivity, credentials or pool exhaustion, not at the component binary."
+      },
+      {
+        "title": "Read the component logs for the stopping reason",
+        "body": "OOM kills, import errors after a provider upgrade, and config validation failures all stop heartbeats with distinct log signatures. Fixing the stated reason beats blind restarts, which on a crash-looping component only reset the heartbeat briefly."
+      },
+      {
+        "title": "Use the health endpoint as a second opinion in Airflow 3",
+        "body": "The `/api/v2/monitor/health` endpoint reports per-component heartbeat recency and instance counts. Cross-checking it against `jobs check` distinguishes a genuinely dead component from a mis-scoped CLI check, and shows reduced redundancy before it becomes an outage."
+      },
+      {
+        "title": "Tune thresholds to observed loop latency, with alerting on trend",
+        "body": "If heartbeats are consistently late under load, fix the load first — DAG parsing cost, triggerer capacity, database latency — then set thresholds with headroom. Alert on heartbeat age trending upward, not only on the binary check, so degradation is visible early."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Check scheduler and triggerer heartbeats",
+        "code": "airflow jobs check --job-type SchedulerJob --allow-multiple --limit 100\nairflow jobs check --job-type TriggererJob --allow-multiple --limit 100\nairflow db check",
+        "explanation": "Official health-check documentation gives the scheduler form with `--allow-multiple` for HA deployments and a non-zero exit on failure. Running the triggerer check and the database check alongside separates component death from connectivity failure in one pass."
+      },
+      {
+        "language": "bash",
+        "title": "Airflow 3 health endpoint cross-check",
+        "code": "curl -s https://airflow.example.com/api/v2/monitor/health\n# Compare latest heartbeat fields per component with the CLI result\n# Airflow 2.x used /health instead",
+        "explanation": "The endpoint reports the most recent heartbeat per component type. Agreement between endpoint and CLI confirms a real outage; disagreement usually means the CLI check was scoped to the wrong host or job type."
+      }
+    ],
+    "prevention": [
+      "Monitor every long-running component separately — scheduler, DAG processor, triggerer and API server in Airflow 3 — with heartbeat-age alerts, not one combined check.",
+      "Alert on reduced redundancy (fewer healthy instances than deployed) before the last instance dies and scheduling stops entirely.",
+      "Keep liveness probes forgiving enough to avoid restart storms during database failovers, while readiness reflects real ability to schedule.",
+      "Test credential and network changes against `airflow db check` from each component's environment, since heartbeat writes are database writes.",
+      "Ensure time synchronisation on self-hosted component and database hosts so heartbeat freshness comparisons stay trustworthy."
+    ],
+    "faqs": [
+      {
+        "question": "Does a failed jobs check mean tasks are not running?",
+        "answer": "Not immediately. Already-running tasks continue on workers, and deferred tasks wait. What stops is new scheduling, trigger evaluation and run-state progression, so the visible effect grows over minutes: queued work drains, then nothing new starts. Treat it as urgent but diagnose before restarting."
+      },
+      {
+        "question": "Why does the check fail on one host but pass with --allow-multiple?",
+        "answer": "The scoped check asks whether that host heartbeated, and in an HA deployment only some hosts run schedulers. `--allow-multiple` asks whether any scheduler is alive. Both answers can be correct; monitoring should match the deployment topology it claims to verify."
+      },
+      {
+        "question": "Scheduler check passes but deferred tasks never resume — why?",
+        "answer": "The triggerer is a separate component with its own heartbeat, and it can also heartbeat while its event loop is blocked by a badly written trigger. Check TriggererJob explicitly, then read triggerer logs for blocked-thread warnings; that failure mode has its own page in this cluster."
+      },
+      {
+        "question": "Can raising the heartbeat threshold fix the failure?",
+        "answer": "Only when the component is healthy but slow, and even then it should follow fixing the slowness. Raising thresholds on a dead or database-disconnected component merely delays detection. Compare heartbeat age against normal loop latency before changing anything."
+      },
+      {
+        "question": "What changed in Airflow 3 health checking?",
+        "answer": "There are more components to check, the DAG processor is separate from the scheduler, and the HTTP health endpoint is `/api/v2/monitor/health` reporting per-component heartbeat recency. Checks copied from 2.x runbooks should be re-scoped rather than assumed equivalent."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-pools-concurrency-slots-design"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-dagbag-dag-processor"
+    ],
+    "relatedHowto": [
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow",
+      "how-to-keep-dag-parsing-fast-dag-processor-in-airflow",
+      "how-to-use-deferrable-sensors-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-scheduler-does-not-appear-to-be-running",
+      "airflow-deferred-task-never-resumes-triggerer-blocked-error",
+      "airflow-deferred-task-no-triggerer-running"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "airflow jobs check failed",
+      "airflow scheduler heartbeat",
+      "airflow triggerer heartbeat check",
+      "SchedulerJob not healthy",
+      "airflow health endpoint monitor"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27 against official Airflow health-check documentation (jobs check command, non-zero exit on failure, /api/v2/monitor/health in 3.x); exact output wording varies, so errorMessage is a labelled symptom, not a verbatim quote. Demand scan E3."
+  },
+  {
+    "slug": "airflow-pool-does-not-exist-task-never-schedules-error",
+    "title": "Airflow Pool Does Not Exist, Task Never Schedules",
+    "errorMessage": "Task assigned to a pool that does not exist never schedules, with no error shown in the UI (symptom label, silent failure)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A task whose `pool` name does not exist in the metadata database waits forever: the scheduler cannot allocate slots from a pool that is not there, and the UI shows no error. Compare the task's pool name against `airflow pools list`, then create the pool or fix the name in the DAG — a one-character typo is the usual cause.",
+    "intro": "This is a silent-failure symptom page, not a verbatim error: the demand evidence notes there are no errors or checks in the UI for a non-existent pool, which is exactly why the failure burns hours. The task sits unscheduled or scheduled-but-never-queued while operators inspect workers, queues and concurrency settings that are all healthy. It must not be confused with the existing queued-pool-full page, where the pool exists and every slot is genuinely occupied, nor with the scheduled-state concurrency page in this wave, where real limits are saturated. Here capacity is irrelevant because the named pool itself is absent — created in one environment but not another, deleted during cleanup, or simply typo'd in `default_args` so an entire DAG inherits the mistake. Pools live in the metadata database, not in DAG code, so deploying the DAG never creates them; that separation between code and database state is the root of nearly every occurrence.",
+    "causes": [
+      {
+        "title": "Typo'd pool name in the operator or default_args",
+        "body": "`pool='snowflake_heavy'` in code versus `snowflake-heavy` in the database is enough. Because `default_args` propagates to every task, one typo can stall a whole DAG while each task individually looks correctly configured, and code review rarely diffs pool names against the live pool list."
+      },
+      {
+        "title": "Pool created in one environment but not promoted",
+        "body": "Pools are database rows, not code artefacts. A pool created by hand in staging does not exist in production after a fresh install, a database restore, or a move to a managed service, while the DAG code promoting cleanly creates false confidence that everything came with it."
+      },
+      {
+        "title": "Pool deleted or renamed during cleanup",
+        "body": "Deleting an apparently unused pool, or renaming by delete-and-recreate, strands every task still referencing the old name. Nothing warns at delete time about DAGs that reference the pool, because the reference lives in parsed DAG code, not in a database foreign key."
+      },
+      {
+        "title": "Pool slots set to zero or pool recreated empty of capacity",
+        "body": "A pool that exists with zero slots behaves almost identically from the task's point of view: it can never allocate. Recreating a pool during an incident and forgetting the slot count, or deliberately pausing work by zeroing slots and forgetting to restore them, produces the same silent wait."
+      },
+      {
+        "title": "Environment variable or templated pool name resolves unexpectedly",
+        "body": "Pool names built from variables, environment names or templating can resolve to a value that exists in one deployment and not another — `pool=f'{env}_heavy'` is the classic shape. The parsed DAG looks right in the environment where it was tested and stalls where the suffix differs."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Diff the task's pool against the live pool list",
+        "body": "Read the pool name from the task instance details, then list pools from the CLI or Admin UI and compare character by character, including hyphens, underscores and environment suffixes. This single comparison resolves the majority of cases within a minute."
+      },
+      {
+        "title": "Create the missing pool with deliberate slots",
+        "body": "If the pool should exist, create it with a slot count based on the downstream system's real capacity — warehouse concurrency, API rate limits, licence seats — not an arbitrary large number that removes the protection the pool was meant to provide."
+      },
+      {
+        "title": "Or fix the name in code and redeploy the DAG",
+        "body": "If the name is wrong, correct it in the operator or `default_args`, redeploy, and confirm the DAG reparses. Already-created task instances may still carry the old pool reference, so clear or retrigger the affected run after the fix lands."
+      },
+      {
+        "title": "Restore slots on a zero-slot pool",
+        "body": "When the pool exists but has zero slots, set the intended capacity and watch queued work drain in priority order. Check whether the zeroing was a deliberate pause before releasing a backlog into a downstream system that may not be ready."
+      },
+      {
+        "title": "Verify the backlog drains without overwhelming downstream",
+        "body": "Tasks waiting on a missing pool often accumulate across runs. Once the pool exists, they can all become eligible at once; consider pausing the DAG, clearing stale runs, or temporarily capping slots so recovery does not become a self-inflicted thundering herd."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "List pools and create the missing one",
+        "code": "airflow pools list\nairflow pools get snowflake_heavy\n# If absent, create it with slots sized to warehouse concurrency:\nairflow pools set snowflake_heavy 4 'Heavy Snowflake loads'",
+        "explanation": "The list output is the ground truth the scheduler allocates from. Creating the pool through the CLI keeps the action scriptable, so the same command can be added to environment provisioning instead of remaining a manual UI step."
+      },
+      {
+        "language": "python",
+        "title": "Reference pools through one shared constant",
+        "code": "SNOWFLAKE_HEAVY_POOL = 'snowflake_heavy'\n\nload = PythonOperator(\n    task_id='load_orders',\n    pool=SNOWFLAKE_HEAVY_POOL,\n    python_callable=load_orders,\n)",
+        "explanation": "A single constant per pool removes per-task typo risk and gives provisioning checks one name to verify. Pair it with a deployment test asserting every referenced pool exists in the target environment."
+      }
+    ],
+    "prevention": [
+      "Provision pools as code in environment setup — CLI commands, Terraform or init scripts — never as manual UI steps that fresh environments silently lack.",
+      "Add a CI or deployment check that parses DAGs, collects referenced pool names, and fails when one is absent from the target environment's pool list.",
+      "Alert on task instances waiting in scheduled or none state beyond a threshold with no pool allocation; silent waits need synthetic detection.",
+      "Treat pool deletion like schema change: search DAG code for references first, and announce renames with the same care as task renames.",
+      "Document each pool's purpose and slot rationale next to its provisioning code, so zero-slot pauses and capacity changes are deliberate and reversible."
+    ],
+    "faqs": [
+      {
+        "question": "Why is there no error in the UI or task log?",
+        "answer": "The task never reaches a worker, so no task log exists, and Airflow historically does not surface a missing pool as a UI error — the scheduler simply cannot allocate slots. The evidence is the combination of a waiting task, healthy workers, and a pool name absent from the pool list."
+      },
+      {
+        "question": "How is this different from a full pool?",
+        "answer": "A full pool exists and its slots are occupied by running tasks; waiting is correct behaviour and ends when work finishes. A missing pool can never allocate, so waiting is permanent until the pool is created or the name fixed. The existing queued-pool-full page covers the capacity case."
+      },
+      {
+        "question": "Does creating the pool release already-waiting tasks?",
+        "answer": "Yes, once the scheduler next evaluates them, provided the name matches exactly and slots are available. Expect a backlog surge if many runs accumulated, and consider capping slots or clearing stale runs before releasing everything at once."
+      },
+      {
+        "question": "Should pools be created from DAG code?",
+        "answer": "No — pool creation is an environment provisioning concern, and DAG parsing must stay side-effect free. Keep pool definitions in deployment automation and verify referenced names in CI, so code promotion and environment state cannot drift apart silently."
+      },
+      {
+        "question": "What slot count should a new pool get?",
+        "answer": "Size it to the constrained resource: warehouse concurrency limits, API quotas, or licence seats, minus headroom for interactive work. A pool created with hundreds of slots during an incident removes the protection entirely and can overload the downstream system it was meant to guard."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-dbt-snowflake-orchestration-guide",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-asset"
+    ],
+    "relatedHowto": [
+      "how-to-use-pools-in-airflow",
+      "how-to-set-task-priority-weights-in-airflow",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-queued-pool-full",
+      "airflow-task-stuck-scheduled-pool-concurrency-full-error",
+      "airflow-task-queued-celery-queue-no-worker-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-operators"
+    ],
+    "keywords": [
+      "airflow pool does not exist",
+      "airflow task never schedules pool",
+      "airflow pools list create pool",
+      "airflow silent pool typo",
+      "airflow pool slots zero"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based silent-failure page checked 2026-12-27: demand scan E6 records no error or UI check for a non-existent pool (Astronomer pools guidance), so errorMessage is a labelled symptom description, not a verbatim Airflow string."
+  },
+  {
+    "slug": "airflow-deferred-task-never-resumes-triggerer-blocked-error",
+    "title": "Airflow Deferred Task Never Resumes — Triggerer Fix",
+    "errorMessage": "Triggerer's async thread was blocked for … seconds, likely by a badly-written trigger",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A deferred task that never resumes while a triggerer is running usually means the triggerer's single event loop is blocked by synchronous code in a trigger, the trigger class cannot be imported on the triggerer, or triggerer capacity is exhausted. Read triggerer logs for blocked-thread warnings and import errors before clearing tasks, because clearing into a still-broken triggerer just re-defers into the same stall.",
+    "intro": "The quoted warning is the one verbatim string on this page, verified against triggerer troubleshooting sources checked 2026-12-27; a closely related variant ends 'likely due to the highly utilized environment' when the cause is load rather than one bad trigger. This page is explicitly distinct from the existing deferred-task-no-triggerer page: there, no triggerer process exists at all, so nothing can resume. Here a triggerer heartbeats, jobs check passes, and tasks still sit in `deferred` past the moment their condition was met — a file arrived, a query finished, a sensor should have fired. All triggers in one triggerer share one asyncio event loop, so one trigger doing blocking I/O freezes every other trigger in that process, which is why the symptom often appears as many unrelated DAGs stalling together. Capacity and missing provider packages on the triggerer image produce the same outward symptom with different log evidence, and separating those three causes is the whole diagnosis.",
+    "causes": [
+      {
+        "title": "A trigger performs blocking synchronous I/O on the event loop",
+        "body": "Custom triggers that call `requests`, `time.sleep`, a synchronous SDK or a blocking database driver freeze the shared loop for every trigger in the process. The blocked-thread warning names the duration; the culprit is whichever trigger classpath was executing, often a recently deployed custom sensor."
+      },
+      {
+        "title": "The trigger class cannot be imported on the triggerer",
+        "body": "Deferred tasks store a trigger classpath, and the triggerer imports it in its own environment. A provider package installed on workers and scheduler but missing from the triggerer image, or a custom trigger module not shipped to the triggerer, leaves the task deferred with import errors in triggerer logs."
+      },
+      {
+        "title": "Triggerer capacity is exhausted by deferred volume",
+        "body": "Each triggerer runs a bounded number of triggers concurrently — capacity defaults around a thousand. A deferrable-sensor rollout, a stuck upstream system making every sensor wait, or a single triggerer for a large estate can saturate capacity so new triggers queue behind existing ones."
+      },
+      {
+        "title": "Triggerer resources are starved under load",
+        "body": "The highly-utilized-environment variant of the warning points at CPU or memory pressure rather than one bad trigger: too many triggers, too small a container, or noisy neighbours. The loop still runs, but every poll is late and resume times drift far past their conditions."
+      },
+      {
+        "title": "The trigger fired but the task could not resume on a worker",
+        "body": "Resuming requires a worker slot, pool capacity and a queue with a consumer. A task can leave `deferred`, sit in `scheduled` or `queued`, and look like a triggerer failure when the actual wait moved downstream — check the current state before blaming the triggerer again."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Confirm a triggerer is running, then read its logs",
+        "body": "Verify TriggererJob heartbeat first to rule out the no-triggerer case, then search triggerer logs for blocked-thread warnings, import errors and capacity messages. The log evidence selects the fix; guessing from the task state alone cannot separate blocking, missing packages and saturation."
+      },
+      {
+        "title": "Rewrite blocking triggers with async clients",
+        "body": "Replace synchronous calls inside `run()` with async equivalents — `aiohttp` or async SDK clients, `asyncio.sleep` instead of `time.sleep` — or push unavoidable blocking work to a thread with `asyncio.to_thread`. Upgrade provider packages too, since early deferrable operators shipped blocking calls fixed in later releases."
+      },
+      {
+        "title": "Install identical provider and custom code on the triggerer",
+        "body": "Build scheduler, worker and triggerer from the same image or dependency set, including custom trigger modules. Image parity is the durable fix; installing a package by hand on one triggerer guarantees recurrence at the next rollout."
+      },
+      {
+        "title": "Scale triggerers or raise capacity deliberately",
+        "body": "Add triggerer replicas or increase per-triggerer capacity when volume is the constraint, sizing CPU and memory with it. Also reduce deferred volume at the source: longer poll intervals and fewer simultaneous sensors often matter more than raw capacity."
+      },
+      {
+        "title": "Clear stuck tasks only after the triggerer is healthy",
+        "body": "Once logs show a clean loop, clear the stuck deferred instances so they re-execute and re-defer into a working triggerer, or resume naturally if their triggers survived. Clearing first, into a blocked loop, reproduces the stall and burns retries."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Check triggerer heartbeat and blocked-thread warnings",
+        "code": "airflow jobs check --job-type TriggererJob --allow-multiple --limit 100\n# Then search triggerer logs for:\n# \"async thread was blocked\" and trigger import errors",
+        "explanation": "A passing heartbeat with blocked-thread warnings is the signature of this page, separating it from the no-triggerer failure. Import errors in the same logs point instead at provider or custom-code parity between worker and triggerer images."
+      },
+      {
+        "language": "python",
+        "title": "Non-blocking trigger polling pattern",
+        "code": "async def run(self):\n    while True:\n        status = await self.async_client.get_status(self.job_id)\n        if status == 'done':\n            yield TriggerEvent({'status': status})\n            return\n        await asyncio.sleep(self.poll_interval)",
+        "explanation": "Every wait yields control back to the shared event loop, so hundreds of triggers poll concurrently in one process. The synchronous equivalent with `time.sleep` or a blocking client would freeze all of them for its duration."
+      }
+    ],
+    "prevention": [
+      "Review custom triggers specifically for blocking calls; async correctness is a code-review checklist item, not something tests on a single trigger will catch.",
+      "Build every Airflow component from one image so provider and custom trigger code can never drift between workers and triggerer.",
+      "Monitor triggerer blocked-thread warnings, deferred-task age and capacity headroom as first-class alerts, not log trivia.",
+      "Load-test deferrable rollouts at realistic sensor counts; capacity and CPU needs appear only when hundreds of triggers poll together.",
+      "Set sensible sensor timeouts and poll intervals so a dead upstream system cannot accumulate deferred tasks until capacity is exhausted."
+    ],
+    "faqs": [
+      {
+        "question": "How is this different from having no triggerer running?",
+        "answer": "With no triggerer, deferred tasks wait because nothing evaluates triggers, and the heartbeat check fails. Here the triggerer heartbeats but its event loop is blocked, its capacity is full, or it cannot import the trigger class — the fix is in trigger code, images or scale, not merely starting a process."
+      },
+      {
+        "question": "Why did many unrelated DAGs stall at the same time?",
+        "answer": "Triggers share one event loop per triggerer process. One blocking trigger freezes polling for every other trigger in that process, so unrelated sensors and deferrable operators all miss their resume moments together. Simultaneous stalls across DAGs are evidence for a shared-loop cause."
+      },
+      {
+        "question": "Does restarting the triggerer fix stuck deferred tasks?",
+        "answer": "A restart clears a wedged loop and triggers are re-claimed and restarted, which can unstick tasks temporarily. If the blocking trigger or missing package remains, the stall recurs as soon as that trigger runs again, so restart is a mitigation paired with the code or image fix."
+      },
+      {
+        "question": "What capacity should a triggerer have?",
+        "answer": "Start from measured deferred volume: peak simultaneous triggers, poll frequency and per-trigger cost, then keep headroom for upstream outages when everything waits at once. Raising capacity without CPU and memory to match trades a queueing stall for a resource-starved loop."
+      },
+      {
+        "question": "The task left deferred but still has not run — what now?",
+        "answer": "The wait moved downstream: pool slots, worker capacity or a Celery queue with no consumer now own the delay. Follow the current task state — scheduled points at limits, queued points at executor delivery — using the stuck-task triage cheatsheet rather than the triggerer logs."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "airflow-triggerer",
+      "airflow-deferrable-operator",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-use-deferrable-sensors-in-airflow",
+      "how-to-write-deferrable-operators-in-airflow",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-deferred-task-no-triggerer-running",
+      "airflow-sensor-timeout",
+      "airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "airflow deferred task never resumes",
+      "triggerer async thread blocked",
+      "airflow triggerer capacity",
+      "badly-written trigger airflow",
+      "deferrable sensor stuck deferred"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim warning verified 2026-12-27 against triggerer troubleshooting sources (Google Cloud Composer triggerer troubleshooting and runbooks reproducing the log line); a load variant ends 'likely due to the highly utilized environment'. Demand scan E7."
+  },
+  {
+    "slug": "airflow-task-queued-celery-queue-no-worker-error",
+    "title": "Airflow Task Queued: Celery Queue Has No Worker",
+    "errorMessage": "Task stuck in queued state because no Celery worker listens on its queue (symptom label, no error is raised)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "With CeleryExecutor, a task routed to a queue that no worker consumes stays `queued` forever while workers on other queues sit idle and healthy. Compare the task's `queue` value against the queues workers were started with, then start or reconfigure a worker for that queue, or fix the queue name in the DAG.",
+    "intro": "This is a symptom page: Celery queue routing fails silently, with no exception in the task log because the task never reaches a worker. The scheduler did its job, the executor published the command to the broker, and there it waits for a consumer that does not exist. It is distinct from the existing queued-pool-full page, where pool slots are the constraint, and from the queued-timeout page in this wave, which covers the timeout mechanism that eventually retries or fails any long-queued task regardless of cause. Here the cause is specifically queue routing: a `queue='heavy'` argument added for a worker pool that was never deployed, a renamed queue in a Helm values change, a default queue mismatch between scheduler and worker configuration, or an autoscaler that scaled the consuming pool to zero. The diagnostic signature is narrow and reliable — tasks on one queue stall, tasks on other queues run, workers report healthy, and the broker holds messages nobody claims.",
+    "causes": [
+      {
+        "title": "Task queue name has no matching worker pool",
+        "body": "Any task can carry a `queue` attribute, and workers only consume queues they were started with. Adding `queue='gpu'` or `queue='heavy'` in DAG code without deploying workers for that queue strands every such task, with nothing in the UI flagging the mismatch."
+      },
+      {
+        "title": "Queue renamed in deployment but not in DAG code",
+        "body": "Renaming a worker pool's queue in Helm values, Terraform or a managed-service console orphans tasks still publishing to the old name. The reverse also happens: DAGs updated to a new queue name deploy before the workers that consume it."
+      },
+      {
+        "title": "Default queue differs between scheduler and workers",
+        "body": "The environment default queue comes from operator configuration, and workers listen to it when started without explicit queues. If scheduler and worker configuration drift — different config files, environment variables or images — ordinary tasks publish to one queue while workers consume another."
+      },
+      {
+        "title": "Autoscaling scaled the consuming pool to zero",
+        "body": "Queue-based autoscalers can scale a worker pool to zero during quiet periods and fail to scale back when the scaler watches the wrong queue, lacks permissions, or its metrics lag. The queue then has messages, capacity exists on paper, and no running worker claims them."
+      },
+      {
+        "title": "Broker holds the message but workers cannot reach it",
+        "body": "Workers connected to a different broker, virtual host or Redis database than the scheduler publishes to are effectively consuming a different queue with the same name. Credential rotation and environment mix-ups produce this split while every component looks healthy in isolation."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Compare the task queue with worker queues directly",
+        "body": "Read the queue from the task instance details, then list which queues running workers consume from their startup command or deployment spec. The mismatch, when present, is visible in one comparison and should be confirmed before changing capacity or restarting anything."
+      },
+      {
+        "title": "Start a worker on the stranded queue",
+        "body": "Launching a worker consuming the named queue immediately drains the backlog and proves the diagnosis. In managed or Kubernetes deployments, fix the worker pool definition so the queue has a permanent consumer rather than relying on a manual process."
+      },
+      {
+        "title": "Or correct the queue name in the DAG",
+        "body": "If the queue name is wrong — a typo, a retired pool, an environment suffix that should not be there — fix it in code, redeploy, and clear the stranded instances so they republish to a consumed queue. Already-queued commands keep the old routing until cleared."
+      },
+      {
+        "title": "Align default queue configuration across components",
+        "body": "When ordinary tasks strand, diff the operator default-queue configuration and broker settings between scheduler and workers. Configuration should come from one source — shared config management or environment definitions — not per-component hand edits."
+      },
+      {
+        "title": "Repair autoscaling so zero never means stranded",
+        "body": "Verify the scaler watches the correct queue metrics, can create workers, and has a minimum replica or fast scale-from-zero path for queues carrying production work. Test by publishing a task to an idle queue and watching a worker appear."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Start a worker consuming the stranded queue",
+        "code": "airflow celery worker -q heavy\n# Official Celery executor docs: -q takes comma-delimited queue names,\n# and the worker then only picks up tasks wired to those queues",
+        "explanation": "The queue list at worker startup is the consumer contract. A worker started for `heavy` draining the backlog confirms routing was the fault; the permanent fix is encoding that queue in the deployment's worker pool definition."
+      },
+      {
+        "language": "python",
+        "title": "Route heavy tasks explicitly and consistently",
+        "code": "HEAVY_QUEUE = 'heavy'  # must match a deployed worker pool\n\ntransform = PythonOperator(\n    task_id='transform_orders',\n    queue=HEAVY_QUEUE,\n    python_callable=transform_orders,\n)",
+        "explanation": "A shared constant keeps queue names consistent across DAGs and gives deployment checks one value to verify against worker pools. Every queue referenced in code should have a named, owned consumer in the platform definition."
+      }
+    ],
+    "prevention": [
+      "Maintain a registry mapping every queue referenced in DAG code to its worker pool, owner and scaling policy; review it whenever either side changes.",
+      "Alert on oldest queued task age per queue, not only global queue depth, so a stranded low-volume queue is visible beside healthy high-volume ones.",
+      "Add a deployment check that fails when DAG code references a queue with no consumer in the target environment.",
+      "Keep broker and default-queue configuration in one managed source shared by scheduler and workers, with drift detection.",
+      "Test scale-from-zero paths for autoscaled pools on a schedule, including publishing to an idle queue and timing worker startup."
+    ],
+    "faqs": [
+      {
+        "question": "Why do workers look idle while tasks are queued?",
+        "answer": "Workers only consume queues they were started with. Idle workers on the default queue cannot claim tasks published to `heavy`, however much capacity they have. Idle workers plus queued tasks is the classic signature of a queue-name mismatch rather than a capacity shortage."
+      },
+      {
+        "question": "Will the queued tasks eventually fail on their own?",
+        "answer": "Since Airflow 2.6, `task_queued_timeout` (default 600 seconds) retries or fails tasks that sit queued too long, so stranded tasks cycle rather than wait literally forever. That mechanism has its own page; fixing queue routing is what stops the cycle."
+      },
+      {
+        "question": "How is this different from a full pool?",
+        "answer": "Pool limits are enforced by the scheduler before or as tasks queue, and the pool's slots are visibly occupied. Queue routing fails after publishing to the broker: pool slots may be free, workers idle, and only the queue-name comparison reveals that no consumer exists."
+      },
+      {
+        "question": "Does KubernetesExecutor have the same failure?",
+        "answer": "Not in this form: KubernetesExecutor creates a pod per task, so there is no Celery queue to strand work on, though pod scheduling and image-pull failures create their own queued-like waits. Queue routing is specific to Celery-style brokered execution."
+      },
+      {
+        "question": "Should every DAG get its own queue?",
+        "answer": "No. Queues earn their keep when worker pools genuinely differ — machine shape, concurrency, isolation or scaling. Each additional queue is a consumer that must be deployed, scaled and monitored; a queue nobody owns is a future silent stall."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-asset"
+    ],
+    "relatedHowto": [
+      "how-to-choose-celery-or-kubernetes-executor-in-airflow",
+      "how-to-use-pools-in-airflow",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-queued-timeout-no-logs-error",
+      "airflow-task-stuck-queued-pool-full",
+      "airflow-pool-does-not-exist-task-never-schedules-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow task queued celery queue",
+      "no worker listens queue airflow",
+      "celeryexecutor queue routing",
+      "airflow queued forever idle workers",
+      "airflow celery worker -q"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27 against official Celery executor documentation (queue attribute, default queue, worker -q queue list); no error string is raised for an unconsumed queue, so errorMessage is a labelled symptom. Demand scan E8."
+  },
+  {
+    "slug": "airflow-dag-not-found-stale-git-bundle-refresh-error",
+    "title": "Airflow DAG Not Found: Stale Git Bundle Refresh",
+    "errorMessage": "DAG not found or stale after git sync / bundle refresh lag (symptom label, exact wording varies by surface)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A DAG that exists in git but not in Airflow — or shows yesterday's version — usually means the DAG processor has not refreshed the bundle or synced folder yet, the bundle tracks a different ref or subfolder than expected, or a parse error is hiding the DAG. Check import errors first, then bundle configuration and refresh timing, before assuming the code never deployed.",
+    "intro": "This is a symptom page covering the gap between 'merged to git' and 'visible in Airflow', which widened in Airflow 3 where DAG bundles replaced the single watched folder for many deployments. The DAG may be absent from the UI, missing from `airflow dags list`, rejected by the API as not found, or present but running stale code after a merge. Each variant tempts a redeploy, which rarely helps because the code is usually already where it should be; the processor simply has not picked it up, is looking at a different branch or subfolder, or cannot parse it. It is distinct from the existing broken-DAG import error page, where a specific import failure is the headline, and from the task-instance-did-not-exist page, where the DAG loads but one instance identity is wrong. Here the unit of failure is the whole DAG's visibility, and the evidence lives in import errors, bundle configuration and refresh intervals rather than in task logs, which do not exist for a DAG Airflow cannot see.",
+    "causes": [
+      {
+        "title": "Bundle or folder refresh interval has not elapsed",
+        "body": "DAG processors and git-sync sidecars poll on intervals, and new files can wait minutes before appearing — the demand evidence notes refresh lags around hundreds of seconds in common setups. A DAG merged thirty seconds ago being absent is often correct behaviour misread as a deployment failure."
+      },
+      {
+        "title": "Bundle tracks the wrong ref, branch or subfolder",
+        "body": "Git bundles pin a tracking ref and subfolder; git-sync sidecars have equivalent settings. Merging to `main` while the bundle tracks a release branch, or placing DAGs outside the configured subfolder, deploys code Airflow is configured never to read."
+      },
+      {
+        "title": "A parse or import error hides the whole DAG",
+        "body": "A syntax error, missing provider, or top-level failure in the DAG file removes it from the DagBag, presenting as not found. The import-errors view holds the real exception; without checking it, teams debug sync machinery for what is actually a code error."
+      },
+      {
+        "title": "DAG processor is down or overloaded",
+        "body": "In Airflow 3 the DAG processor is its own component. If it is down, crash-looping, or spending its loop on slow-parsing files, no bundle refresh completes and every DAG goes stale together — a fleet-wide staleness pattern that points away from any single DAG."
+      },
+      {
+        "title": "The DAG is paused, filtered or in another environment",
+        "body": "A paused DAG still exists but does not schedule, tag or owner filters hide DAGs in the UI, and merged code may have deployed to staging while the operator watches production. These mundane causes mimic sync failure and should be eliminated before touching bundle configuration."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Check import errors before sync machinery",
+        "body": "List import errors from the CLI or UI first. A named exception in the DAG file converts the incident into an ordinary code fix, and no amount of bundle refreshing will surface a DAG that cannot parse."
+      },
+      {
+        "title": "Verify bundle ref, subfolder and credentials",
+        "body": "Compare the bundle configuration — repository, tracking ref, subfolder — against where the code actually merged, and confirm the processor can still authenticate to git. Expired tokens and renamed branches present exactly as stale DAGs."
+      },
+      {
+        "title": "Wait one refresh cycle, then force or shorten deliberately",
+        "body": "Note the configured refresh interval and allow it to elapse while watching processor logs for the bundle update. If the interval is operationally too slow, shorten it with eyes open about git load and parsing cost, rather than restarting components to force pickup."
+      },
+      {
+        "title": "Restore DAG processor health when staleness is fleet-wide",
+        "body": "If every DAG is stale, check the DAG processor heartbeat and logs, fix slow-parsing files that monopolise its loop, and scale processors where supported. Single-DAG debugging cannot fix a processor that never completes a cycle."
+      },
+      {
+        "title": "Confirm visibility end to end after the fix",
+        "body": "Verify the DAG appears with the expected schedule and tasks, unpause it if the incident paused it, and trigger or await a run to prove the new code executes. Record the observed merge-to-visible delay so the next deploy is judged against reality."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Check import errors and DAG visibility",
+        "code": "airflow dags list-import-errors\nairflow dags list | grep warehouse_load\n# Import error present = code problem; absent + DAG missing =\n# bundle, sync or processor problem",
+        "explanation": "This pair separates the two failure families in seconds. Import errors name the exception to fix; a clean import list with a missing DAG directs attention to bundle configuration, refresh timing and processor health."
+      },
+      {
+        "language": "ini",
+        "title": "Inspect bundle configuration (shape, verify per version)",
+        "code": "[dag_processor]\n# dag_bundle_config_list holds bundle definitions: name, classpath,\n# and kwargs such as git connection, subdir and tracking ref.\n# Verify exact keys against the installed provider docs.",
+        "explanation": "Bundle definitions decide which repository, ref and subfolder the processor reads. The exact configuration keys belong to the git provider version in use, so treat this as a pointer to verify rather than copy-paste configuration."
+      }
+    ],
+    "prevention": [
+      "Publish the expected merge-to-visible delay in the deployment runbook, derived from refresh intervals, so normal lag is not paged as an outage.",
+      "Alert on DAG processor heartbeat and bundle refresh failures, plus import-error count, as deployment-pipeline health signals.",
+      "Validate DAGs in CI with the same provider versions as production, catching parse errors before merge instead of at bundle refresh.",
+      "Keep bundle configuration in version-controlled platform code with the tracking ref and subfolder reviewed like any other production setting.",
+      "Use one obvious branch and folder convention for production DAGs; exceptions should be documented where deployers will actually look."
+    ],
+    "faqs": [
+      {
+        "question": "How long should a merged DAG take to appear?",
+        "answer": "One bundle or sync refresh interval plus parse time — commonly minutes, not seconds, in polling setups. Measure the real delay in the deployment and write it down; if visibility regularly exceeds the configured interval, the processor or git access needs attention."
+      },
+      {
+        "question": "The DAG exists but runs old code. Is that the same failure?",
+        "answer": "Usually yes: the processor refreshed the DAG list but the bundle still points at an older ref, or a rollout pinned an older bundle version for in-flight runs. In Airflow 3, DAG versioning shows which definition a run used, separating stale visibility from intentional version pinning."
+      },
+      {
+        "question": "Why does the API say DAG not found while git shows the file?",
+        "answer": "The API answers from the metadata database and DagBag, not from git. Until the processor parses the file successfully and registers the DAG, the API correctly reports it missing. Import errors and bundle configuration explain which stage is holding it up."
+      },
+      {
+        "question": "Does restarting the scheduler force DAG pickup?",
+        "answer": "In Airflow 3, parsing belongs to the DAG processor, so restarting the scheduler alone may change nothing. Restarting components to force refresh also destroys the evidence of why refresh was slow; check import errors, bundle config and processor logs first."
+      },
+      {
+        "question": "How is this different from a broken DAG import error?",
+        "answer": "A broken DAG page starts from a known import exception. This page starts from absence or staleness, where import error is only one of several causes alongside refresh lag, wrong ref or subfolder, and processor health. Checking import errors first is how the two are separated."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-airflow-cicd-testing-models-dags-before-merge",
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "dynamic-airflow-dags-snowflake-metadata"
+    ],
+    "relatedGlossary": [
+      "airflow-dagbag-dag-processor",
+      "apache-airflow",
+      "airflow-task-sdk"
+    ],
+    "relatedHowto": [
+      "how-to-deploy-dags-with-git-bundles-in-airflow",
+      "how-to-keep-dag-parsing-fast-dag-processor-in-airflow",
+      "how-to-test-dags-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-broken-dag-import-error",
+      "airflow-dagbag-import-timeout-error",
+      "airflow-task-instance-did-not-exist-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "airflow dag not found git",
+      "airflow dag bundle refresh lag",
+      "airflow dags not updating git sync",
+      "airflow dag processor stale dag",
+      "airflow list import errors"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27: demand scan E10 records DAG-not-found/stale behaviour across git-sync and Airflow 3 bundles with no single verbatim string, so errorMessage is a labelled symptom; bundle config keys flagged for per-version verification in-source."
+  },
+  {
+    "slug": "airflow-task-stuck-queued-timeout-no-logs-error",
+    "title": "Airflow Task Stuck Queued, Timeout, No Logs — Fix",
+    "errorMessage": "Task stuck in queued state, retried or failed after task_queued_timeout, with no task logs (symptom label from official troubleshooting)",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A task that sits in `queued` until `task_queued_timeout` retries or fails it — leaving no task log because no worker ever ran it — means executor delivery or worker capacity failed, not the task code. Work the delivery chain in order: pool and concurrency limits, queue routing, worker health, then broker or executor state, and only then consider raising the timeout.",
+    "intro": "This page follows the official Airflow troubleshooting treatment of queued tasks, labelled as a symptom because the timeout produces state changes and scheduler log lines rather than one canonical error string. Since Airflow 2.6, `task_queued_timeout` (default 600 seconds, checked periodically) retries or fails tasks that remain queued too long, which converts an indefinite silent wait into a visible failure with the confusing property of having no task log — nothing executed, so nothing logged. It is the umbrella page for the queued state and is deliberately distinct from its neighbours: the existing queued-pool-full page isolates pool capacity, the Celery-queue page in this wave isolates queue routing with no consumer, and the scheduled-state page covers tasks that have not even reached the executor. This page owns the timeout mechanism itself and the ordered triage across all delivery causes, including the judgement call operators get wrong most often: raising the timeout to make the symptom disappear while the delivery fault persists underneath.",
+    "causes": [
+      {
+        "title": "Worker capacity is genuinely saturated",
+        "body": "Every worker slot is busy with long-running tasks, so queued work waits for completions. Bursts after backfills, catchup storms, or a downstream outage making tasks run to their execution timeout all produce queues that drain slowly rather than never."
+      },
+      {
+        "title": "No worker consumes the task's queue",
+        "body": "With CeleryExecutor, a queue name with no consuming worker strands tasks while other queues run normally. This is common enough after queue renames and new worker-pool rollouts to deserve its own page, linked from this one."
+      },
+      {
+        "title": "Pool or concurrency limits block allocation",
+        "body": "Pool slots, global parallelism and per-DAG concurrency caps can hold tasks back even with idle workers. The existing pool-full page covers the pool case in depth; from the queued-timeout symptom alone, limits must be checked before blaming workers."
+      },
+      {
+        "title": "Broker or executor lost the delivery",
+        "body": "A broker restart, purged queue, Redis key eviction or executor fault can drop the command while the metadata database still shows the task queued. Workers are healthy and idle, the queue name is right, and the message simply no longer exists to claim."
+      },
+      {
+        "title": "The timeout is shorter than legitimate queueing",
+        "body": "Deliberately batched workloads, spot-capacity workers that start slowly, or Kubernetes pods with slow image pulls can legitimately queue longer than 600 seconds. The timeout then fails healthy work, and the fix is a considered timeout change rather than capacity archaeology."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Triage in delivery order, not by guessing",
+        "body": "Check pool and concurrency allocation, then queue routing, then worker health and capacity, then broker state. Each layer has a distinct evidence source, and skipping to restarts destroys the state that identifies which layer failed."
+      },
+      {
+        "title": "Restore or scale worker capacity for real saturation",
+        "body": "When workers are saturated, add capacity, raise concurrency within resource limits, or shed load by pausing low-priority DAGs and clearing stale backfill runs. Watch oldest-queued age fall to confirm the queue is actually draining."
+      },
+      {
+        "title": "Fix queue routing or start the missing consumer",
+        "body": "When one queue strands while others run, align task queue names with worker pools or start the missing consumer, then clear stranded instances so they republish. The Celery-queue page in this cluster walks through that repair."
+      },
+      {
+        "title": "Clear and requeue tasks whose delivery was lost",
+        "body": "When broker or executor state lost the command, clearing the affected instances republishes them through a healthy path. Verify broker persistence settings afterwards so a restart cannot silently drop queued commands again."
+      },
+      {
+        "title": "Raise task_queued_timeout only with evidence",
+        "body": "Increase the timeout when measured legitimate queueing — slow pod starts, batch windows, spot capacity — exceeds it, and pair the change with oldest-queued-age alerting. Raising it to silence failures caused by dead workers or wrong queues only delays detection."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "ini",
+        "title": "Queued timeout configuration",
+        "code": "[scheduler]\n# Seconds a task may sit queued before retry/failure (default 600)\ntask_queued_timeout = 600\n# How often the scheduler checks for timed-out queued tasks\ntask_queued_timeout_check_interval = 120",
+        "explanation": "These settings govern the symptom directly: the timeout converts silent queueing into retry or failure, and the check interval bounds detection delay. Change them from measured queueing behaviour, and verify names against the installed version's configuration reference."
+      },
+      {
+        "language": "bash",
+        "title": "Confirm the task never reached a worker",
+        "code": "airflow tasks state warehouse_load load_orders 2026-12-27\n# queued + empty task log = delivery/capacity problem,\n# not task code. Check pools, queue name and worker health next.",
+        "explanation": "State plus log absence is the diagnostic pair: a queued task with no log never executed, so debugging the callable is wasted effort. The investigation belongs to scheduler allocation, executor delivery and worker capacity."
+      }
+    ],
+    "prevention": [
+      "Alert on oldest queued task age with thresholds well below `task_queued_timeout`, so delivery faults page before tasks start failing. Review that threshold after every executor or capacity change, because a value tuned for one worker fleet silently misfits the next.",
+      "Dashboard queue depth and worker capacity per queue and pool, making saturation and stranded queues distinguishable at a glance.",
+      "Size worker capacity for backfill and catchup bursts, or govern those bursts explicitly, instead of discovering limits through queued timeouts.",
+      "Configure broker persistence and memory policies so restarts and evictions cannot silently drop queued commands.",
+      "Review `task_queued_timeout` whenever executor, worker startup time or batching patterns change, keeping it above legitimate queueing and below incident-detection needs."
+    ],
+    "faqs": [
+      {
+        "question": "Why is there no task log for the failed task?",
+        "answer": "Logs are written by the worker process that executes the task. A task that timed out in queued state never reached a worker, so no log file was created. Empty logs plus a queued history point at delivery and capacity, and the scheduler log holds the timeout record instead."
+      },
+      {
+        "question": "Should task_queued_timeout be raised or disabled?",
+        "answer": "Raise it only when legitimate queueing measurably exceeds the current value, such as slow-starting spot workers or batch windows. Disabling or greatly raising it removes the safety net that converts silent delivery failures into visible ones, and should always be paired with queued-age alerting."
+      },
+      {
+        "question": "How is queued different from scheduled?",
+        "answer": "Scheduled means the scheduler knows the task is ready but has not handed it to the executor, usually because limits block allocation. Queued means the executor has it and a worker has not started it. The scheduled-state page in this wave covers the earlier wait; this page covers delivery after handoff."
+      },
+      {
+        "question": "Why do timed-out tasks retry and fail repeatedly?",
+        "answer": "Each retry republishes the task into the same broken delivery path — full capacity, unconsumed queue or lost broker state — so it queues and times out again until retries exhaust. Fixing delivery stops the cycle; adding retries only lengthens it."
+      },
+      {
+        "question": "Which page applies when a pool is full?",
+        "answer": "The existing queued-pool-full page isolates pool-slot exhaustion, including how to read pool occupancy and resize safely. This page is the umbrella for the queued timeout symptom and the ordered triage that leads to the pool, queue or capacity page that fits."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-asset"
+    ],
+    "relatedHowto": [
+      "how-to-choose-celery-or-kubernetes-executor-in-airflow",
+      "how-to-use-pools-in-airflow",
+      "how-to-clear-and-rerun-failed-tasks-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-queued-celery-queue-no-worker-error",
+      "airflow-task-stuck-queued-pool-full",
+      "airflow-task-stuck-scheduled-pool-concurrency-full-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow task stuck queued timeout",
+      "task_queued_timeout 600",
+      "airflow queued no logs",
+      "airflow task queued retry failed",
+      "airflow oldest queued age"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom-based page checked 2026-12-27 following official Airflow troubleshooting coverage of queued tasks and task_queued_timeout (demand scan E11); no single verbatim error string is quoted, and defaults are stated for verification against the installed version."
+  },
+  {
+    "slug": "airflow-task-stuck-scheduled-pool-concurrency-full-error",
+    "title": "Airflow Task Stuck in Scheduled: Pool Full — Fix",
+    "errorMessage": "Symptom (no error raised): task instance stays in scheduled state and never reaches queued",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "A task in `scheduled` has met its dependencies but the scheduler has not handed it to the executor, almost always because a pool, the DAG's `max_active_tasks`, per-task concurrency, or global `parallelism` is full. Find which limit is saturated, free or resize that limit, and do not debug workers — workers never saw this task.",
+    "intro": "The state name is the diagnosis. `queued` means the executor owns the task and a worker or pod has not picked it up; `scheduled` means the scheduler is still holding it because one of the concurrency limits it enforces has no room. That distinction matters because the two states have different owners, different dashboards, and different fixes, and teams routinely burn an hour checking Celery workers or Kubernetes pods for a task that was never sent to either. There is usually no error and no task log, because nothing has run yet. Work the limits in order: pool, DAG cap, per-task cap, global parallelism, then scheduler health. In most incidents one counter sits exactly at its ceiling and the waiting task is behaving exactly as configured.",
+    "causes": [
+      {
+        "title": "The task's pool has no open slots",
+        "body": "Pools are the most common holder. A small named pool such as `warehouse_loads` with 4 slots and a fan-out of 30 tasks runs 4 and parks 26 in `scheduled`. Tasks without an explicit pool use `default_pool` (128 slots by default), and `pool_slots` above 1 lets a few heavy tasks exhaust a pool that looks large enough on task count alone."
+      },
+      {
+        "title": "Long-running poke-mode sensors hold slots while waiting",
+        "body": "A sensor in `mode='poke'` occupies its pool slot and a worker slot for the entire wait, sometimes hours. A handful of poking sensors can silently consume every slot in a pool, starving the real work behind them."
+      },
+      {
+        "title": "DAG-level max_active_tasks is reached",
+        "body": "`max_active_tasks` on the DAG (defaulting from `core.max_active_tasks_per_dag`, 16) caps how many task instances of one DAG run at once. A wide fan-out, a backfill with several active runs, or dynamically mapped tasks expanding to hundreds of instances will queue the excess in `scheduled` even when pools and workers are idle."
+      },
+      {
+        "title": "Per-task concurrency across runs is saturated",
+        "body": "`max_active_tis_per_dag` limits copies of a single task across all runs of the DAG, and `depends_on_past`-style serialisation has a similar effect. During a catchup or backfill, yesterday's still-running copy of a task can hold today's copy in `scheduled`, which looks like a stall but is the configured guard against overlapping loads."
+      },
+      {
+        "title": "Global parallelism or priority starvation",
+        "body": "`core.parallelism` (default 32) caps running plus queued instances per scheduler across every DAG, so one busy DAG can hold another's tasks in `scheduled`. Below that ceiling, low `priority_weight` tasks can starve when higher-priority work keeps arriving."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Identify the saturated limit before changing anything",
+        "body": "Check pools first with `airflow pools list` or Admin → Pools; then compare running instances against `max_active_tasks` and total running against `core parallelism`. `airflow tasks failed-deps` names unmet dependencies when the hold is not a limit at all."
+      },
+      {
+        "title": "Resize the pool or reduce pool_slots to match real capacity",
+        "body": "If the downstream system can take more concurrency, raise the pool with `airflow pools set warehouse_loads 8 \"...\"`; if a few tasks declare inflated `pool_slots`, lower those instead. Size pools by the downstream resource, not queue impatience."
+      },
+      {
+        "title": "Move waiting sensors out of poke mode",
+        "body": "Switch long waits to `mode='reschedule'` or, better, a deferrable sensor so the slot is released between checks. This single change often frees an entire pool without any capacity increase, because the slots were being spent on sleeping rather than work."
+      },
+      {
+        "title": "Raise the DAG or global cap only with executor headroom",
+        "body": "Increase `max_active_tasks` for a DAG that legitimately runs wide, or `core.parallelism` when workers sit idle while tasks wait. Raising scheduler caps beyond worker or pod capacity merely moves the queue from `scheduled` to `queued`, where the queued timeout can start failing tasks instead of patiently holding them."
+      },
+      {
+        "title": "Use priority weights for the tasks that must not wait",
+        "body": "Give deadline-critical tasks a higher `priority_weight` (with `weight_rule` set deliberately) so freed slots go to them first. Priority does not create capacity, but it converts random starvation into an explicit ordering decision the team can reason about during incidents."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Find which limit is holding scheduled tasks",
+        "code": "airflow pools list\nairflow config get-value core parallelism\nairflow config get-value core max_active_tasks_per_dag\nairflow tasks failed-deps orders_daily load_orders 2026-12-27",
+        "explanation": "Pool open slots, the global ceiling, and the DAG default cap, checked in that order, identify the saturated limit; failed-deps rules out an unmet dependency masquerading as a capacity problem."
+      },
+      {
+        "language": "python",
+        "title": "DAG cap and sensor mode that stop slot starvation",
+        "code": "from airflow.sdk import DAG\nfrom airflow.providers.standard.sensors.external_task import ExternalTaskSensor\n\nwith DAG('orders_daily', schedule='@daily', max_active_tasks=32) as dag:\n    wait = ExternalTaskSensor(\n        task_id='wait_for_ingest',\n        external_dag_id='orders_ingest',\n        mode='reschedule',      # release the pool slot between checks\n        poke_interval=120,\n    )",
+        "explanation": "The DAG may run 32 instances at once, and the sensor no longer squats on a pool slot while waiting, so scheduled tasks behind it can be handed to the executor."
+      }
+    ],
+    "prevention": [
+      "Alert on tasks remaining in `scheduled` beyond a threshold, grouped by pool, so saturation is seen before a deadline is missed.",
+      "Give every pool a named owner and a sizing rationale tied to the downstream system it protects.",
+      "Ban poke-mode sensors for waits longer than a few minutes; default templates to reschedule or deferrable.",
+      "Review `max_active_tasks` whenever dynamic task mapping width grows, since mapped instances consume the same caps.",
+      "Dashboard pool open slots and scheduler parallelism utilisation next to DAG success rates, not in a separate admin view."
+    ],
+    "faqs": [
+      {
+        "question": "How is stuck in scheduled different from stuck in queued?",
+        "answer": "Scheduled is a scheduler-side hold: dependencies are met but a pool or concurrency limit has no room, so the executor never received the task. Queued means the executor has it and no worker or pod has started it. The existing queued-pool-full page covers the executor side; this page is the limit side, and the fix locations do not overlap."
+      },
+      {
+        "question": "Why is there no task log for a scheduled task?",
+        "answer": "Logs are produced by the worker or pod that runs the task, and a scheduled task has not been sent anywhere yet. An empty log combined with the scheduled state points at limits, while an empty log in queued or running points at executor, worker, or log-shipping problems instead."
+      },
+      {
+        "question": "Will clearing the task make it run?",
+        "answer": "Clearing resets the instance but it re-enters the same saturated limit and waits again, and clearing the tasks occupying slots can cause duplicate loads. Free capacity or fix the slot holders first; clear only when the instance itself is in a bad state."
+      },
+      {
+        "question": "Does raising parallelism always help?",
+        "answer": "Only when executor capacity is genuinely idle. Parallelism is a scheduler ceiling, not worker capacity: raising it past what workers or pods can run shifts tasks into queued, where they can hit the queued timeout and fail rather than wait safely."
+      },
+      {
+        "question": "Can a deferred task hold a pool slot?",
+        "answer": "By default deferred tasks release their slot while the triggerer waits, but a pool created with deferred tasks included in its slot accounting keeps counting them. Check the pool's configuration before assuming deferrable sensors are free in a saturated pool."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-dynamic-task-mapping-patterns-limits"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "dag",
+      "airflow-deferrable-operator"
+    ],
+    "relatedHowto": [
+      "how-to-use-pools-in-airflow",
+      "how-to-set-task-priority-weights-in-airflow",
+      "how-to-use-deferrable-sensors-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-queued-pool-full",
+      "airflow-pool-does-not-exist-task-never-schedules-error",
+      "airflow-task-stuck-queued-timeout-no-logs-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow task stuck scheduled",
+      "airflow pool slots full",
+      "airflow max_active_tasks",
+      "airflow parallelism limit",
+      "airflow scheduled vs queued"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom label, not a verbatim vendor string: scheduled-state holds raise no error. State semantics and limit defaults checked 2026-12-27 against Airflow 3.4.1-era documentation and FAQ material; the scheduler enforces pools and concurrency before queueing."
+  },
+  {
+    "slug": "airflow-schedule-interval-typeerror-upgrade-3-error",
+    "title": "Airflow schedule_interval TypeError in 3.x — Fix",
+    "errorMessage": "TypeError: DAG.__init__() got an unexpected keyword argument 'schedule_interval'",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "Airflow 3 removed the deprecated `schedule_interval` DAG argument, so any DAG still passing it fails to parse with this TypeError. Rename it to `schedule=` with the same cron string, timedelta, or timetable object, then grep the whole DAG folder — the parser reports one file at a time and the same rename usually applies to `timetable=` and `days_ago` nearby.",
+    "intro": "This is the signature error of an Airflow 2-to-3 upgrade done by bumping the image before touching DAG code. `schedule_interval` was deprecated in favour of `schedule` back in Airflow 2.4, when data-aware scheduling arrived, and Airflow 3 finally deleted the old name, so the DAG constructor rejects it outright and the file shows up as a broken DAG with an import error rather than a schedule. The rename itself is mechanical, but two traps make it more than a find-and-replace. First, the parser surfaces failures one file at a time, so fixing the DAG in the error message often reveals the next one; the whole repository needs the sweep in one pass. Second, values that were legal under the old argument need a semantics check under the new one: a cron string, a timedelta, and a timetable object all move across, but a timedelta schedule is anchored differently from a cron schedule, and quietly converting one to the other during the rename shifts run times. Treat the TypeError as the start of a small migration audit, not a one-line patch.",
+    "causes": [
+      {
+        "title": "DAG still passes the removed schedule_interval argument",
+        "body": "Any `DAG(..., schedule_interval='@daily')` or `@dag(schedule_interval=...)` definition raises the TypeError at parse time on Airflow 3. The DAG never registers, so it disappears from scheduling entirely rather than running on a wrong schedule — check import errors in the UI before assuming the DAG was deleted."
+      },
+      {
+        "title": "Shared default_args or a factory function injects the old name",
+        "body": "Teams that build DAGs through a helper often pass `schedule_interval` from one central function, so dozens of DAGs break from a single line. The traceback points at the DAG construction inside the factory, which can mislead triage into editing individual DAG files that contain no schedule argument at all."
+      },
+      {
+        "title": "Companion removals in the same file: timetable and days_ago",
+        "body": "The same upgrade removed the separate `timetable=` DAG argument (a timetable is now passed through `schedule=`) and `airflow.utils.dates.days_ago`. Files that used all three fail on whichever line executes first, so fixing only the reported argument produces a fresh import error on the next parse."
+      },
+      {
+        "title": "A timedelta was converted to cron during the rename",
+        "body": "`schedule_interval=timedelta(hours=6)` and `schedule='0 */6 * * *'` look equivalent but anchor differently: the timedelta runs relative to the start date, the cron expression aligns to wall-clock boundaries. A careless conversion shifts every run and its data interval, which downstream date-templated queries then read as missing or duplicated partitions."
+      },
+      {
+        "title": "Copied examples and generated DAGs lag the installed version",
+        "body": "Blog snippets, older provider examples, and code generators still emit `schedule_interval`. A DAG generated or pasted after the upgrade reintroduces the error into an otherwise migrated repository, which is why it often appears weeks later in a brand-new file."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Rename schedule_interval to schedule, value unchanged",
+        "body": "Replace the argument name and keep the value exactly as it was — cron string, preset such as `@daily`, timedelta, list of assets, or timetable object all belong in `schedule=` now. Preserving the value preserves run times and data intervals, which is the safest possible migration."
+      },
+      {
+        "title": "Sweep the repository instead of fixing one traceback",
+        "body": "Grep the DAG folder and any shared libraries for `schedule_interval`, `timetable=`, and `days_ago`, and fix every hit in one change. Then parse the full DagBag locally or in CI so remaining import errors surface before deploy rather than one scheduler cycle at a time."
+      },
+      {
+        "title": "Move timetable objects into schedule and replace days_ago",
+        "body": "Pass a custom timetable as `schedule=MyTimetable(...)` instead of the removed keyword, and replace `days_ago(n)` with an explicit timezone-aware `datetime` start date. A fixed start date also stops the schedule from drifting every time the DAG file is reparsed."
+      },
+      {
+        "title": "Verify the first runs' logical dates after the rename",
+        "body": "After deploying, compare the next few logical dates and data intervals against the pre-upgrade pattern, especially for timedelta schedules and non-UTC timezones. The rename should be invisible in run timing; any shift means a value was converted, not just renamed."
+      },
+      {
+        "title": "Pin the migration with a parse test in CI",
+        "body": "Add a DagBag import test that fails on any import error, run against the Airflow 3 image. That converts the next removed-argument surprise from a production broken DAG into a red pull request."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Before and after: the schedule rename",
+        "code": "# Airflow 2.x — TypeError on Airflow 3\n# DAG('orders_daily', schedule_interval='@daily', start_date=days_ago(1))\n\nfrom datetime import datetime, timezone\nfrom airflow.sdk import DAG\n\nwith DAG(\n    'orders_daily',\n    schedule='@daily',\n    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),\n    catchup=False,\n):\n    ...",
+        "explanation": "Only the argument name changes; the cron preset and its data-interval semantics are preserved, and the fixed start date replaces the removed days_ago helper."
+      },
+      {
+        "language": "bash",
+        "title": "Find every remaining 2.x schedule spelling",
+        "code": "grep -rnE 'schedule_interval|timetable=|days_ago' dags/ plugins/ --include='*.py'\npython -c \"from airflow.models import DagBag; b=DagBag(); print(b.import_errors)\"",
+        "explanation": "The grep finds all three removed spellings in one pass, and the DagBag check proves the folder parses clean on the installed Airflow version before deployment."
+      }
+    ],
+    "prevention": [
+      "Run the Airflow 2-to-3 upgrade checks and a full DagBag parse in CI before bumping the production image.",
+      "Keep DAG construction in one reviewed factory so argument renames land in a single place.",
+      "Ban `days_ago` and relative start dates in code review; fixed timezone-aware start dates age better.",
+      "Update internal DAG templates and examples in the same change as the version upgrade.",
+      "Treat any broken-DAG import error after an upgrade as a repository-wide sweep trigger, not a single-file fix."
+    ],
+    "faqs": [
+      {
+        "question": "Does schedule accept everything schedule_interval accepted?",
+        "answer": "Yes for the common cases: cron strings, presets like @daily, timedeltas, and None for manually triggered DAGs. It additionally accepts assets and timetable objects, which is why the separate timetable argument was removed. The value moves across unchanged."
+      },
+      {
+        "question": "Why did the DAG disappear instead of running unscheduled?",
+        "answer": "The TypeError happens while the DAG file is parsed, so Airflow never registers the DAG at all. It appears under import errors in the UI, and no runs are created until the file parses cleanly again."
+      },
+      {
+        "question": "Is @daily under schedule the same as under schedule_interval?",
+        "answer": "Yes. The preset, the data interval it defines, and the logical date of each run are unchanged by the rename. Timing shifts only creep in when someone converts between timedelta and cron forms while editing the line."
+      },
+      {
+        "question": "What about schedule_interval inside default_args?",
+        "answer": "It was never a task argument, so it does not belong in default_args; if a factory merges schedule settings into default_args, remove it there and pass schedule to the DAG constructor directly."
+      },
+      {
+        "question": "Which other renames usually accompany this error?",
+        "answer": "The timetable keyword folds into schedule, days_ago is gone in favour of explicit datetimes, Dataset became Asset, and imports moved toward airflow.sdk. Fixing them together avoids a sequence of one-error-at-a-time parse failures."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "dbt-airflow-cicd-testing-models-dags-before-merge",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-task-sdk",
+      "dag"
+    ],
+    "relatedHowto": [
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-migrate-imports-to-task-sdk-airflow-sdk",
+      "how-to-test-dags-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-broken-dag-import-error",
+      "airflow-sla-miss-alerts-stopped-after-upgrade-3-error",
+      "airflow-dagbag-import-timeout-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-essentials",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "schedule_interval TypeError airflow 3",
+      "airflow unexpected keyword argument schedule_interval",
+      "airflow schedule vs schedule_interval",
+      "airflow 3 DAG schedule argument",
+      "days_ago removed airflow 3"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Verbatim TypeError reproduced in Airflow 3 migration reports and checked 2026-12-27; Airflow 3.4.1 documentation uses schedule= (not schedule_interval) as the DAG argument, with timetable objects passed through schedule."
+  },
+  {
+    "slug": "airflow-downstream-task-skipped-after-branching-error",
+    "title": "Airflow Downstream Task Skipped After Branching — Fix",
+    "errorMessage": "Symptom (no error raised): join task downstream of a branch is skipped although the chosen path succeeded",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "Branching marks every unchosen direct downstream task `skipped`, and a join task using the default `all_success` trigger rule is then skipped too, because a skipped upstream is not a success. Set the join to `trigger_rule='none_failed_min_one_success'` so it runs when no branch failed and at least one succeeded.",
+    "intro": "Nothing fails in this incident, which is why it survives code review and only shows up as a missing publish, a report that never refreshed, or a downstream DAG that was never triggered. The branch task succeeds, the chosen path succeeds, the unchosen path is skipped exactly as designed — and then the task where the paths rejoin is skipped as well, silently, with an empty log. The mechanism is the default trigger rule: `all_success` requires every direct upstream to have succeeded, and a skipped sibling breaks that condition just as surely as a failure would, except the resulting state is `skipped` rather than `upstream_failed`, so no alert fires. The skip then cascades to everything below the join under the same default rule. The fix is one argument on the join task, but choosing the right rule matters: some rules that tolerate skips also run after failures, and one popular choice fires before a slower branch has finished.",
+    "causes": [
+      {
+        "title": "Join task keeps the default all_success trigger rule",
+        "body": "A branch always leaves at least one direct downstream skipped, so any join that depends on multiple branch paths and uses `all_success` can never run. This is the overwhelmingly common cause, and it reproduces on every run, not intermittently — a join that has literally never succeeded after a branch was added is this bug."
+      },
+      {
+        "title": "Skip cascade through intermediate tasks",
+        "body": "The join may not touch the branch directly. If path A ends in a transform and path B ends in a transform, and only one transform is skipped, the publish task below both still sees a skipped direct upstream. Trigger rules evaluate immediate upstreams only, so the skip travels one edge at a time through every all_success task in between."
+      },
+      {
+        "title": "Branch returns task ids that do not match the graph",
+        "body": "The branch callable must return ids of its direct downstream tasks, including TaskGroup-qualified ids where groups are used. Returning a nested or renamed id skips the intended path as well, so every path is skipped and even a correctly ruled join has no successful upstream to run on."
+      },
+      {
+        "title": "Short-circuit semantics applied where branching was meant",
+        "body": "A short-circuit task returning False skips its downstream subtree by design, and with downstream trigger-rule ignoring enabled it overrides rules that would otherwise rescue the join. Mixing short-circuit gates and branch joins in one graph produces skips that look identical in the grid but need opposite fixes."
+      },
+      {
+        "title": "depends_on_past meets a skipped previous instance",
+        "body": "A task with `depends_on_past=True` whose previous instance was skipped by a branch can stall subsequent runs, because the past-dependency check is not satisfied the way a success satisfies it. The symptom then appears in the next run rather than the run where the branch decision was made."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Set the join to none_failed_min_one_success",
+        "body": "This rule waits for every branch path to finish, runs if none failed and at least one succeeded, marks the join `upstream_failed` if the chosen path failed, and skips only when everything was skipped. That is precisely the semantics a branch join needs, and it is the standard fix."
+      },
+      {
+        "title": "Choose none_failed or all_done only with eyes open",
+        "body": "`none_failed` also runs when every upstream was skipped, which suits a notification that should fire even on a no-data day. `all_done` runs after failures too, which suits cleanup and teardown tasks but is wrong for a publish step, since it would publish after a failed load."
+      },
+      {
+        "title": "Avoid one_success for joins over unequal branches",
+        "body": "`one_success` fires as soon as the first upstream succeeds, without waiting for the others. On branches of different durations the join can start while the slower chosen path is still running and read half-written data; it fits redundant-source patterns, not branch joins."
+      },
+      {
+        "title": "Fix branch return values and TaskGroup ids",
+        "body": "Return exact direct-downstream ids, qualified with the group id inside TaskGroups, and unit-test the callable against the DAG's task ids. If every path shows skipped, the problem is the return value, not the trigger rule."
+      },
+      {
+        "title": "Clear the join after fixing the rule, not before",
+        "body": "Deploy the trigger-rule change first, then clear the skipped join (and its downstream) for the affected run so it re-evaluates under the new rule. Clearing before the fix simply reproduces the skip."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Branch with a join that survives the skip",
+        "code": "from airflow.sdk import dag, task\n\n@dag(schedule='@daily')\ndef orders_branch():\n    @task.branch\n    def choose(rows: int):\n        return 'full_load' if rows else 'no_data'\n\n    @task\n    def full_load(): ...\n\n    @task\n    def no_data(): ...\n\n    @task(trigger_rule='none_failed_min_one_success')\n    def publish(): ...\n\n    choose(42) >> [full_load(), no_data()] >> publish()\n\norders_branch()",
+        "explanation": "The unchosen path is skipped, but publish uses none_failed_min_one_success, so it runs after the chosen path succeeds and becomes upstream_failed if that path fails."
+      },
+      {
+        "language": "bash",
+        "title": "Confirm the skip pattern in a finished run",
+        "code": "airflow tasks states-for-dag-run orders_branch 'scheduled__2026-12-27T00:00:00+00:00'",
+        "explanation": "The state listing shows branch success, one path success, one path skipped, and the join skipped — the fingerprint of an all_success join below a branch."
+      }
+    ],
+    "prevention": [
+      "Make `none_failed_min_one_success` the template default for any task joining branch paths, and review joins explicitly.",
+      "Add a DAG test that runs each branch outcome and asserts the join state, not just the branch state.",
+      "Alert on unexpected skipped states for publish and trigger tasks, since skips raise no failure alert.",
+      "Keep branch return values as constants shared with task definitions so renames cannot silently diverge.",
+      "Document which tasks are allowed to be skipped in the DAG docstring, so a new skip is recognisable as a bug."
+    ],
+    "faqs": [
+      {
+        "question": "Why is the join skipped instead of upstream_failed?",
+        "answer": "Under all_success, a skipped upstream makes the rule unsatisfiable without any failure, so Airflow marks the task skipped. upstream_failed is reserved for rules broken by an actual failure, which is why this bug produces no red tasks and no alerts."
+      },
+      {
+        "question": "Should the trigger rule go on every task after the branch?",
+        "answer": "Only on tasks that join multiple paths or sit below a join. Tasks inside a single branch path should keep all_success so a failure inside the chosen path still blocks its own downstream steps."
+      },
+      {
+        "question": "What if both branch paths legitimately produce nothing?",
+        "answer": "With none_failed_min_one_success the join is skipped when every upstream was skipped, which is usually right for a publish step. Use none_failed when the join must run even on an all-skipped day, such as a heartbeat or empty-file notification."
+      },
+      {
+        "question": "Does the same issue affect TaskFlow @task.branch?",
+        "answer": "Yes. The decorator and BranchPythonOperator share the same skip mechanics: unchosen direct downstream tasks are skipped, and joins need a skip-tolerant trigger rule either way."
+      },
+      {
+        "question": "Can a skipped join be rescued without redeploying?",
+        "answer": "Marking the skipped sibling as success in the UI and clearing the join can unblock one run, but it falsifies the run history and the next run skips again. It is an incident workaround, not a fix."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-dynamic-task-mapping-patterns-limits"
+    ],
+    "relatedGlossary": [
+      "dag",
+      "apache-airflow",
+      "airflow-xcom"
+    ],
+    "relatedHowto": [
+      "how-to-branch-between-tasks-in-airflow",
+      "how-to-use-trigger-rules-in-airflow",
+      "how-to-use-depends-on-past-without-deadlocks-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-dag-cycle-detected",
+      "airflow-xcom-pull-returns-none",
+      "airflow-asset-consumer-dag-never-triggers-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-essentials",
+      "airflow-operators"
+    ],
+    "keywords": [
+      "airflow downstream skipped branching",
+      "airflow trigger_rule none_failed_min_one_success",
+      "airflow join task skipped",
+      "BranchPythonOperator skipped downstream",
+      "airflow all_success skipped upstream"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom label, not a verbatim vendor string: branch skips raise no error. Skip propagation and join trigger-rule semantics checked 2026-12-27 against Airflow 3.4.1-era DAG and trigger-rule documentation."
+  },
+  {
+    "slug": "airflow-externaltasksensor-poking-forever-logical-date-error",
+    "title": "ExternalTaskSensor Poking Forever: Logical Date — Fix",
+    "errorMessage": "Poking for tasks ['load_orders'] in dag orders_ingest on 2026-11-08T02:00:00+00:00 ...",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "ExternalTaskSensor waits for the external task instance at one exact logical date, so if the two DAGs' schedules are offset, the sensor pokes a timestamp that will never exist. Align the schedules, set `execution_delta` in the correct direction or an `execution_date_fn`, and set `failed_states` so a failed upstream fails the sensor instead of leaving it poking until timeout.",
+    "intro": "The log line tells the whole story if it is read literally: the sensor is not waiting for a DAG to finish in general, it is waiting for specific task instances at one precise logical date, printed in the poking message. When that timestamp does not match any run the external DAG will ever create — because the schedules are offset by an hour, because the external run was triggered manually, or because the delta was applied in the wrong direction — the sensor pokes forever, holding a worker slot in poke mode, until its timeout finally fails it hours later. This is distinct from a sensor that times out because the upstream is merely slow: here the awaited instance does not exist and never will. Diagnosis starts by comparing the poked timestamp against the external DAG's actual logical dates, and the durable fix is often to stop matching timestamps altogether and let the producer announce completion through an asset.",
+    "causes": [
+      {
+        "title": "Schedules are offset and execution_delta is missing or reversed",
+        "body": "If the consumer runs at 02:00 and the producer's matching run has logical date 01:00, the sensor needs `execution_delta=timedelta(hours=1)`, because it looks at its own logical date minus the delta. Setting the delta with the wrong sign, or omitting it, makes the sensor wait for a run an hour in the future or past that will never align."
+      },
+      {
+        "title": "External run was manual, backfilled, or asset-triggered",
+        "body": "Manually triggered runs carry the trigger time or a null logical date, backfills create historical logical dates, and asset-triggered runs have no schedule-aligned logical date at all. A sensor matching exact timestamps cannot see any of these as the run it awaits, even though the data it wants was produced."
+      },
+      {
+        "title": "Upstream failed or was skipped and failed_states is empty",
+        "body": "By default the sensor only succeeds on the allowed states and keeps poking through failures, because `failed_states` defaults to empty. A producer task that failed at 01:05 leaves the consumer poking until timeout instead of failing fast, turning one failure into two late DAGs."
+      },
+      {
+        "title": "Wrong external task id, DAG id, or a renamed producer",
+        "body": "A typo in `external_task_id`, a producer DAG renamed during a refactor, or a task moved into a TaskGroup (changing its qualified id) makes the sensor await an instance that cannot exist. With `check_existence` off, this misconfiguration is silent and looks exactly like a slow upstream."
+      },
+      {
+        "title": "Timezone and DST shifts move one schedule but not the other",
+        "body": "A producer scheduled in a local timezone and a consumer scheduled in UTC align for most of the year, then drift by an hour at a DST transition. The sensor then pokes a timestamp offset from every real run until someone notices the seasonal pattern."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Compare the poked timestamp with real logical dates first",
+        "body": "Read the exact timestamp from the poking log line and list the external DAG's recent logical dates in the UI or CLI. The difference between the two is the delta to configure — or proof that no such run exists and the ids or trigger type are wrong."
+      },
+      {
+        "title": "Set execution_delta in the correct direction",
+        "body": "The sensor checks the external instance at its own logical date minus `execution_delta`. Producer an hour earlier than consumer means a positive one-hour delta. Verify with one run rather than reasoning twice: the poking line should print the producer's actual logical date."
+      },
+      {
+        "title": "Use execution_date_fn for irregular alignments",
+        "body": "When the offset is not constant — business-day calendars, month-end producers, mixed timezones — pass a function that maps the consumer's logical date to the producer's. It receives the context and returns the exact datetime to await, which handles DST and calendar edges a fixed delta cannot."
+      },
+      {
+        "title": "Fail fast with failed_states and check_existence",
+        "body": "Set `failed_states=['failed', 'skipped']` so a dead producer fails the sensor immediately, and `check_existence=True` so a wrong DAG or task id errors at once instead of poking. Both convert silent multi-hour waits into immediate, diagnosable failures."
+      },
+      {
+        "title": "Replace timestamp matching with asset scheduling",
+        "body": "Have the producer task declare the produced data as an outlet asset and schedule the consumer on that asset. Completion is then announced by the producer's success rather than inferred from aligned clocks, which removes the whole class of logical-date mismatch — see the asset replacement how-to for the migration shape."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Sensor aligned to an earlier producer schedule",
+        "code": "from datetime import timedelta\nfrom airflow.providers.standard.sensors.external_task import ExternalTaskSensor\n\nwait = ExternalTaskSensor(\n    task_id='wait_for_ingest',\n    external_dag_id='orders_ingest',\n    external_task_id='load_orders',\n    execution_delta=timedelta(hours=1),  # producer logical date is 1h earlier\n    allowed_states=['success'],\n    failed_states=['failed', 'skipped'],\n    check_existence=True,\n    mode='reschedule',\n    poke_interval=120,\n    timeout=60 * 60 * 3,\n)",
+        "explanation": "The delta points the sensor at the producer's real logical date, failed_states makes a dead producer fail fast, and reschedule mode frees the worker slot between pokes."
+      },
+      {
+        "language": "python",
+        "title": "execution_date_fn for calendar-shaped offsets",
+        "code": "from datetime import timedelta\n\ndef producer_date(context):\n    # Consumer runs Monday 06:00 UTC; producer's matching run is\n    # the previous Friday 22:00 UTC logical date.\n    logical = context['logical_date']\n    return logical - timedelta(days=2, hours=8)\n\nwait = ExternalTaskSensor(\n    task_id='wait_for_ingest',\n    external_dag_id='orders_ingest',\n    external_task_id='load_orders',\n    execution_date_fn=producer_date,\n    failed_states=['failed', 'skipped'],\n    mode='reschedule',\n)",
+        "explanation": "A function mapping handles offsets that vary by weekday or timezone, where a single fixed execution_delta would be wrong part of the time."
+      }
+    ],
+    "prevention": [
+      "Prefer asset scheduling for new producer-consumer pairs; reserve ExternalTaskSensor for cases assets cannot express.",
+      "Always set `failed_states` and an explicit `timeout` shorter than the consumer's deadline.",
+      "Use reschedule or deferrable mode for any wait measured in tens of minutes or more.",
+      "Keep producer and consumer schedules in the same timezone convention, documented in both DAGs.",
+      "Add a test asserting the sensor's computed external logical date for a known consumer logical date, including a DST week."
+    ],
+    "faqs": [
+      {
+        "question": "How is this different from a plain sensor timeout?",
+        "answer": "A timeout on a slow upstream means the awaited instance exists but has not succeeded yet. Poking forever on a mismatched logical date means the awaited instance will never exist, so waiting longer cannot help; the existing sensor-timeout page covers duration tuning, this page covers timestamp alignment."
+      },
+      {
+        "question": "Which direction does execution_delta subtract?",
+        "answer": "The sensor looks for the external instance at its own logical date minus execution_delta. If the producer's matching logical date is earlier than the consumer's, the delta is positive; getting the sign backwards doubles the misalignment instead of cancelling it."
+      },
+      {
+        "question": "Why does the sensor not fail when the upstream task fails?",
+        "answer": "Because failed_states defaults to empty, so failure is not a terminal state for the sensor and it keeps poking until timeout. Setting failed_states to include failed and skipped makes the consumer fail as soon as the producer's outcome is known."
+      },
+      {
+        "question": "Can ExternalTaskSensor wait on a manually triggered run?",
+        "answer": "Only if the manual run's logical date happens to match what the sensor computes, which is fragile by construction. Manual and asset-triggered producers are the strongest argument for switching the pair to asset scheduling."
+      },
+      {
+        "question": "Does poke mode versus reschedule mode affect correctness here?",
+        "answer": "No, both check the same logical date; the difference is resource use. Poke mode holds a worker and pool slot for the whole wait, reschedule releases them between checks, and a deferrable sensor hands the wait to the triggerer."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "airflow-asset",
+      "airflow-deferrable-operator",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow",
+      "how-to-template-dates-logical-date-data-interval-in-airflow",
+      "how-to-use-deferrable-sensors-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-sensor-timeout",
+      "airflow-asset-consumer-dag-never-triggers-error",
+      "airflow-deferred-task-no-triggerer-running"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-operators"
+    ],
+    "keywords": [
+      "ExternalTaskSensor poking forever",
+      "airflow execution_delta direction",
+      "airflow sensor logical date mismatch",
+      "ExternalTaskSensor failed_states",
+      "airflow external task sensor timeout"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Poking log line reproduced from ExternalTaskSensor runbooks with example ids and date, checked 2026-12-27; logical-date matching, execution_delta direction, and failed_states defaults follow Airflow 3.4.1 standard-provider sensor documentation."
+  },
+  {
+    "slug": "airflow-kubernetes-pod-pending-imagepullbackoff-error",
+    "title": "Airflow Pod Pending / ImagePullBackOff — Fix",
+    "errorMessage": "ImagePullBackOff — Pod took longer than 120 seconds to start. Check the pod events in kubernetes to determine why.",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "The task's pod never started, so the task code never ran: Kubernetes could not pull the image, schedule the pod, or build its config. Read the pod events with `kubectl describe pod` — the event message names the exact reason — then fix the image reference, registry credentials, resource requests, or missing secret, rather than retrying the task.",
+    "intro": "A KubernetesPodOperator task that fails before its container starts produces a confusing Airflow log: a startup timeout, a waiting reason such as ImagePullBackOff, and none of the application's own output, because the application never executed. The same symptom appears under KubernetesExecutor when the worker pod itself cannot start. Airflow is only reporting that the pod stayed Pending past its startup window; the actual cause lives in Kubernetes events, which distinguish an unpullable image from an unschedulable pod from a missing config reference — three problems with three different owners. Retrying rarely helps, since the retry creates an identical pod that fails identically, and each pre-execution failure can consume a task try. The productive first move is always the same: find the pod, read its events and container waiting reason, and fix the platform-level cause before touching DAG code. Note the namespace and node in the incident record too, because placement-specific causes such as a tainted node pool or a missing namespace secret recur exactly there.",
+    "causes": [
+      {
+        "title": "Image tag does not exist or was never pushed",
+        "body": "A typo in the tag, a build that failed to push, or a mutable tag deleted by registry retention produces ErrImagePull, then ImagePullBackOff as Kubernetes backs off between attempts. The event message includes the exact image reference and the registry's response, which separates a missing tag from an auth failure."
+      },
+      {
+        "title": "Private registry without image pull credentials",
+        "body": "Pods pulling from a private registry need an image pull secret in the pod's namespace, referenced through `image_pull_secrets` or the service account. A secret created in the wrong namespace, or registry credentials that expired or rotated, present as pull access denied in the events."
+      },
+      {
+        "title": "Pod cannot be scheduled: resources, affinity, or taints",
+        "body": "Pending with a FailedScheduling event means no node fits: CPU or memory requests larger than any node's free capacity, a node selector or affinity rule pointing at nodes that do not exist, or an untolerated taint. The event spells out how many nodes were rejected for each reason."
+      },
+      {
+        "title": "CreateContainerConfigError from a missing secret or configmap",
+        "body": "Environment or volume references to a Secret or ConfigMap that does not exist in the namespace stop the container from being created even though the image pulled fine. This often follows a namespace move or a secret renamed by an external secrets operator."
+      },
+      {
+        "title": "Startup timeout shorter than a cold pull or node scale-up",
+        "body": "The operator's default startup window is 120 seconds. A large image on a cold node, or a cluster autoscaler adding a node, can legitimately exceed that, so a healthy pod gets declared failed while it was still starting normally."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Read pod events before changing anything",
+        "body": "Locate the pod by its Airflow labels and run `kubectl describe pod` in the namespace; the Events section and container waiting reason name the cause directly. Enable `log_events_on_failure` on the operator so future failures copy those events into the Airflow task log automatically."
+      },
+      {
+        "title": "Fix the image reference and pin immutable tags",
+        "body": "Correct the repository or tag, confirm the image exists in the registry, and pin tasks to immutable tags or digests produced by CI. A task that references `latest` can break without any DAG change when the tag moves or is pruned."
+      },
+      {
+        "title": "Provision pull secrets in the pod namespace",
+        "body": "Create or repair the registry secret in the namespace the pods run in, reference it via `image_pull_secrets` or the service account, and rotate it with the registry credentials. Test the pull with a throwaway pod before rerunning the DAG."
+      },
+      {
+        "title": "Right-size requests and fix placement constraints",
+        "body": "Lower CPU and memory requests to what the task actually uses, or add node capacity that fits them; correct node selectors, affinity, and tolerations to match real nodes. Check namespace resource quotas too — a quota-exhausted namespace leaves pods Pending with a quota event."
+      },
+      {
+        "title": "Raise the startup timeout to cover cold starts",
+        "body": "Set `startup_timeout_seconds` explicitly to cover image pull plus autoscaler latency, for example 600 seconds for large images. This does not fix a broken image, but it stops slow-but-healthy starts from being failed and retried."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Get the real reason from pod events",
+        "code": "kubectl get pods -n airflow -l kubernetes_pod_operator=True\nkubectl describe pod <pod-name> -n airflow\nkubectl get events -n airflow --field-selector involvedObject.name=<pod-name> --sort-by=.lastTimestamp",
+        "explanation": "The describe output's Events section distinguishes ImagePullBackOff, FailedScheduling, and CreateContainerConfigError, each of which points at a different fix and owner."
+      },
+      {
+        "language": "python",
+        "title": "Operator settings that prevent silent pod stalls",
+        "code": "from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator\n\ntransform = KubernetesPodOperator(\n    task_id='transform_orders',\n    namespace='airflow',\n    image='registry.example.com/orders:2026.12.27-abc123',\n    image_pull_secrets=['registry-pull-secret'],\n    startup_timeout_seconds=600,\n    log_events_on_failure=True,\n    on_finish_action='delete_pod',\n)",
+        "explanation": "An immutable image tag, an explicit pull secret, a startup window that covers cold pulls, and event logging on failure turn the next stall into a self-explaining log."
+      }
+    ],
+    "prevention": [
+      "Pin task images to immutable CI-built tags and fail the pipeline if the pushed tag cannot be pulled.",
+      "Manage pull secrets and namespace quotas as code alongside the DAGs that depend on them.",
+      "Alert on pods Pending beyond a few minutes in Airflow namespaces, before task retries exhaust.",
+      "Keep image sizes small and pre-pull heavy images on nodes where cold-start latency matters.",
+      "Set startup timeouts deliberately per operator instead of inheriting the 120-second default everywhere."
+    ],
+    "faqs": [
+      {
+        "question": "Why does the Airflow log show no application output?",
+        "answer": "The container never started, so no application code ran and nothing was printed. The only logs available are Kubernetes events and the operator's startup messages, which is why the pod events are the primary evidence."
+      },
+      {
+        "question": "Does a pod that never starts consume a task retry?",
+        "answer": "It can: the task instance fails, and Airflow's retry policy applies to that failure even though user code never executed. Treat repeated ImagePullBackOff retries as wasted tries and fix the image or credentials before clearing the task."
+      },
+      {
+        "question": "ImagePullBackOff or ErrImagePull — what is the difference?",
+        "answer": "ErrImagePull is the initial failure to pull; ImagePullBackOff means Kubernetes is now waiting with exponential backoff between further attempts. They are stages of the same problem, and the event message under either name carries the registry's actual response."
+      },
+      {
+        "question": "The pod is Pending but events show no image problem. Where next?",
+        "answer": "Read the FailedScheduling event: it enumerates why each node was rejected, such as insufficient memory, untolerated taints, or affinity mismatch. Also check for an unbound PersistentVolumeClaim and namespace quota events, which leave pods Pending without any scheduling attempt."
+      },
+      {
+        "question": "Does this apply to KubernetesExecutor as well as the operator?",
+        "answer": "Yes. Under KubernetesExecutor every task runs in a pod, so image, scheduling, and config failures present the same way, except the failing pod is the worker itself and the task may sit queued while pods fail to start."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "cosmos-dbt-airflow-production-pattern",
+      "airflow-dynamic-task-mapping-patterns-limits"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "dag",
+      "airflow-triggerer"
+    ],
+    "relatedHowto": [
+      "how-to-choose-celery-or-kubernetes-executor-in-airflow",
+      "how-to-configure-retries-and-backoff-in-airflow",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-queued-timeout-no-logs-error",
+      "airflow-task-queued-celery-queue-no-worker-error",
+      "airflow-task-received-sigterm"
+    ],
+    "relatedCheatsheets": [
+      "airflow-stuck-task-triage",
+      "airflow-operators"
+    ],
+    "keywords": [
+      "airflow ImagePullBackOff",
+      "KubernetesPodOperator pod pending",
+      "airflow pod took too long to start",
+      "CreateContainerConfigError airflow",
+      "airflow kubernetes image_pull_secrets"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Waiting reason ImagePullBackOff and the startup-timeout wording checked 2026-12-27 against cncf-kubernetes provider documentation (default startup_timeout_seconds 120) and Kubernetes pod event conventions; timeout value in the message varies by configuration."
+  },
+  {
+    "slug": "airflow-rest-api-trigger-401-403-422-error",
+    "title": "Airflow REST API Trigger 401 / 403 / 422 — Fix",
+    "errorMessage": "422 Unprocessable Entity — logical_date is required when triggering a DAG run via POST /api/v2/dags/{dag_id}/dagRuns",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "The three status codes are three different faults: 401 means the JWT is missing, expired, or the client still uses Airflow 2 basic auth against `/api/v1`; 403 means the authenticated role may not create DAG runs; 422 means the JSON body failed validation, most often because `logical_date` is absent — it must be present, though it may be `null` for run-now.",
+    "intro": "Triggering DAGs from CI, another service, or a data platform control plane is usually the first integration to break in an Airflow 3 upgrade, because three things changed at once: the API moved from `/api/v1` to `/api/v2`, authentication became JWT bearer tokens issued by the auth manager instead of basic auth against a web user, and the trigger payload tightened so `logical_date` is a required key. Each change maps to a distinct status code, and treating them as one generic API failure wastes the diagnostic value the codes carry. A 401 is an identity problem, a 403 is a permission problem on an identity that authenticated fine, and a 422 is a payload problem from a caller allowed to trigger. Reading the response body matters as much as the code: the 422 body names the offending field, and the empty-object body that worked in Airflow 2 is the single most common cause.",
+    "causes": [
+      {
+        "title": "401: expired JWT, missing bearer header, or 2.x basic auth",
+        "body": "Airflow 3 expects an `Authorization: Bearer <token>` header with a JWT obtained from the auth manager's token endpoint. Tokens are short-lived, so a long-running script that fetches one token at startup starts failing with 401 mid-run; clients still sending basic-auth credentials or calling `/api/v1` paths fail the same way after upgrade."
+      },
+      {
+        "title": "403: role can view the DAG but not create runs",
+        "body": "Triggering requires permission to create DAG runs, which read-only and viewer-style roles do not have, and DAG-level permissions can narrow this further per DAG. The request authenticates, so the failure looks like an auth bug, but reissuing the token changes nothing — the role assignment is the fault."
+      },
+      {
+        "title": "422: logical_date key absent from the body",
+        "body": "In the v2 API the `logical_date` key is required even when the caller wants run-now semantics; an empty `{}` body or a body with only `conf` is rejected with 422. Passing `\"logical_date\": null` explicitly is the supported run-now form, and unknown extra fields are also rejected rather than ignored."
+      },
+      {
+        "title": "422: conf or params fail DAG parameter validation",
+        "body": "When the DAG declares params with types or required fields, a trigger whose `conf` supplies wrongly typed or missing values fails validation with 422 and a field-level message. This surfaces after a DAG gains params, breaking callers that previously sent free-form conf."
+      },
+      {
+        "title": "Duplicate dag_run_id or logical_date on retry",
+        "body": "A client that retries a trigger after a network timeout can collide with the run its first attempt actually created, because run ids and logical dates are unique per DAG. The retry is rejected even though the desired run exists, and naive clients report a failed trigger for a DAG that is running."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Fetch a fresh JWT and send it as a bearer token",
+        "body": "Exchange credentials at the auth manager token endpoint, send `Authorization: Bearer <token>` on every `/api/v2` call, and refresh the token on 401 rather than caching it for the process lifetime. Remove any basic-auth or `/api/v1` code paths left from Airflow 2."
+      },
+      {
+        "title": "Grant the service identity create-run permission",
+        "body": "Assign the API identity a role that can create DAG runs, scoped to the DAGs it triggers where DAG-level permissions are in use. Verify with a trigger against a harmless DAG before debugging payloads, since 403 masks everything downstream of authorisation."
+      },
+      {
+        "title": "Always send logical_date, null for run-now",
+        "body": "Include the key on every trigger: an explicit ISO-8601 timestamp when the run is keyed to a business date or partition, or `null` when it genuinely is not. Note that a null logical date means no data interval, so tasks templating `logical_date` or `ds` need a fallback or an explicit date from the caller."
+      },
+      {
+        "title": "Read the 422 body and fix the named field",
+        "body": "The validation response identifies the missing or invalid field; log the full body in the calling client instead of only the status code. For params failures, align the caller's conf with the DAG's declared param types and required fields."
+      },
+      {
+        "title": "Make trigger retries idempotent",
+        "body": "Generate a deterministic `dag_run_id` per logical request, and on a conflict response fetch that run instead of creating another. The client should treat an existing run with its id as success, which makes network retries safe."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Trigger with explicit logical_date and bearer token",
+        "code": "curl -s -X POST \"$AIRFLOW/api/v2/dags/orders_daily/dagRuns\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"logical_date\": \"2026-12-27T00:00:00Z\", \"conf\": {\"source\": \"ci\"}}'",
+        "explanation": "The v2 path, bearer JWT, and present logical_date key satisfy the three Airflow 3 requirements whose absence produces 401 and 422 respectively."
+      },
+      {
+        "language": "bash",
+        "title": "Run-now trigger: logical_date present but null",
+        "code": "curl -s -X POST \"$AIRFLOW/api/v2/dags/orders_daily/dagRuns\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"logical_date\": null, \"conf\": {}}'\n# An empty {} body is rejected with 422; the key must exist.",
+        "explanation": "Null means run now with no data interval; omitting the key entirely is the validation failure, a distinction that breaks most ported Airflow 2 clients."
+      }
+    ],
+    "prevention": [
+      "Contract-test trigger clients against the deployed Airflow version in CI, including the empty-body case.",
+      "Give each calling system its own identity and least-privilege role so 403s are attributable.",
+      "Log status code and response body together in trigger clients; the body names the invalid field.",
+      "Decide per DAG whether callers must pass an explicit logical date, and document it with the DAG.",
+      "Refresh tokens proactively before expiry in long-running callers instead of reacting to 401s."
+    ],
+    "faqs": [
+      {
+        "question": "Why did an empty {} body work in Airflow 2 but fail now?",
+        "answer": "The v2 trigger schema made logical_date a required key, so the server no longer guesses the caller's intent. Sending logical_date as null preserves run-now behaviour; the key's presence is what validation checks."
+      },
+      {
+        "question": "401 or 403 — how to tell identity from permission quickly?",
+        "answer": "Call a read endpoint with the same token. If reads also return 401, the token is missing, expired, or malformed. If reads succeed and only the trigger returns 403, authentication is fine and the role lacks create-run permission."
+      },
+      {
+        "question": "Does logical_date null affect templated dates in tasks?",
+        "answer": "Yes. A run with no logical date has no data interval, so templates referencing logical_date, ds, or the data interval bounds can fail or render empty. DAGs triggered this way should read dates from conf or params with explicit defaults."
+      },
+      {
+        "question": "Should CI pass an explicit logical date or null?",
+        "answer": "Explicit when the run processes a specific partition or business date, because reruns then target the same interval and uniqueness protects against duplicates. Null fits ad-hoc operational runs with no date semantics."
+      },
+      {
+        "question": "Can basic auth still be used against the Airflow 3 API?",
+        "answer": "Not as the core mechanism: Airflow 3 authenticates API calls with JWTs issued by the configured auth manager. Managed services may wrap this differently, but a client written for 2.x basic auth needs the token flow after upgrade."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "dbt-airflow-cicd-testing-models-dags-before-merge",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-task-sdk",
+      "dag"
+    ],
+    "relatedHowto": [
+      "how-to-trigger-dags-via-the-rest-api-in-airflow",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-use-params-in-airflow-dags"
+    ],
+    "relatedErrors": [
+      "airflow-connection-not-found-error",
+      "airflow-schedule-interval-typeerror-upgrade-3-error",
+      "airflow-dag-not-found-stale-git-bundle-refresh-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-essentials",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "airflow REST API 422 logical_date",
+      "airflow api v2 trigger dag 401",
+      "airflow trigger dag run 403 permission",
+      "airflow JWT bearer token API",
+      "logical_date null airflow trigger"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "422 behaviour checked 2026-12-27 against Airflow 3.4.1 REST API v2 trigger schema: logical_date is a required key, may be null, and unknown fields are rejected; 401/403 split follows JWT auth-manager semantics."
+  },
+  {
+    "slug": "airflow-asset-consumer-dag-never-triggers-error",
+    "title": "Airflow Asset Consumer DAG Never Triggers — Fix",
+    "errorMessage": "Symptom (no error raised): consumer DAG scheduled on an asset is never triggered although the producer succeeds",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "Asset scheduling matches producer outlets to consumer schedules by exact URI string, so a case difference, trailing slash, or scheme change creates two different assets and the consumer waits forever in silence. Define the asset once in a shared module, put the outlet on a task whose success means the data is ready, and check the Assets view for events actually recorded.",
+    "intro": "Data-aware scheduling fails silently by design: there is no error to raise when a consumer is waiting on an asset that nothing updates, because waiting is its correct state. The producer DAG runs green, the consumer DAG sits idle, and the only evidence is the absence of runs. Airflow treats an asset URI as an opaque, case-sensitive string — including the host part, which differs from ordinary URI rules — so `snowflake://analytics/gold/fct_orders` and `snowflake://ANALYTICS/gold/fct_orders` are unrelated assets as far as the scheduler is concerned. The same silence occurs when the outlet task is skipped or fails, since no event is recorded, and when a consumer schedule is an AND expression whose other asset never updates. Diagnosis means verifying three links in order: the producer task succeeded, an asset event was recorded for the exact URI, and the consumer's schedule expression is satisfied by the events since its last run.",
+    "causes": [
+      {
+        "title": "URI mismatch: case, trailing slash, or scheme",
+        "body": "Producer and consumer each hand-writing the URI is the classic cause. Case differences anywhere in the string, a trailing slash, or `s3://` versus a warehouse scheme produce distinct assets. The Assets view then shows two similar-looking assets, one with events and one with the consumer attached."
+      },
+      {
+        "title": "Outlet task skipped or failed, so no event was emitted",
+        "body": "An asset event is recorded only when a task declaring the outlet succeeds. An outlet placed on a branch path that was skipped, a quality gate that failed, or a task cleared to a non-success state emits nothing, and the consumer correctly does not run — the bug is expecting a trigger from data that was never declared ready."
+      },
+      {
+        "title": "AND expression waiting on a second asset",
+        "body": "A consumer scheduled on `(orders & customers)` runs only when both assets have updated since its last run. If one producer is daily and the other is weekly or broken, the consumer appears dead while it is actually waiting exactly as configured; the expression, not the plumbing, needs revisiting."
+      },
+      {
+        "title": "Consumer paused, or schedule overwritten by a later definition",
+        "body": "A paused consumer DAG records no runs regardless of events, and a duplicate DAG definition or an environment overlay can replace the asset schedule with a cron or None. Both present as never-triggered while asset events accumulate normally in the UI."
+      },
+      {
+        "title": "Events predating the consumer, or alias never resolved",
+        "body": "Asset events recorded before the consumer DAG existed do not retroactively schedule it; the next producer success is the first real trigger. Similarly, an AssetAlias whose URI is only set at runtime emits nothing until the producing task actually assigns the concrete asset during execution."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Define each asset once in a shared module",
+        "body": "Declare the Asset in one module imported by both producer and consumer, so the URI string exists in exactly one place. This removes the entire mismatch class, including the case-sensitivity trap, instead of relying on copy-paste discipline across DAG files."
+      },
+      {
+        "title": "Verify events in the Assets view before editing code",
+        "body": "Open the asset in the UI and check whether events are being recorded and which DAGs consume it. Events present but no consumer run points at the schedule expression or a paused DAG; no events points at the outlet task or a URI mismatch creating a second asset."
+      },
+      {
+        "title": "Put the outlet on the task whose success means ready",
+        "body": "Attach outlets to the final quality gate or publish task, not an early load step, and make sure that task is not on a skippable branch path unless skipping genuinely means no new data. Success of the outlet task is the entire guarantee the consumer receives."
+      },
+      {
+        "title": "Simplify or correct the schedule expression",
+        "body": "Use a plain list or single asset for run-on-any-update, `|` for either asset, and `&` only when every input must be fresh. Re-check expressions copied from examples, where an AND over assets with different cadences is a common silent stall."
+      },
+      {
+        "title": "Trigger the producer once after fixing identity",
+        "body": "After aligning URIs or unpausing the consumer, run the producer (or wait for its next scheduled success) so a fresh event lands. Historical events will not fire the consumer, so judging the fix before a new event exists leads to false negatives."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "One shared asset definition for producer and consumer",
+        "code": "# assets.py — imported by both DAG files\nfrom airflow.sdk import Asset\n\nORDERS_GOLD = Asset(uri='snowflake://analytics/gold/fct_orders')\n\n# producer DAG\n@task(outlets=[ORDERS_GOLD])\ndef publish_orders(): ...\n\n# consumer DAG\n@dag(schedule=[ORDERS_GOLD])\ndef orders_report(): ...",
+        "explanation": "A single URI literal shared by outlet and schedule makes case or slash drift impossible; the consumer triggers on each recorded event for that asset."
+      },
+      {
+        "language": "python",
+        "title": "AND versus OR schedule expressions",
+        "code": "# Runs only when BOTH assets updated since the last run:\n@dag(schedule=(ORDERS_GOLD & CUSTOMERS_GOLD))\ndef joint_report(): ...\n\n# Runs when EITHER asset updates:\n@dag(schedule=(ORDERS_GOLD | CUSTOMERS_GOLD))\ndef any_update_report(): ...",
+        "explanation": "Choosing & where | was intended is a silent stall whenever one producer is slower or broken; the expression should match the freshness contract the consumer actually needs."
+      }
+    ],
+    "prevention": [
+      "Keep all asset definitions in a shared module with lowercase, slash-consistent URIs and review additions like schema changes.",
+      "Alert on consumer DAGs with no run beyond their expected cadence, since asset waits raise no errors.",
+      "Put outlets on quality gates so an event means fit to consume, not merely load finished.",
+      "Document each asset's producer, consumers, and expected update cadence next to its definition.",
+      "Test producer-consumer pairs in a staging deployment by triggering the producer and asserting a consumer run appears."
+    ],
+    "faqs": [
+      {
+        "question": "Are asset URIs really case-sensitive, including the host?",
+        "answer": "Yes. Airflow treats the URI as an exact string and documents that even the host part is case-sensitive, unlike standard URI semantics, so s3://example/asset and s3://Example/asset are different assets. Lowercase everything and share one definition."
+      },
+      {
+        "question": "The producer succeeded but no event exists. What else could block it?",
+        "answer": "Check that the outlet is declared on the task that actually ran and succeeded, not on a skipped branch sibling or a different task with a similar name, and that an alias-based outlet was assigned a concrete asset during execution."
+      },
+      {
+        "question": "Can a consumer also run on a cron as a safety net?",
+        "answer": "A DAG has one schedule, so combining asset and cron behaviour means either a timetable that expresses both or a separate watchdog that alerts or triggers when the asset is stale. The watchdog approach keeps the asset contract clean while bounding silent stalls."
+      },
+      {
+        "question": "Why did the consumer not run for yesterday's producer success?",
+        "answer": "Events recorded before the consumer DAG was created or unpaused do not schedule it retroactively. The consumer reacts to events after it exists, so the first trigger waits for the next producer success."
+      },
+      {
+        "question": "Dataset versus Asset naming — does it affect triggering?",
+        "answer": "Airflow 3 renamed Dataset to Asset with the same mechanics. Mixed naming in code is fine as long as the URI matches, but imports should move to airflow.sdk and new code should use Asset for clarity."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "software-defined-assets"
+    ],
+    "relatedGlossary": [
+      "airflow-asset",
+      "asset-based-orchestration",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-use-datasets-and-data-aware-scheduling-in-airflow",
+      "how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow",
+      "how-to-event-driven-scheduling-asset-watcher-rest-api-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-externaltasksensor-poking-forever-logical-date-error",
+      "airflow-downstream-task-skipped-after-branching-error",
+      "airflow-deferred-task-no-triggerer-running"
+    ],
+    "relatedCheatsheets": [
+      "airflow-essentials",
+      "airflow-best-practices"
+    ],
+    "keywords": [
+      "airflow asset consumer never triggers",
+      "airflow asset URI case sensitive",
+      "airflow outlets not triggering downstream",
+      "airflow dataset schedule not running",
+      "airflow asset AND expression waiting"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom label, not a verbatim vendor string: asset waits raise no error. URI case sensitivity including host, outlet-on-success event semantics, and expression behaviour checked 2026-12-27 against Airflow 3.4.1-era asset documentation."
+  },
+  {
+    "slug": "airflow-sla-miss-alerts-stopped-after-upgrade-3-error",
+    "title": "Airflow SLA Miss Alerts Stopped After Upgrade — Fix",
+    "errorMessage": "Symptom (silent): sla_miss_callback never fires on Airflow 3 although tasks still declare sla",
+    "platform": "Airflow",
+    "category": "errors",
+    "shortAnswer": "SLAs were removed in Airflow 3.0 and replaced by Deadline Alerts in 3.1, so `sla` arguments and `sla_miss_callback` carried over from 2.x no longer alert anyone — the failure is silent. Migrate each SLA to a deadline alert (still experimental through 3.4, so label it as such), and cover the gap with an external freshness check until the migration is proven.",
+    "intro": "This is the most dangerous kind of upgrade breakage: nothing errors, DAGs keep running, and the first sign of trouble is a missed deadline that nobody was paged for. In Airflow 2, a task could declare `sla=timedelta(hours=2)` and the DAG could define `sla_miss_callback` to notify when a task instance was still running past that bound relative to its logical date. Airflow 3.0 removed the SLA mechanism entirely, and Deadline Alerts arrived in 3.1 as its replacement, remaining experimental through the 3.4 line. DAG code that still passes `sla=` or defines the old callback therefore parses into a system with no alerting behind it — at best a warning in the logs, at worst complete silence. The fix is a deliberate migration, not a rename: deadline alerts are configured per DAG with a reference point and an interval, their callback model differs, and their experimental status argues for an independent safety net while they are adopted. Until that migration is proven end to end, treat every formerly SLA-protected deadline as unmonitored and say so explicitly in the upgrade record.",
+    "causes": [
+      {
+        "title": "SLA mechanism removed in Airflow 3.0",
+        "body": "The scheduler-side SLA check, the `sla` task argument's effect, and `sla_miss_callback` invocation were removed rather than deprecated-forward. Upgraded DAGs that kept the old arguments lost alerting at the moment of upgrade, whether or not the code was touched."
+      },
+      {
+        "title": "Deadline Alerts exist but were never configured",
+        "body": "The replacement is opt-in per DAG: without deadline alerts defined, nothing watches task or run duration against a deadline. Teams that upgraded the platform but deferred DAG changes have no equivalent coverage, and the gap is invisible in the UI."
+      },
+      {
+        "title": "Old callback imports or email settings left dangling",
+        "body": "Alerting code wired to the SLA callback, including email-on-SLA-miss style settings and notification helpers only called from that callback, becomes dead code. It still imports and reviews cleanly, which makes the loss hard to spot in a diff."
+      },
+      {
+        "title": "Deadline alert reference point chosen differently from the SLA",
+        "body": "An SLA measured from the logical date and a deadline measured from when the run was queued fire at different times, especially after backfills or scheduler delays. A migrated alert with the wrong reference can page constantly or never, and either outcome gets the alert muted."
+      },
+      {
+        "title": "Experimental status discourages or delays adoption",
+        "body": "Deadline Alerts are labelled experimental through Airflow 3.4, so some teams deliberately wait. Waiting is defensible only with a substitute monitor; waiting with nothing converts a known platform change into an unmonitored deadline."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Audit the codebase for every sla remnant",
+        "body": "Grep DAGs and shared libraries for `sla=`, `sla_miss_callback`, and related email settings, and list which deadlines each one protected. That inventory is the migration scope; anything not on it was never alerting, and anything on it currently is not."
+      },
+      {
+        "title": "Migrate each SLA to a deadline alert on the DAG",
+        "body": "Define deadline alerts with an explicit reference (logical date for schedule-relative deadlines, queued time for runtime bounds), an interval matching the old SLA, and a callback that notifies the same channel the SLA callback used. Verify the exact Task SDK names against the installed 3.4.1 version, since the feature is experimental and its surface can move."
+      },
+      {
+        "title": "Prove the alert fires before trusting it",
+        "body": "In staging, set a deliberately tiny deadline interval on a test DAG and confirm the callback executes and the notification arrives. An untested alert migration repeats the original failure mode: configuration that looks right and pages nobody."
+      },
+      {
+        "title": "Run an external freshness check as the safety net",
+        "body": "Monitor the data itself — warehouse table freshness, a dbt source-freshness check, or a scheduled query on last-loaded timestamps — independent of Airflow's alerting. This catches missed deadlines from any cause, including scheduler outages that in-Airflow alerts cannot report."
+      },
+      {
+        "title": "Delete the dead SLA code once coverage is proven",
+        "body": "Remove `sla=` arguments and the old callback so future readers do not assume protection that does not exist. Leaving them in place is how the next engineer concludes alerting is handled."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Find every SLA remnant after the upgrade",
+        "code": "grep -rnE 'sla_miss_callback|\\bsla\\s*=|email_on_sla' dags/ plugins/ --include='*.py'",
+        "explanation": "Every hit is a deadline that stopped alerting at the Airflow 3 upgrade; the list becomes the deadline-alert migration inventory."
+      },
+      {
+        "language": "python",
+        "title": "Deadline alert shape (experimental — verify names on 3.4.1)",
+        "code": "from datetime import timedelta\nfrom airflow.sdk import DAG, DeadlineAlert, DeadlineReference, AsyncCallback\n\ndef page_on_deadline(context):\n    ...  # send to the same channel the old sla_miss_callback used\n\nwith DAG(\n    'orders_daily',\n    schedule='@daily',\n    deadline_alerts=[\n        DeadlineAlert(\n            reference=DeadlineReference.DAGRUN_LOGICAL_DATE,\n            interval=timedelta(hours=2),\n            callback=AsyncCallback(page_on_deadline),\n        )\n    ],\n):\n    ...",
+        "explanation": "The reference plus interval replaces the old sla timedelta, and the callback replaces sla_miss_callback. Deadline Alerts are experimental through 3.4, so confirm constructor and enum names against the installed Task SDK before deploying."
+      }
+    ],
+    "prevention": [
+      "Include alerting behaviour in upgrade checklists: every removed feature needs a named replacement or a substitute monitor.",
+      "Keep a registry of DAG deadlines and their alert channels, reviewed when DAGs are added or retired.",
+      "Test alert paths on a schedule with a synthetic late DAG, not only after incidents.",
+      "Prefer data-freshness monitoring as the outer safety net for business-critical deadlines.",
+      "Label experimental features in DAG code comments with the version adopted, so upgrades re-check them."
+    ],
+    "faqs": [
+      {
+        "question": "Did Airflow 3 warn about the removed SLA settings?",
+        "answer": "At best through log warnings during parsing or upgrade checks; there is no runtime error and no UI banner, which is why the loss is usually discovered after a missed deadline. The upgrade-check tooling and a codebase grep are the reliable detectors."
+      },
+      {
+        "question": "Are Deadline Alerts a drop-in replacement for sla?",
+        "answer": "Not exactly. They are configured on the DAG with a reference point and interval rather than per task, and the callback model differs. Most SLA intents map cleanly, but the reference choice must be made deliberately for each deadline."
+      },
+      {
+        "question": "How experimental is experimental here?",
+        "answer": "Deadline Alerts were introduced in Airflow 3.1 as the SLA replacement and remain labelled experimental through 3.4, meaning the API may still change. Adopt them with version-pinned tests, and keep an external freshness check until the label lifts."
+      },
+      {
+        "question": "What should alert during the migration gap?",
+        "answer": "An external check on the produced data: table freshness in the warehouse, dbt source freshness, or a monitoring query on load timestamps. It is independent of Airflow internals and also covers scheduler or executor outages."
+      },
+      {
+        "question": "Do failure callbacks still work in Airflow 3?",
+        "answer": "Yes, task and DAG failure callbacks remain available; only the SLA-specific mechanism was removed. A failure callback does not substitute for a deadline alert, though, because a task can be late without ever failing."
+      }
+    ],
+    "relatedArticles": [
+      "data-freshness-sla-alert-design",
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-interview-scenarios-backfills-sensors-failures"
+    ],
+    "relatedGlossary": [
+      "airflow-deadline-alert",
+      "freshness-sla",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-set-slas-and-alerts-in-airflow",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-alert-task-failures-to-slack-and-email-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-schedule-interval-typeerror-upgrade-3-error",
+      "airflow-sensor-timeout",
+      "airflow-task-stuck-scheduled-pool-concurrency-full-error"
+    ],
+    "relatedCheatsheets": [
+      "airflow-best-practices",
+      "airflow-essentials"
+    ],
+    "keywords": [
+      "airflow sla_miss_callback not working airflow 3",
+      "airflow SLA removed 3.0",
+      "airflow Deadline Alerts experimental",
+      "airflow sla argument ignored",
+      "migrate SLA to deadline alert"
+    ],
+    "lastUpdated": "2026-12-27",
+    "errorMessageSource": "Symptom label, not a verbatim vendor string: removed SLAs fail silently. Removal and replacement checked 2026-12-27: Task SDK documentation states SLA was removed in 3.0 and replaced by DeadlineAlerts in 3.1, experimental through 3.4."
   }
 ]

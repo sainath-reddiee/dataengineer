@@ -2132,5 +2132,317 @@
       "7-steps-autonomous-agent"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
+  },
+  {
+    "id": "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+    "slug": "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+    "toolA": "Poke mode",
+    "toolB": "Reschedule/deferrable",
+    "category": "data-orchestration",
+    "winner": "Deferrable mode wins wherever a triggerer runs and the sensor supports it; reschedule mode is the fallback without deferral support, and poke mode suits only short, bounded waits.",
+    "shortVerdict": "Waiting strategy decides whether an Airflow 3.4 deployment spends worker capacity on computation or on staring at external systems. Poke mode holds a worker slot and checks repeatedly inside one task process. Reschedule mode exits between checks and restarts at the poke interval, releasing the slot in between. Deferrable mode hands the wait to an asynchronous trigger in the triggerer and resumes the task when the condition fires. The three modes can watch the same file, table, or API, yet their capacity, latency, and failure profiles differ enough that mode choice belongs in Dag design review rather than sensor defaults.",
+    "intro": "## The capacity problem behind the choice\n\nA sensor waiting three hours for a partner file illustrates the arithmetic. Poke mode occupies one worker slot for three hours, checking every poke interval from inside the same process. Fifty such sensors consume fifty slots while performing almost no computation, starving transformation tasks behind them. Reschedule mode releases the slot between checks, at the cost of a task startup, scheduler round trip, and reschedule record for every check; a one-minute interval over three hours means roughly one hundred eighty restarts for one wait. Deferrable mode parks the wait as a coroutine in the triggerer, holding no worker slot and no repeated startups, then reschedules the task once when the trigger fires.\n\n## How each mode actually waits\n\nPoke mode is the original sensor behaviour: the task process loops, sleeping between pokes, until the condition holds, the timeout expires, or the task is killed. Simplicity is the virtue, since any sensor supports the mode and logs show every check in one place. Reschedule mode adds `mode=\"reschedule\"` so the task instance enters `up_for_reschedule` between checks and the scheduler revives it after the poke interval; the condition is still evaluated by sensor code on a worker, just intermittently. Deferrable mode requires operator support, usually a `deferrable=True` flag on provider sensors, plus a running triggerer. The operator defers with a trigger, the task enters `deferred` state, and completion logic runs after the trigger event returns the task to a worker.\n\n## Latency, load, and external systems\n\nDetection latency follows the waiting mechanism. Poke mode detects within one poke interval while holding capacity. Reschedule mode detects within one poke interval plus scheduler and startup delay, which grows under load exactly when many sensors revive together. Deferrable triggers poll asynchronously or subscribe to events, detecting completion promptly without worker involvement, although trigger polling still loads the watched system and aggressive trigger intervals can hammer fragile APIs. External load discipline matters in every mode: a sensor checking a warehouse table every ten seconds for hours generates real query cost, and deferral does not excuse interval choices that reschedule mode would have made obviously expensive.\n\n## Failure visibility and operational risk\n\nPoke mode fails loudly because a worker process exists to time out, log, and occupy dashboards. Reschedule mode spreads evidence across many short attempts, and a sensor rescheduling forever can look healthy in slot metrics while the pipeline stalls. Deferrable mode removes worker pressure entirely, so a missing triggerer, blocked trigger event loop, or endlessly polling trigger parks tasks silently in deferred state. Each mode therefore needs a different guard: execution timeouts for poke waits, reschedule-count and age alerts for reschedule waits, and triggerer heartbeat plus deferred-age monitoring for deferrable waits. Timeout configuration deserves explicit values in all three modes, since default sensor timeouts measured in days convert small upstream delays into multi-day pipeline stalls.\n\n## Choosing by wait profile\n\nShort waits measured in seconds or a few minutes, especially inside otherwise busy Dags, tolerate poke mode without meaningful capacity loss. Long waits without deferrable support, or deployments without triggerer capacity, belong in reschedule mode with intervals matched to upstream cadence rather than impatience. Long waits at scale, event-driven conditions, and sensors with provider deferrable support belong in deferrable mode, provided triggerer operations are treated as production infrastructure. Asset scheduling removes some waits entirely: when the producer is another Dag or an external system able to post Asset events, no sensor mode competes with reacting to the event directly.\n\n## Migration path from poke-heavy estates\n\nEstates with hundreds of poke sensors rarely need a flag-day rewrite. Inventory comes first: sensor duration, slot occupation, and deferrable support per sensor class rank the migration candidates, and the longest waits usually dominate capacity waste. Enabling the default deferrable configuration where provider support exists converts supported sensors in bulk, provided triggerer capacity and monitoring land first. Remaining sensors move to reschedule mode with intervals matched to upstream cadence, while short waits stay in poke mode without apology. Each wave verifies deferred-age behaviour and detection latency against the previous mode, because a migration that frees slots while delaying pipeline starts by an hour trades one operational problem for another. The end state keeps poke mode as a deliberate choice for brief waits rather than an accident of defaults.\n\n## Cost accounting across the three modes\n\nFinance-minded capacity reviews expose differences that slot counts alone blur. Poke mode converts waiting into worker fleet size, paid continuously whether upstream data arrives early or late. Reschedule mode converts waiting into scheduler and metadata load, cheaper per wait but visible in database growth and revival storms after shared upstreams land. Deferrable mode converts waiting into triggerer capacity and polling load on watched systems, usually the cheapest option at scale and the easiest to under-monitor. Honest accounting includes the operational cost of each failure style: starved compute under poke mode, churn under reschedule mode, and silent parking under deferrable mode without heartbeat discipline. Mode selection recorded with those costs in Dag documentation survives team turnover better than folklore about sensor settings.\n\nSensor mode also interacts with backfills and catchup in ways steady-state reasoning misses. A backfill spanning ninety days can launch ninety sensor instances waiting on historical conditions, and poke mode converts that history into immediate slot exhaustion. Reschedule and deferrable modes absorb backfill sensor volume far more gracefully, although trigger counts and reschedule churn still need watching during large reprocessing runs. Backfill plans should therefore state sensor mode expectations explicitly, alongside concurrency caps, rather than discovering waiting behaviour from a saturated worker fleet mid-incident.",
+    "features": [
+      {
+        "name": "Worker slot during wait",
+        "toolAValue": "Holds one worker slot for the entire wait, even while sleeping between pokes.",
+        "toolBValue": "Reschedule releases the slot between checks; deferrable holds no slot while the trigger waits.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Check cadence",
+        "toolAValue": "Checks run inside one task process at the poke interval, with no restart overhead.",
+        "toolBValue": "Reschedule restarts the task per check; deferrable triggers poll asynchronously or react to events.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Detection latency",
+        "toolAValue": "Detects within one poke interval, predictably, while capacity stays occupied.",
+        "toolBValue": "Reschedule adds scheduler and startup delay; deferrable detects promptly once the trigger fires.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Infrastructure required",
+        "toolAValue": "Needs only workers and the scheduler, the simplest possible topology.",
+        "toolBValue": "Reschedule needs scheduler capacity for revivals; deferrable requires triggerer processes in production.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Task state while waiting",
+        "toolAValue": "Stays in running state, visible as occupied capacity on worker dashboards.",
+        "toolBValue": "Cycles through up_for_reschedule, or parks in deferred state with no worker involvement.",
+        "winner": "tie"
+      },
+      {
+        "name": "Failure visibility",
+        "toolAValue": "Timeouts and logs sit in one long task attempt, easy to inspect and alert on.",
+        "toolBValue": "Evidence spreads across reschedule attempts or triggerer logs, needing age-based monitoring.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Scale ceiling",
+        "toolAValue": "Concurrent waits are capped by worker slots, starving compute tasks behind idle sensors.",
+        "toolBValue": "Reschedule scales with scheduler churn; deferrable scales to large trigger counts per triggerer.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Sensor support",
+        "toolAValue": "Every sensor supports poke mode, including custom sensors with no async variant.",
+        "toolBValue": "Reschedule suits most sensors; deferrable needs provider support or a custom trigger.",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Works with every sensor, including custom sensors lacking deferrable variants",
+        "Single task attempt keeps logs, timeouts, and debugging in one place",
+        "No triggerer or extra infrastructure required in the topology",
+        "Predictable detection latency for short, bounded waits"
+      ],
+      "toolB": [
+        "Reschedule mode frees worker slots without new infrastructure",
+        "Deferrable mode holds no worker slot across waits lasting hours",
+        "Trigger-based waiting reacts to conditions beyond fixed time intervals",
+        "Capacity returns to transformation tasks instead of idle polling"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Idle sensors consume worker slots and starve real computation",
+        "Long waits force oversized worker fleets for negligible work",
+        "Pool slots stay occupied, distorting concurrency planning",
+        "A cluster can appear busy while pipelines make no progress"
+      ],
+      "toolB": [
+        "Reschedule mode creates repeated task startups and scheduler churn",
+        "Deferrable mode fails silently when triggerers are absent or blocked",
+        "Deferred waits need age monitoring instead of slot dashboards",
+        "Custom triggers demand async discipline and triggerer deployment care"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Which sensor mode should be the default in Airflow 3.4?",
+        "answer": "Deferrable mode wherever the sensor supports it and triggerers run as monitored production components. Reschedule mode covers sensors without deferrable support and deployments without triggerer capacity. Poke mode remains acceptable for short waits where slot occupation is brief and bounded by an explicit timeout."
+      },
+      {
+        "question": "Does reschedule mode release pool slots between checks?",
+        "answer": "Yes, the task instance leaves running state between checks, releasing worker and pool capacity until the scheduler revives it after the poke interval. The trade is repeated task startup cost and scheduler load, which grows with check frequency and concurrent sensor count."
+      },
+      {
+        "question": "What breaks when deferrable sensors run without a triggerer?",
+        "answer": "Tasks enter deferred state and wait indefinitely, with no worker error because no worker holds the task. Pipelines stall at waiting steps while slot metrics look healthy. Triggerer heartbeat alerts and deferred-task age monitoring are mandatory companions to deferrable adoption."
+      },
+      {
+        "question": "Can a custom sensor become deferrable?",
+        "answer": "Yes, by implementing deferral in the operator: perform setup, call the defer method with a trigger and completion method name, and handle the event payload on resumption. The trigger must serialize its arguments and await asynchronously without blocking the triggerer event loop."
+      },
+      {
+        "question": "When does Asset scheduling beat every sensor mode?",
+        "answer": "When the producer can emit an Asset event, either from an Airflow task outlet or through the REST API from an external system, the consumer Dag reacts to the event with no polling at all. Sensors remain necessary for conditions no producer can signal, such as third-party file drops without event integration."
+      },
+      {
+        "question": "How should poke intervals be chosen?",
+        "answer": "Intervals should match upstream cadence and detection urgency, not impatience. A file landing once daily needs checks measured in minutes, not seconds, in any mode. Aggressive intervals multiply warehouse queries, API calls, reschedule churn, or trigger polling load without improving business outcomes."
+      },
+      {
+        "question": "Do deferred sensors still need timeouts?",
+        "answer": "Yes, arguably more than poke sensors. A deferred wait holds no slot, so nothing pressures operators to notice a condition that never arrives. Explicit execution timeouts, deadline monitoring, and deferred-age alerts convert silent parking into visible incidents."
+      }
+    ],
+    "finalVerdict": "The ranking is stable across most production profiles: deferrable first where support and triggerer operations exist, reschedule as the compatibility fallback, poke for short waits only. Exceptions come from topology and sensor support, not from preference. Asset scheduling sits above the ranking entirely when producers can signal completion directly.\n\n| Situation | Recommended mode | Reason |\n| --- | --- | --- |\n| Long wait, deferrable sensor available, triggerer running | Deferrable | No worker slot held, prompt detection, scales across many waits |\n| Long wait, sensor lacks deferrable support | Reschedule | Slot released between checks without new infrastructure |\n| No triggerer in the deployment topology | Reschedule | Deferrable tasks would park silently in deferred state |\n| Wait measured in seconds or a few minutes | Poke | Simplicity wins when slot occupation is brief and bounded |\n| Producer can emit Asset events | Asset schedule, no sensor | Event reaction removes polling in every mode |\n| Fragile external API with strict rate limits | Reschedule or deferrable, long interval | Interval discipline protects the watched system |\n\nChoose poke mode if:\n- Waits are short, bounded, and covered by explicit timeouts\n- Custom sensors lack deferrable variants and waits stay brief\n- Operational simplicity outweighs slot efficiency at small scale\n\nChoose reschedule or deferrable mode if:\n- Waits stretch across hours or many sensors run concurrently\n- Worker capacity should serve computation rather than polling\n- Triggerer operations, heartbeat alerts, and deferred-age monitoring are in place for deferrable adoption",
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "airflow-vs-prefect",
+      "airflow-xcom-vs-task-state-store-vs-object-storage"
+    ],
+    "relatedTerms": [
+      "airflow-deferrable-operator",
+      "airflow-triggerer",
+      "airflow-asset",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-use-deferrable-sensors-in-airflow",
+      "how-to-write-deferrable-operators-in-airflow",
+      "how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow"
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-pools-concurrency-slots-design",
+      "airflow-asset-data-aware-scheduling-data-quality-gates"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against Apache Airflow 3.4.1 documentation on deferrable operators, sensors, and Asset scheduling.",
+    "sources": [
+      {
+        "title": "Asset scheduling — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.3.2/authoring-and-scheduling/asset-scheduling.html"
+      },
+      {
+        "title": "Deadline Alerts — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html"
+      },
+      {
+        "title": "Upgrading to Airflow 3 — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+      }
+    ]
+  },
+  {
+    "id": "airflow-xcom-vs-task-state-store-vs-object-storage",
+    "slug": "airflow-xcom-vs-task-state-store-vs-object-storage",
+    "toolA": "XCom",
+    "toolB": "State store/object storage",
+    "category": "data-orchestration",
+    "winner": "No single winner: XCom passes small values between tasks, the task state store survives retries inside one task, and object storage holds payloads, with paths crossing through XCom.",
+    "shortVerdict": "Data passing defects in Airflow rarely announce themselves as design errors. A DataFrame pushed through XCom works in testing, then bloats the metadata database in production. An external job identifier stored in XCom vanishes on retry, and the rerun submits a duplicate job. A checkpoint file on worker disk disappears when the next attempt lands on another machine. Airflow 3.4 offers three distinct mechanisms with different scopes and lifetimes: XCom for between-task values inside a run, the task state store from Airflow 3.3 for state surviving retries within a task instance, and object storage for payloads of any serious size. Choosing by scope and lifetime prevents the whole defect class.",
+    "intro": "## Scope decides first\n\nXCom belongs to a task instance inside a Dag run and exists so downstream tasks can consume small values: a file path, partition date, row count, or generated identifier. TaskFlow return values publish automatically, classic operators push and pull explicitly, and values clear when the producing task retries or is cleared. The task state store belongs to a single task instance across attempts, keyed by Dag, run, task, and map index, persisting through worker crashes and retries within the same run. Its designed payloads are external job identifiers, intra-task checkpoints, and progress metadata. Object storage belongs to neither run nor task; buckets hold files and datasets with independent retention, access control, and lifecycle policies, referenced from Airflow by path.\n\n## Lifetime and the retry test\n\nThe sharpest discriminator is a single question: must the value survive a retry of the producing task? XCom fails that test by design, since clearing on retry keeps attempts idempotent. The state store passes it deliberately, which enables durable execution patterns where a retried task reattaches to an already-submitted external job instead of submitting a duplicate. Object storage passes trivially, since bucket contents ignore task attempts entirely, although overwrite discipline and run-scoped paths determine whether retries corrupt or cleanly replace earlier output. Cross-run state splits further: asset state store persists watermarks per Asset across runs, while object storage paths with date partitioning carry cross-run data by convention.\n\n## Size, format, and backend behaviour\n\nXCom values should be small and JSON-serializable, especially after Airflow 3 removed pickle serialization. The default backend stores values in the metadata database; object storage XCom backends offload values above a threshold to a bucket and keep a reference row. The state store also accepts JSON-compatible values, stored through the metastore backend by default or offloaded through worker-side object storage backends for larger values, with retention controls including never-expire keys. Object storage itself accepts any bytes at any scale, with formats such as Parquet carrying schema and compression that JSON values never will. Size alone rarely decides, though: a five-megabyte JSON blob in a bucket through an XCom backend still lacks the partitioning, schema evolution, and query access that a proper dataset layout provides.\n\n## Visibility, governance, and cost\n\nXCom values appear in the UI and API, which aids debugging and forbids secrets. State store values serve the owning task rather than human inspection, suiting machine checkpoints. Object storage contents sit under bucket policies, encryption, versioning, and lifecycle rules, integrating with warehouse external tables and lineage tooling. Cost profiles differ accordingly: metadata database growth taxes backups and UI latency, state store rows stay small by design, and bucket storage is cheap with request costs for chatty access patterns. Governance reviews generally prefer payloads in governed storage with identifiers crossing through Airflow, rather than data accumulating inside orchestration metadata where retention tooling is weakest.\n\n## Composition patterns that work\n\nProduction pipelines compose all three mechanisms rather than crowning one. An extract task writes Parquet to object storage and returns the path through XCom. A submit-and-wait task records the external job identifier in the task state store before deferring, so retries and resumptions reattach instead of resubmitting. A downstream quality task pulls the path from XCom, validates the dataset in the warehouse, and publishes an Asset event carrying row-count metadata. Each mechanism handles the scope it was designed for, and failure analysis can tell from the storage location alone what lifetime a value was expected to have.\n\n## Decision review questions for Dag design\n\nFour questions settle most design reviews. Does another task consume the value, or does the producing task need the value again after failure? Must the value survive a retry, a worker crash, or a full Dag rerun? Does the payload need schema, partitioning, retention, or access control beyond orchestration metadata? Would UI visibility of the value create a security or compliance problem? Answers map directly onto mechanisms: downstream consumption points to XCom, survival across attempts points to the state store, governed payloads point to object storage, and visibility risk points to Connections or warehouse tables with proper grants. Recording the answers in Dag documentation prevents later maintainers from moving values into whichever mechanism looks convenient during an incident.\n\n## Failure analysis by storage location\n\nIncident review benefits from the same separation. A missing downstream value with a cleared producer points at XCom lifecycle, not storage failure. A duplicate external job after worker loss points at checkpoint placement, since state written only to XCom or worker disk cannot survive the attempt boundary. A corrupted or overwritten dataset points at object path conventions and retry overwrite discipline. Each storage location implies a lifetime contract, so debugging starts by asking whether the value lived where its contract required. Teams that document that contract per pipeline, naming which mechanism carries which value and why, resolve data-passing incidents in minutes instead of reconstructing intent from code during an outage.\n\nRetention review closes the loop for all three mechanisms. XCom rows, state store keys, and bucket objects each accumulate under different defaults, and only bucket lifecycle policies usually receive deliberate attention. Quarterly review of metadata table growth, state store retention settings, and bucket versioning costs keeps the composition honest, preventing coordination metadata from quietly becoming the largest unmanaged dataset in the platform. Deletion discipline, designed alongside creation patterns, separates production data passing from accidental archiving.",
+    "features": [
+      {
+        "name": "Primary scope",
+        "toolAValue": "Between tasks inside one Dag run, keyed by producing task instance and name.",
+        "toolBValue": "State store scopes to one task instance across attempts; object storage scopes to buckets and paths.",
+        "winner": "tie"
+      },
+      {
+        "name": "Survives task retry",
+        "toolAValue": "No. XComs clear when a new attempt starts, keeping retries idempotent.",
+        "toolBValue": "Yes. State store persists across crashes and retries; bucket contents ignore attempts entirely.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Payload size and format",
+        "toolAValue": "Small JSON-serializable values; default backend stores them in the metadata database.",
+        "toolBValue": "JSON values in state store with optional offload; object storage holds any bytes at dataset scale.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Consumer pattern",
+        "toolAValue": "Downstream tasks pull values or receive TaskFlow returns as arguments.",
+        "toolBValue": "The owning task reads its checkpoints; any authorised system reads bucket objects by path.",
+        "winner": "tie"
+      },
+      {
+        "name": "Version availability",
+        "toolAValue": "Available across Airflow versions, with pickle serialization removed in Airflow 3.",
+        "toolBValue": "Task state store requires Airflow 3.3 or later; object storage needs only a connection.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Visibility and debugging",
+        "toolAValue": "Values visible in the UI and API, helpful for inspection and forbidden for secrets.",
+        "toolBValue": "State store serves machine checkpoints; bucket contents sit under storage governance and policies.",
+        "winner": "tie"
+      },
+      {
+        "name": "Lifetime and cleanup",
+        "toolAValue": "Rows persist until database cleanup; clearing tasks removes values for reruns.",
+        "toolBValue": "Retention controls govern state store keys; bucket lifecycle policies govern objects and versions.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Operational cost",
+        "toolAValue": "Metadata database growth taxes backups, queries, and UI responsiveness at scale.",
+        "toolBValue": "Small state rows plus cheap bucket storage, with request costs for chatty access patterns.",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Native between-task communication with TaskFlow return values built in",
+        "Visible in the UI, which speeds debugging of small passed values",
+        "Available on every supported Airflow version without new components",
+        "Explicit keys and upstream references keep Dag lineage readable"
+      ],
+      "toolB": [
+        "State store survives worker crashes and retries within the same run",
+        "Object storage holds payloads at dataset scale with lifecycle policies",
+        "Durable execution patterns reattach to external jobs instead of duplicating them",
+        "Bucket governance, encryption, and versioning exceed metadata database controls"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Clears on retry, destroying state needed by the next attempt",
+        "Default backend bloats the metadata database with large values",
+        "UI and API visibility forbids secrets and sensitive payloads",
+        "JSON-only discipline after pickle removal surprises migrated code"
+      ],
+      "toolB": [
+        "Task state store requires Airflow 3.3 or later and new authoring patterns",
+        "Object storage adds path conventions, retention design, and access management",
+        "Checkpoint logic must handle stale or partial state on resumption",
+        "More moving parts than a single return value for simple pipelines"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Should existing XCom patterns migrate to the task state store?",
+        "answer": "No, when XCom already works for between-task communication. Airflow documentation states the state store solves problems XCom was never designed for, chiefly surviving retries and crashes. Migration is justified by duplicate external jobs, lost checkpoints, or retry-unsafe state, not by novelty."
+      },
+      {
+        "question": "What belongs in object storage instead of XCom?",
+        "answer": "Files, datasets, model artefacts, API payloads, and anything measured in megabytes or needing schema, partitioning, or retention policy. The path, table name, or object version crosses through XCom as a small string, keeping orchestration metadata lean and data under storage governance."
+      },
+      {
+        "question": "How does the asset state store differ from the task state store?",
+        "answer": "Task state store scopes to one task instance within a run and survives attempts. Asset state store scopes to an Asset across runs, persisting watermarks and incremental cursors until the Asset is deactivated. Both arrived in Airflow 3.3 and accept JSON-compatible values."
+      },
+      {
+        "question": "Does an object storage XCom backend solve large payload problems?",
+        "answer": "The backend offloads large values from the metadata database to a bucket above a configurable threshold, fixing database bloat. Design questions remain: dataset layout, schema, partitioning, and retention belong in deliberate storage design, with paths passed explicitly rather than hidden inside XCom rows."
+      },
+      {
+        "question": "Where should an external job identifier be stored?",
+        "answer": "In the task state store when a retry or resumption must reattach to the same job, written immediately after submission and before any wait. XCom clears on retry and loses the identifier exactly when it matters, while bucket files add path management for a small machine value."
+      },
+      {
+        "question": "Can secrets travel through any of these mechanisms?",
+        "answer": "No. XCom is UI-visible, state store values persist in metadata or buckets, and object storage objects outlive runs under broad policies. Credentials belong in Connections and secrets backends, referenced by identifier inside tasks and never copied into passed values."
+      },
+      {
+        "question": "Which mechanism carries cross-run watermarks?",
+        "answer": "Asset state store fits watermarks tied to a produced dataset, persisting across runs per Asset. Warehouse tables with merge logic suit watermarks needing audit history and transactional updates. XCom and Variables both create race and retention problems for cross-run cursors."
+      }
+    ],
+    "finalVerdict": "Scope and lifetime decide every case. Between-task small values belong in XCom. State surviving attempts belongs in the task state store. Payloads belong in object storage with paths crossing through XCom. Cross-run watermarks belong in the asset state store or warehouse tables. Pipelines composing all four patterns age better than pipelines forcing one mechanism into every job.\n\n| Situation | Recommended mechanism | Reason |\n| --- | --- | --- |\n| Path, count, or date for a downstream task | XCom | Small between-task value inside one run |\n| External job identifier needed after a crash | Task state store | Survives retries within the task instance |\n| Parquet dataset, file export, model artefact | Object storage plus XCom path | Payload scale with governed retention |\n| Incremental watermark across runs | Asset state store or warehouse table | Cross-run persistence beyond one Dag run |\n| Deployment-wide configuration value | Variable or Connection | Operator-managed config, not task output |\n| Large JSON blob between tasks | Object storage dataset layout | Schema and lifecycle beat hidden XCom rows |\n\nChoose XCom if:\n- Values are small, JSON-serializable, and consumed downstream in the same run\n- UI visibility aids debugging and no sensitive data is involved\n- Retry clearing matches the idempotency model of the pipeline\n\nChoose task state store or object storage if:\n- State must survive worker crashes, retries, or deferral resumption\n- Payloads reach dataset scale or need retention and access policies\n- Durable execution must reattach to external work instead of duplicating it",
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "airflow-vs-dagster",
+      "airflow-vs-prefect"
+    ],
+    "relatedTerms": [
+      "airflow-xcom",
+      "airflow-asset",
+      "airflow-deferrable-operator",
+      "apache-airflow"
+    ],
+    "relatedHowto": [
+      "how-to-pass-data-between-tasks-with-xcom-in-airflow",
+      "how-to-use-airflow-variables-safely",
+      "how-to-incremental-load-in-airflow"
+    ],
+    "relatedArticles": [
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill",
+      "airflow-pools-concurrency-slots-design",
+      "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against Apache Airflow 3.4.1 documentation on XComs and the task and asset state stores added in 3.3.",
+    "sources": [
+      {
+        "title": "Task and Asset state store — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/task-and-asset-state-store.html"
+      },
+      {
+        "title": "Task state store — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/task-state-store.html"
+      },
+      {
+        "title": "Object storage state store backend — Apache Airflow providers",
+        "url": "https://airflow.apache.org/docs/apache-airflow-providers-common-io/stable/state_store_backend.html"
+      }
+    ]
   }
 ]

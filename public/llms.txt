@@ -5,7 +5,7 @@
 Updated: 2026-12-27
 
 - [Main Website](https://dataengineerhub.blog/): Official homepage and tutorial platform
-- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (3,877) indexed by section for AI systems
+- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every indexable page (3,927) indexed by section for AI systems
 - [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable catalog of every indexable page in JSON format
 - [Articles Catalog JSON](https://dataengineerhub.blog/articles.json): Every article with author, dates, summary, explicit takeaways and ready-to-paste citations
 - [How to Cite](https://dataengineerhub.blog/how-to-cite/): Attribution, citation formats, honesty labels and catalogs
@@ -55,18 +55,18 @@ Author: Sainath Reddy is a data engineer and founder of DataEngineer Hub, writin
 
 ## Section Directory
 
-Every section below is fully indexed in llms-full.txt and llm-sitemap.json (3,877 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (3,927 indexable pages total, matching the sitemap; counts below are detail pages, hub excluded, except practice, labelled with its indexable total including the hub).
 
 - [Articles](https://dataengineerhub.blog/articles/): 315 long-form tutorials (honesty label per page)
 - [Practice Tests](https://dataengineerhub.blog/practice/): 2,084 indexable pages — 15 tracks, topic guides and 1995 explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
-- [How-to Guides](https://dataengineerhub.blog/how-to/): 389 step-by-step tasks with exact syntax
-- [Glossary](https://dataengineerhub.blog/glossary/): 220 data-engineering terms defined plainly
-- [Comparisons](https://dataengineerhub.blog/compare/): 160 tool-vs-tool verdicts
-- [Error Guides](https://dataengineerhub.blog/errors/): 168 exact error messages decoded with fixes
+- [How-to Guides](https://dataengineerhub.blog/how-to/): 405 step-by-step tasks with exact syntax
+- [Glossary](https://dataengineerhub.blog/glossary/): 227 data-engineering terms defined plainly
+- [Comparisons](https://dataengineerhub.blog/compare/): 162 tool-vs-tool verdicts
+- [Error Guides](https://dataengineerhub.blog/errors/): 184 exact error messages decoded with fixes
 - [Tools](https://dataengineerhub.blog/tools/): 120 free in-browser data-engineering tools
 - [Concepts](https://dataengineerhub.blog/concepts/): 101 concepts as one production learning path
-- [Reference](https://dataengineerhub.blog/reference/): 102 syntax, limits and behaviour tables
-- [Cheat Sheets](https://dataengineerhub.blog/cheatsheets/): 78 one-page command and pattern references (plus 7 category archives)
+- [Reference](https://dataengineerhub.blog/reference/): 110 syntax, limits and behaviour tables
+- [Cheat Sheets](https://dataengineerhub.blog/cheatsheets/): 79 one-page command and pattern references (plus 7 category archives)
 - [Roadmaps](https://dataengineerhub.blog/roadmaps/): Role learning paths for data, analytics and platform engineers
 - [Interview Prep](https://dataengineerhub.blog/interview-prep/): Track-by-track interview system — say-as-is answers, traps, worked proof, drills
 - [Snowflake interview track](https://dataengineerhub.blog/interview-prep/snowflake/)
