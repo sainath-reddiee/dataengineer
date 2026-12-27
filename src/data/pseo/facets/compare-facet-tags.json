@@ -5431,6 +5431,216 @@
      "Governance tooling"
     ]
    }
+  },
+  {
+   "slug": "snowpipe-vs-snowpipe-streaming",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowpipe",
+      "label": "Snowpipe"
+     },
+     {
+      "slug": "snowpipe-streaming",
+      "label": "Snowpipe Streaming"
+     }
+    ],
+    "toolSlugs": [
+     "snowpipe",
+     "snowpipe-streaming"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Unit of arrival",
+     "Typical latency",
+     "Compute model",
+     "Billing driver",
+     "Client ownership",
+     "Replay and audit"
+    ]
+   }
+  },
+  {
+   "slug": "permanent-vs-transient-tables-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "permanent-tables",
+      "label": "Permanent tables"
+     },
+     {
+      "slug": "transient-tables",
+      "label": "Transient tables"
+     }
+    ],
+    "toolSlugs": [
+     "permanent-tables",
+     "transient-tables"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "cost-sensitive",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Time Travel retention",
+     "Fail-safe period",
+     "Persistence",
+     "Storage cost profile",
+     "UNDROP window",
+     "Session scope"
+    ]
+   }
+  },
+  {
+   "slug": "snowpark-vs-snowflake-sql",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowpark",
+      "label": "Snowpark"
+     },
+     {
+      "slug": "snowflake-sql",
+      "label": "Snowflake SQL"
+     }
+    ],
+    "toolSlugs": [
+     "snowpark",
+     "snowflake-sql"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "sql-first-analytics",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Execution model",
+     "Custom logic",
+     "Modelling fit",
+     "Testing",
+     "Transparency",
+     "ML workflows"
+    ]
+   }
+  },
+  {
+   "slug": "gen2-vs-adaptive-warehouses-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "gen2-warehouses",
+      "label": "Gen2 warehouses"
+     },
+     {
+      "slug": "adaptive-warehouses",
+      "label": "Adaptive warehouses"
+     }
+    ],
+    "toolSlugs": [
+     "gen2-warehouses",
+     "adaptive-warehouses"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "What changes",
+     "Selection syntax",
+     "Sizing control",
+     "Edition gate",
+     "Region gate",
+     "Size limits"
+    ]
+   }
+  },
+  {
+   "slug": "external-tables-vs-iceberg-tables-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "external-tables",
+      "label": "External tables"
+     },
+     {
+      "slug": "iceberg-tables",
+      "label": "Iceberg tables"
+     }
+    ],
+    "toolSlugs": [
+     "external-tables",
+     "iceberg-tables"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Write support",
+     "Metadata model",
+     "Schema evolution",
+     "Time travel",
+     "Setup machinery",
+     "Multi-engine access"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-editions-standard-vs-enterprise",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake-standard",
+      "label": "Standard edition"
+     },
+     {
+      "slug": "snowflake-enterprise",
+      "label": "Enterprise edition"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake-standard",
+     "snowflake-enterprise"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "enterprise-governance",
+     "cost-sensitive"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Core warehousing and SQL",
+     "Time Travel retention",
+     "Masking and row access",
+     "Concurrency scaling",
+     "Performance features",
+     "Governance auditing"
+    ]
+   }
   }
  ]
 }

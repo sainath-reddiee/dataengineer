@@ -1262,5 +1262,90 @@
       "state backend"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "snowpipe-streaming",
+    "term": "Snowpipe Streaming",
+    "slug": "snowpipe-streaming",
+    "category": "streaming",
+    "shortDefinition": "Snowpipe Streaming is Snowflake's row-level streaming ingestion service that writes records directly into Snowflake tables or Snowflake-managed Iceberg tables through channels and a streaming pipe, reaching queryable state in seconds without staged files.",
+    "practitionerIntro": "File-based ingestion imposes file cadence on data that arrives as events. Snowpipe Streaming removes the file: producers append rows through SDKs or a REST API, Snowflake buffers and commits records server-side, and queries see fresh rows within seconds. The high-performance architecture, generally available since September 2025, routes ingestion through a PIPE object supporting transformations and schema enforcement, replacing the classic Java SDK architecture that wrote channels directly to tables. Channel choice then decides delivery guarantees: elastic channels favour simplicity and scale, named channels preserve ordering and exactly-once semantics through offset tokens. Pricing follows ingested volume rather than warehouse uptime, which changes cost modelling for spiky producers.",
+    "fullDefinition": "High-performance Snowpipe Streaming centres on a streaming pipe whose COPY statement reads from a synthetic streaming source. Transformations, column mapping, and clustering at ingest time live in the pipe definition, so schema enforcement happens server-side instead of inside every producer. SDKs for Java, Python, and Node.js share a Rust core, a REST API serves lightweight producers, and serverless compute scales with ingestion load without warehouse management. Documented ceilings reach up to 20 GB/s throughput per table with ingest-to-queryable latency as low as five seconds, figures dependent on row size, table width, buffering, concurrency, transformations, and clustering. Snowflake-managed Iceberg tables accept streaming writes as well, with external engines seeing data on a slightly longer horizon than Snowflake queries.\n\n```sql\nCREATE TABLE events.clickstream (\n  event_id   STRING,\n  user_id    NUMBER,\n  event_ts   TIMESTAMP_NTZ,\n  page_url   STRING\n);\n\nCREATE PIPE events.clickstream_pipe\n  AS COPY INTO events.clickstream\n     FROM TABLE(DATA_SOURCE(TYPE => 'STREAMING'))\n     MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE\n     CLUSTER_AT_INGEST_TIME = TRUE;\n\nGRANT OPERATE, MONITOR ON PIPE events.clickstream_pipe\n  TO ROLE streaming_producer;\n\nSHOW CHANNELS IN PIPE events.clickstream_pipe;\n```\n\nElastic Channels are the recommended starting point for most applications. Producers write without creating or coordinating channels, Snowflake manages channel lifecycle and scaling, and acknowledgement confirms durable buffering before producers release retained copies. Delivery is at-least-once without ordering guarantees, so downstream deduplication on event identifiers remains part of the design. Named Channels provide ordered, exactly-once ingestion within each channel through offset tokens that producers persist and resume from after failures, suiting Kafka-style partition mapping and change data capture streams where replay safety matters.\n\n## Classic architecture migration\n\nClassic Snowpipe Streaming used the snowflake-ingest Java SDK, opened channels directly against tables, validated rows client-side, and billed around compute and client count. High-performance architecture moves entry to pipe objects, validates server-side with richer errors, returns backpressure errors for producer retry logic instead of blocking threads, ties each client to one pipe, and bills flat per gigabyte ingested. Migration involves creating pipes per target table, switching SDK dependencies, adopting appendRow and appendRows calls, and mapping channel recovery to offset tokens under named channels. Classic architecture is planned for deprecation, so new producers should start on high-performance SDKs regardless of migration timing for existing clients.\n\nError handling needs deliberate design. Streaming pipes support `ON_ERROR = CONTINUE` behaviour where invalid rows skip while valid rows load, making error visibility a monitoring requirement rather than a load failure. Producer retries under at-least-once delivery create duplicates that idempotent keys, merge logic, or deduplication views must absorb. Schema evolution, clustering keys at ingest, and target table choice between native and Iceberg storage all shape query performance long after ingestion succeeds.\n\n## Producer design and downstream modelling\n\nProducer buffering trades latency against request efficiency: tiny single-row appends waste overhead, while oversized batches delay visibility and complicate retry scope. Event identifiers, producer timestamps, and schema version fields inside payloads make deduplication, late-arrival handling, and evolution manageable downstream. Landing tables usually favour append-only raw events with clustering aligned to query patterns, followed by dynamic tables or stream-and-task merges building curated state. Freshness service levels should measure end-to-end time from event occurrence to curated table visibility, not ingestion acknowledgement alone, because transformation lag often dominates the user-visible delay after streaming ingestion performs as designed.\n\nCapacity testing should include producer bursts, consumer query load against landing tables, and recovery after producer outages with buffered backlogs arriving at once. Clustering choices at ingest influence both write cost and read pruning, so representative dashboard and merge queries belong in load tests. Monitoring dashboards need ingestion rate, acknowledgement latency, error row counts, channel status, and curated-table freshness together, because isolated green signals hide end-to-end delays.\n\nSecurity design covers producer authentication through key-pair or OAuth credentials, least-privilege pipe grants, network policies for ingestion endpoints, and secret rotation without producer downtime. Payload governance also matters, because event streams often carry personal data into raw tables faster than classification processes notice. Retention rules for raw events, masking on curated outputs, and deletion workflows for erasure requests should be designed with the landing schema rather than retrofitted after volume accumulates.",
+    "keyPoints": [
+      "High-performance architecture routes rows through a streaming PIPE with server-side transforms and validation",
+      "Elastic Channels give managed scaling with at-least-once delivery and no ordering guarantee",
+      "Named Channels give ordered exactly-once ingestion within a channel through offset tokens",
+      "Documented ceilings reach 20 GB/s per table with latency as low as five seconds",
+      "Classic Java SDK architecture is planned for deprecation in favour of high-performance SDKs"
+    ],
+    "gotchas": "Snowpipe Streaming design traps:\n\n- **At-least-once delivery treated as exactly-once.** Elastic channel retries duplicate rows unless event keys and deduplication absorb repeats.\n- **Invalid rows skipped silently.** Continue-on-error behaviour needs error monitoring, or malformed events vanish without a failed load.\n- **Classic SDK chosen for a new producer.** Deprecation direction favours high-performance SDKs and pipe-based ingestion from the start.\n- **Offset tokens kept only in memory.** Named channel recovery depends on persisted tokens surviving producer restarts.\n- **Throughput ceilings read as guarantees.** Row width, transforms, clustering, and concurrency move real performance away from headline figures.\n- **SYSTEM$PIPE_STATUS used for streaming pipes.** Classic pipe status fields do not describe streaming channels; SHOW CHANNELS fits the high-performance model.",
+    "faqs": [
+      {
+        "question": "How does Snowpipe Streaming differ from Snowpipe?",
+        "answer": "Snowpipe loads files arriving on a stage. Snowpipe Streaming appends rows directly from producers through SDKs or REST, reaching queryable state in seconds without file staging or cloud notifications."
+      },
+      {
+        "question": "What is the high-performance architecture?",
+        "answer": "The current Snowpipe Streaming design, generally available since September 2025, routing ingestion through PIPE objects with server-side validation and transforms, multi-language SDKs on a shared Rust core, and per-gigabyte billing."
+      },
+      {
+        "question": "Elastic Channels or Named Channels?",
+        "answer": "Elastic Channels suit most producers needing managed scaling and simple writes with at-least-once delivery. Named Channels suit ordered, exactly-once requirements within a channel, using offset tokens for recovery."
+      },
+      {
+        "question": "Can Snowpipe Streaming write to Iceberg tables?",
+        "answer": "Yes. Snowflake-managed Apache Iceberg tables accept streaming ingestion, with Snowflake queries seeing rows within seconds and external engines following on a longer visibility horizon."
+      },
+      {
+        "question": "How is Snowpipe Streaming billed?",
+        "answer": "High-performance architecture bills flat per gigabyte ingested rather than warehouse uptime. Classic architecture billed around compute and client count, one of several migration differences."
+      },
+      {
+        "question": "What happens to invalid rows during streaming ingestion?",
+        "answer": "Streaming pipes skip rows failing validation while loading valid rows under continue-on-error behaviour. Monitoring error output becomes essential, since no failed load announces the loss."
+      }
+    ],
+    "relatedTerms": [
+      "snowpipe",
+      "stream-processing",
+      "cdc",
+      "snowflake-streams",
+      "apache-kafka"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "Apache Kafka",
+      "Kafka Connect"
+    ],
+    "externalLinks": [
+      {
+        "title": "Snowpipe Streaming",
+        "url": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview"
+      },
+      {
+        "title": "Snowpipe Streaming migration guide",
+        "url": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-migration"
+      }
+    ],
+    "keywords": [
+      "snowpipe streaming",
+      "high-performance architecture",
+      "elastic channels",
+      "named channels offset token",
+      "DATA_SOURCE STREAMING pipe"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowpipe-vs-snowpipe-streaming",
+      "snowpipe-vs-fivetran"
+    ],
+    "relatedHowto": [
+      "how-to-automate-ingestion-with-snowpipe-in-snowflake",
+      "how-to-build-cdc-with-streams-and-tasks-in-snowflake"
+    ],
+    "relatedArticles": [
+      "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+      "cdc-into-snowflake-streams-merge-deletes-replay"
+    ]
   }
 ]

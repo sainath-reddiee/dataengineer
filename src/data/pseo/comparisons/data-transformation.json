@@ -1312,5 +1312,157 @@
       "https://www.analystengineering.com/articles/dbt-vs-sqlmesh"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures. 2026 licence/ownership/pricing status checked against sources listed in the sources field."
+  },
+  {
+    "id": "snowpark-vs-snowflake-sql",
+    "slug": "snowpark-vs-snowflake-sql",
+    "toolA": "Snowpark",
+    "toolB": "Snowflake SQL",
+    "category": "data-transformation",
+    "winner": "Snowflake SQL for set-based transformation; Snowpark when Python libraries, procedural logic, or ML workflows are the point",
+    "shortVerdict": "Snowpark DataFrame operations push down as SQL to a warehouse, so the choice is rarely about raw engine speed. SQL wins on transparency, dbt-style modelling, and optimizer visibility. Snowpark wins when transformation needs Python libraries, control flow, unit-testable functions, or ML feature work that SQL expresses awkwardly. Most mature estates use both, with SQL as the default and Snowpark as the escape hatch.",
+    "intro": "### Snowpark vs Snowflake SQL\n\nSnowpark is a set of libraries and runtimes for writing data code in Python, Java, or Scala that executes inside Snowflake. The crucial architectural fact is pushdown: Snowpark DataFrame filters, joins, aggregations, and reshaping compile to SQL and run on a warehouse, close to the data, with only collected results returning to the client. Snowflake SQL is the native language of the same warehouse. Because both paths converge on the same execution engine for set-based work, performance comparisons that treat Snowpark as inherently slower or faster miss the point. The real differences are expressiveness, testability, governance, and where custom code runs.\n\nCustom logic changes the picture. A Python UDF, UDTF, or stored procedure runs in a sandbox on the warehouse, row by row or vectorized in batches, and that sandbox has different cost and performance characteristics from native SQL functions. Snowflake documentation advises preferring SQL and DataFrame operations over Python UDFs when the same logic can be expressed natively, because native execution avoids sandbox overhead. The guidance generalises: reach for Snowpark when Python brings something SQL lacks, such as a parsing library, a statistical routine, an ML model, or procedural control flow with branching and retries. Reach for SQL when the transformation is joins, aggregations, window functions, and conditional logic, which describes most warehouse transformation work.\n\n### Modelling and team workflow\n\nSQL aligns with the dominant warehouse workflow. dbt models, views, dynamic tables, and tasks are SQL artefacts that reviewers can read, lineage tools can parse, and optimizers can explain through query profiles. A SQL transformation is inspectable by anyone with warehouse access, and its cost shows up in query history with full text. Snowpark code lives in a repository, deploys as procedures, UDFs, or scheduled jobs, and needs Python packaging, dependency management, and version discipline. That overhead is justified for application-like logic and unjustified for a GROUP BY.\n\nTesting cuts the other way. Python functions can be unit-tested with pytest, mocked, and structured with the full apparatus of software engineering, while SQL testing usually means data tests against tables. Teams with strong Python practice often find Snowpark pipelines easier to refactor safely. Teams centred on analytics engineering find SQL plus dbt tests more natural. Neither advantage is universal; the deciding factor is which discipline the team actually maintains under deadline pressure.\n\n### Where each approach strains\n\nSQL strains at procedural problems: iterative algorithms, complex string parsing with library support, API calls, file-format handling beyond native readers, and ML training or scoring workflows. Snowflake SQL has grown semi-structured functions, scripting, and AI functions, which covers more ground than older comparisons admit, but a tokeniser, a geospatial library, or a scikit-learn model still belongs in Python. Snowpark strains at transparency and cost control. A DataFrame chain that collects intermediate results to the client, or a UDF applied to billions of rows where a native function existed, can burn warehouse credits while looking like ordinary Python. Lazy evaluation also surprises newcomers: nothing executes until an action such as collect, show, or a write, so errors surface late and query counts multiply when actions repeat.\n\nWarehouse choice interacts with both. Standard warehouses run SQL and Snowpark pushdown; Snowpark-optimized warehouses provide more memory per node for memory-heavy Python workloads such as ML training. Choosing Snowpark therefore sometimes means choosing a different warehouse type and cost profile, while SQL workloads usually stay on standard or Gen2 warehouses. Governance differs too: SQL objects inherit role-based access control naturally, while Python packages, external access integrations, and artifact repositories add supply-chain surface that security review must cover.\n\n### The hybrid default\n\nProduction estates rarely pick one exclusively. A common pattern lands and models data in SQL or dbt, then uses Snowpark for the steps SQL handles poorly: parsing vendor files, applying ML models, calling APIs from procedures, or orchestrating conditional loads. The boundary should be explicit, with Snowpark writing to governed tables that SQL models then consume, rather than Python code reaching around the modelling layer. That pattern keeps lineage readable, costs attributable, and Python where Python earns its keep.",
+    "features": [
+      {
+        "name": "Execution model",
+        "toolAValue": "DataFrame operations push down as SQL to a warehouse",
+        "toolBValue": "Native warehouse execution",
+        "winner": "tie"
+      },
+      {
+        "name": "Custom logic",
+        "toolAValue": "Python, Java, or Scala UDFs, UDTFs, and procedures in a sandbox",
+        "toolBValue": "SQL functions, scripting, and native AI functions",
+        "winner": "toolA"
+      },
+      {
+        "name": "Modelling fit",
+        "toolAValue": "Code artefacts deployed as jobs and procedures",
+        "toolBValue": "dbt models, views, dynamic tables, and tasks",
+        "winner": "toolB"
+      },
+      {
+        "name": "Testing",
+        "toolAValue": "Unit tests, mocks, and software-engineering structure",
+        "toolBValue": "Data tests against tables and model outputs",
+        "winner": "toolA"
+      },
+      {
+        "name": "Transparency",
+        "toolAValue": "Logic lives in a repository; query text is generated",
+        "toolBValue": "Transformation text is directly readable and profiled",
+        "winner": "toolB"
+      },
+      {
+        "name": "ML workflows",
+        "toolAValue": "Libraries, training, and scoring near warehouse data",
+        "toolBValue": "AI functions for inference-style tasks",
+        "winner": "toolA"
+      },
+      {
+        "name": "Warehouse needs",
+        "toolAValue": "Standard or Snowpark-optimized for memory-heavy Python",
+        "toolBValue": "Standard or Gen2 warehouses for analytical SQL",
+        "winner": "toolB"
+      },
+      {
+        "name": "Governance surface",
+        "toolAValue": "Packages, external access, and artifact repositories to review",
+        "toolBValue": "Role-based access control on SQL objects",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Python libraries and ML models run close to warehouse data",
+        "Procedural control flow with branching, retries, and API calls",
+        "Unit-testable functions with familiar software structure",
+        "DataFrame pushdown keeps set-based work on the warehouse"
+      ],
+      "toolB": [
+        "Transparent transformation text that any reviewer can read",
+        "Native fit with dbt, dynamic tables, and lineage tooling",
+        "Optimizer and query profile visibility by default",
+        "No package or dependency management for modelling work"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "UDF sandbox overhead where native SQL would suffice",
+        "Lazy evaluation hides errors and repeated query cost",
+        "Packaging and deployment discipline required",
+        "Generated SQL is harder to audit than written SQL"
+      ],
+      "toolB": [
+        "Procedural and iterative logic becomes contorted",
+        "Library-dependent parsing and ML work fit poorly",
+        "Testing is data-centric rather than unit-centric",
+        "Complex string handling can turn into unreadable expressions"
+      ]
+    },
+    "finalVerdict": "**Choose Snowflake SQL if:**\n\n- Transformation is set-based: joins, aggregations, window functions, MERGE, and conditional logic.\n- dbt or dynamic tables own the modelling layer and lineage must stay parseable.\n- Reviewers, analysts, and auditors need to read the transformation directly.\n- Native functions cover the logic without custom code.\n\n**Choose Snowpark if:**\n\n- Python libraries, ML models, or statistical routines are required.\n- Procedural control flow, branching, retries, or API interaction drives the job.\n- Unit testing and software-engineering structure matter more than SQL readability.\n- Existing Python or Scala code must move close to warehouse data.\n\n### Common gotchas\n\n- Snowpark DataFrame pushdown means SQL performance intuition still applies; collecting large results to the client breaks that model.\n- Python UDFs run in a warehouse sandbox and cost more per row than equivalent native SQL functions.\n- Lazy evaluation delays errors until an action executes, and repeated actions repeat queries.\n- Snowpark-optimized warehouses change the cost profile; memory-heavy Python should not silently share analytics warehouses.\n\n### Quick decision table\n\n| Situation | Better fit | Why |\n|---|---|---|\n| dbt-style dimensional modelling | Snowflake SQL | Lineage, tests, and review align with SQL artefacts |\n| ML feature engineering and scoring | Snowpark | Python libraries and models run near the data |\n| Daily MERGE and SCD Type 2 loads | Snowflake SQL | Native set-based DML with optimizer visibility |\n| Parsing complex vendor files | Snowpark | Library support beats contorted SQL string logic |\n| Analyst-owned transformations | Snowflake SQL | Readable by the whole team without Python packaging |\n| API ingestion with retries and branching | Snowpark | Procedural control flow in a stored procedure |\n\nDefault to SQL, and treat Snowpark as a deliberate escape hatch for code-shaped problems. Reversing that default produces Python that reimplements GROUP BY at higher cost and lower transparency.",
+    "faqs": [
+      {
+        "question": "Is Snowpark slower than SQL?",
+        "answer": "Not for set-based DataFrame work, because operations push down as SQL to the same warehouse engine. Slowness appears when Python UDFs process rows in a sandbox or when large results are collected to the client instead of staying in the warehouse."
+      },
+      {
+        "question": "Does Snowpark replace dbt?",
+        "answer": "No. dbt models SQL transformations with lineage, tests, and documentation. Snowpark handles code-shaped steps such as ML, parsing, and procedural jobs. Mature estates run dbt for modelling and Snowpark for the steps SQL handles poorly."
+      },
+      {
+        "question": "When is a Snowpark-optimized warehouse needed?",
+        "answer": "When Python workloads need more memory per node, such as ML training or large in-memory processing. Ordinary DataFrame pushdown and light UDFs run on standard warehouses; memory pressure, not the Snowpark label, drives the choice."
+      },
+      {
+        "question": "Can Snowpark call SQL directly?",
+        "answer": "Yes. A Snowpark session can execute SQL statements, and DataFrame operations compile to SQL. Mixing both is normal: SQL for set-based steps, Python for control flow and libraries, with governed tables as the boundary."
+      },
+      {
+        "question": "What languages does Snowpark support?",
+        "answer": "Python, Java, and Scala libraries and runtimes deploy non-SQL code into Snowflake. Python dominates data engineering use, while Java and Scala suit teams with existing JVM codebases and Spark-adjacent skills."
+      },
+      {
+        "question": "How does cost differ between Snowpark and SQL?",
+        "answer": "Warehouse credits dominate both paths. SQL cost follows warehouse size and runtime. Snowpark adds sandbox execution for UDFs and procedures, possible Snowpark-optimized warehouse sizing, and client-side mistakes such as repeated collect actions."
+      },
+      {
+        "question": "Should analysts learn Snowpark or SQL first?",
+        "answer": "SQL first. Warehouse modelling, debugging, and cost control all speak SQL, and Snowpark pushdown rewards SQL understanding. Python becomes valuable after set-based thinking is solid, for ML and procedural work."
+      }
+    ],
+    "relatedComparisons": [
+      "snowpark-vs-spark",
+      "snowflake-dynamic-tables-vs-dbt-incremental-models",
+      "snowflake-tasks-vs-airflow"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedTerms": [
+      "snowpark",
+      "snowpark-container-services",
+      "snowflake",
+      "semantic-layer"
+    ],
+    "relatedHowto": [
+      "how-to-upsert-with-merge-in-snowflake",
+      "how-to-deduplicate-rows-in-snowflake",
+      "how-to-build-cdc-with-streams-and-tasks-in-snowflake"
+    ],
+    "relatedArticles": [
+      "snowpark-vs-sql-snowflake-decision-guide",
+      "dbt-python-models-snowpark-when-sql-not-enough",
+      "migrate-legacy-etl-to-dbt-snowflake-strangler"
+    ],
+    "reviewNote": "Reviewed 27 Dec 2026 against Snowflake Python data engineering documentation on pushdown, sandbox execution, and warehouse placement.",
+    "sources": [
+      {
+        "title": "Python data engineering on Snowflake",
+        "url": "https://docs.Snowflake.com/en/developer-guide/python-data-engineering"
+      },
+      {
+        "title": "Snowflake editions",
+        "url": "https://docs.Snowflake.com/user-guide/intro-editions"
+      }
+    ]
   }
 ]

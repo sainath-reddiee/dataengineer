@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 14:02:33 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 04:57:07 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -25,7 +25,8 @@
       <description>Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.</description>
       <pubDate>Fri, 25 Dec 2026 14:00:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
-
+      <category>dbt</category>
+      <category>Snowflake</category>
       <enclosure url="https://dataengineerhub.blog/images/articles/data-stack-weekly-2-inventory-is-not-authority-featured.svg" type="image/svg+xml" />
     </item>
     <item>
