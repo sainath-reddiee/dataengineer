@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/metricflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/vector-embedding/</loc>
@@ -62,6 +62,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/semantic-view/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-semantic-model/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -410,6 +414,14 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/tokenization-policy/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-model-access/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-model-version/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -794,19 +806,31 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-mesh/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-contracts/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-fusion/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/sqlmesh/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-oss/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-state/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/dbt-microbatch/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-kafka/</loc>

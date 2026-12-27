@@ -3695,5 +3695,161 @@
       "7-steps-autonomous-agent"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures."
+  },
+  {
+    "id": "dbt-semantic-layer-legacy-vs-latest-yaml-spec",
+    "slug": "dbt-semantic-layer-legacy-vs-latest-yaml-spec",
+    "toolA": "Legacy YAML",
+    "toolB": "Latest YAML",
+    "category": "analytics",
+    "winner": "Latest YAML spec for new semantic models on supported versions; legacy spec only where cross-project semantic references or older versions block migration.",
+    "shortVerdict": "The legacy Semantic Layer YAML spec defines standalone `semantic_models:` with measures and `type_params`; the latest spec embeds `semantic_model:` inside each model, replaces measures with `type: simple` metrics, and promotes nested parameters to top-level keys. Latest is supported on dbt platform v1 Latest, dbt v2, and dbt v1.12, and is where new authorship should happen. Legacy remains necessary where cross-project semantic references are in use, because that capability is not yet supported in the latest spec, or where versions and packages have not caught up.",
+    "intro": "Semantic Layer YAML changed shape, and the change is structural rather than cosmetic. Under the legacy spec, semantic definitions live apart from models: a top-level `semantic_models:` block declares entities, dimensions, and measures against a model reference, and a separate top-level `metrics:` block defines metrics whose `type_params` point back at measures. A single business concept such as revenue therefore spreads across a model file, a semantic model entry, a measure, and a metric definition, with naming discipline holding the pieces together. Tutorials written before the latest spec teach exactly that layout, which is why older guides now mislead new projects even when their MetricFlow concepts remain sound.\n\nThe latest spec collapses that spread into the model YAML itself. A model gains a nested `semantic_model:` block with `enabled: true`, entities and dimensions move to the column level where the underlying fields already carry descriptions and tests, and `agg_time_dimension` can be set once at model level as the default for metrics, with per-metric override where needed. Measures disappear as an authoring concept: each former measure becomes a `type: simple` metric defined inside the model, carrying its aggregation and expression directly. Advanced metrics that combine other metrics, such as ratio, derived, cumulative, and conversion types, live in a top-level `metrics:` block when they span models, while simple metrics stay with their model. The `type_params` nesting is deprecated, with parameters promoted to top-level keys on each metric, which flattens diffs and makes YAML review materially easier.\n\nVersion support gates the decision. The latest spec is supported in dbt platform on the v1 Latest release track, in dbt v2, and in dbt v1.12. A project pinned to an older v1 release for adapter or package reasons cannot adopt the latest spec until the version moves, regardless of preference. Conversely, a project already on v2 or v1.12 that keeps authoring legacy YAML is accumulating migration debt, because measures and `type_params` are deprecated directions and new documentation, examples, and tooling assume the latest shape. The dbt-autofix tooling migrates legacy definitions, available through the CLI, the VS Code extension, and the platform Studio IDE, and handles the mechanical restructuring for the current project.\n\nTwo blockers deserve explicit checks before scheduling migration. First, cross-project references for semantic models are not yet supported in the latest spec; support is planned for a future release, and estates that consume semantic models across project boundaries must stay on legacy definitions for those references or redesign the boundary. Second, packages that define metrics or semantic models must be updated by their maintainers, because autofix only rewrites files in the current project. A project depending on a package with legacy semantic definitions inherits that package timeline. Tooling caveats also exist at the edges: dbt documentation notes cases where IDE validation flags latest-spec YAML that dbt commands accept, and generation assistance for the latest spec has lagged behind the spec itself, so teams should validate with actual dbt commands and metric queries rather than trusting editor squiggles alone.\n\nMigration quality depends on verification, not on the rewrite tool alone. Metric names, labels, descriptions, filters, and time dimensions must survive translation, because downstream dashboards and API consumers bind to names, not to YAML layout. A safe sequence snapshots current metric query results for a representative set of metrics, dimensions, and time grains, runs autofix on a branch, compiles and validates the semantic layer, then replays the same queries and diffs results before merging. Entities deserve particular attention: moving entity and dimension declarations to column level is mechanical, but join paths between semantic models depend on entity names and types staying identical, and a silent rename breaks cross-model metrics in ways a successful parse will not reveal.\n\nThis spec change should not be confused with external semantic standards work. dbt documentation distinguishes the latest YAML spec, an update to native dbt semantic authorship, from separate standards efforts for exchanging semantic definitions across platforms. Adopting latest YAML does not by itself adopt or reject any external standard, and conflating the two in architecture reviews produces confused requirements. The decision here is narrower and more practical: where semantic annotations live, how metrics are declared, and whether the project version and cross-project needs permit the newer shape. For most single-project estates on supported versions, that answer is straightforward, and delay mostly converts a small mechanical migration into a larger one as legacy definitions accumulate.",
+    "features": [
+      {
+        "name": "Where definitions live",
+        "toolAValue": "Standalone top-level `semantic_models:` entries reference models from separate YAML, splitting one concept across model, semantic model, and metric blocks.",
+        "toolBValue": "`semantic_model:` nests inside each model entry, so semantic annotations sit beside columns, descriptions, and tests for the same relation.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Measures vs simple metrics",
+        "toolAValue": "Measures declare aggregations, and simple metrics reference measures through `type_params`, adding an indirection layer for every basic metric.",
+        "toolBValue": "Measures are replaced by `type: simple` metrics defined in the model with aggregation and expression inline, removing the measure indirection.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Entities and dimensions",
+        "toolAValue": "Entities and dimensions are declared as lists inside the semantic model, separated from the column definitions they describe.",
+        "toolBValue": "Entities and dimensions are declared at column level, keeping semantic roles attached to the fields and their documentation.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Parameter nesting",
+        "toolAValue": "Metric configuration nests under deprecated `type_params`, producing deep YAML and noisy diffs when parameters change.",
+        "toolBValue": "Parameters are promoted to top-level keys on each metric, flattening definitions and simplifying review of ratio, derived, and cumulative metrics.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Version support",
+        "toolAValue": "Works on older dbt v1 releases and established platform setups, which matters for projects pinned by adapter or package constraints.",
+        "toolBValue": "Supported on dbt platform v1 Latest, dbt v2, and dbt v1.12 only, so adoption may require a version upgrade first.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Cross-project references",
+        "toolAValue": "Cross-project semantic references are available under the legacy spec, supporting multi-project semantic consumption today.",
+        "toolBValue": "Cross-project references are not yet supported in the latest spec, with support planned for a future release according to dbt documentation.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Migration tooling",
+        "toolAValue": "Staying on legacy needs no migration, but every new legacy definition enlarges the eventual rewrite and diverges from current documentation.",
+        "toolBValue": "dbt-autofix migrates current-project files through CLI, VS Code extension, or Studio IDE, though package definitions need maintainer updates.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Advanced metrics",
+        "toolAValue": "Ratio, derived, cumulative, and conversion metrics exist, expressed through legacy metric definitions and nested type parameters.",
+        "toolBValue": "The same advanced types exist with flatter keys; simple metrics stay in-model while cross-model metrics use a top-level `metrics:` block.",
+        "winner": "toolB"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Cross-project semantic references work today under the legacy spec",
+        "Compatible with older pinned dbt versions and lagging packages",
+        "Existing definitions keep running without a migration project",
+        "Abundant older tutorials and examples match the legacy layout"
+      ],
+      "toolB": [
+        "Semantic annotations live with the model, columns, and tests they describe",
+        "Simple metrics replace measures, removing an indirection layer",
+        "Flatter YAML with top-level parameters reviews and diffs cleanly",
+        "Matches current documentation, examples, and future tooling direction"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Measures and `type_params` are deprecated directions with growing debt",
+        "One concept spreads across model, semantic model, and metric blocks",
+        "New documentation and examples increasingly assume the latest shape",
+        "Migration gets larger the longer legacy authoring continues"
+      ],
+      "toolB": [
+        "Requires dbt v1.12, dbt v2, or platform v1 Latest release track",
+        "Cross-project semantic references are not yet supported",
+        "Package semantic definitions depend on maintainer migration timelines",
+        "Editor validation and generation tooling may lag the spec at the edges"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Which dbt versions support the latest YAML spec?",
+        "answer": "dbt documentation lists dbt platform on the v1 Latest release track, dbt v2, and dbt v1.12. Projects pinned to older v1 releases must upgrade before adopting latest-spec YAML, and that version move should be planned with the same parser and deprecation checks as any engine or minor-version upgrade."
+      },
+      {
+        "question": "What happens to measures during migration?",
+        "answer": "Each measure becomes a `type: simple` metric defined inside the model, carrying the aggregation, expression, and time dimension settings directly. Metric names and labels should be preserved through the rewrite so downstream dashboards and API consumers keep binding to the same identifiers after migration."
+      },
+      {
+        "question": "Can cross-project semantic models use the latest spec?",
+        "answer": "Not yet. dbt documentation states that cross-project references are unsupported in the latest YAML spec, with support planned for a future release, while the legacy spec supports them. Estates consuming semantic models across project boundaries should keep those definitions on legacy YAML or redesign the boundary before migrating."
+      },
+      {
+        "question": "Does dbt-autofix migrate everything automatically?",
+        "answer": "Autofix handles the mechanical restructuring for files in the current project, through the CLI, VS Code extension, or Studio IDE. Packages defining metrics or semantic models need updates from their maintainers, and verification still matters: metric query results, entity names, join paths, and labels should be diffed before and after migration."
+      },
+      {
+        "question": "Where do ratio and derived metrics live in the latest spec?",
+        "answer": "Simple metrics live inside their model. Metrics that combine other metrics across models, including ratio, derived, cumulative, and conversion types that span semantic models, are defined in a top-level `metrics:` block outside `models:`, with parameters as top-level keys instead of nested `type_params`."
+      },
+      {
+        "question": "Is the latest YAML spec the same as an external semantic standard?",
+        "answer": "No. dbt documentation distinguishes the latest YAML spec, which updates native dbt semantic authorship, from separate standards work on exchanging semantic definitions across platforms. Adopting latest YAML is an authorship and versioning decision inside dbt, not by itself an adoption of any external standard."
+      },
+      {
+        "question": "Should new semantic models ever start on the legacy spec?",
+        "answer": "Only when a hard blocker applies: cross-project semantic references, a pinned version below v1.12 without a platform Latest track, or a package dependency that has not migrated. Otherwise new definitions should start on the latest spec, because legacy authoring creates certain future migration work with no compensating benefit."
+      }
+    ],
+    "finalVerdict": "The latest spec is the better authoring model on every structural dimension: definitions co-located with models, measures collapsed into simple metrics, entities and dimensions at column level, and flatter metric parameters. Legacy wins only on reach, covering older versions and cross-project semantic references that the latest spec does not yet support. The decision is therefore a blocker check, not a taste comparison, and migration should be scheduled as soon as blockers clear.\n\n| Situation | Recommended spec | Reason |\n| --- | --- | --- |\n| New semantic models on v1.12, v2, or platform Latest | Latest YAML | Current documentation, flatter YAML, no migration debt |\n| Cross-project semantic references in production | Legacy YAML for those definitions | Latest spec does not yet support cross-project refs |\n| Project pinned below v1.12 by adapter constraints | Legacy YAML until version moves | Latest spec is unsupported on older releases |\n| Package defines legacy metrics or semantic models | Legacy for package surface, latest locally where possible | Autofix cannot rewrite package-maintained definitions |\n| Large legacy estate, no blockers | Migrate with autofix plus query-result diffing | Mechanical rewrite, verified by metric outputs |\n\nChoose Legacy YAML if:\n- Cross-project semantic references are load-bearing today\n- Version pins or package timelines block supported releases\n- A migration window cannot be scheduled without risking reporting\n\nChoose Latest YAML if:\n- The project runs v1.12, dbt v2, or platform v1 Latest\n- New metrics are being authored and should not accrue debt\n- Co-located semantic annotations will improve review and ownership",
+    "relatedComparisons": [
+      "cube-vs-dbt-semantic-layer",
+      "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+      "dbt-core-vs-dbt-cloud"
+    ],
+    "relatedTerms": [
+      "dbt-semantic-model",
+      "metricflow",
+      "dbt-exposures",
+      "dbt"
+    ],
+    "relatedHowto": [
+      "how-to-define-metrics-in-dbt-semantic-layer",
+      "how-to-define-exposures-in-dbt",
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-exposures-metrics-semantic-layer-governance",
+      "dbt-mcp-server-snowflake-semantic-layer",
+      "snowflake-semantic-views-cortex-analyst-dbt-gold"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against official dbt Semantic Layer migration and metric-properties documentation; cross-project support and version availability should be rechecked on the linked pages before migrating.",
+    "sources": [
+      {
+        "title": "Migrate to the latest YAML spec",
+        "url": "https://docs.getdbt.com/docs/build/latest-metrics-spec"
+      },
+      {
+        "title": "Metric properties",
+        "url": "https://docs.getdbt.com/reference/metric-properties"
+      },
+      {
+        "title": "Measures",
+        "url": "https://docs.getdbt.com/docs/build/measures"
+      }
+    ]
   }
 ]

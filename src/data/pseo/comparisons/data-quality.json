@@ -1061,5 +1061,161 @@
       "https://www.analystengineering.com/articles/dbt-vs-sqlmesh"
     ],
     "reviewNote": "Reviewed 19 Dec 2026: winner restated per use case from the decision table; pricing rewritten as cost structure with no unsourced figures. 2026 licence/ownership/pricing status checked against sources listed in the sources field."
+  },
+  {
+    "id": "dbt-data-tests-vs-unit-tests-vs-contracts",
+    "slug": "dbt-data-tests-vs-unit-tests-vs-contracts",
+    "toolA": "dbt tests",
+    "toolB": "Unit/contract",
+    "category": "data-quality",
+    "winner": "No single winner: unit tests guard logic before materialisation, contracts guard shape during materialisation, and data tests guard real values after materialisation.",
+    "shortVerdict": "Data tests, unit tests, and model contracts answer three different questions at three different moments. Unit tests ask whether transformation logic produces the expected rows from fixed inputs, before anything is materialised. Enforced contracts ask whether a model still returns exactly the promised columns and types, while it builds. Data tests ask whether the built data satisfies assertions such as uniqueness or accepted values, after materialisation. Treating any one as a substitute for the others leaves a predictable blind spot; production projects layer all three, weighted by model criticality.",
+    "intro": "Quality features in dbt are often compared as if they compete for one slot in a project, but they sit at different points in the build lifecycle and fail for different reasons. A unit test runs a single SQL model against small mocked inputs and compares the output with expected rows, so it validates logic in isolation. A model contract declares the exact column names and data types a model must return, and with enforcement turned on, dbt refuses to build a model whose output shape drifts from that declaration. A data test runs a query against built relations, or sources, and fails when returned rows violate an assertion about actual values. Logic, shape, and values are separate failure classes, and each mechanism is blind to at least one of the others.\n\nData tests are the oldest and broadest layer. Generic tests such as `unique`, `not_null`, `accepted_values`, and `relationships` cover the assertions every warehouse project needs, and singular tests express anything else as a SQL query that should return zero rows. Since dbt v1.8 the YAML key is `data_tests`, renamed to distinguish them from unit tests. Their strength is realism: they run against production-shaped data, so they catch duplicate keys introduced by a bad join, nulls arriving from a source change, and referential breaks that no fixture would have predicted. Their weakness is the mirror image. A data test only sees values that exist today; a join that drops rows only for a rare status code passes every data test until that status appears. Data tests also cost warehouse compute on every run, and on large tables an unscoped uniqueness test can rival the model build itself, which pushes teams toward severity settings, `store_failures`, and selective execution in CI.\n\nUnit tests, introduced in dbt v1.8, invert the trade. Fixtures define given inputs for each `ref` and `source`, the model SQL runs against those fixtures, and the result must match the expect block exactly. Edge cases become cheap and deterministic: the leading-zero identifier that a join silently coerces, the incremental branch behind `is_incremental()`, the macro wrapper whose behaviour changes with a variable. Overrides pin macros, variables, and environment values so tests stay stable. The limits are equally clear. Unit tests cover SQL models, not every materialisation type, and fixture realism is bounded by imagination; a unit test suite proves the logic handles enumerated cases, not that upstream data respects assumptions. Maintaining fixtures for wide models also carries real cost, so blanket unit testing of every staging model usually decays into brittle, low-value coverage. The layer earns its keep on complex, high-blast-radius logic: deduplication, slowly changing dimensions, currency conversion, and incremental merge keys.\n\nModel contracts, available since v1.5 as part of model governance, protect consumers rather than logic. With `contract: enforced: true`, every column needs a declared `name` and `data_type`, and dbt verifies the model output matches before materialising, ordering columns per the contract and pushing constraints into DDL where the platform supports them. A renamed column, a type change from integer to string, or an accidentally dropped field fails the build at the producer instead of breaking dashboards downstream. Constraint enforcement varies by platform and materialisation: some constraints are definable and enforced, some are definable as metadata only, and some cannot be defined at all, so a `primary_key` constraint on one warehouse may not enforce uniqueness and still needs a data test behind it. Contracts also have materialisation limits, excluding Python models and ephemeral models, with views supporting names and types but not constraints, and incremental models needing compatible `on_schema_change` settings.\n\nLayering follows model role. Public marts consumed across teams deserve all three: contracts for shape, data tests for value assertions on keys and domains, and unit tests on the trickiest transformations feeding them. Internal staging models often need data tests on keys and freshness-adjacent checks, with contracts only where downstream models depend on stable shape. Source freshness is a fourth, separate signal about arrival time rather than correctness, and conflating it with tests produces alerts that say data is late when the real problem is wrong, or the reverse. The expensive mistake is duplication without intent: a `not_null` data test, a `not_null` constraint, and a unit fixture all asserting the same property in three places, while the actual risk, an untested join condition, sits uncovered.\n\nExecution placement completes the picture. Unit tests belong in pull-request CI, where fast, deterministic feedback blocks logic regressions before merge, ideally scoped with state selection to changed models and their children. Contracts enforce themselves during every build, including production, which is precisely their value as a producer-side guarantee. Data tests run in CI for changed subgraphs and in production builds for value assurance, with severity tuned so warnings inform and errors block downstream nodes. A project that can state, for each critical model, which layer catches logic errors, shape drift, and bad values has a testing strategy; a project with hundreds of tests in one layer and silence in the others has a coverage illusion.",
+    "features": [
+      {
+        "name": "Moment of enforcement",
+        "toolAValue": "Data tests run after a node materialises, querying built relations or sources and failing when assertion queries return violating rows.",
+        "toolBValue": "Unit tests run before materialisation against mocked inputs; enforced contracts are checked while the model builds, before downstream nodes proceed.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Failure class caught",
+        "toolAValue": "Bad values in real data: duplicate keys, unexpected nulls, invalid domains, broken relationships introduced by upstream changes or bad joins.",
+        "toolBValue": "Unit tests catch logic errors on enumerated edge cases; contracts catch shape drift such as renamed, dropped, or retyped columns.",
+        "winner": "tie"
+      },
+      {
+        "name": "Input realism",
+        "toolAValue": "Production-shaped data at full volume, so assertions reflect actual distributions, including problems nobody predicted when writing fixtures.",
+        "toolBValue": "Unit fixtures are small and hand-built, bounded by imagination; contracts describe shape only and say nothing about whether values are sensible.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Determinism and speed",
+        "toolAValue": "Results depend on current data and tests consume warehouse compute, which makes large-table assertions expensive to run on every pull request.",
+        "toolBValue": "Unit tests are deterministic and fast, ideal for CI gating; contract checks add negligible cost because validation happens inside the build.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Coverage limits",
+        "toolAValue": "Cannot prove logic handles cases absent from current data, and a passing suite can coexist with a join that fails on rare inputs.",
+        "toolBValue": "Unit tests cover SQL models with fixture maintenance cost on wide models; contracts exclude Python and ephemeral models and vary by materialisation.",
+        "winner": "tie"
+      },
+      {
+        "name": "Constraint enforcement",
+        "toolAValue": "Assertions always execute as queries, so a `unique` data test genuinely verifies uniqueness on any warehouse, at query cost.",
+        "toolBValue": "Contract constraints may be enforced, metadata-only, or not definable depending on platform, so declared constraints do not always guarantee behaviour.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Consumer protection",
+        "toolAValue": "Protects consumers indirectly by failing builds when values break, but shape changes can pass data tests and still break downstream queries.",
+        "toolBValue": "Contracts are the explicit producer guarantee: enforced shape plus versioning gives consumers a stable interface and a deprecation path.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Maintenance cost",
+        "toolAValue": "Generic tests are a few YAML lines each and scale across hundreds of models; singular tests need SQL upkeep as logic evolves.",
+        "toolBValue": "Unit fixtures need updating whenever model inputs or outputs change; contracts require every column declared with a type, kept in sync deliberately.",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Runs against real built data, catching upstream surprises fixtures never predicted",
+        "Generic tests are cheap to declare and scale across an entire project",
+        "Assertions genuinely execute on every warehouse, with severity and stored failures",
+        "Covers sources and models alike, including freshness-adjacent value checks"
+      ],
+      "toolB": [
+        "Unit tests prove edge-case logic deterministically before merge",
+        "Contracts fail producer builds on shape drift instead of breaking consumers",
+        "Fast CI feedback from fixtures, with overrides for macros and variables",
+        "Contract plus versioning forms a stable, governable model interface"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Blind to logic paths that current data never exercises",
+        "Warehouse compute cost grows with table size and test count",
+        "Shape changes can pass value assertions and still break consumers",
+        "Failures surface after materialisation, later in the pipeline"
+      ],
+      "toolB": [
+        "Fixture upkeep on wide or fast-changing models is real ongoing work",
+        "Contract constraint enforcement varies by platform and materialisation",
+        "Neither layer detects bad values arriving from upstream sources",
+        "Unit tests do not cover Python models or every materialisation type"
+      ]
+    },
+    "faqs": [
+      {
+        "question": "Do model contracts replace data tests?",
+        "answer": "No. A contract guarantees column names, types, and supported constraints; it does not assert that values are unique, in domain, or referentially sound, and some declared constraints are metadata-only on certain platforms. Key uniqueness and value assertions still belong in data tests, especially where constraint enforcement is not guaranteed by the warehouse."
+      },
+      {
+        "question": "When does a model deserve a unit test?",
+        "answer": "When transformation logic has edge cases that real data exercises rarely or expensively: deduplication tie-breaks, incremental merge behaviour behind `is_incremental()`, identifier coercion in joins, date-boundary logic, or macro wrappers with variable-driven branches. Simple staging renames and casts rarely repay fixture maintenance and are better covered by data tests."
+      },
+      {
+        "question": "Why did the YAML key change from tests to data_tests?",
+        "answer": "dbt v1.8 introduced unit tests and renamed the existing assertion key to `data_tests` to keep the two concepts distinct in YAML and selection syntax. The behaviour of generic and singular tests did not change; the rename exists so a project can select, document, and reason about value assertions separately from logic tests."
+      },
+      {
+        "question": "Can contracts be enforced on every model?",
+        "answer": "No. Enforced contracts exclude Python models and ephemeral models, views support column names and types without constraints, and incremental models need compatible `on_schema_change` settings such as `append_new_columns` or `fail`. Constraint support also varies by data platform, so the adapter documentation decides which constraints genuinely enforce."
+      },
+      {
+        "question": "Where should each layer run: CI or production?",
+        "answer": "Unit tests belong in pull-request CI for fast logic feedback, scoped to changed models where possible. Contracts enforce during every build by design. Data tests run in CI for changed subgraphs and in production builds for value assurance, with severity configured so genuine breakage blocks downstream nodes while warnings stay visible."
+      },
+      {
+        "question": "How does source freshness fit alongside these three?",
+        "answer": "Freshness answers a timing question, whether source data arrived within an expected window based on a loaded-at field, while tests and contracts answer correctness and shape questions. A model can be fresh and wrong, or correct and late. Keeping the signals separate produces alerts that point at the actual failure instead of masking one problem with another."
+      },
+      {
+        "question": "What is a sensible minimum for a public mart?",
+        "answer": "An enforced contract on the published shape, data tests on primary keys and critical domains, unit tests on the highest-risk transformations feeding the mart, and a named owner through model groups. Internal models can carry lighter coverage, but any model other teams build on should state which layer catches logic, shape, and value failures."
+      }
+    ],
+    "finalVerdict": "The three mechanisms are complements arranged along the build timeline, and the correct output of this comparison is a layering policy rather than a single adoption decision. Unit tests move logic failures to pull-request time, contracts move shape failures to the producer build, and data tests catch value failures that only real data reveals. Removing any layer reopens the failure class it covered, regardless of how thoroughly the other two are applied.\n\n| Risk to control | Primary layer | Supporting layer |\n| --- | --- | --- |\n| Join drops rows on a rare status code | Unit test with that status in fixtures | Data test on row-count reconciliation |\n| Column renamed or retyped by a refactor | Enforced contract | Model version bump with deprecation window |\n| Duplicate keys from an upstream change | Data test (`unique`, `relationships`) | Contract constraint where platform enforces it |\n| Nulls appearing in a critical field | Data test (`not_null`) plus severity | Contract `not_null` constraint where enforced |\n| Incremental merge mishandles late rows | Unit test with `is_incremental()` override | Data tests on merged output in production |\n| Dashboard breaks after a producer deploy | Contract plus access and versioning | Exposure definitions naming the consumer |\n\nChoose data tests as the backbone if:\n- Coverage must scale across hundreds of models with minimal YAML\n- Upstream value surprises are the dominant historical failure mode\n- Assertions must genuinely execute regardless of warehouse constraint support\n\nChoose unit tests and contracts as the emphasis if:\n- Complex logic carries edge cases that production data rarely exercises\n- Other teams consume models as stable interfaces needing shape guarantees\n- Pull-request feedback speed matters more than full-volume assertion runs\n\nLayer all three when models are public, revenue-adjacent, or consumed across team boundaries, and scale coverage down deliberately for internal staging models rather than spreading effort evenly.",
+    "relatedComparisons": [
+      "dbt-tests-vs-soda",
+      "dbt-tests-vs-great-expectations",
+      "dbt-core-vs-dbt-cloud"
+    ],
+    "relatedTerms": [
+      "dbt-unit-tests",
+      "dbt-contracts",
+      "dbt",
+      "dbt-mesh"
+    ],
+    "relatedHowto": [
+      "how-to-write-unit-tests-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-data-quality-checks-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-tests-pass-bad-data",
+      "data-contracts-dbt-model-contracts-ci-breaking-changes",
+      "dbt-unit-testing-complete-guide"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against official dbt unit test, data test, and model contract documentation; constraint enforcement and materialisation support vary by adapter and should be rechecked per warehouse.",
+    "sources": [
+      {
+        "title": "Unit tests",
+        "url": "https://docs.getdbt.com/docs/build/unit-tests"
+      },
+      {
+        "title": "Model contracts",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+      },
+      {
+        "title": "Unit testing in dbt for test-driven development",
+        "url": "https://docs.getdbt.com/blog/announcing-unit-testing"
+      }
+    ]
   }
 ]

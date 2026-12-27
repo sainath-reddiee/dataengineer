@@ -351,173 +351,458 @@ FROM flagged;`,
   // 3. dbt Commands Cheat Sheet
   // ────────────────────────────────────────────
   {
-    slug: 'dbt-commands',
-    title: 'dbt Commands Cheat Sheet',
-    shortDescription: 'Complete reference for dbt CLI commands, Jinja macros, model selection syntax, and project configuration. Covers dbt Core and dbt Cloud.',
-    category: 'orchestration',
-    difficulty: 'Intermediate',
-    lastUpdated: '2026-12-19',
-    intro: "dbt (**data build tool**) is the transformation layer that turned SQL engineers into software engineers. Instead of scheduling a pile of stored procedures and hoping dependencies run in the right order, you write **modular SELECT statements** as models, dbt figures out the DAG from `ref()` calls, runs them in topological order, tests them, versions them in git, and documents them — all from a handful of CLI commands you'll use hundreds of times a week once it clicks.\n\nThis cheat sheet is organized around the commands you actually run in daily practice, not a dump of every flag the docs list. The big four: **`dbt run`** (build models), **`dbt test`** (run assertions), **`dbt build`** (run + test + snapshot + seed in DAG order — the one you'll mostly use), and **`dbt compile`** (render Jinja to raw SQL without executing — critical for debugging). Then the selector syntax: `dbt build -s my_model+` (downstream), `+my_model` (upstream), `+my_model+` (both), `tag:finance`, `state:modified+` (Slim CI).\n\n### The commands that actually save the day\n\n**`dbt run --defer --state path/to/prod/manifest.json`** is how you run just the models you changed locally while *referring to* production versions of everything upstream — no need to build the whole warehouse for a one-model change. Combined with `state:modified+`, this is Slim CI, and it's the single biggest dbt productivity win after you graduate from `dbt run` on everything.\n\n**`dbt run-operation <macro_name> --args '{key: value}'`** runs any macro as a one-off — backfills, grants, cache clears, admin scripts. Write the logic as a macro, check it into git, run it on demand. Replaces 80% of the stored-procedures-for-ops pattern.\n\n**`dbt docs generate && dbt docs serve`** builds a fully-interactive lineage graph + column-level documentation site from your YAML descriptions. Share it with analysts and they stop asking you what `dim_customer.segment` means. **`dbt ls -s tag:finance --resource-type model`** lists all models matching a selector — invaluable for \"how many models touch X?\" questions.\n\nOne nuance that trips engineers new to dbt: **dbt is stateless between runs unless you tell it otherwise**. `--state` + `--defer` + `state:modified+` is the trio that makes dbt feel \"smart\" in CI. Without them, every CI run rebuilds everything from scratch. With them, CI rebuilds only what changed and its downstream, referring to prod for the rest.",
-    whenToUse: {
-      use: [
-        "You're authoring, testing, or debugging dbt models and need the CLI commands at your fingertips",
-        "You're setting up Slim CI and need the --defer / --state / state:modified+ pattern",
-        "You're writing macros and need run-operation, compile, and selector syntax",
-        "You're debugging a failing DAG and need to isolate specific models with selectors (model+, +model, tag:x)",
-        "You're new to dbt Cloud and need the Core CLI equivalents of the UI buttons",
-        "You're running ops-like tasks (grants, backfills) and need run-operation patterns"
+  "slug": "dbt-commands",
+  "title": "dbt Commands Cheat Sheet",
+  "shortDescription": "dbt CLI commands, selection syntax and state/defer patterns for dbt v2, dbt OSS and dbt v1, including freshness, show, retry and clone.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "dbt (**data build tool**) is the transformation layer that turned SQL engineers into software engineers. Instead of scheduling a pile of stored procedures and hoping dependencies run in the right order, you write **modular SELECT statements** as models, dbt figures out the DAG from `ref()` calls, runs them in topological order, tests them, versions them in git, and documents them — all from a handful of CLI commands you'll use hundreds of times a week once it clicks.\n\nThis cheat sheet is organized around the commands you actually run in daily practice, not a dump of every flag the docs list. The big four: **`dbt run`** (build models), **`dbt test`** (run assertions), **`dbt build`** (run + test + snapshot + seed in DAG order — the one you'll mostly use), and **`dbt compile`** (render Jinja to raw SQL without executing — critical for debugging). Then the selector syntax: `dbt build -s my_model+` (downstream), `+my_model` (upstream), `+my_model+` (both), `tag:finance`, `state:modified+` (Slim CI).\n\n### The commands that actually save the day\n\n**`dbt run --defer --state path/to/prod/manifest.json`** is how you run just the models you changed locally while *referring to* production versions of everything upstream — no need to build the whole warehouse for a one-model change. Combined with `state:modified+`, this is Slim CI, and it's the single biggest dbt productivity win after you graduate from `dbt run` on everything.\n\n**`dbt run-operation <macro_name> --args '{key: value}'`** runs any macro as a one-off — backfills, grants, cache clears, admin scripts. Write the logic as a macro, check it into git, run it on demand. Replaces 80% of the stored-procedures-for-ops pattern.\n\n**`dbt docs generate && dbt docs serve`** builds a fully-interactive lineage graph + column-level documentation site from your YAML descriptions. Share it with analysts and they stop asking you what `dim_customer.segment` means. **`dbt ls -s tag:finance --resource-type model`** lists all models matching a selector — invaluable for \"how many models touch X?\" questions.\n\nOne nuance that trips engineers new to dbt: **dbt is stateless between runs unless you tell it otherwise**. `--state` + `--defer` + `state:modified+` is the trio that makes dbt feel \"smart\" in CI. Without them, every CI run rebuilds everything from scratch. With them, CI rebuilds only what changed and its downstream, referring to prod for the rest.\n\n### Which dbt is this, exactly?\n\nNaming changed in September 2026 and older cheat sheets now mislead. The Rust-based engine developed under the codename **Fusion** reached general availability and is simply called **dbt**, versioned as **dbt v2** and recommended for most teams. **dbt OSS** is the Apache 2.0 open-source distribution of the same v2 foundation, packaged as `dbt-oss`. **dbt v1** is the original Python-based line, still maintained. The command surface in this sheet — build, test, compile, selection syntax, state and defer — is shared across all three, because both v2 distributions implement the same language specification. Differences concentrate in capability layers: v2 adds built-in SQL linting and formatting (`dbt lint`, `dbt format`), richer editor analysis, and commands such as `dbt freshness` covering models as well as sources, `dbt check`, and `dbt system`. Run `dbt --version` before trusting any environment, and pin versions in CI: from 2 February 2027 unpinned `dbt-core` installs resolve to dbt OSS and unpinned adapter packages resolve to dbt v2.",
+  "whenToUse": {
+    "use": [
+      "You're authoring, testing, or debugging dbt models and need the CLI commands at your fingertips",
+      "You're setting up Slim CI and need the --defer / --state / state:modified+ pattern",
+      "You're writing macros and need run-operation, compile, and selector syntax",
+      "You're debugging a failing DAG and need to isolate specific models with selectors (model+, +model, tag:x)",
+      "You're new to dbt platform and need the CLI equivalents of the UI buttons",
+      "You're running ops-like tasks (grants, backfills) and need run-operation patterns",
+      "You're sorting out dbt v2 versus dbt OSS versus dbt v1 naming and which commands exist in each"
+    ],
+    "avoid": [
+      "You need architectural guidance — use the dbt best practices cheat sheet instead",
+      "You need Jinja deep-dives — macros/materializations warrant their own reference",
+      "You're pinned to an old dbt v1 release — flag syntax may differ; check that version's docs",
+      "You need Snowflake-specific dbt patterns (streams, dynamic tables, Snowpark) — see dbt-projects-on-snowflake guide",
+      "You're deciding between dbt v2, dbt OSS and dbt platform — this is a reference, not a decision doc",
+      "You need dbt Mesh governance design — public models, versions and contracts warrant their own reference"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core CLI Commands",
+      "type": "table",
+      "columns": [
+        "Command",
+        "Description",
+        "Common Flags"
       ],
-      avoid: [
-        "You need architectural guidance — use the dbt best practices cheat sheet instead",
-        "You need Jinja deep-dives — macros/materializations warrant their own reference",
-        "You're on dbt 1.0 or older — flag syntax may differ; check your version's docs",
-        "You need Snowflake-specific dbt patterns (streams, dynamic tables, Snowpark) — see dbt-projects-on-snowflake guide",
-        "You're deciding whether to use dbt Core vs Cloud — this is a reference, not a decision doc"
+      "items": [
+        [
+          "dbt run",
+          "Execute all models",
+          "--select model_name, --full-refresh, --target prod"
+        ],
+        [
+          "dbt test",
+          "Run all tests",
+          "--select model_name, --store-failures"
+        ],
+        [
+          "dbt build",
+          "Run + test + snapshot + seed (recommended)",
+          "--select +model_name+, --full-refresh"
+        ],
+        [
+          "dbt compile",
+          "Compile SQL without executing",
+          "--select model_name"
+        ],
+        [
+          "dbt seed",
+          "Load CSV files from /seeds into warehouse",
+          "--select seed_name, --full-refresh"
+        ],
+        [
+          "dbt snapshot",
+          "Execute snapshot models (SCD)",
+          "--select snapshot_name"
+        ],
+        [
+          "dbt docs generate",
+          "Generate documentation site",
+          "(no common flags)"
+        ],
+        [
+          "dbt docs serve",
+          "Serve docs on localhost:8080",
+          "--port 8081"
+        ],
+        [
+          "dbt freshness",
+          "Check source and model freshness (dbt v2; dbt source freshness is the legacy sources-only form)",
+          "--resource-type source|model, --select source:raw"
+        ],
+        [
+          "dbt clean",
+          "Delete clean-targets dirs (target/ and dbt_packages/ by default)",
+          "(no flags)"
+        ],
+        [
+          "dbt deps",
+          "Install packages from packages.yml",
+          "(no flags)"
+        ],
+        [
+          "dbt debug",
+          "Test connection and config",
+          "(no flags)"
+        ],
+        [
+          "dbt show",
+          "Preview model output rows without materialising",
+          "--select model_name, --limit 20"
+        ],
+        [
+          "dbt retry",
+          "Rerun failed and skipped nodes from the last invocation",
+          "(reads target/run_results.json)"
+        ],
+        [
+          "dbt clone",
+          "Clone selected nodes from state into the target schema",
+          "--state prod-artifacts/, --full-refresh"
+        ],
+        [
+          "dbt ls",
+          "List resources matching a selector",
+          "--select state:modified+, --resource-type model"
+        ]
       ]
     },
-    sections: [
-      {
-        title: 'Core CLI Commands',
-        type: 'table',
-        columns: ['Command', 'Description', 'Common Flags'],
-        items: [
-          ['dbt run', 'Execute all models', '--select model_name, --full-refresh, --target prod'],
-          ['dbt test', 'Run all tests', '--select model_name, --store-failures'],
-          ['dbt build', 'Run + test + snapshot + seed (recommended)', '--select +model_name+, --full-refresh'],
-          ['dbt compile', 'Compile SQL without executing', '--select model_name'],
-          ['dbt seed', 'Load CSV files from /seeds into warehouse', '--select seed_name, --full-refresh'],
-          ['dbt snapshot', 'Execute snapshot models (SCD)', '--select snapshot_name'],
-          ['dbt docs generate', 'Generate documentation site', '(no common flags)'],
-          ['dbt docs serve', 'Serve docs on localhost:8080', '--port 8081'],
-          ['dbt source freshness', 'Check source data freshness', '--select source:source_name'],
-          ['dbt clean', 'Delete clean-targets dirs (target/ and dbt_packages/ by default)', '(no flags)'],
-          ['dbt deps', 'Install packages from packages.yml', '(no flags)'],
-          ['dbt debug', 'Test connection and config', '(no flags)'],
+    {
+      "title": "Node Selection Syntax",
+      "type": "table",
+      "columns": [
+        "Selector",
+        "Meaning",
+        "Example"
+      ],
+      "items": [
+        [
+          "model_name",
+          "Single model",
+          "dbt run --select my_model"
         ],
-      },
-      {
-        title: 'Node Selection Syntax',
-        type: 'table',
-        columns: ['Selector', 'Meaning', 'Example'],
-        items: [
-          ['model_name', 'Single model', 'dbt run --select my_model'],
-          ['+model_name', 'Model and all upstream deps', 'dbt run --select +stg_orders'],
-          ['model_name+', 'Model and all downstream deps', 'dbt run --select stg_orders+'],
-          ['+model_name+', 'Model + all upstream + downstream', 'dbt build --select +dim_customers+'],
-          ['tag:tag_name', 'All models with tag', 'dbt run --select tag:daily'],
-          ['path:models/staging', 'All models in directory', 'dbt run --select path:models/staging'],
-          ['source:src_name', 'A source and related models', 'dbt source freshness --select source:raw'],
-          ['@model_name', 'Model + parents + children + children\'s parents', 'dbt run --select @fct_orders'],
-          ['--exclude', 'Exclude from selection', 'dbt run --select staging --exclude stg_legacy'],
+        [
+          "+model_name",
+          "Model and all upstream deps",
+          "dbt run --select +stg_orders"
         ],
-      },
-      {
-        title: 'Jinja & Macros',
-        type: 'code',
-        language: 'sql',
-        code: `-- Reference another model
-SELECT * FROM {{ ref('stg_customers') }}
-
--- Reference a source
-SELECT * FROM {{ source('raw', 'orders') }}
-
--- Config block in model
-{{ config(
-    materialized='incremental',
-    unique_key='order_id',
-    on_schema_change='sync_all_columns'
-) }}
-
--- Incremental filter
-{% if is_incremental() %}
-  WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})
-{% endif %}
-
--- Materialization by target: one config call, Jinja expression inside it
--- (wrapping config() in {% if %} blocks is not reliable - config is parsed, not executed)
-{{ config(materialized='table' if target.name == 'prod' else 'view') }}
-
--- Loop / dynamic SQL
-{% set payment_methods = ['credit_card', 'bank_transfer', 'gift_card'] %}
-{% for method in payment_methods %}
-  SUM(CASE WHEN payment_method = '{{ method }}' THEN amount END) AS {{ method }}_amount
-  {% if not loop.last %},{% endif %}
-{% endfor %}`,
-      },
-      {
-        title: 'Materializations',
-        type: 'table',
-        columns: ['Type', 'When to Use', 'Rebuild Behavior'],
-        items: [
-          ['view', 'Lightweight models, low compute, always fresh', 'Recreated as a SQL view on every run'],
-          ['table', 'Final/reporting models, heavy joins, need performance', 'Full drop and rebuild on every run'],
-          ['incremental', 'Large fact tables, append/merge new data only', 'Only processes new rows (with is_incremental filter)'],
-          ['ephemeral', 'DRY helper CTEs, no warehouse object needed', 'Injected as CTE into downstream models'],
-          ['materialized_view', 'Warehouse-managed materialized view (adapter-dependent)', 'dbt owns the definition; the warehouse refreshes the data'],
+        [
+          "model_name+",
+          "Model and all downstream deps",
+          "dbt run --select stg_orders+"
         ],
-      },
-      {
-        title: 'Project Structure Best Practices',
-        type: 'tips',
-        items: [
-          'Organize models in layers: staging/ → intermediate/ → marts/ (facts + dimensions)',
-          'Prefix staging models with stg_, intermediate with int_, facts with fct_, dimensions with dim_',
-          'One staging model per source table — no joins, only renaming and casting',
-          'Use sources (not hardcoded table names) for all raw data references',
-          'Add schema.yml tests for every model: unique, not_null on primary keys minimum',
-          'Use tags for orchestration grouping: tag:hourly, tag:daily, tag:weekly',
-          'Keep incremental models simple — use unique_key for merge logic',
-          'Set +materialized: view in dbt_project.yml for staging, table for marts',
+        [
+          "+model_name+",
+          "Model + all upstream + downstream",
+          "dbt build --select +dim_customers+"
         ],
-      },
-      {
-        title: "State, Result & Config Selectors",
-        type: "table",
-        columns: ["Selector", "Meaning", "Example"],
-        items: [
-          ["state:modified+", "Changed models plus downstream (Slim CI)", "dbt build --select state:modified+ --defer --state prod-artifacts/"],
-          ["state:new", "Models that did not exist in the previous manifest", "dbt ls --select state:new --state prod-artifacts/"],
-          ["result:error", "Nodes that errored in the last run", "dbt build --select result:error+"],
-          ["config.materialized:incremental", "All incremental models", "dbt run --select config.materialized:incremental"],
-          ["fqn:staging.*", "Fully-qualified name pattern", "dbt ls --select fqn:staging.*"],
-          ["Intersection (comma)", "Models matching both selectors", "dbt build --select tag:daily,path:models/marts"],
-          ["Union (space)", "Models matching either selector", "dbt build --select stg_orders stg_customers"],
-          ["--full-refresh", "Rebuild incremental models and seeds from scratch", "dbt build --select fct_orders --full-refresh"],
+        [
+          "tag:tag_name",
+          "All models with tag",
+          "dbt run --select tag:daily"
         ],
-      },
-      {
-        title: "dbt Command Checklist",
-        type: "checklist",
-        items: [
-          { label: "Default verb is dbt build", detail: "Models, tests, seeds and snapshots in DAG order — not run now, test later.", checked: true },
-          { label: "Slim CI compares against a saved prod manifest", detail: "state:modified+ with --defer and --state, building into a CI schema, never prod.", checked: true },
-          { label: "Snapshots are not a materialization", detail: "Materializations are view/table/incremental/ephemeral (plus adapter materialized_view); snapshots are their own resource type run by dbt snapshot/build.", checked: true },
-          { label: "dbt clean removes clean-targets", detail: "target/ and dbt_packages/ in the starter config; re-run dbt deps afterwards.", checked: true },
-          { label: "Tests live under data_tests: in current dbt", detail: "The older tests: key still parses, but new YAML should use data_tests:.", checked: true },
-          { label: "Compile before you run when debugging Jinja", detail: "dbt compile shows the rendered SQL in target/compiled without touching the warehouse.", checked: true },
+        [
+          "path:models/staging",
+          "All models in directory",
+          "dbt run --select path:models/staging"
         ],
-      },
-      {
-        title: "Command Habits That Prevent Incidents",
-        type: "tips",
-        items: [
-          "dbt build --select state:modified+ in CI; dbt build with no selector is for local sandboxes, not shared targets",
-          "Read target/compiled SQL when a macro surprises you — Jinja errors are obvious once rendered",
-          "dbt retry reruns only failed and skipped nodes from the last run_results.json",
-          "Use --target explicitly in scripts; a default profile target pointing at prod is an incident waiting for a tired engineer",
-          "dbt ls with a selector before dbt run with it, whenever the selector is new",
-          "Source freshness failures are data incidents, not dbt noise: alert on them separately from model failures",
+        [
+          "source:src_name",
+          "A source and related models",
+          "dbt freshness --select source:raw"
         ],
-      },
-    ],
-    faqs: [
-      { question: 'What is the difference between dbt run and dbt build?', answer: 'dbt run only executes model SQL. dbt build runs models AND tests AND seeds AND snapshots in dependency order. Use dbt build as your default — it ensures tests run immediately after each model, catching issues early.' },
-      { question: 'How do incremental models work in dbt?', answer: 'Incremental models only process new or changed rows instead of rebuilding the entire table. Use the is_incremental() macro to add a WHERE filter that selects only rows newer than the latest data in the target table. Use --full-refresh to force a complete rebuild when schema changes.' },
-      { question: 'What does the + symbol mean in dbt select syntax?', answer: 'The + prefix means "include all upstream dependencies" (+model runs the model and everything it depends on). The + suffix means "include all downstream dependents" (model+ runs the model and everything that depends on it). Combine both for the full lineage: +model+.' },
-    ],
-    relatedSlugs: ['snowflake-sql', 'airflow-essentials', 'data-modeling', 'databricks'],
-    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/dbt-projects-snowflake-structure'],
-  },
+        [
+          "@model_name",
+          "Model + parents + children + children's parents",
+          "dbt run --select @fct_orders"
+        ],
+        [
+          "--exclude",
+          "Exclude from selection",
+          "dbt run --select staging --exclude stg_legacy"
+        ]
+      ]
+    },
+    {
+      "title": "Jinja & Macros",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Reference another model\nSELECT * FROM {{ ref('stg_customers') }}\n\n-- Reference a source\nSELECT * FROM {{ source('raw', 'orders') }}\n\n-- Config block in model\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    on_schema_change='sync_all_columns'\n) }}\n\n-- Incremental filter\n{% if is_incremental() %}\n  WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})\n{% endif %}\n\n-- Materialization by target: one config call, Jinja expression inside it\n-- (wrapping config() in {% if %} blocks is not reliable - config is parsed, not executed)\n{{ config(materialized='table' if target.name == 'prod' else 'view') }}\n\n-- Loop / dynamic SQL\n{% set payment_methods = ['credit_card', 'bank_transfer', 'gift_card'] %}\n{% for method in payment_methods %}\n  SUM(CASE WHEN payment_method = '{{ method }}' THEN amount END) AS {{ method }}_amount\n  {% if not loop.last %},{% endif %}\n{% endfor %}"
+    },
+    {
+      "title": "Materializations",
+      "type": "table",
+      "columns": [
+        "Type",
+        "When to Use",
+        "Rebuild Behavior"
+      ],
+      "items": [
+        [
+          "view",
+          "Lightweight models, low compute, always fresh",
+          "Recreated as a SQL view on every run"
+        ],
+        [
+          "table",
+          "Final/reporting models, heavy joins, need performance",
+          "Full drop and rebuild on every run"
+        ],
+        [
+          "incremental",
+          "Large fact tables, append/merge new data only",
+          "Only processes new rows (with is_incremental filter)"
+        ],
+        [
+          "ephemeral",
+          "DRY helper CTEs, no warehouse object needed",
+          "Injected as CTE into downstream models"
+        ],
+        [
+          "materialized_view",
+          "Warehouse-managed materialized view (adapter-dependent)",
+          "dbt owns the definition; the warehouse refreshes the data"
+        ]
+      ]
+    },
+    {
+      "title": "Project Structure Best Practices",
+      "type": "tips",
+      "items": [
+        "Organize models in layers: staging/ → intermediate/ → marts/ (facts + dimensions)",
+        "Prefix staging models with stg_, intermediate with int_, facts with fct_, dimensions with dim_",
+        "One staging model per source table — no joins, only renaming and casting",
+        "Use sources (not hardcoded table names) for all raw data references",
+        "Add schema.yml tests for every model: unique, not_null on primary keys minimum",
+        "Use tags for orchestration grouping: tag:hourly, tag:daily, tag:weekly",
+        "Keep incremental models simple — use unique_key for merge logic",
+        "Set +materialized: view in dbt_project.yml for staging, table for marts"
+      ]
+    },
+    {
+      "title": "State, Result & Config Selectors",
+      "type": "table",
+      "columns": [
+        "Selector",
+        "Meaning",
+        "Example"
+      ],
+      "items": [
+        [
+          "state:modified+",
+          "Changed models plus downstream (Slim CI)",
+          "dbt build --select state:modified+ --defer --state prod-artifacts/"
+        ],
+        [
+          "state:new",
+          "Models that did not exist in the previous manifest",
+          "dbt ls --select state:new --state prod-artifacts/"
+        ],
+        [
+          "result:error",
+          "Nodes that errored in the last run",
+          "dbt build --select result:error+"
+        ],
+        [
+          "config.materialized:incremental",
+          "All incremental models",
+          "dbt run --select config.materialized:incremental"
+        ],
+        [
+          "fqn:staging.*",
+          "Fully-qualified name pattern",
+          "dbt ls --select fqn:staging.*"
+        ],
+        [
+          "Intersection (comma)",
+          "Models matching both selectors",
+          "dbt build --select tag:daily,path:models/marts"
+        ],
+        [
+          "Union (space)",
+          "Models matching either selector",
+          "dbt build --select stg_orders stg_customers"
+        ],
+        [
+          "--full-refresh",
+          "Rebuild incremental models and seeds from scratch",
+          "dbt build --select fct_orders --full-refresh"
+        ]
+      ]
+    },
+    {
+      "title": "dbt Command Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Default verb is dbt build",
+          "detail": "Models, tests, seeds and snapshots in DAG order — not run now, test later.",
+          "checked": true
+        },
+        {
+          "label": "Slim CI compares against a saved prod manifest",
+          "detail": "state:modified+ with --defer and --state, building into a CI schema, never prod.",
+          "checked": true
+        },
+        {
+          "label": "Snapshots are not a materialization",
+          "detail": "Materializations are view/table/incremental/ephemeral (plus adapter materialized_view); snapshots are their own resource type run by dbt snapshot/build.",
+          "checked": true
+        },
+        {
+          "label": "dbt clean removes clean-targets",
+          "detail": "target/ and dbt_packages/ in the starter config; re-run dbt deps afterwards.",
+          "checked": true
+        },
+        {
+          "label": "Tests live under data_tests: in current dbt",
+          "detail": "The older tests: key still parses, but new YAML should use data_tests:.",
+          "checked": true
+        },
+        {
+          "label": "Compile before you run when debugging Jinja",
+          "detail": "dbt compile shows the rendered SQL in target/compiled without touching the warehouse.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Command Habits That Prevent Incidents",
+      "type": "tips",
+      "items": [
+        "dbt build --select state:modified+ in CI; dbt build with no selector is for local sandboxes, not shared targets",
+        "Read target/compiled SQL when a macro surprises you — Jinja errors are obvious once rendered",
+        "dbt retry reruns only failed and skipped nodes from the last run_results.json",
+        "Use --target explicitly in scripts; a default profile target pointing at prod is an incident waiting for a tired engineer",
+        "dbt ls with a selector before dbt run with it, whenever the selector is new",
+        "Source freshness failures are data incidents, not dbt noise: alert on them separately from model failures"
+      ]
+    },
+    {
+      "title": "dbt v2, dbt OSS and dbt v1: Which CLI Is Installed",
+      "type": "table",
+      "columns": [
+        "Distribution",
+        "What it is",
+        "Choose it when"
+      ],
+      "items": [
+        [
+          "dbt v2 (package: dbt)",
+          "Rust-based engine formerly codenamed Fusion, GA September 2026; recommended, free to install and run locally, adapters bundled",
+          "Default choice for new projects and migrations; adds SQL linting, editor analysis and platform-connected features"
+        ],
+        [
+          "dbt OSS (package: dbt-oss)",
+          "Apache 2.0 open-source distribution of the v2 foundation; standard command set, narrower capability surface",
+          "Strict open-source licence requirement, or building custom tooling on the runtime"
+        ],
+        [
+          "dbt v1 (package: dbt-core, pinned)",
+          "Original Python-based line, still maintained; adapter packages installed separately",
+          "Project not yet validated on v2, or adapter/package compatibility still pending"
+        ],
+        [
+          "dbt --version",
+          "Prints installed distribution and version",
+          "First check in any environment behaving unexpectedly; script it in CI images"
+        ],
+        [
+          "Pin versions everywhere",
+          "Unpinned dbt-core resolves to dbt OSS and unpinned adapter packages to dbt v2 from 2 February 2027",
+          "CI, Docker and orchestrator environments that must stay deterministic"
+        ]
+      ]
+    },
+    {
+      "title": "Newer Commands Worth Knowing (v2 Era)",
+      "type": "table",
+      "columns": [
+        "Command",
+        "What it does",
+        "Notes"
+      ],
+      "items": [
+        [
+          "dbt freshness",
+          "Evaluates sources and models with freshness configured",
+          "dbt v2; legacy dbt source freshness checks sources only; results in target/freshness.json"
+        ],
+        [
+          "dbt show --select model_name",
+          "Previews transformed rows without building the model",
+          "Fast sanity check before a full build; supports inline queries"
+        ],
+        [
+          "dbt retry",
+          "Re-executes the last invocation from the point of failure",
+          "Needs run_results.json from the failed run; failed plus skipped nodes only"
+        ],
+        [
+          "dbt clone --state prod-artifacts/",
+          "Copies selected production relations into the target schema",
+          "Zero-copy where the warehouse supports it; use when deferral reads are not enough"
+        ],
+        [
+          "dbt lint / dbt format",
+          "SQL linting and formatting built into the engine",
+          "dbt v2 only; format follows .sqlfluff layout rules, alias dbt fmt"
+        ],
+        [
+          "dbt check",
+          "Runs checks against the dbt Information Schema",
+          "dbt v2 and later"
+        ],
+        [
+          "dbt system",
+          "Updates or uninstalls dbt v2, pre-installs ADBC adapter drivers",
+          "dbt v2 only"
+        ],
+        [
+          "dbt build -s state:modified+ --defer --state prod/",
+          "Slim CI: build changed nodes and downstream, defer parents to production",
+          "Add --defer-state to split comparison baseline from deferral source"
+        ]
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between dbt run and dbt build?",
+      "answer": "dbt run only executes model SQL. dbt build runs models AND tests AND seeds AND snapshots in dependency order. Use dbt build as your default — it ensures tests run immediately after each model, catching issues early."
+    },
+    {
+      "question": "How do incremental models work in dbt?",
+      "answer": "Incremental models only process new or changed rows instead of rebuilding the entire table. Use the is_incremental() macro to add a WHERE filter that selects only rows newer than the latest data in the target table. Use --full-refresh to force a complete rebuild when schema changes."
+    },
+    {
+      "question": "What does the + symbol mean in dbt select syntax?",
+      "answer": "The + prefix means \"include all upstream dependencies\" (+model runs the model and everything it depends on). The + suffix means \"include all downstream dependents\" (model+ runs the model and everything that depends on it). Combine both for the full lineage: +model+."
+    },
+    {
+      "question": "What is the difference between dbt v2, dbt OSS and dbt v1?",
+      "answer": "dbt v2 is the current Rust-based generation, formerly codenamed Fusion, GA since September 2026 and recommended for most teams. dbt OSS is the Apache 2.0 open-source distribution of the same v2 foundation. dbt v1 is the original Python-based line, still maintained. Project logic and core commands carry across all three; licensing and capability layers differ."
+    },
+    {
+      "question": "dbt freshness or dbt source freshness: which command should scripts call?",
+      "answer": "On dbt v2, call dbt freshness: it evaluates sources and models with freshness configured and writes target/freshness.json, with --resource-type to split the two. dbt source freshness is the legacy sources-only form, kept for backward compatibility, and still the right spelling on dbt v1."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-best-practices",
+    "dbt-macros",
+    "dbt-tests",
+    "snowflake-sql",
+    "airflow-essentials"
+  ],
+  "relatedArticles": [
+    "/articles/dbt-state-skip-unchanged-models",
+    "/articles/dbt-slim-ci-snowflake-credit-maths",
+    "/articles/dbt-projects-snowflake-structure"
+  ]
+},
 
   // ────────────────────────────────────────────
   // 4. Apache Airflow Cheat Sheet
@@ -9771,6 +10056,238 @@ WHERE d.customer_id IS NULL
   "relatedArticles": [
     "/articles/snowpipe-vs-copy-into-snowflake-cost-decision",
     "/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow"
+  ]
+},
+{
+  "slug": "dbt-mesh-governance",
+  "title": "dbt Mesh Governance Cheat Sheet",
+  "shortDescription": "dbt Mesh governance on one page: groups, access, enforced contracts, model versions, deprecation, and cross-project ref rules with copy-ready YAML.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "dbt Mesh is a pattern, not a single product: groups and access define ownership and visibility, enforced contracts guarantee model shape, versions with deprecation dates manage breaking change, and cross-project `ref()` connects public models across projects on Enterprise and Enterprise+ plans. Governance features work inside a single project on dbt v1 and the dbt platform, so the rollout sequence matters more than the plan tier: name owners first, mark private implementation details, contract the public surface, then version breaking changes instead of shipping them silently. This sheet collects the YAML shapes, access rules, and decision checks needed to apply that sequence without locking a team out of its own DAG or promising consumers a stability the project cannot keep. The governing principle is interface discipline: implementation models stay private and free to change, while public models behave like APIs with owners, typed contracts, and versioned change paths. Teams that invert that order, contracting everything or versioning internal staging models, pay governance overhead without buying consumer stability, and usually abandon the practice within a quarter.",
+  "whenToUse": {
+    "use": [
+      "Multiple teams share one project and ownership boundaries are blurring",
+      "Downstream dashboards or projects break when model shape changes silently",
+      "A breaking change needs a migration window instead of a flag-day rename",
+      "Public models are being prepared for cross-project consumption"
+    ],
+    "avoid": [
+      "A single small team owns every model and interfaces are still fluid",
+      "Governance YAML would be added before owners and consumers are known",
+      "Warehouse permissions are the actual requirement, since access controls `ref()`, not SELECT grants",
+      "Snapshots, seeds, or sources need guarantees, since governance features are model-specific"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Governance map: feature, key, and job",
+      "type": "table",
+      "columns": [
+        "Feature",
+        "YAML key",
+        "Controls",
+        "Availability"
+      ],
+      "items": [
+        [
+          "Groups",
+          "groups: + config.group",
+          "Ownership boundary with a named owner per group",
+          "dbt v1 and platform"
+        ],
+        [
+          "Model access",
+          "config.access",
+          "Who may ref() a model: private, protected, or public",
+          "dbt v1 and platform"
+        ],
+        [
+          "Model contracts",
+          "config.contract.enforced",
+          "Exact column names, data types, and supported constraints",
+          "dbt v1 and platform"
+        ],
+        [
+          "Model versions",
+          "versions: + latest_version",
+          "Parallel versions with a canonical latest for unpinned ref()",
+          "dbt v1 and platform"
+        ],
+        [
+          "Deprecation",
+          "deprecation_date per version",
+          "Sunset date consumers must migrate before removal",
+          "dbt v1.6 and later"
+        ],
+        [
+          "Cross-project ref",
+          "dependencies.yml + ref(project, model)",
+          "Public model references across projects without packages",
+          "Enterprise / Enterprise+"
+        ]
+      ]
+    },
+    {
+      "title": "Groups and access YAML",
+      "type": "code",
+      "language": "yaml",
+      "code": "# models/groups.yml\ngroups:\n  - name: finance\n    owner:\n      name: Finance Analytics\n      email: finance-analytics@example.com\n\n# models/marts/fct_orders.yml\nmodels:\n  - name: fct_orders\n    config:\n      group: finance\n      access: public        # private | protected (default) | public\n    columns:\n      - name: order_id\n        data_type: integer\n# Each model belongs to at most one group and groups cannot nest. Apply group and access at folder\n# level in dbt_project.yml to cover a whole subdirectory, then override individual public models."
+    },
+    {
+      "title": "Access levels: who may ref() what",
+      "type": "table",
+      "columns": [
+        "Access",
+        "Referenceable by",
+        "Typical use"
+      ],
+      "items": [
+        [
+          "private",
+          "Models in the same group only",
+          "Staging and intermediate implementation details"
+        ],
+        [
+          "protected",
+          "Same project, or installed as a package (default)",
+          "Internal marts shared across groups in one project"
+        ],
+        [
+          "public",
+          "Any group, package, or project",
+          "Published data products with contracts and versions"
+        ]
+      ]
+    },
+    {
+      "title": "Enforced contract YAML",
+      "type": "code",
+      "language": "yaml",
+      "code": "models:\n  - name: dim_customers\n    config:\n      group: finance\n      access: public\n      contract:\n        enforced: true\n    columns:\n      - name: customer_id\n        data_type: integer\n        constraints:\n          - type: not_null\n          - type: primary_key   # enforcement varies by platform\n      - name: customer_name\n        data_type: varchar\n# Enforced contracts require name and data_type for every column. Constraint enforcement varies by\n# warehouse and materialisation; metadata-only constraints still need data tests behind them. Python\n# and ephemeral models cannot carry enforced contracts."
+    },
+    {
+      "title": "Versions and deprecation YAML",
+      "type": "code",
+      "language": "yaml",
+      "code": "models:\n  - name: fct_orders\n    latest_version: 2\n    config:\n      group: finance\n      access: public\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: integer\n      - name: gross_amount\n        data_type: numeric(38, 2)\n    versions:\n      - v: 2\n      - v: 1\n        deprecation_date: \"2027-06-30\"\n        columns:\n          - include: all\n            exclude: [gross_amount]\n# consumer pin: {{ ref('fct_orders', v=1) }}  |  unpinned ref() resolves to latest_version\n# Version files default to <model>_v<v> naming, overridable with defined_in. Without latest_version,\n# the highest version is latest. Enforced-contract versions cannot be deleted before the deprecation\n# date passes."
+    },
+    {
+      "title": "Breaking change decision table",
+      "type": "table",
+      "columns": [
+        "Change",
+        "Breaking?",
+        "Governance response"
+      ],
+      "items": [
+        [
+          "Add a nullable column",
+          "No",
+          "Ship in place; update contract columns in the same change"
+        ],
+        [
+          "Rename or drop a column",
+          "Yes",
+          "New version, deprecation_date on the old version, notify consumers"
+        ],
+        [
+          "Change a column data type",
+          "Yes",
+          "New version; contract catches unversioned drift at build time"
+        ],
+        [
+          "Tighten access public to protected",
+          "Yes",
+          "Treat as breaking for cross-project consumers; coordinate first"
+        ],
+        [
+          "Change grain or key definition",
+          "Yes",
+          "New version even if column names and types stay identical"
+        ],
+        [
+          "Fix values without shape change",
+          "No",
+          "Ship in place; data tests and release notes carry the signal"
+        ]
+      ]
+    },
+    {
+      "title": "Cross-project ref rules",
+      "type": "tips",
+      "items": [
+        "Cross-project ref() resolves public models in other projects through project dependencies declared in dependencies.yml; it requires Enterprise or Enterprise+ and platform development workflows.",
+        "Self-hosted projects without that plan tier share models by installing upstream projects as packages, where protected models become referenceable.",
+        "Reference cross-project and cross-package models with the two-argument form, ref('project_name', 'model_name'), and pin v= where version stability matters.",
+        "Only public models cross project boundaries, so contracts, versions, owners, and exposures should be in place before a model is marked public.",
+        "Model access governs ref() visibility inside dbt, not warehouse SELECT permissions; grants and roles still need separate management.",
+        "After marking a model public, rerun the production job so the change registers for cross-project resolution, and verify the model appears as expected in catalog lineage before announcing availability to consumer teams."
+      ]
+    },
+    {
+      "title": "Rollout checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Owners named",
+          "detail": "Every group has an owner with a reachable contact before access rules tighten.",
+          "checked": false
+        },
+        {
+          "label": "Private by intent",
+          "detail": "Staging and intermediate models marked private inside their owning group.",
+          "checked": false
+        },
+        {
+          "label": "Public surface contracted",
+          "detail": "Public models carry enforced contracts with every column typed.",
+          "checked": false
+        },
+        {
+          "label": "Versions ready",
+          "detail": "Breaking-change path rehearsed: new version, latest_version flip, deprecation_date set.",
+          "checked": false
+        },
+        {
+          "label": "Consumers visible",
+          "detail": "Exposures or equivalent records name downstream dashboards and projects.",
+          "checked": false
+        },
+        {
+          "label": "Selectors scoped",
+          "detail": "CI selects version:old or version:latest deliberately during sunset windows.",
+          "checked": false
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is dbt Mesh a product that must be purchased?",
+      "answer": "Mesh is a pattern enabled by several features. Groups, access, contracts, and versions work in a single project on dbt v1 and the dbt platform. Cross-project ref through project dependencies is the Enterprise and Enterprise+ component, so governance can start long before any multi-project split is justified."
+    },
+    {
+      "question": "Does model access replace warehouse permissions?",
+      "answer": "No. Access controls who may reference a model through ref() inside dbt: private within a group, protected within a project or package, public anywhere. Warehouse SELECT grants, roles, and row-level policies remain separate controls, and developers with project access can still view private models in that project."
+    },
+    {
+      "question": "When should a change become a new model version?",
+      "answer": "When consumers would break: renamed or dropped columns, changed types, changed grain, or tightened access. Publish the new version alongside the old, keep latest_version stable until consumers migrate, set a deprecation_date on the old version, then flip latest and remove the old version after the date."
+    },
+    {
+      "question": "What breaks if governance is adopted too early?",
+      "answer": "Contracts, access, and versions add maintenance and can make rollbacks harder, which is why dbt guidance cautions against adopting them before ownership and consumers are clear. Start with groups and owners, contract only the public surface, and version only models with real downstream dependents."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-commands",
+    "dbt-best-practices"
+  ],
+  "relatedArticles": [
+    "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes",
+    "/articles/dbt-exposures-metrics-semantic-layer-governance"
   ]
 }
 ];

@@ -382,18 +382,18 @@
     "term": "dbt Mesh",
     "slug": "dbt-mesh",
     "category": "etl-elt",
-    "shortDefinition": "dbt Mesh is an approach and feature set for splitting one large dbt project into multiple governed projects with public models, cross-project references, and versioned interfaces.",
-    "practitionerIntro": "**dbt Mesh** addresses the monolith problem that success creates. A single dbt project serving every team eventually couples release cycles, ownership, and access control so tightly that small changes require broad coordination. Mesh splits the estate into multiple projects aligned with domains or platforms, each publishing governed public models that other projects reference through explicit interfaces rather than reaching into internal staging layers.\n\nThe organisational shift matters more than the syntax. Public models become products with owners, versions, contracts, and deprecation obligations, while private models stay free to change. Teams adopting mesh without interface discipline simply distribute the monolith across repositories; teams treating published models as APIs gain independent delivery without losing lineage or discoverability across the estate.\n\nDomain boundary selection determines mesh success more than tooling configuration. Boundaries following business capabilities and team ownership produce stable interfaces; boundaries following technical layers recreate monolith coupling across repositories. Interface models at domain edges, such as conformed customer or order products, deserve product management attention proportional to downstream dependence, including roadmaps communicated to consumers before changes land.",
-    "fullDefinition": "dbt Mesh describes both an architectural pattern and supporting dbt features for multi-project estates. Each project owns a domain or platform layer, builds models in its own repository and deployment cadence, and exposes selected models with public access for cross-project reference. Downstream projects reference those public models through cross-project references resolved via project dependencies and, in dbt Cloud, the discovery and metadata layer that tracks lineage across projects.\n\n## Access modifiers\n\nAccess modifiers enforce interface boundaries. Private models remain visible only inside their project, protected models serve the same group or organisation scope depending on configuration, and public models form the published contract surface. Model versions allow producers to evolve interfaces through new versions while consumers migrate on their own schedule, with deprecation dates signalling removal timelines. Contracts on public models pin column names and data types so breaking changes fail at build time rather than in downstream dashboards.\n\n## Example: publishing a public model for other projects\n\nAccess, group, and version in model YAML declare the interface other projects may depend on.\n\n```yaml\nmodels:\n  - name: dim_customers\n    config:\n      access: public\n      group: customer_domain\n    latest_version: 2\n    versions:\n      - v: 2\n      - v: 1\n        deprecation_date: 2027-01-31\n```\n\nConsumer projects declare the producer project as a dependency and reference the public model; private models stay invisible outside the owning project. Versioning gives consumers a migration window instead of a breaking change on the producer's schedule.\n\n## Governance across projects\n\nGovernance scales through ownership metadata, groups, and documentation that travel with published models. Consumers evaluate a public model through its description, owner, tests, freshness, and version history before depending on it. Producers monitor downstream usage before deprecating versions. Platform teams provide shared packages, macros, and project templates so domain projects inherit standards without sharing a single codebase.\n\nMesh adoption suits estates where team count, model count, or release contention makes the monolith painful. Small teams with one warehouse and shared ownership gain little and pay coordination overhead. Migration proceeds incrementally: identify domain boundaries, publish stable interface models from the monolith, move domain logic project by project, and keep cross-project lineage visible throughout. Success measures include independent deployment frequency and reduced change coordination, not project count.\n\n## Cross-project development\n\nCross-project development workflow needs deliberate design. Local development against public models from other projects, state selection across project boundaries, and continuous integration validating consumer compatibility against producer changes all require tooling configuration and team agreements. Breaking-change detection in producer pipelines, checking contract and version implications before merge, prevents downstream breakage discovery in production runs. Consumer-driven contract tests, where critical consumers assert expectations against producer interfaces, strengthen that safety net.\n\n## Platform team responsibilities\n\nPlatform team responsibilities expand in mesh estates. Project templates, shared packages, naming standards, documentation requirements, and discovery tooling form the paved road domain teams build on. Without platform investment, each project invents conventions and mesh becomes fragmentation. Platform success measures include domain team delivery speed and interface quality, not central control retained.\n\nCost and warehouse governance span projects. Separate projects may run on separate warehouses with distinct resource monitors and schedules, enabling domain-level chargeback while complicating end-to-end freshness coordination. Dependency-aware scheduling across projects, respecting producer completion before consumer runs, needs orchestration design that monolith dbt selection previously handled internally.\n\nConsumer onboarding documentation determines mesh adoption velocity. Catalogues of public models with owners, freshness, sample queries, and version status let domain teams discover interfaces without tribal knowledge. Producer office hours and feedback channels surface interface gaps early. Mesh value compounds when reuse becomes easier than rebuilding, and discovery experience is where that comparison gets decided daily.\n\n## Freshness expectations between projects\n\nFreshness coordination across projects needs explicit service expectations between producers and consumers. Public models carry freshness commitments, consumer schedules align to producer completion signals, and breaches notify both sides through shared alerting. Without cross-project freshness agreements, consumers either run too early on stale inputs or wait unnecessarily, recreating monolith-era coordination problems at organisational scale. Mesh maturity shows in these operational agreements as much as in model structure.",
+    "shortDefinition": "dbt Mesh is the multi-project pattern and feature set for splitting a large dbt estate into governed domain projects whose public models other projects reference through cross-project refs declared in dependencies.yml.",
+    "practitionerIntro": "**dbt Mesh** addresses the monolith problem that success creates. A single dbt project serving every team eventually couples release cycles, ownership, and access control so tightly that small changes require broad coordination. Mesh splits the estate into multiple projects aligned with domains or platforms, each publishing governed public models that other projects reference through explicit interfaces rather than reaching into internal staging layers.\n\nThe organisational shift matters more than the syntax. Public models become products with owners, versions, contracts, and deprecation obligations, while private models stay free to change. Teams adopting mesh without interface discipline simply distribute the monolith across repositories; teams treating published models as APIs gain independent delivery without losing lineage or discoverability across the estate.\n\nDomain boundary selection determines mesh success more than tooling configuration. Boundaries following business capabilities and team ownership produce stable interfaces; boundaries following technical layers recreate monolith coupling across repositories. Interface models at domain edges, such as conformed customer or order products, deserve product management attention proportional to downstream dependence, including roadmaps communicated to consumers before changes land.\n\nAvailability shapes adoption planning. Cross-project references through project dependencies are a dbt platform capability on Enterprise and Enterprise+ plans, resolved through platform APIs and metadata rather than local files alone. Package dependencies offer a related path in self-hosted setups, importing an upstream project as a package, but the governed Mesh workflow with discovery, cross-project lineage, and environment routing belongs to the platform tier. Naming has also moved on: current documentation says dbt platform where older material says dbt Cloud, and the engine underneath is dbt v1 or dbt v2 depending on the project release track, with Mesh concepts unchanged across that split.",
+    "fullDefinition": "dbt Mesh describes both an architectural pattern and supporting dbt features for multi-project estates. Each project owns a domain or platform layer, builds models in its own repository and deployment cadence, and exposes selected models with public access for cross-project reference. Downstream projects reference those public models through cross-project references resolved via project dependencies and, in dbt platform, the discovery and metadata layer that tracks lineage across projects.\n\n## Access modifiers\n\nAccess modifiers enforce interface boundaries. Private models remain visible only inside their project, protected models serve the same group or organisation scope depending on configuration, and public models form the published contract surface. Model versions allow producers to evolve interfaces through new versions while consumers migrate on their own schedule, with deprecation dates signalling removal timelines. Contracts on public models pin column names and data types so breaking changes fail at build time rather than in downstream dashboards.\n\n## Example: publishing a public model for other projects\n\nAccess, group, and version in model YAML declare the interface other projects may depend on.\n\n```yaml\nmodels:\n  - name: dim_customers\n    config:\n      access: public\n      group: customer_domain\n    latest_version: 2\n    versions:\n      - v: 2\n      - v: 1\n        deprecation_date: 2027-01-31\n```\n\nConsumer projects declare the producer project as a dependency and reference the public model; private models stay invisible outside the owning project. Versioning gives consumers a migration window instead of a breaking change on the producer's schedule.\n\n## Governance across projects\n\nGovernance scales through ownership metadata, groups, and documentation that travel with published models. Consumers evaluate a public model through its description, owner, tests, freshness, and version history before depending on it. Producers monitor downstream usage before deprecating versions. Platform teams provide shared packages, macros, and project templates so domain projects inherit standards without sharing a single codebase.\n\nMesh adoption suits estates where team count, model count, or release contention makes the monolith painful. Small teams with one warehouse and shared ownership gain little and pay coordination overhead. Migration proceeds incrementally: identify domain boundaries, publish stable interface models from the monolith, move domain logic project by project, and keep cross-project lineage visible throughout. Success measures include independent deployment frequency and reduced change coordination, not project count.\n\n## Cross-project development\n\nCross-project development workflow needs deliberate design. Local development against public models from other projects, state selection across project boundaries, and continuous integration validating consumer compatibility against producer changes all require tooling configuration and team agreements. Breaking-change detection in producer pipelines, checking contract and version implications before merge, prevents downstream breakage discovery in production runs. Consumer-driven contract tests, where critical consumers assert expectations against producer interfaces, strengthen that safety net.\n\n## Platform team responsibilities\n\nPlatform team responsibilities expand in mesh estates. Project templates, shared packages, naming standards, documentation requirements, and discovery tooling form the paved road domain teams build on. Without platform investment, each project invents conventions and mesh becomes fragmentation. Platform success measures include domain team delivery speed and interface quality, not central control retained.\n\nCost and warehouse governance span projects. Separate projects may run on separate warehouses with distinct resource monitors and schedules, enabling domain-level chargeback while complicating end-to-end freshness coordination. Dependency-aware scheduling across projects, respecting producer completion before consumer runs, needs orchestration design that monolith dbt selection previously handled internally.\n\nConsumer onboarding documentation determines mesh adoption velocity. Catalogues of public models with owners, freshness, sample queries, and version status let domain teams discover interfaces without tribal knowledge. Producer office hours and feedback channels surface interface gaps early. Mesh value compounds when reuse becomes easier than rebuilding, and discovery experience is where that comparison gets decided daily.\n\n## Freshness expectations between projects\n\nFreshness coordination across projects needs explicit service expectations between producers and consumers. Public models carry freshness commitments, consumer schedules align to producer completion signals, and breaches notify both sides through shared alerting. Without cross-project freshness agreements, consumers either run too early on stale inputs or wait unnecessarily, recreating monolith-era coordination problems at organisational scale. Mesh maturity shows in these operational agreements as much as in model structure.\n\n## Mechanics: dependencies.yml and two-argument refs\n\nA downstream project declares each upstream project by name in dependencies.yml, where the name must match the upstream dbt_project.yml exactly, case included. Models then reference public upstream models with a two-argument ref naming project and model, such as `ref('jaffle_finance', 'monthly_revenue')`, and dbt resolves the reference to the correct database, schema, and relation from the selected upstream environment. Cross-project lineage surfaces in DAG and lineage views, so impact analysis crosses repository boundaries instead of stopping at them. Circular project dependencies are not permitted: project B cannot sit both upstream and downstream of project A.\n\nEnvironment routing and semantic layer support carry fine print worth checking before design sign-off. By default dbt selects the upstream environment through production and staging rules, with customisation available for estates running several environments per project. Cross-project references into the Semantic Layer are supported in the legacy YAML specification, where semantic models are top-level resources, while the latest YAML specification, which defines semantic models inside model files, does not yet support referencing models across projects. Cross-platform Mesh through shared Iceberg catalogs extends the pattern across warehouses, with catalog definitions in catalogs.yml resolving public models written by another project on a different platform.",
     "keyPoints": [
-      "Multiple dbt projects aligned to domains replace one coupled monolith",
-      "Public models form governed interfaces; private models stay internal",
-      "Model versions and deprecation dates manage interface evolution",
-      "Contracts pin published schemas so breaking changes fail early",
-      "Cross-project lineage keeps dependencies discoverable across repositories",
-      "Adoption pays when team scale makes monolith coordination painful"
+      "Multiple domain-aligned dbt projects replace one coupled monolith, each with its own repository and cadence",
+      "Public models form the governed interface; private and protected models stay inside project or group boundaries",
+      "Project dependencies in dependencies.yml plus two-argument refs wire cross-project references",
+      "Cross-project Mesh references require dbt platform Enterprise or Enterprise+ plans",
+      "Model versions, deprecation dates, and contracts manage interface evolution for consumers",
+      "Cross-project lineage keeps dependencies discoverable, while circular project dependencies are prohibited"
     ],
-    "gotchas": "- **Splitting projects without interface discipline.** Repositories multiply while coupling stays. Public model design and access modifiers create the actual boundary.\n- **Publishing everything as public.** A contract surface containing staging models freezes internal implementation. Publish curated interface models only.\n- **No versioning habit.** Breaking changes to public models without new versions strand consumers. Deprecation timelines belong in producer workflow.\n- **Missing ownership metadata.** Consumers cannot evaluate or contact owners of undocumented public models. Ownership and freshness information are part of the interface.\n- **Mesh for a small team.** Coordination overhead exceeds monolith pain at small scale. Project count should follow organisational need.\n- **Shared macros diverging silently.** Platform standards need versioned packages, or domain projects drift into incompatible conventions.\n- **Boundaries following technical layers.** Layer-split projects recreate coupling across repositories. Business capability and ownership boundaries produce stable interfaces.\n- **No cross-project scheduling design.** Consumer runs must respect producer completion. Orchestration replaces monolith selection guarantees explicitly.",
+    "gotchas": "- **Splitting projects without interface discipline.** Repositories multiply while coupling stays. Public model design and access modifiers create the actual boundary.\n- **Publishing everything as public.** A contract surface containing staging models freezes internal implementation. Publish curated interface models only.\n- **No versioning habit.** Breaking changes to public models without new versions strand consumers. Deprecation timelines belong in producer workflow.\n- **Missing ownership metadata.** Consumers cannot evaluate or contact owners of undocumented public models. Ownership and freshness information are part of the interface.\n- **Mesh for a small team.** Coordination overhead exceeds monolith pain at small scale. Project count should follow organisational need.\n- **Shared macros diverging silently.** Platform standards need versioned packages, or domain projects drift into incompatible conventions.\n- **Boundaries following technical layers.** Layer-split projects recreate coupling across repositories. Business capability and ownership boundaries produce stable interfaces.\n- **No cross-project scheduling design.** Consumer runs must respect producer completion. Orchestration replaces monolith selection guarantees explicitly.\n- **Assuming Mesh works in a purely local setup.** Project-dependency cross-project refs resolve through dbt platform metadata on Enterprise tiers; package dependencies are the self-hosted approximation, with different governance properties.\n- **Designing semantic models across projects on the latest YAML spec.** Cross-project semantic references currently require the legacy YAML specification, a constraint to surface during architecture review rather than implementation.",
     "faqs": [
       {
         "question": "What problem does dbt Mesh solve?",
@@ -426,6 +426,14 @@
       {
         "question": "What does the platform team provide in a mesh estate?",
         "answer": "Project templates, shared packages, standards, and discovery tooling forming a paved road, measured by domain delivery speed and interface quality."
+      },
+      {
+        "question": "Is dbt Mesh available outside dbt platform Enterprise plans?",
+        "answer": "The governed cross-project reference workflow through project dependencies is available on dbt Enterprise and Enterprise+ plans. Self-hosted projects can approximate multi-project structure with package dependencies, importing upstream projects as packages, but discovery, environment routing, and cross-project lineage through platform metadata belong to the Enterprise tier."
+      },
+      {
+        "question": "How does a cross-project ref work in dbt Mesh?",
+        "answer": "The downstream project lists the upstream project name in dependencies.yml, matching the upstream dbt_project.yml name exactly. Models then use a two-argument ref with project and model names, and dbt resolves that reference to the public model relation in the selected upstream environment, with lineage shown across both projects."
       }
     ],
     "relatedTerms": [
@@ -444,8 +452,16 @@
     ],
     "externalLinks": [
       {
-        "title": "dbt Documentation",
-        "url": "https://docs.getdbt.com/"
+        "title": "Project dependencies (dbt Mesh)",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/project-dependencies"
+      },
+      {
+        "title": "Quickstart with dbt Mesh",
+        "url": "https://docs.getdbt.com/guides/mesh-qs"
+      },
+      {
+        "title": "Cross-platform Mesh using Iceberg catalogs",
+        "url": "https://docs.getdbt.com/docs/mesh/cross-platform-mesh"
       }
     ],
     "keywords": [
@@ -453,18 +469,21 @@
       "dbt public models",
       "cross project references dbt",
       "dbt model versions",
-      "multi project dbt"
+      "multi project dbt",
+      "dependencies.yml dbt",
+      "cross-project ref",
+      "dbt mesh enterprise"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedComparisons": [
       "dbt-core-vs-dbt-cloud",
       "dbt-tests-vs-great-expectations",
       "dbt-tests-vs-soda"
     ],
     "relatedHowto": [
-      "how-to-backfill-pipeline-in-dbt",
-      "how-to-build-audit-trail-in-dbt",
-      "how-to-calculate-running-totals-in-dbt"
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-configure-model-grants-in-dbt",
+      "how-to-define-exposures-in-dbt"
     ],
     "relatedArticles": [
       "snowflake-dbt-projects-airflow-orchestration",
@@ -477,18 +496,18 @@
     "term": "dbt Model Contracts",
     "slug": "dbt-contracts",
     "category": "etl-elt",
-    "shortDefinition": "dbt model contracts enforce declared column names and data types at build time, failing runs when a model output drifts from its published schema interface.",
-    "practitionerIntro": "**dbt model contracts** turn schema expectations from documentation into build failures. A contract declares the columns and data types a model promises, and dbt verifies the built relation against that declaration, stopping promotion when reality drifts. Downstream consumers, especially across dbt Mesh project boundaries or into BI semantic layers, gain an interface guarantee instead of discovering renamed columns through broken dashboards.\n\nContracts protect shape, not meaning. A column can keep its name and type while business logic changes underneath, so contracts complement data tests, unit tests, and change review rather than replacing them. The highest value appears on published interface models where consumers cannot inspect producer code; internal staging models rarely justify contract maintenance overhead.\n\nContract adoption sequencing starts where breakage already hurts. Models feeding executive dashboards, semantic layers, or other teams' projects carry demonstrated interface risk justifying contract maintenance. Coverage metrics tracking contracted proportion of public models guide expansion, while internal models remain contract-free until consumption patterns change. Adoption driven by incident history persuades teams more effectively than blanket mandates.",
-    "fullDefinition": "A dbt model contract is declared in model YAML as a list of columns with names and data types, optionally with constraints such as not-null, unique, primary key, and check constraints where the warehouse supports enforcement. When contract enforcement is enabled, dbt compares the model query output schema against the declaration during build and fails the run on mismatch, before downstream models consume a broken interface. Constraint enforcement varies by adapter, with some constraints validated by dbt and others pushed to warehouse DDL.\n\n## Example: an enforced model contract\n\nColumn names, data types, and constraints are declared in YAML and checked against the built model.\n\n```yaml\nmodels:\n  - name: fct_orders\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: integer\n        constraints:\n          - type: not_null\n          - type: unique\n      - name: amount\n        data_type: numeric(12, 2)\n        constraints:\n          - type: not_null\n```\n\nWith enforcement on, a model whose output columns or types drift from the declaration fails at build time rather than breaking a downstream consumer. Constraints should state guarantees the data actually keeps; an aspirational not-null constraint turns normal source gaps into build failures.\n\n## Designing from consumer needs\n\nContract design starts from consumer needs. Published models declare stable column names, deliberate data types, and constraints reflecting real guarantees rather than aspirations. Type precision matters: a contract promising integer while the query produces float fails usefully, prompting an explicit decision instead of silent downstream breakage. Column order and exact type matching rules depend on adapter behaviour, so contract tests belong in continuous integration against a representative warehouse.\n\n## Versioning breaking changes\n\nVersioning pairs naturally with contracts in mesh estates. A breaking schema change ships as a new model version with its own contract, consumers migrate deliberately, and the old version deprecates on a published timeline. Without versioning, contract failures simply block producers until consumers coordinate, recreating monolith coupling inside a mesh architecture.\n\nOperational practice includes contract coverage reporting for public models, pull-request checks that flag contract changes for consumer review, and documentation explaining each published column. Contracts also strengthen semantic layer definitions, since metric definitions referencing contracted columns break loudly at build time when interfaces shift. The discipline cost is real: every intentional schema evolution updates YAML, versions, and consumer communication, which is precisely the coordination published interfaces require.\n\n## Choosing enforceable constraints\n\nConstraint selection should reflect enforceable guarantees. Not-null constraints on keys, uniqueness where grain demands it, and check constraints bounding status values encode real invariants; speculative constraints on evolving attributes create build failures without consumer value. Where warehouse enforcement exists, constraints also serve as documentation for query optimisers and downstream tooling. Contract review in pull requests should scrutinise constraint weakening with the same care as column removal.\n\nType precision decisions inside contracts force useful conversations. Money columns as numeric with defined scale, timestamps with timezone semantics, and identifiers as strings rather than integers prevent downstream conversion bugs. Adapter type mapping differences across warehouses need contract definitions validated in continuous integration against production-equivalent targets. Semantic layer definitions referencing contracted columns gain build-time protection against silent type drift.\n\nConsumer communication completes contract practice. Contract changes appear in changelogs, version bumps signal breaking evolution, and deprecation windows give consumers migration time. Producers monitoring downstream usage through lineage tooling know which consumers to notify. Contracts without communication discipline still break trust, merely failing earlier and louder, which remains progress worth having.\n\nContract coverage reporting should distinguish public interface models from internal models, since uniform percentages mislead. Leadership metrics tracking contracted share of published models, contract-related build failures caught before release, and consumer breakage incidents together show whether contract investment converts into interface stability. Rising coverage with falling breakage validates expansion; coverage growth without breakage reduction suggests contracts target the wrong models.\n\nContract adoption metrics also guide producer support investment. Teams publishing many contracted interfaces may need platform help with versioning workflows, consumer communication templates, and continuous integration checks flagging contract diffs. Platform enablement targeted at high-interface teams multiplies contract quality across the estate. Conversely, teams with no external consumers need no contract programme at all, and mandating one wastes goodwill better spent on data tests.",
+    "shortDefinition": "dbt model contracts enforce declared column names and data types at build time on published models, failing the build when output drifts from the interface consumers depend on.",
+    "practitionerIntro": "**dbt model contracts** turn schema expectations from documentation into build failures. A contract declares the columns and data types a model promises, and dbt verifies the built relation against that declaration, stopping promotion when reality drifts. Downstream consumers, especially across dbt Mesh project boundaries or into BI semantic layers, gain an interface guarantee instead of discovering renamed columns through broken dashboards.\n\nContracts protect shape, not meaning. A column can keep its name and type while business logic changes underneath, so contracts complement data tests, unit tests, and change review rather than replacing them. The highest value appears on published interface models where consumers cannot inspect producer code; internal staging models rarely justify contract maintenance overhead.\n\nContract adoption sequencing starts where breakage already hurts. Models feeding executive dashboards, semantic layers, or other teams' projects carry demonstrated interface risk justifying contract maintenance. Coverage metrics tracking contracted proportion of public models guide expansion, while internal models remain contract-free until consumption patterns change. Adoption driven by incident history persuades teams more effectively than blanket mandates.\n\nScope limits belong in the first conversation about contracts. Governance features apply to models only, so seeds, snapshots, and sources cannot carry contracts, and materialisation decides enforcement depth: table and incremental models can carry constraints into DDL, views enforce names and types without constraints, and ephemeral models have no relation to enforce against. Incremental contracts pair with on_schema_change set to append_new_columns or fail. None of that changes across dbt v1, dbt v2, or dbt OSS; contract behaviour is part of the shared language surface, while constraint enforcement remains a property of the warehouse platform underneath.",
+    "fullDefinition": "A dbt model contract is declared in model YAML as a list of columns with names and data types, optionally with constraints such as not-null, unique, primary key, and check constraints where the warehouse supports enforcement. When contract enforcement is enabled, dbt compares the model query output schema against the declaration during build and fails the run on mismatch, before downstream models consume a broken interface. Constraint enforcement varies by adapter, with some constraints validated by dbt and others pushed to warehouse DDL.\n\n## Example: an enforced model contract\n\nColumn names, data types, and constraints are declared in YAML and checked against the built model.\n\n```yaml\nmodels:\n  - name: fct_orders\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: integer\n        constraints:\n          - type: not_null\n          - type: unique\n      - name: amount\n        data_type: numeric(12, 2)\n        constraints:\n          - type: not_null\n```\n\nWith enforcement on, a model whose output columns or types drift from the declaration fails at build time rather than breaking a downstream consumer. Constraints should state guarantees the data actually keeps; an aspirational not-null constraint turns normal source gaps into build failures.\n\n## Designing from consumer needs\n\nContract design starts from consumer needs. Published models declare stable column names, deliberate data types, and constraints reflecting real guarantees rather than aspirations. Type precision matters: a contract promising integer while the query produces float fails usefully, prompting an explicit decision instead of silent downstream breakage. Column order and exact type matching rules depend on adapter behaviour, so contract tests belong in continuous integration against a representative warehouse.\n\n## Versioning breaking changes\n\nVersioning pairs naturally with contracts in mesh estates. A breaking schema change ships as a new model version with its own contract, consumers migrate deliberately, and the old version deprecates on a published timeline. Without versioning, contract failures simply block producers until consumers coordinate, recreating monolith coupling inside a mesh architecture.\n\nOperational practice includes contract coverage reporting for public models, pull-request checks that flag contract changes for consumer review, and documentation explaining each published column. Contracts also strengthen semantic layer definitions, since metric definitions referencing contracted columns break loudly at build time when interfaces shift. The discipline cost is real: every intentional schema evolution updates YAML, versions, and consumer communication, which is precisely the coordination published interfaces require.\n\n## Choosing enforceable constraints\n\nConstraint selection should reflect enforceable guarantees. Not-null constraints on keys, uniqueness where grain demands it, and check constraints bounding status values encode real invariants; speculative constraints on evolving attributes create build failures without consumer value. Where warehouse enforcement exists, constraints also serve as documentation for query optimisers and downstream tooling. Contract review in pull requests should scrutinise constraint weakening with the same care as column removal.\n\nType precision decisions inside contracts force useful conversations. Money columns as numeric with defined scale, timestamps with timezone semantics, and identifiers as strings rather than integers prevent downstream conversion bugs. Adapter type mapping differences across warehouses need contract definitions validated in continuous integration against production-equivalent targets. Semantic layer definitions referencing contracted columns gain build-time protection against silent type drift.\n\nConsumer communication completes contract practice. Contract changes appear in changelogs, version bumps signal breaking evolution, and deprecation windows give consumers migration time. Producers monitoring downstream usage through lineage tooling know which consumers to notify. Contracts without communication discipline still break trust, merely failing earlier and louder, which remains progress worth having.\n\nContract coverage reporting should distinguish public interface models from internal models, since uniform percentages mislead. Leadership metrics tracking contracted share of published models, contract-related build failures caught before release, and consumer breakage incidents together show whether contract investment converts into interface stability. Rising coverage with falling breakage validates expansion; coverage growth without breakage reduction suggests contracts target the wrong models.\n\nContract adoption metrics also guide producer support investment. Teams publishing many contracted interfaces may need platform help with versioning workflows, consumer communication templates, and continuous integration checks flagging contract diffs. Platform enablement targeted at high-interface teams multiplies contract quality across the estate. Conversely, teams with no external consumers need no contract programme at all, and mandating one wastes goodwill better spent on data tests.\n\n## Enforcement details that decide real behaviour\n\nWith enforcement enabled, dbt compares the model query output against the declared columns, requires every column to carry a name and data_type, and orders the built relation per the contract rather than per the query. Type comparison uses built-in aliasing by default, so common type synonyms pass, while alias_types false demands exact platform type names. Granular size, precision, and scale are not compared with the same strictness as type names, which cuts both ways: harmless width differences pass, and a contract declaring bare numeric can silently accept coercion that an explicit numeric(38, 6) would have prevented. Current dbt versions warn on numeric types declared without precision and scale for exactly that reason.\n\nConstraint enforcement is where platform differences dominate. Constraints fall into definable-and-enforced, definable-but-not-enforced, and unsupported categories that vary by warehouse. On Snowflake, not_null is enforced, primary_key, unique, and foreign_key are definable but not enforced, and check constraints are unsupported; other platforms enforce more of the standard set. A contract therefore documents intent everywhere but guarantees only what the platform enforces, and uniqueness on Snowflake still requires a data test. Folder-level enforcement in dbt_project.yml, applied to a published layer, keeps new public models contracted by default instead of relying on each author remembering the YAML block.",
     "keyPoints": [
-      "Declared column names and types verified against built output at run time",
-      "Build failures stop schema drift before downstream consumption",
-      "Constraints express not-null, uniqueness, and key guarantees where supported",
-      "Highest value on published interface and mesh public models",
-      "Model versions carry breaking contract changes through consumer migration",
-      "Contracts protect shape; tests and review still protect meaning"
+      "Declared column names and types are verified against built output, with column order following the contract",
+      "Contracts apply to models only; seeds, snapshots, and sources are out of scope",
+      "Views enforce names and types without constraints; table and incremental models can carry constraints into DDL",
+      "Constraint enforcement varies by platform: on Snowflake only not_null is enforced among the common types",
+      "Type aliasing is on by default, and precision or scale need explicit declaration to mean anything",
+      "Model versions carry breaking contract changes through a consumer migration window"
     ],
-    "gotchas": "- **Contracting every staging model.** Maintenance overhead without consumer benefit slows development. Publish contracts where interfaces cross team boundaries.\n- **Declaring aspirational constraints.** Not-null promises on nullable reality fail builds or erode trust. Constraints should reflect enforced guarantees.\n- **Ignoring adapter differences.** Constraint enforcement and type matching vary by warehouse. Continuous integration against the target platform validates behaviour.\n- **Breaking changes without versions.** Contract failures then block producers indefinitely. Versioned models give consumers a migration path.\n- **Treating contracts as correctness proof.** Shape compliance says nothing about business logic. Data tests and unit tests cover semantic correctness.\n- **Silent contract edits in pull requests.** Interface changes need consumer visibility. Review automation should flag contract diffs prominently.\n- **Speculative constraints on evolving attributes.** Build failures without consumer value erode contract credibility. Constraints should encode enforced invariants only.\n- **Constraint weakening reviewed casually.** Relaxing guarantees affects consumers like column removal. Pull-request scrutiny should match interface-change standards.",
+    "gotchas": "- **Contracting every staging model.** Maintenance overhead without consumer benefit slows development. Publish contracts where interfaces cross team boundaries.\n- **Declaring aspirational constraints.** Not-null promises on nullable reality fail builds or erode trust. Constraints should reflect enforced guarantees.\n- **Ignoring adapter differences.** Constraint enforcement and type matching vary by warehouse. Continuous integration against the target platform validates behaviour.\n- **Breaking changes without versions.** Contract failures then block producers indefinitely. Versioned models give consumers a migration path.\n- **Treating contracts as correctness proof.** Shape compliance says nothing about business logic. Data tests and unit tests cover semantic correctness.\n- **Silent contract edits in pull requests.** Interface changes need consumer visibility. Review automation should flag contract diffs prominently.\n- **Speculative constraints on evolving attributes.** Build failures without consumer value erode contract credibility. Constraints should encode enforced invariants only.\n- **Constraint weakening reviewed casually.** Relaxing guarantees affects consumers like column removal. Pull-request scrutiny should match interface-change standards.\n- **Reading a primary_key constraint as a uniqueness guarantee on Snowflake.** The constraint is definable but not enforced there, so duplicate keys pass the build unless a data test checks them.\n- **Declaring bare numeric types in contracts.** Without precision and scale, implicit coercion can change stored values while the contract still passes; explicit numeric(38, 6) style declarations state the real promise.",
     "faqs": [
       {
         "question": "What does a dbt model contract enforce?",
@@ -521,6 +540,14 @@
       {
         "question": "How do contracts interact with semantic layers?",
         "answer": "Metric definitions referencing contracted columns gain build-time failure when names or types drift, preventing silent metric breakage."
+      },
+      {
+        "question": "Which materialisations support dbt model contracts?",
+        "answer": "Table and incremental models support contracts including constraints, with incremental models requiring on_schema_change set to append_new_columns or fail. Views support column names and data types but not constraints. Ephemeral models, seeds, snapshots, and sources do not support contracts."
+      },
+      {
+        "question": "Does a contract compare type precision and scale exactly?",
+        "answer": "Not with the same strictness as type names. dbt aliases common type names by default and does not compare granular size, precision, and scale the way names are compared, so explicit declarations such as numeric(38, 6) and alias_types false exist for interfaces where exact types matter."
       }
     ],
     "relatedTerms": [
@@ -537,17 +564,28 @@
     ],
     "externalLinks": [
       {
-        "title": "dbt Documentation",
-        "url": "https://docs.getdbt.com/"
+        "title": "Model contracts (dbt documentation)",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+      },
+      {
+        "title": "contract configuration reference",
+        "url": "https://docs.getdbt.com/reference/resource-configs/contract"
+      },
+      {
+        "title": "constraints reference",
+        "url": "https://docs.getdbt.com/reference/resource-properties/constraints"
       }
     ],
     "keywords": [
       "dbt model contracts",
       "dbt contract enforcement",
       "schema contract dbt",
-      "dbt constraints"
+      "dbt constraints",
+      "dbt contract enforced true",
+      "dbt constraints snowflake",
+      "contract alias_types"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedComparisons": [
       "dbt-core-vs-dbt-cloud",
       "dbt-tests-vs-great-expectations",
@@ -555,8 +593,8 @@
     ],
     "relatedHowto": [
       "how-to-enforce-model-contracts-in-dbt",
-      "how-to-configure-model-grants-in-dbt",
-      "how-to-backfill-pipeline-in-dbt"
+      "how-to-handle-schema-changes-in-dbt",
+      "how-to-configure-model-grants-in-dbt"
     ],
     "relatedArticles": [
       "snowflake-true-cost-per-dbt-model",
@@ -569,18 +607,18 @@
     "term": "dbt Fusion",
     "slug": "dbt-fusion",
     "category": "etl-elt",
-    "shortDefinition": "dbt Fusion was the codename for dbt Labs' Rust-based engine, which reached general availability as dbt v2 on 16 September 2026, bringing faster parsing, deeper SQL understanding, and column-level lineage to dbt projects.",
-    "practitionerIntro": "**dbt v2**, developed under the codename **Fusion**, rebuilds the dbt engine for speed and SQL comprehension. The original Python-based dbt Core parses projects, compiles Jinja, and sends SQL to the warehouse, treating model SQL largely as text. The Rust-based v2 engine parses and analyses SQL deeply enough to understand columns, types, and references before execution, enabling faster feedback, richer lineage, and error detection during editing rather than during warehouse runs. dbt Labs announced general availability of dbt v2 on 16 September 2026; Fusion is now the former codename, so current documentation and release notes use the v2 name.\n\nMigration judgement matters more than headline speed. Adapter coverage, package compatibility, and SQL dialect support determine whether a given project benefits immediately or waits. Estates with large projects and slow parse times feel the gains daily; small projects may notice little. Evaluating dbt v2 against real project complexity, including macros, packages, and warehouse-specific SQL, separates grounded adoption from novelty chasing.\n\nEvaluation pilots should represent production complexity honestly. Projects with extensive macros, third-party packages, warehouse-specific SQL, and large model counts surface compatibility questions that toy projects hide. Pilot success criteria stated in advance, covering parse time, compile equivalence, test behaviour, and editor experience, convert vendor enthusiasm into organisational evidence for migration timing.",
-    "fullDefinition": "dbt v2 is the Rust-based successor engine for dbt, developed under the codename Fusion and generally available since 16 September 2026. The engine is designed around a SQL parser and analyser that understands warehouse dialects. Where dbt Core compiles Jinja templates into SQL strings and relies on the warehouse for validation, Fusion builds semantic understanding of models: column references, types, lineage at column level, and cross-model dependencies resolved before execution. That understanding powers editor features such as go-to-definition, rename refactoring, inline error detection, and impact analysis showing which downstream columns a change touches.\n\n## Performance from static analysis\n\nPerformance improvements follow from the architecture. Parsing large projects, resolving references, and validating SQL happen locally in compiled code rather than through Python overhead and warehouse round trips. Faster parse and compile cycles shorten continuous integration feedback and make pre-commit validation practical on projects where dbt Core parsing dominated pipeline time. State-aware orchestration concepts build on the same understanding, reasoning about which models actually need rebuilding when upstream data or code changes.\n\n## Compatibility and adoption sequencing\n\nCompatibility defines adoption sequencing. dbt v2 targets compatibility with dbt project structure, YAML configuration, and Jinja templating, while adapter and package support varies by warehouse and needs checking against the specific project before migration. Packages using advanced Jinja or adapter-specific behaviour need validation, and SQL constructs outside parser dialect coverage can block migration until support lands. A compatibility assessment running Fusion parse and compile against the real project, comparing compiled output and test behaviour, gives evidence for timing decisions.\n\n## Example: validating a project on dbt v2\n\nMigration validation compares version, parsing, and compiled output before production execution moves.\n\n```bash\ndbt --version\ndbt parse\ndbt compile --select state:modified+\n```\n\nCompiled SQL from dbt v2 diffed against the previous engine's output, plus unit and data test results, is the evidence that behaviour survived the engine change. Adapter and package compatibility for the specific warehouse and macro surface decides timing more than headline parse speed.\n\nStrategically, dbt v2 signals dbt evolving from transformation runner toward SQL-aware development platform. Column-level lineage strengthens governance and impact analysis, static analysis catches errors before warehouse spend, and editor intelligence lowers the skill floor for model authoring. Platform teams should track adapter maturity for their warehouse, pilot Fusion on a representative project slice, and plan migration as an engine upgrade with regression testing rather than a flag flip.\n\n## Column-level lineage in governance\n\nColumn-level lineage changes governance workflows. Impact analysis tracing a source column through transformations to dashboard fields supports precise change review, privacy assessments following sensitive columns downstream, and deprecation decisions grounded in actual usage. Static analysis also enables policy checks in continuous integration, such as flagging models selecting sensitive columns without masking or contracts, enforced before warehouse execution spends credits.\n\nEditor intelligence reshapes authoring practice. Navigation from reference to definition, rename refactoring across models, inline type errors, and autocomplete grounded in actual schemas reduce the trial-and-error cycle of warehouse-run debugging. Teams adopting Fusion without updating editor workflows leave much of the value unrealised; training and tooling standardisation belong in migration plans beside engine configuration.\n\nLong-term platform strategy should track dbt v2 adapter maturity, feature parity milestones, and community package compatibility as published signals. Estates may run Fusion for development and analysis while retaining dbt Core for production execution during transition, provided compiled output equivalence is verified. Deliberate hybrid periods reduce migration risk compared with flag-day cutovers on critical pipelines.\n\n## Migration planning\n\nMigration planning should inventory project dependencies on engine behaviour: custom macros, package versions, adapter-specific materialisations, and continuous integration scripts invoking dbt commands. Each dependency needs compatibility verification or replacement planning. Inventory-driven migration avoids mid-cutover discoveries, and pilot scope can deliberately include the riskiest dependencies early while rollback remains cheap. Engine migration treated as platform programme, with milestones and owners, outperforms opportunistic upgrades.",
+    "shortDefinition": "dbt Fusion was the development codename for the Rust-based dbt engine that reached general availability in September 2026 and is now simply called dbt, distributed as dbt v2 alongside dbt OSS, the Apache 2.0 open-source distribution.",
+    "practitionerIntro": "**dbt v2**, developed under the codename **Fusion**, rebuilds the dbt engine for speed and SQL comprehension. The original Python-based dbt v1 parses projects, compiles Jinja, and sends SQL to the warehouse, treating model SQL largely as text. The Rust-based v2 engine parses and analyses SQL deeply enough to understand columns, types, and references before execution, enabling faster feedback, richer lineage, and error detection during editing rather than during warehouse runs. dbt Labs announced general availability of dbt v2 on 16 September 2026; Fusion is now the former codename, so current documentation and release notes use the v2 name.\n\nMigration judgement matters more than headline speed. Adapter coverage, package compatibility, and SQL dialect support determine whether a given project benefits immediately or waits. Estates with large projects and slow parse times feel the gains daily; small projects may notice little. Evaluating dbt v2 against real project complexity, including macros, packages, and warehouse-specific SQL, separates grounded adoption from novelty chasing.\n\nEvaluation pilots should represent production complexity honestly. Projects with extensive macros, third-party packages, warehouse-specific SQL, and large model counts surface compatibility questions that toy projects hide. Pilot success criteria stated in advance, covering parse time, compile equivalence, test behaviour, and editor experience, convert vendor enthusiasm into organisational evidence for migration timing.\n\nCurrent naming needs care, because three labels now describe one generation. The engine formerly codenamed Fusion is dbt itself at version 2, recommended for most teams and free to install and run locally. dbt OSS is the fully Apache 2.0 open-source distribution of the same v2 foundation, packaged as dbt-oss for organisations with a strict open-source requirement or teams building on the runtime. dbt v1 is the original Python-based line, still maintained for projects not ready to move. Both v2 distributions share the same language specification, so project logic moves between them without modification; the difference is licensing and the additional capabilities layered into the recommended distribution, such as built-in SQL linting and richer editor analysis.",
+    "fullDefinition": "dbt v2 is the Rust-based successor engine for dbt, developed under the codename Fusion and generally available since 16 September 2026. The engine is designed around a SQL parser and analyser that understands warehouse dialects. Where dbt v1 compiles Jinja templates into SQL strings and relies on the warehouse for validation, the v2 engine builds semantic understanding of models: column references, types, lineage at column level, and cross-model dependencies resolved before execution. That understanding powers editor features such as go-to-definition, rename refactoring, inline error detection, and impact analysis showing which downstream columns a change touches.\n\n## Performance from static analysis\n\nPerformance improvements follow from the architecture. Parsing large projects, resolving references, and validating SQL happen locally in compiled code rather than through Python overhead and warehouse round trips. Faster parse and compile cycles shorten continuous integration feedback and make pre-commit validation practical on projects where dbt v1 parsing dominated pipeline time. State-aware orchestration concepts build on the same understanding, reasoning about which models actually need rebuilding when upstream data or code changes.\n\n## Compatibility and adoption sequencing\n\nCompatibility defines adoption sequencing. dbt v2 targets compatibility with dbt project structure, YAML configuration, and Jinja templating, while adapter and package support varies by warehouse and needs checking against the specific project before migration. Packages using advanced Jinja or adapter-specific behaviour need validation, and SQL constructs outside parser dialect coverage can block migration until support lands. A compatibility assessment running dbt v2 parse and compile against the real project, comparing compiled output and test behaviour, gives evidence for timing decisions.\n\n## Example: validating a project on dbt v2\n\nMigration validation compares version, parsing, and compiled output before production execution moves.\n\n```bash\ndbt --version\ndbt parse\ndbt compile --select state:modified+\n```\n\nCompiled SQL from dbt v2 diffed against the previous engine's output, plus unit and data test results, is the evidence that behaviour survived the engine change. Adapter and package compatibility for the specific warehouse and macro surface decides timing more than headline parse speed.\n\nStrategically, dbt v2 signals dbt evolving from transformation runner toward SQL-aware development platform. Column-level lineage strengthens governance and impact analysis, static analysis catches errors before warehouse spend, and editor intelligence lowers the skill floor for model authoring. Platform teams should track adapter maturity for their warehouse, pilot Fusion on a representative project slice, and plan migration as an engine upgrade with regression testing rather than a flag flip.\n\n## Column-level lineage in governance\n\nColumn-level lineage changes governance workflows. Impact analysis tracing a source column through transformations to dashboard fields supports precise change review, privacy assessments following sensitive columns downstream, and deprecation decisions grounded in actual usage. Static analysis also enables policy checks in continuous integration, such as flagging models selecting sensitive columns without masking or contracts, enforced before warehouse execution spends credits.\n\nEditor intelligence reshapes authoring practice. Navigation from reference to definition, rename refactoring across models, inline type errors, and autocomplete grounded in actual schemas reduce the trial-and-error cycle of warehouse-run debugging. Teams adopting Fusion without updating editor workflows leave much of the value unrealised; training and tooling standardisation belong in migration plans beside engine configuration.\n\nLong-term platform strategy should track dbt v2 adapter maturity, feature parity milestones, and community package compatibility as published signals. Estates may run dbt v2 for development and analysis while retaining dbt v1 for production execution during transition, provided compiled output equivalence is verified. Deliberate hybrid periods reduce migration risk compared with flag-day cutovers on critical pipelines.\n\n## Migration planning\n\nMigration planning should inventory project dependencies on engine behaviour: custom macros, package versions, adapter-specific materialisations, and continuous integration scripts invoking dbt commands. Each dependency needs compatibility verification or replacement planning. Inventory-driven migration avoids mid-cutover discoveries, and pilot scope can deliberately include the riskiest dependencies early while rollback remains cheap. Engine migration treated as platform programme, with milestones and owners, outperforms opportunistic upgrades.\n\n## Distributions, licensing, and install changes\n\nDistribution choice is a licensing and capability decision rather than a modelling decision. dbt v2 builds on the open-source runtime and adds proprietary capabilities under the dbt Product Licensing Agreement, with some platform-connected features unlocked by signing in to a dbt platform account on any plan. dbt OSS contains only Apache 2.0 code and carries the standard command set: run, build, test, compile, parse, and the rest of the shared surface. Running `dbt --version` identifies which distribution and generation an environment actually has, a check worth scripting in CI images before debugging behaviour differences.\n\nInstall defaults are shifting under existing automation. From 2 February 2027, unpinned installs of dbt-core resolve to dbt OSS, and unpinned adapter packages such as dbt-snowflake resolve to the full dbt v2, which bundles every adapter. Pinned versions are unaffected, and dbt v1 remains available and supported. The operational lesson is old and general: CI images, Dockerfiles, and orchestrator environments should pin dbt versions explicitly, because an unpinned install is a scheduled surprise. Teams evaluating migration should pilot v2 against real project complexity, compare compiled output and test behaviour against v1, and treat adapter and package compatibility as the gating evidence rather than headline parse speed.",
     "keyPoints": [
-      "dbt v2 (codename Fusion, GA 16 September 2026) is a Rust-based engine with dialect-aware SQL analysis",
-      "Column-level lineage and reference resolution before warehouse execution",
-      "Faster parse and compile cycles shorten development and CI feedback",
-      "Editor features include refactoring, navigation, and inline error detection",
-      "Adapter and package compatibility determine migration timing per project",
-      "Static analysis catches errors before warehouse compute spend"
+      "Fusion was the codename; the Rust-based engine reached GA in September 2026 and is now called dbt, at version 2",
+      "dbt OSS is the Apache 2.0 open-source distribution of the v2 foundation, packaged as dbt-oss",
+      "dbt v1 is the original Python-based line, still maintained for projects not ready to migrate",
+      "Both v2 distributions share one language specification, so project logic moves between them unchanged",
+      "Dialect-aware SQL analysis enables column-level lineage, refactoring, and inline error detection before execution",
+      "Unpinned installs change defaults on 2 February 2027; pinning versions keeps CI and orchestrators deterministic"
     ],
-    "gotchas": "- **Assuming drop-in compatibility everywhere.** Adapter maturity and package behaviour vary. Pilot against real project complexity before committing migration timelines.\n- **Ignoring dialect coverage gaps.** Warehouse-specific SQL constructs may exceed parser support initially. Compatibility reports surface blockers early.\n- **Skipping compiled-output comparison.** Engine changes can alter generated SQL subtly. Diffing compiled models and test results protects production behaviour.\n- **Expecting speed to fix modelling debt.** Faster parsing does not repair tangled dependencies or missing tests. Engine gains complement project hygiene.\n- **Migrating without regression tests.** Unit tests, data tests, and row-count comparisons validate equivalence between engines.\n- **Overlooking editor workflow change.** Column lineage and refactoring features deliver value only when authoring workflows adopt supporting editor tooling.\n- **Piloting on toy projects.** Macro, package, and dialect complexity surface only in representative projects. Pilot criteria should state success measures in advance.\n- **Adopting the engine without editor workflows.** Lineage, refactoring, and inline analysis deliver value through authoring tools. Training belongs in migration planning.",
+    "gotchas": "- **Assuming drop-in compatibility everywhere.** Adapter maturity and package behaviour vary. Pilot against real project complexity before committing migration timelines.\n- **Ignoring dialect coverage gaps.** Warehouse-specific SQL constructs may exceed parser support initially. Compatibility reports surface blockers early.\n- **Skipping compiled-output comparison.** Engine changes can alter generated SQL subtly. Diffing compiled models and test results protects production behaviour.\n- **Expecting speed to fix modelling debt.** Faster parsing does not repair tangled dependencies or missing tests. Engine gains complement project hygiene.\n- **Migrating without regression tests.** Unit tests, data tests, and row-count comparisons validate equivalence between engines.\n- **Overlooking editor workflow change.** Column lineage and refactoring features deliver value only when authoring workflows adopt supporting editor tooling.\n- **Piloting on toy projects.** Macro, package, and dialect complexity surface only in representative projects. Pilot criteria should state success measures in advance.\n- **Adopting the engine without editor workflows.** Lineage, refactoring, and inline analysis deliver value through authoring tools. Training belongs in migration planning.\n- **Calling the current engine Fusion in runbooks.** Documentation, release notes, and support channels now say dbt v2 and dbt OSS; stale codenames send readers to archived preview material.\n- **Assuming dbt OSS and dbt v2 are feature-identical.** The shared foundation covers the language and standard commands, while linting, editor analysis, and platform-connected capabilities differ by distribution.",
     "faqs": [
       {
         "question": "What is dbt Fusion, and what is dbt v2?",
@@ -611,8 +649,16 @@
         "answer": "Impact analysis, privacy tracing of sensitive columns, deprecation decisions, and continuous integration policy checks before warehouse execution."
       },
       {
-        "question": "Can dbt v2 and dbt Core run during transition?",
+        "question": "Can dbt v2 and dbt v1 run during transition?",
         "answer": "Hybrid periods with verified compiled-output equivalence reduce migration risk, using dbt v2 for development while production execution migrates deliberately."
+      },
+      {
+        "question": "What happened to the name dbt Fusion?",
+        "answer": "Fusion was retired as a codename at general availability in September 2026. The engine is now called dbt, versioned as dbt v2, and the open-source distribution of the same generation is dbt OSS. Older Fusion material describes preview behaviour and should be checked against current v2 documentation."
+      },
+      {
+        "question": "What is the difference between dbt v2 and dbt OSS?",
+        "answer": "Both are free-to-use implementations of the v2 generation sharing one language specification. dbt v2 is the recommended distribution with additional capabilities under the dbt Product Licensing Agreement. dbt OSS contains only Apache 2.0 open-source code, for organisations requiring that licence posture or building on the runtime."
       }
     ],
     "relatedTerms": [
@@ -632,12 +678,16 @@
     ],
     "externalLinks": [
       {
-        "title": "dbt v2 is GA (dbt Labs, 16 September 2026)",
-        "url": "https://docs.getdbt.com/blog/dbt-v2-is-ga"
+        "title": "dbt licensing: v2 and dbt OSS distributions",
+        "url": "https://docs.getdbt.com/docs/dbt-licensing"
       },
       {
-        "title": "dbt Documentation",
-        "url": "https://docs.getdbt.com/"
+        "title": "What's the difference between dbt and dbt OSS?",
+        "url": "https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss"
+      },
+      {
+        "title": "Install dbt OSS",
+        "url": "https://docs.getdbt.com/docs/local/install-dbt-v2"
       }
     ],
     "keywords": [
@@ -645,18 +695,21 @@
       "dbt fusion engine",
       "column level lineage dbt",
       "dbt rust engine",
-      "dbt v2"
+      "dbt v2",
+      "dbt oss",
+      "dbt v2 ga",
+      "dbt fusion renamed"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedComparisons": [
       "dbt-core-vs-dbt-cloud",
       "dbt-tests-vs-great-expectations",
       "dbt-tests-vs-soda"
     ],
     "relatedHowto": [
-      "how-to-backfill-pipeline-in-dbt",
-      "how-to-build-audit-trail-in-dbt",
-      "how-to-calculate-running-totals-in-dbt"
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-defer-to-production-in-dbt-development",
+      "how-to-write-unit-tests-in-dbt"
     ],
     "relatedArticles": [
       "dbr-fusion-engine-migration-guide",
@@ -759,6 +812,260 @@
       "20-ai-concepts-for-data-engineers",
       "2extract-web-scraping-python-mcp",
       "7-steps-autonomous-agent"
+    ]
+  },
+  {
+    "id": "dbt-oss",
+    "term": "dbt OSS",
+    "slug": "dbt-oss",
+    "category": "etl-elt",
+    "shortDefinition": "dbt OSS is the Apache 2.0 open-source distribution of dbt v2, installed as the dbt-oss package and built from the shared Rust engine code, while the default dbt v2 distribution adds proprietary capabilities under the dbt Product Licensing Agreement and dbt v1 remains the Python line.",
+    "practitionerIntro": "Naming churn around dbt v2 created a genuine procurement and platform question: which binary belongs in CI, under which licence, with which capabilities. dbt OSS answers the strict open-source requirement. The distribution contains the Apache 2.0 subset of the v2 Rust engine, installs separately from the default dbt package, and runs the same project format. Most teams without a hard Apache-only policy should install the default dbt v2 distribution, which dbt Labs positions as the recommended free experience. Teams with licence policy, redistribution needs, or plans to modify engine behaviour need the distinction spelled out before an image gets baked into every pipeline.",
+    "fullDefinition": "## How the names settled\n\ndbt v2 reached general availability in September 2026 with a rename that invalidated a year of beta vocabulary. The engine previously called Fusion became simply dbt, and the distribution previously called dbt Core v2 became dbt OSS. The Python line became dbt v1. Current documentation therefore speaks of dbt v1, dbt v2, dbt OSS, and dbt platform, and older references to Fusion or Core v2 describe history rather than installable choices. Search results and tutorials lag that rename, so a page recommending a Fusion install in 2027 deserves scepticism until dates and package names check out.\n\nThree installable lines matter. dbt v1 ships as `dbt-core` plus per-warehouse adapter packages under Apache 2.0 and remains supported. dbt v2 ships as the `dbt` package, free to install and run, with proprietary components under the dbt Product Licensing Agreement and some features unlocked by signing in to a dbt platform account on any plan. dbt OSS ships as `dbt-oss`, the Apache 2.0 subset built from the shared Rust foundation. Running `dbt --version` identifies the installed distribution, a small check that belongs in CI logs whenever licence or feature questions arise.\n\n## What the Apache subset includes and excludes\n\nThe shared foundation covers the core transformation workflow: parsing projects, compiling Jinja and SQL, building the DAG, executing models, tests, snapshots, and seeds against supported adapters, and emitting artifacts such as the manifest. The default v2 distribution extends that foundation with proprietary capabilities, prominently SQL comprehension features that catch errors before warehouse execution, richer editor and language-server behaviour, and integration points for platform-connected features. Exact feature boundaries move between releases, so a capability matrix copied from a blog post ages badly; the licensing page and install pages on docs.getdbt.com carry the current split and were checked for the present entry on 27 December 2026.\n\nAccount-gated capabilities deserve separate attention. dbt State, for example, requires a dbt account for authentication even during local runs, across supported distributions. Choosing dbt OSS for licence purity does not unlock account-gated services, and choosing default dbt v2 does not remove account requirements for those services. Licence, distribution, and hosted-service entitlement are three separate axes, and conflating them produces both procurement surprises and broken CI assumptions.\n\n## When dbt OSS is the right install\n\nDocumentation gives a deliberately narrow recommendation: install dbt OSS when an organisation has a strict requirement for Apache 2.0 licensed software, or when custom code needs to change how dbt itself works. Regulated environments with approved-licence lists, vendors embedding dbt inside a redistributed product, and platform teams forking engine behaviour fit that description. A general analytics engineering team running transformations against Snowflake, BigQuery, Databricks, or Redshift gains nothing from the subset and loses proprietary comprehension features, so the default distribution remains the sensible install.\n\nInstallation mechanics reinforce the separation. dbt documentation shows isolated installation, for example with `uv tool install dbt-oss`, keeping the OSS binary apart from a default dbt install on the same machine. Side-by-side installs help during evaluation: the same project can run under both distributions, artifact diffs can be inspected, and feature gaps surface as concrete parse or execution differences instead of speculation. Pinning exact versions in CI matters equally for both distributions, because v2 parsing is stricter than v1 and deprecated or misspelled YAML that v1 tolerated can fail under v2 rules.\n\n## Migration relationship to v1\n\ndbt OSS is not a renamed dbt-core. The v1 Python engine and the v2 Rust engine share the project format and SQL-first model, but parsing strictness, performance characteristics, adapter packaging, and deprecation handling differ. A v1 project moving to either v2 distribution should resolve deprecations first, test with stricter parsing where available, and verify adapter maturity for the target warehouse, since adapter general-availability status varies by platform and distribution. Licence continuity can mislead planning here: Apache 2.0 on both v1 and dbt OSS does not imply a drop-in binary swap, and a migration plan still needs compile diffs, row-count reconciliation, and a rollback path to the pinned v1 environment.\n\nGovernance features travel with the project format rather than the licence. Groups, model access, contracts, versions, unit tests, and semantic definitions are project artefacts evaluated by whichever supported engine runs the project, subject to version support. That portability protects investment in YAML governance during a distribution change, provided version floors for each feature are respected.",
+    "gotchas": "Two misconceptions cause most confusion. First, dbt OSS is not a free trial or a feature-crippled demo; the Apache subset is a complete transformation engine, and the default distribution simply adds proprietary capabilities on top. Second, free to use does not mean open source: default dbt v2 costs nothing to install and run for ordinary use, yet the binary includes proprietary code under a product licence, which matters to legal review even when finance sees a zero invoice. Record distribution, version, and licence in platform documentation at install time, because reconstructing that decision during an audit or an incident wastes exactly the hours nobody has spare.",
+    "keyPoints": [
+      "dbt OSS is the Apache 2.0 subset of dbt v2, installed as dbt-oss from the shared Rust engine foundation.",
+      "Fusion became dbt and dbt Core v2 became dbt OSS at v2 general availability in September 2026; the Python line is dbt v1.",
+      "Default dbt v2 is free to use under the dbt Product Licensing Agreement and remains the recommended install for most teams.",
+      "Choose dbt OSS for strict Apache-only policy, redistribution, or engine modification, and verify the installed distribution with dbt --version.",
+      "Account-gated services such as dbt State stay account-gated regardless of distribution choice."
+    ],
+    "faqs": [
+      {
+        "question": "What happened to dbt Fusion and dbt Core v2?",
+        "answer": "Both names retired at dbt v2 general availability in September 2026. The Fusion engine became simply dbt, distributed as the dbt package, and dbt Core v2 became dbt OSS, distributed as dbt-oss. The Python implementation became dbt v1. Tutorials still using Fusion or Core v2 vocabulary describe the beta period and need date checking before operational use."
+      },
+      {
+        "question": "Is dbt OSS free, and is default dbt v2 free?",
+        "answer": "Both distributions are free to install and run. The difference is licensing and capability: dbt OSS is entirely Apache 2.0 open source, while default dbt v2 adds proprietary components under the dbt Product Licensing Agreement, with some features unlocked through a dbt platform account. Free of charge and open source are separate properties."
+      },
+      {
+        "question": "Which distribution should a typical data team install?",
+        "answer": "Default dbt v2, unless a strict Apache-only policy, redistribution requirement, or engine-modification plan applies. dbt documentation frames dbt OSS as the choice for organisations requiring the Apache 2.0 runtime specifically. Ordinary transformation work gains proprietary SQL comprehension and platform integration features from the default distribution at no licence cost."
+      },
+      {
+        "question": "Does dbt OSS run the same projects as dbt v2?",
+        "answer": "Projects use the same format across v2 distributions, and moving between them should not require rewriting models. Capability differences can still surface where proprietary features participate, so evaluation should run the real project under both binaries and compare parse results, compiled SQL, and artifacts. Pin exact versions in CI for reproducible behaviour."
+      },
+      {
+        "question": "Is migrating from dbt v1 to dbt OSS a drop-in swap?",
+        "answer": "No. dbt v1 is the Python engine with per-adapter packages, while dbt OSS is the Rust v2 foundation with stricter parsing and removed deprecated behaviour. Shared Apache licensing does not remove migration work: resolve deprecations, verify adapter maturity, compare compiled output, reconcile row counts, and keep a pinned v1 rollback environment until production runs stabilise."
+      },
+      {
+        "question": "How can a pipeline prove which distribution ran?",
+        "answer": "Capture dbt --version output in CI logs and image metadata. The command identifies the installed distribution, which settles licence questions during audits and explains feature availability during incidents. Recording package name, exact version, and adapter versions alongside the run removes guesswork when behaviour differs between a laptop and a production runner."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "dbt-fusion",
+      "dbt-state",
+      "dbt-mesh",
+      "dbt-microbatch"
+    ],
+    "relatedTools": [
+      "dbt",
+      "dbt OSS",
+      "Snowflake",
+      "GitHub Actions"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt licensing — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/dbt-licensing"
+      },
+      {
+        "title": "What is the difference between dbt and dbt OSS — dbt Developer Blog",
+        "url": "https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss"
+      }
+    ],
+    "keywords": [
+      "dbt OSS",
+      "dbt-oss package",
+      "dbt v2 vs dbt OSS",
+      "dbt licensing Apache 2.0",
+      "dbt Fusion renamed",
+      "dbt Core v2 renamed"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "dbt-v1-vs-dbt-v2-vs-dbt-oss",
+      "dbt-core-vs-dbt-cloud"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-dbt-core-v1-to-v2-in-dbt",
+      "how-to-manage-dbt-packages"
+    ],
+    "relatedArticles": [
+      "dbr-fusion-engine-migration-guide",
+      "dbt-projects-snowflake-structure"
+    ]
+  },
+  {
+    "id": "dbt-state",
+    "term": "dbt State",
+    "slug": "dbt-state",
+    "category": "etl-elt",
+    "shortDefinition": "dbt State is an account-authenticated dbt service that tracks model logic and upstream data changes across environments, skipping or reusing nodes whose inputs have not changed beyond a configured lag_tolerance, instead of rebuilding every selected model on every run.",
+    "practitionerIntro": "Warehouse bills expose a familiar waste: scheduled dbt builds rebuilding large marts whose sources have not moved since the previous run. Local state selection helps CI by comparing manifests, yet production orchestration still rebuilds selected nodes because nothing trustworthy records whether upstream data changed. dbt State closes that gap as a managed service. Authentication through a dbt account, even for local execution, lets the service compare current logic and data against previous builds across environments, then skip, reuse, or clone nodes that remain fresh enough under a configured tolerance. The trade is explicit: account dependency and service cost in exchange for avoided warehouse compute.",
+    "fullDefinition": "## Three meanings of state\n\nTerminology needs untangling before evaluation. Local state selection compares a current manifest against a previous manifest supplied through `--state`, powering selectors such as `state:modified+` for slim CI. Deferral resolves unselected references against a production manifest. dbt State, capitalised, is the managed product that tracks builds and upstream data freshness through a dbt account and decides per node whether a rebuild is necessary. Documentation and community writing blur the three constantly, and a design that assumes local manifest comparison delivers production skipping will disappoint at the first invoice.\n\n## Account requirement, verified\n\nAs of documentation checked on 27 December 2026, dbt State requires a dbt account for authentication even when running locally, in CI, or under an external orchestrator. Setup begins with a trial started from the account, followed by login through the CLI for self-hosted execution. No seat purchase is required merely to authenticate, according to current setup documentation, but trial expiry and continuation terms belong in evaluation planning: a 30-day trial that silently lapses into full rebuilds, or into failed runs, changes both cost and reliability assumptions. Legacy Starter plan restrictions have appeared in setup documentation, so account type verification precedes any rollout commitment.\n\nAvailability spans dbt platform, dbt v2, and dbt v1.13 natively, with plugin support for earlier v1 releases described in setup documentation. Supported data platforms listed in current documentation include Snowflake, Databricks, BigQuery, and Redshift. Version and platform matrices move quickly for a young service, so the setup page, rather than a conference talk or a secondary summary, should govern a go-live decision. Pricing follows usage-based packaging that likewise needs direct verification; secondary pricing figures age badly and should never anchor a business case.\n\n## lag_tolerance replaces build_after thinking\n\nThe central configuration is `lag_tolerance`, defaulting to 45 minutes. A node rebuilds when logic changed, or when upstream data changed and the last build is older than the tolerance window. Fresh-enough nodes skip, reusing the existing relation. Tolerance can be set at project, environment, or model level, and a common pattern tolerates hours in production and days in development:\n\n```yaml\nmodels:\n  +state:\n    lag_tolerance: \"{{ '4h' if target.name == 'prod' else '7d' }}\"\n```\n\nEnablement can also be controlled per run through `--manage-state` and `--no-manage-state` flags, an environment variable, or a `manage_state: true` flag in `dbt_project.yml`. That layering lets a team pilot State on development targets, measure skipped nodes and saved warehouse time, and promote to production schedules with evidence rather than enthusiasm.\n\ndbt State succeeded state-aware orchestration, and migration documentation maps the older `freshness.build_after` concept onto `lag_tolerance`. Teams carrying build_after configuration should treat migration as a semantics review, not a rename: tolerance governs how stale a node may become after upstream change before rebuilding, which interacts with source freshness thresholds, SLA reporting, and downstream dashboard expectations. A tolerance longer than a freshness error threshold can produce a pipeline that reports stale sources while deliberately skipping rebuilds, confusing on-call responders unless runbooks explain the interplay.\n\n## Skip, reuse, clone, and deferral\n\nSkipping is only one outcome. In development environments, unchanged production relations can be reused or cloned so a developer builds a small modified subgraph against realistic upstream data without rebuilding the full DAG. That behaviour overlaps deferral, and State configuration covers deferral behaviour as part of setup. The distinction from manual `--defer --state` workflows is operational: no team member curates and uploads a production manifest, and freshness decisions use tracked build and data-change history across environments rather than a single snapshot file.\n\nCorrectness boundaries still apply. A model whose logic reads volatile functions, external tables outside tracked sources, or warehouse state invisible to change tracking can skip when a rebuild was actually needed. Models with time-dependent logic, such as rolling windows anchored on current date, need tolerance values that respect the reporting grain, or exclusion from skipping. Tests attached to skipped nodes raise a further question for each project: data tests validating upstream-dependent assertions may need execution even when the model build skips, depending on how the run is configured.\n\n## Measuring whether State pays\n\nEvaluation should start from warehouse query history, not from skipped-node counts alone. Baseline the credits or compute consumed by scheduled builds, identify the share spent rebuilding unchanged marts, then pilot State on one environment and compare build duration, warehouse cost, and freshness outcomes over several weeks. Skipping a hundred tiny staging models saves less than skipping one large incremental mart with expensive joins. Conversely, a project dominated by genuinely changing sources gains little, and tolerance tuning cannot manufacture savings where data moves constantly. The honest comparison includes service cost, trial conversion terms, and the operational cost of an additional authenticated dependency in every environment, including disaster-recovery runners that may lack account access.",
+    "gotchas": "The account gate surprises teams expecting a purely local feature: authentication, trial status, and plan eligibility become production dependencies, including in CI and external orchestrators. A second trap is tolerance set for cost without consulting freshness SLAs, producing deliberately stale marts that page responders through source freshness alerts. A third trap is assuming skipped builds imply validated data; tests, exposures, and downstream freshness checks need explicit decisions for skipped nodes. Pilot on development targets, measure warehouse savings against a baseline, document tolerance per environment, and rehearse behaviour when authentication or the service is unavailable before production schedules depend on skipping.",
+    "keyPoints": [
+      "dbt State is a managed, account-authenticated service, distinct from local state:modified selection and manifest deferral.",
+      "Authentication through a dbt account is required even for local, CI, and external-orchestrator runs, with a trial-based setup.",
+      "lag_tolerance, default 45 minutes, decides how stale a node may become after upstream change before rebuilding.",
+      "Native availability covers dbt platform, dbt v2, and dbt v1.13, with Snowflake, Databricks, BigQuery, and Redshift listed as supported platforms.",
+      "Value measurement belongs in warehouse compute saved, not skipped-node counts, and must include service cost."
+    ],
+    "faqs": [
+      {
+        "question": "How does dbt State differ from state:modified selection?",
+        "answer": "state:modified compares manifests locally to select changed nodes, typically for slim CI, and still rebuilds every selected node. dbt State is a managed service tracking logic and upstream data changes across environments, skipping or reusing nodes that remain within lag_tolerance during ordinary runs. One is a selector; the other is an account-authenticated orchestration capability."
+      },
+      {
+        "question": "Does dbt State work without a dbt account?",
+        "answer": "No. Current documentation requires a dbt account for authentication even during local execution, CI, or external orchestration, starting with a trial enabled on the account. Seat purchase is not required merely to authenticate, but trial expiry, continuation terms, and plan eligibility need verification before production schedules depend on the service."
+      },
+      {
+        "question": "What does lag_tolerance actually control?",
+        "answer": "lag_tolerance sets how old the last build may become, after upstream data changes, before dbt State rebuilds a node. The default is 45 minutes, configurable at project, environment, or model level. Logic changes still trigger rebuilds. Tolerance should align with freshness SLAs, since a long tolerance deliberately serves older marts between rebuilds."
+      },
+      {
+        "question": "Which dbt versions and warehouses support dbt State?",
+        "answer": "Documentation checked on 27 December 2026 lists native availability in dbt platform, dbt v2, and dbt v1.13, with plugin support for earlier v1 releases, across Snowflake, Databricks, BigQuery, and Redshift. Version and platform matrices move quickly, so the current setup page should govern any rollout decision rather than secondary summaries."
+      },
+      {
+        "question": "What happened to freshness.build_after?",
+        "answer": "dbt State succeeded state-aware orchestration, and lag_tolerance replaces the build_after concept during migration. The change deserves a semantics review rather than a mechanical rename, because tolerance interacts with source freshness thresholds and dashboard staleness expectations. Migration documentation on docs.getdbt.com maps the older configuration onto State settings."
+      },
+      {
+        "question": "How should savings from dbt State be measured?",
+        "answer": "Against warehouse compute, not skipped-node counts. Baseline scheduled-build credits or compute, pilot State in one environment, then compare cost, duration, and freshness over several weeks. Skipping one expensive mart outweighs skipping many tiny models, and the business case must subtract service cost and account-dependency overhead."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "dbt-oss",
+      "dbt-fusion",
+      "dbt-microbatch",
+      "dbt-mesh"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "Airflow",
+      "GitHub Actions"
+    ],
+    "externalLinks": [
+      {
+        "title": "Setting up dbt State — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/deploy/dbt-state-setup"
+      }
+    ],
+    "keywords": [
+      "dbt State",
+      "lag_tolerance dbt",
+      "manage_state dbt",
+      "state-aware orchestration migration",
+      "skip unchanged models dbt",
+      "dbt State account"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "dbt-slim-ci-vs-dbt-state",
+      "dbt-v1-vs-dbt-v2-vs-dbt-oss"
+    ],
+    "relatedHowto": [
+      "how-to-implement-slim-ci-with-state-selection-in-dbt",
+      "how-to-defer-to-production-in-dbt-development",
+      "how-to-configure-source-freshness-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-slim-ci-snowflake-credit-maths",
+      "dbt-state-selection-defer-slim-ci-advanced"
+    ]
+  },
+  {
+    "id": "dbt-microbatch",
+    "term": "dbt Microbatch",
+    "slug": "dbt-microbatch",
+    "category": "etl-elt",
+    "shortDefinition": "dbt microbatch is an incremental strategy, available since dbt v1.9, that splits a time-series model into event_time batches such as hours or days, runs one query per batch, filters upstream inputs automatically, and reprocesses a configurable lookback window for late-arriving data.",
+    "practitionerIntro": "Hand-rolled date-loop pipelines share a recognisable shape: a scheduler passes a start and end date, SQL filters on event time, a delete clears the target window, and an insert reloads the slice. Microbatch productises that pattern inside dbt. Declaring event_time, batch_size, begin, and lookback replaces scheduler variables and bespoke window logic with engine-managed batches that can build, fail, retry, and backfill independently. The strategy suits large append-heavy time-series tables where corrections arrive within a bounded window. Models without a reliable event timestamp, or with updates scattered across all history, gain little and can lose correctness quietly.",
+    "fullDefinition": "## Strategy, not materialization\n\nMicrobatch is an `incremental_strategy` used with the incremental materialization, available from dbt v1.9 on the v1 line and carried into current releases. Configuration names the time column that assigns each row to a batch, the batch granularity, the starting point for initial builds, and how many prior batches each run reprocesses:\n\n```sql\n{{ config(\n    materialized='incremental',\n    incremental_strategy='microbatch',\n    event_time='event_occurred_at',\n    batch_size='day',\n    begin='2025-01-01',\n    lookback=3,\n    full_refresh=false\n) }}\n\nselect\n    event_id,\n    customer_id,\n    event_occurred_at,\n    amount\nfrom {{ ref('stg_events') }}\n```\n\nNotice the missing `is_incremental()` filter. dbt generates time-window filtering for inputs that declare `event_time`, renders the model once per batch, and writes each batch by replacing the corresponding target window through the adapter implementation. Model SQL describes the transformation for a slice; the engine owns slicing. Adding a manual date filter on top usually double-filters or fights the generated window, so migration from a hand-rolled pattern means removing window logic deliberately and verifying compiled SQL per batch.\n\n## event_time on parents decides performance\n\nThe most consequential configuration sits upstream. Every direct parent that should be filtered needs an `event_time` declaration, on models and sources alike:\n\n```yaml\nmodels:\n  - name: stg_events\n    config:\n      event_time: event_occurred_at\n```\n\nWithout that declaration, dbt cannot filter the input for a batch and scans the full upstream table for every batch query. Output remains correct while cost explodes: a ninety-day backfill becomes ninety full scans. That failure mode, correct results at absurd cost, makes upstream event_time auditing the first review step for any microbatch model. Dimension parents that genuinely need full-table joins, such as a small customer lookup, legitimately stay unfiltered; large fact parents never should.\n\n`event_time` should record when the event occurred, not when a row loaded. Load-time batching rewrites history whenever a backfill lands old events with fresh load timestamps, and late-arriving corrections then land in the current batch instead of the batch consumers query. Event-time batching places each row in the period reporting expects, with lookback absorbing bounded lateness.\n\n## batch_size, begin, and lookback\n\n`batch_size` accepts hour, day, month, or year. Granularity should match correction behaviour and query cost: hourly batches on data corrected days later multiply queries without improving freshness, while monthly batches make a one-day backfill rewrite a month. `begin` declares where initial builds and full refreshes start, because dbt does not infer the minimum event_time from data. Setting `full_refresh=false` protects large models from an accidental `--full-refresh` rebuilding years of batches, a safeguard dbt documentation recommends for microbatch models.\n\n`lookback` defaults to 1 and reprocesses that many batches before the latest bookmark on each standard run. Daily batches with lookback 3 rebuild the current day plus three prior days, absorbing late events and corrections inside that window. Data arriving later than the lookback window stays missing until an explicit backfill names the window through `--event-time-start` and `--event-time-end` flags. Choosing lookback therefore requires evidence about source lateness distribution, not optimism: measure arrival delay percentiles from ingestion metadata, set lookback beyond the realistic correction horizon, and alert on events arriving outside the window so silent undercounting becomes visible.\n\n## Backfills, retries, and failure isolation\n\nBatch independence changes operations. A failed day retries without rebuilding a month, a corrected week backfills through explicit event-time bounds, and parallel batch execution can compress initial loads where adapter and warehouse concurrency allow. Idempotent window replacement means rerunning a batch converges to the same target state, provided model SQL is deterministic within the window. Non-deterministic functions, current-timestamp defaults, or joins against slowly changing dimensions without as-of logic break that convergence and make backfilled history differ from originally loaded history in ways reconciliation must catch.\n\nDeletes deserve explicit thought. Window replacement handles rows that disappear from the source slice during lookback or backfill, because the batch rewrites the whole window. Deletions of events older than the lookback window persist until a backfill covers the affected period. Change-data-capture feeds with unbounded delete horizons fit merge strategies with delete handling better than microbatch, unless a periodic reconciliation backfill is scheduled and costed.\n\n## Choosing microbatch over merge\n\nMerge strategies excel when updates touch arbitrary history and a unique key identifies each row. Microbatch excels when data is append-heavy, event time is trustworthy, corrections cluster near the event date, and backfill-by-period is a routine operation. Append suits immutable streams needing no correction handling. The decision hinges on lateness and update geography, measurable properties of the source, rather than table size alone. A small table gains nothing from batch machinery, and a huge table with unbounded updates loses correctness under window replacement without disciplined backfills.",
+    "gotchas": "Silent cost and silent staleness are the twin traps. Missing upstream event_time produces full scans per batch with correct output, so cost monitoring catches what tests miss. Lookback shorter than real correction lateness produces undercounted history with successful runs, so lateness measurement and out-of-window arrival alerts belong in the design. A third trap is accidental full refresh across years of batches; full_refresh=false plus explicit event-time backfill bounds keep recovery operations deliberate. Finally, batch timestamps follow UTC conventions in dbt handling, so local-timezone reporting boundaries need conversion inside model logic rather than assumptions about batch edges.",
+    "keyPoints": [
+      "Microbatch is an incremental_strategy since dbt v1.9 that runs one query per event_time batch and replaces each target window idempotently.",
+      "Upstream models and sources need event_time declarations, otherwise every batch query full-scans the unfiltered input.",
+      "batch_size accepts hour, day, month, or year; begin anchors initial builds; lookback defaults to 1 prior batch.",
+      "Explicit backfills use --event-time-start and --event-time-end, and full_refresh=false guards against accidental full rebuilds.",
+      "Fit depends on bounded lateness and trustworthy event time; unbounded updates or deletes favour merge strategies."
+    ],
+    "faqs": [
+      {
+        "question": "Is microbatch a materialization or a strategy?",
+        "answer": "A strategy. Models set materialized to incremental and incremental_strategy to microbatch, available since dbt v1.9. dbt then renders one query per event_time batch, filters inputs that declare event_time, and replaces each target window through the adapter. Model SQL contains no is_incremental window filter, because the engine owns slicing."
+      },
+      {
+        "question": "Why does an upstream model need event_time configured?",
+        "answer": "Automatic batch filtering only applies to inputs declaring event_time. A large parent without the declaration gets full-scanned by every batch query, producing correct output at extreme cost, especially during backfills. Small dimension lookups may stay unfiltered deliberately, while fact parents should always declare the event time column."
+      },
+      {
+        "question": "How should lookback be chosen?",
+        "answer": "From measured source lateness, not habit. Lookback reprocesses that many prior batches each run, defaulting to 1, absorbing late events and corrections inside the window. Events arriving beyond the window need explicit backfill. Arrival-delay percentiles from ingestion metadata, plus alerts on out-of-window arrivals, keep the setting honest."
+      },
+      {
+        "question": "How does a single period get backfilled?",
+        "answer": "Through explicit event-time bounds on the run command, using --event-time-start and --event-time-end to name the window. Batch independence means only the named periods rebuild, and idempotent window replacement converges the target slice. Deterministic model SQL matters, since volatile functions make backfilled history differ from originally loaded history."
+      },
+      {
+        "question": "When is merge better than microbatch?",
+        "answer": "When updates or deletes touch arbitrary history identified by a unique key, with no bounded correction window. Microbatch assumes append-heavy data, trustworthy event time, and lateness contained by lookback plus occasional backfills. Unbounded change-data-capture horizons fit merge with delete handling, unless scheduled reconciliation backfills are costed into the design."
+      },
+      {
+        "question": "Why set full_refresh to false on microbatch models?",
+        "answer": "A stray --full-refresh flag would rebuild every batch from the begin date, potentially years of queries against production warehouse compute. Setting full_refresh=false makes the model ignore that flag, following dbt documentation guidance. Deliberate rebuilds still happen through explicit event-time backfill bounds with a reviewed window."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "dbt-state",
+      "dbt-snapshots",
+      "dbt-oss",
+      "dbt-unit-tests"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "Airflow"
+    ],
+    "externalLinks": [
+      {
+        "title": "About microbatch incremental models — dbt Developer Hub",
+        "url": "https://docs.getdbt.com/docs/build/incremental-microbatch"
+      }
+    ],
+    "keywords": [
+      "dbt microbatch",
+      "incremental_strategy microbatch",
+      "event_time dbt",
+      "batch_size lookback dbt",
+      "microbatch backfill",
+      "event-time-start"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-use-microbatch-incremental-models-in-dbt",
+      "how-to-backfill-one-microbatch-window-in-dbt",
+      "how-to-handle-late-arriving-data-in-dbt",
+      "how-to-configure-incremental-merge-models-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
     ]
   }
 ]
