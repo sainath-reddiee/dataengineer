@@ -389,6 +389,14 @@
       {
         "title": "Window logic and deterministic results",
         "body": "Window queries fail quietly: ambiguous ordering returns plausible ranks that shuffle between runs, peer-row frames inflate running totals, and nobody notices until finance reconciles. Deterministic ordering with unique tiebreakers and explicit frames are the difference between reporting and gambling. Hand-checked fixtures with ties, nulls, and single-row partitions catch these defects at authoring time. The judgement call is complexity budget: three windows with named definitions read clearly, while nine nested windows in one SELECT deserve staging through CTEs for the next maintainer."
+      },
+      {
+        "title": "DuckDB extras: named WINDOW, FILTER, EXCLUDE, and GROUPS frames",
+        "body": "DuckDB implements more of the standard window repertoire than most warehouses, and four extras retire common workarounds. A named WINDOW clause defines a partition/order once and reuses it (SUM(amount) OVER w, RANK() OVER w), where Snowflake has no named-window support and the OVER clause must repeat. FILTER restricts which rows feed a windowed aggregate — COUNT(*) FILTER (WHERE status = 'error') OVER (...) — instead of a CASE inside the aggregate. Frame EXCLUDE (CURRENT ROW, GROUP, TIES, NO OTHERS) computes leave-one-out aggregates such as the average of every other row in the partition. GROUPS frames count peer groups rather than rows or value distance, so GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW spans the previous distinct ordering value plus the current one. Each is standard SQL that Postgres also supports; BigQuery and Snowflake support only subsets, so flag these constructs when a query is meant to port."
+      },
+      {
+        "title": "Sessionize and forward-fill with LAG plus a cumulative flag",
+        "body": "Two production patterns compose directly from the primitives. Sessionization: flag each event where LAG(event_ts) is NULL or the gap exceeds a threshold, then SUM(flag) OVER (PARTITION BY user_id ORDER BY event_ts ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) numbers the sessions. Forward-fill: carry the last non-NULL value down a sparse series with LAST_VALUE(value IGNORE NULLS) over an unbounded-preceding frame, or DuckDB's fill window function where available. Both depend on deterministic ordering — add an event id tiebreaker — and both break silently if the frame is left at the RANGE default, because peer timestamps then share flags and fills. These patterns are where window functions stop being reporting syntax and start replacing application code."
       }
     ],
     "codeExamples": [
@@ -397,6 +405,12 @@
         "title": "Ranking, lag, and running total in one query",
         "code": "SELECT\n    customer_id,\n    order_date,\n    amount,\n    ROW_NUMBER() OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n    ) AS order_seq,\n    amount - LAG(amount, 1, 0) OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n    ) AS change_from_prev,\n    SUM(amount) OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS running_total\nFROM orders\nQUALIFY order_seq <= 10\nORDER BY customer_id, order_seq;",
         "explanation": "Each order carries its sequence within the customer, change from the previous order, and a running total with an explicit frame. QUALIFY keeps the first ten orders per customer without a wrapping subquery."
+      },
+      {
+        "language": "sql",
+        "title": "Named window, FILTER, and EXCLUDE in one DuckDB query",
+        "code": "SELECT region, day, amount,\n       SUM(amount) OVER w AS running_amount,\n       COUNT(*) FILTER (WHERE amount > 1000) OVER w AS big_orders_so_far,\n       AVG(amount) OVER (\n         PARTITION BY region\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n         EXCLUDE CURRENT ROW) AS avg_other_days\nFROM daily_sales\nWINDOW w AS (PARTITION BY region ORDER BY day\n             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)\nQUALIFY running_amount > 0;",
+        "explanation": "The named window w is defined once and reused; FILTER counts only qualifying rows inside the frame; EXCLUDE CURRENT ROW gives a leave-one-out average. QUALIFY can reference the select alias in DuckDB."
       }
     ],
     "pitfalls": [
@@ -404,32 +418,33 @@
       "Filtering window results in WHERE. Windows evaluate after grouping, so QUALIFY or an outer query is required.",
       "Accepting default frames unknowingly. Peer rows sharing ordering values enter calculations together, distorting running totals.",
       "Choosing ROW_NUMBER where ties deserve shared rank. Leaderboard cut-offs then exclude tied entries arbitrarily.",
-      "Windowing over unfiltered history for a recent-period report. Sorting cost scales with data the report never displays."
+      "Windowing over unfiltered history for a recent-period report. Sorting cost scales with data the report never displays.",
+      "Porting DuckDB window extras to Snowflake or BigQuery unchecked. Named WINDOW, GROUPS frames, EXCLUDE, and FILTER-over-window support differ by dialect (Snowflake has no named windows); the query fails loudly there, which is the good outcome — the bad one is rewriting it hastily with different frame semantics."
     ],
     "faqs": [
       {
         "question": "What does QUALIFY do in DuckDB?",
-        "answer": "QUALIFY filters rows based on window function results at the same query level, replacing a subquery wrapper for top-N-per-group patterns."
+        "answer": "QUALIFY filters rows on a window-function result at the same query level, replacing the subquery wrapper top-N-per-group patterns need in Postgres. DuckDB also accepts a select-list alias in QUALIFY (QUALIFY order_seq <= 10), as do Snowflake and BigQuery; the explicit window expression is the form that ports everywhere QUALIFY exists."
       },
       {
         "question": "How do RANK and DENSE_RANK differ?",
-        "answer": "RANK skips positions after ties, so two first places are followed by third. DENSE_RANK continues without gaps, making second follow tied firsts."
+        "answer": "RANK skips positions after ties, so two first places are followed by third. DENSE_RANK continues without gaps, making second follow tied firsts. ROW_NUMBER ignores ties entirely and numbers rows uniquely, arbitrarily among equals unless a tiebreaker is added."
       },
       {
         "question": "Why do running totals jump unexpectedly?",
-        "answer": "Default frames include peer rows with equal ordering values. An explicit ROWS frame plus a unique tiebreaker produces row-by-row accumulation."
+        "answer": "The default frame with ORDER BY is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes every peer sharing the ordering value — amounts 10 and 20 on one timestamp both show a running total of 30. An explicit ROWS frame plus a unique tiebreaker produces row-by-row accumulation (10, then 30)."
       },
       {
         "question": "Can window functions nest inside aggregates?",
-        "answer": "Aggregates can feed windows after grouping, such as ranking group totals. Direct nesting of windows inside windows is not permitted; layered queries handle staged calculations."
+        "answer": "Aggregates can feed windows after grouping, such as RANK() OVER (ORDER BY SUM(amount) DESC) over grouped rows. Direct nesting of a window inside a window or inside an aggregate argument is not permitted; stage the calculation through a CTE so each level does one job."
       },
       {
         "question": "How are nulls ordered in windows?",
-        "answer": "DuckDB supports NULLS FIRST and NULLS LAST in window ORDER BY. Explicit placement prevents edge rows shifting between queries or versions."
+        "answer": "DuckDB puts NULLs first on ASC by default (NULLS FIRST), like Postgres; Snowflake treats NULL as the largest value and puts them last on ASC. State NULLS FIRST or NULLS LAST explicitly in the window ORDER BY wherever a NULL can reach the sort, so LAG/LEAD neighbours and ROW_NUMBER survivors do not change when the query moves dialect."
       },
       {
         "question": "Can windows compute percentiles per group?",
-        "answer": "Quantile functions work as aggregates and, in supported forms, over windows. Grouped percentile reports usually aggregate first, then rank groups with windows."
+        "answer": "Yes. DuckDB quantile aggregates accept an OVER clause: quantile_cont(amount, 0.5) OVER (PARTITION BY region) puts the regional median on every row, and median(amount) OVER (...) is the shorthand. For one row per group, aggregate instead — median(amount) with GROUP BY region — and reserve the window form for row-level comparisons against the group percentile."
       }
     ],
     "relatedArticles": [
@@ -441,23 +456,30 @@
       "object-storage",
       "data-lakehouse",
       "partition-pruning",
-      "predicate-pushdown"
+      "predicate-pushdown",
+      "qualify"
     ],
     "relatedComparisons": [
       "clickhouse-vs-duckdb",
       "snowflake-vs-duckdb",
-      "snowflake-vs-motherduck"
+      "snowflake-vs-motherduck",
+      "qualify-vs-subquery-vs-distinct-on"
     ],
     "relatedHowto": [
       "how-to-pivot-and-unpivot-data-in-duckdb",
       "how-to-work-with-json-and-spatial-data-in-duckdb",
       "how-to-export-data-from-duckdb",
       "how-to-load-files-from-object-storage-in-snowflake",
-      "how-to-calculate-running-totals-in-snowflake"
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-top-n-per-group-in-sql",
+      "how-to-sessionize-events-in-sql",
+      "how-to-gaps-and-islands-in-sql",
+      "how-to-median-percentile-per-group-in-sql"
     ],
     "relatedErrors": [
       "python-pandas-cannot-convert-non-finite-to-integer",
-      "delta-lake-schema-mismatch-error"
+      "delta-lake-schema-mismatch-error",
+      "sql-window-function-not-allowed-in-where"
     ],
     "relatedCheatsheets": [
       "sql-window-functions",
@@ -469,7 +491,7 @@
       "qualify duckdb",
       "lag lead duckdb sql"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-27"
   },
   {
     "slug": "how-to-pivot-and-unpivot-data-in-duckdb",

@@ -1067,5 +1067,93 @@
       "dbt-incremental-models-late-arriving-data-snowflake",
       "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
     ]
+  },
+  {
+    "id": "anti-join",
+    "term": "Anti-Join in SQL",
+    "slug": "anti-join",
+    "category": "etl-elt",
+    "shortDefinition": "An anti-join returns rows from the left table that have no matching row in the right table, answering questions such as which customers never ordered or which source keys are missing from a target. NOT EXISTS is the safest spelling in standard SQL.",
+    "practitionerIntro": "Reconciliation, orphan detection and exclusion lists all reduce to the same question: which left rows have no partner on the right. The pattern appears in data-quality checks for fact rows without dimensions, incremental loads that insert only new keys, and churn analysis for accounts with no recent activity. Three spellings circulate in production code and they are not equivalent, so the choice determines whether NULL keys silently empty the result or duplicate right-side rows inflate it.",
+    "fullDefinition": "## Definition and spellings\n\nAn anti-join keeps a left row exactly when no right row satisfies the match condition. It is the complement of a semi-join, which keeps left rows that do have a match. Neither operation returns right-side columns, and neither multiplies left rows when the right side contains duplicates, which separates both from an ordinary inner or left join followed by filtering.\n\n```sql\n-- Customers with no orders: preferred spelling\nSELECT c.customer_id, c.customer_name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM orders o\n  WHERE o.customer_id = c.customer_id\n);\n```\n\nNOT EXISTS states the intent directly and handles NULLs predictably: a right row with a NULL customer_id simply never matches, and a left row with a NULL key is returned because no equality match exists. That second behaviour deserves an explicit decision, since a NULL left key usually signals broken data rather than a genuinely unmatched customer, and many reconciliation queries add WHERE c.customer_id IS NOT NULL to surface the problem separately.\n\n## The NOT IN trap\n\nThe dangerous spelling is NOT IN with a subquery. If the subquery returns even one NULL, the predicate customer_id NOT IN (...) evaluates to UNKNOWN rather than TRUE for every non-matching row, and the query returns no rows at all. The failure is silent: no error, just an empty exclusion list that downstream logic reads as everything matched. NOT IN is safe only when the subquery column is provably non-null through a constraint or an explicit IS NOT NULL filter, and even then NOT EXISTS communicates intent better to reviewers and optimisers.\n\nThe third spelling, LEFT JOIN with an IS NULL test on a right key, is correct when the tested column cannot be NULL in a matched row:\n\n```sql\nSELECT c.customer_id\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\nWHERE o.customer_id IS NULL;\n```\n\nTesting a nullable right column instead of the join key misclassifies matched rows whose tested column happens to be NULL. The LEFT JOIN form also tempts later editors to add right-side columns or extra join conditions, at which point duplicate matches can fan out the result. NOT EXISTS resists that drift because the subquery returns no columns to select.\n\n## Dialect support and plans\n\nAnti-join is a logical operation rather than a keyword in mainstream SQL. PostgreSQL, Snowflake, BigQuery and DuckDB all execute NOT EXISTS and the LEFT JOIN form, and query plans commonly label the operator as an anti-join or hash anti-join. BigQuery also expresses the pattern with EXCEPT DISTINCT for whole-row set difference, but set operations deduplicate left rows and compare all columns, so EXCEPT is not a drop-in replacement when left duplicates must be preserved or only keys compared. Spark SQL and some other engines expose explicit LEFT ANTI JOIN syntax, which is worth using where available because the intent is unambiguous.\n\nPerformance follows the usual join rules. A hash anti-join suits large inputs on both sides; an indexed nested-loop anti-join suits a small left side probing a large indexed right table. Filtering the right side inside the subquery, for example to orders in the last ninety days, changes the question from never ordered to not ordered recently and should be written deliberately rather than added as an optimisation.\n\n## Worked example: orphan fact rows\n\nA nightly quality check lists fact_sales rows whose product key has no dimension entry. The anti-join form returns each orphan fact once, regardless of how many dimension rows share other keys, and a count over the result gives the orphan rate for alerting. Adding the missing keys grouped by product_id turns the same query into a repair list for the dimension load. The check belongs before aggregation, because an inner join to the dimension would silently drop orphans and understate revenue instead of reporting the break.\n\n## When not to use an anti-join\n\nWhen right-side attributes are needed for matched rows, an outer join is the correct tool. When the question is whole-row difference between two snapshots with duplicates removed, EXCEPT or MINUS set operations fit better. When match logic involves ranges or nearest-row semantics, an ASOF or lateral pattern replaces the equality anti-join. Finally, an anti-join against a slowly changing dimension must include the validity window in the match condition, otherwise a key that exists for a different period counts as matched and hides a genuine gap.",
+    "gotchas": "NOT IN with a nullable subquery column is the classic silent failure: one NULL empties the entire result through three-valued logic. LEFT JOIN anti-joins break when the IS NULL test targets a nullable non-key column, or when later edits add right-side columns and duplicate matches fan out. NULL left keys are returned by NOT EXISTS, which may mask broken source data unless filtered and reported separately. Set-operation substitutes such as EXCEPT deduplicate and compare every column, changing grain. In slowly changing dimension checks, omitting the effective-date condition makes historical matches hide current gaps. Each spelling should be tested with NULL keys and duplicate right rows before production use.",
+    "keyPoints": [
+      "An anti-join returns left rows with no match on the right, without returning right columns or multiplying left rows for duplicate matches.",
+      "NOT EXISTS is the safest spelling; NOT IN returns no rows at all when the subquery contains a NULL.",
+      "LEFT JOIN ... IS NULL works only when the tested column is a non-null join key in matched rows.",
+      "PostgreSQL, Snowflake, BigQuery and DuckDB all execute anti-joins from NOT EXISTS, with plans often labelled hash anti-join.",
+      "EXCEPT-style set difference deduplicates and compares whole rows, so it is not equivalent when left grain must be preserved."
+    ],
+    "faqs": [
+      {
+        "question": "What is an anti-join in SQL?",
+        "answer": "An anti-join returns rows from the left table that have no matching row in the right table under the join condition. Typical uses are customers who never ordered, source keys missing from a target, and fact rows with no dimension entry. It returns only left-side columns."
+      },
+      {
+        "question": "Why is NOT EXISTS preferred over NOT IN for anti-joins?",
+        "answer": "NOT IN collapses when the subquery returns a NULL: the comparison becomes UNKNOWN for non-matching rows and the result is empty, with no error. NOT EXISTS treats NULL right keys as non-matches and keeps working. NOT IN is safe only with a provably non-null subquery column."
+      },
+      {
+        "question": "What is the difference between an anti-join and a semi-join?",
+        "answer": "A semi-join keeps left rows that have at least one match, expressed with EXISTS or IN, while an anti-join keeps left rows with no match, expressed with NOT EXISTS. Neither returns right-side columns, and neither duplicates a left row when several right rows match."
+      },
+      {
+        "question": "Does an anti-join preserve duplicate left rows?",
+        "answer": "Yes. Each left row is tested independently, so duplicated left rows each appear in the output when unmatched. That distinguishes NOT EXISTS from EXCEPT or MINUS set operations, which remove duplicates and compare all columns rather than only the match keys."
+      },
+      {
+        "question": "How are NULL keys handled in an anti-join?",
+        "answer": "A NULL right key never matches under equality, so it does not affect NOT EXISTS results. A NULL left key also finds no match and is returned, which can hide broken source data. Reconciliation queries often filter and count NULL left keys separately instead of treating them as unmatched."
+      },
+      {
+        "question": "Which engines support anti-join syntax directly?",
+        "answer": "Most engines execute anti-joins from NOT EXISTS or LEFT JOIN ... IS NULL and show an anti-join operator in the plan, including PostgreSQL, Snowflake, BigQuery and DuckDB. Spark SQL additionally offers explicit LEFT ANTI JOIN syntax. The logical operation is portable even where no dedicated keyword exists."
+      }
+    ],
+    "relatedTerms": [
+      "reconciliation",
+      "grain",
+      "lateral-join",
+      "asof-join",
+      "deduplication"
+    ],
+    "relatedTools": [
+      "SQL",
+      "PostgreSQL",
+      "Snowflake",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "Subquery expressions — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html"
+      },
+      {
+        "title": "Join types — DuckDB documentation",
+        "url": "https://duckdb.org/docs/stable/sql/query_syntax/from"
+      }
+    ],
+    "keywords": [
+      "anti join sql",
+      "not exists vs not in",
+      "rows with no match sql",
+      "left join is null anti join",
+      "orphan detection sql",
+      "semi join vs anti join"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "in-vs-exists-vs-join-anti-semi",
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-anti-join-in-sql",
+      "how-to-compare-two-tables-in-sql",
+      "how-to-deduplicate-rows-in-bigquery"
+    ],
+    "relatedArticles": [
+      "sql-join-types-anti-semi-joins-explained",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ]
   }
 ]

@@ -75,11 +75,14 @@ const SECTION_BASE = {
 // Wave 2 dbt (27 Dec 2026): 49 new pSEO pages took headroom to 8.5 KB;
 // caps trimmed again (excerpt 76->72, headings 92->88, bodyTokens 14->12)
 // instead of raising the budget. Keywords cap kept: error codes live there.
+// Wave 4 SQL (27 Dec 2026): 50 new pSEO pages took headroom to 7.7 KB;
+// caps trimmed again (excerpt 72->68, headings 88->82, bodyTokens 12->10)
+// instead of raising the budget. Keywords cap kept: error codes live there.
 const CAPS = {
-  excerpt: 72,
-  headings: 88,
+  excerpt: 68,
+  headings: 82,
   keywords: 56,
-  bodyTokens: 12,
+  bodyTokens: 10,
 };
 
 const STOPWORDS = new Set(

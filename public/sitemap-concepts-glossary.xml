@@ -69,6 +69,18 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/asof-join/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/hyperloglog/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/grouping-sets/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/debezium/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -817,6 +829,18 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/glossary/qualify/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/sargable/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/lateral-join/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/glossary/dbt/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -858,6 +882,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/dbt-microbatch/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/anti-join/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>

@@ -27,6 +27,14 @@
       {
         "title": "NTILE, PERCENT_RANK and distribution functions",
         "body": "NTILE(10) splits a partition into ten buckets as evenly as possible, the standard decile assignment for customer scoring. PERCENT_RANK returns (rank - 1) / (rows - 1) between 0 and 1, while CUME_DIST returns the fraction of rows at or below the current value. These suit percentile-style reporting without self-joins. Bucket sizes differ by at most one row, and the larger buckets come first, so NTILE output is deterministic only when the ORDER BY is unique."
+      },
+      {
+        "title": "IGNORE NULLS and conditional window aggregates in Snowflake",
+        "body": "Three Snowflake window details complete the reference. LAG, LEAD, FIRST_VALUE, and LAST_VALUE accept IGNORE NULLS (LAG(amount) IGNORE NULLS OVER (...)), which skips NULL values when looking for the neighbouring row — the forward-fill primitive for sparse series; the default RESPECT NULLS returns NULL whenever the neighbouring row's value is NULL. Snowflake frames are ROWS or RANGE only — the GROUPS peer-group frame and frame EXCLUDE that DuckDB and Postgres support are not available, so peer-group windows need a pre-aggregation to one row per ordering value first. Conditional window aggregates use IFF or CASE inside the aggregate — SUM(IFF(status = 'paid', amount, 0)) OVER (...) — because Snowflake does not support the FILTER (WHERE ...) clause that DuckDB and Postgres allow on windowed aggregates. Each construct has a dialect counterpart with different spelling, so porting window SQL means checking these three first."
+      },
+      {
+        "title": "Window functions over grouped rows, and logical evaluation order",
+        "body": "Window functions evaluate after WHERE, GROUP BY, and HAVING, and QUALIFY filters after the windows themselves. Two consequences matter in practice. First, windows can operate over aggregate results in the same SELECT — RANK() OVER (ORDER BY SUM(revenue) DESC) ranks groups without a subquery — because grouping has already happened when the window runs. Second, a window result cannot be filtered in WHERE or referenced by another window in the same level; QUALIFY handles the filter, and staged CTEs handle window-on-window logic such as ranking a running total. Filtering rows before the window (in WHERE) versus after it (in QUALIFY) also changes the answer, not just the cost: a WHERE filter removes rows from partitions entirely, while QUALIFY keeps them in the calculation and hides them from the output."
       }
     ],
     "codeExamples": [
@@ -53,6 +61,12 @@
         "title": "Top three per region including ties",
         "code": "SELECT *\nFROM regional_sales\nQUALIFY RANK() OVER (\n  PARTITION BY region\n  ORDER BY revenue DESC\n) <= 3;",
         "explanation": "RANK keeps tied rows, so a region can return more than three rows; ROW_NUMBER caps the result at exactly three."
+      },
+      {
+        "language": "sql",
+        "title": "Forward-fill with IGNORE NULLS and a conditional running sum",
+        "code": "SELECT account_id, day, balance,\n       LAST_VALUE(balance IGNORE NULLS) OVER (\n         PARTITION BY account_id ORDER BY day\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS balance_filled,\n       SUM(IFF(status = 'paid', amount, 0)) OVER (\n         PARTITION BY account_id ORDER BY day, txn_id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS paid_running_total\nFROM account_daily;",
+        "explanation": "IGNORE NULLS carries the last reported balance across missing days. The conditional aggregate uses IFF inside SUM because Snowflake windowed aggregates do not accept FILTER (WHERE ...)."
       }
     ],
     "pitfalls": [
@@ -60,7 +74,9 @@
       "Omitting a tiebreaker in ORDER BY, so ROW_NUMBER picks an arbitrary survivor and results change between runs on identical data.",
       "Using LAST_VALUE without an explicit frame and receiving the current row's value instead of the partition's last value.",
       "Assuming the default frame is row-by-row; with ORDER BY it is RANGE-based and includes all peers sharing the sort value.",
-      "Partitioning by a high-cardinality key plus ordering by an unclustered column, forcing a large sort that spills on big tables."
+      "Partitioning by a high-cardinality key plus ordering by an unclustered column, forcing a large sort that spills on big tables.",
+      "Assuming named WINDOW, FILTER, or EXCLUDE port into Snowflake. Snowflake supports none of the three (BigQuery/DuckDB/Postgres support named WINDOW; DuckDB/Postgres support FILTER and EXCLUDE) — repeat the OVER clause, use IFF inside aggregates, and restate leave-one-out logic explicitly.",
+      "Filtering in WHERE when the intent was QUALIFY, or the reverse. WHERE removes rows from the partition before windows compute; QUALIFY computes over all rows and filters the output. Running totals and ranks differ between the two."
     ],
     "faqs": [
       {
@@ -69,15 +85,15 @@
       },
       {
         "question": "What is the difference between ROWS and RANGE frames?",
-        "answer": "ROWS counts physical rows relative to the current row. RANGE compares ORDER BY values, so RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW includes every row whose timestamp falls in the window, including duplicates of the boundary value."
+        "answer": "ROWS counts physical rows relative to the current row. RANGE compares ORDER BY values, so RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW includes every row whose timestamp falls in the window, including duplicates of the boundary value. GROUPS frames (DuckDB and Postgres; not Snowflake or BigQuery) count peer groups of equal ordering values."
       },
       {
-        "question": "Can several window functions share one OVER clause?",
-        "answer": "Snowflake supports named windows in some contexts, but the portable pattern repeats the OVER clause. Identical PARTITION BY and ORDER BY specifications are recognised and sorted once by the optimiser in most plans."
+        "question": "Can several window functions share one OVER clause in Snowflake?",
+        "answer": "No — Snowflake does not support the named WINDOW clause that BigQuery, DuckDB, and Postgres provide, so each function repeats its OVER specification. Identical PARTITION BY and ORDER BY specifications are still recognised by the optimiser and sorted once in most plans; the repetition is a readability cost, not usually a performance one."
       },
       {
         "question": "Why does a running total jump by more than one row's amount?",
-        "answer": "Duplicate ORDER BY values are peers under the default RANGE frame, so every peer row shows the total including all peers. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW produces a strict row-by-row accumulation."
+        "answer": "Duplicate ORDER BY values are peers under the default RANGE frame, so every peer row shows the total including all peers — amounts 10 and 20 on one timestamp both read 30. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, plus a unique tiebreaker, produces strict row-by-row accumulation."
       },
       {
         "question": "Is NTILE stable when values tie at a bucket boundary?",
@@ -85,13 +101,14 @@
       },
       {
         "question": "What does QUALIFY replace in other dialects?",
-        "answer": "In dialects without QUALIFY, the window function runs in a subquery or CTE and the filter applies in an outer WHERE. Snowflake, BigQuery, and DuckDB accept QUALIFY directly, which keeps latest-row-per-group logic at one query level."
+        "answer": "In dialects without QUALIFY (Postgres, MySQL), the window function runs in a subquery or CTE and the filter applies in an outer WHERE; Postgres DISTINCT ON covers the latest-row-per-group case specifically. Snowflake, BigQuery, DuckDB, and Databricks accept QUALIFY directly, which keeps top-N-per-group logic at one query level."
       }
     ],
     "relatedArticles": [
       "sql-patterns-that-show-up-in-interviews",
       "snowflake-sql-tutorial-2025-complete-guide",
-      "snowflake-dynamic-data-masking-row-access-policies"
+      "snowflake-dynamic-data-masking-row-access-policies",
+      "sql-window-frames-rows-range-groups-exclude"
     ],
     "keywords": [
       "snowflake window functions",
@@ -100,26 +117,37 @@
       "lag lead snowflake",
       "rank dense_rank"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "snowflake",
       "consumer-lag",
       "row-access-policy",
-      "row-level-security"
+      "row-level-security",
+      "qualify"
     ],
     "relatedComparisons": [
       "microsoft-fabric-vs-snowflake",
-      "aws-step-functions-vs-airflow"
+      "aws-step-functions-vs-airflow",
+      "qualify-vs-subquery-vs-distinct-on"
     ],
     "relatedHowto": [
       "how-to-deduplicate-rows-in-snowflake",
       "how-to-scd-type-2-in-snowflake",
       "how-to-incremental-load-in-snowflake",
-      "how-to-handle-late-arriving-data-in-snowflake"
+      "how-to-handle-late-arriving-data-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-top-n-per-group-in-sql"
     ],
     "relatedErrors": [
       "snowflake-sql-compilation-error-object-does-not-exist",
       "snowflake-insufficient-privileges-error"
+    ],
+    "relatedReference": [
+      "bigquery-window-functions-reference",
+      "duckdb-window-functions-reference",
+      "postgres-window-functions-reference",
+      "sql-aggregate-functions-cross-dialect-reference"
     ]
   },
   {

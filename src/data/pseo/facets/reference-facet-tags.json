@@ -2373,6 +2373,198 @@
         "functionNameCandidates": [],
         "hasRelatedReference": true
       }
+    },
+    {
+      "slug": "sql-date-time-functions-cross-dialect-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "date-time-functions",
+        "rawTask": "sql date time functions cross dialect trunc add diff week",
+        "crossDialectKey": "date-time-functions",
+        "searchTerms": [
+          "sql date_trunc argument order",
+          "datediff boundary semantics",
+          "sql week start monday sunday",
+          "dayofweek numbering dialects",
+          "dateadd date_add interval sql"
+        ],
+        "functionNameCandidates": [
+          "DATE_TRUNC",
+          "DATEDIFF",
+          "DATEADD"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-string-functions-cross-dialect-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "string-functions",
+        "rawTask": "sql string functions cross dialect split substring concat null",
+        "crossDialectKey": "string-functions",
+        "searchTerms": [
+          "sql split_part vs split offset",
+          "concat null behaviour dialects",
+          "charindex strpos argument order",
+          "sql trim character set",
+          "substring negative start sql"
+        ],
+        "functionNameCandidates": [
+          "SPLIT_PART",
+          "CONCAT",
+          "SUBSTRING"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-cast-try-cast-date-parse-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "sql cast try_cast safe_cast date parse format tokens",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "try_cast safe_cast equivalent",
+          "pg_input_is_valid postgres",
+          "sql date format tokens yyyy %Y",
+          "try_to_date safe parse_date",
+          "cast quarantine bad rows sql"
+        ],
+        "functionNameCandidates": [
+          "CAST",
+          "TRY_CAST",
+          "SAFE_CAST"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-numeric-division-rounding-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "numeric-functions",
+        "rawTask": "sql numeric integer division safe divide rounding modulo",
+        "crossDialectKey": "numeric-functions",
+        "searchTerms": [
+          "sql integer division truncates",
+          "div0 vs safe_divide",
+          "round half away from zero sql",
+          "mod negative sign sql",
+          "division by zero sql dialects"
+        ],
+        "functionNameCandidates": [
+          "DIV0",
+          "SAFE_DIVIDE",
+          "ROUND",
+          "MOD"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-conditional-null-functions-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "conditional-functions",
+        "rawTask": "sql conditional null functions case coalesce iff greatest least",
+        "crossDialectKey": "conditional-functions",
+        "searchTerms": [
+          "greatest least null behaviour",
+          "iff vs if sql",
+          "coalesce nullif sentinel",
+          "decode null equal case",
+          "is not distinct from sql"
+        ],
+        "functionNameCandidates": [
+          "COALESCE",
+          "NULLIF",
+          "IFF",
+          "GREATEST"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-aggregate-functions-cross-dialect-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "aggregate-functions",
+        "rawTask": "sql aggregate functions cross dialect filter count_if string_agg arg_max",
+        "crossDialectKey": "aggregate-functions",
+        "searchTerms": [
+          "filter where aggregate postgres duckdb",
+          "count_if countif snowflake bigquery",
+          "string_agg listagg order by",
+          "arg_max max_by sql",
+          "approx_count_distinct hyperloglog"
+        ],
+        "functionNameCandidates": [
+          "COUNT_IF",
+          "STRING_AGG",
+          "ARG_MAX"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-json-semi-structured-cross-dialect-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "function-family",
+        "topic": "json-functions",
+        "rawTask": "sql json semi structured cross dialect variant jsonb flatten unnest",
+        "crossDialectKey": "json-functions",
+        "searchTerms": [
+          "snowflake variant colon path flatten",
+          "bigquery json_value json_query_array",
+          "postgres jsonb operators arrow",
+          "duckdb json_extract_string from_json",
+          "json null vs sql null"
+        ],
+        "functionNameCandidates": [
+          "JSON_VALUE",
+          "FLATTEN",
+          "UNNEST"
+        ],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "sql-logical-execution-order-reference",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "sql logical execution order from where group by having qualify window",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "sql order of execution clauses",
+          "qualify window filter postgres",
+          "alias in where group by having",
+          "window function not allowed in where",
+          "logical query processing order"
+        ],
+        "functionNameCandidates": [
+          "QUALIFY"
+        ],
+        "hasRelatedReference": true
+      }
     }
   ]
 }
