@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/articles/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/</loc>
@@ -103,7 +103,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg</image:loc>
       <image:title>How a six-row SQLite import ends up with eight rows</image:title>
@@ -551,7 +551,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://dataengineerhub.blog/images/articles/snowflake-warehouse-sizing-multi-cluster-concurrency-hero.svg</image:loc>
       <image:title>Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency</image:title>
@@ -1683,7 +1683,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-dynamic-data-masking.png</image:loc>
       <image:title>Snowflake Dynamic Data Masking &amp; Row Access Policies: A Production Guide</image:title>
@@ -2243,7 +2243,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-streams-tasks-pipeline-guide/</loc>
-    <lastmod>2026-04-07</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Designer_11zon.jpg</image:loc>
       <image:title>Snowflake Streams &amp; Tasks: SCD2 Pipeline Guide</image:title>
@@ -2251,7 +2251,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8317_11zon.jpg</image:loc>
       <image:title>Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026</image:title>
@@ -2275,7 +2275,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Cortex-AI.jpg</image:loc>
       <image:title>Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial</image:title>
@@ -2291,7 +2291,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/</loc>
-    <lastmod>2025-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/12/img_8225.png</image:loc>
       <image:title>Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass</image:title>
@@ -2371,7 +2371,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dynamic-tables-complete-guide-2025/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/resizefile_Designer.png</image:loc>
       <image:title>Snowflake Dynamic Tables: Complete 2025 Guide &amp; Examples</image:title>
@@ -2427,7 +2427,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/dataenigneerhub.jpg</image:loc>
       <image:title>Star Schema vs Snowflake Schema:Key Differences &amp; Use Cases</image:title>
@@ -2435,7 +2435,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/data-pipelines-python/</loc>
-    <lastmod>2025-10-08</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-10.jpg</image:loc>
       <image:title>Mastering Python Data Pipelines: Extract from APIs &amp; Databases, Load to S3 &amp; Snowflake</image:title>
@@ -2443,7 +2443,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-ai-financial-services/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-9.jpg</image:loc>
       <image:title>Snowflake Cortex AI for Financial Services: What It Includes and Where It Fits</image:title>
@@ -2459,7 +2459,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/featured.png</image:loc>
       <image:title>5 Advanced Techniques for Optimizing Snowflake MERGE Queries</image:title>
@@ -2467,7 +2467,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/querying-data-in-snowflake/</loc>
-    <lastmod>2025-10-08</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/09/New.png</image:loc>
       <image:title>Querying data in snowflake: A Guide to JSON and Time Travel</image:title>
@@ -2475,7 +2475,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/load-data-into-snowflake/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/09/Snowflake-3.png</image:loc>
       <image:title>How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format</image:title>
