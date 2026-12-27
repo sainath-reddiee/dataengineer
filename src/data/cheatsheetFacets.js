@@ -2781,6 +2781,48 @@ export const CHEATSHEET_FACETS = {
       "Running but not progressing",
       "Escalation decision table"
     ]
+  },
+  "sql-debugging-checklist": {
+      "platforms": [
+          "sql"
+      ],
+      "topics": [
+          "sql-syntax",
+          "data-quality"
+      ],
+      "level": "Intermediate",
+      "printable": null,
+      "searchTerms": [
+          "Grain and Row Counts First",
+          "Join Fan-Out Traps",
+          "NULL Semantics",
+          "Duplicates, Ties, and Latest-Row Logic",
+          "Aggregation and Denominators",
+          "Dates, Timestamps, and Time Zones",
+          "Casts, Types, and Silent Truncation",
+          "Reconciliation Queries"
+      ]
+  },
+  "sql-cross-dialect-function-translator": {
+      "platforms": [
+          "sql"
+      ],
+      "topics": [
+          "sql-syntax",
+          "fundamentals"
+      ],
+      "level": "Intermediate",
+      "printable": null,
+      "searchTerms": [
+          "Date and Time Functions",
+          "String Functions",
+          "Conditionals and NULL Handling",
+          "Aggregates and Conditional Counting",
+          "Window Filtering and Latest-Row Syntax",
+          "Regex and JSON Extraction",
+          "Semantics That Differ Behind Identical Spelling",
+          "Porting Checklist"
+      ]
   }
 };
 

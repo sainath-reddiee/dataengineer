@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/sql/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/orchestration/</loc>
@@ -43,7 +43,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/interview/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/bestpractices/</loc>
@@ -155,6 +155,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-semantic-layer-legacy-vs-latest-yaml-spec/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/count-distinct-vs-approx-count-distinct/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -535,6 +539,14 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/dbt-slim-ci-vs-dbt-state/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/qualify-vs-subquery-vs-distinct-on/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/in-vs-exists-vs-join-anti-semi/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -955,7 +967,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-bigquery/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-scd-type-2-in-bigquery/</loc>
@@ -971,7 +983,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-upsert-merge-in-bigquery/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-partition-table-in-bigquery/</loc>
@@ -1671,7 +1683,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-window-functions-in-duckdb/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-duckdb/</loc>
@@ -1815,7 +1827,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-read-explain-analyze-in-postgres/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-index-type-in-postgres/</loc>
@@ -1935,15 +1947,15 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-handle-null-values-in-snowflake/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-pivot-and-unpivot-data-in-snowflake/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-calculate-running-totals-in-snowflake/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-detect-data-anomalies-in-snowflake/</loc>
@@ -2220,6 +2232,70 @@
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-reduce-shuffle-in-apache-spark/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-gaps-and-islands-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-sessionize-events-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-top-n-per-group-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-rolling-7-day-metrics-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-month-over-month-growth-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-cohort-retention-matrix-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-funnel-conversion-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-median-percentile-per-group-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-pivot-rows-to-columns-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-compare-two-tables-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-anti-join-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-recursive-cte-hierarchy-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-first-last-event-per-user-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-detect-changed-rows-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-forward-fill-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-safe-cast-quarantine-in-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-cost-based-optimisation-in-trino/</loc>
@@ -2651,6 +2727,62 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/airflow-sla-miss-alerts-stopped-after-upgrade-3-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-not-in-null-returns-no-rows/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-join-fanout-inflates-sum/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-left-join-where-becomes-inner-join/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-ambiguous-column-name/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-column-must-appear-in-group-by/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-division-by-zero/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-integer-division-returns-zero/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-scalar-subquery-more-than-one-row/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-window-function-not-allowed-in-where/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-invalid-identifier-unrecognized-name/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-cast-fails-bad-value/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-count-column-avg-null-denominator/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-not-equal-drops-null-rows/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/sql-between-timestamp-misses-last-day/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
@@ -3374,8 +3506,40 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/reference/sql-date-time-functions-cross-dialect-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-string-functions-cross-dialect-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-cast-try-cast-date-parse-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-numeric-division-rounding-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-conditional-null-functions-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-aggregate-functions-cross-dialect-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-json-semi-structured-cross-dialect-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/sql-logical-execution-order-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-window-functions-reference/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/bigquery-date-functions-reference/</loc>
@@ -3499,7 +3663,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/sql-window-functions/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/dbt-commands/</loc>
@@ -3515,7 +3679,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/sql-interview-questions/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/data-engineering-interview-questions/</loc>
@@ -3807,6 +3971,14 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/airflow-stuck-task-triage/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/sql-debugging-checklist/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/sql-cross-dialect-function-translator/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

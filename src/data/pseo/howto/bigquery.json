@@ -5,7 +5,7 @@
     "task": "deduplicate-rows",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "When every column matches, I treat it as a copying accident, not a business-key conflict. Count the repeats first, then rebuild the table with SELECT DISTINCT or a QUALIFY window over all business columns, keeping the earliest ingested_at. BigQuery will not stop the next duplicate for you — its primary keys are declared NOT ENFORCED — so the fix has to include whatever let the copy in.",
+    "shortAnswer": "Count the repeats and prove they are clones before deleting anything: group by the business columns, then rebuild with QUALIFY ROW_NUMBER() keeping the earliest ingested_at, restating PARTITION BY and CLUSTER BY. BigQuery primary keys are NOT ENFORCED, so prevention lives in the write path — idempotent load job ids, streaming insertIds, or a MERGE — not in a constraint.",
     "intro": "Exact duplicates have a particular smell in BigQuery: revenue doubles for one day, row counts jump, yet the number of distinct order IDs stays put. That pattern points at a retried load, a webhook delivered twice, or a join against a dimension that quietly had two rows per key. My first move is never the DELETE. I want to know whether the copies agree on every column or only share an order_id, because those are different problems with different SQL. If amount or status differs between the copies, deleting one at random destroys information; that case needs a keep-latest rule, which I handle separately. What follows assumes the rows really are clones, apart from ingestion metadata such as ingested_at or a load batch id.",
     "steps": [
       {
@@ -27,6 +27,14 @@
       {
         "title": "Close the door behind you",
         "body": "A dedupe query that runs every morning is a symptom with a schedule. If loads retry, give the load job a deterministic job id or write to a partition decorator with WRITE_TRUNCATE so a retry replaces rather than appends. If streaming inserts retry, supply insertId values so BigQuery can deduplicate within its window. And if a join fanned out, fix the dimension grain; no amount of DISTINCT downstream will make that join honest."
+      },
+      {
+        "title": "Separate exact clones from keep-latest conflicts in BigQuery",
+        "body": "The diagnostic that decides the whole approach is whether copies agree on every business column. Group by the key and count distinct payloads: SELECT order_id, COUNT(*) AS copies, COUNT(DISTINCT TO_JSON_STRING(t)) AS distinct_payloads FROM analytics.orders_raw t GROUP BY order_id HAVING copies > 1. Rows where distinct_payloads = 1 are clones and safe to collapse. Rows where it exceeds 1 are corrections, late updates, or a fan-out join disagreeing with itself, and collapsing them with DISTINCT or an arbitrary ROW_NUMBER destroys the newer value. Route those to a keep-latest rule with an explicit ordering (updated_at, then a source sequence) and log how many there were; a rising conflict count is a source-contract problem, not a dedupe problem."
+      },
+      {
+        "title": "Choose DELETE, rebuild, or partition-scoped repair by blast radius",
+        "body": "A full CREATE OR REPLACE rebuild is atomic and simplest when duplicates are spread across history, but it rewrites (and bills) the whole table. When a bad load touched known dates, scope the repair: rebuild only those partitions, or DELETE with a QUALIFY-derived key list inside a partition filter so pruning limits the scan. Plain DELETE on the duplicate copies themselves is the riskiest option — it needs a stable row identifier to target one copy, which BigQuery tables do not provide, so the delete predicate usually ends up matching both copies. Whichever route is chosen, snapshot first (a table snapshot or a copy with an expiry) so the cleanup itself is reversible, and keep the before/after counts with the change record."
       }
     ],
     "codeExamples": [
@@ -41,13 +49,21 @@
         "title": "Size the problem before deleting",
         "code": "SELECT COUNT(*) AS rows_total,\n       COUNT(DISTINCT order_id) AS distinct_orders,\n       COUNT(*) - COUNT(DISTINCT order_id) AS surplus_rows\nFROM analytics.orders_raw\nWHERE DATE(order_ts) = DATE '2026-12-18';",
         "explanation": "Run this per day when you suspect a bad load. A surplus concentrated on one date usually means one retry; a surplus spread evenly suggests a join or a source that emits events twice."
+      },
+      {
+        "language": "sql",
+        "title": "Clone check: copies that agree versus copies that conflict",
+        "code": "SELECT order_id,\n       COUNT(*) AS copies,\n       COUNT(DISTINCT TO_JSON_STRING(t)) AS distinct_payloads\nFROM analytics.orders_raw AS t\nGROUP BY order_id\nHAVING copies > 1\nORDER BY distinct_payloads DESC, copies DESC\nLIMIT 100;",
+        "explanation": "distinct_payloads = 1 means exact clones that are safe to collapse. Anything higher means the copies disagree on some column, so the fix is a keep-latest rule with an explicit ordering, not a blind DISTINCT."
       }
     ],
     "pitfalls": [
       "SELECT DISTINCT over every column, including ingested_at and batch ids, removes almost nothing — the metadata differs, so BigQuery sees distinct rows. Name the business columns.",
       "Deduping on order_id alone when amounts differ. You have just picked a winner by accident; that is a keep-latest decision and deserves an explicit ordering rule.",
       "Forgetting PARTITION BY and CLUSTER BY on CREATE OR REPLACE. The data survives, the layout does not, and the next month of queries pays for it.",
-      "Trying to UPDATE or DELETE rows that arrived minutes ago through legacy streaming inserts. BigQuery refuses DML on rows still in the streaming buffer; a rebuild or a wait avoids the error."
+      "Trying to UPDATE or DELETE rows that arrived minutes ago through legacy streaming inserts. BigQuery refuses DML on rows still in the streaming buffer; a rebuild or a wait avoids the error.",
+      "Treating insertId deduplication as a guarantee. Legacy streaming insertIds deduplicate on a best-effort basis inside a limited window; a retry outside that window, or with regenerated ids, still lands twice. Deterministic ids derived from the event key are the minimum, and a periodic clone check is the backstop.",
+      "Deduping the fact table while leaving the dimension that fanned out. If a join produced the copies, the next run reproduces them; fix the dimension grain or aggregate it to one row per key before joining."
     ],
     "faqs": [
       {
@@ -61,12 +77,25 @@
       {
         "question": "The table is huge. Do I have to rebuild all of it?",
         "answer": "Only if the duplicates are everywhere. If they sit in recent partitions, rebuild or delete within those partitions and leave history alone; partition pruning keeps the scan, and the bill, proportional to the damage."
+      },
+      {
+        "question": "QUALIFY or a ROW_NUMBER subquery in BigQuery?",
+        "answer": "Both work; BigQuery supports QUALIFY, so the window filter can sit in the same SELECT instead of wrapping the query and filtering outside. The subquery form is the portable one — Postgres has no QUALIFY and needs the wrapper, while Snowflake and DuckDB accept QUALIFY like BigQuery."
+      },
+      {
+        "question": "How do duplicates differ from a join fan-out?",
+        "answer": "Duplicates are repeated rows already stored in the table; fan-out is multiplication created at query time when a join key matches several rows on the other side. The symptom is identical (inflated SUM), but DISTINCT on the output only masks fan-out. Check grain on both join inputs: if either side has more than one row per key, aggregate it first or fix the model."
+      },
+      {
+        "question": "Can dedupe run incrementally on each load instead of as a cleanup?",
+        "answer": "Yes, and that is the durable form: land each batch in staging, collapse clones there with QUALIFY, then MERGE into the target on the business key. The target never accumulates copies, the merge makes reruns idempotent, and the staging clone count becomes a load-quality metric worth alerting on."
       }
     ],
     "relatedArticles": [
       "dbt-incremental-models-late-arriving-data-snowflake",
       "how-ai-is-reshaping-data-engineering",
-      "how-snowflake-stores-data-internally"
+      "how-snowflake-stores-data-internally",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
     ],
     "keywords": [
       "deduplicate rows",
@@ -74,27 +103,33 @@
       "deduplicate rows bigquery",
       "data engineering how-to"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "acid",
       "airbyte",
       "anomaly-detection",
-      "apache-airflow"
+      "apache-airflow",
+      "deduplication",
+      "qualify"
     ],
     "relatedComparisons": [
       "athena-vs-bigquery",
       "bigquery-vs-duckdb",
-      "bigquery-vs-redshift"
+      "bigquery-vs-redshift",
+      "qualify-vs-subquery-vs-distinct-on"
     ],
     "relatedHowto": [
       "how-to-deduplicate-rows-in-airflow",
       "how-to-deduplicate-rows-in-databricks",
       "how-to-deduplicate-rows-in-dbt",
-      "how-to-deduplicate-rows-in-snowflake"
+      "how-to-deduplicate-rows-in-snowflake",
+      "how-to-top-n-per-group-in-sql",
+      "how-to-detect-changed-rows-in-sql"
     ],
     "relatedErrors": [
       "bigquery-access-denied-permission-tables-get",
-      "bigquery-bad-int64-value"
+      "bigquery-bad-int64-value",
+      "sql-join-fanout-inflates-sum"
     ],
     "relatedCheatsheets": [
       "bigquery-for-data-engineers",
@@ -435,6 +470,14 @@
       {
         "title": "Count what the merge did",
         "body": "BigQuery reports rows inserted, updated, and deleted per statement, and I log those numbers per run. A feed that suddenly updates every row, or inserts none, is telling you something about the source before any dashboard does."
+      },
+      {
+        "title": "WHEN NOT MATCHED BY SOURCE: delete-by-absence needs a completeness guard",
+        "body": "BigQuery MERGE supports WHEN NOT MATCHED BY SOURCE THEN DELETE (or UPDATE), which acts on target rows absent from the source — the snapshot-reconciliation clause Snowflake MERGE does not have. It is also the most dangerous clause in the statement: if the source snapshot arrives truncated, empty, or filtered to one region, absence stops meaning 'deleted upstream' and the merge deletes live rows at scale. Guard it three ways. Scope the clause with an AND condition matching exactly what the source claims to cover (a snapshot date, a region, a partition). Assert source completeness before merging — row count within an expected band, max(updated_at) fresh, key count reconciled to the source system. Prefer a soft delete (UPDATE SET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP()) until the feed has earned hard deletes, so a bad snapshot is recoverable without time travel."
+      },
+      {
+        "title": "Only update rows that actually changed",
+        "body": "An unconditional WHEN MATCHED THEN UPDATE rewrites every matched row on every run, even when the feed resends identical values. On a large dimension that inflates bytes processed, churns partition modification quotas, and makes 'rows updated' useless as a change signal. Add a change predicate to the matched clause — WHEN MATCHED AND (t.name IS DISTINCT FROM s.name OR t.price IS DISTINCT FROM s.price) THEN UPDATE — using IS DISTINCT FROM so NULL-to-value transitions count as changes. The merge then touches only genuinely changed rows, the DML statistics become a meaningful feed-health metric, and downstream consumers keyed on updated_at stop seeing phantom changes. Keep the compared column list in sync with the SET list; a column updated but not compared can drift silently."
       }
     ],
     "codeExamples": [
@@ -443,13 +486,21 @@
         "title": "Upsert with tombstone deletes",
         "code": "MERGE analytics.dim_product t\nUSING (\n  SELECT * FROM staging.product\n  WHERE product_id IS NOT NULL\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY product_id\n    ORDER BY updated_at DESC, ingest_id DESC) = 1\n) s\nON t.product_id = s.product_id\nWHEN MATCHED AND s.is_deleted THEN DELETE\nWHEN MATCHED THEN UPDATE SET\n  name = s.name, price = s.price, updated_at = s.updated_at\nWHEN NOT MATCHED AND NOT s.is_deleted THEN INSERT\n  (product_id, name, price, updated_at)\n  VALUES (s.product_id, s.name, s.price, s.updated_at);",
         "explanation": "Staging is deduped and null keys are excluded before the merge ever runs. Clause order matters: the delete branch is tested before the update, and the insert refuses tombstones for products the target never contained."
+      },
+      {
+        "language": "sql",
+        "title": "Snapshot reconciliation with a scoped BY SOURCE delete",
+        "code": "MERGE analytics.dim_product t\nUSING staging.product_snapshot s\nON t.product_id = s.product_id\nWHEN MATCHED AND (t.name IS DISTINCT FROM s.name\n               OR t.price IS DISTINCT FROM s.price)\n  THEN UPDATE SET name = s.name, price = s.price,\n                  updated_at = s.updated_at\nWHEN NOT MATCHED BY TARGET\n  THEN INSERT (product_id, name, price, updated_at)\n       VALUES (s.product_id, s.name, s.price, s.updated_at)\nWHEN NOT MATCHED BY SOURCE AND t.region = 'EU'\n  THEN UPDATE SET is_deleted = TRUE,\n                  deleted_at = CURRENT_TIMESTAMP();",
+        "explanation": "The BY SOURCE clause is scoped to the region the snapshot covers and soft-deletes instead of deleting, so a truncated snapshot cannot remove live rows outside its claimed scope. The IS DISTINCT FROM guard makes matched-but-unchanged rows a no-op."
       }
     ],
     "pitfalls": [
       "Skipping the staging dedupe and meeting 'UPDATE/MERGE must match at most one source row for each target row' in production. A dry run will not warn you; the error is a runtime one.",
       "INSERT ROW after a schema change. Positional mapping turns an added staging column into silently shifted data.",
       "Updating every column unconditionally, including ones the feed does not own. A partial feed then nulls out fields another process maintains.",
-      "Assuming MERGE is cheap because the change feed is small. The target scan dominates; without pruning you pay to read the dimension on every run."
+      "Assuming MERGE is cheap because the change feed is small. The target scan dominates; without pruning you pay to read the dimension on every run.",
+      "Adding WHEN NOT MATCHED BY SOURCE THEN DELETE against a delta feed. Absence from a delta means 'unchanged', not 'deleted'; the clause belongs only to full-snapshot sources with a completeness check in front of it.",
+      "Letting the change-detection column list drift from the UPDATE SET list. A column that is set but never compared never triggers its own update, so it stays stale while every other column looks current."
     ],
     "faqs": [
       {
@@ -471,6 +522,10 @@
       {
         "question": "Can one MERGE handle several target tables?",
         "answer": "No, a MERGE writes to one target. For a feed that updates a dimension and a bridge table, run two merges in one transaction so they succeed or fail together."
+      },
+      {
+        "question": "What does WHEN NOT MATCHED BY SOURCE do in BigQuery?",
+        "answer": "It acts on target rows that have no matching source row — DELETE them, or UPDATE them to a soft-deleted state. It fits full-snapshot reconciliation where absence means removal. Scope it with an AND condition matching the snapshot's coverage and verify snapshot completeness first; Snowflake MERGE has no equivalent clause, so the same logic there needs a separate post-merge statement."
       }
     ],
     "relatedArticles": [
@@ -484,7 +539,7 @@
       "upsert merge bigquery",
       "data engineering how-to"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "upsert",
       "acid",
@@ -500,11 +555,14 @@
       "how-to-delete-rows-with-conditional-merge-in-bigquery",
       "how-to-upsert-with-merge-in-snowflake",
       "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
-      "how-to-audit-query-cost-with-information-schema-in-bigquery"
+      "how-to-audit-query-cost-with-information-schema-in-bigquery",
+      "how-to-detect-changed-rows-in-sql",
+      "how-to-compare-two-tables-in-sql"
     ],
     "relatedErrors": [
       "bigquery-access-denied-permission-tables-get",
-      "bigquery-bad-int64-value"
+      "bigquery-bad-int64-value",
+      "bigquery-merge-multiple-source-rows-matched"
     ],
     "relatedCheatsheets": [
       "bigquery-for-data-engineers",

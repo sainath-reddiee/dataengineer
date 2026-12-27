@@ -1784,5 +1784,325 @@
         "url": "https://docs.getdbt.com/reference/resource-configs/dbt-state-configs"
       }
     ]
+  },
+  {
+    "id": "qualify-vs-subquery-vs-distinct-on",
+    "slug": "qualify-vs-subquery-vs-distinct-on",
+    "toolA": "QUALIFY",
+    "toolB": "Ranked subquery",
+    "category": "data-transformation",
+    "winner": "QUALIFY wins for latest-row-per-key in Snowflake, BigQuery, and DuckDB; a ranked subquery or CTE wins on portability, and DISTINCT ON wins inside PostgreSQL for exactly one row per key.",
+    "shortVerdict": "Latest row per key looks like one problem and hides three different contracts. QUALIFY filters a window result in the same SELECT, so the ranking expression and its filter stay adjacent and no helper column leaks into the output. A ranked subquery or CTE computes ROW_NUMBER() in an inner query and filters in an outer query, which runs almost everywhere, including PostgreSQL, at the cost of one nesting level and explicit column handling. DISTINCT ON is PostgreSQL syntax that keeps the first row per key under ORDER BY, with no window function at all, but it cannot return top three per key and does not port. Engine support decides first; tie policy decides second.",
+    "intro": "## The same question, three shapes\n\nEvery form answers a deduplication or top-N-per-group question: given many rows per customer, order, or device, keep the newest, the highest ranked, or the first few. The canonical QUALIFY form in Snowflake, BigQuery, and DuckDB reads as a single statement with the filter beside the window:\n\n```sql\nSELECT order_id, customer_id, status, updated_at\nFROM orders\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n) = 1;\n```\n\nThe ranked-subquery form computes the same row number one level down and filters outside. PostgreSQL, MySQL 8, SQL Server, and every warehouse in this comparison accept that shape, which makes it the portable default for shared dbt macros, generated SQL, and code that must run unchanged across engines:\n\n```sql\nSELECT order_id, customer_id, status, updated_at\nFROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n  ) AS rn FROM orders\n) ranked WHERE rn = 1;\n```\n\nDISTINCT ON removes the window entirely in PostgreSQL. The expressions in parentheses define the key, ORDER BY must begin with those expressions, and the remaining sort keys choose the surviving row:\n\n```sql\nSELECT DISTINCT ON (order_id) order_id, customer_id, status, updated_at\nFROM orders\nORDER BY order_id, updated_at DESC, event_id DESC;\n```\n\n## Support is the first filter\n\nQUALIFY is not standard SQL and PostgreSQL does not implement it. Snowflake, BigQuery, and DuckDB document QUALIFY as a clause that filters window-function results, evaluated after window functions and before DISTINCT, ORDER BY, and LIMIT in Snowflake's documented order. DISTINCT ON is the mirror image: a PostgreSQL extension with no equivalent clause in Snowflake, BigQuery, or DuckDB. A ranked subquery is the only form of the three that runs in all four engines without translation. Any comparison that ignores that support matrix produces code that fails at parse time on the next platform, so the decision table below starts from the engine rather than from style preference.\n\n## Ties are the silent contract\n\nAll three forms hide the same trap: ordering by updated_at alone leaves tied rows unordered, and the surviving row can change between runs, plans, or loads. ROW_NUMBER() with QUALIFY or a subquery picks one tied row arbitrarily unless a unique tiebreaker such as event_id or a load sequence joins the ORDER BY. DISTINCT ON has the identical weakness, and PostgreSQL documentation states plainly that the first row of each set is unpredictable unless ORDER BY puts the desired row first. RANK() changes the contract deliberately: QUALIFY RANK() = 1 keeps every tied winner, which suits audit questions and breaks uniqueness assumptions downstream. DENSE_RANK() <= 3 keeps three distinct rank values, which can be more than three rows. The clause never decides tie policy; the ranking function and sort keys do, and that policy belongs in the model documentation beside the grain statement.\n\n## Top-N, extra columns, and readability\n\nQUALIFY and ranked subqueries both generalise from latest-one to top-N by changing = 1 to <= 3, and both can filter on any window result, including a partition count for duplicate detection or a lag comparison for change detection. DISTINCT ON stops at one row per key; top three per key in PostgreSQL needs the window form or a lateral join. Column handling differs in review: QUALIFY keeps the select list clean because the ranking expression can live only in the clause, while the subquery form either lists columns explicitly in the outer query or leaks rn through SELECT *. The CTE variant of the subquery form names the ranked step, which helps when later steps join, aggregate, or filter further, and hurts when a one-line dedupe grows three named layers. DISTINCT ON reads shortest of all for the single-row case, but the ORDER BY then does double duty, defining both the winner and the output order; a different presentation order requires wrapping the query and sorting outside.\n\n## Performance expectations\n\nNo form guarantees a faster plan. All three need rows grouped or sorted by key and ranking order, so partition pruning, clustering, and index order matter more than clause choice. In PostgreSQL, an index matching (order_id, updated_at DESC, event_id DESC) can serve DISTINCT ON or a window sort directly. In warehouses, QUALIFY and the equivalent subquery normally compile to the same window-and-filter plan; choosing QUALIFY for speed without a query profile is speculation. The measurable wins come from filtering before ranking, pruning partitions in WHERE, and avoiding ranking columns that force wide shuffles. A dedupe over a full history table repeated in every dashboard query is a modelling problem first: a deduplicated staging or snapshot model removes the ranking cost from every consumer at once.",
+    "features": [
+      {
+        "name": "Engine support",
+        "toolAValue": "Snowflake, BigQuery, and DuckDB document QUALIFY; PostgreSQL and standard SQL do not include the clause.",
+        "toolBValue": "Ranked subquery runs in all four engines; DISTINCT ON runs only in PostgreSQL.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Latest one row per key",
+        "toolAValue": "One statement, ranking and filter adjacent, no helper column in the output.",
+        "toolBValue": "Subquery needs an outer filter and column list; DISTINCT ON is the shortest PostgreSQL form.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Top-N per key",
+        "toolAValue": "Change the predicate to <= N, or RANK() for tied winners at the boundary.",
+        "toolBValue": "Subquery matches that flexibility; DISTINCT ON cannot return more than one row per key.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Tie handling",
+        "toolAValue": "ROW_NUMBER() picks one tied row; RANK() keeps all tied winners, chosen explicitly.",
+        "toolBValue": "Same window choice in a subquery; DISTINCT ON always keeps exactly one, arbitrarily without a tiebreaker.",
+        "winner": "tie"
+      },
+      {
+        "name": "Portability of shared SQL",
+        "toolAValue": "Fails to parse in PostgreSQL and other engines without QUALIFY.",
+        "toolBValue": "Ranked subquery is the portable form for macros and cross-engine models.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Filtering beyond ranking",
+        "toolAValue": "Any window result can be filtered: partition counts, lag changes, running totals.",
+        "toolBValue": "Subquery filters any computed column; DISTINCT ON expresses only first-row selection.",
+        "winner": "tie"
+      },
+      {
+        "name": "Output ordering",
+        "toolAValue": "Final ORDER BY stays independent of the ranking order inside OVER ().",
+        "toolBValue": "Subquery also separates the two; DISTINCT ON couples winner selection to output order.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Plan and cost",
+        "toolAValue": "Normally the same window-and-filter plan as the subquery form; no inherent speed claim.",
+        "toolBValue": "Same sorting cost; PostgreSQL indexes matching the ORDER BY can help either form.",
+        "winner": "tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Ranking expression and its filter sit in one clause, so review sees the whole dedupe rule at once",
+        "No helper rank column leaks into downstream selects, contracts, or BI field lists",
+        "Extends from latest-one to top-N, tied winners, and duplicate detection without restructuring",
+        "Matches Snowflake, BigQuery, and DuckDB documentation for filtering window results"
+      ],
+      "toolB": [
+        "Ranked subquery runs unchanged in PostgreSQL and every warehouse in this comparison",
+        "CTE form names the ranked step when later joins or aggregations build on it",
+        "DISTINCT ON is compact PostgreSQL syntax for exactly one row per key with all columns",
+        "Outer query can add filters, joins, and presentation ordering after ranking"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Not standard SQL and absent from PostgreSQL, so shared macros need a second form",
+        "Unfamiliar clause for analysts trained on subqueries; onboarding cost is real",
+        "Ranking logic inside QUALIFY can be missed when only the select list is scanned",
+        "No performance advantage is guaranteed over the equivalent subquery plan"
+      ],
+      "toolB": [
+        "Nesting plus explicit outer column lists add boilerplate to a simple dedupe",
+        "SELECT * in the outer query leaks the rank column into contracts and dashboards",
+        "DISTINCT ON stops at one row per key and couples winner choice to output order",
+        "DISTINCT ON does not port to Snowflake, BigQuery, or DuckDB"
+      ]
+    },
+    "finalVerdict": "Engine support settles the default, and tie policy settles the rest. Inside Snowflake, BigQuery, or DuckDB, QUALIFY states the dedupe rule in one place. Inside PostgreSQL, DISTINCT ON states the single-row rule with least syntax, while the ranked subquery covers top-N and tied winners. Across engines, the ranked subquery is the only form that travels.\n\n| Situation | Choose | Reason |\n| --- | --- | --- |\n| Snowflake, BigQuery, or DuckDB dedupe or top-N | QUALIFY | One clause, no leaked rank column |\n| PostgreSQL, exactly one row per key | DISTINCT ON | Shortest form; index can match ORDER BY |\n| PostgreSQL top-N or tied winners | Ranked subquery | DISTINCT ON cannot express either |\n| Shared macro across engines | Ranked subquery | Only form that parses everywhere |\n| Duplicate audit keeping every tied row | QUALIFY or subquery with RANK() | Tie policy explicit in the ranking function |\n\nChoose QUALIFY if the model runs on one supporting warehouse and the ranking rule should read as a single statement. Choose a ranked subquery or CTE if portability, staged transformations, or PostgreSQL top-N matter more than brevity. Choose DISTINCT ON if the workload is PostgreSQL-only and the contract is exactly one row per key. In every case, add a unique tiebreaker to the ordering and state the grain and tie policy where the model is documented; an unordered tie is a silent correctness bug regardless of clause.",
+    "faqs": [
+      {
+        "question": "Does QUALIFY run faster than a ranked subquery?",
+        "answer": "No inherent advantage exists. Both forms sort or group by the partition key and ranking order, then filter, and warehouses normally produce equivalent plans. Filtering before ranking, partition pruning, and clustering or index order move cost far more than clause choice. A query profile on representative data is the evidence required before claiming a speed difference."
+      },
+      {
+        "question": "Why does PostgreSQL reject QUALIFY?",
+        "answer": "QUALIFY is a vendor extension implemented by Snowflake, BigQuery, and DuckDB, not part of standard SQL, and PostgreSQL has not adopted it. PostgreSQL equivalents are DISTINCT ON for one row per key and a ranked subquery or CTE for top-N, tied winners, and filtering on other window results."
+      },
+      {
+        "question": "Can DISTINCT ON return the top three rows per key?",
+        "answer": "No. DISTINCT ON keeps only the first row of each key set under ORDER BY. Top three per key in PostgreSQL needs ROW_NUMBER() or RANK() in a subquery filtered outside, or a lateral join with a per-key limit. The window form also makes tie behaviour at the third position explicit."
+      },
+      {
+        "question": "What happens when two rows tie for latest?",
+        "answer": "ROW_NUMBER() and DISTINCT ON each keep one tied row, and without a unique tiebreaker that choice is arbitrary and can change between runs. Adding a unique column such as event_id to the ordering makes the winner deterministic. RANK() = 1 instead keeps every tied winner, which suits audits and breaks one-row-per-key contracts."
+      },
+      {
+        "question": "Should the rank column appear in the output?",
+        "answer": "Only when consumers need it. QUALIFY can keep the ranking expression out of the select list entirely. The subquery form needs an explicit outer column list to avoid leaking rn through SELECT *. Leaked helper columns surface in contracts, BI tools, and schema tests, so the default is to hide them."
+      },
+      {
+        "question": "Which form suits a dbt macro shared across warehouses?",
+        "answer": "The ranked subquery or CTE, because it parses in Snowflake, BigQuery, DuckDB, and PostgreSQL without translation. QUALIFY and DISTINCT ON each lock the macro to a subset of engines. Adapter-specific dispatch can emit QUALIFY where supported, but the maintenance cost needs a measured readability or performance reason."
+      },
+      {
+        "question": "How is duplicate detection expressed in each form?",
+        "answer": "QUALIFY COUNT(*) OVER (PARTITION BY order_id) > 1 returns every row belonging to a duplicated key in Snowflake, BigQuery, and DuckDB. The subquery form computes the same partition count inside and filters outside, and runs in PostgreSQL as well. DISTINCT ON cannot express duplicate detection because it discards all but one row per key."
+      }
+    ],
+    "relatedComparisons": [
+      "in-vs-exists-vs-join-anti-semi",
+      "snowflake-vs-duckdb",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedTerms": [
+      "deduplication",
+      "grain",
+      "broadcast-join",
+      "reconciliation"
+    ],
+    "relatedHowto": [
+      "how-to-deduplicate-rows-in-snowflake",
+      "how-to-deduplicate-rows-in-duckdb",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedArticles": [
+      "snowflake-interview-sql-patterns-window-qualify-merge",
+      "sql-window-frames-rows-range-groups-exclude",
+      "sql-cte-vs-subquery-vs-temp-table-snowflake"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against Snowflake, BigQuery, DuckDB, and PostgreSQL documentation on QUALIFY, window functions, and DISTINCT ON.",
+    "sources": [
+      {
+        "title": "SELECT — Snowflake documentation (QUALIFY clause)",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/select"
+      },
+      {
+        "title": "Window functions — DuckDB documentation",
+        "url": "https://www.duckdb.org/docs/1.4/sql/functions/window_functions"
+      },
+      {
+        "title": "SELECT — PostgreSQL documentation (DISTINCT ON)",
+        "url": "https://www.postgresql.org/docs/current/sql-select.html"
+      },
+      {
+        "title": "Query syntax — BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax"
+      }
+    ]
+  },
+  {
+    "id": "in-vs-exists-vs-join-anti-semi",
+    "slug": "in-vs-exists-vs-join-anti-semi",
+    "toolA": "IN / EXISTS",
+    "toolB": "JOIN",
+    "category": "data-transformation",
+    "winner": "EXISTS and NOT EXISTS are the safe defaults for semi-joins and anti-joins; IN is fine for literal lists and null-free subqueries, and a plain JOIN wins only when columns from both tables belong in the output.",
+    "shortVerdict": "Semi-join and anti-join questions ask about presence, not about combining rows: customers who have ordered, orders with no matching customer, products never sold. IN and EXISTS express presence directly and never duplicate the left row. A plain inner JOIN answers a different question and multiplies left rows once per match, which silently inflates counts and sums. LEFT JOIN with an IS NULL filter expresses the anti-join correctly but reads less directly than NOT EXISTS. The dangerous member of the family is NOT IN: one NULL in the subquery result makes the predicate unknown for every row, and the query returns nothing without raising an error.",
+    "intro": "## Presence questions versus combination questions\n\nA semi-join keeps left rows that have at least one match on the right. An anti-join keeps left rows with no match. Neither needs right-side columns, and neither should change the number of left rows beyond filtering. EXISTS states the semi-join directly, and NOT EXISTS states the anti-join with the same shape:\n\n```sql\n-- Semi-join: customers who have ordered, once each\nSELECT c.* FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);\n\n-- Anti-join: orders whose customer is missing\nSELECT o.* FROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.customer_id = o.customer_id);\n```\n\nIN expresses the semi-join as membership in a set, and NOT IN appears to negate it. A JOIN expresses combination: matched pairs, with columns from both sides. LEFT JOIN ... IS NULL reaches the anti-join by keeping unmatched left rows and filtering for the null-extended ones. These four shapes overlap in output only under conditions that production data routinely violates: unique right keys and null-free join columns.\n\n## The NOT IN null trap\n\nThree-valued logic decides the anti-join comparison. The predicate x NOT IN (1, 2, NULL) expands to x <> 1 AND x <> 2 AND x <> NULL. The last comparison is unknown, so the whole predicate is never true, and WHERE keeps no rows at all. One null customer_id in a subquery therefore empties a NOT IN anti-join silently, with no error and no warning, which makes the failure look like a legitimate empty result. Positive IN survives nulls in the list for matching rows, because one true comparison settles the predicate, but a null left value still never matches. NOT EXISTS has no equivalent trap: the correlated equality simply finds no matching row for null keys, and the left row is kept or dropped according to the stated question. That asymmetry is why NOT EXISTS is the default anti-join spelling in reviewed SQL, and why NOT IN over a subquery needs a proven NOT NULL constraint or an explicit IS NOT NULL filter inside the subquery.\n\n## Duplicate inflation from plain joins\n\nAn inner JOIN between customers and orders returns one row per order, not one row per customer. Counting customers after that join counts orders; summing a customer-level amount after that join multiplies the amount by order count. The defect is silent, scales with data, and survives code review because the query looks like a filter. Semi-join forms cannot inflate: EXISTS stops at the first match conceptually, and IN tests membership in a set, so each left row appears at most once. LEFT JOIN ... IS NULL also avoids inflation for the anti-join, since unmatched rows appear once with null right columns. When right-side columns genuinely belong in the output, a JOIN is correct, and the grain of the result becomes the finer table grain; aggregations then need pre-aggregation, distinct counting, or a stated fan-out contract. Joining first and deduplicating later with DISTINCT hides the grain change and can collapse legitimately distinct rows that share projected columns.\n\n## Compound keys, extra conditions, and readability\n\nEXISTS generalises where IN strains. Compound keys need row-value IN syntax that varies by engine, while EXISTS adds equality conditions line by line. Extra match conditions, such as an order inside a date window or a status filter on the right table, sit naturally inside the EXISTS subquery; the IN form must fold them into the subquery select, and the LEFT JOIN form must place them in the ON clause rather than WHERE, because a WHERE filter on right columns converts the left join back into an inner join and destroys the anti-join. Readability follows the question: never ordered, missing from the load, and no matching dimension read as NOT EXISTS; membership in a short literal list reads as IN ('paid', 'shipped'). Performance folklore deserves restraint: modern optimisers in PostgreSQL, Snowflake, BigQuery, and DuckDB commonly transform IN, EXISTS, and join forms into comparable semi-join or anti-join plans, so spelling rarely decides cost. Statistics, key types, and predicate selectivity decide cost, and an explain plan on representative data outranks any rule of thumb.\n\n## Choosing under data-quality uncertainty\n\nAnti-joins double as data-quality checks: orphan orders, missing dimensions, unloaded partitions. Those checks run precisely where constraints are unproven, which is exactly where NOT IN fails silently and where duplicate right keys inflate plain joins. NOT EXISTS keeps the check honest under nulls and duplicates alike. The same reasoning applies to incremental loads that skip already-loaded keys and to reconciliation queries that list records present in one system and absent in another; full outer join reconciliation covers the both-directions variant. Where a unique constraint and NOT NULL constraint are enforced and tested, IN and JOIN forms become safe, and the choice returns to readability.",
+    "features": [
+      {
+        "name": "Question expressed",
+        "toolAValue": "Presence or absence of a match: semi-join with IN or EXISTS, anti-join with NOT EXISTS.",
+        "toolBValue": "Combination of matched rows; anti-join only via LEFT JOIN with IS NULL filter.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Duplicate inflation",
+        "toolAValue": "Each left row appears at most once, regardless of match count on the right.",
+        "toolBValue": "Inner JOIN repeats the left row once per match, inflating counts and sums.",
+        "winner": "toolA"
+      },
+      {
+        "name": "NULL behaviour",
+        "toolAValue": "NOT EXISTS is null-safe; NOT IN returns no rows if the subquery contains any NULL.",
+        "toolBValue": "LEFT JOIN ... IS NULL is null-safe; null join keys never match in any join.",
+        "winner": "tie"
+      },
+      {
+        "name": "Right-side columns",
+        "toolAValue": "Not available; presence forms return left columns only.",
+        "toolBValue": "Available, which is the correct reason to choose a JOIN.",
+        "winner": "toolB"
+      },
+      {
+        "name": "Compound keys and extra conditions",
+        "toolAValue": "EXISTS adds equality and filter conditions line by line inside the subquery.",
+        "toolBValue": "ON clause holds extra conditions, but WHERE placement silently breaks the anti-join.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Literal value lists",
+        "toolAValue": "IN ('paid', 'shipped') is the clearest spelling for short literal membership.",
+        "toolBValue": "Joining to a literal list needs a derived table and adds noise.",
+        "winner": "toolA"
+      },
+      {
+        "name": "Optimiser plans",
+        "toolAValue": "Commonly planned as semi-join or anti-join operators in modern engines.",
+        "toolBValue": "Comparable plans after transformation; spelling rarely decides cost.",
+        "winner": "tie"
+      },
+      {
+        "name": "Data-quality checks",
+        "toolAValue": "NOT EXISTS stays correct under nulls and duplicate right keys.",
+        "toolBValue": "LEFT JOIN ... IS NULL also works; plain JOIN checks inflate under duplicates.",
+        "winner": "toolA"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "EXISTS and NOT EXISTS state semi-join and anti-join intent in the predicate itself",
+        "No duplicate inflation, so counts and sums keep the left-table grain",
+        "NOT EXISTS remains correct when right keys contain NULLs or duplicates",
+        "IN reads clearly for short literal lists and proven null-free subqueries"
+      ],
+      "toolB": [
+        "Returns columns from both tables when the output genuinely needs them",
+        "LEFT JOIN ... IS NULL expresses the anti-join in familiar join syntax",
+        "Join form exposes match multiplicity when duplicate matches are the subject",
+        "Range and inequality conditions fit naturally in the ON clause"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "NOT IN over a subquery silently returns no rows when any NULL is present",
+        "Presence forms cannot return right-side columns or match counts",
+        "Correlated subquery syntax is less familiar to analysts trained only on joins",
+        "Compound-key IN syntax varies across engines"
+      ],
+      "toolB": [
+        "Plain JOIN inflates aggregates when the right side has multiple matches",
+        "LEFT JOIN anti-join breaks if right-table filters move into WHERE",
+        "Grain change after joining is easy to miss in review and in BI models",
+        "Deduplicating after a join with DISTINCT can collapse distinct rows"
+      ]
+    },
+    "finalVerdict": "Presence questions deserve presence syntax. EXISTS for the semi-join and NOT EXISTS for the anti-join keep grain, survive nulls and duplicates, and read as the business question. IN remains correct for literal lists and constrained, null-free subqueries. JOIN remains correct when both tables contribute output columns, with the finer grain stated and handled.\n\n| Situation | Choose | Reason |\n| --- | --- | --- |\n| Rows with at least one match, left columns only | EXISTS | Semi-join without duplication |\n| Rows with no match, orphan and reconciliation checks | NOT EXISTS | Null-safe anti-join |\n| Short literal membership list | IN | Clearest spelling, no subquery |\n| Anti-join with proven NOT NULL right key | NOT IN or NOT EXISTS | Both correct; NOT EXISTS needs no proof |\n| Columns from both tables in output | JOIN | Combination is the actual question |\n| Anti-join in join-oriented codebase | LEFT JOIN ... IS NULL | Correct if filters stay in ON |\n\nChoose EXISTS and NOT EXISTS if the question is presence or absence, especially in data-quality and reconciliation queries where constraints are unproven. Choose IN if membership is a literal list or the subquery column carries an enforced NOT NULL constraint. Choose JOIN if right-side columns belong in the result, and then pre-aggregate or state the fan-out grain before summing anything. Avoid NOT IN over an unconstrained subquery in all cases; the empty result it produces under nulls is indistinguishable from a legitimate answer.",
+    "faqs": [
+      {
+        "question": "Why does NOT IN return no rows when the subquery contains NULL?",
+        "answer": "NOT IN expands into a chain of <> comparisons joined by AND. Comparison with NULL yields unknown, so the chain is never true for any left row, and WHERE discards everything. The query raises no error. Filtering NULLs inside the subquery repairs it, but NOT EXISTS expresses the anti-join without depending on that repair."
+      },
+      {
+        "question": "Is EXISTS faster than IN or JOIN?",
+        "answer": "No universal ranking exists. PostgreSQL, Snowflake, BigQuery, and DuckDB optimisers commonly transform these spellings into semi-join or anti-join plans with similar cost. Key types, statistics, and selectivity matter more than spelling. An explain plan on representative data settles any specific case; correctness under nulls and duplicates should drive the default choice."
+      },
+      {
+        "question": "When is a plain JOIN the right answer to a presence question?",
+        "answer": "When right-side columns or match multiplicity belong in the output, the question is combination rather than presence, and JOIN is correct. The result grain becomes the finer table grain, so aggregations need pre-aggregation, distinct counting, or an explicit fan-out contract. Counting left entities after an unguarded join counts matches instead."
+      },
+      {
+        "question": "Does LEFT JOIN ... IS NULL equal NOT EXISTS?",
+        "answer": "For the anti-join, yes, provided extra right-table conditions stay in the ON clause. Moving those conditions to WHERE filters out the null-extended rows and converts the query into an inner join. NOT EXISTS avoids that placement trap and states absence directly, which is why reviewed code usually prefers it."
+      },
+      {
+        "question": "How are compound keys handled in each form?",
+        "answer": "EXISTS adds one equality per key column inside the subquery, and JOIN does the same in the ON clause. IN needs row-value syntax such as (a, b) IN (SELECT a, b ...), whose support and null behaviour vary by engine. Compound keys therefore push the choice toward EXISTS or JOIN."
+      },
+      {
+        "question": "Can IN duplicate left rows like a JOIN can?",
+        "answer": "No. IN tests membership in a set, so each left row passes or fails once regardless of how many matching values the subquery returns. EXISTS has the same property. Only the JOIN form repeats left rows per match, which is the source of fan-out inflation in counts and sums."
+      },
+      {
+        "question": "Which form suits reconciliation between two systems?",
+        "answer": "NOT EXISTS in each direction lists records missing from the other system and stays correct under nulls and duplicates. A full outer join with IS NULL filters covers both directions in one pass and also surfaces amount mismatches. NOT IN is unsuitable for reconciliation because one null key empties the exception list silently."
+      }
+    ],
+    "relatedComparisons": [
+      "qualify-vs-subquery-vs-distinct-on",
+      "count-distinct-vs-approx-count-distinct",
+      "duckdb-vs-sqlite"
+    ],
+    "relatedTerms": [
+      "grain",
+      "broadcast-join",
+      "reconciliation",
+      "deduplication"
+    ],
+    "relatedHowto": [
+      "how-to-deduplicate-rows-in-bigquery",
+      "how-to-use-broadcast-joins-in-apache-spark",
+      "how-to-deduplicate-rows-in-snowflake"
+    ],
+    "relatedArticles": [
+      "sql-join-types-anti-semi-joins-explained",
+      "sql-null-three-valued-logic-unknown-comparisons",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ],
+    "lastUpdated": "2026-12-27",
+    "reviewNote": "Reviewed 2026-12-27 against PostgreSQL, Snowflake, BigQuery, and DuckDB documentation on subquery expressions, joins, and three-valued logic.",
+    "sources": [
+      {
+        "title": "Subquery expressions — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html"
+      },
+      {
+        "title": "SELECT — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/select"
+      },
+      {
+        "title": "Query syntax — BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax"
+      },
+      {
+        "title": "Window functions — DuckDB documentation",
+        "url": "https://www.duckdb.org/docs/1.4/sql/functions/window_functions"
+      }
+    ]
   }
 ]

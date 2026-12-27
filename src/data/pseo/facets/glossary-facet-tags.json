@@ -4902,6 +4902,160 @@
           "AsyncCallback SyncCallback airflow"
         ]
       }
+    },
+    {
+      "slug": "qualify",
+      "facets": {
+        "letter": "Q",
+        "category": "data-warehousing",
+        "pillar": "snowflake",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "qualify clause sql",
+          "qualify row_number dedupe",
+          "filter window function results",
+          "qualify vs subquery",
+          "snowflake qualify",
+          "bigquery qualify duckdb"
+        ]
+      }
+    },
+    {
+      "slug": "sargable",
+      "facets": {
+        "letter": "S",
+        "category": "data-warehousing",
+        "pillar": "architecture-lakehouse",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "sargable predicate sql",
+          "search argument able",
+          "non sargable date filter",
+          "index seek vs scan",
+          "partition pruning predicate",
+          "function on column slow query"
+        ]
+      }
+    },
+    {
+      "slug": "anti-join",
+      "facets": {
+        "letter": "A",
+        "category": "etl-elt",
+        "pillar": "dbt-modeling",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "anti join sql",
+          "not exists vs not in",
+          "rows with no match sql",
+          "left join is null anti join",
+          "orphan detection sql",
+          "semi join vs anti join"
+        ]
+      }
+    },
+    {
+      "slug": "asof-join",
+      "facets": {
+        "letter": "A",
+        "category": "analytics",
+        "pillar": "architecture-lakehouse",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "asof join sql",
+          "nearest prior value join",
+          "point in time join sql",
+          "snowflake asof match_condition",
+          "duckdb asof left join",
+          "latest price before trade sql"
+        ]
+      }
+    },
+    {
+      "slug": "lateral-join",
+      "facets": {
+        "letter": "L",
+        "category": "data-warehousing",
+        "pillar": "dbt-modeling",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "lateral join sql",
+          "cross join lateral top n per group",
+          "left join lateral on true",
+          "correlated subquery from clause",
+          "postgres lateral join",
+          "bigquery lateral alternative unnest"
+        ]
+      }
+    },
+    {
+      "slug": "hyperloglog",
+      "facets": {
+        "letter": "H",
+        "category": "analytics",
+        "pillar": "architecture-lakehouse",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "hyperloglog sql",
+          "approx count distinct error",
+          "hll_count merge sketch",
+          "approximate distinct count snowflake",
+          "mergeable sketch monthly uniques",
+          "count distinct vs approx"
+        ]
+      }
+    },
+    {
+      "slug": "grouping-sets",
+      "facets": {
+        "letter": "G",
+        "category": "analytics",
+        "pillar": "dbt-modeling",
+        "platforms": [
+          "sql"
+        ],
+        "termType": "concept",
+        "withExample": true,
+        "aliases": [],
+        "keywords": [
+          "grouping sets sql",
+          "rollup vs cube sql",
+          "grouping function subtotal null",
+          "multiple group by levels one query",
+          "cube 2^n groupings",
+          "grand total grouping sets"
+        ]
+      }
     }
   ]
 }

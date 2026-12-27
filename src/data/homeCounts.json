@@ -475,16 +475,16 @@
       "readTime": "10 min read"
     }
   ],
-  "generatedAt": "2026-12-27T06:44:18.390Z",
+  "generatedAt": "2026-12-27T07:23:17.899Z",
   "articles": 314,
   "reference": {
     "concepts": 101,
-    "how-to": 405,
-    "glossary": 227,
-    "comparisons": 162,
-    "errors": 184,
-    "reference": 110,
-    "cheatsheets": 79
+    "how-to": 421,
+    "glossary": 234,
+    "comparisons": 165,
+    "errors": 198,
+    "reference": 118,
+    "cheatsheets": 81
   },
   "tools": 120,
   "homeTools": [

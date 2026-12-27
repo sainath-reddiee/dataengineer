@@ -12,21 +12,21 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-27",
-  "totalPages": 3927,
+  "totalPages": 3977,
   "totalArticles": 315,
   "countsBySection": {
     "home": 1,
     "articles": 316,
     "weekly": 1,
     "practice": 2084,
-    "how-to": 406,
-    "errors": 185,
-    "reference": 111,
-    "glossary": 228,
-    "compare": 163,
+    "how-to": 422,
+    "errors": 199,
+    "reference": 119,
+    "glossary": 235,
+    "compare": 166,
     "tools": 121,
     "concepts": 102,
-    "cheatsheets": 87,
+    "cheatsheets": 89,
     "roadmaps": 4,
     "interview-prep": 14,
     "category": 13,
@@ -17358,7 +17358,7 @@
       "url": "https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-bigquery/",
       "section": "how-to",
       "title": "How to Deduplicate Rows in BigQuery",
-      "summary": "When every column matches, I treat it as a copying accident, not a business-key conflict. Count the repeats first, then rebuild the table with SELECT DISTINCT or a QUALIFY window over all business columns, keeping the…",
+      "summary": "Count the repeats and prove they are clones before deleting anything: group by the business columns, then rebuild with QUALIFY ROW_NUMBER() keeping the earliest ingested_at, restating PARTITION BY and CLUSTER BY.…",
       "author": "Sainath Reddy"
     },
     {
@@ -18863,7 +18863,7 @@
       "url": "https://dataengineerhub.blog/how-to/how-to-read-explain-analyze-in-postgres/",
       "section": "how-to",
       "title": "How to Read EXPLAIN ANALYZE in Postgres",
-      "summary": "Compare estimated and actual rows per node, find where time goes, and fix the largest discrepancy first.",
+      "summary": "Run EXPLAIN (ANALYZE, BUFFERS, SETTINGS), then read per node: actual time and rows are per-loop averages, so multiply by loops before ranking nodes; compare estimated rows with actual rows to find where the planner's…",
       "author": "Sainath Reddy"
     },
     {
@@ -19571,6 +19571,118 @@
       "section": "how-to",
       "title": "How to Reduce Shuffle in Apache Spark",
       "summary": "Shuffle moves data between executors for joins, aggregations, and repartitioning, costing network, disk, and serialisation time. Reducing shuffle means broadcasting small tables, filtering before exchanges,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-gaps-and-islands-in-sql/",
+      "section": "how-to",
+      "title": "Gaps and Islands in SQL: Consecutive Login Streaks",
+      "summary": "Deduplicate to one row per user per day, subtract ROW_NUMBER() days from each date to form an island key, then group by user and that key: consecutive dates share a key, so each group is one streak. Logins on Jan 1, 2,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-sessionize-events-in-sql/",
+      "section": "how-to",
+      "title": "How to Sessionize Events in SQL (30-Minute Inactivity Gap)",
+      "summary": "Order each user's events, flag an event as a new session when LAG(event_ts) is NULL or the gap from the previous event exceeds 30 minutes, then running-sum the flag to number sessions and group by user and session…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-top-n-per-group-in-sql/",
+      "section": "how-to",
+      "title": "How to Get Top 3 per Group in SQL — and What Ties Do",
+      "summary": "Rank inside each group with a window function partitioned by the group, then filter the rank in an outer query or with QUALIFY where supported: ROW_NUMBER() <= 3 returns exactly three rows per group, while RANK() <= 3…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-rolling-7-day-metrics-in-sql/",
+      "section": "how-to",
+      "title": "Rolling 7/28-Day Metrics in SQL Without Double-Counting",
+      "summary": "Aggregate to one row per day, left-join a calendar spine so missing days exist as zeros, then apply SUM(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Without the spine, a missing day makes the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-month-over-month-growth-in-sql/",
+      "section": "how-to",
+      "title": "Month-over-Month Growth in SQL When a Month Is Missing",
+      "summary": "Aggregate revenue by month, join a month spine so empty months exist as zeros, then compare each month with LAG(revenue) and guard the division with NULLIF(prev, 0). Without the spine, April silently compares against…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-cohort-retention-matrix-in-sql/",
+      "section": "how-to",
+      "title": "Cohort Retention Matrix in SQL (Signup Month × Age)",
+      "summary": "Assign each user a cohort month, compute activity age as months between cohort and activity month, count distinct active users per cohort and age, and divide by the cohort size — never by the users active that month. A…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-funnel-conversion-in-sql/",
+      "section": "how-to",
+      "title": "Funnel Conversion in SQL With Ordered Steps",
+      "summary": "Carry each user's first qualifying timestamp forward step by step — first view, then first cart at or after that view, then first pay at or after that cart — and count non-NULL timestamps per step. Counting steps…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-median-percentile-per-group-in-sql/",
+      "section": "how-to",
+      "title": "Median and p90 per Group in SQL (Exact vs Approximate)",
+      "summary": "Use the dialect's ordered-set aggregate grouped by the category: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) in PostgreSQL and Snowflake, MEDIAN(salary) or quantile_cont(salary, 0.5) in DuckDB, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-pivot-rows-to-columns-in-sql/",
+      "section": "how-to",
+      "title": "How to Pivot Rows to Columns in SQL",
+      "summary": "Pivot with conditional aggregation first: SUM(CASE WHEN category = 'books' THEN amount END) per output column, grouped by the row key. That form is standard SQL and runs everywhere. Native PIVOT (Snowflake, BigQuery,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-compare-two-tables-in-sql/",
+      "section": "how-to",
+      "title": "How to Compare Two Tables in SQL",
+      "summary": "Compare in both directions with EXCEPT to find rows present on one side only, then classify by key with a FULL JOIN and null-safe equality to separate changed from missing and extra. EXCEPT deduplicates and treats NULL…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-anti-join-in-sql/",
+      "section": "how-to",
+      "title": "How to Write an Anti-Join in SQL",
+      "summary": "An anti-join returns rows from one table with no match in another: WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id). Prefer NOT EXISTS over NOT IN, because a single NULL in the subquery makes NOT IN…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-recursive-cte-hierarchy-in-sql/",
+      "section": "how-to",
+      "title": "How to Traverse a Hierarchy with a Recursive CTE in SQL",
+      "summary": "Use WITH RECURSIVE: an anchor query selects the roots, UNION ALL, and a recursive member joins children to the previous level while carrying depth + 1 and a path string. Add a depth cap or visited-path check, because a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-first-last-event-per-user-in-sql/",
+      "section": "how-to",
+      "title": "How to Get the First and Last Event per User in SQL",
+      "summary": "Rank events per user with ROW_NUMBER() in both directions and pick rank 1 each way, so every attribute comes from an actual event row. MAX(event_ts) with bare columns mixes rows, and LAST_VALUE over the default frame…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-detect-changed-rows-in-sql/",
+      "section": "how-to",
+      "title": "How to Detect Changed Rows in SQL with LAG",
+      "summary": "Compare each snapshot row with its predecessor using LAG per key, and test every tracked column with IS DISTINCT FROM so NULL-to-value transitions count as changes. Plain <> returns unknown against NULL and silently…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-forward-fill-in-sql/",
+      "section": "how-to",
+      "title": "How to Forward-Fill Missing Values in SQL",
+      "summary": "Forward-fill with LAST_VALUE(price IGNORE NULLS) OVER (PARTITION BY symbol ORDER BY trade_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW): each NULL takes the most recent non-null value in its partition, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-safe-cast-quarantine-in-sql/",
+      "section": "how-to",
+      "title": "How to Safe-Cast Dirty Strings and Quarantine Failures in SQL",
+      "summary": "Parse with the dialect's safe cast — TRY_CAST in Snowflake and DuckDB, SAFE_CAST in BigQuery, a regex-guarded CASE in Postgres — then split rows by verdict: parsed values to the clean table, failures to a quarantine…",
       "author": "Sainath Reddy"
     },
     {
@@ -20334,6 +20446,104 @@
       "section": "errors",
       "title": "Airflow SLA Miss Alerts Stopped After Upgrade — Fix",
       "summary": "SLAs were removed in Airflow 3.0 and replaced by Deadline Alerts in 3.1, so sla arguments and sla_miss_callback carried over from 2.x no longer alert anyone — the failure is silent. Migrate each SLA to a deadline alert…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-not-in-null-returns-no-rows/",
+      "section": "errors",
+      "title": "SQL NOT IN Returns No Rows When NULL Is Present — Fix",
+      "summary": "One NULL in a NOT IN subquery makes every non-matching comparison UNKNOWN instead of TRUE, and WHERE discards UNKNOWN rows, so the anti-join silently returns nothing. Rewrite it as NOT EXISTS, which tests for a matching…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-join-fanout-inflates-sum/",
+      "section": "errors",
+      "title": "SQL JOIN Fanout: SUM Inflated After One-to-Many Join — Fix",
+      "summary": "Joining a table to a one-to-many child repeats the parent row once per child, so SUM over a parent measure counts it multiple times. Aggregate each side to the join grain before joining, or measure only columns from the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-left-join-where-becomes-inner-join/",
+      "section": "errors",
+      "title": "SQL LEFT JOIN Becomes INNER JOIN From WHERE Filter — Fix",
+      "summary": "A WHERE predicate on the right table rejects the NULL-extended rows a LEFT JOIN produces for unmatched left rows, silently converting it to an inner join. Move right-table conditions into the ON clause to keep unmatched…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-ambiguous-column-name/",
+      "section": "errors",
+      "title": "SQL Ambiguous Column Name After a Join — Fix",
+      "summary": "Two tables in the FROM clause expose a column with the same name and the reference is unqualified, so the engine refuses to guess which one is meant. Qualify every shared column with its table alias in SELECT, WHERE,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-column-must-appear-in-group-by/",
+      "section": "errors",
+      "title": "SQL Column Must Appear in GROUP BY Clause — Fix",
+      "summary": "A grouped query can only select grouping keys and aggregates, because a bare column has many values inside one group and the engine will not pick one arbitrarily. Add the column to GROUP BY, wrap it in an aggregate such…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-division-by-zero/",
+      "section": "errors",
+      "title": "SQL Division by Zero: NULLIF, SAFE_DIVIDE and DIV0 — Fix",
+      "summary": "A denominator evaluated to zero for at least one row, and most engines abort the whole query. Guard the denominator with NULLIF(denominator, 0) for a portable NULL result, or use the dialect form: SAFE_DIVIDE in…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-integer-division-returns-zero/",
+      "section": "errors",
+      "title": "SQL Integer Division Returns 0: Percentage Shows 0% — Fix",
+      "summary": "In PostgreSQL, SQLite, SQL Server and Redshift, dividing one integer by another truncates toward zero, so any proper fraction becomes 0. Cast one side to numeric or multiply by 100.0 before dividing. Snowflake,…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-scalar-subquery-more-than-one-row/",
+      "section": "errors",
+      "title": "Scalar Subquery Returns More Than One Row — Fix",
+      "summary": "A scalar subquery is a subquery used as a single value, so it may return zero rows (NULL) or one row, never two. The usual cause is a lookup key that stopped being unique — duplicate or versioned rows in the lookup…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-window-function-not-allowed-in-where/",
+      "section": "errors",
+      "title": "Window Functions Are Not Allowed in WHERE — Fix",
+      "summary": "WHERE filters rows before window functions are computed, so a condition on ROW_NUMBER, RANK, or LAG cannot live in WHERE. Compute the window value in a CTE or subquery and filter on its alias in the outer query, or use…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-invalid-identifier-unrecognized-name/",
+      "section": "errors",
+      "title": "Invalid Identifier / Unrecognized Name in SQL — Fix",
+      "summary": "The engine cannot resolve a column name in the current scope: a typo, a renamed upstream column, a quoted-case mismatch, or a SELECT alias referenced where aliases are not visible. Read the identifier in the message…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-cast-fails-bad-value/",
+      "section": "errors",
+      "title": "SQL Cast Fails on Dirty Data — Bad Value Fix",
+      "summary": "One value in the column cannot be read as the target type, and a plain CAST fails the whole query on that row. Profile the failing shapes first, clean the presentation formats that are safe to clean, then safe-cast with…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-count-column-avg-null-denominator/",
+      "section": "errors",
+      "title": "COUNT(column) and AVG Skip NULLs — Wrong Denominator",
+      "summary": "COUNT(*) counts rows, COUNT(column) counts non-NULL values, and AVG divides by the number of non-NULL values — silently. When NULL means zero, missing, or not-yet-measured, each choice gives a different answer. State…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-not-equal-drops-null-rows/",
+      "section": "errors",
+      "title": "SQL <> Filter Drops NULL Rows — IS DISTINCT FROM Fix",
+      "summary": "A comparison with NULL yields UNKNOWN, and WHERE keeps only TRUE rows, so status <> 'shipped' silently drops rows whose status is NULL, and status = NULL matches nothing anywhere. Use IS NULL to find missing values, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/sql-between-timestamp-misses-last-day/",
+      "section": "errors",
+      "title": "BETWEEN on Timestamps Misses the Last Day — Fix",
+      "summary": "BETWEEN is inclusive at both ends, but a date literal such as '2026-12-31' means midnight at the start of that day, so created_at BETWEEN '2026-12-01' AND '2026-12-31' keeps only the first instant of 31 December. Use a…",
       "author": "Sainath Reddy"
     },
     {
@@ -21604,6 +21814,62 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/reference/sql-date-time-functions-cross-dialect-reference/",
+      "section": "reference",
+      "title": "SQL Date and Time Functions Cross-Dialect Reference: Trunc, Add, Diff, Week Start",
+      "summary": "DATE_TRUNC takes the unit first in Snowflake, Postgres and DuckDB — DATE_TRUNC('month', ts) — but value first in BigQuery: DATE_TRUNC(d, MONTH). Addition is DATEADD in Snowflake, DATE_ADD with INTERVAL in BigQuery, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-string-functions-cross-dialect-reference/",
+      "section": "reference",
+      "title": "SQL String Functions Cross-Dialect Reference: Split, Substring, Concat, Position",
+      "summary": "SPLIT_PART extracts one field in Snowflake, Postgres and DuckDB, while BigQuery SPLIT returns an ARRAY read with OFFSET or SAFE_OFFSET. CONCAT skips NULL arguments in Postgres and DuckDB but returns NULL in Snowflake…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-cast-try-cast-date-parse-reference/",
+      "section": "reference",
+      "title": "SQL Cast and Date Parse Reference: TRY_CAST, SAFE_CAST, Format Tokens",
+      "summary": "CAST fails the whole query on one bad value in every dialect. The forgiving forms differ: TRY_CAST in Snowflake and DuckDB, SAFE_CAST in BigQuery, and no built-in equivalent in Postgres, where pg_input_is_valid…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-numeric-division-rounding-reference/",
+      "section": "reference",
+      "title": "SQL Numeric Reference: Integer Division, Safe Divide, Rounding, Modulo Sign",
+      "summary": "5/2 is 2 in Postgres, where integer division truncates, but 2.5 in Snowflake, BigQuery and DuckDB; DuckDB spells truncating division //. Division by zero errors in Postgres and Snowflake, returns NULL through BigQuery…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-conditional-null-functions-reference/",
+      "section": "reference",
+      "title": "SQL Conditional and NULL Functions Reference: CASE, COALESCE, IFF, GREATEST",
+      "summary": "CASE, COALESCE and NULLIF work in Snowflake, BigQuery, Postgres and DuckDB with the same meaning. The two-way shortcut is IFF in Snowflake and IF in BigQuery and DuckDB; Postgres has neither. GREATEST and LEAST return…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-aggregate-functions-cross-dialect-reference/",
+      "section": "reference",
+      "title": "SQL Aggregate Functions Cross-Dialect Reference: FILTER, COUNT_IF, STRING_AGG",
+      "summary": "Conditional aggregation is FILTER (WHERE ...) in Postgres and DuckDB, COUNT_IF in Snowflake and COUNTIF in BigQuery, with SUM(CASE WHEN ...) portable everywhere. String rollups are LISTAGG in Snowflake and STRING_AGG in…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-json-semi-structured-cross-dialect-reference/",
+      "section": "reference",
+      "title": "SQL JSON Reference: VARIANT, JSON_VALUE, JSONB Operators, Flatten and Unnest",
+      "summary": "Snowflake stores JSON in VARIANT and reads it with colon paths cast at the leaf: payload:customer.name::STRING. BigQuery uses a JSON type with JSON_VALUE for scalars and JSON_QUERY for fragments. Postgres jsonb uses ->…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/sql-logical-execution-order-reference/",
+      "section": "reference",
+      "title": "SQL Logical Execution Order Reference: FROM, WHERE, GROUP BY, Window, QUALIFY",
+      "summary": "A query executes logically as FROM and JOIN, then WHERE, GROUP BY, HAVING, window functions, QUALIFY where supported, SELECT, DISTINCT, ORDER BY and LIMIT — regardless of written order. That sequence explains why…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/reference/snowflake-window-functions-reference/",
       "section": "reference",
       "title": "Snowflake Window Functions Reference: ROW_NUMBER, RANK, LAG, LEAD and QUALIFY",
@@ -21923,6 +22189,27 @@
       "section": "glossary",
       "title": "dbt Semantic Model",
       "summary": "A dbt semantic model is YAML metadata attached to a dbt model that declares entities, dimensions, a default time dimension, and simple metrics, so MetricFlow can generate correct joins and aggregations for Semantic…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/asof-join/",
+      "section": "glossary",
+      "title": "ASOF Join in SQL",
+      "summary": "An ASOF join matches each left row to the nearest right row at or before its timestamp, within equal keys such as a symbol or account. It attaches the price, rate or state in force at event time when timestamps do not…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/hyperloglog/",
+      "section": "glossary",
+      "title": "HyperLogLog",
+      "summary": "HyperLogLog is a probabilistic sketch that estimates the number of distinct values in a stream using a few kilobytes of memory, with a typical error around one to two percent. Warehouses expose it through approximate…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/grouping-sets/",
+      "section": "glossary",
+      "title": "Grouping Sets in SQL",
+      "summary": "Grouping sets extend GROUP BY so one query returns aggregates at several levels at once, such as detail rows, per-region subtotals and a grand total. ROLLUP and CUBE are shorthand forms, and GROUPING() identifies which…",
       "author": "Sainath Reddy"
     },
     {
@@ -23235,6 +23522,27 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/glossary/qualify/",
+      "section": "glossary",
+      "title": "QUALIFY Clause in SQL",
+      "summary": "QUALIFY is a SELECT clause that filters rows on the result of a window function, such as keeping only the latest row per key with ROW_NUMBER() = 1, without wrapping the query in a subquery or CTE. Snowflake, BigQuery…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/sargable/",
+      "section": "glossary",
+      "title": "Sargable Predicate",
+      "summary": "A sargable predicate is a filter written so the engine can use an index, partition pruning or clustering metadata to locate matching rows directly, instead of evaluating a function or cast on every row. The name comes…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/lateral-join/",
+      "section": "glossary",
+      "title": "LATERAL Join in SQL",
+      "summary": "A LATERAL join lets a subquery or table function in FROM reference columns from tables listed before it, so the subquery is evaluated per left row. It powers top-N-per-group lookups, per-row function calls and array or…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/glossary/dbt/",
       "section": "glossary",
       "title": "dbt (Data Build Tool)",
@@ -23309,6 +23617,13 @@
       "section": "glossary",
       "title": "dbt Microbatch",
       "summary": "dbt microbatch is an incremental strategy, available since dbt v1.9, that splits a time-series model into event_time batches such as hours or days, runs one query per batch, filters upstream inputs automatically, and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/anti-join/",
+      "section": "glossary",
+      "title": "Anti-Join in SQL",
+      "summary": "An anti-join returns rows from the left table that have no matching row in the right table, answering questions such as which customers never ordered or which source keys are missing from a target. NOT EXISTS is the…",
       "author": "Sainath Reddy"
     },
     {
@@ -23603,6 +23918,13 @@
       "section": "compare",
       "title": "Legacy YAML vs Latest YAML",
       "summary": "The legacy Semantic Layer YAML spec defines standalone semantic_models: with measures and type_params; the latest spec embeds semantic_model: inside each model, replaces measures with type: simple metrics, and promotes…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/count-distinct-vs-approx-count-distinct/",
+      "section": "compare",
+      "title": "Exact count vs Approx count",
+      "summary": "COUNT(DISTINCT user_id) remembers every distinct value, directly or through hashing and shuffling, so cost grows with cardinality and large groups can spill or fail. APPROX_COUNT_DISTINCT feeds values into a HyperLogLog…",
       "author": "Sainath Reddy"
     },
     {
@@ -24268,6 +24590,20 @@
       "section": "compare",
       "title": "Slim CI vs dbt State",
       "summary": "Slim CI and dbt State both reduce warehouse compute, but they decide different things. Slim CI compares a branch against a production manifest, selects modified nodes and their children with state:modified+, and defers…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/qualify-vs-subquery-vs-distinct-on/",
+      "section": "compare",
+      "title": "QUALIFY vs Ranked subquery",
+      "summary": "Latest row per key looks like one problem and hides three different contracts. QUALIFY filters a window result in the same SELECT, so the ranking expression and its filter stay adjacent and no helper column leaks into…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/in-vs-exists-vs-join-anti-semi/",
+      "section": "compare",
+      "title": "IN / EXISTS vs JOIN",
+      "summary": "Semi-join and anti-join questions ask about presence, not about combining rows: customers who have ordered, orders with no matching customer, products never sold. IN and EXISTS express presence directly and never…",
       "author": "Sainath Reddy"
     },
     {
@@ -26205,8 +26541,8 @@
     {
       "url": "https://dataengineerhub.blog/cheatsheets/sql-interview-questions/",
       "section": "cheatsheets",
-      "title": "11 SQL Interview Questions for Data Engineers",
-      "summary": "Master the most frequently asked SQL interview questions with detailed answers. Covers joins, window functions, CTEs, query optimization, and real-world data scenarios.",
+      "title": "SQL Interview Questions for Data Engineers",
+      "summary": "SQL interview patterns for data engineers: joins and anti-joins, window functions, NULL logic, CTEs, deduplication, MERGE upserts, and gap-and-island problems, with the follow-ups interviewers actually ask.",
       "author": "Sainath Reddy"
     },
     {
@@ -26718,6 +27054,20 @@
       "section": "cheatsheets",
       "title": "Airflow Stuck Task Triage Cheat Sheet",
       "summary": "Airflow stuck-task triage by state: queued, scheduled, deferred, up_for_reschedule, and running checks with first actions for Airflow 3.4.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/sql-debugging-checklist/",
+      "section": "cheatsheets",
+      "title": "SQL Debugging Checklist Cheat Sheet",
+      "summary": "A silent-wrong-answer checklist for SQL: grain, join fan-out, NULL traps, ties, denominators, date boundaries, casts, and row-count reconciliation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/sql-cross-dialect-function-translator/",
+      "section": "cheatsheets",
+      "title": "SQL Cross-Dialect Function Translator",
+      "summary": "One-page equivalents across Snowflake, BigQuery, PostgreSQL, and DuckDB: dates, strings, conditionals, safe casts, aggregates, regex, and JSON.",
       "author": "Sainath Reddy"
     },
     {
