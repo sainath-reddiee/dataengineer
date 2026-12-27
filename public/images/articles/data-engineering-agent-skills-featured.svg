@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<title>One portable SKILL.md file used by Claude Code, Cursor and Codex across Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS work.</title>
+<defs>
+<marker id="arrow" markerWidth="24" markerHeight="24" refX="19" refY="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L24 12 L0 24 Z" fill="#B44A22"/></marker>
+</defs>
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1130" cy="40" r="130" fill="#E8D5B5" opacity="0.32"/>
+<circle cx="60" cy="600" r="110" fill="#E8D5B5" opacity="0.28"/>
+
+<!-- Work-area chips -->
+<g font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#2B2118" text-anchor="middle">
+<rect x="78" y="48" width="200" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="178" y="89">Snowflake</text>
+<rect x="296" y="48" width="100" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="346" y="89">dbt</text>
+<rect x="414" y="48" width="160" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="494" y="89">Airflow</text>
+<rect x="592" y="48" width="100" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="642" y="89">SQL</text>
+<rect x="710" y="48" width="132" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="776" y="89">Spark</text>
+<rect x="860" y="48" width="132" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="926" y="89">Kafka</text>
+<rect x="1010" y="48" width="112" height="60" rx="30" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/><text x="1066" y="89">AWS</text>
+</g>
+
+<!-- Centre SKILL.md card (shadow offset, folded corner) -->
+<rect x="402" y="162" width="420" height="232" rx="20" fill="#E8D5B5"/>
+<path d="M390 150 H740 L810 220 V362 Q810 382 790 382 H410 Q390 382 390 362 Z" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/>
+<path d="M740 150 V220 H810 Z" fill="#FBF3E4" stroke="#E8D5B5" stroke-width="2"/>
+<text x="600" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#2B2118">SKILL.md</text>
+<line x1="470" y1="292" x2="730" y2="292" stroke="#B44A22" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="338" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#B44A22">60 skills · one portable file</text>
+
+<!-- Arrows fanning out to the three agents -->
+<path d="M495 392 C420 425 320 440 235 458" fill="none" stroke="#B44A22" stroke-width="6" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M600 392 V458" fill="none" stroke="#B44A22" stroke-width="6" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M705 392 C780 425 880 440 965 458" fill="none" stroke="#B44A22" stroke-width="6" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+<!-- Agent boxes: plain labels, no vendor logos -->
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<rect x="60" y="468" width="320" height="104" rx="18" fill="#2B2118"/>
+<text x="220" y="534" font-size="40" font-weight="700" fill="#FFFDF7">Claude Code</text>
+<rect x="440" y="468" width="320" height="104" rx="18" fill="#B44A22"/>
+<text x="600" y="534" font-size="40" font-weight="700" fill="#FFFDF7">Cursor</text>
+<rect x="820" y="468" width="320" height="104" rx="18" fill="#2B2118"/>
+<text x="980" y="534" font-size="40" font-weight="700" fill="#FFFDF7">Codex</text>
+</g>
+</svg>

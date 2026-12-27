@@ -1,6 +1,43 @@
 {
   "frontPagePosts": [
     {
+      "slug": "data-engineering-agent-skills",
+      "title": "I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet",
+      "excerpt": "60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.",
+      "date": "2026-12-27T12:00:00",
+      "category": "AI",
+      "tags": [
+        {
+          "slug": "data-engineering-2",
+          "name": "Data Engineering"
+        },
+        {
+          "slug": "ai-agents",
+          "name": "AI agents"
+        },
+        {
+          "slug": "ai-coding",
+          "name": "AI coding"
+        },
+        {
+          "slug": "snowflake",
+          "name": "snowflake"
+        },
+        {
+          "slug": "dbt",
+          "name": "dbt"
+        },
+        {
+          "slug": "airflow",
+          "name": "airflow"
+        }
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-featured.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "9 min read"
+    },
+    {
       "slug": "data-stack-weekly-2-inventory-is-not-authority",
       "title": "Data Stack Weekly #2: Inventory Is Not Authority",
       "excerpt": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.",
@@ -440,42 +477,9 @@
       "imageAlt": "Diagram of the three Vs of big data as three overlapping circles labelled volume, velocity and variety, with a note that each V is a design pressure rather than a badge of honour.",
       "author": "Sainath Reddy",
       "readTime": "8 min read"
-    },
-    {
-      "slug": "sql-query-engine-how-it-works",
-      "title": "How a SQL Query Engine Works, From Text to Result",
-      "excerpt": "Inside a SQL query engine: parsing, binding, optimisation, execution, storage access and result delivery — with what Snowflake-style columnar engines do differently and how to read a query profile.",
-      "date": "2026-12-20T14:38:00",
-      "category": "Snowflake",
-      "tags": [
-        {
-          "slug": "sql",
-          "name": "sql"
-        },
-        {
-          "slug": "query-engine",
-          "name": "query engine"
-        },
-        {
-          "slug": "snowflake",
-          "name": "snowflake"
-        },
-        {
-          "slug": "query-optimisation",
-          "name": "query optimisation"
-        },
-        {
-          "slug": "columnar-storage",
-          "name": "columnar storage"
-        }
-      ],
-      "image": "https://dataengineerhub.blog/images/articles/sql-query-engine-how-it-works-hero.svg",
-      "imageAlt": "Flow diagram of a SQL query engine: parse the SQL, optimise the plan, execute operators, and return rows.",
-      "author": "Sainath Reddy",
-      "readTime": "10 min read"
     }
   ],
-  "generatedAt": "2026-12-27T09:25:56.916Z",
+  "generatedAt": "2026-12-27T17:55:54.234Z",
   "articles": 314,
   "reference": {
     "concepts": 101,

@@ -745,6 +745,10 @@ const seoOverrides = {
   'dbt-unit-test-join-leading-zero-lost-identifier': {
     title: 'dbt Unit Test vs Data Test: The Leading-Zero Join That Passed Every Total',
     description: 'A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while row, parcel and carton totals all pass. A dbt unit test with given/expect rows catches the assignment; a totals test cannot.'
+  },
+  'data-engineering-agent-skills': {
+    title: '60 Data Engineering Agent Skills for Snowflake, dbt & Airflow | DataEngineer Hub',
+    description: '60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.'
   }
 };
 

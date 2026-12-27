@@ -3,11 +3,11 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/tag/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/ai/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/airflow/</loc>
@@ -31,11 +31,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/dbt/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/developer-productivity/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/gcp/</loc>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/snowflake/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/category/sql/</loc>
@@ -63,15 +63,15 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ai/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/ai-coding/</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/airflow/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/analytics-engineering/</loc>
@@ -139,7 +139,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-stack-weekly/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-engineering/</loc>
@@ -151,7 +151,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/data-warehouse/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/databricks/</loc>
@@ -159,7 +159,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/dbt/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/dcm/</loc>
@@ -327,7 +327,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/snowflake/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tag/snowflake-streams/</loc>

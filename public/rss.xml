@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 09:26:12 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 17:56:11 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,17 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>I Built 60 Data Engineering Skills for AI Coding Agents — Here&#39;s Why, and What They Don&#39;t Do Yet</title>
+      <link>https://dataengineerhub.blog/articles/data-engineering-agent-skills/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineering-agent-skills/</guid>
+      <description>60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.</description>
+      <pubDate>Sun, 27 Dec 2026 06:30:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>AI</category>
+      <category>Developer Productivity</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-featured.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>Data Stack Weekly #2: Inventory Is Not Authority</title>
       <link>https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/</link>
@@ -3028,10 +3039,10 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Designer_11zon.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026</title>
+      <title>Snowflake Cost Optimization: 12 Proven Techniques (2026)</title>
       <link>https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</guid>
-      <description>Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments…</description>
+      <description>Snowflake cost optimization techniques that hold up in production: warehouse tuning, query optimization and storage strategies, with SQL examples and a measure-first method for finding your real cost drivers.</description>
       <pubDate>Fri, 02 Jan 2026 16:54:35 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
@@ -3083,7 +3094,7 @@
       <title>Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass</title>
       <link>https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/</guid>
-      <description>Prepare for the Snowflake GES-C01 exam with realistic practice questions. Master Snowflake Cortex, LLMs, and RAG pipelines to get certified in 2025.</description>
+      <description>A study guide for Snowflake’s SnowPro Specialty: Generative AI certification — what the exam tests, a domain-by-domain study map, original scenario questions and a four-week plan. Exam versions move, so confirm the current code and guide on Snowflake’s official certification page when you register.</description>
       <pubDate>Fri, 26 Dec 2025 16:35:31 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>

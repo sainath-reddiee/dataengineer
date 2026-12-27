@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<title>60 data engineering agent skills: portable SKILL.md files with guardrails, exact commands and verification for Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS.</title>
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="90" cy="80" r="150" fill="#E8D5B5" opacity="0.30"/>
+<circle cx="1140" cy="580" r="170" fill="#E8D5B5" opacity="0.26"/>
+<!-- Left: large typographic count -->
+<text x="84" y="168" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" letter-spacing="6" fill="#B44A22">DATA ENGINEERING</text>
+<text x="76" y="400" font-family="Arial, Helvetica, sans-serif" font-size="300" font-weight="800" fill="#2B2118">60</text>
+<text x="88" y="478" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="800" fill="#2B2118">agent skills</text>
+<line x1="88" y1="508" x2="430" y2="508" stroke="#B44A22" stroke-width="6" stroke-linecap="round"/>
+<text x="88" y="556" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#B44A22">Free · MIT · one command</text>
+<!-- Right: stacked SKILL.md cards, different layout from featured -->
+<g transform="rotate(4 880 300)">
+<rect x="620" y="128" width="470" height="360" rx="22" fill="#E8D5B5"/>
+</g>
+<g transform="rotate(-3 880 300)">
+<rect x="612" y="118" width="470" height="360" rx="22" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/>
+<rect x="612" y="118" width="470" height="74" rx="22" fill="#2B2118"/>
+<circle cx="656" cy="155" r="11" fill="#B44A22"/>
+<circle cx="692" cy="155" r="11" fill="#E8D5B5"/>
+<circle cx="728" cy="155" r="11" fill="#FFFDF7"/>
+<text x="1052" y="168" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#FFFDF7">SKILL.md</text>
+<g font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#2B2118">
+<text x="656" y="258">✓ Guardrails first</text>
+<text x="656" y="318">✓ Exact commands</text>
+<text x="656" y="378">✓ Decision tables</text>
+<text x="656" y="438">✓ Verify before done</text>
+</g>
+</g>
+<!-- Bottom-right stack strip -->
+<g font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#FFFDF7" text-anchor="middle">
+<rect x="612" y="520" width="470" height="56" rx="28" fill="#B44A22"/>
+<text x="847" y="557" textLength="428" lengthAdjust="spacingAndGlyphs">Snowflake · dbt · Airflow · SQL · Spark · Kafka · AWS</text>
+</g>
+</svg>

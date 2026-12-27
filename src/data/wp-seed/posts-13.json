@@ -2,6 +2,114 @@
  "fetchedAt": "2026-12-23T00:00:00.000Z",
  "posts": [
   {
+   "id": 900403,
+   "date": "2026-12-27T12:00:00",
+   "date_gmt": "2026-12-27T12:00:00",
+   "modified": "2026-12-27T12:00:00",
+   "modified_gmt": "2026-12-27T12:00:00",
+   "slug": "data-engineering-agent-skills",
+   "status": "publish",
+   "type": "post",
+   "seed_only": true,
+   "link": "https://dataengineerhub.blog/articles/data-engineering-agent-skills/",
+   "title": {
+    "rendered": "I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet"
+   },
+   "content": {
+    "rendered": "<p class=\"tldr\"><strong>TL;DR:</strong> I have published 60 data engineering agent skills — portable <code>SKILL.md</code> files your AI coding agent loads when the task matches — covering Snowflake, dbt, Airflow, SQL, data modelling, data quality, Spark, Kafka, AWS, migration, career prep, GenAI and SEO. They are free and MIT-licensed, they install in one command, and each one carries guardrails, exact commands, decision tables and a verification step. They are authored and install-tested; they have not yet been executed against a live Snowflake, dbt or Airflow environment, and the article below is explicit about what that means.</p>\n<h2>Why I built these instead of using a general skills catalog</h2>\n<p>If you have browsed the general agent-skills catalogs lately, you will have seen the numbers: thousands of skills, one catalog claiming 3,485. Open a few and a pattern shows up quickly. A large share are templated or imported — the same skeleton with the nouns swapped, generic advice an experienced engineer would skim past, and very little that tells the agent what <em>not</em> to do. That is fine for breadth. It is not what you want when the agent is about to touch a production warehouse.</p>\n<p>Data engineering fails in specific, repeatable ways. A <code>MERGE</code> duplicates rows because the source was not deduplicated first. A backfill replays intervals that were never idempotent. An incremental dbt model quietly drops late-arriving data. A warehouse bill doubles and nobody can attribute the credits. These are not problems a general-purpose prompt solves, because the fix is procedural: check this first, run this exact query, compare these two numbers, stop if they disagree.</p>\n<p>So the bet here is deliberately narrow: data engineering only, at production depth, sitting beside the two things I already maintain — the <a href=\"https://stackpile.dev\">105 data engineering tools on Stackpile</a> that do calculations in your browser, and the guides and <a href=\"https://dataengineerhub.blog/articles/\">articles here on DataEngineer Hub</a>. Tools compute. Guides explain. Skills make the agent follow the procedure in your repo, in the right order, with the brakes on. Of the 60 skills, 36 link out to a verified guide on this site, so when the agent finishes a task you can read the reasoning behind the steps it took, not just the diff.</p>\n<h2>What a skill actually is</h2>\n<p>A skill is a plain Markdown file named <code>SKILL.md</code> with a short description at the top. Your agent reads the descriptions, and when your request matches one — \"audit our Snowflake spend\", \"this dbt model needs to go incremental\", \"backfill last week's partitions\" — it loads that file and follows it. No plugin to trust, no binary, nothing running on a server of mine. You can read every line before you install it, which for anything that will suggest commands against your warehouse is exactly how it should be.</p>\n<p>These are Muse-first, because that is where I work, but the format is portable: the same files work in Claude Code, Cursor and Codex. Write once, use in whichever agent your team has standardised on — or keep them in the repo so the next engineer inherits the same procedures instead of re-prompting from scratch.</p>\n<p>Every skill follows the same anatomy, because consistency is what makes an agent predictable:</p>\n<ul>\n<li><strong>When to use it, and when not to.</strong> Each skill names its neighbours. The cost-audit skill explicitly sends single-slow-query problems to the query-optimisation skill, so the agent does not run a full spend audit to answer a tuning question.</li>\n<li><strong>Required inputs.</strong> What the agent must ask for or confirm before touching anything — the audit window, the credit price you actually pay, the grain of the table.</li>\n<li><strong>Guardrails.</strong> Read-only first, non-production first, no credentials pasted into prompts, no destructive change without explicit owner approval. This section is not decoration; it is the difference between an assistant and an incident.</li>\n<li><strong>Exact commands.</strong> Real SQL and CLI, not \"consider checking warehouse usage\". If the step says rank warehouses by credits, the query is right there.</li>\n<li><strong>Decision tables.</strong> Merge versus delete-plus-insert, poke versus reschedule versus deferrable sensors, timestamp versus check strategy for snapshots — the trade-off laid out so the agent picks with reasons you can review.</li>\n<li><strong>Verification.</strong> The skill is not done when the command runs. It is done when counts reconcile, parity checks pass, freshness is inside the threshold, or the numbers add up. Several skills end with eval prompts you can use to test whether the agent actually followed the procedure.</li>\n</ul>\n<figure><img src=\"https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-inline.svg\" alt=\"Diagram: your task triggers a skill, which applies guardrails and exact commands, then verification checks parity, counts and freshness before the work is called done; a failed check loops back to fix, not ship\" width=\"1200\" height=\"630\" loading=\"lazy\" /><figcaption>How a skill runs: task, trigger, guardrails with exact commands, then verification before \"done\" — Stackpile computes, DataEngineer Hub explains, skills make the agent follow the procedure.</figcaption></figure>\n<h2>What's inside the 60</h2>\n<p>The coverage follows the stack I work in and the questions readers actually bring to this site. Snowflake gets the deepest treatment — cost audit, warehouse sizing, query optimisation, <code>COPY INTO</code> ingestion, <code>MERGE</code> upserts, Streams and Tasks CDC, RBAC least privilege, Time Travel recovery, account-usage reporting and Cortex AI pipelines. dbt is covered end to end: model creation, incremental models, snapshots for SCD Type 2, sources and freshness, tests and contracts, macros and Jinja, Slim CI, lineage impact, legacy SQL migration and debugging errors. Airflow covers DAG design, scheduling and data intervals, backfills and replays, failure triage, retries and SLAs, sensors and dependencies, connections hygiene, dbt orchestration and DAG validation review.</p>\n<p>Around that core: SQL query review and dialect migration; star-schema modelling and SCD2 dimensional modelling; data quality with SodaCL, data contracts and schema evolution, anomaly detection, reconciliation and lineage blast radius; Spark job design and performance tuning; Kafka topic design and consumer-lag triage, Debezium CDC, schema-registry evolution and streaming watermarks; AWS Glue and S3 lakehouse ingestion, Iceberg table maintenance; warehouse migration parity and ETL-to-ELT modernisation; PII masking and governance; incident postmortems; cost benchmarking; GenAI skills for RAG over data docs and text-to-SQL evaluation; career skills for SQL interview drills, system-design prep and turning projects into honest resume stories; and one SEO skill for auditing Search Console indexing on a data engineering site, because that is a problem I have had to solve here. You can browse the full set, grouped by category, at <a href=\"https://stackpile.dev/skills\">stackpile.dev/skills</a>.</p>\n<h2>Start with these ten</h2>\n<p>Sixty is a lot to evaluate. These ten are the ones I would install first — they cover the highest-frequency, highest-regret tasks across the main categories, and each one shows the guardrails-plus-verification pattern at its clearest.</p>\n<table>\n<thead><tr><th>Skill</th><th>Use it when</th></tr></thead>\n<tbody>\n<tr><td><a href=\"https://stackpile.dev/skills/snowflake-cost-audit/\">snowflake-cost-audit</a></td><td>Credits spike or finance asks who drove the bill; attributes spend by warehouse, user and query before anyone resizes anything</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/dbt-incremental-models/\">dbt-incremental-models</a></td><td>Converting a model to incremental, choosing merge vs delete+insert, or fixing duplicate incremental rows</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/airflow-backfill-replay/\">airflow-backfill-replay</a></td><td>Replaying historical intervals after an outage or logic fix, with idempotency proven before the run, not assumed</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/snowflake-merge-upsert/\">snowflake-merge-upsert</a></td><td>Merging staging into a target without duplicate-match errors or silently duplicated rows</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/dbt-snapshots-scd2/\">dbt-snapshots-scd2</a></td><td>Building SCD Type 2 history: timestamp vs check strategy, hard deletes, querying current vs historical rows</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/airflow-failure-triage/\">airflow-failure-triage</a></td><td>A DAG run has failed, stalled or missed its SLA and you need the first real error, not the last log line</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/data-quality-sodacl/\">data-quality-sodacl</a></td><td>Adding freshness, completeness and validity checks that fail loudly and route to an owner</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/sql-query-review/\">sql-query-review</a></td><td>Reviewing SQL for grain, joins, NULL handling and cost before merge — the universal one</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/spark-performance-tuning/\">spark-performance-tuning</a></td><td>A PySpark job is slow, OOMing or skewed and you want evidence from the Spark UI before changing configs</td></tr>\n<tr><td><a href=\"https://stackpile.dev/skills/warehouse-migration-parity/\">warehouse-migration-parity</a></td><td>Signing off a migration cutover with row counts, checksums and aggregates, not optimism</td></tr>\n</tbody>\n</table>\n<h2>Install</h2>\n<p>One command installs the set:</p>\n<pre><code>npx skills add sainath-reddiee/data-engineering-skills</code></pre>\n<p>The source is on GitHub at <a href=\"https://github.com/sainath-reddiee/data-engineering-skills\">github.com/sainath-reddiee/data-engineering-skills</a>, MIT-licensed, so you can fork it, trim it to the five skills your team needs, or adapt the guardrails to your own change process. Browse before you install at <a href=\"https://stackpile.dev/skills\">stackpile.dev/skills</a> — each skill page shows what it does and when it triggers.</p>\n<p>A sensible first run: pick one low-risk, read-only skill — the cost audit or the SQL review — point your agent at a real but non-critical task, and read the transcript against the skill file. Did it ask for the inputs? Did it stay read-only? Did it verify before declaring done? That ten-minute check tells you more than any announcement post, including this one.</p>\n<h2>The honest limits</h2>\n<p>Here is what I am not claiming. These skills are authored from production practice and install-tested — all 60 install cleanly — but they have <strong>not</strong> been executed end to end against a live Snowflake account, a real dbt project or a running Airflow deployment. The SQL is written to be correct and the procedures are the ones I would follow, but until each skill has been run against real systems, with real permissions, real data volumes and real failure modes, treat them the way you would treat a very good runbook written by someone who has not yet run it on <em>your</em> stack: follow it, verify each step, and keep the guardrails on. That live-execution pass is the next phase of work, and I would rather say so plainly now than let \"60 skills\" imply a level of testing that has not happened.</p>\n<p>Two more limits worth naming. First, a skill makes an agent follow a procedure; it does not give the agent judgement about your business. If the grain of your fact table is wrong, the modelling skill will help you build the wrong table very consistently. Second, coverage is uneven by design — Snowflake, dbt and Airflow are deep because that is my production stack; Spark, Kafka and AWS are solid but written from a step further away, and I have kept the voice in those skills accordingly rather than pretending otherwise.</p>\n<h2>Where this fits, and what I want from you</h2>\n<p>DataEngineer Hub has always been the reading layer: <a href=\"https://dataengineerhub.blog/articles/\">articles</a> for the deep dives, the <a href=\"https://dataengineerhub.blog/weekly/\">Weekly</a> for what changed and why it matters, guides and concepts for the reasoning. Stackpile is the doing layer in the browser. These skills are the third layer — the procedure, inside your repo, where the agent works. If you already read here, the skills should feel familiar: explained the way things behave on a real pipeline, not in vendor documentation.</p>\n<p>What I need now is usage, not applause. Install them, run one against a real task, and tell me where it broke, where it asked a dumb question, where a command needed a flag I did not include. Open an issue on the <a href=\"https://github.com/sainath-reddiee/data-engineering-skills\">GitHub repo</a> or reply wherever you found this post. The skills that survive contact with other people's pipelines are the ones worth keeping, and I would rather fix ten real failures than add ten more skills. If you want the follow-up when the live-execution results land, the newsletter signup on this site is the one place I will announce it.</p>"
+   },
+   "excerpt": {
+    "rendered": "<p>60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.</p>"
+   },
+   "author": 1,
+   "featured_media": 0,
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-featured.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-featured.svg",
+   "categories": [
+    100,
+    84
+   ],
+   "tags": [
+    130,
+    1092,
+    88,
+    31,
+    47,
+    46
+   ],
+   "_embedded": {
+    "author": [
+     {
+      "id": 1,
+      "name": "Sainath Reddy",
+      "slug": "sainath-reddy",
+      "description": "",
+      "avatar_urls": {}
+     }
+    ],
+    "wp:featuredmedia": [
+     {
+      "id": 0,
+      "source_url": "https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-featured.svg"
+     }
+    ],
+    "wp:term": [
+     [
+      {
+       "id": 100,
+       "name": "AI",
+       "slug": "ai",
+       "taxonomy": "category"
+      },
+      {
+       "id": 84,
+       "name": "Developer Productivity",
+       "slug": "developer-productivity",
+       "taxonomy": "category"
+      }
+     ],
+     [
+      {
+       "id": 130,
+       "name": "Data Engineering",
+       "slug": "data-engineering-2",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1092,
+       "name": "AI agents",
+       "slug": "ai-agents",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 88,
+       "name": "AI coding",
+       "slug": "ai-coding",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 31,
+       "name": "snowflake",
+       "slug": "snowflake",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 47,
+       "name": "dbt",
+       "slug": "dbt",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 46,
+       "name": "airflow",
+       "slug": "airflow",
+       "taxonomy": "post_tag"
+      }
+     ]
+    ]
+   }
+  },
+  {
    "id": 900300,
    "date": "2026-12-23T15:50:00",
    "date_gmt": "2026-12-23T15:50:00",

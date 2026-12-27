@@ -21,5 +21,6 @@ export const HERO_OVERRIDES = {
   "snowflake-dynamic-tables-vs-dbt-incremental-models": "https://dataengineerhub.blog/images/articles/snowflake-dynamic-tables-vs-dbt-incremental-models-hero-v3.svg",
   "snowflake-query-profile-spilling-exploding-joins": "https://dataengineerhub.blog/images/articles/snowflake-query-profile-spilling-exploding-joins-hero-v3.svg",
   "snowflake-streams-offset-how-they-work": "https://dataengineerhub.blog/images/articles/snowflake-streams-offset-how-they-work-hero-v3.svg",
-  "snowflake-time-travel-fail-safe": "https://dataengineerhub.blog/images/articles/snowflake-time-travel-fail-safe-hero-v3.svg"
+  "snowflake-time-travel-fail-safe": "https://dataengineerhub.blog/images/articles/snowflake-time-travel-fail-safe-hero-v3.svg",
+  "data-engineering-agent-skills": "https://dataengineerhub.blog/images/articles/data-engineering-agent-skills-hero.svg"
 };
