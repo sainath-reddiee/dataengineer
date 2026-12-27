@@ -1475,5 +1475,269 @@
       "dbt-exposures-metrics-semantic-layer-governance",
       "snowflake-semantic-views-cortex-analyst-dbt-gold"
     ]
+  },
+  {
+    "id": "asof-join",
+    "term": "ASOF Join in SQL",
+    "slug": "asof-join",
+    "category": "analytics",
+    "shortDefinition": "An ASOF join matches each left row to the nearest right row at or before its timestamp, within equal keys such as a symbol or account. It attaches the price, rate or state in force at event time when timestamps do not align exactly.",
+    "practitionerIntro": "Trades rarely occur exactly when a quote ticks, orders rarely land on the day a price list changes, and sensor readings rarely align with calibration events. An equality join finds nothing, while a plain inequality join finds every earlier candidate and explodes the grain. The ASOF join expresses the intended lookup directly: for each event, take the most recent reference row that was already in force, and return exactly one match or an explicit non-match.",
+    "fullDefinition": "## Semantics\n\nAn ASOF join has two condition families. Equality keys scope the search, for example the same symbol, account or device. One inequality on an ordered column, usually time, defines eligibility and direction: left_time >= right_time selects the latest right row at or before the event, while the reversed direction selects the next right row after it. Each left row matches at most one right row, so the output grain equals the left grain, which is the property that makes the operation safe in pipelines.\n\n```sql\n-- Snowflake syntax\nSELECT t.trade_id, t.symbol, t.trade_ts, q.price\nFROM trades t\nASOF JOIN quotes q\n  MATCH_CONDITION (t.trade_ts >= q.quote_ts)\n  ON t.symbol = q.symbol;\n```\n\nSnowflake places the inequality in a mandatory MATCH_CONDITION clause and equality keys in ON, keeps left rows with no qualifying quote, and fills right columns with NULL. DuckDB spells the same idea inside ON and makes the outer behaviour explicit:\n\n```sql\n-- DuckDB syntax: ASOF LEFT JOIN keeps unmatched trades\nSELECT t.trade_id, t.symbol, t.trade_ts, q.price\nFROM trades t\nASOF LEFT JOIN quotes q\n  ON t.symbol = q.symbol\n AND t.trade_ts >= q.quote_ts;\n```\n\nIn DuckDB a plain ASOF JOIN is inner and drops unmatched left rows, so the LEFT keyword is a correctness choice rather than decoration. Porting between the two engines without checking no-match behaviour changes row counts silently.\n\n## Dialect support\n\n| Engine | Native ASOF | Emulation where absent |\n| --- | --- | --- |\n| Snowflake | Yes, MATCH_CONDITION syntax, unmatched left rows kept with NULLs | Not needed |\n| DuckDB | Yes, inequality in ON, ASOF LEFT JOIN for outer behaviour | Not needed |\n| PostgreSQL | No | LATERAL subquery with ORDER BY time DESC LIMIT 1, or DISTINCT ON patterns |\n| BigQuery | No | Correlated subquery, ARRAY_AGG ordered with LIMIT 1, or window ranking over candidate pairs |\n\nThe emulation matters because the naive candidate-pair approach, joining on symbol and quote_ts <= trade_ts then ranking, materialises every earlier quote per trade before discarding all but one. On dense tick data that intermediate result dwarfs both inputs. A lateral lookup with an index on symbol and time, or a native ASOF operator that sorts and merges, avoids the quadratic blow-up.\n\n## Worked example and traps\n\nConsider quotes for symbol A at 09:30 priced 10.0 and at 09:31 priced 10.5, plus a trade at 09:30:45. The backward ASOF join attaches 10.0, the quote in force. A trade at 09:29, before any quote, returns NULL price in the outer form and disappears in the inner form; downstream code must decide whether that trade is unpriceable, excluded or an error. Using strict greater-than instead of greater-or-equal changes behaviour for events exactly on a quote timestamp, which matters for end-of-day prices stamped at midnight.\n\nTies are the sharpest trap. Two right rows with the same key and timestamp but different prices have no defined winner, and Snowflake documents nondeterministic selection in that case. Reference data must be deduplicated to one row per key and effective time before the join, with a revision rule deciding which correction wins. Staleness is the second trap: ASOF happily attaches a quote from three days ago. Production queries often add a tolerance check after the join, rejecting matches older than a threshold, because the operator itself expresses nearest, not near enough.\n\nTime zones and timestamp types deserve the same care as in any temporal join. Mixing timezone-aware event times with naive reference times shifts eligibility at boundaries, and date-grained effective dates compared to timestamp events need an explicit start-of-day convention. Point-in-time correctness for machine-learning features adds a stricter rule: the matched reference row must have been knowable at event time, so late-arriving corrections with old effective dates can leak future information even when the ASOF direction is correct.\n\n## When not to use an ASOF join\n\nWhen validity intervals are explicit with start and end timestamps, a range join on event_time >= valid_from AND event_time < valid_to states the contract better and detects overlapping intervals. When the nearest row in either direction is wanted, a single ASOF direction is insufficient and the closer of the backward and forward candidates must be chosen deliberately. When several reference attributes change on different schedules, separate ASOF joins per attribute keep semantics clear. And when exact timestamp equality is expected, an ordinary join plus an anti-join check for misses exposes data problems that ASOF would paper over by reaching back to older rows.",
+    "gotchas": "No-match behaviour differs by engine: Snowflake keeps unmatched left rows with NULL right columns, while DuckDB drops them unless ASOF LEFT JOIN is written. Tied right timestamps produce nondeterministic winners, so reference data needs deduplication with a revision rule first. Nearest does not mean fresh enough; without a staleness tolerance, days-old quotes attach silently. Reversing the inequality leaks future values into historical events, a classic point-in-time correctness failure in feature pipelines. Mixing timestamp types or time zones shifts matches at boundaries. Finally, emulating ASOF with an inequality join plus ranking can explode intermediate rows on dense data; lateral lookups or the native operator avoid that shape.",
+    "keyPoints": [
+      "An ASOF join matches each left row to at most one right row: the nearest at or before, or after, its ordered value within equal keys.",
+      "Snowflake uses MATCH_CONDITION and keeps unmatched left rows; DuckDB puts the inequality in ON and needs ASOF LEFT JOIN to keep them.",
+      "PostgreSQL and BigQuery have no native ASOF join; lateral lookups or ordered aggregation emulate it without candidate-pair explosion.",
+      "Tied reference timestamps, stale matches and reversed inequality direction are the main correctness traps.",
+      "Explicit validity intervals suit range joins better; ASOF fits open-ended effective-dated reference data."
+    ],
+    "faqs": [
+      {
+        "question": "What is an ASOF join used for?",
+        "answer": "An ASOF join attaches the reference value in force at event time when timestamps do not match exactly: the latest quote before a trade, the price list effective on an order date, or the calibration current at a sensor reading. Each left row matches at most one right row."
+      },
+      {
+        "question": "Which databases support ASOF joins natively?",
+        "answer": "Snowflake and DuckDB support ASOF joins natively, with different syntax and different default handling of unmatched rows. PostgreSQL and BigQuery do not, so the pattern is emulated with a lateral subquery ordered by time with LIMIT 1, correlated subqueries, or ordered aggregation per group."
+      },
+      {
+        "question": "What happens when no earlier reference row exists?",
+        "answer": "It depends on the engine and join form. Snowflake ASOF JOIN keeps the left row with NULL right columns. DuckDB plain ASOF JOIN drops the row, while ASOF LEFT JOIN keeps it with NULLs. The choice must be explicit because it changes output grain and row counts."
+      },
+      {
+        "question": "How does an ASOF join differ from a regular inequality join?",
+        "answer": "A regular join on quote_ts <= trade_ts returns every earlier quote for each trade, multiplying rows. An ASOF join returns only the nearest eligible quote, preserving the left grain. Emulating it with ranking over all candidate pairs can materialise a huge intermediate result on dense data."
+      },
+      {
+        "question": "Can an ASOF join match the next value instead of the previous one?",
+        "answer": "Yes, by reversing the inequality so the nearest right row after the event is selected. That direction suits next-scheduled-event lookups but leaks future information if used for historical pricing or machine-learning features, where only values knowable at event time are legitimate."
+      },
+      {
+        "question": "Why can ASOF results change between runs?",
+        "answer": "Tied right rows with the same key and timestamp have no defined winner, and engines may select either. Deduplicating reference data to one row per key and effective time, with an explicit revision rule for corrections, makes the match deterministic."
+      }
+    ],
+    "relatedTerms": [
+      "point-in-time-correctness",
+      "lateral-join",
+      "anti-join",
+      "qualify",
+      "grain"
+    ],
+    "relatedTools": [
+      "SQL",
+      "Snowflake",
+      "DuckDB",
+      "PostgreSQL"
+    ],
+    "externalLinks": [
+      {
+        "title": "ASOF JOIN — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/constructs/join"
+      },
+      {
+        "title": "FROM and JOIN clauses — DuckDB documentation",
+        "url": "https://duckdb.org/docs/stable/sql/query_syntax/from"
+      }
+    ],
+    "keywords": [
+      "asof join sql",
+      "nearest prior value join",
+      "point in time join sql",
+      "snowflake asof match_condition",
+      "duckdb asof left join",
+      "latest price before trade sql"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-vs-duckdb",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-first-last-event-per-user-in-sql",
+      "how-to-top-n-per-group-in-sql",
+      "how-to-use-window-functions-in-duckdb"
+    ],
+    "relatedArticles": [
+      "point-in-time-correctness-feature-leakage-ml-data-engineering",
+      "sql-join-types-anti-semi-joins-explained"
+    ]
+  },
+  {
+    "id": "hyperloglog",
+    "term": "HyperLogLog",
+    "slug": "hyperloglog",
+    "category": "analytics",
+    "shortDefinition": "HyperLogLog is a probabilistic sketch that estimates the number of distinct values in a stream using a few kilobytes of memory, with a typical error around one to two percent. Warehouses expose it through approximate count-distinct functions and mergeable sketch types.",
+    "practitionerIntro": "Counting distinct users, devices or sessions over billions of events is one of the most expensive routine questions in analytics, because exact counting must remember or shuffle every distinct key. Most dashboards do not need the exact figure; they need a stable estimate whose error is small relative to the decision being made. HyperLogLog trades a bounded, well-understood error for fixed tiny state, and its sketches can be stored daily and merged into weekly or monthly uniques without rescanning raw events.",
+    "fullDefinition": "## How the sketch works\n\nHyperLogLog hashes each value to a uniform bit pattern. The first bits choose one of many registers, and the remaining bits are examined for the longest run of leading zeros. Long zero runs are rare, so observing one implies many distinct values were hashed; each register stores only the maximum run length seen, which fits in a few bits. Combining register maxima with a harmonic-mean style estimator yields the distinct-count estimate. Duplicates hash identically and change nothing, which is why repeated events are effectively free.\n\nError falls with the square root of the register count. A few thousand registers give a relative standard error near one to two percent, and quadrupling registers roughly halves the error while the sketch remains kilobytes in size. That error is a standard error, not a hard bound: individual estimates scatter around the truth, so small period-over-period movements inside the error band are noise rather than signal.\n\n## Dialect support\n\n| Engine | Approximate distinct count | Stored sketch |\n| --- | --- | --- |\n| Snowflake | APPROXIMATE_COUNT_DISTINCT / APPROX_COUNT_DISTINCT, documented relative error about 1.6 percent | HLL_EXPORT, HLL_IMPORT, HLL_COMBINE, HLL_ESTIMATE |\n| BigQuery | APPROX_COUNT_DISTINCT | HLL_COUNT.INIT, HLL_COUNT.MERGE, HLL_COUNT.EXTRACT |\n| DuckDB | approx_count_distinct | Sketch state inside the aggregate; limited export surface |\n| PostgreSQL | No core function | postgresql-hll extension provides an hll type and aggregate functions |\n\nFunction names and error parameters differ enough that copy-pasting approximate SQL between engines is unsafe. Some engines accept a target error or precision argument, others fix the register count. Sketch binary formats are engine-specific, so a sketch built in BigQuery cannot be merged in Snowflake; cross-engine rollups need raw keys or a shared sketch library with matching hash and precision settings.\n\n## Worked example: daily sketches, monthly uniques\n\nThe highest-value pattern stores one sketch per day and merges on read:\n\n```sql\n-- BigQuery: build daily sketches once\nSELECT event_date, HLL_COUNT.INIT(user_id) AS user_sketch\nFROM events\nGROUP BY event_date;\n\n-- Monthly uniques from thirty daily sketches, no raw scan\nSELECT HLL_COUNT.MERGE(user_sketch) AS monthly_uniques_estimate\nFROM daily_user_sketches\nWHERE event_date BETWEEN DATE '2026-12-01' AND DATE '2026-12-31';\n```\n\nMerging takes the per-register maximum, so a user active on ten days still counts once in the monthly estimate. Summing daily distinct counts would overstate monthly uniques by counting repeat users repeatedly, which is the exact error sketches exist to prevent. The same mergeability helps distributed execution: partial sketches from many workers combine without shuffling distinct keys, removing the skew that a single popular group inflicts on exact counting.\n\n## Accuracy, bias and small cardinalities\n\nApproximate functions are tuned for large cardinalities. For small distinct counts, exact COUNT(DISTINCT) is cheap and removes doubt, and some engines switch strategies internally at low counts. Estimates should be labelled approximate in semantic layers and dashboards, with the documented error nearby, because a figure printed to the last digit invites false precision. Comparing an approximate count from one engine with an exact count from another, or changing precision mid-series, creates step changes that look like product movement. Hash input definition matters too: counting user_id as integer in one pipeline and as string in another produces sketches that cannot be merged meaningfully even within one engine if representations differ.\n\n## When not to use HyperLogLog\n\nBilling, regulatory reporting, deduplication keys and any count that triggers payment or access decisions need exact distinct counts. Intersection and difference of distinct sets are not natural HyperLogLog operations; sketches estimate union cardinality well but cannot list members, test membership reliably or remove a deleted user, which also complicates erasure workflows. When distinct counts are small, when the exact keys are needed downstream, or when stakeholders will treat the number as audited truth, exact counting is the correct engineering choice despite its cost.\n\nOperationally, sketch pipelines need the same contract discipline as exact aggregates. The key definition, hash input type, precision setting and engine function belong in model documentation, because changing any of them silently invalidates merges with historical sketches. Backfills must rebuild sketches from raw events rather than merging sketches built under different settings. Validation should periodically compare approximate and exact counts on a sampled partition or a smaller tenant, tracking observed error against the documented standard error so drift in data shape or implementation is caught before dashboards mislead. Retention also differs: a daily sketch table is tiny compared with raw events, so sketches can be kept for long trend windows after event-level data expires, provided the approximate nature of those long-range figures is labelled wherever they are consumed.",
+    "gotchas": "The documented percentage is a relative standard error, not a guaranteed bound, so movements smaller than roughly twice the error should not drive decisions. Sketch formats and hash functions differ by engine and precision, making cross-engine merges invalid. Summing daily approximate counts instead of merging sketches double-counts repeat users. Approximate results presented without an approximate label create false precision in dashboards and targets. HyperLogLog cannot enumerate members, support deletions or answer membership questions, which matters for privacy erasure and debugging. Changing function, precision or key representation mid-series breaks trend comparability even when each individual estimate is sound. Sketch governance belongs in the same review as metric definition changes.",
+    "keyPoints": [
+      "HyperLogLog estimates distinct counts from hashed leading-zero runs stored in a few thousand small registers, using kilobytes of state.",
+      "Typical relative standard error is around one to two percent and shrinks with register count; it is a standard error, not a hard bound.",
+      "Snowflake, BigQuery and DuckDB provide approximate count-distinct functions; PostgreSQL needs the postgresql-hll extension.",
+      "Sketches merge by per-register maximum, enabling daily sketches to roll into weekly or monthly uniques without rescanning events.",
+      "Exact counting remains mandatory for billing, regulatory figures, small cardinalities and any use needing the actual distinct keys."
+    ],
+    "faqs": [
+      {
+        "question": "What is HyperLogLog in simple terms?",
+        "answer": "HyperLogLog is a compact sketch that estimates how many distinct values passed through a stream. Values are hashed, registers record the longest run of leading zeros per bucket, and the rarity of long runs reveals the approximate cardinality. Memory stays in kilobytes regardless of stream size."
+      },
+      {
+        "question": "How accurate is an approximate count distinct?",
+        "answer": "Typical relative standard error is around one to two percent depending on engine and precision; Snowflake documents about 1.6 percent for its approximate count distinct. The figure is a standard error, so individual results scatter and small changes within the error band are not reliable signal."
+      },
+      {
+        "question": "Why store HyperLogLog sketches instead of daily counts?",
+        "answer": "Daily distinct counts cannot be summed into weekly or monthly uniques because repeat users would be counted multiple times. Stored sketches merge by register maximum, so thirty daily sketches combine into a monthly estimate that counts each user once, without rescanning raw events."
+      },
+      {
+        "question": "Which SQL engines support HyperLogLog?",
+        "answer": "Snowflake, BigQuery and DuckDB expose approximate count-distinct functions, and Snowflake and BigQuery also expose mergeable sketch functions. PostgreSQL has no core implementation and relies on the postgresql-hll extension. Sketch formats are not portable between engines."
+      },
+      {
+        "question": "Can HyperLogLog tell which users were counted?",
+        "answer": "No. The sketch stores only register maxima derived from hashes, so members cannot be listed, membership cannot be tested reliably, and individual values cannot be removed. Workflows needing keys, deletions or audit trails must keep exact data alongside or instead of sketches."
+      },
+      {
+        "question": "When should exact COUNT(DISTINCT) be used instead?",
+        "answer": "Exact counting fits billing, regulatory reporting, small distinct counts, and any downstream step needing the keys themselves. Approximate counting fits large-scale analytics where a one to two percent error is acceptable and the result is labelled approximate with its error understood."
+      }
+    ],
+    "relatedTerms": [
+      "data-skew",
+      "olap",
+      "data-warehouse",
+      "grouping-sets",
+      "result-cache"
+    ],
+    "relatedTools": [
+      "SQL",
+      "Snowflake",
+      "BigQuery",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "APPROXIMATE_COUNT_DISTINCT — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/functions/approximate_count_distinct"
+      },
+      {
+        "title": "HyperLogLog functions — BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs/reference/standard-sql/hll_functions"
+      }
+    ],
+    "keywords": [
+      "hyperloglog sql",
+      "approx count distinct error",
+      "hll_count merge sketch",
+      "approximate distinct count snowflake",
+      "mergeable sketch monthly uniques",
+      "count distinct vs approx"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "count-distinct-vs-approx-count-distinct",
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-use-approximate-aggregations-in-trino",
+      "how-to-deduplicate-rows-in-bigquery",
+      "how-to-cluster-a-table-in-bigquery"
+    ],
+    "relatedArticles": [
+      "cardinality-data-modeling",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ]
+  },
+  {
+    "id": "grouping-sets",
+    "term": "Grouping Sets in SQL",
+    "slug": "grouping-sets",
+    "category": "analytics",
+    "shortDefinition": "Grouping sets extend GROUP BY so one query returns aggregates at several levels at once, such as detail rows, per-region subtotals and a grand total. ROLLUP and CUBE are shorthand forms, and GROUPING() identifies which level each output row belongs to.",
+    "practitionerIntro": "Reporting queries repeatedly ask for the same measure at multiple grains: revenue by region and channel, revenue by region, and total revenue. The naive implementation runs three GROUP BY queries and unions them, scanning the fact table three times and risking inconsistent filters between branches. Grouping sets express all levels in one GROUP BY clause, so filters, joins and measure definitions exist exactly once and the engine can compute the levels together.",
+    "fullDefinition": "## The three forms\n\nGROUPING SETS lists each desired grouping explicitly. ROLLUP generates a hierarchy by dropping columns right to left. CUBE generates every subset of the listed columns. The empty set () is the grand total over all rows.\n\n```sql\nSELECT region, channel, SUM(amount) AS revenue,\n       GROUPING(region) AS region_rolled_up,\n       GROUPING(channel) AS channel_rolled_up\nFROM sales\nGROUP BY GROUPING SETS (\n  (region, channel),  -- detail\n  (region),           -- subtotal per region\n  ()                  -- grand total\n)\nORDER BY GROUPING(region), region, GROUPING(channel), channel;\n```\n\nColumns absent from a row's grouping set appear as NULL. That creates the central ambiguity of the feature: a NULL channel can mean the subtotal row where channel was rolled up, or a genuine detail row whose channel is unknown. GROUPING(channel) resolves it, returning 1 when channel is aggregated away in that row and 0 when the NULL is real data. Production reports should carry GROUPING() flags or derive labels from them, for example CASE WHEN GROUPING(channel) = 1 THEN 'All channels' ELSE channel END, rather than coalescing NULLs blindly and merging unknown-channel detail into subtotals.\n\nROLLUP(region, channel) expands to (region, channel), (region) and (), suiting hierarchies such as year, quarter, month where each level nests inside the previous. CUBE(region, channel) expands to (region, channel), (region), (channel) and (), suiting cross-tab analysis where each dimension is sliced independently. For n columns ROLLUP produces n + 1 groupings while CUBE produces 2 to the power n, so a five-column CUBE already means thirty-two aggregation levels and a correspondingly large output. Explicit GROUPING SETS is the disciplined choice when only some levels are consumed downstream.\n\n## Dialect support\n\n| Engine | GROUPING SETS, ROLLUP, CUBE | GROUPING() |\n| --- | --- | --- |\n| PostgreSQL | Yes, since 9.5 | Yes, multi-argument form returns a bitmask |\n| Snowflake | Yes | Yes, including GROUPING_ID |\n| BigQuery | Yes | Yes |\n| DuckDB | Yes | Yes |\n| MySQL | Only GROUP BY ... WITH ROLLUP | GROUPING() available in 8.0 for rollup rows |\n| SQLite | No | Emulate with UNION ALL of separate GROUP BY queries |\n\nMulti-argument GROUPING(region, channel) returns a bitmask identifying the level in PostgreSQL and equivalent forms elsewhere, which is convenient for labelling and for filtering levels in HAVING. Syntax placement is uniform: the construct sits inside GROUP BY, can be mixed with plain columns such as GROUP BY year, ROLLUP(region, channel), and interacts with HAVING over the aggregated rows. Duplicate grouping sets are permitted and produce duplicate output rows, which is occasionally used for report formatting but usually signals a copy-paste error.\n\n## Worked example and reconciliation\n\nA finance extract needs channel detail, regional subtotals and a grand total from one filtered sales scan. The grouping-sets query above returns all three levels with flags distinguishing them, and a reconciliation check sums detail rows only, where both GROUPING flags are zero, comparing against the grand-total row where both are one. That check catches filter drift that unioned branches often hide. Ordering needs the GROUPING() terms in ORDER BY; sorting by region and channel alone places NULL subtotal rows according to each engine's NULL ordering, which differs between PostgreSQL and other platforms and scrambles report layout.\n\nEmpty input has one more subtlety: the empty grouping set produces a grand-total row even when no input rows qualify, mirroring an aggregate query without GROUP BY. Dashboards expecting zero rows for an empty period instead receive one row with NULL or zero measures, so downstream handling should be decided explicitly.\n\n## When not to use grouping sets\n\nWhen each level needs different filters, joins or measure logic, separate queries or a union with explicit level labels are clearer. When consumers load the result into a model expecting one grain, mixed-grain output invites double counting the moment someone sums the revenue column across detail and subtotal rows; publishing detail and letting the BI layer roll up is safer. Very wide CUBE requests explode output size and should be replaced with the specific sets actually read. Grouping sets shine for single-definition, multi-level extracts and reconciliation, not as a substitute for a modelled aggregate table with a declared grain.\n\nTesting grouping-sets output deserves explicit level assertions rather than a single row-count check. A small fixture with a genuine NULL dimension value, a tied subtotal and an empty period exercises the GROUPING() flags, the grand-total row and NULL ordering in one pass. Contract tests downstream should assert the set of level-flag combinations present, because adding a grouping set later changes output grain and can break consumers that assumed detail-only rows. Where the extract feeds a spreadsheet or BI semantic model, level labels derived from GROUPING() should be materialised as a column instead of leaving consumers to infer level from NULL patterns that real data can imitate.",
+    "gotchas": "Subtotal NULLs are indistinguishable from genuine NULL dimension values without GROUPING(), and coalescing them together corrupts unknown-category detail. Summing a measure column across mixed-grain output double-counts subtotals and grand totals. CUBE grows as two to the power of the column count, so wide cubes explode output. NULL ordering differs by engine, so report order needs GROUPING() terms in ORDER BY. The empty grouping set emits a grand-total row even for empty input. Duplicate grouping sets duplicate output rows. MySQL supports only WITH ROLLUP and SQLite supports none of the three forms, so portable code needs a UNION ALL fallback.",
+    "keyPoints": [
+      "GROUPING SETS returns several aggregation levels in one GROUP BY; ROLLUP is the hierarchical shorthand and CUBE generates every subset.",
+      "Rolled-up columns appear as NULL, and GROUPING() distinguishes subtotal NULLs from genuine NULL dimension values.",
+      "PostgreSQL, Snowflake, BigQuery and DuckDB support all three forms; MySQL offers only WITH ROLLUP and SQLite offers none.",
+      "CUBE output grows as 2^n groupings, so explicit grouping sets are safer when only some levels are consumed.",
+      "Mixed-grain output must carry level flags, because summing measures across detail and subtotal rows double-counts."
+    ],
+    "faqs": [
+      {
+        "question": "What are grouping sets in SQL?",
+        "answer": "Grouping sets are a GROUP BY extension that computes aggregates at multiple levels in one query, such as detail by region and channel, subtotals by region, and a grand total. Each parenthesised list is one grouping, and the empty set () produces the overall total."
+      },
+      {
+        "question": "What is the difference between ROLLUP and CUBE?",
+        "answer": "ROLLUP(a, b) generates (a, b), (a) and (), following a hierarchy. CUBE(a, b) generates (a, b), (a), (b) and (), every subset. ROLLUP suits nested dimensions like year and month; CUBE suits independent cross-tab slicing but grows as 2^n groupings."
+      },
+      {
+        "question": "How can subtotal rows be identified in grouping sets output?",
+        "answer": "The GROUPING() function returns 1 for a column that was rolled up in that row and 0 for a real grouping value. That distinguishes a subtotal NULL from a genuine NULL dimension value and supports labels such as All channels plus level filtering in HAVING."
+      },
+      {
+        "question": "Which databases support GROUPING SETS, ROLLUP and CUBE?",
+        "answer": "PostgreSQL, Snowflake, BigQuery and DuckDB support all three forms plus GROUPING(). MySQL supports only GROUP BY ... WITH ROLLUP, and SQLite supports none, requiring UNION ALL of separate GROUP BY queries as the portable emulation."
+      },
+      {
+        "question": "Do grouping sets scan the table once per level?",
+        "answer": "Engines generally compute the levels in one aggregation pass over filtered input rather than one scan per level, although exact plan shapes vary. The larger win is definitional: filters and measures exist once, so levels cannot drift apart the way unioned branches can."
+      },
+      {
+        "question": "Why does a grouping sets query return a row for empty input?",
+        "answer": "The empty grouping set () aggregates all rows into one group, mirroring an aggregate query without GROUP BY, so it emits a grand-total row even when no rows qualify. Consumers expecting no rows for empty periods must handle that row explicitly."
+      }
+    ],
+    "relatedTerms": [
+      "olap",
+      "grain",
+      "qualify",
+      "hyperloglog",
+      "data-warehouse"
+    ],
+    "relatedTools": [
+      "SQL",
+      "PostgreSQL",
+      "Snowflake",
+      "BigQuery"
+    ],
+    "externalLinks": [
+      {
+        "title": "Table expressions: GROUPING SETS, ROLLUP and CUBE — PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      },
+      {
+        "title": "GROUP BY — Snowflake documentation",
+        "url": "https://docs.snowflake.com/en/sql-reference/constructs/group-by"
+      }
+    ],
+    "keywords": [
+      "grouping sets sql",
+      "rollup vs cube sql",
+      "grouping function subtotal null",
+      "multiple group by levels one query",
+      "cube 2^n groupings",
+      "grand total grouping sets"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-vs-bigquery",
+      "bigquery-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-pivot-and-unpivot-data-in-snowflake",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-cluster-a-table-in-bigquery"
+    ],
+    "relatedArticles": [
+      "what-is-a-pivot-table",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ]
   }
 ]

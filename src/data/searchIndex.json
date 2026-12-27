@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27T06:43:25.448Z",
+  "version": "2026-12-27T07:22:25.011Z",
   "glossary": [
     {
       "term": "ACCOUNT_USAGE",
@@ -72,6 +72,12 @@
       "slug": "anomaly-detection",
       "category": "data-observability",
       "shortDefinition": "Anomaly detection in data platforms applies statistical models to metrics such as volume, freshness, and distributions, flagging behaviour that deviates from learned baselines instead of fixed thresholds."
+    },
+    {
+      "term": "Anti-Join in SQL",
+      "slug": "anti-join",
+      "category": "etl-elt",
+      "shortDefinition": "An anti-join returns rows from the left table that have no matching row in the right table, answering questions such as which customers never ordered or which source keys are missing from a target. NOT EXISTS is the safest spelling in standard SQL."
     },
     {
       "term": "Apache Airflow",
@@ -156,6 +162,12 @@
       "slug": "api-ingestion",
       "category": "data-integration",
       "shortDefinition": "API ingestion pulls data from REST or similar interfaces into a data platform on a schedule or trigger, handling pagination, rate limits, authentication and incremental extraction."
+    },
+    {
+      "term": "ASOF Join in SQL",
+      "slug": "asof-join",
+      "category": "analytics",
+      "shortDefinition": "An ASOF join matches each left row to the nearest right row at or before its timestamp, within equal keys such as a symbol or account. It attaches the price, rate or state in force at event time when timestamps do not align exactly."
     },
     {
       "term": "Asset-Based Orchestration",
@@ -734,6 +746,12 @@
       "shortDefinition": "An open-source Python framework for defining, documenting, and validating data quality expectations against datasets in data pipelines."
     },
     {
+      "term": "Grouping Sets in SQL",
+      "slug": "grouping-sets",
+      "category": "analytics",
+      "shortDefinition": "Grouping sets extend GROUP BY so one query returns aggregates at several levels at once, such as detail rows, per-region subtotals and a grand total. ROLLUP and CUBE are shorthand forms, and GROUPING() identifies which level each output row belongs to."
+    },
+    {
       "term": "Hidden Partitioning",
       "slug": "hidden-partitioning",
       "category": "data-warehousing",
@@ -756,6 +774,12 @@
       "slug": "hybrid-table",
       "category": "data-warehousing",
       "shortDefinition": "A hybrid table is a Snowflake table type with row-based storage, row locking, secondary indexes, and enforced primary key, unique, and foreign key constraints, built for low-latency transactional reads and writes beside analytical tables."
+    },
+    {
+      "term": "HyperLogLog",
+      "slug": "hyperloglog",
+      "category": "analytics",
+      "shortDefinition": "HyperLogLog is a probabilistic sketch that estimates the number of distinct values in a stream using a few kilobytes of memory, with a typical error around one to two percent. Warehouses expose it through approximate count-distinct functions and mergeable sketch types."
     },
     {
       "term": "Idempotency",
@@ -804,6 +828,12 @@
       "slug": "late-arriving-data",
       "category": "data-quality",
       "shortDefinition": "Late-arriving data reaches the pipeline after its event time window was processed, requiring lookback windows, restatement policies and freshness monitoring."
+    },
+    {
+      "term": "LATERAL Join in SQL",
+      "slug": "lateral-join",
+      "category": "data-warehousing",
+      "shortDefinition": "A LATERAL join lets a subquery or table function in FROM reference columns from tables listed before it, so the subquery is evaluated per left row. It powers top-N-per-group lookups, per-row function calls and array or JSON expansion."
     },
     {
       "term": "Liquid Clustering",
@@ -980,6 +1010,12 @@
       "shortDefinition": "Protocol Buffers is Google's binary serialisation format based on numbered fields in .proto schemas, providing compact payloads, generated code, and disciplined schema evolution for services and events."
     },
     {
+      "term": "QUALIFY Clause in SQL",
+      "slug": "qualify",
+      "category": "data-warehousing",
+      "shortDefinition": "QUALIFY is a SELECT clause that filters rows on the result of a window function, such as keeping only the latest row per key with ROW_NUMBER() = 1, without wrapping the query in a subquery or CTE. Snowflake, BigQuery and DuckDB support it; PostgreSQL does not."
+    },
+    {
       "term": "Query Acceleration Service (Snowflake)",
       "slug": "query-acceleration-service",
       "category": "data-warehousing",
@@ -1044,6 +1080,12 @@
       "slug": "row-level-security",
       "category": "data-governance",
       "shortDefinition": "Row-level security restricts which rows a user or role can see in a table, enforcing tenant, region or ownership boundaries inside the database itself."
+    },
+    {
+      "term": "Sargable Predicate",
+      "slug": "sargable",
+      "category": "data-warehousing",
+      "shortDefinition": "A sargable predicate is a filter written so the engine can use an index, partition pruning or clustering metadata to locate matching rows directly, instead of evaluating a function or cast on every row. The name comes from search argument able."
     },
     {
       "term": "Schema Drift",
@@ -2095,6 +2137,15 @@
       "winner": "Elementary for warehouse modelled in dbt; Soda for checks on non-dbt sources"
     },
     {
+      "title": "Exact count vs Approx count",
+      "slug": "count-distinct-vs-approx-count-distinct",
+      "category": "analytics",
+      "toolA": "Exact count",
+      "toolB": "Approx count",
+      "shortVerdict": "COUNT(DISTINCT user_id) remembers every distinct value, directly or through hashing and shuffling, so cost grows with cardinality and large groups can spill or fail. APPROX_COUNT_DISTINCT feeds values into a HyperLogLog sketch of fixed small size and returns an estimate: Snowflake documents an average relative error of about 1.6 percent for its implementation, and BigQuery documents a statistical estimate with better performance on very large input, without publishing a single precision figure for the one-shot function. The choice is therefore a contract decision before a performance decision: exactness where money, reconciliation, or tests depend on the number, approximation where trend and magnitude carry the decision.",
+      "winner": "Exact COUNT(DISTINCT) wins wherever the number must reconcile, bill, or gate a release; APPROX_COUNT_DISTINCT wins for high-cardinality dashboard metrics where a small documented error is acceptable and memory or latency binds."
+    },
+    {
       "title": "External tables vs Iceberg tables",
       "slug": "external-tables-vs-iceberg-tables-snowflake",
       "category": "data-warehousing",
@@ -2228,6 +2279,15 @@
       "toolB": "Census",
       "shortVerdict": "Both sync warehouse data into operational tools. Hightouch leads on activation breadth; Census now sits inside Fivetran's platform story.",
       "winner": "Hightouch for warehouse-native reverse ETL with the broadest activation surface; Census where its Fivetran ownership simplifies an existing Fivetran estate"
+    },
+    {
+      "title": "IN / EXISTS vs JOIN",
+      "slug": "in-vs-exists-vs-join-anti-semi",
+      "category": "data-transformation",
+      "toolA": "IN / EXISTS",
+      "toolB": "JOIN",
+      "shortVerdict": "Semi-join and anti-join questions ask about presence, not about combining rows: customers who have ordered, orders with no matching customer, products never sold. IN and EXISTS express presence directly and never duplicate the left row. A plain inner JOIN answers a different question and multiplies left rows once per match, which silently inflates counts and sums. LEFT JOIN with an IS NULL filter expresses the anti-join correctly but reads less directly than NOT EXISTS. The dangerous member of the family is NOT IN: one NULL in the subquery result makes the predicate unknown for every row, and the query returns nothing without raising an error.",
+      "winner": "EXISTS and NOT EXISTS are the safe defaults for semi-joins and anti-joins; IN is fine for literal lists and null-free subqueries, and a plain JOIN wins only when columns from both tables belong in the output."
     },
     {
       "title": "Informatica vs Talend",
@@ -2489,6 +2549,15 @@
       "toolB": "pandas",
       "shortVerdict": "pandas is the single-machine analysis standard. PySpark distributes that work across a cluster. Data size and deployment decide.",
       "winner": "PySpark for distributed processing beyond single-machine memory; pandas for single-node analysis, prototyping and data that fits comfortably in RAM"
+    },
+    {
+      "title": "QUALIFY vs Ranked subquery",
+      "slug": "qualify-vs-subquery-vs-distinct-on",
+      "category": "data-transformation",
+      "toolA": "QUALIFY",
+      "toolB": "Ranked subquery",
+      "shortVerdict": "Latest row per key looks like one problem and hides three different contracts. QUALIFY filters a window result in the same SELECT, so the ranking expression and its filter stay adjacent and no helper column leaks into the output. A ranked subquery or CTE computes ROW_NUMBER() in an inner query and filters in an outer query, which runs almost everywhere, including PostgreSQL, at the cost of one nesting level and explicit column handling. DISTINCT ON is PostgreSQL syntax that keeps the first row per key under ORDER BY, with no window function at all, but it cannot return top three per key and does not port. Engine support decides first; tie policy decides second.",
+      "winner": "QUALIFY wins for latest-row-per-key in Snowflake, BigQuery, and DuckDB; a ranked subquery or CTE wins on portability, and DISTINCT ON wins inside PostgreSQL for exactly one row per key."
     },
     {
       "title": "RisingWave vs Apache Flink",

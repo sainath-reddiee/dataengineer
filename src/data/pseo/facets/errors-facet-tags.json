@@ -2463,6 +2463,204 @@
         "dataLossRisk": false,
         "fixTime": "under-an-hour"
       }
+    },
+    {
+      "slug": "sql-not-in-null-returns-no-rows",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-join-fanout-inflates-sum",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "sql-left-join-where-becomes-inner-join",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-ambiguous-column-name",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "bigquery"
+        ],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-column-must-appear-in-group-by",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "postgres"
+        ],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-division-by-zero",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "postgres"
+        ],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-integer-division-returns-zero",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-scalar-subquery-more-than-one-row",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "bigquery"
+        ],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "sql-window-function-not-allowed-in-where",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "postgres"
+        ],
+        "errorType": "syntax-compilation",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-invalid-identifier-unrecognized-name",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "snowflake"
+        ],
+        "errorType": "not-found",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-cast-fails-bad-value",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "bigquery"
+        ],
+        "errorType": "schema-types",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "sql-count-column-avg-null-denominator",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-not-equal-drops-null-rows",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [
+          "bigquery"
+        ],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
+    },
+    {
+      "slug": "sql-between-timestamp-misses-last-day",
+      "facets": {
+        "platform": "sql",
+        "platformLabel": "SQL",
+        "secondaryPlatforms": [],
+        "errorType": "data-integrity",
+        "secondaryErrorTypes": [],
+        "severity": "degrades",
+        "dataLossRisk": false,
+        "fixTime": "minutes"
+      }
     }
   ]
 }

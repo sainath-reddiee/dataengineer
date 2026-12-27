@@ -169,183 +169,353 @@ export const cheatsheets = [
   // 2. SQL Window Functions Cheat Sheet
   // ────────────────────────────────────────────
   {
-    slug: 'sql-window-functions',
-    title: 'SQL Window Functions Cheat Sheet',
-    shortDescription: 'Master ROW_NUMBER, RANK, LEAD, LAG, running totals, and moving averages. Works across Snowflake, BigQuery, Postgres, and Redshift.',
-    category: 'sql',
-    difficulty: 'Intermediate',
-    lastUpdated: '2026-12-19',
-    intro: "Window functions are the single highest-leverage SQL feature most data engineers learn — and the single most commonly fumbled feature in interviews. They let you compute **per-row aggregates that respect grouping and ordering** without collapsing rows with GROUP BY. Running totals, rolling averages, row rankings, period-over-period deltas, session-ization, deduplication, top-N-per-group, first-value/last-value lookups — all of these become one-liners with window functions, versus the painful self-join + correlated-subquery gymnastics they'd otherwise require.\n\nThis cheat sheet covers the four primitive patterns every data engineer should have in muscle memory: (1) **Ranking** — ROW_NUMBER, RANK, DENSE_RANK, NTILE for ordering within partitions; (2) **Navigation** — LEAD, LAG, FIRST_VALUE, LAST_VALUE, NTH_VALUE for looking forward/backward in a window; (3) **Aggregation with frames** — SUM/AVG/COUNT/MIN/MAX OVER (...) with ROWS BETWEEN / RANGE BETWEEN for running totals and rolling windows; (4) **Analytic distributions** — PERCENT_RANK, CUME_DIST, PERCENTILE_CONT, PERCENTILE_DISC for percentile analysis.\n\n### The three things that trip engineers up\n\n**First**: the difference between RANK and DENSE_RANK and ROW_NUMBER. If two rows tie on the ORDER BY, RANK skips ranks (1, 1, 3), DENSE_RANK doesn't (1, 1, 2), ROW_NUMBER breaks the tie arbitrarily (1, 2, 3). Pick deliberately — the wrong choice silently produces wrong leaderboards. **Second**: the frame clause (ROWS BETWEEN ... AND ...). The default for most aggregate window functions is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — cumulative from the start. For rolling 7-day windows, you need explicit `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. Forgetting this is a top source of wrong numbers in dashboards. **Third**: PARTITION BY semantics. Each partition is independent; window functions don't cross partition boundaries. Mistake: partitioning by a column that varies within what you thought was one group, producing per-sub-partition ranks instead of per-group ranks.\n\nSnowflake specifically: **QUALIFY** clause lets you filter on window function results without a subquery — `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1` for deduplication-keep-latest. BigQuery, Databricks and DuckDB support QUALIFY too; Postgres does not, so there you still wrap the window in a subquery or CTE and filter outside.",
-    whenToUse: {
-      use: [
-        "You need running totals, rolling averages, or cumulative sums across ordered data",
-        "You need to rank rows within groups (top-N-per-category, leaderboards, per-user-latest)",
-        "You're deduplicating rows and want to keep the latest/first per group (ROW_NUMBER + QUALIFY)",
-        "You need period-over-period deltas (LEAD/LAG for month-over-month, year-over-year growth)",
-        "You're computing percentiles, medians, or distribution metrics within partitions",
-        "You're session-izing events (gap detection using LAG + conditional aggregation)"
+  "slug": "sql-window-functions",
+  "title": "SQL Window Functions Cheat Sheet",
+  "shortDescription": "Master ROW_NUMBER, RANK, LEAD, LAG, running totals, and moving averages. Works across Snowflake, BigQuery, Postgres, and Redshift.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "Window functions are the single highest-leverage SQL feature most data engineers learn — and the single most commonly fumbled feature in interviews. They let you compute **per-row aggregates that respect grouping and ordering** without collapsing rows with GROUP BY. Running totals, rolling averages, row rankings, period-over-period deltas, session-ization, deduplication, top-N-per-group, first-value/last-value lookups — all of these become one-liners with window functions, versus the painful self-join + correlated-subquery gymnastics they'd otherwise require.\n\nThis cheat sheet covers the four primitive patterns every data engineer should have in muscle memory: (1) **Ranking** — ROW_NUMBER, RANK, DENSE_RANK, NTILE for ordering within partitions; (2) **Navigation** — LEAD, LAG, FIRST_VALUE, LAST_VALUE, NTH_VALUE for looking forward/backward in a window; (3) **Aggregation with frames** — SUM/AVG/COUNT/MIN/MAX OVER (...) with ROWS BETWEEN / RANGE BETWEEN for running totals and rolling windows; (4) **Analytic distributions** — PERCENT_RANK, CUME_DIST, PERCENTILE_CONT, PERCENTILE_DISC for percentile analysis.\n\n### The three things that trip engineers up\n\n**First**: the difference between RANK and DENSE_RANK and ROW_NUMBER. If two rows tie on the ORDER BY, RANK skips ranks (1, 1, 3), DENSE_RANK doesn't (1, 1, 2), ROW_NUMBER breaks the tie arbitrarily (1, 2, 3). Pick deliberately — the wrong choice silently produces wrong leaderboards. **Second**: the frame clause (ROWS BETWEEN ... AND ...). The default for most aggregate window functions is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — cumulative from the start. For rolling 7-day windows, you need explicit `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. Forgetting this is a top source of wrong numbers in dashboards. **Third**: PARTITION BY semantics. Each partition is independent; window functions don't cross partition boundaries. Mistake: partitioning by a column that varies within what you thought was one group, producing per-sub-partition ranks instead of per-group ranks.\n\nSnowflake specifically: **QUALIFY** clause lets you filter on window function results without a subquery — `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1` for deduplication-keep-latest. BigQuery, Databricks and DuckDB support QUALIFY too; Postgres does not, so there you still wrap the window in a subquery or CTE and filter outside.",
+  "whenToUse": {
+    "use": [
+      "You need running totals, rolling averages, or cumulative sums across ordered data",
+      "You need to rank rows within groups (top-N-per-category, leaderboards, per-user-latest)",
+      "You're deduplicating rows and want to keep the latest/first per group (ROW_NUMBER + QUALIFY)",
+      "You need period-over-period deltas (LEAD/LAG for month-over-month, year-over-year growth)",
+      "You're computing percentiles, medians, or distribution metrics within partitions",
+      "You're session-izing events (gap detection using LAG + conditional aggregation)"
+    ],
+    "avoid": [
+      "You just need plain GROUP BY aggregates — don't overcomplicate with unnecessary windows",
+      "You need JOIN-based logic that windows can't express (windows don't cross partitions)",
+      "You're on a warehouse that doesn't support QUALIFY — fall back to subquery/CTE wrapping",
+      "Performance matters and data is huge — some window patterns force full partition materialization; benchmark on production scale",
+      "You're new to SQL entirely — learn GROUP BY and JOIN fundamentals first, then tackle windows"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Window Function Syntax",
+      "type": "code",
+      "language": "sql",
+      "code": "-- General syntax\nSELECT\n  column,\n  FUNCTION() OVER (\n    [PARTITION BY col1, col2]\n    [ORDER BY col3 [ASC|DESC]]\n    [ROWS|RANGE BETWEEN frame_start AND frame_end]\n  ) AS alias\nFROM table;\n\n-- Frame options:\n--   RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW  (default with ORDER BY: peers of the current row are included)\n--   ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING\n--   ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING"
+    },
+    {
+      "title": "Ranking Functions",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Description",
+        "Example",
+        "Result for ties (1,1,3)"
       ],
-      avoid: [
-        "You just need plain GROUP BY aggregates — don't overcomplicate with unnecessary windows",
-        "You need JOIN-based logic that windows can't express (windows don't cross partitions)",
-        "You're on a warehouse that doesn't support QUALIFY — fall back to subquery/CTE wrapping",
-        "Performance matters and data is huge — some window patterns force full partition materialization; benchmark on production scale",
-        "You're new to SQL entirely — learn GROUP BY and JOIN fundamentals first, then tackle windows"
+      "items": [
+        [
+          "ROW_NUMBER()",
+          "Unique sequential number",
+          "ROW_NUMBER() OVER (ORDER BY salary DESC)",
+          "1, 2, 3 (no ties)"
+        ],
+        [
+          "RANK()",
+          "Rank with gaps for ties",
+          "RANK() OVER (ORDER BY salary DESC)",
+          "1, 1, 3 (skips 2)"
+        ],
+        [
+          "DENSE_RANK()",
+          "Rank without gaps",
+          "DENSE_RANK() OVER (ORDER BY salary DESC)",
+          "1, 1, 2 (no gaps)"
+        ],
+        [
+          "NTILE(n)",
+          "Divide into n buckets",
+          "NTILE(4) OVER (ORDER BY salary)",
+          "Quartile assignment"
+        ],
+        [
+          "PERCENT_RANK()",
+          "Relative rank (0 to 1)",
+          "PERCENT_RANK() OVER (ORDER BY salary)",
+          "0.0, 0.0, 0.5"
+        ]
       ]
     },
-    sections: [
-      {
-        title: 'Window Function Syntax',
-        type: 'code',
-        language: 'sql',
-        code: `-- General syntax
-SELECT
-  column,
-  FUNCTION() OVER (
-    [PARTITION BY col1, col2]
-    [ORDER BY col3 [ASC|DESC]]
-    [ROWS|RANGE BETWEEN frame_start AND frame_end]
-  ) AS alias
-FROM table;
-
--- Frame options:
---   RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW  (default with ORDER BY: peers of the current row are included)
---   ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING
---   ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING`,
-      },
-      {
-        title: 'Ranking Functions',
-        type: 'table',
-        columns: ['Function', 'Description', 'Example', 'Result for ties (1,1,3)'],
-        items: [
-          ['ROW_NUMBER()', 'Unique sequential number', 'ROW_NUMBER() OVER (ORDER BY salary DESC)', '1, 2, 3 (no ties)'],
-          ['RANK()', 'Rank with gaps for ties', 'RANK() OVER (ORDER BY salary DESC)', '1, 1, 3 (skips 2)'],
-          ['DENSE_RANK()', 'Rank without gaps', 'DENSE_RANK() OVER (ORDER BY salary DESC)', '1, 1, 2 (no gaps)'],
-          ['NTILE(n)', 'Divide into n buckets', 'NTILE(4) OVER (ORDER BY salary)', 'Quartile assignment'],
-          ['PERCENT_RANK()', 'Relative rank (0 to 1)', 'PERCENT_RANK() OVER (ORDER BY salary)', '0.0, 0.0, 0.5'],
+    {
+      "title": "Value Functions",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Description",
+        "Example"
+      ],
+      "items": [
+        [
+          "LAG(col, n, default)",
+          "Value from n rows before",
+          "LAG(revenue, 1, 0) OVER (ORDER BY month)"
         ],
-      },
-      {
-        title: 'Value Functions',
-        type: 'table',
-        columns: ['Function', 'Description', 'Example'],
-        items: [
-          ['LAG(col, n, default)', 'Value from n rows before', 'LAG(revenue, 1, 0) OVER (ORDER BY month)'],
-          ['LEAD(col, n, default)', 'Value from n rows after', 'LEAD(revenue, 1, 0) OVER (ORDER BY month)'],
-          ['FIRST_VALUE(col)', 'First value in the window', 'FIRST_VALUE(price) OVER (PARTITION BY product ORDER BY date)'],
-          ['LAST_VALUE(col)', 'Last value in the window', 'LAST_VALUE(price) OVER (PARTITION BY product ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)'],
-          ['NTH_VALUE(col, n)', 'Nth value in the window', 'NTH_VALUE(score, 2) OVER (ORDER BY score DESC)'],
+        [
+          "LEAD(col, n, default)",
+          "Value from n rows after",
+          "LEAD(revenue, 1, 0) OVER (ORDER BY month)"
         ],
-      },
-      {
-        title: 'Aggregate Window Functions',
-        type: 'table',
-        columns: ['Pattern', 'SQL', 'Use Case'],
-        items: [
-          ['Running Total', 'SUM(amount) OVER (ORDER BY date)', 'Cumulative revenue over time'],
-          ['Running Average', 'AVG(amount) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)', '7-day moving average'],
-          ['Running Count', 'COUNT(*) OVER (ORDER BY date)', 'Cumulative event count'],
-          ['Partition Total', 'SUM(amount) OVER (PARTITION BY dept)', 'Department-level total on every row'],
-          ['Percent of Total', 'amount / SUM(amount) OVER () * 100', 'Each row as percentage of grand total'],
-          ['Percent of Group', 'amount / SUM(amount) OVER (PARTITION BY dept) * 100', 'Each row as percentage of group total'],
+        [
+          "FIRST_VALUE(col)",
+          "First value in the window",
+          "FIRST_VALUE(price) OVER (PARTITION BY product ORDER BY date)"
         ],
-      },
-      {
-        title: 'Common Patterns',
-        type: 'code',
-        language: 'sql',
-        code: `-- Deduplicate: keep latest row per key
-SELECT * FROM (
-  SELECT *, ROW_NUMBER() OVER (
-    PARTITION BY user_id ORDER BY updated_at DESC
-  ) AS rn
-  FROM raw_events
-) WHERE rn = 1;
-
--- Snowflake shortcut using QUALIFY
-SELECT * FROM raw_events
-QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY updated_at DESC) = 1;
-
--- Gap detection: find missing dates
-SELECT date,
-  LAG(date) OVER (ORDER BY date) AS prev_date,
-  DATEDIFF('day', LAG(date) OVER (ORDER BY date), date) AS gap_days
-FROM daily_metrics
-HAVING gap_days > 1;
-
--- Year-over-Year comparison
-SELECT month, revenue,
-  LAG(revenue, 12) OVER (ORDER BY month) AS revenue_last_year,
-  ROUND((revenue - LAG(revenue, 12) OVER (ORDER BY month))
-    / NULLIF(LAG(revenue, 12) OVER (ORDER BY month), 0) * 100, 1) AS yoy_pct
-FROM monthly_revenue;`,
-      },
-      {
-        title: 'Performance Tips',
-        type: 'tips',
-        items: [
-          'Window functions run AFTER WHERE, GROUP BY, and HAVING — filter first to reduce work',
-          'PARTITION BY creates independent windows — use it to scope calculations to groups',
-          'ORDER BY in OVER() is required for ranking and value functions but optional for aggregates',
-          'Use QUALIFY (Snowflake/BigQuery) instead of wrapping in a subquery — cleaner and often faster',
-          'Be explicit about frame bounds with LAST_VALUE — the default frame may not include all rows',
-          'Multiple window functions with the same OVER() clause share a single sort pass',
+        [
+          "LAST_VALUE(col)",
+          "Last value in the window",
+          "LAST_VALUE(price) OVER (PARTITION BY product ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"
         ],
-      },
-      {
-        title: "Frames, Distributions & Named Windows",
-        type: "table",
-        columns: ["Pattern", "SQL", "Notes"],
-        items: [
-          ["CUME_DIST", "CUME_DIST() OVER (ORDER BY score)", "Fraction of rows at or below the current row"],
-          ["PERCENTILE_CONT", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)", "Interpolated median; an aggregate, not a per-row window in most dialects"],
-          ["Rolling 7 rows", "SUM(amount) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)", "ROWS counts physical rows — gaps in dates make this not 7 days"],
-          ["Rolling 7 days", "SUM(amount) OVER (ORDER BY day RANGE BETWEEN INTERVAL '6' DAY PRECEDING AND CURRENT ROW)", "RANGE with an offset needs a single numeric/date ORDER BY; syntax varies by dialect"],
-          ["Named WINDOW", "SELECT SUM(a) OVER w, AVG(a) OVER w FROM t WINDOW w AS (PARTITION BY dept ORDER BY day);", "Define the window once when several functions share it"],
-          ["Share of partition", "amount * 1.0 / SUM(amount) OVER (PARTITION BY dept)", "Multiply by 1.0 first so integer division does not zero the result"],
-          ["First vs latest per group", "ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC, seq DESC)", "Add a deterministic tiebreaker or reruns pick different rows"],
-          ["Lag with default", "LAG(amount, 1, 0) OVER (PARTITION BY customer ORDER BY month)", "Default fills the first row of each partition instead of NULL"],
+        [
+          "NTH_VALUE(col, n)",
+          "Nth value in the window",
+          "NTH_VALUE(score, 2) OVER (ORDER BY score DESC)"
+        ]
+      ]
+    },
+    {
+      "title": "Aggregate Window Functions",
+      "type": "table",
+      "columns": [
+        "Pattern",
+        "SQL",
+        "Use Case"
+      ],
+      "items": [
+        [
+          "Running Total",
+          "SUM(amount) OVER (ORDER BY date)",
+          "Cumulative revenue over time"
         ],
-      },
-      {
-        title: "Sessionization: Gaps-and-Islands Pattern",
-        type: "code",
-        language: "sql",
-        code: `-- New session when the gap since the previous event exceeds 30 minutes
-WITH flagged AS (
-  SELECT user_id, event_ts,
-    CASE WHEN LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts) IS NULL
-           OR event_ts - LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts)
-              > INTERVAL '30' MINUTE
-         THEN 1 ELSE 0 END AS is_new_session
-  FROM events
-)
-SELECT user_id, event_ts,
-  SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_ts
-    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id
-FROM flagged;`,
-      },
-      {
-        title: "Window Function Review Checklist",
-        type: "checklist",
-        items: [
-          { label: "Tie handling is deliberate", detail: "ROW_NUMBER for one winner, RANK/DENSE_RANK when ties must share a rank — and a tiebreaker in ORDER BY for dedupe.", checked: true },
-          { label: "Frame is explicit where it matters", detail: "LAST_VALUE and rolling aggregates need ROWS/RANGE bounds written out; the default frame surprises.", checked: true },
-          { label: "ROWS vs RANGE matches the question", detail: "7 preceding rows is not 7 preceding days when dates have gaps.", checked: true },
-          { label: "Partition keys are the real group", detail: "Partitioning by a column that varies inside the group silently splits the window.", checked: true },
-          { label: "QUALIFY only where the dialect supports it", detail: "Snowflake/BigQuery/Databricks/DuckDB yes; Postgres needs a subquery or CTE filter.", checked: true },
-          { label: "Filters run before the window", detail: "WHERE/GROUP BY/HAVING evaluate first, so pre-filter to shrink sorts.", checked: true },
+        [
+          "Running Average",
+          "AVG(amount) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)",
+          "7-day moving average"
         ],
-      },
-    ],
-    faqs: [
-      { question: 'What is the difference between ROW_NUMBER, RANK, and DENSE_RANK?', answer: 'ROW_NUMBER assigns unique sequential numbers (no ties). RANK assigns the same number to ties but skips subsequent numbers (1,1,3). DENSE_RANK assigns the same number to ties without skipping (1,1,2). Use ROW_NUMBER for deduplication, RANK for competition-style ranking, and DENSE_RANK for dense ranking reports.' },
-      { question: 'When should I use LAG vs LEAD?', answer: 'Use LAG to access previous rows (e.g., last month\'s revenue for month-over-month comparison). Use LEAD to access future rows (e.g., next scheduled delivery date). Both accept an offset parameter: LAG(col, 2) looks 2 rows back.' },
-      { question: 'What is a window frame in SQL?', answer: 'A window frame defines which rows within the partition are included in the calculation. ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW gives a running total. ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING gives a 7-row moving window. Frame bounds only apply to aggregate window functions.' },
-    ],
-    relatedSlugs: ['snowflake-sql'],
-    relatedArticles: ['/articles/snowflake-query-optimization-guide-2026', '/articles/snowflake-interview-questions-answers-2026'],
-  },
+        [
+          "Running Count",
+          "COUNT(*) OVER (ORDER BY date)",
+          "Cumulative event count"
+        ],
+        [
+          "Partition Total",
+          "SUM(amount) OVER (PARTITION BY dept)",
+          "Department-level total on every row"
+        ],
+        [
+          "Percent of Total",
+          "amount / SUM(amount) OVER () * 100",
+          "Each row as percentage of grand total"
+        ],
+        [
+          "Percent of Group",
+          "amount / SUM(amount) OVER (PARTITION BY dept) * 100",
+          "Each row as percentage of group total"
+        ]
+      ]
+    },
+    {
+      "title": "Common Patterns",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Deduplicate: keep latest row per key (portable form)\nSELECT * FROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY user_id ORDER BY updated_at DESC, event_id DESC\n  ) AS rn\n  FROM raw_events\n) ranked WHERE rn = 1;\n\n-- QUALIFY shortcut (Snowflake / BigQuery / DuckDB / Databricks)\nSELECT * FROM raw_events\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY user_id ORDER BY updated_at DESC, event_id DESC) = 1;\n\n-- Gap detection: flag in a CTE, filter outside (no HAVING on a window)\nWITH lagged AS (\n  SELECT date,\n         LAG(date) OVER (ORDER BY date) AS prev_date\n  FROM daily_metrics\n)\nSELECT date, prev_date, date - prev_date AS gap_days\nFROM lagged\nWHERE prev_date IS NOT NULL AND date - prev_date > 1;\n\n-- Year-over-year with a guarded denominator\nWITH lagged AS (\n  SELECT month, revenue,\n         LAG(revenue, 12) OVER (ORDER BY month) AS revenue_last_year\n  FROM monthly_revenue\n)\nSELECT month, revenue, revenue_last_year,\n       ROUND((revenue - revenue_last_year) * 100.0\n             / NULLIF(revenue_last_year, 0), 1) AS yoy_pct\nFROM lagged;"
+    },
+    {
+      "title": "Performance Tips",
+      "type": "tips",
+      "items": [
+        "Window functions run AFTER WHERE, GROUP BY, and HAVING — filter first to reduce work",
+        "PARTITION BY creates independent windows — use it to scope calculations to groups",
+        "ORDER BY in OVER() is required for ranking and value functions but optional for aggregates",
+        "Use QUALIFY (Snowflake/BigQuery) instead of wrapping in a subquery — cleaner and often faster",
+        "Be explicit about frame bounds with LAST_VALUE — the default frame may not include all rows",
+        "Multiple window functions with the same OVER() clause share a single sort pass"
+      ]
+    },
+    {
+      "title": "Frames, Distributions & Named Windows",
+      "type": "table",
+      "columns": [
+        "Pattern",
+        "SQL",
+        "Notes"
+      ],
+      "items": [
+        [
+          "CUME_DIST",
+          "CUME_DIST() OVER (ORDER BY score)",
+          "Fraction of rows at or below the current row"
+        ],
+        [
+          "PERCENTILE_CONT",
+          "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)",
+          "Interpolated median; an aggregate, not a per-row window in most dialects"
+        ],
+        [
+          "Rolling 7 rows",
+          "SUM(amount) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)",
+          "ROWS counts physical rows — gaps in dates make this not 7 days"
+        ],
+        [
+          "Rolling 7 days",
+          "SUM(amount) OVER (ORDER BY day RANGE BETWEEN INTERVAL '6' DAY PRECEDING AND CURRENT ROW)",
+          "RANGE with an offset needs a single numeric/date ORDER BY; syntax varies by dialect"
+        ],
+        [
+          "Named WINDOW",
+          "SELECT SUM(a) OVER w, AVG(a) OVER w FROM t WINDOW w AS (PARTITION BY dept ORDER BY day);",
+          "Define the window once when several functions share it"
+        ],
+        [
+          "Share of partition",
+          "amount * 1.0 / SUM(amount) OVER (PARTITION BY dept)",
+          "Multiply by 1.0 first so integer division does not zero the result"
+        ],
+        [
+          "First vs latest per group",
+          "ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC, seq DESC)",
+          "Add a deterministic tiebreaker or reruns pick different rows"
+        ],
+        [
+          "Lag with default",
+          "LAG(amount, 1, 0) OVER (PARTITION BY customer ORDER BY month)",
+          "Default fills the first row of each partition instead of NULL"
+        ]
+      ]
+    },
+    {
+      "title": "Sessionization: Gaps-and-Islands Pattern",
+      "type": "code",
+      "language": "sql",
+      "code": "-- New session when the gap since the previous event exceeds 30 minutes\nWITH flagged AS (\n  SELECT user_id, event_ts,\n    CASE WHEN LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts) IS NULL\n           OR event_ts - LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts)\n              > INTERVAL '30' MINUTE\n         THEN 1 ELSE 0 END AS is_new_session\n  FROM events\n)\nSELECT user_id, event_ts,\n  SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_ts\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id\nFROM flagged;"
+    },
+    {
+      "title": "Window Function Review Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Tie handling is deliberate",
+          "detail": "ROW_NUMBER for one winner, RANK/DENSE_RANK when ties must share a rank — and a tiebreaker in ORDER BY for dedupe.",
+          "checked": true
+        },
+        {
+          "label": "Frame is explicit where it matters",
+          "detail": "LAST_VALUE and rolling aggregates need ROWS/RANGE bounds written out; the default frame surprises.",
+          "checked": true
+        },
+        {
+          "label": "ROWS vs RANGE matches the question",
+          "detail": "7 preceding rows is not 7 preceding days when dates have gaps.",
+          "checked": true
+        },
+        {
+          "label": "Partition keys are the real group",
+          "detail": "Partitioning by a column that varies inside the group silently splits the window.",
+          "checked": true
+        },
+        {
+          "label": "QUALIFY only where the dialect supports it",
+          "detail": "Snowflake/BigQuery/Databricks/DuckDB yes; Postgres needs a subquery or CTE filter.",
+          "checked": true
+        },
+        {
+          "label": "Filters run before the window",
+          "detail": "WHERE/GROUP BY/HAVING evaluate first, so pre-filter to shrink sorts.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Dialect Differences That Change Answers",
+      "type": "table",
+      "columns": [
+        "Feature",
+        "Snowflake",
+        "BigQuery",
+        "DuckDB",
+        "Postgres"
+      ],
+      "items": [
+        [
+          "QUALIFY",
+          "Yes",
+          "Yes",
+          "Yes (aliases allowed)",
+          "No — wrap in CTE/subquery"
+        ],
+        [
+          "Named WINDOW clause",
+          "No — repeat OVER",
+          "Yes",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "NULL order on ASC",
+          "NULLS LAST (NULL = largest)",
+          "NULLS FIRST",
+          "NULLS FIRST",
+          "NULLS FIRST"
+        ],
+        [
+          "GROUPS frame / EXCLUDE",
+          "No / No",
+          "No / No",
+          "Yes / Yes",
+          "Yes / Yes"
+        ],
+        [
+          "FILTER on windowed aggregate",
+          "No — use CASE/IFF",
+          "No — use COUNTIF/SUM(IF)",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Default frame with ORDER BY",
+          "RANGE UNBOUNDED PRECEDING..CURRENT ROW (peers included)",
+          "Same",
+          "Same",
+          "Same"
+        ]
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between ROW_NUMBER, RANK, and DENSE_RANK?",
+      "answer": "ROW_NUMBER assigns unique sequential numbers (no ties). RANK assigns the same number to ties but skips subsequent numbers (1,1,3). DENSE_RANK assigns the same number to ties without skipping (1,1,2). Use ROW_NUMBER for deduplication, RANK for competition-style ranking, and DENSE_RANK for dense ranking reports."
+    },
+    {
+      "question": "When should I use LAG vs LEAD?",
+      "answer": "Use LAG to access previous rows (e.g., last month's revenue for month-over-month comparison). Use LEAD to access future rows (e.g., next scheduled delivery date). Both accept an offset parameter: LAG(col, 2) looks 2 rows back."
+    },
+    {
+      "question": "What is a window frame in SQL?",
+      "answer": "A window frame defines which rows within the partition are included in the calculation. ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW gives a running total. ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING gives a 7-row moving window. Frame bounds only apply to aggregate window functions."
+    },
+    {
+      "question": "Why does my running total jump by two rows at once?",
+      "answer": "Peer rows. With ORDER BY and no explicit frame, the default is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, so rows sharing the ordering value all show the total including every peer — amounts 10 and 20 on one timestamp both read 30. Write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW and add a unique tiebreaker to ORDER BY for row-by-row accumulation."
+    }
+  ],
+  "relatedSlugs": [
+    "snowflake-sql",
+    "sql-joins",
+    "sql-debugging-checklist",
+    "sql-cross-dialect-function-translator"
+  ],
+  "relatedArticles": [
+    "/articles/snowflake-query-optimization-guide-2026",
+    "/articles/snowflake-interview-questions-answers-2026",
+    "/articles/sql-window-frames-rows-range-groups-exclude"
+  ]
+},
 
   // ────────────────────────────────────────────
   // 3. dbt Commands Cheat Sheet
@@ -1094,78 +1264,249 @@ daily_etl()`,
   // 6. SQL Interview Questions
   // ────────────────────────────────────────────
   {
-    slug: 'sql-interview-questions',
-    title: '11 SQL Interview Questions for Data Engineers',
-    shortDescription: 'Master the most frequently asked SQL interview questions with detailed answers. Covers joins, window functions, CTEs, query optimization, and real-world data scenarios.',
-    category: 'interview',
-    difficulty: 'Intermediate',
-    lastUpdated: '2026-12-19',
-    intro: "SQL interviews are where data engineering candidates are made or broken. Regardless of whether the role is nominally about Python, Spark, or a specific warehouse, the interviewer will hand you a schema and ask you to write queries. Your fluency with **joins, window functions, CTEs, aggregation, and subqueries** will tell them more in 30 minutes than any resume bullet.\n\nThis cheat sheet focuses on the question patterns that appear repeatedly: **second-highest salary** (window functions or self-joins), **consecutive logins** (LAG + island/gap detection), **top-N per group** (ROW_NUMBER + PARTITION BY), **cumulative metrics** (SUM OVER with frame clauses), **deduplication** (ROW_NUMBER + QUALIFY), and **hierarchical data** (recursive CTEs). If you can write these from memory, you'll pass 80% of SQL screens.\n\n### How to interview well, not just answer well\n\n**Think out loud**. Interviewers care about your approach more than a memorized answer. Start by restating the question, asking about edge cases (nulls? duplicates? ties?), sketching the schema, then writing the query. **Verify with sample data** — if the interviewer gives you 5 sample rows, trace your query through them before saying you're done. Off-by-one errors in window function frames are the #1 source of \"looks right but is wrong\" SQL answers.\n\n**Common traps**: (1) Using GROUP BY + HAVING when a window function is cleaner — both work but the window approach is faster in real Snowflake/BigQuery/Postgres; (2) Using COUNT(*) when the schema has NULLs — COUNT(col) ignores nulls, COUNT(*) doesn't; (3) Using LEFT JOIN + WHERE where the WHERE clause accidentally turns it into an INNER JOIN by filtering out nulls; (4) Forgetting DISTINCT on COUNT when duplicates exist in the joined data.\n\nThese questions are dialect-portable — they run on Snowflake, BigQuery, Postgres, Redshift, MySQL (mostly) with minor syntax tweaks. Where dialect matters (QUALIFY, LATERAL, date arithmetic), we call it out.",
-    whenToUse: {
-      use: [
-        "You have a SQL-heavy interview (data engineer, analytics engineer, BI dev) coming up",
-        "You're prepping for a live coding SQL screen on HackerRank, CoderPad, or StrataScratch",
-        "You want a breadth review across joins, windows, CTEs, and aggregates",
-        "You're hiring and need a question bank for SQL interviews",
-        "You're transitioning into data engineering and need to benchmark SQL skill"
-      ],
-      avoid: [
-        "You need Snowflake-specific architecture questions — see the Snowflake interview cheat sheet",
-        "You want SQL syntax reference — use a dialect-specific cheat sheet",
-        "You need NoSQL or MongoDB interview prep — this is strictly relational SQL",
-        "You're looking for database internals / indexing deep dives — this is query-focused"
+  "slug": "sql-interview-questions",
+  "title": "SQL Interview Questions for Data Engineers",
+  "shortDescription": "SQL interview patterns for data engineers: joins and anti-joins, window functions, NULL logic, CTEs, deduplication, MERGE upserts, and gap-and-island problems, with the follow-ups interviewers actually ask.",
+  "category": "interview",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "SQL interviews test a small set of patterns repeatedly: **joins and anti-joins, window functions, aggregation with NULLs, CTEs, deduplication, and change handling**. The questions below are organised by those patterns rather than by difficulty, because screens mix them — a deduplication question becomes a NULL question the moment the tiebreaker column can be missing.\n\n### How to answer well, not just correctly\n\n**Restate grain and edge cases before writing SQL.** Ask what one row represents, whether keys can repeat or be NULL, and how ties should break. Those three answers decide between ROW_NUMBER and RANK, NOT IN and NOT EXISTS, COUNT(*) and COUNT(column) — the exact choices interviewers probe. **Trace the query over five sample rows** including a NULL and a tie before declaring it done; frame and peer-row errors are invisible in the abstract and obvious on traced data. **Name the dialect assumption**: QUALIFY, DISTINCT ON, and date arithmetic differ across Snowflake, BigQuery, DuckDB, and Postgres, and saying which dialect the answer targets reads as production experience rather than memorisation.\n\nCommon traps, each covered below: LEFT JOIN undone by a WHERE filter on the right table; NOT IN collapsing when the subquery contains NULL; COUNT(column) silently skipping NULLs in a denominator; a default RANGE frame grouping peer rows in a running total; and DISTINCT papering over a join fan-out instead of fixing grain.",
+  "whenToUse": {
+    "use": [
+      "You have a SQL-heavy interview (data engineer, analytics engineer, BI dev) coming up",
+      "You're prepping for a live coding SQL screen on HackerRank, CoderPad, or StrataScratch",
+      "You want a breadth review across joins, windows, CTEs, and aggregates",
+      "You're hiring and need a question bank for SQL interviews",
+      "You're transitioning into data engineering and need to benchmark SQL skill"
+    ],
+    "avoid": [
+      "You need Snowflake-specific architecture questions — see the Snowflake interview cheat sheet",
+      "You want SQL syntax reference — use a dialect-specific cheat sheet",
+      "You need NoSQL or MongoDB interview prep — this is strictly relational SQL",
+      "You're looking for database internals / indexing deep dives — this is query-focused"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Joins & Relationships",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Explain the difference between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN.",
+          "answer": "INNER JOIN returns only rows with matches in both tables. LEFT JOIN returns all rows from the left table plus matches from the right (NULLs where no match). RIGHT JOIN is the mirror of LEFT JOIN. FULL OUTER JOIN returns all rows from both tables, with NULLs where no match exists on either side. In practice, LEFT JOIN is used most often — RIGHT JOIN is rarely needed and can always be rewritten as a LEFT JOIN.",
+          "tip": "Interviewers often follow up with: \"What happens if the join key has NULLs?\" Answer: NULLs never match each other in joins."
+        },
+        {
+          "question": "What is a CROSS JOIN and when would you use it?",
+          "answer": "A CROSS JOIN produces the Cartesian product of two tables — every row paired with every row. It's rarely used in production but has valid use cases: generating date spines (CROSS JOIN a dates table with a dimensions table), creating all possible combinations for A/B test matrices, or expanding sparse data into dense grids. Always use with caution — a CROSS JOIN of two 10K-row tables produces 100M rows."
+        },
+        {
+          "question": "How do you find rows in table A that don't exist in table B?",
+          "answer": "Three approaches: (1) LEFT JOIN + WHERE b.key IS NULL (most readable). (2) NOT EXISTS (SELECT 1 FROM b WHERE b.key = a.key) — often fastest with proper indexes. (3) NOT IN (SELECT key FROM b) — avoid this: it fails silently if b.key contains NULLs (returns no rows). Use LEFT JOIN or NOT EXISTS for correctness and performance."
+        },
+        {
+          "question": "What is a self-join? Give a practical example.",
+          "answer": "A self-join joins a table to itself using different aliases. Example: finding employees and their managers from an employees table: SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.employee_id. Also used for: comparing consecutive events, finding duplicates, and hierarchical data traversal."
+        }
       ]
     },
-    sections: [
-      {
-        title: 'Joins & Relationships',
-        type: 'qna',
-        items: [
-          { question: 'Explain the difference between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN.', answer: 'INNER JOIN returns only rows with matches in both tables. LEFT JOIN returns all rows from the left table plus matches from the right (NULLs where no match). RIGHT JOIN is the mirror of LEFT JOIN. FULL OUTER JOIN returns all rows from both tables, with NULLs where no match exists on either side. In practice, LEFT JOIN is used most often — RIGHT JOIN is rarely needed and can always be rewritten as a LEFT JOIN.', tip: 'Interviewers often follow up with: "What happens if the join key has NULLs?" Answer: NULLs never match each other in joins.' },
-          { question: 'What is a CROSS JOIN and when would you use it?', answer: 'A CROSS JOIN produces the Cartesian product of two tables — every row paired with every row. It\'s rarely used in production but has valid use cases: generating date spines (CROSS JOIN a dates table with a dimensions table), creating all possible combinations for A/B test matrices, or expanding sparse data into dense grids. Always use with caution — a CROSS JOIN of two 10K-row tables produces 100M rows.' },
-          { question: 'How do you find rows in table A that don\'t exist in table B?', answer: 'Three approaches: (1) LEFT JOIN + WHERE b.key IS NULL (most readable). (2) NOT EXISTS (SELECT 1 FROM b WHERE b.key = a.key) — often fastest with proper indexes. (3) NOT IN (SELECT key FROM b) — avoid this: it fails silently if b.key contains NULLs (returns no rows). Use LEFT JOIN or NOT EXISTS for correctness and performance.' },
-          { question: 'What is a self-join? Give a practical example.', answer: 'A self-join joins a table to itself using different aliases. Example: finding employees and their managers from an employees table: SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.employee_id. Also used for: comparing consecutive events, finding duplicates, and hierarchical data traversal.' },
-        ],
-      },
-      {
-        title: 'Window Functions & Aggregations',
-        type: 'qna',
-        items: [
-          { question: 'What is the difference between GROUP BY and window functions?', answer: 'GROUP BY collapses rows into summary rows (one row per group). Window functions compute values across a set of rows but preserve every individual row in the result. Example: GROUP BY department gives one salary-sum row per department. SUM(salary) OVER (PARTITION BY department) adds a department total column to every employee row. Use GROUP BY for aggregated reports, window functions when you need both detail and summary.', tip: 'Common follow-up: "Can you use WHERE to filter window function results?" No — use HAVING for GROUP BY, QUALIFY (Snowflake/BigQuery) or a subquery for window functions.' },
-          { question: 'Write a query to find the second-highest salary in each department.', answer: 'SELECT department, employee, salary FROM (SELECT *, DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS rnk FROM employees) ranked WHERE rnk = 2. Use DENSE_RANK (not ROW_NUMBER) to correctly handle ties — if two people share the highest salary, DENSE_RANK still assigns rank 2 to the next salary level. In Snowflake: SELECT * FROM employees QUALIFY DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) = 2.' },
-          { question: 'How do you calculate a running total in SQL?', answer: 'SUM(amount) OVER (ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). The ORDER BY defines the sequence, and the frame clause defines the window (all rows from start to current). You can also use the shorthand SUM(amount) OVER (ORDER BY date) since the default frame is UNBOUNDED PRECEDING to CURRENT ROW. Add PARTITION BY to reset the running total per group.' },
-          { question: 'Explain the difference between RANK, DENSE_RANK, and ROW_NUMBER.', answer: 'All three assign sequential numbers based on ORDER BY. ROW_NUMBER: always unique, arbitrary for ties (1,2,3,4). RANK: same number for ties, skips next (1,1,3,4). DENSE_RANK: same number for ties, no gaps (1,1,2,3). Use ROW_NUMBER for deduplication (pick one row per key). Use DENSE_RANK for "top N values" queries. Use RANK for competition-style ranking (3rd place after two 1st-place ties is 3rd, not 2nd).' },
-        ],
-      },
-      {
-        title: 'CTEs, Subqueries & Query Design',
-        type: 'qna',
-        items: [
-          { question: 'What is a CTE and how does it differ from a subquery?', answer: 'A CTE (Common Table Expression) is defined with WITH ... AS and creates a named temporary result set readable like a table. Compared to subqueries: CTEs are more readable (especially when nested), can be referenced multiple times in the same query, and support recursion. Performance is usually identical — most databases inline CTEs like subqueries. Use CTEs for readability; use subqueries for simple one-off filters.', tip: 'Snowflake materializes CTEs referenced more than once in a query, which can improve performance for expensive computations.' },
-          { question: 'What is a recursive CTE? Give an example.', answer: 'A recursive CTE references itself to traverse hierarchical data. Structure: WITH RECURSIVE cte AS (base_case UNION ALL recursive_case). Example — organization hierarchy: WITH RECURSIVE org AS (SELECT id, name, manager_id, 1 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.manager_id, o.level + 1 FROM employees e JOIN org o ON e.manager_id = o.id) SELECT * FROM org. Always include a termination condition to prevent infinite loops.' },
-          { question: 'How do you remove duplicate rows from a table?', answer: 'Read-only (SELECT distinct rows): SELECT DISTINCT * FROM table, or use ROW_NUMBER() OVER (PARTITION BY duplicate_key ORDER BY tiebreaker) and keep rn = 1. Delete duplicates in-place: In Snowflake, use CREATE OR REPLACE TABLE t AS SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC) = 1. In Postgres/MySQL, use DELETE with a CTE that identifies duplicate row IDs to remove.' },
-        ],
-      },
-      {
-        title: 'Must-Know SQL Patterns',
-        type: 'checklist',
-        items: [
-          { label: 'Deduplication with ROW_NUMBER + QUALIFY', detail: 'The #1 most-asked SQL pattern. Know it by heart: QUALIFY ROW_NUMBER() OVER (PARTITION BY key ORDER BY ts DESC) = 1', checked: true },
-          { label: 'Running totals with SUM() OVER (ORDER BY ...)', detail: 'Understand frame clauses: ROWS vs RANGE, UNBOUNDED PRECEDING, CURRENT ROW', checked: true },
-          { label: 'Gap-and-island detection with LAG/LEAD', detail: 'Find gaps in sequences or group consecutive events using window function differences', checked: true },
-          { label: 'MERGE for upserts (INSERT or UPDATE)', detail: 'MERGE INTO target USING source ON key WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT', checked: true },
-          { label: 'Pivot / unpivot data', detail: 'Use CASE WHEN + GROUP BY for manual pivoting, or PIVOT/UNPIVOT in Snowflake', checked: true },
-          { label: 'Date spine generation', detail: 'Use a dates table or GENERATOR to create continuous date ranges for filling gaps in time-series data', checked: true },
-        ],
-      },
-    ],
-    faqs: [
-      { question: 'What SQL topics are most important for data engineering interviews?', answer: 'Focus on: (1) Window functions (ROW_NUMBER, RANK, LAG/LEAD, running totals) — asked in nearly every interview. (2) Joins including self-joins and anti-joins. (3) CTEs and subquery optimization. (4) MERGE/upsert patterns. (5) Data deduplication techniques. (6) Date/time manipulation and gap filling.' },
-      { question: 'Should I practice SQL on LeetCode or HackerRank?', answer: 'Both are good for practice. LeetCode has more realistic data engineering problems. HackerRank has a better SQL-specific track. Also practice with real Snowflake trial accounts — interviewers value experience with actual data warehouse SQL dialects over generic SQL practice.' },
-    ],
-    relatedSlugs: ['snowflake-sql', 'sql-window-functions', 'snowflake-interview-questions', 'data-engineering-interview-questions'],
-    relatedArticles: ['/articles/snowflake-interview-questions-answers-2026'],
-  },
+    {
+      "title": "Window Functions & Aggregations",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is the difference between GROUP BY and window functions?",
+          "answer": "GROUP BY collapses rows into summary rows (one row per group). Window functions compute values across a set of rows but preserve every individual row in the result. Example: GROUP BY department gives one salary-sum row per department. SUM(salary) OVER (PARTITION BY department) adds a department total column to every employee row. Use GROUP BY for aggregated reports, window functions when you need both detail and summary.",
+          "tip": "Common follow-up: \"Can you use WHERE to filter window function results?\" No — use HAVING for GROUP BY, QUALIFY (Snowflake/BigQuery) or a subquery for window functions."
+        },
+        {
+          "question": "Write a query to find the second-highest salary in each department.",
+          "answer": "SELECT department, employee, salary FROM (SELECT *, DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS rnk FROM employees) ranked WHERE rnk = 2. Use DENSE_RANK (not ROW_NUMBER) to correctly handle ties — if two people share the highest salary, DENSE_RANK still assigns rank 2 to the next salary level. In Snowflake: SELECT * FROM employees QUALIFY DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) = 2."
+        },
+        {
+          "question": "How do you calculate a running total in SQL?",
+          "answer": "SUM(amount) OVER (ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). The ORDER BY defines the sequence, and the frame clause defines the window (all rows from start to current). You can also use the shorthand SUM(amount) OVER (ORDER BY date) since the default frame is UNBOUNDED PRECEDING to CURRENT ROW. Add PARTITION BY to reset the running total per group."
+        },
+        {
+          "question": "Explain the difference between RANK, DENSE_RANK, and ROW_NUMBER.",
+          "answer": "All three assign sequential numbers based on ORDER BY. ROW_NUMBER: always unique, arbitrary for ties (1,2,3,4). RANK: same number for ties, skips next (1,1,3,4). DENSE_RANK: same number for ties, no gaps (1,1,2,3). Use ROW_NUMBER for deduplication (pick one row per key). Use DENSE_RANK for \"top N values\" queries. Use RANK for competition-style ranking (3rd place after two 1st-place ties is 3rd, not 2nd)."
+        }
+      ]
+    },
+    {
+      "title": "CTEs, Subqueries & Query Design",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is a CTE and how does it differ from a subquery?",
+          "answer": "A CTE (Common Table Expression) is defined with WITH ... AS and creates a named temporary result set readable like a table. Compared to subqueries: CTEs are more readable (especially when nested), can be referenced multiple times in the same query, and support recursion. Performance is usually identical — most databases inline CTEs like subqueries. Use CTEs for readability; use subqueries for simple one-off filters.",
+          "tip": "Snowflake materializes CTEs referenced more than once in a query, which can improve performance for expensive computations."
+        },
+        {
+          "question": "What is a recursive CTE? Give an example.",
+          "answer": "A recursive CTE references itself to traverse hierarchical data. Structure: WITH RECURSIVE cte AS (base_case UNION ALL recursive_case). Example — organization hierarchy: WITH RECURSIVE org AS (SELECT id, name, manager_id, 1 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.manager_id, o.level + 1 FROM employees e JOIN org o ON e.manager_id = o.id) SELECT * FROM org. Always include a termination condition to prevent infinite loops."
+        },
+        {
+          "question": "How do you remove duplicate rows from a table?",
+          "answer": "Read-only (SELECT distinct rows): SELECT DISTINCT * FROM table, or use ROW_NUMBER() OVER (PARTITION BY duplicate_key ORDER BY tiebreaker) and keep rn = 1. Delete duplicates in-place: In Snowflake, use CREATE OR REPLACE TABLE t AS SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC) = 1. In Postgres/MySQL, use DELETE with a CTE that identifies duplicate row IDs to remove."
+        }
+      ]
+    },
+    {
+      "title": "Must-Know SQL Patterns",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Deduplication with ROW_NUMBER + QUALIFY",
+          "detail": "The #1 most-asked SQL pattern. Know it by heart: QUALIFY ROW_NUMBER() OVER (PARTITION BY key ORDER BY ts DESC) = 1",
+          "checked": true
+        },
+        {
+          "label": "Running totals with SUM() OVER (ORDER BY ...)",
+          "detail": "Understand frame clauses: ROWS vs RANGE, UNBOUNDED PRECEDING, CURRENT ROW",
+          "checked": true
+        },
+        {
+          "label": "Gap-and-island detection with LAG/LEAD",
+          "detail": "Find gaps in sequences or group consecutive events using window function differences",
+          "checked": true
+        },
+        {
+          "label": "MERGE for upserts (INSERT or UPDATE)",
+          "detail": "MERGE INTO target USING source ON key WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT",
+          "checked": true
+        },
+        {
+          "label": "Pivot / unpivot data",
+          "detail": "Use CASE WHEN + GROUP BY for manual pivoting, or PIVOT/UNPIVOT in Snowflake",
+          "checked": true
+        },
+        {
+          "label": "Date spine generation",
+          "detail": "Use a dates table or GENERATOR to create continuous date ranges for filling gaps in time-series data",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "NULL Logic & Aggregation Traps",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why does x NOT IN (SELECT y FROM t) return no rows when t.y contains a NULL?",
+          "answer": "NOT IN expands to x <> y1 AND x <> y2 AND ...; the comparison against NULL is unknown, and unknown AND anything is never true, so every row is filtered out silently. Use NOT EXISTS, which tests row existence rather than value comparison and has no NULL failure mode.",
+          "tip": "Follow-up: the same trap hides in x <> ALL (...). Anti-join questions are usually testing exactly this."
+        },
+        {
+          "question": "COUNT(*), COUNT(column), and COUNT(DISTINCT column) — when does each lie?",
+          "answer": "COUNT(*) counts rows. COUNT(column) counts non-NULL values, so it undercounts rows whenever the column has gaps — correct for 'orders with a refund recorded', wrong as a denominator for all orders. COUNT(DISTINCT column) also ignores NULLs and, after a fan-out join, counts distinct keys correctly while SUM beside it inflates; that mismatch is a grain bug, not a counting bug.",
+          "tip": "State the denominator out loud in ratio questions; interviewers listen for it."
+        },
+        {
+          "question": "AVG(amount) versus AVG(COALESCE(amount, 0))?",
+          "answer": "AVG ignores NULLs: over 10, NULL, 20 it returns 15. Coalescing first treats missing as zero and returns 10. Neither is universally right — missing-as-zero suits 'no refund recorded means no refund', excluded suits 'amount unknown'. Naming which meaning the business intends is the answer; the SQL follows."
+        }
+      ]
+    },
+    {
+      "title": "Deduplication, Top-N & Change Handling",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Keep the latest row per key — and what if timestamps tie?",
+          "answer": "ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC, seq DESC) filtered to 1, via QUALIFY where supported (Snowflake, BigQuery, DuckDB) or a wrapping CTE elsewhere (Postgres also offers DISTINCT ON). The secondary sort key is the point: without a unique tiebreaker the survivor is arbitrary and can change between runs on identical data.",
+          "tip": "If ties must all survive, that is RANK() = 1, not ROW_NUMBER — ask which the question wants."
+        },
+        {
+          "question": "Top 3 per group including ties?",
+          "answer": "RANK() OVER (PARTITION BY group ORDER BY metric DESC) <= 3 keeps tied rows, so a group can return more than three rows. ROW_NUMBER() <= 3 caps at exactly three and breaks ties arbitrarily without a tiebreaker. DENSE_RANK() <= 3 means top three distinct metric values. The three answers differ only in tie semantics — say which one is intended."
+        },
+        {
+          "question": "Write an idempotent upsert. What breaks it?",
+          "answer": "MERGE on the business key: WHEN MATCHED update, WHEN NOT MATCHED insert, optionally WHEN NOT MATCHED BY SOURCE for snapshot deletes (BigQuery; Snowflake needs a separate statement). It breaks when staging holds two rows per key (the merge errors or picks arbitrarily), when keys are NULL (NULL never matches, so inserts repeat every run), and when a BY SOURCE delete runs against a truncated snapshot. Dedupe staging, quarantine null keys, and guard snapshot completeness first."
+        }
+      ]
+    },
+    {
+      "title": "Gaps, Islands & Sessionization",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Find consecutive-day streaks (gaps and islands).",
+          "answer": "Subtract ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) as a day offset from the date: consecutive days share the same (day - row_number) value, which becomes the island key to GROUP BY for streak start, end, and length. The same shape with a LAG-based new-session flag plus a cumulative SUM sessionizes events by inactivity gap.",
+          "tip": "Mention the date-spine variant when missing days must appear as explicit zeros rather than absent rows."
+        },
+        {
+          "question": "Forward-fill the last known value down a sparse series.",
+          "answer": "LAST_VALUE(value IGNORE NULLS) OVER (PARTITION BY entity ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) carries the most recent non-NULL forward; DuckDB also has a fill window function. The explicit frame is essential — with the default frame LAST_VALUE returns the current row's own value. State how stale a carried value may get before it should expire back to NULL."
+        }
+      ]
+    },
+    {
+      "title": "Interview Answer Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Grain stated before SQL",
+          "detail": "One row represents what, keys unique or not, NULLs possible where.",
+          "checked": true
+        },
+        {
+          "label": "Tie and NULL behaviour chosen deliberately",
+          "detail": "ROW_NUMBER vs RANK, NOT EXISTS vs NOT IN, COUNT(*) vs COUNT(column) — with the reason said aloud.",
+          "checked": true
+        },
+        {
+          "label": "Frame written explicitly",
+          "detail": "ROWS vs RANGE and bounds stated for running totals and rolling windows; peer rows considered.",
+          "checked": true
+        },
+        {
+          "label": "Traced on sample rows",
+          "detail": "Five rows including a NULL and a tie, checked by hand before finishing.",
+          "checked": true
+        },
+        {
+          "label": "Dialect named",
+          "detail": "QUALIFY / DISTINCT ON / date arithmetic assumptions stated for the target warehouse.",
+          "checked": true
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What SQL topics are most important for data engineering interviews?",
+      "answer": "Focus on: (1) Window functions (ROW_NUMBER, RANK, LAG/LEAD, running totals) — asked in nearly every interview. (2) Joins including self-joins and anti-joins. (3) CTEs and subquery optimization. (4) MERGE/upsert patterns. (5) Data deduplication techniques. (6) Date/time manipulation and gap filling."
+    },
+    {
+      "question": "Should I practice SQL on LeetCode or HackerRank?",
+      "answer": "Both are good for practice. LeetCode has more realistic data engineering problems. HackerRank has a better SQL-specific track. Also practice with real Snowflake trial accounts — interviewers value experience with actual data warehouse SQL dialects over generic SQL practice."
+    },
+    {
+      "question": "Which SQL patterns matter most for data engineering interviews?",
+      "answer": "Window functions (deduplication, top-N per group, running totals, LAG/LEAD), joins including anti-joins and fan-out diagnosis, NULL three-valued logic, CTEs including recursion, aggregation denominators, and MERGE-based upserts. Gaps-and-islands and sessionization separate senior answers because they compose several primitives at once."
+    },
+    {
+      "question": "Should answers use QUALIFY or a subquery?",
+      "answer": "Match the target dialect and say so. Snowflake, BigQuery, DuckDB, and Databricks accept QUALIFY for filtering window results in one level; Postgres and MySQL need a CTE or subquery wrapper (Postgres also has DISTINCT ON for latest-per-group). Showing the portable form and naming the shortcut reads as production judgement."
+    }
+  ],
+  "relatedSlugs": [
+    "snowflake-sql",
+    "sql-window-functions",
+    "snowflake-interview-questions",
+    "data-engineering-interview-questions",
+    "sql-joins",
+    "sql-debugging-checklist"
+  ],
+  "relatedArticles": [
+    "/articles/snowflake-interview-questions-answers-2026",
+    "/articles/sql-patterns-that-show-up-in-interviews",
+    "/articles/sql-null-three-valued-logic-unknown-comparisons",
+    "/articles/sql-window-frames-rows-range-groups-exclude"
+  ]
+},
 
   // ────────────────────────────────────────────
   // 7. Data Engineering Interview Questions
@@ -10656,6 +10997,537 @@ WHERE d.customer_id IS NULL
   "relatedArticles": [
     "/articles/airflow-interview-scenarios-backfills-sensors-failures",
     "/articles/airflow-pools-concurrency-slots-design"
+  ]
+},
+{
+  "slug": "sql-debugging-checklist",
+  "title": "SQL Debugging Checklist Cheat Sheet",
+  "shortDescription": "A silent-wrong-answer checklist for SQL: grain, join fan-out, NULL traps, ties, denominators, date boundaries, casts, and row-count reconciliation.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "Most production SQL defects raise no error. The query runs, the dashboard refreshes, and the number is wrong: a join multiplied amounts by line count, NOT IN met a NULL and returned nothing, a latest-row query picked an arbitrary tied row, or a timestamp range quietly dropped the final day. Debugging therefore starts from invariants rather than syntax. State the grain of every input and of the output, count rows and distinct keys before and after each join and filter, and reconcile totals against a source that did not pass through the query under suspicion.\n\nChecks are ordered by defect frequency: grain and fan-out first, then NULL semantics, ties, and denominators, then dates, time zones, and casts. Dialect notes name Snowflake, BigQuery, PostgreSQL, and DuckDB where behaviour differs.",
+  "whenToUse": {
+    "use": [
+      "A metric changed after a join, filter, or model edit",
+      "Reviewing a dedupe, latest-row, or top-N query before it reaches production",
+      "Reconciling warehouse totals against source-system control totals",
+      "Triaging a dashboard number that stakeholders dispute"
+    ],
+    "avoid": [
+      "Syntax errors and permission failures, which need engine error references instead",
+      "Query performance tuning beyond the correctness checks listed here",
+      "Data modelling redesign, covered by the data modeling sheet"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Grain and Row Counts First",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "State the grain of every input",
+          "detail": "One row per order, per order line, or per customer per day. Aggregation after joining to a finer grain inflates measures from the coarser table.",
+          "checked": true
+        },
+        {
+          "label": "Count rows and distinct keys at each step",
+          "detail": "Record count(*) and count(distinct key) before and after every join and filter. Unexpected growth localises the faulty step immediately.",
+          "checked": true
+        },
+        {
+          "label": "Verify dimension uniqueness on the join key",
+          "detail": "A dimension that is not unique on its key duplicates every matching fact. Check with GROUP BY key HAVING count(*) > 1 before joining.",
+          "checked": true
+        },
+        {
+          "label": "Compare output grain with the contract",
+          "detail": "A model documented as one row per order must pass a uniqueness test on order_id, not merely look right in a sample.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Join Fan-Out Traps",
+      "type": "tips",
+      "items": [
+        "Inner JOIN repeats the left row once per match; counting customers after joining orders counts orders",
+        "Summing an order-level amount after joining order_lines multiplies it by line count; pre-aggregate the finer table first",
+        "Filtering right-table columns in WHERE converts LEFT JOIN into an inner join; move the condition into ON to preserve unmatched rows",
+        "count(*) after a left join counts the null-extended row as one; count(right.key) returns zero for unmatched left rows",
+        "DISTINCT after a fan-out join hides the grain change and can collapse legitimately distinct rows sharing projected columns",
+        "Semi-joins with EXISTS filter by presence without duplication when right-side columns are not needed"
+      ]
+    },
+    {
+      "title": "NULL Semantics",
+      "type": "table",
+      "columns": [
+        "Pattern",
+        "Behaviour",
+        "Safe form"
+      ],
+      "items": [
+        [
+          "x NOT IN (subquery)",
+          "Returns no rows if the subquery contains any NULL",
+          "NOT EXISTS, or filter NULLs inside the subquery"
+        ],
+        [
+          "x <> 'paid'",
+          "Drops rows where x is NULL, because the comparison is unknown",
+          "Add OR x IS NULL when null rows belong in the result"
+        ],
+        [
+          "count(col) vs count(*)",
+          "count(col) skips NULLs; count(*) counts rows",
+          "Choose deliberately and name the metric accordingly"
+        ],
+        [
+          "avg(col)",
+          "Denominator excludes NULL rows, raising the average",
+          "avg(coalesce(col, 0)) when missing means zero"
+        ],
+        [
+          "NULL join keys",
+          "Never match, including NULL = NULL",
+          "IS NOT DISTINCT FROM where null-key matching is intended"
+        ],
+        [
+          "NOT (a AND b)",
+          "Unknown inputs can still drop rows unexpectedly",
+          "Rewrite with explicit IS NULL branches and test each case"
+        ]
+      ]
+    },
+    {
+      "title": "Duplicates, Ties, and Latest-Row Logic",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Duplicate keys in a supposedly unique table\nSELECT order_id, count(*) AS n\nFROM orders\nGROUP BY order_id\nHAVING count(*) > 1;\n\n-- Latest row per key with a deterministic tiebreaker\n-- Snowflake / BigQuery / DuckDB:\nSELECT * FROM orders\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id\n  ORDER BY updated_at DESC, event_id DESC\n) = 1;\n\n-- PostgreSQL equivalent for exactly one row per key:\nSELECT DISTINCT ON (order_id) *\nFROM orders\nORDER BY order_id, updated_at DESC, event_id DESC;"
+    },
+    {
+      "title": "Aggregation and Denominators",
+      "type": "tips",
+      "items": [
+        "Integer division truncates in PostgreSQL (5 / 2 = 2) and returns a decimal in BigQuery, Snowflake, and DuckDB; cast one operand before dividing for rates",
+        "Division by zero errors in most engines; guard with NULLIF(denominator, 0), Snowflake DIV0, or BigQuery SAFE_DIVIDE, and decide whether the result is NULL or zero",
+        "Conditional counts differ by dialect: COUNT_IF in Snowflake, COUNTIF in BigQuery, count(*) FILTER (WHERE ...) in PostgreSQL and DuckDB",
+        "COUNT(DISTINCT x) ignores NULLs and cannot roll daily counts into monthly uniques; approximate counts need labelling as estimates",
+        "GROUP BY on a column with trailing spaces or mixed case splits groups in some engines and collations; normalise keys in staging",
+        "Window aggregates and GROUP BY aggregates in one query operate at different grains; verify totals against a grouped-only version"
+      ]
+    },
+    {
+      "title": "Dates, Timestamps, and Time Zones",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Prefer half-open ranges",
+          "detail": "WHERE ts >= DATE '2026-12-01' AND ts < DATE '2026-12-02' captures the full day; BETWEEN with timestamps drops everything after midnight on the final day.",
+          "checked": true
+        },
+        {
+          "label": "Name the time zone of every timestamp",
+          "detail": "Session zone, storage zone, and business zone differ across Snowflake timestamp types, BigQuery TIMESTAMP versus DATETIME, and PostgreSQL timestamptz.",
+          "checked": true
+        },
+        {
+          "label": "Check week and month truncation rules",
+          "detail": "DATE_TRUNC argument order differs between BigQuery and the other engines, and week start varies by dialect and settings.",
+          "checked": true
+        },
+        {
+          "label": "Test boundary rows explicitly",
+          "detail": "Rows at exactly midnight, month end, and daylight-saving transitions belong in fixtures, not in production surprises.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Casts, Types, and Silent Truncation",
+      "type": "callout",
+      "items": [
+        {
+          "variant": "warning",
+          "title": "Safe casts hide bad data",
+          "body": "TRY_CAST in Snowflake and DuckDB and SAFE_CAST in BigQuery return NULL instead of erroring, quietly deleting values from aggregates. Pair safe casts with a quarantine count of nulled rows. PostgreSQL has no built-in try-cast; validation needs explicit pattern checks."
+        },
+        {
+          "variant": "tip",
+          "title": "Join keys must share a type",
+          "body": "Implicit casts between string and numeric keys can defeat pruning and index use and can match leading-zero codes unexpectedly. Cast keys to one type at ingestion so joins compare like with like."
+        }
+      ]
+    },
+    {
+      "title": "Reconciliation Queries",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Control totals: source versus warehouse\nSELECT count(*) AS rows_n,\n       count(DISTINCT order_id) AS orders_n,\n       sum(amount) AS amount_total\nFROM source_orders;\n-- Repeat against the warehouse table and compare all three.\n\n-- Orphans: orders with no matching customer (null-safe)\nSELECT o.* FROM orders o\nWHERE NOT EXISTS (\n  SELECT 1 FROM customers c\n  WHERE c.customer_id = o.customer_id\n);\n\n-- Both-direction diff for cutover checks\nSELECT coalesce(s.order_id, w.order_id) AS order_id,\n       s.amount AS source_amount, w.amount AS warehouse_amount\nFROM source_orders s\nFULL OUTER JOIN warehouse_orders w ON w.order_id = s.order_id\nWHERE s.order_id IS NULL OR w.order_id IS NULL\n   OR s.amount <> w.amount;"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "A total doubled after adding a join. Where does debugging start?",
+      "answer": "Grain. Count rows and distinct keys before and after the join, then check whether the joined table is unique on the join key. Pre-aggregate the finer table, deduplicate the dimension, or switch to EXISTS when only presence matters."
+    },
+    {
+      "question": "Why did an anti-join suddenly return zero rows?",
+      "answer": "The usual cause is NOT IN over a subquery that gained a NULL value. One NULL makes the predicate unknown for every row, so the result empties without an error. Rewriting as NOT EXISTS restores null-safe behaviour. A new WHERE filter on right-table columns breaking a LEFT JOIN anti-join is the second candidate."
+    },
+    {
+      "question": "How are tied latest rows made deterministic?",
+      "answer": "Add a unique tiebreaker such as event_id or a load sequence to the ranking ORDER BY, in QUALIFY, a ranked subquery, or DISTINCT ON alike. Ordering by timestamp alone leaves the winner arbitrary and changeable between runs. Where every tied row should survive, RANK() = 1 states that contract explicitly."
+    },
+    {
+      "question": "Which single habit catches the most silent SQL defects?",
+      "answer": "Counting rows and distinct keys before and after every join, filter, and aggregation during development, then encoding the expected grain as a uniqueness test. Fan-out, accidental inner joins, and duplicate dimensions all announce themselves as count changes, long before a stakeholder disputes a dashboard number."
+    }
+  ],
+  "relatedSlugs": [
+    "sql-cross-dialect-function-translator",
+    "sql-joins",
+    "sql-window-functions",
+    "sql-interview-questions",
+    "snowflake-sql"
+  ],
+  "relatedArticles": [
+    "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics",
+    "/articles/sql-null-three-valued-logic-unknown-comparisons",
+    "/articles/reconciliation-checks-snowflake-control-totals-tie-outs"
+  ]
+},
+{
+  "slug": "sql-cross-dialect-function-translator",
+  "title": "SQL Cross-Dialect Function Translator",
+  "shortDescription": "One-page equivalents across Snowflake, BigQuery, PostgreSQL, and DuckDB: dates, strings, conditionals, safe casts, aggregates, regex, and JSON.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "Moving SQL between Snowflake, BigQuery, PostgreSQL, and DuckDB fails in predictable places. Argument order flips in date truncation and date difference, conditional shortcuts change names, safe casts exist in three engines and not the fourth, and aggregate FILTER syntax is standard in two engines and absent in the other two. None of these differences is deep, and all of them break ports, shared dbt macros, and interview answers that assume one dialect is SQL itself.\n\nThis sheet is a lookup, not a tutorial: each table gives the equivalent spelling per engine for the functions that recur in analytics work, with the semantic traps flagged where spelling matches but behaviour differs, such as integer division and GREATEST with NULL arguments. Deep per-function reference material lives in the linked reference pages; the purpose here is fast, correct translation during a port or review.\n\nTranslation discipline matters as much as the equivalents themselves. A ported query needs fixtures on the target engine covering boundary dates, null keys, empty strings, and division cases, because identical spelling can hide different semantics and different spelling can hide identical semantics. Shared macros should encode the dialect branch in one place, through adapter dispatch or a translation layer, rather than scattering engine conditionals through model SQL where reviewers cannot audit them. Where a portable spelling exists at small readability cost, such as CASE WHEN instead of IFF or IF, the portable form usually wins for code that genuinely runs in several engines.",
+  "whenToUse": {
+    "use": [
+      "Porting a model or macro between Snowflake, BigQuery, PostgreSQL, and DuckDB",
+      "Reviewing generated SQL for dialect assumptions before deployment",
+      "Checking argument order for date functions during code review",
+      "Preparing cross-engine interview answers with correct spellings"
+    ],
+    "avoid": [
+      "Single-engine development, where native reference pages give fuller detail",
+      "Vendor-specific features such as Snowflake semi-structured paths beyond the basics here",
+      "Performance tuning, which depends on engine internals rather than function spelling"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Date and Time Functions",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Snowflake",
+        "BigQuery",
+        "PostgreSQL / DuckDB"
+      ],
+      "items": [
+        [
+          "Truncate to month",
+          "DATE_TRUNC('month', d)",
+          "DATE_TRUNC(d, MONTH)",
+          "date_trunc('month', d)"
+        ],
+        [
+          "Add 7 days",
+          "DATEADD(day, 7, d)",
+          "DATE_ADD(d, INTERVAL 7 DAY)",
+          "d + INTERVAL '7 days' (PG); d + INTERVAL 7 DAY (DuckDB)"
+        ],
+        [
+          "Days between a and b",
+          "DATEDIFF(day, a, b)",
+          "DATE_DIFF(b, a, DAY)",
+          "b - a for dates (PG); date_diff('day', a, b) (DuckDB)"
+        ],
+        [
+          "Current date",
+          "CURRENT_DATE",
+          "CURRENT_DATE()",
+          "CURRENT_DATE"
+        ],
+        [
+          "Extract year",
+          "YEAR(d) or EXTRACT(YEAR FROM d)",
+          "EXTRACT(YEAR FROM d)",
+          "EXTRACT(YEAR FROM d)"
+        ],
+        [
+          "Parse a date string",
+          "TO_DATE(s, 'YYYY-MM-DD')",
+          "PARSE_DATE('%Y-%m-%d', s)",
+          "to_date(s, 'YYYY-MM-DD') (PG); strptime(s, '%Y-%m-%d') (DuckDB)"
+        ]
+      ]
+    },
+    {
+      "title": "String Functions",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Snowflake",
+        "BigQuery",
+        "PostgreSQL / DuckDB"
+      ],
+      "items": [
+        [
+          "Concatenate",
+          "a || b or CONCAT(a, b)",
+          "CONCAT(a, b) or a || b",
+          "a || b"
+        ],
+        [
+          "Substring from position 1",
+          "SUBSTRING(s, 1, 3)",
+          "SUBSTR(s, 1, 3)",
+          "substring(s, 1, 3)"
+        ],
+        [
+          "First comma-separated part",
+          "SPLIT_PART(s, ',', 1)",
+          "SPLIT(s, ',')[OFFSET(0)]",
+          "split_part(s, ',', 1)"
+        ],
+        [
+          "Length",
+          "LENGTH(s)",
+          "LENGTH(s)",
+          "length(s)"
+        ],
+        [
+          "Trim and case",
+          "TRIM(s), UPPER(s), LOWER(s)",
+          "TRIM(s), UPPER(s), LOWER(s)",
+          "trim(s), upper(s), lower(s)"
+        ],
+        [
+          "Replace",
+          "REPLACE(s, 'a', 'b')",
+          "REPLACE(s, 'a', 'b')",
+          "replace(s, 'a', 'b')"
+        ]
+      ]
+    },
+    {
+      "title": "Conditionals and NULL Handling",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Snowflake",
+        "BigQuery",
+        "PostgreSQL / DuckDB"
+      ],
+      "items": [
+        [
+          "If-then-else shortcut",
+          "IFF(cond, a, b)",
+          "IF(cond, a, b)",
+          "CASE WHEN cond THEN a ELSE b END"
+        ],
+        [
+          "First non-null",
+          "COALESCE(a, b)",
+          "COALESCE(a, b)",
+          "coalesce(a, b)"
+        ],
+        [
+          "Null if equal",
+          "NULLIF(a, b)",
+          "NULLIF(a, b)",
+          "nullif(a, b)"
+        ],
+        [
+          "Safe division",
+          "DIV0(a, b)",
+          "SAFE_DIVIDE(a, b)",
+          "a / NULLIF(b, 0)"
+        ],
+        [
+          "Greatest with a NULL argument",
+          "Returns NULL; GREATEST_IGNORE_NULLS skips NULLs",
+          "Returns NULL",
+          "PostgreSQL greatest ignores NULLs unless all are NULL; verify DuckDB behaviour per version"
+        ],
+        [
+          "Safe cast to integer",
+          "TRY_CAST(s AS INTEGER)",
+          "SAFE_CAST(s AS INT64)",
+          "DuckDB TRY_CAST(s AS INTEGER); PostgreSQL has no built-in try-cast"
+        ]
+      ]
+    },
+    {
+      "title": "Aggregates and Conditional Counting",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Snowflake",
+        "BigQuery",
+        "PostgreSQL / DuckDB"
+      ],
+      "items": [
+        [
+          "Count matching rows",
+          "COUNT_IF(cond)",
+          "COUNTIF(cond)",
+          "count(*) FILTER (WHERE cond)"
+        ],
+        [
+          "String aggregation",
+          "LISTAGG(s, ',')",
+          "STRING_AGG(s, ',')",
+          "string_agg(s, ',')"
+        ],
+        [
+          "Approximate distinct count",
+          "APPROX_COUNT_DISTINCT(x)",
+          "APPROX_COUNT_DISTINCT(x)",
+          "DuckDB approx_count_distinct(x); PostgreSQL core has none, extension required"
+        ],
+        [
+          "Exact distinct count",
+          "COUNT(DISTINCT x)",
+          "COUNT(DISTINCT x)",
+          "count(DISTINCT x)"
+        ],
+        [
+          "Boolean any / all",
+          "BOOL_OR / BOOL_AND via aggregate forms",
+          "LOGICAL_OR / LOGICAL_AND",
+          "bool_or / bool_and"
+        ],
+        [
+          "Median",
+          "MEDIAN(x)",
+          "APPROX_QUANTILES(x, 2)[OFFSET(1)] for an estimate",
+          "percentile_cont(0.5) WITHIN GROUP (ORDER BY x) (PG)"
+        ]
+      ]
+    },
+    {
+      "title": "Window Filtering and Latest-Row Syntax",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Snowflake / BigQuery / DuckDB: QUALIFY filters window results\nSELECT * FROM orders\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n) = 1;\n\n-- PostgreSQL: DISTINCT ON for one row per key\nSELECT DISTINCT ON (order_id) * FROM orders\nORDER BY order_id, updated_at DESC, event_id DESC;\n\n-- Portable everywhere: ranked subquery\nSELECT * FROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n  ) AS rn FROM orders\n) ranked WHERE rn = 1;"
+    },
+    {
+      "title": "Regex and JSON Extraction",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Snowflake",
+        "BigQuery",
+        "PostgreSQL / DuckDB"
+      ],
+      "items": [
+        [
+          "Regex match test",
+          "REGEXP_LIKE(s, pattern)",
+          "REGEXP_CONTAINS(s, pattern)",
+          "s ~ pattern (PG); regexp_matches(s, pattern) (DuckDB)"
+        ],
+        [
+          "Regex extract",
+          "REGEXP_SUBSTR(s, pattern)",
+          "REGEXP_EXTRACT(s, pattern)",
+          "substring(s from pattern) (PG); regexp_extract(s, pattern) (DuckDB)"
+        ],
+        [
+          "JSON field as text",
+          "col:path::STRING",
+          "JSON_VALUE(col, '$.path')",
+          "col ->> 'path'"
+        ],
+        [
+          "Flatten an array",
+          "FLATTEN(input => col)",
+          "UNNEST(col)",
+          "unnest(col)"
+        ],
+        [
+          "Build JSON object",
+          "OBJECT_CONSTRUCT('k', v)",
+          "TO_JSON_STRING(STRUCT(v AS k))",
+          "json_build_object('k', v) (PG)"
+        ]
+      ]
+    },
+    {
+      "title": "Semantics That Differ Behind Identical Spelling",
+      "type": "tips",
+      "items": [
+        "Integer division: PostgreSQL truncates (5 / 2 = 2); BigQuery, Snowflake, and DuckDB return a decimal result, and BigQuery DIV or DuckDB // give integer division explicitly",
+        "Date truncation argument order flips in BigQuery, and date difference argument order flips between Snowflake DATEDIFF(day, a, b) and BigQuery DATE_DIFF(b, a, DAY)",
+        "Format tokens differ: Snowflake and PostgreSQL use YYYY-MM-DD style tokens, BigQuery uses %Y-%m-%d, and DuckDB strptime follows the percent style",
+        "Week start for truncation and extraction varies by engine and session settings; state the assumption in shared macros",
+        "String comparison case sensitivity and trailing-space handling depend on collation settings, so GROUP BY and join keys can split differently after a port",
+        "QUALIFY exists in Snowflake, BigQuery, and DuckDB and not in PostgreSQL; DISTINCT ON exists only in PostgreSQL; the ranked subquery ports everywhere"
+      ]
+    },
+    {
+      "title": "Porting Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Translate argument order, not just names",
+          "detail": "Date trunc, date diff, and substring positions are the highest-frequency port defects.",
+          "checked": true
+        },
+        {
+          "label": "Replace conditional shortcuts deliberately",
+          "detail": "IFF, IF, COUNT_IF, COUNTIF, and FILTER forms map one-to-one in the tables above.",
+          "checked": true
+        },
+        {
+          "label": "Audit safe casts and safe division",
+          "detail": "TRY_CAST, SAFE_CAST, DIV0, and SAFE_DIVIDE hide bad data as NULLs; add quarantine counts during the port.",
+          "checked": true
+        },
+        {
+          "label": "Re-test NULL and division semantics",
+          "detail": "GREATEST with NULLs, integer division, and NOT IN behaviour need fixtures on the target engine, not assumptions.",
+          "checked": true
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which dialect differences break ports most often?",
+      "answer": "Date function argument order, conditional shortcut names, and aggregate FILTER availability. DATE_TRUNC and DATE_DIFF flip argument order in BigQuery relative to Snowflake, IFF and COUNT_IF become IF and COUNTIF, and PostgreSQL and DuckDB use FILTER (WHERE ...) where Snowflake and BigQuery use named shortcuts. Format tokens for parsing and formatting dates follow close behind."
+    },
+    {
+      "question": "Is there a portable spelling for conditional counting?",
+      "answer": "No single spelling covers all four engines. Snowflake uses COUNT_IF, BigQuery uses COUNTIF, and PostgreSQL and DuckDB use count(*) FILTER (WHERE ...). SUM(CASE WHEN cond THEN 1 ELSE 0 END) ports everywhere and remains the fallback for shared macros, at some readability cost."
+    },
+    {
+      "question": "How does approximate distinct counting translate?",
+      "answer": "Snowflake, BigQuery, and DuckDB expose APPROX_COUNT_DISTINCT or approx_count_distinct backed by HyperLogLog, with engine-specific error characteristics; Snowflake documents about 1.6 percent average relative error. PostgreSQL core has no equivalent aggregate and needs a HyperLogLog extension, so ports targeting PostgreSQL must choose exact counting or an extension deliberately."
+    },
+    {
+      "question": "What replaces QUALIFY when moving to PostgreSQL?",
+      "answer": "DISTINCT ON for exactly one row per key, and a ranked subquery or CTE for top-N, tied winners, and other window-result filters. Moving the other direction, DISTINCT ON becomes QUALIFY with ROW_NUMBER() in Snowflake, BigQuery, and DuckDB. The ranked subquery form needs no translation in either direction."
+    }
+  ],
+  "relatedSlugs": [
+    "sql-debugging-checklist",
+    "sql-joins",
+    "sql-window-functions",
+    "snowflake-sql",
+    "postgres-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/sql-patterns-that-show-up-in-interviews",
+    "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake",
+    "/articles/duckdb-for-data-engineers-local-analytics-pipelines"
   ]
 }
 ];

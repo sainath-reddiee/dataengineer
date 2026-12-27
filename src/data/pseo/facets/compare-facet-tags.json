@@ -5860,6 +5860,115 @@
           "Operational cost"
         ]
       }
+    },
+    {
+      "slug": "qualify-vs-subquery-vs-distinct-on",
+      "facets": {
+        "tools": [
+          {
+            "slug": "qualify",
+            "label": "QUALIFY"
+          },
+          {
+            "slug": "ranked-subquery",
+            "label": "Ranked subquery"
+          }
+        ],
+        "toolSlugs": [
+          "qualify",
+          "ranked-subquery"
+        ],
+        "category": "data-transformation",
+        "categoryLabel": "Data Transformation",
+        "useCase": [
+          "sql-first-analytics"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Engine support",
+          "Latest one row per key",
+          "Top-N per key",
+          "Tie handling",
+          "Portability of shared SQL",
+          "Filtering beyond ranking",
+          "Output ordering",
+          "Plan and cost"
+        ]
+      }
+    },
+    {
+      "slug": "in-vs-exists-vs-join-anti-semi",
+      "facets": {
+        "tools": [
+          {
+            "slug": "in-exists",
+            "label": "IN / EXISTS"
+          },
+          {
+            "slug": "join",
+            "label": "JOIN"
+          }
+        ],
+        "toolSlugs": [
+          "in-exists",
+          "join"
+        ],
+        "category": "data-transformation",
+        "categoryLabel": "Data Transformation",
+        "useCase": [
+          "sql-first-analytics"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Question expressed",
+          "Duplicate inflation",
+          "NULL behaviour",
+          "Right-side columns",
+          "Compound keys and extra conditions",
+          "Literal value lists",
+          "Optimiser plans",
+          "Data-quality checks"
+        ]
+      }
+    },
+    {
+      "slug": "count-distinct-vs-approx-count-distinct",
+      "facets": {
+        "tools": [
+          {
+            "slug": "exact-count",
+            "label": "Exact count"
+          },
+          {
+            "slug": "approx-count",
+            "label": "Approx count"
+          }
+        ],
+        "toolSlugs": [
+          "exact-count",
+          "approx-count"
+        ],
+        "category": "analytics",
+        "categoryLabel": "Analytics",
+        "useCase": [
+          "sql-first-analytics",
+          "cost-sensitive"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Result contract",
+          "Memory and shuffle",
+          "Latency at high cardinality",
+          "Rollup across days or segments",
+          "NULL handling",
+          "Engine support",
+          "Small cardinalities",
+          "Billing and reconciliation fitness"
+        ]
+      }
     }
   ]
 }

@@ -1415,6 +1415,14 @@
       {
         "title": "Count the NULLs, trend them, alert on movement",
         "body": "A column that is 2 percent NULL for a year and jumps to 30 percent overnight is telling me an upstream form changed, a join broke, or a partner stopped sending a field. I track null rates for important columns in the same quality checks that watch row counts, because NULLs are where silent breakage hides. The threshold is per column and based on observed behaviour, not a universal rule — shipped_at being mostly NULL on fresh orders is healthy, while customer_id being NULL at all is a page-someone event. Writing that expectation down is most of the work."
+      },
+      {
+        "title": "Aggregates skip NULLs — denominators are where reports go wrong",
+        "body": "SUM, AVG, MIN, and MAX ignore NULL inputs; COUNT(*) counts rows while COUNT(column) counts non-NULL values. The silent failure is the denominator: AVG(amount) over values 10, NULL, 20 returns 15, while AVG(COALESCE(amount, 0)) returns 10 — both defensible, never interchangeable. The same trap sits inside ratios built by hand: SUM(refunds) / COUNT(*) treats missing refund data as zero refunds per order, while SUM(refunds) / COUNT(refund_amount) averages only over orders that reported. Decide per metric whether missing means zero, excluded, or unknown-and-flagged, write the denominator to match, and prefer COUNT_IF(amount IS NULL) beside the metric during development so the excluded share is visible rather than assumed."
+      },
+      {
+        "title": "NULL ordering, grouping, and DISTINCT treat NULL as one value",
+        "body": "Outside comparisons, NULL behaves less exotically than people expect. GROUP BY puts all NULL keys in a single group, DISTINCT collapses NULLs to one row, and set operations (UNION, EXCEPT, INTERSECT) treat NULLs as equal for deduplication — even though NULL = NULL is unknown in a WHERE clause. Ordering has a dialect default worth stating explicitly: Snowflake sorts NULLs as larger than any value, so ASC puts them last and DESC puts them first, the opposite of Postgres and DuckDB defaults for ASC. In window ORDER BY clauses that decides which row ROW_NUMBER calls first or LAG calls previous, so write NULLS FIRST or NULLS LAST explicitly wherever a NULL can reach the sort."
       }
     ],
     "codeExamples": [
@@ -1423,13 +1431,21 @@
         "title": "Boundary cleanup plus null-safe change detection",
         "code": "-- staging: one representation of missing\nSELECT\n  order_id,\n  NULLIF(TRIM(customer_industry), '')        AS customer_industry,\n  NULLIF(coupon_code, 'NONE')                AS coupon_code,\n  IFF(shipped_at = DATE '1900-01-01', NULL, shipped_at) AS shipped_at,\n  ZEROIFNULL(refund_amount)                  AS refund_amount\nFROM raw.orders;\n\n-- merge condition that notices NULL transitions\nMERGE INTO dim_customer t\nUSING staging_customer s ON t.customer_id = s.customer_id\nWHEN MATCHED AND NOT EQUAL_NULL(t.industry, s.industry)\n  THEN UPDATE SET t.industry = s.industry;",
         "explanation": "Cleanup happens once in staging so downstream models never re-litigate what missing means. EQUAL_NULL makes the merge fire when industry moves from a value to NULL or back, which a plain <> comparison would silently miss."
+      },
+      {
+        "language": "sql",
+        "title": "Denominator check: excluded NULLs made visible",
+        "code": "SELECT COUNT(*)                       AS orders,\n       COUNT(refund_amount)           AS orders_with_refund_data,\n       COUNT_IF(refund_amount IS NULL) AS orders_missing_refund_data,\n       AVG(refund_amount)             AS avg_refund_reported_only,\n       AVG(ZEROIFNULL(refund_amount)) AS avg_refund_missing_as_zero\nFROM orders;",
+        "explanation": "The two averages answer different questions. Reporting the missing count beside them shows how much of the gap is data absence rather than business performance."
       }
     ],
     "pitfalls": [
       "COALESCE-ing every measure to zero 'for safety'. Averages, ratios and counts then treat unknown as measured nothing, and finance finds the discrepancy before you do.",
       "NOT IN over a nullable column. A single NULL in the subquery makes the whole predicate unknown and returns no rows, with no error to warn you.",
       "Letting empty strings and 'NULL' text survive into the mart. Every consumer then writes their own filter, and the filters disagree.",
-      "Inner-joining on nullable keys without checking the drop rate. The rows that vanish are usually the newest or the most broken — exactly the ones someone will ask about."
+      "Inner-joining on nullable keys without checking the drop rate. The rows that vanish are usually the newest or the most broken — exactly the ones someone will ask about.",
+      "Using <> or NOT IN for change detection and anti-joins over nullable columns. Both return unknown when NULL is involved, silently dropping rows; EQUAL_NULL for comparisons and NOT EXISTS for anti-joins say what is meant.",
+      "Assuming NULL sort position ports across dialects. Snowflake treats NULL as the largest value; Postgres and DuckDB put NULLs first on ASC by default. Window and top-N queries that rely on the default change answers when moved — state NULLS FIRST/LAST explicitly."
     ],
     "faqs": [
       {
@@ -1447,12 +1463,21 @@
       {
         "question": "Empty string or NULL for missing text?",
         "answer": "NULL, consistently. Convert empty and whitespace-only strings with NULLIF(TRIM(col), '') at staging so filters, joins and counts all behave one way across the warehouse."
+      },
+      {
+        "question": "Does AVG treat NULL as zero in Snowflake?",
+        "answer": "No. AVG ignores NULL inputs entirely: AVG over 10, NULL, 20 is 15, not 10. AVG(ZEROIFNULL(amount)) forces missing-as-zero and returns 10. Choose based on whether missing means 'none' or 'unknown', and keep hand-built ratio denominators consistent with that choice."
+      },
+      {
+        "question": "Why does NOT IN return no rows when the subquery contains NULL?",
+        "answer": "NOT IN is shorthand for a chain of <> comparisons combined with AND. Comparing against NULL yields unknown, unknown AND anything is never true, so every row is filtered out with no error. NOT EXISTS has no such failure mode and is the safe anti-join form whenever the subquery column can be NULL."
       }
     ],
     "relatedArticles": [
       "sodacl-data-quality-checks-snowflake-dbt",
       "dbt-tests-pass-bad-data",
-      "how-snowflake-stores-data-internally"
+      "how-snowflake-stores-data-internally",
+      "sql-null-three-valued-logic-unknown-comparisons"
     ],
     "keywords": [
       "handle null values",
@@ -1460,12 +1485,13 @@
       "null handling snowflake sql",
       "data engineering how-to"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "snowflake",
       "snowflake-external-tables",
       "snowflake-streams",
-      "snowflake-tasks"
+      "snowflake-tasks",
+      "anti-join"
     ],
     "relatedComparisons": [
       "clickhouse-vs-snowflake",
@@ -1476,15 +1502,23 @@
       "how-to-handle-null-values-in-airflow",
       "how-to-handle-null-values-in-bigquery",
       "how-to-handle-null-values-in-databricks",
-      "how-to-handle-null-values-in-dbt"
+      "how-to-handle-null-values-in-dbt",
+      "how-to-anti-join-in-sql",
+      "how-to-detect-changed-rows-in-sql"
     ],
     "relatedErrors": [
       "dbt-test-failure-unique-and-not-null",
-      "snowflake-ambiguous-column-name-error"
+      "snowflake-ambiguous-column-name-error",
+      "sql-not-in-null-returns-no-rows",
+      "sql-count-column-avg-null-denominator",
+      "sql-not-equal-drops-null-rows"
     ],
     "relatedCheatsheets": [
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
+    ],
+    "relatedReference": [
+      "sql-conditional-null-functions-reference"
     ]
   },
   {
@@ -1515,6 +1549,14 @@
       {
         "title": "Validate totals across the reshape",
         "body": "Reshaping must conserve measure totals, and I prove it rather than assume it: sum the wide source columns, sum the long output, compare. Row counts get the same treatment with the NULL rule stated — unpivoting twelve month columns over a thousand rows yields twelve thousand rows with INCLUDE NULLS and fewer without, and either can be correct. I write the expected relationship into a test, because the next person to add a thirteenth column to the source will otherwise break the unpivot list silently; a totals test catches what code review misses."
+      },
+      {
+        "title": "PIVOT ANY and dynamic columns in Snowflake, with a contract guard",
+        "body": "Snowflake PIVOT accepts ANY in place of an explicit value list — PIVOT (SUM(revenue) FOR category IN (ANY)) — which generates a column per distinct value present. That removes the hand-maintained list and replaces it with a schema that changes whenever the data does: a new category silently adds a column, a missing one silently removes it, and downstream models, BI extracts, and column-order assumptions break without an error. ANY is reasonable for exploration and for a final presentation query whose consumer tolerates drift. For anything feeding another model, generate the explicit list from metadata in dbt or a procedure and commit it, so a new value arrives as a reviewed diff. The same caution applies to dynamic unpivot column lists built from INFORMATION_SCHEMA."
+      },
+      {
+        "title": "Conditional aggregation semantics: ELSE 0, ELSE NULL, and COUNT",
+        "body": "The conditional-aggregation form hides a NULL decision in every column. SUM(IFF(category = 'Hardware', amount, 0)) reports 0 for a group with no Hardware rows; SUM(IFF(category = 'Hardware', amount, NULL)) — or omitting the ELSE — reports NULL. Neither is universally right: 0 suits additive report cells, NULL preserves 'no data' for averages and ratios computed downstream. COUNT needs the same care: COUNT(IFF(category = 'Hardware', 1, NULL)) counts matching rows, while SUM(IFF(category = 'Hardware', 1, 0)) does the same job additively; COUNT(*) beside either counts all rows in the group, which is a different denominator. State the choice per measure instead of copying one template across the pivot."
       }
     ],
     "codeExamples": [
@@ -1523,13 +1565,21 @@
         "title": "Unpivot monthly columns into dated rows, then pivot a summary back",
         "code": "WITH long_sales AS (\n  SELECT store_id,\n         CASE month_col\n           WHEN 'JAN_REVENUE' THEN DATE '2026-01-01'\n           WHEN 'FEB_REVENUE' THEN DATE '2026-02-01'\n           WHEN 'MAR_REVENUE' THEN DATE '2026-03-01'\n         END AS month_start,\n         revenue\n  FROM raw.store_monthly_wide\n  UNPIVOT INCLUDE NULLS (revenue FOR month_col IN\n    (jan_revenue, feb_revenue, mar_revenue))\n)\nSELECT * FROM long_sales\nPIVOT (SUM(revenue) FOR month_start IN\n  (DATE '2026-01-01', DATE '2026-02-01', DATE '2026-03-01'))\n  AS p (store_id, jan, feb, mar);",
         "explanation": "The unpivot produces the analysable long form with real dates instead of column-name strings. The pivot at the end is presentation only — and because the long form exists, I can verify the pivoted totals against it."
+      },
+      {
+        "language": "sql",
+        "title": "Conditional aggregation pivot with explicit NULL semantics",
+        "code": "SELECT region,\n       SUM(IFF(category = 'Hardware', amount, 0))    AS hardware_amount,  -- 0 = none sold\n       SUM(IFF(category = 'Services', amount, NULL)) AS services_amount,  -- NULL = no data\n       COUNT(IFF(category = 'Hardware', 1, NULL))    AS hardware_orders,\n       COUNT(*)                                      AS all_orders\nFROM orders\nGROUP BY region;",
+        "explanation": "ELSE 0 and ELSE NULL are different business statements, and COUNT with a NULL else counts only matching rows. Writing both forms deliberately keeps report cells and downstream ratios honest."
       }
     ],
     "pitfalls": [
       "Pivoting before checking grain. SUM inside PIVOT happily adds duplicate rows together, so a fan-out join upstream becomes inflated report cells with no error.",
       "Forgetting UNPIVOT drops NULLs by default. Sparse data loses its 'explicitly nothing' rows, and counts of expected observations stop reconciling.",
       "Hard-coding a pivot column list for values that change, like product categories. New values vanish from the report instead of failing loudly.",
-      "Unpivoting mixed-type columns without casts. Snowflake will either error or coerce in a way you did not intend; align types deliberately first."
+      "Unpivoting mixed-type columns without casts. Snowflake will either error or coerce in a way you did not intend; align types deliberately first.",
+      "Using PIVOT ANY in a model other models depend on. The output schema then follows the data, so a new category value changes columns in production with no code change and no failing test until a consumer breaks.",
+      "Unpivoting identifier or label columns along with measures. Sweeping every wide column into the IN list turns store_id or region into measure rows; list measure columns explicitly and keep keys outside the unpivot."
     ],
     "faqs": [
       {
@@ -1547,12 +1597,21 @@
       {
         "question": "Where should reshaping live in my models?",
         "answer": "Unpivot in staging or intermediate models so facts are long and joinable. Pivot in the final mart or BI layer, where the wide shape is a presentation choice rather than a modelling constraint."
+      },
+      {
+        "question": "What does PIVOT ANY do in Snowflake?",
+        "answer": "PIVOT (SUM(revenue) FOR category IN (ANY)) generates one output column per distinct category value present in the data, so no value list is maintained by hand. The trade-off is a data-driven schema: new values add columns and absent values remove them. Fine for exploration and final presentation; risky for a model with downstream dependents."
+      },
+      {
+        "question": "How do other dialects pivot without native PIVOT?",
+        "answer": "Conditional aggregation — SUM(CASE WHEN category = 'Hardware' THEN amount ELSE 0 END) with GROUP BY — works everywhere, including Postgres and DuckDB, and is the portable pattern. BigQuery and DuckDB also have native PIVOT/UNPIVOT; Postgres pivots via crosstab or conditional aggregation. The grain and NULL-semantics decisions are identical in every dialect."
       }
     ],
     "relatedArticles": [
       "snowflake-sql-tutorial-2025-complete-guide",
       "how-snowflake-stores-data-internally",
-      "data-stack-weekly-1-airflow-snowflake-dbt"
+      "data-stack-weekly-1-airflow-snowflake-dbt",
+      "what-is-a-pivot-table"
     ],
     "keywords": [
       "pivot unpivot data",
@@ -1560,12 +1619,13 @@
       "snowflake pivot unpivot",
       "data engineering how-to"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "data-catalog",
       "data-contracts",
       "data-downtime",
-      "data-fabric"
+      "data-fabric",
+      "grouping-sets"
     ],
     "relatedComparisons": [
       "azure-data-factory-vs-databricks",
@@ -1576,7 +1636,8 @@
       "how-to-pivot-and-unpivot-data-in-airflow",
       "how-to-pivot-and-unpivot-data-in-bigquery",
       "how-to-pivot-and-unpivot-data-in-databricks",
-      "how-to-pivot-and-unpivot-data-in-dbt"
+      "how-to-pivot-and-unpivot-data-in-dbt",
+      "how-to-pivot-rows-to-columns-in-sql"
     ],
     "relatedErrors": [
       "snowflake-string-too-long-and-would-be-truncated",
@@ -1615,6 +1676,14 @@
       {
         "title": "Reconcile the tail, every time",
         "body": "The last running value per partition must equal the plain SUM over that partition, and the value at any date must equal the sum of everything up to that date. I test both, because they catch different sins: a fan-out join inflates both sides equally if I only compare within the same query, so the reconciliation sum comes from the pre-join source. For ledgers I also compare against an external anchor when one exists — a bank statement balance, a source-system control total. A running total that only agrees with itself has proved very little."
+      },
+      {
+        "title": "Rolling windows are a different frame, not a shorter running total",
+        "body": "A 7-day rolling sum and a running total differ only in the frame, which is exactly why they get confused. ROWS BETWEEN 6 PRECEDING AND CURRENT ROW is a seven-observation window: correct on a dense daily series, wrong when days are missing, because it reaches back seven rows however old they are. RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW is a seven-calendar-day window and includes every peer sharing the boundary timestamp. On Snowflake both forms work; the choice follows the question. 'Last seven transactions' is ROWS, 'last seven days' is RANGE over a date spine, and naming the column rolling_7d versus rolling_7rows keeps the next reader from guessing."
+      },
+      {
+        "title": "Opening balances and restatements break naive cumulative sums",
+        "body": "Two production details separate a ledger balance from a tutorial cumulative sum. First, the opening balance: a running total that starts at the first loaded transaction is wrong by the balance carried in from before the load window, so seed it explicitly — SUM(amount) OVER (...) + opening_balance per partition — and store that seed where an auditor can find it. Second, restatement: a late-arriving or corrected transaction changes every subsequent balance in its partition, so incremental models must recompute from the earliest affected date forward, not just append the new row. Partitioning the recomputation by account and month bounds the cost; pretending balances are append-only is how ledgers drift."
       }
     ],
     "codeExamples": [
@@ -1623,13 +1692,21 @@
         "title": "Ledger balance with a deterministic order and explicit frame",
         "code": "SELECT\n  account_id,\n  txn_id,\n  txn_ts,\n  amount,\n  SUM(amount) OVER (\n    PARTITION BY account_id\n    ORDER BY txn_ts, txn_id\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS running_balance,\n  SUM(amount) OVER (PARTITION BY account_id) AS final_balance\nFROM staging.account_transactions;",
         "explanation": "txn_id breaks timestamp ties so the sequence is stable between runs, and the ROWS frame makes each transaction add exactly itself. final_balance rides along so a test can assert the last running value equals the partition total."
+      },
+      {
+        "language": "sql",
+        "title": "Rolling 7-day sum with a calendar frame on a date spine",
+        "code": "SELECT account_id,\n       day,\n       daily_amount,\n       SUM(daily_amount) OVER (\n         PARTITION BY account_id\n         ORDER BY day\n         RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW\n       ) AS rolling_7d_amount,\n       SUM(daily_amount) OVER (\n         PARTITION BY account_id\n         ORDER BY day\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS running_balance\nFROM daily_account_movements;  -- one row per account per day, zero-filled",
+        "explanation": "The RANGE frame measures calendar distance, so missing days cannot stretch the window; the ROWS frame accumulates row by row for the balance. Both assume the spine has already zero-filled quiet days."
       }
     ],
     "pitfalls": [
       "Relying on the default RANGE frame for ledgers. Peer timestamps get grouped, balances jump in blocks, and row-level reconciliation against a statement fails.",
       "Ordering by timestamp alone. Ties resolve arbitrarily, so the same query can show different intermediate balances on different days.",
       "Computing the cumulative sum after a fan-out join. Duplicated rows inflate the running total while looking perfectly reasonable row by row.",
-      "No date spine for daily balances. Quiet days disappear, month-end picks the last active day instead, and charts interpolate over the gaps."
+      "No date spine for daily balances. Quiet days disappear, month-end picks the last active day instead, and charts interpolate over the gaps.",
+      "Reading a RANGE peer jump as a bug in the data. With duplicate ordering values the default frame gives every peer the total including all peers (amounts 10 and 20 on one timestamp both show 30); that is correct peer semantics and wrong ledger semantics — the fix is the explicit ROWS frame plus a tiebreaker, not deduplication.",
+      "Computing the cumulative sum before filtering to the report period. Filtering first restarts the balance at the period boundary; compute over full history, then filter for display, or carry an opening balance into the period."
     ],
     "faqs": [
       {
@@ -1647,12 +1724,21 @@
       {
         "question": "Can I compute a running total in a dynamic table or dbt model?",
         "answer": "Yes, it is ordinary window SQL. Be aware that incremental models complicate it: a late-arriving transaction changes every subsequent balance, so the affected partition usually needs recomputation from that point forward."
+      },
+      {
+        "question": "How is a running total different from a rolling 7-day total?",
+        "answer": "Only the frame differs. A running total uses ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW and never drops old rows. A rolling total bounds the frame — 6 PRECEDING for seven observations, or RANGE BETWEEN INTERVAL '6 days' PRECEDING for seven calendar days. Pick by whether the question counts rows or days, and name the column accordingly."
+      },
+      {
+        "question": "Where does the opening balance come from?",
+        "answer": "From outside the loaded window: a prior-period closing balance, a source-system control total, or a seed table maintained at cutover. Add it to the cumulative sum per partition and document its source and as-of date. Without it, every balance is understated by exactly the carried-in amount and reconciliation against statements fails by a constant."
       }
     ],
     "relatedArticles": [
       "sql-patterns-that-show-up-in-interviews",
       "snowflake-query-profile-spilling-exploding-joins",
-      "how-snowflake-stores-data-internally"
+      "how-snowflake-stores-data-internally",
+      "sql-window-frames-rows-range-groups-exclude"
     ],
     "keywords": [
       "calculate running totals",
@@ -1660,7 +1746,7 @@
       "running total snowflake window",
       "data engineering how-to"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "snowflake",
       "snowflake-external-tables",
@@ -1676,7 +1762,10 @@
       "how-to-calculate-running-totals-in-airflow",
       "how-to-calculate-running-totals-in-bigquery",
       "how-to-calculate-running-totals-in-databricks",
-      "how-to-calculate-running-totals-in-dbt"
+      "how-to-calculate-running-totals-in-dbt",
+      "how-to-rolling-7-day-metrics-in-sql",
+      "how-to-month-over-month-growth-in-sql",
+      "how-to-forward-fill-in-sql"
     ],
     "relatedErrors": [
       "airflow-deferred-task-no-triggerer-running",
@@ -1684,7 +1773,8 @@
     ],
     "relatedCheatsheets": [
       "snowflake-best-practices",
-      "snowflake-cortex-ai-interview"
+      "snowflake-cortex-ai-interview",
+      "sql-window-functions"
     ]
   },
   {

@@ -11943,5 +11943,1013 @@
       "airflow batch_asset_events"
     ],
     "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-date-time-functions-cross-dialect-reference",
+    "title": "SQL Date and Time Functions Cross-Dialect Reference: Trunc, Add, Diff, Week Start",
+    "task": "sql date time functions cross dialect trunc add diff week",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "DATE_TRUNC takes the unit first in Snowflake, Postgres and DuckDB — `DATE_TRUNC('month', ts)` — but value first in BigQuery: `DATE_TRUNC(d, MONTH)`. Addition is DATEADD in Snowflake, DATE_ADD with INTERVAL in BigQuery, and interval arithmetic in Postgres and DuckDB. Week truncation starts Monday in Postgres and DuckDB, Sunday by default in BigQuery, and follows the WEEK_START session parameter in Snowflake.",
+    "intro": "Date functions are where ported SQL breaks most quietly. The names look shared — DATE_TRUNC, EXTRACT, CURRENT_DATE exist in Snowflake, BigQuery, Postgres and DuckDB — but argument order, unit spelling, week conventions and boundary semantics differ, and most mismatches return a plausible wrong date instead of an error. A monthly cohort query moved from Snowflake to BigQuery fails loudly on argument order; a weekly report moved the other way succeeds and silently shifts every bucket by a day.\n\nTwo rules carry most of the weight. Difference functions count boundaries crossed, not elapsed time. And the type matters as much as the function: BigQuery splits DATE, DATETIME and TIMESTAMP into separate families, Snowflake splits TIMESTAMP_NTZ, LTZ and TZ, and Postgres timestamptz stores an instant while timestamp stores a wall-clock reading.\n\nDuckDB examples were executed; other dialects follow documented syntax.",
+    "steps": [
+      {
+        "title": "Truncation: unit-first versus value-first",
+        "body": "| Operation | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Month bucket | `DATE_TRUNC('month', ts)` | `DATE_TRUNC(d, MONTH)` | `date_trunc('month', ts)` | `date_trunc('month', ts)` |\n| Week bucket | `DATE_TRUNC('week', ts)` | `DATE_TRUNC(d, WEEK)` | `date_trunc('week', ts)` | `date_trunc('week', ts)` |\n| Hour bucket | `DATE_TRUNC('hour', ts)` | `TIMESTAMP_TRUNC(ts, HOUR)` | `date_trunc('hour', ts)` | `date_trunc('hour', ts)` |\n\nBigQuery reverses the arguments and takes a bare unit keyword, and the function name carries the type: DATE_TRUNC for DATE, DATETIME_TRUNC and TIMESTAMP_TRUNC for the others. Postgres and DuckDB return a timestamp even when truncating a date, so cast back to DATE before joining to a date dimension."
+      },
+      {
+        "title": "Adding and subtracting intervals",
+        "body": "| Shift | Snowflake | BigQuery | Postgres / DuckDB |\n| --- | --- | --- | --- |\n| Plus 7 days | `DATEADD(day, 7, d)` | `DATE_ADD(d, INTERVAL 7 DAY)` | `d + INTERVAL '7 days'` |\n| Minus 1 month | `DATEADD(month, -1, d)` | `DATE_SUB(d, INTERVAL 1 MONTH)` | `d - INTERVAL '1 month'` |\n| Plus 90 minutes | `DATEADD(minute, 90, ts)` | `TIMESTAMP_ADD(ts, INTERVAL 90 MINUTE)` | `ts + INTERVAL '90 minutes'` |\n\nSnowflake puts the part first and accepts a negative count; it has no DATE_SUB. BigQuery needs the INTERVAL keyword inside the call and the type-prefixed function. Postgres and DuckDB use operators, which also allow interval multiplication such as `INTERVAL '1 day' * n` for a parameterised shift."
+      },
+      {
+        "title": "Differences count boundaries, not elapsed time",
+        "body": "| Gap | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Days | `DATEDIFF(day, a, b)` | `DATE_DIFF(b, a, DAY)` | `b - a` for dates | `date_diff('day', a, b)` |\n| Months | `DATEDIFF(month, a, b)` | `DATE_DIFF(b, a, MONTH)` | `age(b, a)` interval | `date_diff('month', a, b)` |\n\nNote the operand order: Snowflake and DuckDB take start then end, BigQuery takes end then start. All three count boundaries crossed, so 31 January to 1 February is one month and 23:59 to 00:01 next day is one day. Postgres has no datediff; subtracting dates gives integer days, subtracting timestamps gives an interval, and `EXTRACT(epoch FROM b - a)` gives elapsed seconds."
+      },
+      {
+        "title": "Extracting parts and weekday numbering",
+        "body": "| Part | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Year | `EXTRACT(year FROM d)` | `EXTRACT(YEAR FROM d)` | `EXTRACT(year FROM d)` | `EXTRACT(year FROM d)` |\n| Weekday | `DAYOFWEEK(d)` 0=Sun default | `EXTRACT(DAYOFWEEK FROM d)` 1=Sun | `EXTRACT(dow FROM d)` 0=Sun | `EXTRACT(dow FROM d)` 0=Sun |\n| ISO weekday | `DAYOFWEEKISO(d)` 1=Mon | `EXTRACT(ISODAYOFWEEK FROM d)` | `EXTRACT(isodow FROM d)` | `EXTRACT(isodow FROM d)` |\n\nSunday is 0 in Postgres and DuckDB, 1 in BigQuery, and session-dependent in Snowflake: with the default WEEK_START=0 it is 0, with WEEK_START set to a weekday it runs 1 to 7 from that day. ISO forms are the portable choice — Monday 1 through Sunday 7 everywhere — paired with the ISO year, not the calendar year, near January boundaries."
+      },
+      {
+        "title": "Week start: the silent bucket shift",
+        "body": "Week truncation starts on Monday in Postgres and DuckDB. BigQuery `DATE_TRUNC(d, WEEK)` starts on Sunday; `WEEK(MONDAY)` or ISOWEEK gives the Monday form. Snowflake follows WEEK_START: the default legacy setting truncates weeks to Monday, while WEEK_START=7 truncates to Sunday. A Sunday-start finance calendar and a Monday-start product calendar therefore disagree on which week a Sunday belongs to, and neither query errors. Test with a known Sunday: 2026-12-27 truncates to Monday 2026-12-21 in DuckDB and Postgres, and stays 2026-12-27 under BigQuery plain WEEK."
+      },
+      {
+        "title": "Month ends, clamping and drift",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Last day | `LAST_DAY(d)` | `LAST_DAY(d)` | `(date_trunc('month',d)+INTERVAL '1 month - 1 day')::date` | `last_day(d)` |\n| Add months | `ADD_MONTHS(d, 1)` | `DATE_ADD(d, INTERVAL 1 MONTH)` | `d + INTERVAL '1 month'` | `d + INTERVAL '1 month'` |\n\nMonth addition clamps: 31 January plus one month lands on 28 February in a non-leap year in all four dialects. Chaining from the clamped result drifts — 28 February plus one month is 28 March, not 31 March — so billing anchors should always add from the original start date with a cumulative count, never from the previous period's result."
+      },
+      {
+        "title": "Time zones and current-date semantics",
+        "body": "| Convert | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Instant to zone | `CONVERT_TIMEZONE('Asia/Kolkata', ts)` | `DATETIME(ts, 'Asia/Kolkata')` | `ts AT TIME ZONE 'Asia/Kolkata'` | `ts AT TIME ZONE 'Asia/Kolkata'` |\n| Today | `CURRENT_DATE()` session zone | `CURRENT_DATE('Asia/Kolkata')` | `CURRENT_DATE` session zone | `current_date` session zone |\n\nBucket in the reporting zone, not UTC, when the business day is local: convert first, then truncate. CURRENT_DATE depends on the session time zone in Snowflake, Postgres and DuckDB, so a job scheduled near midnight can land on different dates in different sessions; BigQuery accepts an explicit zone argument, and the portable habit is to pass or set the zone deliberately rather than inherit it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: Monday week bucket and boundary diff (executed)",
+        "code": "-- DuckDB\nSELECT date_trunc('week', DATE '2026-12-27')::DATE AS week_start,\n       EXTRACT(isodow FROM DATE '2026-12-27') AS iso_dow,\n       date_diff('month', DATE '2026-01-31', DATE '2026-02-01') AS months;\n-- week_start 2026-12-21, iso_dow 7 (Sunday), months 1",
+        "explanation": "2026-12-27 is a Sunday. DuckDB truncates to the preceding Monday, isodow numbers it 7, and the month difference counts the one boundary crossed between 31 January and 1 February."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: cohort month and elapsed days",
+        "code": "-- Snowflake\nSELECT DATE_TRUNC('month', signup_ts) AS cohort_month,\n       DATEDIFF(day, signup_ts, CURRENT_TIMESTAMP()) AS days_since,\n       LAST_DAY(signup_ts) AS signup_month_end\nFROM users;",
+        "explanation": "Unit-first truncation, start-then-end DATEDIFF, and LAST_DAY for the month end. days_since increments at midnight because DATEDIFF counts day boundaries, not 24-hour periods."
+      },
+      {
+        "language": "sql",
+        "title": "BigQuery: same cohort, reversed arguments",
+        "code": "-- BigQuery\nSELECT DATE_TRUNC(signup_date, MONTH) AS cohort_month,\n       DATE_DIFF(CURRENT_DATE('Asia/Kolkata'), signup_date, DAY) AS days_since,\n       LAST_DAY(signup_date) AS signup_month_end\nFROM users;",
+        "explanation": "Value-first truncation with a bare MONTH keyword, end-then-start DATE_DIFF, and an explicit time zone for CURRENT_DATE so the result does not depend on session defaults."
+      }
+    ],
+    "pitfalls": [
+      "Porting DATE_TRUNC between BigQuery and the other three without swapping arguments; the unit keyword also loses its quotes in BigQuery.",
+      "Assuming plain WEEK means Monday in BigQuery; it starts Sunday unless written WEEK(MONDAY) or ISOWEEK.",
+      "Reading DATEDIFF or DATE_DIFF as elapsed time; both count boundaries, so one minute across midnight is one day.",
+      "Chaining month additions from a clamped month-end result and drifting the anchor day earlier each period.",
+      "Joining a Postgres or DuckDB date_trunc timestamp result to a DATE dimension without casting back to date.",
+      "Letting CURRENT_DATE inherit a session time zone in a scheduled job that runs near midnight."
+    ],
+    "faqs": [
+      {
+        "question": "Which dialects take the unit first in DATE_TRUNC?",
+        "answer": "Snowflake, Postgres and DuckDB take `DATE_TRUNC('month', value)` with a quoted unit. BigQuery takes `DATE_TRUNC(value, MONTH)` with a bare keyword, and the function name changes with the type: DATETIME_TRUNC and TIMESTAMP_TRUNC for those types."
+      },
+      {
+        "question": "Why does a weekly report shift by one day after migration?",
+        "answer": "Week start differs. Postgres and DuckDB truncate weeks to Monday, BigQuery plain WEEK truncates to Sunday, and Snowflake follows the WEEK_START session parameter. Sundays move between buckets, which shifts weekly totals without any error."
+      },
+      {
+        "question": "Does DATE_DIFF measure elapsed time?",
+        "answer": "No. Snowflake DATEDIFF, BigQuery DATE_DIFF and DuckDB date_diff count unit boundaries crossed. For elapsed duration use a smaller unit and divide, or in Postgres extract epoch seconds from the interval difference."
+      },
+      {
+        "question": "How is weekday numbering made portable?",
+        "answer": "Use the ISO form everywhere: DAYOFWEEKISO in Snowflake, ISODAYOFWEEK in BigQuery, isodow in Postgres and DuckDB. Monday is 1 and Sunday is 7 in all four, unlike the Sunday-based forms that start at 0 or 1 depending on dialect."
+      },
+      {
+        "question": "What happens adding one month to 31 January?",
+        "answer": "It clamps to the last day of February in Snowflake, BigQuery, Postgres and DuckDB. Adding another month to that clamped result gives late March, not 31 March, so recurring schedules should add cumulatively from the original anchor date."
+      },
+      {
+        "question": "How should timestamps be bucketed by local day?",
+        "answer": "Convert the instant into the reporting time zone first, then truncate to day. Truncating in UTC and converting afterwards assigns late-evening local events to the wrong business date."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews",
+      "snowflake-unique-aggregations-hidden-functions"
+    ],
+    "relatedGlossary": [
+      "event-time",
+      "point-in-time-correctness"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-convert-timezones-timestamp-ntz-tz-in-snowflake",
+      "how-to-handle-timestamps-and-time-zones-in-duckdb",
+      "how-to-generate-a-date-spine-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-date-not-recognized-error",
+      "bigquery-no-matching-signature-for-function",
+      "snowflake-invalid-argument-types-for-function"
+    ],
+    "relatedReference": [
+      "sql-cast-try-cast-date-parse-reference",
+      "snowflake-date-time-functions-reference"
+    ],
+    "keywords": [
+      "sql date_trunc argument order",
+      "datediff boundary semantics",
+      "sql week start monday sunday",
+      "dayofweek numbering dialects",
+      "dateadd date_add interval sql"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-string-functions-cross-dialect-reference",
+    "title": "SQL String Functions Cross-Dialect Reference: Split, Substring, Concat, Position",
+    "task": "sql string functions cross dialect split substring concat null",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "SPLIT_PART extracts one field in Snowflake, Postgres and DuckDB, while BigQuery SPLIT returns an ARRAY read with OFFSET or SAFE_OFFSET. CONCAT skips NULL arguments in Postgres and DuckDB but returns NULL in Snowflake and BigQuery; the || operator propagates NULL in all four. Position functions are CHARINDEX in Snowflake and STRPOS in BigQuery, Postgres and DuckDB, returning 0 when not found.",
+    "intro": "String code ports badly because the same names hide different return types and NULL rules. SPLIT returns an array in BigQuery and Snowflake but the field extractor is SPLIT_PART in Snowflake, Postgres and DuckDB; BigQuery has no SPLIT_PART. CONCAT looks universal until a NULL middle name erases a full name in one dialect and is quietly skipped in another. Even substring start positions differ at zero and negative values, which matters for fixed-width file parsing.\n\nThis reference maps split, substring, concatenation, trim, position, length and formatting across Snowflake, BigQuery, Postgres and DuckDB, with the NULL behaviour stated for each form because that is where silent data loss happens. Case sensitivity follows collation: comparisons are case-sensitive by default in all four, and Snowflake collations can change matching for functions such as SPLIT_PART and CHARINDEX.\n\nDuckDB examples were executed. Snowflake and BigQuery examples follow documented syntax and are labelled.",
+    "steps": [
+      {
+        "title": "Splitting: field extractor versus array",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Second field | `SPLIT_PART(s, ',', 2)` | `SPLIT(s, ',')[SAFE_OFFSET(1)]` | `split_part(s, ',', 2)` | `split_part(s, ',', 2)` |\n| All fields | `SPLIT(s, ',')` array | `SPLIT(s, ',')` array | `string_to_array(s, ',')` | `string_split(s, ',')` |\n| Fields as rows | `SPLIT_TO_TABLE` | `UNNEST(SPLIT(s, ','))` | `unnest(string_to_array(s, ','))` | `unnest(string_split(s, ','))` |\n\nSPLIT_PART indexes from 1; BigQuery OFFSET indexes from 0 and errors out of range, while SAFE_OFFSET returns NULL. DuckDB split_part returns an empty string past the end, matching Postgres, and accepts a negative index counting from the end."
+      },
+      {
+        "title": "Substring start positions",
+        "body": "| Call | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| From position 2, length 3 | `SUBSTR(s, 2, 3)` | `SUBSTR(s, 2, 3)` | `substring(s from 2 for 3)` | `substring(s, 2, 3)` |\n| Last two characters | `RIGHT(s, 2)` | `RIGHT(s, 2)` | `right(s, 2)` | `right(s, 2)` |\n\nPositions are 1-based everywhere for ordinary calls. The edges differ: DuckDB substring('hello', -2) returns 'lo', counting from the end, and substring('hello', 0, 3) returns 'he' because position 0 consumes one character of length. Postgres follows the standard rule that a non-positive start shortens the result similarly. Prefer LEFT and RIGHT for edge extraction instead of relying on negative starts."
+      },
+      {
+        "title": "Concatenation and NULL propagation",
+        "body": "| Expression | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| `CONCAT('a', NULL, 'b')` | NULL | NULL | 'ab' | 'ab' |\n| `'a' \\|\\| NULL` | NULL | NULL | NULL | NULL |\n| `CONCAT_WS('-', 'a', NULL, 'b')` | NULL | no such function | 'a-b' | 'a-b' |\n\nThis is the highest-impact row in the reference. Postgres and DuckDB CONCAT and CONCAT_WS skip NULL arguments; Snowflake CONCAT and CONCAT_WS return NULL if any argument is NULL, and BigQuery CONCAT does the same and has no CONCAT_WS. Portable code wraps optional parts in COALESCE(part, '') explicitly, which behaves identically everywhere."
+      },
+      {
+        "title": "Trim, case and length",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Trim spaces | `TRIM(s)` | `TRIM(s)` | `trim(s)` / `btrim(s)` | `trim(s)` |\n| Trim characters | `TRIM(s, 'x')` | `TRIM(s, 'x')` | `btrim(s, 'x')` | `trim(s, 'x')` |\n| Character length | `LENGTH(s)` | `LENGTH(s)` / `CHAR_LENGTH(s)` | `length(s)` / `char_length(s)` | `length(s)` |\n| Byte length | `OCTET_LENGTH(s)` | `BYTE_LENGTH(s)` | `octet_length(s)` | `strlen(s)` |\n\nThe character-set argument trims any of the listed characters, not a prefix string: trim('xxhixx', 'x') gives 'hi', and btrim('xyxtrimyyx', 'xy') gives 'trim'. LENGTH counts characters for text in all four; byte counts need the octet or byte variant, which matters for storage limits on multibyte names."
+      },
+      {
+        "title": "Finding a substring: position functions",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Position of 'om' | `CHARINDEX('om', s)` | `STRPOS(s, 'om')` | `strpos(s, 'om')` | `strpos(s, 'om')` |\n| Standard form | `POSITION('om' IN s)` | — | `position('om' in s)` | `position('om' in s)` |\n| Starts with | `STARTSWITH(s, 'ab')` | `STARTS_WITH(s, 'ab')` | `starts_with(s, 'ab')` | `starts_with(s, 'ab')` |\n\nArgument order flips: Snowflake CHARINDEX takes the needle first, STRPOS takes the haystack first in the other three. All return 1-based positions and 0 when the needle is absent, so a filter written as position > 0 ports safely once the argument order is fixed. STARTSWITH loses its underscore in Snowflake."
+      },
+      {
+        "title": "Formatting and padding",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Template | — use CONCAT | `FORMAT('%05d-%s', id, code)` | `format('%s-%s', a, b)` | `format('{}-{}', a, b)` |\n| Zero-pad | `LPAD(s, 5, '0')` | `LPAD(s, 5, '0')` | `lpad(s, 5, '0')` | `lpad(s, 5, '0')` |\n| Replace | `REPLACE(s, a, b)` | `REPLACE(s, a, b)` | `replace(s, a, b)` | `replace(s, a, b)` |\n\nFORMAT placeholders are printf-style in BigQuery and Postgres but brace-style in DuckDB, following the fmt library; Snowflake builds strings with CONCAT and TO_CHAR format models instead. LPAD truncates on the right when the input is already longer than the target length in Postgres and DuckDB, so padding an identifier column can silently shorten long values."
+      },
+      {
+        "title": "Empty string is not NULL",
+        "body": "COALESCE(s, 'fallback') keeps an empty string, because empty is a present value. Feeds that encode missing as '' need NULLIF(TRIM(s), '') before COALESCE in every dialect. The distinction also changes split results: splitting 'a,,c' yields an empty middle field, not a missing one, and COUNT of split parts includes it. Normalise at ingestion — trim, empty-to-NULL, then apply fallbacks — so downstream string logic sees one representation of missing instead of three."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: split, concat and trim NULL behaviour (executed)",
+        "code": "-- DuckDB\nSELECT split_part('a,b,c', ',', -1) AS last_field,\n       concat('a', NULL, 'b') AS concat_skips_null,\n       'a' || NULL AS operator_propagates,\n       trim('xxhixx', 'x') AS trimmed;\n-- last_field 'c', concat_skips_null 'ab', operator_propagates NULL, trimmed 'hi'",
+        "explanation": "Executed in DuckDB: negative split_part counts from the end, CONCAT skips the NULL, the || operator returns NULL, and trim removes any of the listed characters from both ends."
+      },
+      {
+        "language": "sql",
+        "title": "BigQuery: split with SAFE_OFFSET",
+        "code": "-- BigQuery\nSELECT SPLIT(email, '@')[SAFE_OFFSET(1)] AS domain,\n       CONCAT(first_name, ' ', IFNULL(last_name, '')) AS full_name,\n       FORMAT('%05d', store_id) AS store_code\nFROM customers;",
+        "explanation": "SPLIT returns an array, so the domain is element 1 by zero-based OFFSET; SAFE_OFFSET returns NULL on malformed addresses instead of failing. IFNULL guards CONCAT, which returns NULL if any argument is NULL in BigQuery."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: CHARINDEX order and guarded concat",
+        "code": "-- Snowflake\nSELECT SPLIT_PART(path, '/', 2) AS segment,\n       CHARINDEX('@', email) AS at_position,\n       CONCAT(first_name, ' ', COALESCE(last_name, '')) AS full_name\nFROM customers;",
+        "explanation": "CHARINDEX takes the needle first in Snowflake, opposite to STRPOS. COALESCE is required because Snowflake CONCAT and CONCAT_WS both return NULL when any argument is NULL."
+      }
+    ],
+    "pitfalls": [
+      "Assuming CONCAT skips NULL everywhere; it returns NULL in Snowflake and BigQuery, erasing names built from optional parts.",
+      "Indexing a BigQuery SPLIT result with plain OFFSET on malformed rows; one short array fails the whole query, SAFE_OFFSET returns NULL.",
+      "Swapping CHARINDEX and STRPOS argument order when porting; both return a plausible position for the wrong search.",
+      "Treating the trim character argument as a prefix string; it removes any of the listed characters repeatedly.",
+      "Using LENGTH where a byte limit applies; multibyte characters make character and byte counts diverge.",
+      "Letting empty strings survive as a second representation of missing alongside NULL."
+    ],
+    "faqs": [
+      {
+        "question": "What replaces SPLIT_PART in BigQuery?",
+        "answer": "SPLIT returns an ARRAY<STRING>, read with zero-based indexing: `SPLIT(s, ',')[SAFE_OFFSET(1)]` is the second field. SAFE_OFFSET returns NULL out of range where plain OFFSET raises an error."
+      },
+      {
+        "question": "Does CONCAT ignore NULL arguments?",
+        "answer": "In Postgres and DuckDB, yes. In Snowflake and BigQuery, CONCAT returns NULL if any argument is NULL, and Snowflake CONCAT_WS does too. The || operator propagates NULL in all four dialects, so COALESCE each optional part for portable code."
+      },
+      {
+        "question": "Why does position return 0?",
+        "answer": "CHARINDEX, STRPOS and POSITION all return the 1-based position of the first match, or 0 when the substring is absent. Filters should test greater than 0, and porting must fix the argument order: CHARINDEX is needle-first, STRPOS is haystack-first."
+      },
+      {
+        "question": "How are the last characters extracted portably?",
+        "answer": "RIGHT(s, n) works in Snowflake, BigQuery, Postgres and DuckDB. Negative substring starts behave differently across dialects, so RIGHT avoids depending on them."
+      },
+      {
+        "question": "Does TRIM remove a prefix or a character set?",
+        "answer": "A character set. trim('xxhixx', 'x') removes x characters from both ends repeatedly, and a set such as 'xy' removes any mixture of those characters. It never matches a literal multi-character prefix."
+      },
+      {
+        "question": "How should missing text be normalised?",
+        "answer": "Trim, convert empty to NULL with NULLIF(TRIM(s), ''), then apply COALESCE fallbacks. That collapses whitespace-only, empty and NULL inputs into one representation before joins, splits or concatenations see them."
+      }
+    ],
+    "relatedArticles": [
+      "sql-null-three-valued-logic-unknown-comparisons",
+      "sql-patterns-that-show-up-in-interviews"
+    ],
+    "relatedGlossary": [
+      "data-quality",
+      "deduplication"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-handle-null-values-in-bigquery",
+      "how-to-deduplicate-rows-in-duckdb"
+    ],
+    "relatedErrors": [
+      "snowflake-string-too-long-and-would-be-truncated",
+      "snowflake-invalid-utf8-detected-in-string",
+      "bigquery-no-matching-signature-for-function"
+    ],
+    "relatedReference": [
+      "sql-conditional-null-functions-reference",
+      "snowflake-string-functions-reference"
+    ],
+    "keywords": [
+      "sql split_part vs split offset",
+      "concat null behaviour dialects",
+      "charindex strpos argument order",
+      "sql trim character set",
+      "substring negative start sql"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-cast-try-cast-date-parse-reference",
+    "title": "SQL Cast and Date Parse Reference: TRY_CAST, SAFE_CAST, Format Tokens",
+    "task": "sql cast try_cast safe_cast date parse format tokens",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "CAST fails the whole query on one bad value in every dialect. The forgiving forms differ: TRY_CAST in Snowflake and DuckDB, SAFE_CAST in BigQuery, and no built-in equivalent in Postgres, where pg_input_is_valid (Postgres 16+) gates the cast inside CASE. Date format tokens split into two families: YYYY-MM-DD style in Snowflake and Postgres, %Y-%m-%d strftime style in BigQuery and DuckDB.",
+    "intro": "Every ingestion pipeline eventually meets a value that will not cast: an empty string in a numeric column, a day-first date in an ISO column, a sentinel like 'N/A'. A plain CAST turns that row into a failed query in Snowflake, BigQuery, Postgres and DuckDB alike. The forgiving variants return NULL instead, but their names, input restrictions and format-token languages differ enough that ported quarantine logic often fails to compile — or worse, parses 05/03 as May 3 in one dialect and 5 March in another.\n\nThis reference covers safe casting, date parsing and formatting tokens, numeric text cleanup, and the quarantine pattern that keeps bad rows visible instead of silently NULL. The central discipline is that a safe cast is a detection tool, not a disposal tool: rows that fail conversion must be counted and routed somewhere inspectable, because NULL from a failed cast is indistinguishable from NULL that was genuinely missing.\n\nThe DuckDB forms shown here were run as written; the remaining dialects are transcribed from their documented syntax. The same discipline applies to boolean text, UUIDs and JSON documents: parse forgivingly only where failures are counted, and keep the raw value until the converted value has been accepted downstream.",
+    "steps": [
+      {
+        "title": "Safe cast: four spellings",
+        "body": "| Form | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Strict | `CAST(x AS INTEGER)` / `x::INTEGER` | `CAST(x AS INT64)` | `CAST(x AS integer)` / `x::integer` | `CAST(x AS INTEGER)` / `x::INTEGER` |\n| Forgiving | `TRY_CAST(x AS INTEGER)` | `SAFE_CAST(x AS INT64)` | `CASE WHEN pg_input_is_valid(x,'integer') THEN x::integer END` | `TRY_CAST(x AS INTEGER)` |\n\nSnowflake TRY_CAST and its TRY_TO_DATE / TRY_TO_NUMBER siblings accept string input only. BigQuery also has the SAFE. prefix for functions such as SAFE.PARSE_DATE, but not for CAST itself, hence SAFE_CAST. Postgres has no TRY_CAST; pg_input_is_valid arrived in Postgres 16, and older versions gate with a regular expression."
+      },
+      {
+        "title": "Date parsing functions and argument order",
+        "body": "| Parse | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Strict | `TO_DATE(s, 'DD/MM/YYYY')` | `PARSE_DATE('%d/%m/%Y', s)` | `to_date(s, 'DD/MM/YYYY')` | `strptime(s, '%d/%m/%Y')::DATE` |\n| Forgiving | `TRY_TO_DATE(s, 'DD/MM/YYYY')` | `SAFE.PARSE_DATE('%d/%m/%Y', s)` | gate with pg_input_is_valid | `try_strptime(s, '%d/%m/%Y')::DATE` |\n\nBigQuery puts the format first; the others put the value first. DuckDB strptime returns a timestamp, so cast to DATE when only the day matters. A plain cast to DATE reads ISO YYYY-MM-DD text in all four; anything else needs the explicit parse function and format."
+      },
+      {
+        "title": "Format tokens: two families",
+        "body": "| Element | Snowflake / Postgres | BigQuery / DuckDB |\n| --- | --- | --- |\n| Year | `YYYY` | `%Y` |\n| Month number | `MM` | `%m` |\n| Day of month | `DD` | `%d` |\n| Month name short | `MON` | `%b` |\n| Hour 24 / minute / second | `HH24` / `MI` / `SS` | `%H` / `%M` / `%S` |\n\nThe trap inside the token family is MI versus MM: in Snowflake and Postgres, MM is month and MI is minutes, while %M is minutes in the strftime family. A format copied across families either fails or, for ambiguous numeric dates, parses silently into the wrong month. Keep format strings in one reviewed place per dialect rather than scattering literals."
+      },
+      {
+        "title": "What a cast does to numbers",
+        "body": "Casting is not rounding everywhere. DuckDB CAST('12.5' AS INTEGER) returns 13, rounding half away from zero, and TRY_CAST does the same; Postgres rejects '12.5'::integer outright as invalid input syntax, and CAST(12.5 AS integer) truncates toward zero. BigQuery CAST(12.5 AS INT64) truncates, while SAFE_CAST('12.5' AS INT64) returns NULL because the text is not a valid integer literal. Snowflake rounds when casting a scaled NUMBER to scale 0. Money and quantity columns should cast through an explicit decimal type with a chosen scale instead of relying on these defaults."
+      },
+      {
+        "title": "Cleaning numeric text before casting",
+        "body": "Real feeds carry currency symbols, thousands separators, percent signs and empty strings. The portable sequence is trim, empty-to-NULL with NULLIF, strip known decorations with REPLACE, then safe-cast. Stripping commas is only safe when the source locale is known: '1,234' is one thousand in en-US formatting and 1.234 in much of Europe. Percent text needs a decision too — '12.5%' as 12.5 or 0.125 — recorded in the model, because both readings appear in production feeds and the cast cannot know which was meant."
+      },
+      {
+        "title": "The quarantine pattern",
+        "body": "Safe casts earn their keep when failures are routed, not swallowed. Compute the converted value once, keep the raw text, and flag rows where raw is present but converted is NULL. Those rows go to a rejects table or a data-quality count with the source file and reason, while clean rows proceed. A rising reject rate then signals an upstream format change — a new date layout, a locale switch — instead of a silent drift in NULL rates that surfaces weeks later as a metric dip. Reject tables need an owner and a review cadence; an unreviewed quarantine is only a slower form of data loss, and reprocessing rules should state whether fixed rows are backfilled or left as originally reported."
+      },
+      {
+        "title": "Multiple candidate formats",
+        "body": "Mixed-format columns are parsed by trying formats in a deliberate order and taking the first success: COALESCE(TRY_TO_DATE(s,'YYYY-MM-DD'), TRY_TO_DATE(s,'DD/MM/YYYY')) in Snowflake, the SAFE.PARSE_DATE equivalent in BigQuery, try_strptime in DuckDB. Order is a business decision when a value fits two formats, as 05/03/2026 fits both day-first and month-first; put the source system's documented format first and log which format matched during onboarding so ambiguity is measured, not guessed. When a new format appears in rejects, add it to the list deliberately and backfill the affected window rather than letting the coalesce chain grow by accident."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: try_cast and try_strptime quarantine (executed)",
+        "code": "-- DuckDB\nSELECT s AS raw,\n       TRY_CAST(s AS DATE) AS iso_date,\n       try_strptime(s, '%d/%m/%Y')::DATE AS day_first\nFROM (VALUES ('2026-03-05'), ('05/03/2026'), ('31/02/2026')) t(s);\n-- 2026-03-05 | 2026-03-05 | NULL\n-- 05/03/2026 | NULL       | 2026-03-05\n-- 31/02/2026 | NULL       | NULL  (impossible date)",
+        "explanation": "Executed in DuckDB. TRY_CAST reads only ISO text, try_strptime reads the day-first layout, and the impossible 31 February returns NULL from both instead of failing the query."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: first matching format wins",
+        "code": "-- Snowflake\nSELECT raw_date,\n       COALESCE(TRY_TO_DATE(raw_date, 'YYYY-MM-DD'),\n                TRY_TO_DATE(raw_date, 'DD/MM/YYYY')) AS order_date\nFROM staging_orders;",
+        "explanation": "TRY_TO_DATE returns NULL on mismatch, so COALESCE implements an ordered format list. Rows where raw_date is present and order_date is NULL are the quarantine set."
+      },
+      {
+        "language": "sql",
+        "title": "Postgres 16+: gate the cast with pg_input_is_valid",
+        "code": "-- Postgres\nSELECT raw_amount,\n       CASE WHEN pg_input_is_valid(raw_amount, 'numeric')\n            THEN raw_amount::numeric END AS amount\nFROM staging_payments;",
+        "explanation": "Postgres has no TRY_CAST. pg_input_is_valid tests the text against the type input function without raising, and the CASE casts only values that pass; failures become NULL for quarantine."
+      }
+    ],
+    "pitfalls": [
+      "Using a safe cast and discarding the failures; NULL from a bad value then looks identical to genuinely missing data.",
+      "Copying a YYYY-MM-DD format into BigQuery or DuckDB, or %Y-%m-%d into Snowflake or Postgres; the token families are not interchangeable.",
+      "Confusing MM (month) with MI (minutes) in Snowflake and Postgres timestamp formats.",
+      "Assuming CAST('12.5' AS INTEGER) behaves the same everywhere; DuckDB rounds to 13, Postgres errors, BigQuery SAFE_CAST returns NULL.",
+      "Stripping commas from numeric text without knowing the source locale; decimal-comma locales change the value by orders of magnitude.",
+      "Trying date formats in arbitrary order on ambiguous values such as 05/03/2026 and silently swapping day and month."
+    ],
+    "faqs": [
+      {
+        "question": "What is the BigQuery equivalent of TRY_CAST?",
+        "answer": "SAFE_CAST(x AS type), which returns NULL instead of erroring. BigQuery also supports a SAFE. prefix on functions such as SAFE.PARSE_DATE, but the prefix does not apply to CAST itself."
+      },
+      {
+        "question": "Does Postgres have TRY_CAST?",
+        "answer": "No built-in equivalent. Postgres 16 and later provide pg_input_is_valid(text, type), used inside CASE to cast only valid values. Older versions gate the cast with a regular expression or a PL/pgSQL exception handler."
+      },
+      {
+        "question": "Which format tokens does each dialect use?",
+        "answer": "Snowflake and Postgres use YYYY, MM, DD, HH24, MI, SS. BigQuery and DuckDB use strftime-style %Y, %m, %d, %H, %M, %S. Minutes are MI in the first family and %M in the second, while MM and %m are months."
+      },
+      {
+        "question": "Why does CAST to DATE fail on 05/03/2026?",
+        "answer": "A plain cast reads ISO YYYY-MM-DD text. Other layouts need an explicit parse: TO_DATE or TRY_TO_DATE in Snowflake, PARSE_DATE or SAFE.PARSE_DATE in BigQuery, to_date in Postgres, strptime or try_strptime in DuckDB, each with its format."
+      },
+      {
+        "question": "Is a safe cast enough for dirty feeds?",
+        "answer": "Only with quarantine. Keep the raw value, flag present-but-unconvertible rows, and count or route them. Otherwise a format change upstream becomes a silent rise in NULLs."
+      },
+      {
+        "question": "How are mixed date formats handled?",
+        "answer": "Try each format with the forgiving parse function and COALESCE the results in a deliberate order, putting the source system's documented layout first because ambiguous values match more than one format."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "data-quality",
+      "late-arriving-data"
+    ],
+    "relatedComparisons": [
+      "postgresql-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-parse-json-safely-try-parse-json-in-snowflake",
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-handle-late-arriving-data-in-bigquery"
+    ],
+    "relatedErrors": [
+      "duckdb-conversion-error-could-not-convert-string",
+      "postgres-invalid-input-syntax-integer-22p02",
+      "snowflake-date-not-recognized-error"
+    ],
+    "relatedReference": [
+      "sql-date-time-functions-cross-dialect-reference",
+      "duckdb-date-time-functions-reference"
+    ],
+    "keywords": [
+      "try_cast safe_cast equivalent",
+      "pg_input_is_valid postgres",
+      "sql date format tokens yyyy %Y",
+      "try_to_date safe parse_date",
+      "cast quarantine bad rows sql"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-numeric-division-rounding-reference",
+    "title": "SQL Numeric Reference: Integer Division, Safe Divide, Rounding, Modulo Sign",
+    "task": "sql numeric integer division safe divide rounding modulo",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "5/2 is 2 in Postgres, where integer division truncates, but 2.5 in Snowflake, BigQuery and DuckDB; DuckDB spells truncating division //. Division by zero errors in Postgres and Snowflake, returns NULL through BigQuery SAFE_DIVIDE or Snowflake DIV0NULL, and yields infinity for DuckDB float division. ROUND is half away from zero except Postgres double precision, which rounds half to even.",
+    "intro": "Numeric SQL fails silently more often than it errors. A conversion rate that returns 0 in Postgres returns 0.021 in BigQuery from identical text, because integer division truncates in one and promotes in the other. A ratio guarded with Snowflake DIV0 returns 0 for a zero denominator, while the BigQuery SAFE_DIVIDE port returns NULL, and the downstream AVG quietly changes denominator. Rounding a halfway value gives different cents depending on the column type, not the function name.\n\nThis reference maps division, safe-divide guards, rounding modes, truncation and modulo sign across Snowflake, BigQuery, Postgres and DuckDB. The defensive habits are few: cast one operand before dividing counts, choose the zero-denominator result deliberately, round exact decimal types for money, and never let a remainder's sign be a surprise in bucketing logic.\n\nDuckDB examples were executed; the other dialects follow documented behaviour.",
+    "steps": [
+      {
+        "title": "Integer division: who truncates",
+        "body": "| Expression | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| `5 / 2` | 2.5 | 2.5 (FLOAT64) | 2 | 2.5 |\n| Truncating form | `TRUNC(5/2)` | `DIV(5, 2)` = 2 | `5 / 2` itself | `5 // 2` = 2 |\n| Force fraction | `5.0 / 2` | `5 / 2` already float | `5.0 / 2` or `5::numeric / 2` | `5 / 2` already float |\n\nPostgres is the outlier among the four: integer divided by integer truncates toward zero, so a rate below 1 becomes 0. Snowflake NUMBER division keeps scale, BigQuery / always returns FLOAT64, and DuckDB / returns a double with // for truncating division. Cast before dividing, not after: (5/2)::numeric in Postgres is already 2."
+      },
+      {
+        "title": "Division by zero and safe-divide guards",
+        "body": "| Guard | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Zero denominator result | `DIV0(a,b)` = 0; `DIV0NULL(a,b)` = NULL | `SAFE_DIVIDE(a,b)` = NULL | `a / NULLIF(b,0)` = NULL | `a / NULLIF(b,0)` = NULL |\n| Plain `a / 0` | error | error | error | infinity for float division |\n\nThe guard choice is a metric definition: 0 says the rate was zero, NULL says it was undefined and excludes the row from AVG. Porting DIV0 to SAFE_DIVIDE changes that definition silently. DuckDB float division by zero returns inf rather than erroring, which then poisons sums and averages unless NULLIF guards the denominator."
+      },
+      {
+        "title": "Rounding halfway values",
+        "body": "| Call | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| `ROUND(2.5)` | 3 | 3 | 3 for numeric, 2 for double | 3 |\n| `ROUND(-2.5)` | -3 | -3 | -3 numeric, -2 double | -3 |\n| Half-even option | mode argument where supported | `ROUND(x, n, 'ROUND_HALF_EVEN')` | double precision default | — |\n\nHalf away from zero is the default almost everywhere. The exception is Postgres double precision, which follows the C library rint and rounds half to even, while Postgres numeric rounds half away from zero exactly. BigQuery exposes the mode explicitly. Money should be stored and rounded as exact decimal — NUMBER, NUMERIC or DECIMAL — never float, in every dialect."
+      },
+      {
+        "title": "Scale, truncation and float representation",
+        "body": "ROUND(x, 2) needs an exact decimal input to mean what it says. A FLOAT64 or DOUBLE value such as 2.675 is stored slightly below the decimal, so rounding to two places can give 2.67 in BigQuery and DuckDB float arithmetic, while the same value as NUMERIC gives 2.68. Postgres round(double, scale) does not exist at all; the two-argument form is numeric-only, forcing the cast that makes the rounding honest. TRUNC cuts toward zero at the given scale in all four, and negative scale rounds to tens or hundreds where supported, as in ROUND(amount, -2)."
+      },
+      {
+        "title": "Modulo sign and bucketing",
+        "body": "| Expression | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| `MOD(-5, 2)` / `-5 % 2` | -1 | -1 | -1 | -1 |\n| Non-negative remainder | `MOD(MOD(a,n)+n, n)` | same pattern | `((a % n) + n) % n` | same pattern |\n\nAll four follow the sign of the dividend, so hash-based sampling written as MOD(hash(id), 100) < 5 over-selects when hashes go negative; wrap with ABS or the double-mod pattern. MOD by zero errors in Postgres and BigQuery, so bucket counts need the same denominator discipline as division."
+      },
+      {
+        "title": "Types decide before functions run",
+        "body": "COUNT returns an integer type everywhere, which is why rate expressions are the classic victim: numerator and denominator are both counts. Multiplying the numerator by 1.0 promotes the expression in Postgres and DuckDB, but 100 * numerator / denominator still truncates in Postgres if the multiplication stays integer and happens first. The portable shapes are CAST(numerator AS DECIMAL) / NULLIF(denominator, 0) style expressions adapted per dialect, with the cast placed before the division and the zero guard chosen to match the metric definition."
+      },
+      {
+        "title": "Percentiles and averages inherit the traps",
+        "body": "AVG ignores NULL inputs in all four dialects, so a SAFE_DIVIDE or DIV0NULL guard changes the average's denominator by removing undefined rows, while DIV0 keeps them as zeros. AVG of integers returns a fractional type — numeric in Postgres, float or number elsewhere — so it does not truncate, but SUM(x)/COUNT(*) written by hand does in Postgres. Prefer AVG for means, and when a weighted rate is required, divide summed numerators by summed denominators rather than averaging per-row rates. The same caution applies to per-row percentages stored upstream: recomputing from counts preserves precision that rounded percentages have already discarded."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: division, modulo and rounding (executed)",
+        "code": "-- DuckDB\nSELECT 5/2 AS float_div, 5//2 AS trunc_div, -5//2 AS neg_trunc,\n       -5 % 2 AS mod_sign, ROUND(2.5) AS half_up, 1.0/0 AS div_zero;\n-- 2.5, 2, -2, -1, 3, inf",
+        "explanation": "Executed in DuckDB. Plain division promotes to float, // truncates toward zero, modulo follows the dividend's sign, ROUND is half away from zero, and float division by zero yields infinity instead of an error."
+      },
+      {
+        "language": "sql",
+        "title": "Postgres: cast before dividing counts",
+        "code": "-- Postgres\nSELECT completed::numeric / NULLIF(total, 0) AS completion_rate,\n       ROUND(amount::numeric, 2) AS amount_rounded\nFROM daily_funnel;",
+        "explanation": "Both counts are integers, so the cast to numeric must happen before the division; NULLIF turns a zero denominator into NULL. Rounding the numeric cast keeps halfway values exact."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake to BigQuery: guard semantics differ",
+        "code": "-- Snowflake: DIV0(completed, total)        -> 0 when total is 0\n-- BigQuery:  SAFE_DIVIDE(completed, total) -> NULL when total is 0\n-- Equivalent BigQuery for DIV0:\nSELECT COALESCE(SAFE_DIVIDE(completed, total), 0) AS completion_rate\nFROM daily_funnel;",
+        "explanation": "DIV0 and SAFE_DIVIDE are not equivalents: one manufactures a zero rate, the other an undefined one. COALESCE makes the ported definition explicit."
+      }
+    ],
+    "pitfalls": [
+      "Dividing two integer counts in Postgres and getting 0 for every rate below 1; cast one operand before dividing.",
+      "Porting Snowflake DIV0 to BigQuery SAFE_DIVIDE and changing zero rates into NULLs that AVG then skips.",
+      "Rounding money stored as float; 2.675 can round to 2.67 because the stored binary value sits below the decimal.",
+      "Assuming ROUND(2.5) is 3 in Postgres regardless of type; double precision rounds half to even and returns 2.",
+      "Bucketing with MOD(hash(id), 100) < 5 while hashes can be negative, over-selecting the sample.",
+      "Letting DuckDB float division by zero produce infinity that spreads through sums and averages."
+    ],
+    "faqs": [
+      {
+        "question": "Why does 5/2 return 2 in Postgres but 2.5 elsewhere?",
+        "answer": "Postgres performs integer division when both operands are integers, truncating toward zero. Snowflake NUMBER division keeps scale, BigQuery / returns FLOAT64, and DuckDB / returns a double; DuckDB spells truncating division //."
+      },
+      {
+        "question": "What is the difference between DIV0 and SAFE_DIVIDE?",
+        "answer": "Snowflake DIV0 returns 0 for a zero denominator; DIV0NULL returns NULL. BigQuery SAFE_DIVIDE returns NULL. The choice defines whether an undefined rate counts as zero or is excluded from averages."
+      },
+      {
+        "question": "How does ROUND handle halfway values?",
+        "answer": "Half away from zero in Snowflake, BigQuery and DuckDB, and for Postgres numeric. Postgres double precision rounds half to even, so ROUND(2.5::float8) is 2 while ROUND(2.5) on numeric is 3. BigQuery accepts an explicit ROUND_HALF_EVEN mode."
+      },
+      {
+        "question": "Why did ROUND(2.675, 2) give 2.67?",
+        "answer": "The value was stored as binary float slightly below 2.675, so it rounds down. Exact decimal types — NUMERIC, NUMBER, DECIMAL — store 2.675 precisely and round to 2.68."
+      },
+      {
+        "question": "What sign does MOD return for negative inputs?",
+        "answer": "The sign of the dividend in Snowflake, BigQuery, Postgres and DuckDB: MOD(-5, 2) is -1 everywhere. Use ((a % n) + n) % n or ABS for non-negative buckets."
+      },
+      {
+        "question": "How is a safe rate written portably?",
+        "answer": "Cast the numerator to an exact decimal or float before dividing, guard the denominator with NULLIF(denominator, 0) or the dialect safe-divide, and decide explicitly whether zero denominators produce 0 or NULL."
+      }
+    ],
+    "relatedArticles": [
+      "grain-and-join-fanout-sql-duplicate-rows-metrics",
+      "sql-null-three-valued-logic-unknown-comparisons"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "reconciliation"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-postgresql"
+    ],
+    "relatedHowto": [
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-pivot-and-unpivot-data-in-bigquery"
+    ],
+    "relatedErrors": [
+      "snowflake-division-by-zero-error",
+      "snowflake-numeric-value-out-of-range",
+      "bigquery-bad-int64-value"
+    ],
+    "relatedReference": [
+      "sql-conditional-null-functions-reference",
+      "postgres-numeric-functions-reference"
+    ],
+    "keywords": [
+      "sql integer division truncates",
+      "div0 vs safe_divide",
+      "round half away from zero sql",
+      "mod negative sign sql",
+      "division by zero sql dialects"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-conditional-null-functions-reference",
+    "title": "SQL Conditional and NULL Functions Reference: CASE, COALESCE, IFF, GREATEST",
+    "task": "sql conditional null functions case coalesce iff greatest least",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "CASE, COALESCE and NULLIF work in Snowflake, BigQuery, Postgres and DuckDB with the same meaning. The two-way shortcut is IFF in Snowflake and IF in BigQuery and DuckDB; Postgres has neither. GREATEST and LEAST return NULL if any argument is NULL in Snowflake and BigQuery, but ignore NULL arguments in Postgres and DuckDB — the single most dangerous row in this reference.",
+    "intro": "Conditional logic looks like the most portable part of SQL: CASE WHEN reads the same everywhere. The traps sit in the shortcuts and the NULL rules. IFF, IF, NVL, IFNULL and DECODE exist in some dialects and not others, and two of them treat NULL as a matchable value while CASE never does. GREATEST and LEAST split the four dialects into two camps on NULL handling, so a clamping expression that floors missing amounts at zero in Postgres returns NULL for the same rows in Snowflake.\n\nThis reference maps branching, fallback, sentinel cleanup, NULL-safe comparison and greatest/least across Snowflake, BigQuery, Postgres and DuckDB. Underneath sits three-valued logic: comparisons with NULL yield UNKNOWN, WHERE and HAVING keep only TRUE, and every conditional form inherits that behaviour unless it tests IS NULL explicitly.\n\nDuckDB examples were executed; Snowflake and BigQuery forms follow documented syntax.",
+    "steps": [
+      {
+        "title": "Branching: CASE everywhere, shortcuts differ",
+        "body": "| Form | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Searched case | `CASE WHEN c THEN a ELSE b END` | same | same | same |\n| Two-way shortcut | `IFF(c, a, b)` | `IF(c, a, b)` | — | `if(c, a, b)` |\n| Equality map | `DECODE(x, v1, r1, dflt)` | — use CASE | — use CASE | — use CASE |\n\nWhen the condition is NULL, IFF and IF take the false branch, exactly like CASE WHEN. Searched CASE evaluates WHEN clauses in order and returns the first match, which suits tiering with overlapping boundaries. Simple CASE x WHEN v compares with =, so it never matches a NULL x; Snowflake DECODE is the exception, treating NULL as equal to NULL."
+      },
+      {
+        "title": "Fallbacks: COALESCE, NVL, IFNULL",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| First non-NULL | `COALESCE(a, b, c)` | same | same | same |\n| Two-argument form | `NVL(a, b)` / `IFNULL(a, b)` | `IFNULL(a, b)` | — use COALESCE | — use COALESCE |\n| Presence branch | `NVL2(a, present, missing)` | — use IF | — use CASE | — use if |\n| NULL to zero | `ZEROIFNULL(a)` | `IFNULL(a, 0)` | `COALESCE(a, 0)` | `COALESCE(a, 0)` |\n\nCOALESCE is the portable form and accepts any number of arguments, ideal for preferring a corrected value over a raw one. It keeps empty strings, so NULLIF(TRIM(s), '') must run first when feeds encode missing as blank. NVL takes exactly two arguments in Snowflake."
+      },
+      {
+        "title": "NULLIF and sentinel cleanup",
+        "body": "NULLIF(a, b) returns NULL when a equals b and a otherwise, in all four dialects. Its production uses are converting sentinels to NULL — NULLIF(status, 'UNKNOWN'), NULLIF(amount, -1) — and guarding denominators with NULLIF(denominator, 0) so division yields NULL instead of erroring. Snowflake adds NULLIFZERO as shorthand for NULLIF(x, 0). NULLIF(NULL, b) returns NULL, and NULLIF(a, NULL) returns a, because the equality test itself is UNKNOWN rather than true."
+      },
+      {
+        "title": "GREATEST and LEAST: the NULL split",
+        "body": "| Expression | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| `GREATEST(1, NULL, 3)` | NULL | NULL | 3 | 3 |\n| `LEAST(1, NULL, 3)` | NULL | NULL | 1 | 1 |\n| Ignore-NULL spelling | `GREATEST_IGNORE_NULLS(...)` | — wrap in COALESCE | default behaviour | default behaviour |\n\nSnowflake and BigQuery propagate NULL through GREATEST and LEAST; Postgres and DuckDB ignore NULL arguments and return NULL only when every argument is NULL. A clamp such as LEAST(GREATEST(amount, 0), 10000) therefore floors missing amounts in Postgres but nulls them in Snowflake. Decide which behaviour the metric wants and write it explicitly with COALESCE or GREATEST_IGNORE_NULLS."
+      },
+      {
+        "title": "NULL-safe comparison",
+        "body": "| Test | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Equal incl. NULL | `EQUAL_NULL(a, b)` / `a IS NOT DISTINCT FROM b` | `a IS NOT DISTINCT FROM b` | `a IS NOT DISTINCT FROM b` | `a IS NOT DISTINCT FROM b` |\n| Different incl. NULL | `a IS DISTINCT FROM b` | same | same | same |\n\nOrdinary = yields UNKNOWN when either side is NULL, which drops rows in WHERE and breaks change detection. IS NOT DISTINCT FROM is the portable NULL-safe equality for dedupe keys, slowly-changing-dimension comparisons and reconciliation joins; Snowflake EQUAL_NULL is the same test as a function. NOT IN with a NULL in the subquery is the related trap: it returns no rows at all."
+      },
+      {
+        "title": "Boolean aggregates and flags",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Any true in group | `BOOLOR_AGG(flag)` | `LOGICAL_OR(flag)` | `bool_or(flag)` | `bool_or(flag)` |\n| All true in group | `BOOLAND_AGG(flag)` | `LOGICAL_AND(flag)` | `bool_and(flag)` | `bool_and(flag)` |\n| Count true | `COUNT_IF(flag)` | `COUNTIF(flag)` | `count(*) FILTER (WHERE flag)` | `count_if(flag)` |\n\nBoolean aggregates ignore NULL inputs like other aggregates, so a group of all-NULL flags returns NULL, not false. Quality gates written as bool_and(check) pass silently on groups where the check was never evaluated; COALESCE the result to false when missing evidence should fail the gate."
+      },
+      {
+        "title": "Order of evaluation and short-circuiting",
+        "body": "CASE evaluates WHEN clauses in order and stops at the first match in all four dialects, which makes it safe to guard a division: CASE WHEN denominator <> 0 THEN numerator / denominator END never evaluates the division for zero rows. The same protection is not guaranteed for function arguments: IFF, IF and COALESCE arguments may be evaluated before the call in some engines and plans, so an erroring expression inside a branch — a cast, a division — can still fail. Put error-prone expressions behind CASE, or make them safe with TRY_CAST, SAFE_CAST or NULLIF first."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: greatest ignores NULL, coalesce keeps empty (executed)",
+        "code": "-- DuckDB\nSELECT greatest(1, NULL, 3) AS greatest_ignores,\n       least(1, NULL, 3) AS least_ignores,\n       coalesce(NULL, '', 'x') AS empty_kept,\n       nullif('', '') AS empty_to_null;\n-- 3, 1, '', NULL",
+        "explanation": "Executed in DuckDB. GREATEST and LEAST skip the NULL argument — the opposite of Snowflake and BigQuery — and COALESCE returns the empty string because empty is a present value."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: IFF, NVL2 and DECODE NULL matching",
+        "code": "-- Snowflake\nSELECT IFF(amount >= 1000, 'large', 'standard') AS tier,\n       NVL2(closed_at, 'closed', 'open') AS state,\n       DECODE(status, NULL, 'missing', status) AS status_clean\nFROM orders;",
+        "explanation": "IFF takes the false branch when the comparison is UNKNOWN. NVL2 branches on presence itself. DECODE matches NULL as a value, which simple CASE cannot do."
+      },
+      {
+        "language": "sql",
+        "title": "Portable clamp with explicit NULL policy",
+        "code": "-- Postgres / DuckDB: GREATEST already ignores NULL\nSELECT LEAST(GREATEST(amount, 0), 10000) AS capped FROM payments;\n-- Snowflake equivalent with the same policy:\nSELECT LEAST(GREATEST_IGNORE_NULLS(amount, 0), 10000) AS capped FROM payments;",
+        "explanation": "The same clamp needs different spellings to keep one NULL policy. Writing the policy explicitly prevents a migration from turning floored missing amounts into NULLs."
+      }
+    ],
+    "pitfalls": [
+      "Clamping with GREATEST and LEAST across dialects without checking NULL behaviour; Snowflake and BigQuery propagate NULL, Postgres and DuckDB ignore it.",
+      "Using simple CASE x WHEN NULL expecting a match; equality with NULL is UNKNOWN, so the branch never fires outside Snowflake DECODE.",
+      "Reaching for NVL or IFNULL in Postgres or DuckDB, where only COALESCE exists.",
+      "Guarding an erroring expression with IFF or IF and assuming the untaken branch is never evaluated.",
+      "Letting bool_and quality gates pass on groups where every check value is NULL.",
+      "Filtering with NOT IN over a subquery that can contain NULL, which returns zero rows instead of the expected anti-join."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between IFF and IF?",
+        "answer": "They are the same two-way conditional under different names: IFF in Snowflake, IF in BigQuery and DuckDB. Postgres has neither; use CASE. A NULL condition takes the false branch in all of them."
+      },
+      {
+        "question": "How do GREATEST and LEAST handle NULL?",
+        "answer": "Snowflake and BigQuery return NULL if any argument is NULL. Postgres and DuckDB ignore NULL arguments and return NULL only when all arguments are NULL. Snowflake GREATEST_IGNORE_NULLS and LEAST_IGNORE_NULLS opt into the ignoring behaviour."
+      },
+      {
+        "question": "When does DECODE differ from CASE?",
+        "answer": "Snowflake DECODE treats NULL as equal to NULL, so DECODE(x, NULL, 'missing', x) matches missing values. Simple CASE compares with =, which yields UNKNOWN for NULL and never matches."
+      },
+      {
+        "question": "What replaces NVL in Postgres and DuckDB?",
+        "answer": "COALESCE, which is also the portable multi-argument fallback in Snowflake and BigQuery. NVL and NVL2 are Snowflake forms; IFNULL exists in Snowflake and BigQuery only."
+      },
+      {
+        "question": "How is NULL-safe equality written?",
+        "answer": "a IS NOT DISTINCT FROM b in all four dialects, or EQUAL_NULL(a, b) in Snowflake. It returns true when both sides are NULL, unlike =, which returns UNKNOWN."
+      },
+      {
+        "question": "Does CASE short-circuit?",
+        "answer": "Yes, WHEN clauses evaluate in order and evaluation stops at the first match, so CASE can guard divisions and casts. Function arguments such as IFF branches do not carry the same guarantee in every engine."
+      }
+    ],
+    "relatedArticles": [
+      "sql-null-three-valued-logic-unknown-comparisons",
+      "sql-join-types-anti-semi-joins-explained"
+    ],
+    "relatedGlossary": [
+      "data-quality",
+      "grain"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-handle-null-values-in-snowflake",
+      "how-to-handle-null-values-in-bigquery",
+      "how-to-deduplicate-rows-in-snowflake"
+    ],
+    "relatedErrors": [
+      "snowflake-null-result-in-non-nullable-column",
+      "bigquery-no-matching-signature-for-function",
+      "snowflake-unknown-function-002139"
+    ],
+    "relatedReference": [
+      "sql-numeric-division-rounding-reference",
+      "snowflake-conditional-functions-reference"
+    ],
+    "keywords": [
+      "greatest least null behaviour",
+      "iff vs if sql",
+      "coalesce nullif sentinel",
+      "decode null equal case",
+      "is not distinct from sql"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-aggregate-functions-cross-dialect-reference",
+    "title": "SQL Aggregate Functions Cross-Dialect Reference: FILTER, COUNT_IF, STRING_AGG",
+    "task": "sql aggregate functions cross dialect filter count_if string_agg arg_max",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "Conditional aggregation is FILTER (WHERE ...) in Postgres and DuckDB, COUNT_IF in Snowflake and COUNTIF in BigQuery, with SUM(CASE WHEN ...) portable everywhere. String rollups are LISTAGG in Snowflake and STRING_AGG in BigQuery, Postgres and DuckDB. Value-at-extreme is MAX_BY in Snowflake and BigQuery, arg_max in DuckDB, and a window or DISTINCT ON pattern in Postgres.",
+    "intro": "Aggregates share names and differ in the clauses around them. COUNT, SUM, AVG, MIN and MAX behave alike in Snowflake, BigQuery, Postgres and DuckDB, including ignoring NULL inputs — but conditional aggregation, ordered string rollups, value-at-extreme lookups, percentiles and approximate distinct counts each have a different spelling per dialect, and two of the four have no FILTER clause at all.\n\nThis reference maps those differences with the NULL and empty-group behaviour stated, because aggregates fail quietly: SUM over an empty group is NULL, not zero; AVG skips NULL rows and changes its denominator; an unordered STRING_AGG returns values in arbitrary order that changes between runs. Approximate aggregates trade exactness for speed and must never feed reconciliation or billing.\n\nExamples were executed on DuckDB, while Snowflake, BigQuery and Postgres forms follow each vendor's documented syntax.",
+    "steps": [
+      {
+        "title": "Counting and NULL denominators",
+        "body": "| Expression | Counts | Empty / all-NULL group |\n| --- | --- | --- |\n| `COUNT(*)` | every row | 0 |\n| `COUNT(col)` | non-NULL values | 0 |\n| `COUNT(DISTINCT col)` | distinct non-NULL values | 0 |\n| `SUM(col)` / `AVG(col)` | non-NULL values only | NULL |\n\nThe table holds in all four dialects. AVG divides by the count of non-NULL values, so AVG(amount) and SUM(amount)/COUNT(*) differ whenever amount has NULLs — and the hand-written form also truncates in Postgres when both sides are integers. COALESCE(SUM(col), 0) is a presentation decision: it turns 'no data' into 'zero', which dashboards should state."
+      },
+      {
+        "title": "Conditional aggregation: FILTER versus COUNT_IF",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Count matching | `COUNT_IF(status='paid')` | `COUNTIF(status='paid')` | `count(*) FILTER (WHERE status='paid')` | `count_if(status='paid')` or FILTER |\n| Sum matching | `SUM(IFF(status='paid', amount, 0))` | `SUM(IF(status='paid', amount, 0))` | `sum(amount) FILTER (WHERE status='paid')` | `sum(amount) FILTER (WHERE status='paid')` |\n\nFILTER is standard SQL supported by Postgres and DuckDB; Snowflake and BigQuery do not offer it and use COUNT_IF / COUNTIF plus conditional sums. SUM(CASE WHEN cond THEN amount ELSE 0 END) is the portable form. Note the ELSE 0 versus no ELSE: without it, non-matching rows contribute NULL and an all-non-matching group sums to NULL instead of 0."
+      },
+      {
+        "title": "String and list rollups",
+        "body": "| Rollup | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Delimited | `LISTAGG(tag, ', ') WITHIN GROUP (ORDER BY tag)` | `STRING_AGG(tag, ', ' ORDER BY tag)` | `string_agg(tag, ', ' ORDER BY tag)` | `string_agg(tag, ', ' ORDER BY tag)` |\n| Collect values | `ARRAY_AGG(x)` | `ARRAY_AGG(x ORDER BY ts LIMIT 3)` | `array_agg(x ORDER BY ts)` | `list(x ORDER BY ts)` / `array_agg(x)` |\n\nOrdering inside the aggregate is what makes output deterministic; without it, element order is arbitrary in every dialect. DISTINCT inside LISTAGG and STRING_AGG deduplicates before joining. BigQuery ARRAY_AGG keeps NULL elements unless IGNORE NULLS is specified, and a final result containing NULL array elements cannot be stored; DuckDB list likewise keeps NULLs unless filtered."
+      },
+      {
+        "title": "Value at the extreme: MAX_BY and arg_max",
+        "body": "| Need | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Name at max score | `MAX_BY(name, score)` | `MAX_BY(name, score)` | `(array_agg(name ORDER BY score DESC))[1]` | `arg_max(name, score)` |\n| Latest status | `MAX_BY(status, ts)` | `MAX_BY(status, ts)` | `DISTINCT ON` or window | `arg_max(status, ts)` |\n\nMAX_BY and arg_max return the value from the row where the second argument is maximal, replacing a window-function subquery. Ties are resolved arbitrarily in all of them, so add a tiebreaker to the ordering argument when the choice matters. Postgres has no built-in form; array_agg with ORDER BY, DISTINCT ON, or ROW_NUMBER filtering fills the gap."
+      },
+      {
+        "title": "Percentiles, median and mode",
+        "body": "| Statistic | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Median | `MEDIAN(x)` | `PERCENTILE_CONT(x, 0.5) OVER ()` | `percentile_cont(0.5) WITHIN GROUP (ORDER BY x)` | `median(x)` |\n| p95 | `PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY x)` | `APPROX_QUANTILES(x, 100)[OFFSET(95)]` | `percentile_cont(0.95) WITHIN GROUP (ORDER BY x)` | `quantile_cont(x, 0.95)` |\n| Mode | `MODE(x)` | — | `mode() WITHIN GROUP (ORDER BY x)` | `mode(x)` |\n\nContinuous percentiles interpolate between observed values; discrete forms return an actual value. BigQuery exact percentile is a window function, so large scans use APPROX_QUANTILES. DuckDB quantile_cont accepts a list of fractions and returns several percentiles in one aggregate."
+      },
+      {
+        "title": "Approximate distinct counts",
+        "body": "APPROX_COUNT_DISTINCT estimates cardinality with HyperLogLog in Snowflake, BigQuery and DuckDB (approx_count_distinct), at a small percentage error and a fraction of the memory of COUNT(DISTINCT). Postgres has no built-in equivalent; approximate distinct needs an extension such as postgresql-hll, or pre-aggregated daily distinct tables. Approximate results are not additive across groups and must not feed billing, reconciliation or exact-match tests. Label approximate columns in the model name so consumers do not treat an estimate as a count. Sketches can be merged across partitions in Snowflake HLL form, but a merged estimate is still an estimate, and day-over-day movement smaller than the error band is noise rather than signal."
+      },
+      {
+        "title": "Grouping sets and subtotals",
+        "body": "GROUPING SETS, ROLLUP and CUBE produce subtotals in one scan in Snowflake, BigQuery, Postgres and DuckDB, replacing UNION ALL branches per level. The GROUPING() function distinguishes a subtotal NULL from a genuine NULL group value. DuckDB and Snowflake also offer GROUP BY ALL, grouping by every non-aggregate selected column; BigQuery and Postgres require the explicit list. Subtotal rows change the grain of the result, so downstream models must filter or label them before joining. A level column derived from GROUPING() makes that filtering explicit and prevents grand-total rows from being summed again into the next layer, a classic double-count in rollup reports."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: FILTER, arg_max and string_agg (executed)",
+        "code": "-- DuckDB\nSELECT count(*) FILTER (WHERE x > 1) AS big_rows,\n       sum(x) FILTER (WHERE x > 1) AS big_sum,\n       string_agg(s, ',' ORDER BY s) AS labels,\n       arg_max(s, x) AS top_label\nFROM (VALUES (1,'a'), (2,'b'), (NULL,'c')) t(x, s);\n-- 1, 2, 'a,b,c', 'b'",
+        "explanation": "Executed in DuckDB. FILTER attaches a condition to one aggregate, string_agg orders deterministically, and arg_max returns the label attached to the maximum x, ignoring the NULL row."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: COUNT_IF and LISTAGG",
+        "code": "-- Snowflake\nSELECT region,\n       COUNT_IF(status = 'refunded') AS refunds,\n       SUM(IFF(status = 'paid', amount, 0)) AS paid_amount,\n       LISTAGG(DISTINCT channel, ', ') WITHIN GROUP (ORDER BY channel) AS channels\nFROM orders GROUP BY region;",
+        "explanation": "Snowflake has no FILTER clause; COUNT_IF counts matching rows and SUM(IFF(...)) gives conditional totals. LISTAGG orders inside WITHIN GROUP and deduplicates with DISTINCT."
+      },
+      {
+        "language": "sql",
+        "title": "BigQuery: COUNTIF, STRING_AGG and approximate distinct",
+        "code": "-- BigQuery\nSELECT region,\n       COUNTIF(status = 'paid') AS paid_orders,\n       STRING_AGG(DISTINCT channel, ', ' ORDER BY channel) AS channels,\n       APPROX_COUNT_DISTINCT(customer_id) AS approx_customers\nFROM orders GROUP BY region;",
+        "explanation": "COUNTIF is BigQuery's conditional count, STRING_AGG takes ORDER BY inside the call, and APPROX_COUNT_DISTINCT estimates cardinality for large scans where exact distinct is too expensive."
+      }
+    ],
+    "pitfalls": [
+      "Writing SUM(x)/COUNT(*) for a mean when x has NULLs; AVG uses the non-NULL denominator and the hand-written form can also truncate in Postgres.",
+      "Expecting SUM over an empty or all-NULL group to be 0; it is NULL in all four dialects until COALESCE says otherwise.",
+      "Omitting ORDER BY inside STRING_AGG, LISTAGG or array_agg and shipping nondeterministic element order.",
+      "Using FILTER in Snowflake or BigQuery, where conditional aggregation is COUNT_IF / COUNTIF and conditional sums.",
+      "Feeding APPROX_COUNT_DISTINCT into reconciliation or billing; the estimate carries percentage error and is not additive.",
+      "Letting MAX_BY or arg_max break ties arbitrarily when the chosen row affects the result."
+    ],
+    "faqs": [
+      {
+        "question": "Which dialects support FILTER (WHERE ...)?",
+        "answer": "Postgres and DuckDB. Snowflake uses COUNT_IF and SUM(IFF(...)), BigQuery uses COUNTIF and SUM(IF(...)). SUM(CASE WHEN cond THEN x ELSE 0 END) is the portable conditional sum."
+      },
+      {
+        "question": "Why is SUM NULL for a group with rows?",
+        "answer": "Aggregates ignore NULL inputs, and SUM or AVG over zero non-NULL values returns NULL in Snowflake, BigQuery, Postgres and DuckDB. COUNT returns 0. COALESCE(SUM(x), 0) converts no-data to zero as an explicit choice."
+      },
+      {
+        "question": "How is a delimited rollup written per dialect?",
+        "answer": "LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x) in Snowflake; STRING_AGG(x, ', ' ORDER BY x) in BigQuery, Postgres and DuckDB. The ORDER BY inside the call makes element order deterministic."
+      },
+      {
+        "question": "What replaces arg_max in Postgres?",
+        "answer": "There is no built-in arg_max or MAX_BY. Use (array_agg(name ORDER BY score DESC))[1], DISTINCT ON with matching ORDER BY, or a ROW_NUMBER window filtered to the first row per group."
+      },
+      {
+        "question": "When is APPROX_COUNT_DISTINCT appropriate?",
+        "answer": "For large-cardinality exploration and dashboards that tolerate a small percentage error, in Snowflake, BigQuery and DuckDB. Postgres needs an extension. Never use it for billing or reconciliation."
+      },
+      {
+        "question": "Does AVG count NULL rows in the denominator?",
+        "answer": "No. AVG ignores NULL inputs in all four dialects, dividing by the number of non-NULL values. That differs from SUM(x)/COUNT(*), which includes NULL rows in the denominator."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-unique-aggregations-hidden-functions",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "deduplication"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-pivot-and-unpivot-data-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-deduplicate-rows-in-bigquery"
+    ],
+    "relatedErrors": [
+      "snowflake-ambiguous-column-name-error",
+      "bigquery-no-matching-signature-for-function",
+      "duckdb-binder-error-referenced-column-not-found"
+    ],
+    "relatedReference": [
+      "sql-conditional-null-functions-reference",
+      "snowflake-aggregate-functions-reference"
+    ],
+    "keywords": [
+      "filter where aggregate postgres duckdb",
+      "count_if countif snowflake bigquery",
+      "string_agg listagg order by",
+      "arg_max max_by sql",
+      "approx_count_distinct hyperloglog"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-json-semi-structured-cross-dialect-reference",
+    "title": "SQL JSON Reference: VARIANT, JSON_VALUE, JSONB Operators, Flatten and Unnest",
+    "task": "sql json semi structured cross dialect variant jsonb flatten unnest",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "Snowflake stores JSON in VARIANT and reads it with colon paths cast at the leaf: payload:customer.name::STRING. BigQuery uses a JSON type with JSON_VALUE for scalars and JSON_QUERY for fragments. Postgres jsonb uses -> for JSON and ->> for text. DuckDB extracts with json_extract_string and a $.path. Arrays become rows through FLATTEN, UNNEST(JSON_QUERY_ARRAY(...)), jsonb_array_elements, or DuckDB unnest over from_json.",
+    "intro": "JSON in SQL is four different systems wearing one name. Snowflake VARIANT, BigQuery JSON, Postgres jsonb and DuckDB JSON each store a parsed document, but path syntax, scalar extraction, array expansion and the treatment of missing keys versus JSON null all differ. Ported extraction code usually compiles into something that returns NULL for every row — a case-sensitive key, a JSON_VALUE applied to an object, a text operator where a JSON operator was needed.\n\nThis reference maps storage types, scalar extraction, typed casts, array flattening, document construction and the three kinds of nothing: missing key, JSON null and SQL NULL. The production pattern is constant across dialects even when syntax is not: land the raw document, project typed columns in a silver model, and keep extraction logic in one reviewed place.\n\nRunnable examples target DuckDB and were executed; equivalent forms for the other dialects follow documented syntax. Extraction belongs in one silver model per source, versioned with the payload contract, so a renamed key is fixed once instead of in every dashboard query that copied the path.",
+    "steps": [
+      {
+        "title": "Storage types and parsing text",
+        "body": "| Step | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Type | `VARIANT` (also OBJECT, ARRAY) | `JSON` | `jsonb` (prefer over `json`) | `JSON` |\n| Parse text | `PARSE_JSON(s)` | `PARSE_JSON(s)` | `s::jsonb` | `s::JSON` |\n| Forgiving parse | `TRY_PARSE_JSON(s)` | `SAFE.PARSE_JSON(s)` | gate before cast | `try_cast(s AS JSON)` |\n\nA VARCHAR column holding JSON text is not yet a document in any dialect; path operators need the parsed type. jsonb stores a decomposed binary form with key ordering and duplicate-key removal, while json preserves the original text. Forgiving parses return NULL on malformed input for quarantine, exactly like safe casts."
+      },
+      {
+        "title": "Extracting a scalar field",
+        "body": "| Read | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Nested name | `payload:customer.name::STRING` | `JSON_VALUE(payload, '$.customer.name')` | `payload #>> '{customer,name}'` | `json_extract_string(payload, '$.customer.name')` |\n| Object fragment | `payload:customer` | `JSON_QUERY(payload, '$.customer')` | `payload -> 'customer'` | `json_extract(payload, '$.customer')` |\n\nSnowflake colon paths return VARIANT, still quoted for strings until cast. BigQuery JSON_VALUE returns a STRING scalar and NULL for objects or arrays; JSON_QUERY returns the JSON fragment. Postgres -> keeps jsonb, ->> returns text, and #>> walks a path array to text. DuckDB json_extract_string mirrors ->> and json_extract returns JSON."
+      },
+      {
+        "title": "Typed extraction and casts",
+        "body": "Extract as text first, then cast deliberately: payload:total::NUMBER(10,2) in Snowflake, CAST(JSON_VALUE(payload,'$.total') AS NUMERIC) in BigQuery, (payload->>'total')::numeric in Postgres, CAST(json_extract_string(payload,'$.total') AS DECIMAL) in DuckDB. BigQuery also has typed accessors such as INT64(payload.qty) on the JSON type. A JSON string holding digits casts cleanly in Snowflake, while comparing an uncast VARIANT to a number can silently fail to match; the cast at the leaf is what makes predicates and joins behave."
+      },
+      {
+        "title": "Flattening arrays into rows",
+        "body": "| Expand | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Items array | `LATERAL FLATTEN(input => payload:items) f` | `UNNEST(JSON_QUERY_ARRAY(payload, '$.items')) item` | `jsonb_array_elements(payload -> 'items') item` | `unnest(from_json(payload_items, '[{\"sku\":\"VARCHAR\"}]'))` |\n| Keep empty parents | `OUTER => TRUE` | `LEFT JOIN UNNEST(...) ON TRUE` | `LEFT JOIN LATERAL ... ON TRUE` | left join the unnest |\n\nFlattening changes grain: one order becomes one row per item, and orders with empty or missing arrays disappear unless the outer form is used. Snowflake FLATTEN exposes VALUE, INDEX, KEY and PATH columns. DuckDB from_json with a type schema turns the array into typed structs before unnesting, which catches shape drift at parse time."
+      },
+      {
+        "title": "Missing key, JSON null and SQL NULL",
+        "body": "Three different nothings collapse if extraction is careless. A missing key returns SQL NULL in all four dialects. A key present with JSON null holds a JSON null value: in Snowflake it is a VARIANT null, distinct from SQL NULL and testable with IS_NULL_VALUE; Postgres ->> returns SQL NULL for it while -> returns the jsonb 'null'; BigQuery JSON_VALUE returns SQL NULL. A SQL NULL document propagates NULL through every extraction. Data-quality checks that must distinguish 'field absent' from 'field explicitly null' need the JSON-level test, not IS NULL on the extracted text."
+      },
+      {
+        "title": "Building documents from rows",
+        "body": "| Build | Snowflake | BigQuery | Postgres | DuckDB |\n| --- | --- | --- | --- | --- |\n| Object | `OBJECT_CONSTRUCT('id', id)` | `JSON_OBJECT('id', id)` / `TO_JSON(...)` | `jsonb_build_object('id', id)` | `json_object('id', id)` / `to_json(struct)` |\n| Array aggregate | `ARRAY_AGG(x)` | `ARRAY_AGG(x)` then TO_JSON | `jsonb_agg(x)` | `list(x)` then to_json |\n\nSnowflake OBJECT_CONSTRUCT drops keys whose value is NULL by default; OBJECT_CONSTRUCT_KEEP_NULL keeps them, which matters when consumers distinguish absent from null. Postgres jsonb_build_object keeps null values. Round-tripping a document through extraction and rebuild is lossy in every dialect — key order, number formatting and duplicate keys do not survive — so keep the raw document alongside projected columns. When documents are rebuilt for an API or export, construct them from the typed columns with an explicit field list rather than passing the stored document through, so internal fields added for debugging do not leak to consumers."
+      },
+      {
+        "title": "Keys are case-sensitive; schemas drift",
+        "body": "JSON keys are case-sensitive in all four dialects: payload:customer returns NULL when the key is Customer, with no error. Extraction models should be tested against real payloads per source version, and new keys should surface through a schema-discovery check — flattening keys, jsonb_object_keys in Postgres, or sampling paths — rather than being noticed when a metric drops. Promote stable, frequently filtered fields to typed columns; keep the document for the long tail instead of extracting the same paths in every downstream query. Contract tests should assert the presence and type of promoted paths on a sample of recent payloads, because extraction returning NULL is indistinguishable from a legitimately sparse field without that check."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: extract scalar and typed array (executed)",
+        "code": "-- DuckDB\nSELECT json_extract_string('{\"a\":{\"b\":2}}', '$.a.b') AS b_text,\n       json_extract('{\"a\":1}', '$.a') AS a_json;\n-- '2', '1' (JSON type)\nSELECT unnest(from_json('[{\"sku\":\"x\"},{\"sku\":\"y\"}]',\n       '[{\"sku\":\"VARCHAR\"}]')) AS item;\n-- {sku: x}, {sku: y}",
+        "explanation": "Executed in DuckDB. json_extract_string returns VARCHAR for casting, json_extract returns JSON, and from_json with a schema plus unnest turns an array into typed rows."
+      },
+      {
+        "language": "sql",
+        "title": "Snowflake: colon path with leaf casts and FLATTEN",
+        "code": "-- Snowflake\nSELECT o.payload:id::STRING AS order_id,\n       i.value:sku::STRING AS sku,\n       i.value:qty::NUMBER AS qty\nFROM raw_orders o,\n     LATERAL FLATTEN(input => o.payload:items, OUTER => TRUE) i;",
+        "explanation": "Colon paths navigate the VARIANT and casts at the leaf produce typed columns. OUTER => TRUE keeps orders whose items array is empty or missing, with NULL item fields."
+      },
+      {
+        "language": "sql",
+        "title": "BigQuery: JSON_VALUE and UNNEST of JSON_QUERY_ARRAY",
+        "code": "-- BigQuery\nSELECT JSON_VALUE(o.payload, '$.id') AS order_id,\n       JSON_VALUE(item, '$.sku') AS sku\nFROM raw_orders o\nLEFT JOIN UNNEST(JSON_QUERY_ARRAY(o.payload, '$.items')) AS item ON TRUE;",
+        "explanation": "JSON_VALUE reads scalars as STRING; JSON_QUERY_ARRAY turns the items array into ARRAY<JSON> for UNNEST. The LEFT JOIN form keeps orders with no items."
+      }
+    ],
+    "pitfalls": [
+      "Reading a key with the wrong case and getting NULL for every row; JSON keys are case-sensitive in all four dialects.",
+      "Using BigQuery JSON_VALUE on an object or array path, which returns NULL; JSON_QUERY returns fragments.",
+      "Forgetting the leaf cast in Snowflake, leaving VARIANT values that compare and join unpredictably.",
+      "Flattening without the outer form and silently dropping parents with empty or missing arrays.",
+      "Confusing missing key, JSON null and SQL NULL in data-quality checks built on extracted text.",
+      "Rebuilding documents with OBJECT_CONSTRUCT and losing NULL-valued keys that consumers expect to see."
+    ],
+    "faqs": [
+      {
+        "question": "How is a nested field read in each dialect?",
+        "answer": "Snowflake payload:customer.name::STRING on VARIANT; BigQuery JSON_VALUE(payload, '$.customer.name'); Postgres payload #>> '{customer,name}' on jsonb; DuckDB json_extract_string(payload, '$.customer.name'). All return text or a castable scalar."
+      },
+      {
+        "question": "What is the difference between -> and ->> in Postgres?",
+        "answer": "-> returns jsonb, keeping the value as a document fragment for further navigation. ->> returns text, ready to cast. #> and #>> are the path-array equivalents."
+      },
+      {
+        "question": "How are JSON arrays turned into rows?",
+        "answer": "Snowflake LATERAL FLATTEN over the array path, BigQuery UNNEST(JSON_QUERY_ARRAY(...)), Postgres jsonb_array_elements, DuckDB unnest over from_json with a type schema. Use the outer or LEFT JOIN form to keep parents with empty arrays."
+      },
+      {
+        "question": "Does a missing key error?",
+        "answer": "No. Missing keys return SQL NULL in Snowflake, BigQuery, Postgres and DuckDB, which is why case mismatches and renamed keys fail silently and need payload-level tests."
+      },
+      {
+        "question": "How is JSON null distinguished from missing?",
+        "answer": "At the document level, not from extracted text: Snowflake IS_NULL_VALUE tests a VARIANT null, Postgres -> returns jsonb 'null' where ->> returns SQL NULL. Extracted-text IS NULL cannot separate absent from explicitly null."
+      },
+      {
+        "question": "Should JSON stay as a document or become columns?",
+        "answer": "Land the raw document, then project stable fields to typed columns in a silver model. Typed columns prune, join and type-check; the document remains for schema drift and long-tail fields."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews",
+      "grain-and-join-fanout-sql-duplicate-rows-metrics"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "data-quality"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-flatten-json-in-snowflake",
+      "how-to-flatten-json-in-bigquery",
+      "how-to-index-jsonb-in-postgres"
+    ],
+    "relatedErrors": [
+      "snowflake-invalid-argument-types-for-function",
+      "bigquery-cannot-access-field-on-array",
+      "duckdb-conversion-error-could-not-convert-string"
+    ],
+    "relatedReference": [
+      "sql-cast-try-cast-date-parse-reference",
+      "snowflake-json-semi-structured-functions-reference"
+    ],
+    "keywords": [
+      "snowflake variant colon path flatten",
+      "bigquery json_value json_query_array",
+      "postgres jsonb operators arrow",
+      "duckdb json_extract_string from_json",
+      "json null vs sql null"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sql-logical-execution-order-reference",
+    "title": "SQL Logical Execution Order Reference: FROM, WHERE, GROUP BY, Window, QUALIFY",
+    "task": "sql logical execution order from where group by having qualify window",
+    "platform": "sql",
+    "category": "reference",
+    "shortAnswer": "A query executes logically as FROM and JOIN, then WHERE, GROUP BY, HAVING, window functions, QUALIFY where supported, SELECT, DISTINCT, ORDER BY and LIMIT — regardless of written order. That sequence explains why aliases fail in WHERE, aggregates fail in WHERE, and window functions cannot be filtered in WHERE. QUALIFY exists in Snowflake, BigQuery and DuckDB, not Postgres.",
+    "intro": "SQL is written SELECT first and evaluated FROM first. The logical processing order — FROM, WHERE, GROUP BY, HAVING, window functions, QUALIFY, SELECT, DISTINCT, ORDER BY, LIMIT — is the mental model that explains most 'why does this not work' errors: an alias referenced in WHERE, an aggregate in WHERE, a window function filtered without a subquery, a DISTINCT that does not dedupe what was expected. Each clause can only use what earlier steps produced.\n\nLogical order defines meaning, not physical execution. Optimisers push filters below joins, aggregate before joining, and reorder freely as long as the result matches the logical sequence. Dialects differ at the edges: QUALIFY exists in Snowflake, BigQuery and DuckDB but not Postgres, and alias visibility in GROUP BY, HAVING and WHERE varies, with DuckDB the most permissive.\n\nDuckDB examples were executed; clause behaviour for other dialects follows their documentation. The same sequence governs UPDATE and DELETE variants with RETURNING, and set operations apply after each branch's SELECT, before the final ORDER BY and LIMIT.",
+    "steps": [
+      {
+        "title": "The logical sequence",
+        "body": "| Step | Clause | Works on | Can reference |\n| --- | --- | --- | --- |\n| 1 | FROM, JOIN ... ON | base and joined rows | table columns |\n| 2 | WHERE | individual rows | input columns, no aliases or aggregates |\n| 3 | GROUP BY | groups of rows | grouping expressions |\n| 4 | HAVING | groups | aggregates and grouping keys |\n| 5 | Window functions | rows after grouping | partition and order expressions |\n| 6 | QUALIFY | rows with window results | window function results |\n| 7 | SELECT | output rows | expressions and aliases are defined here |\n| 8 | DISTINCT | output rows | whole output row |\n| 9 | ORDER BY | output rows | aliases and output columns |\n| 10 | LIMIT / OFFSET | sorted rows | row count only |\n\nWindow functions sit after HAVING because they see the grouped result; QUALIFY filters on their output the way HAVING filters on aggregates."
+      },
+      {
+        "title": "FROM and JOIN build the row set",
+        "body": "Joins, including ON conditions and lateral or unnest expansions, happen first and decide the grain everything else sees. A fan-out join multiplies rows before WHERE, GROUP BY or SUM ever run, which is why duplicate-inflated totals are a FROM problem, not an aggregate problem. Outer join null-extension also happens here: a LEFT JOIN produces NULLs for unmatched right columns, and a later WHERE condition on those columns that rejects NULL silently converts the outer join back to an inner join."
+      },
+      {
+        "title": "WHERE filters rows before grouping",
+        "body": "WHERE keeps rows where the condition is TRUE; FALSE and UNKNOWN are both discarded, which is why NOT IN over a nullable subquery and <> comparisons drop NULL rows. Aggregates and window functions do not exist yet, so SUM(amount) > 100 belongs in HAVING and ROW_NUMBER() filtering belongs in QUALIFY or an outer query. Filtering here is also the cheapest place to cut rows, and predicates on raw columns — not functions wrapped around them — are what pruning and indexes can use."
+      },
+      {
+        "title": "GROUP BY and HAVING: rows become groups",
+        "body": "GROUP BY collapses rows to one per key combination and computes aggregates; every non-aggregated selected expression must be a grouping key or functionally dependent on one. HAVING then filters groups using aggregates, which WHERE cannot. Putting a row condition in HAVING still works logically in some dialects but forfeits early filtering; putting a group condition in WHERE is an error. GROUPING SETS, ROLLUP and CUBE emit several grouping levels in this step, changing the grain of everything downstream."
+      },
+      {
+        "title": "Window functions and QUALIFY",
+        "body": "Window functions compute over the rows that survive grouping and HAVING, partitioned and ordered as specified, without collapsing them. Filtering on a window result needs a later step: QUALIFY in Snowflake, BigQuery and DuckDB, or a CTE or subquery with WHERE outside in Postgres. QUALIFY ROW_NUMBER() OVER (PARTITION BY customer ORDER BY ts DESC) = 1 is the latest-row-per-key pattern in one clause; the portable form computes the same row number in a CTE and filters in the outer SELECT."
+      },
+      {
+        "title": "SELECT, DISTINCT and alias visibility",
+        "body": "SELECT computes output expressions and defines aliases; DISTINCT then removes duplicate whole output rows, which is why SELECT DISTINCT with a timestamp column rarely dedupes business keys. Alias visibility differs: ORDER BY accepts aliases everywhere. GROUP BY accepts output aliases in Postgres, BigQuery, Snowflake and DuckDB. HAVING accepts aliases in BigQuery, Snowflake and DuckDB but not Postgres. WHERE accepts aliases in none of Snowflake, BigQuery or Postgres — repeat the expression or wrap in a CTE — while DuckDB's friendly SQL resolves aliases in WHERE as an extension."
+      },
+      {
+        "title": "ORDER BY and LIMIT finish the query",
+        "body": "ORDER BY sorts output rows and may reference aliases, output positions, or expressions not in the select list except under DISTINCT or set operations. NULL ordering defaults differ: ascending sorts put NULLs last in Postgres and Snowflake, first in BigQuery, and DuckDB puts NULLs last in both directions, so explicit NULLS FIRST or NULLS LAST is required for portable ranking. LIMIT applies after sorting; without ORDER BY the kept rows are arbitrary, and ties at the LIMIT boundary are resolved arbitrarily unless the sort key is total."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "DuckDB: QUALIFY latest row per customer (executed form)",
+        "code": "-- DuckDB (also Snowflake, BigQuery)\nSELECT * FROM (VALUES (1,'a'), (1,'b'), (2,'c')) t(customer, label)\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer ORDER BY label DESC) = 1;\n-- (1,'b'), (2,'c')",
+        "explanation": "QUALIFY filters on the window result directly. Postgres has no QUALIFY; the same logic wraps the row number in a CTE and filters with WHERE in the outer query."
+      },
+      {
+        "language": "sql",
+        "title": "Portable form: window in a CTE, filter outside",
+        "code": "-- All four dialects\nWITH ranked AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY customer_id ORDER BY event_ts DESC) AS rn\n  FROM events\n)\nSELECT * FROM ranked WHERE rn = 1;",
+        "explanation": "The CTE materialises the window step as its own query, so the outer WHERE can filter on rn. This is the required shape in Postgres and the portable shape everywhere."
+      },
+      {
+        "language": "sql",
+        "title": "Alias visibility: WHERE versus ORDER BY",
+        "code": "-- Fails in Snowflake, BigQuery, Postgres: alias not yet defined\n-- SELECT amount * 1.2 AS gross FROM orders WHERE gross > 100;\nSELECT amount * 1.2 AS gross\nFROM orders\nWHERE amount * 1.2 > 100\nORDER BY gross;",
+        "explanation": "WHERE runs before SELECT defines gross, so the expression is repeated there; ORDER BY runs after SELECT and accepts the alias. DuckDB resolves the alias in WHERE as a friendly-SQL extension."
+      }
+    ],
+    "pitfalls": [
+      "Filtering on a SELECT alias in WHERE; the alias is defined later, so repeat the expression or wrap the query in a CTE.",
+      "Putting an aggregate condition in WHERE instead of HAVING, or a row condition in HAVING and losing early filtering.",
+      "Filtering ROW_NUMBER() in WHERE; window functions run after HAVING, so use QUALIFY or an outer query.",
+      "Adding a WHERE condition on the right table of a LEFT JOIN that rejects NULL, silently converting it to an inner join.",
+      "Expecting SELECT DISTINCT to dedupe business keys while a varying column such as a timestamp remains in the output.",
+      "Using LIMIT without a total ORDER BY, keeping an arbitrary subset and arbitrary tie winners."
+    ],
+    "faqs": [
+      {
+        "question": "What is the logical order of a SQL query?",
+        "answer": "FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, QUALIFY where supported, SELECT, DISTINCT, ORDER BY, then LIMIT and OFFSET. Written order differs; logical order defines what each clause can reference."
+      },
+      {
+        "question": "Why can an alias be used in ORDER BY but not WHERE?",
+        "answer": "ORDER BY runs after SELECT defines aliases; WHERE runs before. GROUP BY accepts aliases in Snowflake, BigQuery, Postgres and DuckDB, HAVING accepts them except in Postgres, and DuckDB additionally resolves aliases in WHERE."
+      },
+      {
+        "question": "Where do window functions run?",
+        "answer": "After GROUP BY and HAVING, over the surviving rows, before SELECT output and DISTINCT. That is why they cannot appear in WHERE, GROUP BY or HAVING, and why filtering them needs QUALIFY or an outer query."
+      },
+      {
+        "question": "Which dialects support QUALIFY?",
+        "answer": "Snowflake, BigQuery and DuckDB. Postgres does not; compute the window function in a CTE or subquery and filter in the outer WHERE."
+      },
+      {
+        "question": "Does the optimiser have to follow logical order physically?",
+        "answer": "No. Logical order defines the result; the optimiser may push predicates, reorder joins and aggregate early as long as the output matches. Explain plans show physical order, which can differ from the logical sequence."
+      },
+      {
+        "question": "Why does LIMIT keep unexpected rows?",
+        "answer": "LIMIT applies last, after ORDER BY. Without ORDER BY, or with ties in the sort key, which rows survive is arbitrary. Add a total ordering, including a unique tiebreaker, for deterministic top-N. Pagination with OFFSET inherits the same requirement: without a stable sort, rows repeat or vanish between pages as the plan changes."
+      }
+    ],
+    "relatedArticles": [
+      "sql-window-frames-rows-range-groups-exclude",
+      "sql-join-types-anti-semi-joins-explained"
+    ],
+    "relatedGlossary": [
+      "grain",
+      "predicate-pushdown"
+    ],
+    "relatedComparisons": [
+      "databricks-sql-vs-snowflake"
+    ],
+    "relatedHowto": [
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-deduplicate-rows-in-bigquery",
+      "how-to-read-explain-analyze-in-postgres"
+    ],
+    "relatedErrors": [
+      "snowflake-ambiguous-column-name-error",
+      "bigquery-unrecognized-name-column-not-found",
+      "duckdb-binder-error-referenced-column-not-found"
+    ],
+    "relatedReference": [
+      "sql-aggregate-functions-cross-dialect-reference",
+      "bigquery-qualify-pivot-unpivot-reference"
+    ],
+    "keywords": [
+      "sql order of execution clauses",
+      "qualify window filter postgres",
+      "alias in where group by having",
+      "window function not allowed in where",
+      "logical query processing order"
+    ],
+    "lastUpdated": "2026-12-27"
   }
 ]
