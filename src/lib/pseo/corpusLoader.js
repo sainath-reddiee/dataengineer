@@ -18,7 +18,7 @@ const COMPARISON_FILES = [
 ];
 const HOWTO_FILES = [
   'airflow', 'bigquery', 'databricks', 'dbt', 'duckdb', 'snowflake',
-  'spark', 'trino', 'kafka', 'postgres', 'sql', 'duckdb-batch4', 'spark-batch4', 'trino-batch4',
+  'spark', 'trino', 'kafka', 'postgres', 'sql', 'aws', 'duckdb-batch4', 'spark-batch4', 'trino-batch4',
 ];
 
 let graphPromise = null;

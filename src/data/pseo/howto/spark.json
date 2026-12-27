@@ -241,7 +241,7 @@
     "task": "use-aqe",
     "platform": "spark",
     "category": "how-to",
-    "shortAnswer": "Adaptive Query Execution re-optimises Spark SQL plans at runtime using actual shuffle statistics: coalescing small partitions, converting sort-merge joins to broadcast joins, and splitting skewed partitions. Enabling AQE with tuned thresholds reduces manual partition and join tuning.",
+    "shortAnswer": "Adaptive Query Execution is on by default in current Spark (3.2 and later, including Spark 4) for SQL and DataFrame batch queries: it coalesces small shuffle partitions, converts sort-merge joins to broadcast joins when a side measures small, and splits skewed join partitions. The work is verifying in the adapted plan that each adaptation fires, and tuning advisory partition size and skew thresholds to the workload instead of copying constants.",
     "intro": "Static query planning guesses at data sizes, and guesses age badly as tables grow and filters shift. Adaptive Query Execution closes the loop by measuring shuffle output mid-query and revising the remaining plan: merging tiny partitions that would waste task overhead, broadcasting a join side that turned out small, splitting partitions that turned out skewed. The result is fewer brittle configuration constants and jobs that adapt across data volumes. AQE is not magic; thresholds govern each adaptation, some plan shapes limit applicability, and streaming or RDD workloads sit outside its scope. Understanding which adaptations fire, visible in the Spark UI plan details, turns AQE from a checkbox into a managed optimisation layer. AQE also changes debugging habits, because the executed plan may differ from the initial plan shown before runtime statistics arrive. Incident analysis should inspect final adapted plans in the UI rather than assuming static plan shapes from explain output alone. Grounding in shuffle and partition pruning pays off throughout, particularly where delta lake determines whether the pattern holds or breaks under load.",
     "steps": [
       {
@@ -271,6 +271,18 @@
       {
         "title": "AQE as managed adaptation",
         "body": "AQE reduces brittle configuration, yet thresholds still encode workload assumptions that drift as data grows. Advisory partition sizes and skew factors tuned for last year's volumes misfit this year's. Plan inspection after major data changes confirms adaptations still fire as intended. The judgement call is trust with verification: enable AQE broadly, measure stage behaviour, and keep explicit partitioning where write layout or extreme skew demands it. Debugging from adapted plans rather than initial explains prevents chasing optimisations that runtime already revised."
+      },
+      {
+        "title": "Tune the three thresholds that actually govern AQE",
+        "body": "Three settings decide most AQE behaviour. spark.sql.adaptive.advisoryPartitionSizeInBytes (default 64MB) is the coalescing target: raise it for wide, expensive rows where task overhead dominates, lower it when tasks run long and parallelism starves. spark.sql.adaptive.skewJoin.skewedPartitionFactor (default 5) and skewedPartitionThresholdInBytes (default 256MB) together define a skewed partition: it must exceed both the factor times the median and the absolute threshold, so small shuffles never split however uneven they look. spark.sql.autoBroadcastJoinThreshold governs runtime broadcast conversion as well as static planning; raising it trades executor memory risk against shuffle savings and should follow the measured size of the smaller side, not optimism. Change one threshold at a time and re-read the adapted plan, because the three interact through the same shuffle statistics."
+      },
+      {
+        "title": "Know which skew AQE does not fix",
+        "body": "AQE skew handling splits skewed partitions in joins. It does not split a skewed aggregation: a groupBy on a hot key still sends that key's rows to one task, mitigated only by partial aggregation before the shuffle where the aggregate allows it. Skew in a window partition, a distinct, or a UDF-heavy stage is likewise outside join adaptation. The diagnostic split matters: a straggler task in a join stage with AQE enabled suggests thresholds; a straggler in an aggregation stage suggests salting the hot key, pre-aggregating, or isolating hot keys into a separate path. Raising shuffle partitions spreads ordinary load but does not divide a single hot key, with or without AQE."
+      },
+      {
+        "title": "Spark 4 currency: defaults, ANSI mode, and plan reading",
+        "body": "In Spark 4, AQE remains the default execution mode for batch SQL, and the practical changes sit around it rather than inside it: ANSI SQL mode is on by default, so casts and divisions that silently produced NULLs in older versions now raise errors, which can surface in jobs whose plans AQE had been optimising unnoticed. Declarative Pipelines and Spark Connect change how queries are submitted, not how AQE adapts them. The verification habit is unchanged across versions: EXPLAIN FORMATTED shows the initial plan, the Spark UI SQL tab shows the final adapted plan with coalesced partitions and any join conversion, and the difference between the two is the evidence that adaptation fired. A job migrated to Spark 4 should be checked for ANSI-mode failures first and AQE thresholds second."
       }
     ],
     "codeExamples": [
@@ -279,6 +291,12 @@
         "title": "Enabling AQE with tuned thresholds",
         "code": "from pyspark.sql import SparkSession\n\nspark = (\n    SparkSession.builder.appName(\"aqe-example\")\n    .config(\"spark.sql.adaptive.enabled\", \"true\")\n    .config(\"spark.sql.adaptive.coalescePartitions.enabled\", \"true\")\n    .config(\n        \"spark.sql.adaptive.advisoryPartitionSizeInBytes\",\n        \"128MB\",\n    )\n    .config(\"spark.sql.adaptive.skewJoin.enabled\", \"true\")\n    .config(\"spark.sql.autoBroadcastJoinThreshold\", \"50MB\")\n    .getOrCreate()\n)\n\nresult = (\n    spark.read.parquet(\"s3://lake/events/\")\n    .join(spark.read.parquet(\"s3://lake/customers/\"),\n          on=\"customer_id\")\n    .groupBy(\"region\")\n    .count()\n)\nresult.show()",
         "explanation": "AQE coalesces shuffle partitions toward the advisory size, splits skewed join partitions, and can convert the join to broadcast if the customer side measures small at runtime. Plan details in the Spark UI confirm which adaptations fired."
+      },
+      {
+        "language": "python",
+        "title": "AQE thresholds set deliberately, plan checked after",
+        "code": "spark.conf.set(\"spark.sql.adaptive.enabled\", \"true\")\nspark.conf.set(\n    \"spark.sql.adaptive.advisoryPartitionSizeInBytes\", \"128MB\")\nspark.conf.set(\n    \"spark.sql.adaptive.skewJoin.skewedPartitionFactor\", \"5\")\nspark.conf.set(\n    \"spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes\",\n    \"256MB\")\n# Broadcast conversion uses the same threshold as static planning:\nspark.conf.set(\"spark.sql.autoBroadcastJoinThreshold\", \"50MB\")\n\nresult = events.join(customers, \"customer_id\").groupBy(\"region\").count()\nresult.explain(\"formatted\")  # initial plan; UI SQL tab shows adapted",
+        "explanation": "Defaults are shown explicitly so tuning starts from known values. The adapted plan in the Spark UI, not the initial EXPLAIN, is where coalescing and join conversion are confirmed."
       }
     ],
     "pitfalls": [
@@ -286,7 +304,10 @@
       "Copying thresholds between unlike workloads. Advisory sizes and skew factors track data scale and cluster shape.",
       "Expecting AQE on RDD or streaming workloads. Adaptive re-optimisation targets Spark SQL batch execution.",
       "Never inspecting adapted plans. Misconfigured thresholds then hide behind a feature assumed to be helping.",
-      "Debugging from initial plans while AQE adapts execution. Adapted joins and partitions explain behaviour the static plan cannot."
+      "Debugging from initial plans while AQE adapts execution. Adapted joins and partitions explain behaviour the static plan cannot.",
+      "Setting advisory partition size so large that coalesced tasks spill or run for many minutes. Coalescing trades parallelism for lower overhead; the target should reflect row width and task duration, not just shuffle volume.",
+      "Expecting AQE to fix aggregation or window skew. Skew splitting applies to joins; hot-key groupBy stages need salting, partial aggregation, or hot-key isolation.",
+      "Disabling AQE to make output file counts deterministic, then keeping it off everywhere. Write layout belongs in explicit repartition or coalesce before the write; AQE should stay on for the query that produces the data."
     ],
     "faqs": [
       {
@@ -312,6 +333,14 @@
       {
         "question": "Does AQE help small interactive queries?",
         "answer": "Partition coalescing prevents hundreds of tiny tasks on small data, improving latency. Overhead is minimal relative to avoided task scheduling."
+      },
+      {
+        "question": "Does AQE help with a skewed groupBy?",
+        "answer": "Only indirectly. AQE splits skewed join partitions, but a hot aggregation key still lands on one task. Partial aggregation before the shuffle helps where the aggregate supports it; otherwise salt the hot key, pre-aggregate, or process hot keys separately."
+      },
+      {
+        "question": "What changes for AQE in Spark 4?",
+        "answer": "AQE stays on by default for batch SQL and DataFrame queries. The surrounding change is ANSI SQL mode on by default, so invalid casts and division by zero raise errors instead of returning NULL. Migrated jobs should be checked for ANSI failures, then have their adapted plans re-read to confirm coalescing and skew handling still fire."
       }
     ],
     "relatedArticles": [
@@ -323,19 +352,24 @@
       "shuffle",
       "partition-pruning",
       "delta-lake",
-      "apache-iceberg"
+      "apache-iceberg",
+      "spark-declarative-pipelines"
     ],
     "relatedComparisons": [
       "polars-vs-spark",
       "flink-vs-spark-streaming",
-      "delta-lake-vs-iceberg"
+      "delta-lake-vs-iceberg",
+      "spark-micro-batch-vs-real-time-mode"
     ],
     "relatedHowto": [
       "how-to-use-delta-lake-and-iceberg-with-apache-spark",
       "how-to-set-watermarks-in-spark-structured-streaming",
       "how-to-cache-dataframes-effectively-in-apache-spark",
       "how-to-incremental-load-in-databricks",
-      "how-to-handle-late-arriving-data-in-databricks"
+      "how-to-handle-late-arriving-data-in-databricks",
+      "how-to-read-spark-explain-plan",
+      "how-to-migrate-spark-3-5-to-spark-4",
+      "how-to-deduplicate-keep-latest-row-in-pyspark"
     ],
     "relatedErrors": [
       "spark-fetch-failed-exception-shuffle",
@@ -351,7 +385,7 @@
       "aqe skew join spark",
       "spark runtime optimisation"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-27"
   },
   {
     "slug": "how-to-use-delta-lake-and-iceberg-with-apache-spark",
@@ -595,7 +629,7 @@
     "task": "cache-dataframes",
     "platform": "spark",
     "category": "how-to",
-    "shortAnswer": "Caching stores DataFrame partitions in executor memory or disk for reuse across actions, paying off when expensive computation feeds multiple downstream operations. Cache deliberately, materialise with an action, and unpersist when reuse ends to release memory.",
+    "shortAnswer": "Cache only a DataFrame that several actions will reuse, after filtering, projecting, and fixing its partitioning: persist() is lazy, so materialise it with an action, check the Storage tab for evictions, and unpersist() when reuse ends. Caching is per-application executor storage, not a shared or durable table, and it does not repair skew or a bad shuffle layout.",
     "intro": "Cache calls are among the most cargo-culted lines in Spark code, sprinkled after every transformation in the hope of speed. Caching only helps when a DataFrame is reused across multiple actions and recomputation cost exceeds storage and memory pressure costs. Cached data competes with execution memory, so indiscriminate caching causes spills and evictions that slow the very jobs it meant to accelerate. Lazy evaluation adds a trap: cache() alone computes nothing until an action materialises partitions, and a cache placed before a filter that discards most rows stores data nobody reads. Disciplined caching identifies genuine reuse points, chooses storage levels matching data size and recomputation cost, and releases memory explicitly. Caching decisions also interact with dynamic allocation, because cached blocks can prevent executor release and hold cluster capacity. Platforms using dynamic allocation need cache awareness so idle executors holding cached data do not block scale-down indefinitely. The decisions below connect directly to apache iceberg, stream processing, and watermark; readers weighing alternatives will also find snowpark vs spark a useful contrast.",
     "steps": [
       {
@@ -625,6 +659,18 @@
       {
         "title": "Caching discipline over caching enthusiasm",
         "body": "Cache calls sprinkled defensively usually slow jobs: memory pressure, evictions, and serialisation overhead without reuse to justify them. The disciplined pattern identifies genuine branch points where expensive computation feeds several actions, caches after filtering and projection, materialises deliberately, and unpersists on schedule. Spark UI storage metrics verify benefit rather than assuming it. What breaks is accumulation across long pipelines, each cache reasonable alone, together starving execution memory. Lifecycle thinking, acquire and release like file handles, prevents that slow squeeze."
+      },
+      {
+        "title": "Fix partitioning before caching, because AQE cannot repartition a cache",
+        "body": "Adaptive Query Execution coalesces shuffle partitions and splits skewed join partitions at runtime, but a cached DataFrame keeps the partition count and layout it had when materialised. Caching straight after a shuffle with the default partition count can therefore freeze hundreds of near-empty partitions, or one skewed partition, into every downstream action. The order that works is: filter and project first, let the shuffle-producing operation run, repartition or coalesce to a deliberate count if the layout is wrong, then persist. Where AQE is enabled, inspect the adapted plan before deciding the cache point; if coalescing already produces well-sized partitions, an extra repartition only adds another shuffle. Cache placement is a layout decision as much as a memory decision."
+      },
+      {
+        "title": "Choose cache, checkpoint, or a written table by who reuses the data",
+        "body": "Three mechanisms are often conflated. Cache serves reuse inside one application and dies with its executors, so it suits branching pipelines and iterative algorithms. Checkpoint writes to reliable storage and truncates lineage, suiting very long lineages where recomputation after failure is the risk. A written table (Parquet, Delta, or Iceberg) serves reuse across jobs, days, and engines, with governance and time travel where the format supports it, at the cost of write and storage. Reuse across scheduled runs is a table, not a cache, however expensive the computation; reuse across three actions in one run is a cache, however large the data, provided the storage level fits. Spark 4 does not change this boundary: caching remains executor-local, and Spark Connect sessions still cache on the server-side executors, not on the client."
+      },
+      {
+        "title": "Measure the cache, not the intention",
+        "body": "The Storage tab reports cached partitions, fraction cached, size in memory and on disk, and evictions per RDD or DataFrame. A fraction below 100 percent with a MEMORY_ONLY level means some partitions recompute on every action, which can make the cached path slower than no cache. Evictions during downstream stages mean execution memory is reclaiming the cache under pressure. Programmatic checks help in long pipelines: isCached and storageLevel confirm state before an expensive branch, and spark.catalog.clearCache() exists for interactive sessions but is too blunt for shared pipelines because it drops every cache in the session. Record cache size and stage duration with and without caching when the decision is revisited; data growth quietly invalidates last quarter's storage-level choice."
       }
     ],
     "codeExamples": [
@@ -633,6 +679,12 @@
         "title": "Caching a reused aggregation with explicit release",
         "code": "from pyspark.sql import functions as F\nfrom pyspark import StorageLevel\n\ndaily = (\n    spark.read.parquet(\"s3://lake/events/\")\n    .filter(F.col(\"event_date\") >= \"2026-12-01\")\n    .groupBy(\"region\", \"event_date\")\n    .agg(F.count(\"*\").alias(\"events\"),\n         F.sum(\"revenue\").alias(\"revenue\"))\n    .persist(StorageLevel.MEMORY_AND_DISK)\n)\n\nrow_count = daily.count()          # materialises the cache\ndaily.write.mode(\"overwrite\").parquet(\"s3://lake/daily_region/\")\ndaily.filter(F.col(\"events\") == 0).show()  # quality check reuses cache\n\ndaily.unpersist()",
         "explanation": "The aggregation feeds a count, a write, and a quality check, so caching after filtering and grouping saves recomputation. Unpersist releases executor memory once reuse ends."
+      },
+      {
+        "language": "python",
+        "title": "Guarded cache lifecycle with layout fixed first",
+        "code": "from pyspark import StorageLevel\n\n# Layout first: coalesce the shuffle output, then persist.\ndaily = (\n    aggregated.coalesce(64)\n    .persist(StorageLevel.MEMORY_AND_DISK)\n)\ntry:\n    daily.count()  # materialise; cache() alone computes nothing\n    assert daily.is_cached\n    daily.write.mode(\"overwrite\").parquet(\"s3://lake/daily_region/\")\n    daily.filter(\"events = 0\").show()  # second action reuses cache\nfinally:\n    daily.unpersist()  # release even when a branch fails",
+        "explanation": "Coalescing before persist prevents AQE-era shuffle output with hundreds of tiny partitions from being frozen into the cache. The try/finally guarantees release on failure paths, where leaked caches otherwise starve later stages."
       }
     ],
     "pitfalls": [
@@ -640,7 +692,10 @@
       "Caching before filters and projections. Stored partitions carry rows and columns downstream never reads.",
       "Assuming cache() computes immediately. Laziness defers materialisation to the first action, confusing timing measurements.",
       "Never unpersisting. Accumulated caches starve execution memory across long pipelines and shared clusters.",
-      "Caching in dynamically allocated clusters without lifecycle thought. Held executors keep capacity reserved beyond job need."
+      "Caching in dynamically allocated clusters without lifecycle thought. Held executors keep capacity reserved beyond job need.",
+      "Caching a streaming DataFrame expecting reuse. Structured Streaming processes micro-batches through its own state and checkpointing; persist() on a streaming query does not create a reusable snapshot and usually signals a batch pattern applied to a stream.",
+      "Caching to hide skew. A skewed partition stays skewed in memory, and every downstream action inherits the straggler. Fix skew with AQE skew handling, salting, or a broadcast join first, then cache the balanced result.",
+      "Treating cache as cross-job sharing. A second application, notebook session, or scheduled run sees none of it. Cross-run reuse needs a written table with its own freshness and retention decisions."
     ],
     "faqs": [
       {
@@ -666,6 +721,14 @@
       {
         "question": "Should iterative machine learning workloads cache?",
         "answer": "Yes, training data reused across iterations is a canonical caching case. Storage level choice balances memory footprint against repeated scan cost."
+      },
+      {
+        "question": "Does caching interact with Adaptive Query Execution?",
+        "answer": "Yes, at the cache point. AQE adapts shuffle partition counts and join strategies during execution, but once a DataFrame is materialised in cache its partitioning is fixed for downstream actions. Cache after the adapted layout is known to be sane, and repartition deliberately if the cached layout would freeze tiny or skewed partitions."
+      },
+      {
+        "question": "Cache or write an intermediate table?",
+        "answer": "Cache for reuse inside one application across several actions; write a table for reuse across jobs, schedules, or engines. Tables also give durability, schema governance, and (with Delta or Iceberg) time travel, at write and storage cost. If a cache would need to survive executor or application loss, it is a table."
       }
     ],
     "relatedArticles": [
@@ -689,11 +752,14 @@
       "how-to-reduce-shuffle-in-apache-spark",
       "how-to-tune-partitioning-in-apache-spark",
       "how-to-partition-table-in-databricks",
-      "how-to-optimize-slow-query-in-databricks"
+      "how-to-optimize-slow-query-in-databricks",
+      "how-to-read-spark-explain-plan",
+      "how-to-migrate-spark-3-5-to-spark-4"
     ],
     "relatedErrors": [
       "delta-merge-multiple-source-rows-matched",
-      "spark-analysis-exception-cannot-resolve-column"
+      "spark-analysis-exception-cannot-resolve-column",
+      "spark-driver-max-result-size-exceeded"
     ],
     "relatedCheatsheets": [
       "python-for-data-engineers",
@@ -705,7 +771,7 @@
       "spark unpersist",
       "spark memory tuning cache"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-27"
   },
   {
     "slug": "how-to-choose-udfs-vs-native-functions-in-apache-spark",

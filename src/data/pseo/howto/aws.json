@@ -1,0 +1,688 @@
+[
+  {
+    "slug": "how-to-glue-job-bookmarks-incremental-loads-in-aws",
+    "title": "How to Use Glue Job Bookmarks for Incremental Loads in AWS",
+    "task": "glue job bookmarks incremental load transformation_ctx job commit",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "Enable bookmarks for the run with `--job-bookmark-option job-bookmark-enable`, give every source and sink a stable `transformation_ctx`, call `job.init` before reading and `job.commit()` only after the sink succeeds. Bookmarks track processed S3 objects or JDBC bookmark-key values; they do not make a non-idempotent sink exactly-once.",
+    "intro": "AWS Glue job bookmarks persist state between runs of the same job so an incremental load reads only data added since the last committed checkpoint. The mechanism is documented for JDBC sources, the Relationalize transform, and some S3 sources and formats, with support varying by Glue version, so the source type must be checked before relying on it. Three pieces have to line up: the run option, the script lifecycle calls, and a stable transformation context per source. Missing any one produces the classic symptoms — full reprocessing every run, or worse, state advancing past data that never landed. This is a verified-syntax and decision guide checked against AWS Glue documentation on 27 December 2026, not a claim that bookmarks replace watermark design or sink idempotency.",
+    "steps": [
+      {
+        "title": "Confirm the source actually supports bookmarks",
+        "body": "Bookmarks are implemented for JDBC data sources, the Relationalize transform, and some S3 sources; supported S3 formats depend on the Glue version. A plain Spark `spark.read` over S3 or JDBC bypasses the DynamicFrame bookmark machinery entirely, however the job option is set. Read through `create_dynamic_frame` (from catalog, options, or JDBC connection) for bookmarked sources, and treat unsupported sources with an explicit watermark column and predicate instead of assuming state is tracked."
+      },
+      {
+        "title": "Wire the script lifecycle: init, stable contexts, commit last",
+        "body": "Call `job.init(args['JOB_NAME'], args)` before creating frames and `job.commit()` as the final statement, after every sink write has succeeded. Each source, transform, and sink that participates needs a unique, stable `transformation_ctx` string: it is the key under which that element's state is stored. Renaming a context, the job, or the source path breaks continuity and typically causes reprocessing, so treat context names as part of the job's public contract and change them only with a planned reset."
+      },
+      {
+        "title": "Enable bookmarks explicitly on every run",
+        "body": "The default job bookmark option is disable, meaning the whole dataset is processed. Set `--job-bookmark-option job-bookmark-enable` in the job's default arguments so scheduled and manual runs behave identically, rather than passing it ad hoc. The other documented values are `job-bookmark-disable` for a deliberate full load and `job-bookmark-pause`, which reads from the checkpoint without advancing it — the safe mode for debugging a delta repeatedly or reprocessing a bounded range with the from/to run-id sub-options."
+      },
+      {
+        "title": "Choose JDBC bookmark keys that only move forward",
+        "body": "For JDBC sources Glue uses one or more columns as bookmark keys to decide which rows are new. The key must increase monotonically with arrival: an identity primary key or a reliably populated creation timestamp. A mutable `updated_at` that can be backdated, a timestamp with ties at the checkpoint boundary, or rows inserted with old key values will be skipped silently, because the bookmark records a high-water mark, not a set of seen rows. Where late or updated rows matter, bookmarks alone are the wrong tool; use a lookback window with an idempotent merge."
+      },
+      {
+        "title": "Make the sink safe to replay before trusting the checkpoint",
+        "body": "Bookmark state advances at `job.commit()`, but a failure between sink write and commit replays the same delta on the next run. Append-only Parquet sinks therefore duplicate rows unless the write is partitioned overwrite, a merge/upsert keyed on the business key, or deduplicated downstream. Decide the replay contract first — what happens if this exact batch lands twice — and only then enable bookmarks. Resetting or rewinding a bookmark likewise re-reads input without removing existing output."
+      },
+      {
+        "title": "Operate reset, pause, and rewind deliberately",
+        "body": "`aws glue reset-job-bookmark --job-name <job>` clears state so the next enabled run reprocesses everything; passing a run id rewinds state to just after that run, which suits backfills of a known window. Pause mode processes the delta since the checkpoint without updating state, optionally bounded by from/to run ids. Record which mode each run used, isolate or clear target output before a reset, and verify row counts for the replayed window before resuming the schedule."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Bookmarked S3-to-Parquet incremental load",
+        "code": "import sys\nfrom awsglue.context import GlueContext\nfrom awsglue.job import Job\nfrom awsglue.utils import getResolvedOptions\nfrom pyspark.context import SparkContext\n\nargs = getResolvedOptions(sys.argv, [\"JOB_NAME\"])\nsc = SparkContext()\nglue = GlueContext(sc)\njob = Job(glue)\njob.init(args[\"JOB_NAME\"], args)\n\nsource = glue.create_dynamic_frame.from_catalog(\n    database=\"raw\", table_name=\"orders\",\n    transformation_ctx=\"read_orders\")  # stable state key\n\n# Transform, then write to a replay-safe sink\n# (partition overwrite or keyed merge, not blind append).\nglue.write_dynamic_frame.from_options(\n    frame=source, connection_type=\"s3\",\n    connection_options={\"path\": \"s3://example-bucket/curated/orders/\",\n                        \"partitionKeys\": [\"dt\"]},\n    format=\"parquet\", transformation_ctx=\"write_orders\")\n\njob.commit()  # advance bookmark only after the write succeeds",
+        "explanation": "The transformation contexts name the state elements Glue persists; `job.commit()` is the checkpoint. If the write throws, commit is never reached and the same delta is read again — which is why the sink must tolerate replay."
+      },
+      {
+        "language": "bash",
+        "title": "Enable, pause, reset, and rewind from the CLI",
+        "code": "# Default argument on the job (set once, applies to every run):\n#   --job-bookmark-option  job-bookmark-enable\n\n# One paused run: read the delta, do not advance state\naws glue start-job-run --job-name orders-incremental \\\n  --arguments '{\"--job-bookmark-option\":\"job-bookmark-pause\"}'\n\n# Full reprocess on next enabled run (output is NOT removed)\naws glue reset-job-bookmark --job-name orders-incremental\n\n# Rewind to just after a known-good run for a bounded backfill\naws glue reset-job-bookmark --job-name orders-incremental \\\n  --run-id jr_example_run_id",
+        "explanation": "Enable is the steady state, pause is for controlled reprocessing, reset and rewind are recovery tools. None of them deletes already-written output, so clear or isolate the target before replaying into it."
+      }
+    ],
+    "pitfalls": [
+      "Reading with plain Spark instead of DynamicFrames, then wondering why the bookmark option has no effect on that source.",
+      "Renaming a `transformation_ctx`, the job, or the source path during a refactor, silently orphaning the stored state and reprocessing history.",
+      "Calling `job.commit()` before the sink finishes, or in a finally block, advancing the checkpoint past data that failed to land.",
+      "Using a backdatable `updated_at` as the JDBC bookmark key, so late updates fall below the high-water mark and are never read.",
+      "Appending to the target with no deduplication, so the inevitable replay after a post-write failure duplicates the batch."
+    ],
+    "faqs": [
+      {
+        "question": "Do bookmarks guarantee exactly-once delivery?",
+        "answer": "No. State advances at commit, so a failure after the sink write but before commit replays the delta. Bookmarks give at-least-once reading; exactly-once effect requires an idempotent sink such as a keyed merge, partition overwrite, or downstream deduplication on a stable business key."
+      },
+      {
+        "question": "What does an S3 bookmark actually track?",
+        "answer": "Processed objects for supported S3 sources and formats, keyed by the source's transformation context — not the business dates inside the files. A late file containing old dates is still new input; a rewritten object may or may not be re-read depending on format and version, so corrections to already-processed objects need an explicit reprocessing path, not hope."
+      },
+      {
+        "question": "Why did the job reprocess everything after a code change?",
+        "answer": "The usual causes are a renamed transformation context, a renamed job, a changed source path, bookmarks left at the disable default for that run, or a missing `job.commit()` on the previous run. Compare the run arguments and context strings with the last good run before resetting anything."
+      },
+      {
+        "question": "When is pause mode the right choice?",
+        "answer": "When the same delta must be processed repeatedly without moving the checkpoint: debugging a transform, validating a fix against known input, or reprocessing the range between two run ids with the from/to sub-options. Output management is the operator's responsibility in pause mode, exactly as with disable."
+      },
+      {
+        "question": "Bookmarks or an explicit watermark column?",
+        "answer": "Bookmarks suit append-only sources where Glue manages state and the sink tolerates replay. An explicit watermark with a lookback window suits late-arriving updates, sources bookmarks do not support, and pipelines that must be portable or auditable outside Glue. The two combine badly if both filter the same source; pick one owner of the high-water mark."
+      },
+      {
+        "question": "How are duplicates after a reset cleaned up?",
+        "answer": "Reset only re-reads input; it never deletes output. Clear or version the target prefix before the replay, or write through a merge keyed on the business key so replayed rows replace themselves. Verify counts per partition for the replayed window before re-enabling the schedule."
+      }
+    ],
+    "relatedArticles": [
+      "serverless-data-pipeline-aws",
+      "s3-data-lake-partitioning-layout-file-sizing"
+    ],
+    "relatedGlossary": [
+      "aws-glue",
+      "checkpointing"
+    ],
+    "relatedComparisons": [
+      "aws-glue-vs-emr",
+      "glue-dynamicframe-vs-spark-dataframe"
+    ],
+    "relatedHowto": [
+      "how-to-glue-iceberg-merge-upsert-in-aws",
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-incremental-load-in-airflow"
+    ],
+    "relatedErrors": [
+      "aws-glue-out-of-memory-error",
+      "athena-returns-zero-rows-partition-desync"
+    ],
+    "relatedCheatsheets": [
+      "aws-for-data-engineers",
+      "pyspark"
+    ],
+    "keywords": [
+      "aws glue job bookmarks incremental load",
+      "glue transformation_ctx job.commit bookmark",
+      "job-bookmark-enable pause reset rewind",
+      "glue jdbc bookmark keys watermark",
+      "glue reprocessing duplicates bookmark"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-athena-partition-projection-in-aws",
+    "title": "How to Use Athena Partition Projection in AWS",
+    "task": "athena partition projection projection.enabled storage location template",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "Declare the partition layout in table properties — `projection.enabled=true`, a type, range, and format per partition column, plus a `storage.location.template` — and Athena computes partition locations from the query filter instead of reading partition metadata from the Glue Data Catalog. New date partitions become queryable with no MSCK or ADD PARTITION step, provided the range still covers them.",
+    "intro": "Partition projection trades catalog metadata for a declared pattern. For a Hive-style table, every new S3 prefix needs a partition registered in the Glue Data Catalog before Athena can see it, and that registration step is where silent zero-row results breed. With projection, Athena generates candidate partition values from the table properties and the query predicates, builds the S3 locations from the template, and reads whatever exists there. The pattern must be genuinely predictable — dates, integer ranges, fixed enums, or values injected by the query — and the declared range becomes part of the table's contract: data outside it is invisible, with no error. Syntax here follows the Athena partition projection documentation checked on 27 December 2026.",
+    "steps": [
+      {
+        "title": "Decide whether the layout is projectable",
+        "body": "Projection types are `date`, `integer`, `enum`, and `injected`. Date and integer partitions need a bounded range; enum needs the full value list; injected takes the value from the query predicate, which must then always supply it. Random identifiers, free-text tenant names that grow without bound, and layouts where the prefix structure changes over time are not projectable — keep catalog partitions or a crawler for those. Predictability of the S3 key layout is the whole prerequisite."
+      },
+      {
+        "title": "Write the projection properties to match the keys exactly",
+        "body": "Set `projection.enabled` to `true`, then per column `projection.<col>.type`, `.range`, and for dates `.format` using Java date-format patterns such as `yyyy-MM-dd`. The range is a comma-separated inclusive pair and may use `NOW` with offsets such as `NOW-3YEARS` or `NOW+1MONTH`; projected dates are generated in UTC. Add `storage.location.template` with `${col}` placeholders spelling the real prefix, including the `dt=` segment for Hive-style keys — a template that is one segment off projects locations that do not exist and returns zero rows."
+      },
+      {
+        "title": "Choose ranges that cannot silently expire",
+        "body": "A fixed end date is a time bomb: when data passes it, queries succeed and return nothing for the new partitions. Prefer `NOW` (or `NOW+1DAY` where writers run ahead of UTC) as the upper bound for continuously arriving data, and a start bound at the first real partition so Athena does not probe years of empty locations. Review ranges when backfilling older data, and treat a range change as a schema change: version it, test it, and announce it."
+      },
+      {
+        "title": "Filter on the partition column in every query",
+        "body": "Projection prunes by generating values that satisfy the predicate; a query with no partition filter generates the entire declared range and probes every location. Always constrain the projected column, ideally with a bounded range, and check the query's data-scanned statistic after enabling projection to confirm pruning behaves as expected. Injected columns are stricter still: the predicate must supply an equality value or the query cannot resolve locations."
+      },
+      {
+        "title": "Enable projection on an existing table carefully",
+        "body": "`ALTER TABLE ... SET TBLPROPERTIES` can add projection properties to a catalog table, after which Athena uses projection instead of registered partitions for that table. Validate with a known partition first: query a date with known row counts before and after, compare, then widen. Keep the old partition registrations until the comparison passes; they are the rollback path if the template or format string is wrong."
+      },
+      {
+        "title": "Monitor the two silent failure modes",
+        "body": "Projection fails quietly in exactly two ways: the range no longer covers the data, and the template or format no longer matches the keys writers produce. Guard both with a scheduled validation query that counts rows for the most recent expected partition and alerts on zero, and by treating writer prefix changes as breaking changes for every projected table reading that prefix."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Projected daily Hive-style table",
+        "code": "CREATE EXTERNAL TABLE analytics.orders (\n  order_id string,\n  amount   decimal(12,2),\n  status   string\n)\nPARTITIONED BY (dt string)\nSTORED AS PARQUET\nLOCATION 's3://example-bucket/curated/orders/'\nTBLPROPERTIES (\n  'projection.enabled' = 'true',\n  'projection.dt.type' = 'date',\n  'projection.dt.format' = 'yyyy-MM-dd',\n  'projection.dt.range' = '2024-01-01,NOW',\n  'storage.location.template' =\n    's3://example-bucket/curated/orders/dt=${dt}/'\n);\n\n-- Pruned query: only the seven projected locations are probed\nSELECT dt, count(*) AS orders, sum(amount) AS revenue\nFROM analytics.orders\nWHERE dt BETWEEN '2026-12-20' AND '2026-12-26'\nGROUP BY dt ORDER BY dt;",
+        "explanation": "The template must reproduce the writer's keys character for character, including `dt=`. `NOW` as the range end keeps tomorrow's partition visible without a DDL change; the start bound stops Athena probing empty history."
+      },
+      {
+        "language": "sql",
+        "title": "Enum plus injected columns, and enabling on an existing table",
+        "code": "-- Fixed regions as enum; tenant supplied by the query (injected)\nALTER TABLE analytics.events SET TBLPROPERTIES (\n  'projection.enabled' = 'true',\n  'projection.region.type' = 'enum',\n  'projection.region.values' = 'eu,us,apac',\n  'projection.tenant.type' = 'injected',\n  'storage.location.template' =\n    's3://example-bucket/events/region=${region}/tenant=${tenant}/'\n);\n\n-- Injected columns require an equality predicate:\nSELECT count(*) FROM analytics.events\nWHERE region = 'eu' AND tenant = 'acme';",
+        "explanation": "Enum values must list every region writers emit; a new region is invisible until the property is updated. Injected projection pushes the obligation into every query, which suits tenant-isolated layouts and punishes ad-hoc exploration."
+      }
+    ],
+    "pitfalls": [
+      "A fixed range end date that expires, after which new partitions return zero rows with no error anywhere.",
+      "A storage location template missing the `dt=` segment or a trailing path element, projecting locations that never existed.",
+      "Queries with no partition predicate, forcing Athena to generate and probe the entire declared range.",
+      "Enum projection for a value set that grows, hiding each new value until someone edits table properties.",
+      "Assuming projection validates that files exist: empty projected locations are simply skipped, masking writer outages."
+    ],
+    "faqs": [
+      {
+        "question": "Does partition projection remove the need for MSCK REPAIR TABLE?",
+        "answer": "For projected tables, yes: Athena derives locations from properties and predicates rather than catalog partition entries, so new matching prefixes are queryable without registration. Non-projected tables still need MSCK, ADD PARTITION, or a crawler, and mixing expectations across tables is a common source of zero-row confusion."
+      },
+      {
+        "question": "What happens to data outside the declared range?",
+        "answer": "It is invisible. Athena generates only values inside the range intersected with the query predicate, so files beyond the end bound are never probed and no error is raised. This is why `NOW`-relative upper bounds and a recent-partition validation query are standard practice."
+      },
+      {
+        "question": "Can projection and catalog partitions coexist on one table?",
+        "answer": "Enabling projection makes Athena use the projected locations for that table instead of registered partition metadata. Treat the switch as a migration: compare counts on known partitions, keep registrations as rollback until validated, and do not expect ADD PARTITION to affect a projected table's results."
+      },
+      {
+        "question": "Which partition column type should the DDL declare?",
+        "answer": "It must match how values are compared and written. A `string` column with a date projection format is the common Hive-style pattern; a `date` column suits ISO-date keys and allows date arithmetic in predicates. Mismatched types produce predicates that never match projected values."
+      },
+      {
+        "question": "Does projection reduce data scanned or just metadata work?",
+        "answer": "Both, when predicates prune: fewer locations are probed and only matching partitions are read, which is what drives Athena's scanned-bytes metering. Without a partition filter, projection can scan more than a catalog table because it probes the full range. No price is quoted here; metering behaviour is the durable fact."
+      },
+      {
+        "question": "How is a projected table debugged when it returns zero rows?",
+        "answer": "Check the three declarations against reality: list the S3 prefix to see actual keys, compare them with the template and format string, and confirm the queried values fall inside the range. Then query a partition known to contain data. The fault is almost always range, template, or predicate type."
+      }
+    ],
+    "relatedArticles": [
+      "s3-data-lake-partitioning-layout-file-sizing",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "relatedGlossary": [
+      "partition-pruning",
+      "glue-data-catalog"
+    ],
+    "relatedComparisons": [
+      "athena-vs-trino"
+    ],
+    "relatedHowto": [
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-athena-ctas-csv-json-to-parquet-in-aws",
+      "how-to-write-partitioned-tables-in-trino"
+    ],
+    "relatedErrors": [
+      "athena-returns-zero-rows-partition-desync",
+      "athena-hive-partition-schema-mismatch"
+    ],
+    "relatedCheatsheets": [
+      "aws-for-data-engineers",
+      "file-formats-parquet-avro"
+    ],
+    "keywords": [
+      "athena partition projection projection.enabled",
+      "storage.location.template athena dt",
+      "athena projection range NOW date format",
+      "athena zero rows partition projection expired",
+      "msck vs partition projection athena"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-athena-ctas-csv-json-to-parquet-in-aws",
+    "title": "How to Convert CSV or JSON to Parquet with Athena CTAS in AWS",
+    "task": "athena ctas csv json parquet partitioned_by external_location",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "Create an external table over the raw CSV or JSON, then run CTAS with `format='PARQUET'`, `partitioned_by` naming the partition columns, and an empty `external_location` prefix; partition columns must come last in the SELECT list. One CTAS writes at most 100 partitions (Athena documentation, checked 27 December 2026), so larger conversions use CTAS for the first batch and INSERT INTO for the rest.",
+    "intro": "Athena CTAS is the shortest path from landing-zone text files to a partitioned Parquet table registered in the Glue Data Catalog: one statement converts format, applies casts and cleaning, partitions, and catalogs the result. The traps are equally compact — partition columns in the wrong position, a non-empty target prefix, header rows and stringly-typed numbers carried into the new table, and the documented 100-partition write limit per statement. This guide covers the conversion as a repeatable batch pattern, including the INSERT INTO continuation and validation, using syntax verified against Athena CTAS documentation on 27 December 2026. It suits one-shot and scheduled batch conversion; continuous messy ingestion belongs in a Glue job with bookmarks. A useful pre-flight check is to run the CTAS SELECT as a plain query with a LIMIT and inspect inferred types, null rates, and partition values before writing anything; conversion surprises are cheaper in a result set than in a cataloged table. Record the source prefix, batch window, and target location for each conversion run so a later backfill can prove which slices were loaded, by which statement, and into which prefix, rather than reconstructing history from file timestamps.",
+    "steps": [
+      {
+        "title": "Define the raw table honestly, types as text where unsure",
+        "body": "Create the external table over the CSV or JSON prefix with the correct SerDe, `skip.header.line.count` for CSV headers, and string types for any column whose values are not uniformly typed. Casting belongs in the CTAS SELECT, where failures are visible and controllable, not in a raw definition that makes the source unreadable. For JSON, confirm one object per line for the standard SerDe; pretty-printed multi-line JSON needs different handling before CTAS enters the picture."
+      },
+      {
+        "title": "Write the CTAS with partition columns last",
+        "body": "The `partitioned_by` array names partition columns, and those columns must be listed last in the SELECT column list — Athena documents this ordering requirement and rejects or misbuilds otherwise. Derive the partition value in the SELECT (for example `date_format(event_ts, '%Y-%m-%d') AS dt`) rather than trusting a raw string column, cast measures explicitly, and filter out header or trailer rows that survived the raw table definition."
+      },
+      {
+        "title": "Give CTAS an empty external_location and own the prefix",
+        "body": "`external_location` must point at an empty S3 prefix; Athena never overwrites existing data there and fails if the location already holds objects. Use a dedicated, versioned prefix per table so reruns write to a fresh location and the catalog can be repointed deliberately. A failed or cancelled CTAS can leave orphaned files in the target, so a retry into the same prefix without cleaning it first is a reliable way to fail twice."
+      },
+      {
+        "title": "Batch around the 100-partition write limit",
+        "body": "Athena documents a limit of 100 partitions written by one CTAS statement, surfaced as `HIVE_TOO_MANY_OPEN_PARTITIONS: Exceeded limit of 100 open writers for partitions/buckets`. Convert the first slice with CTAS, then add further slices with INSERT INTO statements each covering at most 100 new partitions, filtering the source by partition value. Daily partitions mean roughly a quarter per statement; hourly partitions need much smaller windows. Plan the batching before the first run, not after the first failure."
+      },
+      {
+        "title": "Validate counts and types before switching readers",
+        "body": "Reconcile source and target row counts per partition, spot-check sums of key measures, and query the new table with a partition predicate to confirm pruning and readability. Check that casts did not silently null out a meaningful share of values — count nulls per cast column in the target. Only then point views and dashboards at the Parquet table, keeping the raw table for reprocessing."
+      },
+      {
+        "title": "Decide CTAS versus Glue for the recurring job",
+        "body": "CTAS wins for SQL-expressible conversion on a schedule Athena can run, with no cluster or job code to maintain. Glue wins when ingestion needs bookmarks, schema-messy DynamicFrame handling, JDBC sources, or transforms beyond SQL. The decision is about operational shape, not format: both write the same partitioned Parquet layout, and readers cannot tell which produced it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "CSV to partitioned Parquet with CTAS",
+        "code": "CREATE TABLE analytics.orders_parquet\nWITH (\n  format = 'PARQUET',\n  parquet_compression = 'SNAPPY',\n  partitioned_by = ARRAY['dt'],\n  external_location = 's3://example-bucket/curated/orders/'\n) AS\nSELECT\n  order_id,\n  CAST(amount_text AS decimal(12,2)) AS amount,\n  status,\n  date_format(event_ts, '%Y-%m-%d') AS dt   -- partition column LAST\nFROM raw.orders_csv\nWHERE dt_source BETWEEN '2026-10-01' AND '2026-12-31';\n-- external_location prefix must be empty before this runs",
+        "explanation": "Casts and the derived partition value happen in the SELECT, so the Parquet table is typed and partitioned in one pass. The table and its partitions are registered in the Glue Data Catalog automatically."
+      },
+      {
+        "language": "sql",
+        "title": "INSERT INTO continuation past 100 partitions",
+        "code": "-- Each statement adds at most 100 new partitions;\n-- partition column again last in the SELECT list.\nINSERT INTO analytics.orders_parquet\nSELECT order_id,\n       CAST(amount_text AS decimal(12,2)) AS amount,\n       status,\n       date_format(event_ts, '%Y-%m-%d') AS dt\nFROM raw.orders_csv\nWHERE dt_source BETWEEN '2027-01-01' AND '2027-03-31';\n\n-- Reconcile before switching readers:\nSELECT dt, count(*) AS rows_in_partition\nFROM analytics.orders_parquet\nGROUP BY dt ORDER BY dt;",
+        "explanation": "CTAS plus bounded INSERT INTO batches is the documented workaround for the 100-partition write limit. Reconciliation per partition catches both missed slices and double-loaded ones."
+      }
+    ],
+    "pitfalls": [
+      "Listing partition columns anywhere but last in the SELECT, violating the documented CTAS ordering requirement.",
+      "Pointing `external_location` at a prefix that already holds data, or retrying into orphaned files from a failed run.",
+      "Converting a year of daily partitions in one statement and hitting the 100-partition writer limit mid-conversion.",
+      "Carrying header rows, empty strings, and uncast text measures into Parquet, freezing raw-data problems into the curated table.",
+      "Running concurrent CTAS statements at the same location, which Athena does not guard against and can duplicate data."
+    ],
+    "faqs": [
+      {
+        "question": "What error appears past 100 partitions?",
+        "answer": "`HIVE_TOO_MANY_OPEN_PARTITIONS: Exceeded limit of 100 open writers for partitions/buckets`, per Athena troubleshooting documentation checked 27 December 2026. The remedy is CTAS for an initial slice plus INSERT INTO batches of at most 100 partitions each, not a retry of the same statement."
+      },
+      {
+        "question": "Can CTAS convert JSON as well as CSV?",
+        "answer": "Yes, once a raw external table reads the JSON correctly — typically one JSON object per line with the OpenX or Hive JSON SerDe, extracting nested fields in the SELECT. Malformed or multi-line JSON must be fixed or preprocessed first; CTAS converts what the raw table can read."
+      },
+      {
+        "question": "Where do the converted files and metadata live?",
+        "answer": "Files land under `external_location` in Hive-style partition prefixes, and the table plus partitions are added to the Glue Data Catalog, so Athena and other catalog readers see the new table immediately. Dropping the table later does not delete the S3 data."
+      },
+      {
+        "question": "How are reruns and backfills handled?",
+        "answer": "Write each conversion to a fresh empty prefix, validate, then repoint readers; or use INSERT INTO for additive slices with partition filters that cannot overlap loaded ranges. Re-running CTAS at a populated location fails by design, which protects existing data from silent overwrite."
+      },
+      {
+        "question": "Which compression should Parquet use?",
+        "answer": "Snappy is the common default for query speed; GZIP compresses smaller at higher CPU cost and is Athena's default for Parquet CTAS results if unspecified, per the CTAS documentation. State `parquet_compression` explicitly so the choice is deliberate and consistent across batches."
+      },
+      {
+        "question": "When is Glue the better converter?",
+        "answer": "When the source needs bookmarks for incremental reads, JDBC extraction, schema evolution handling, or non-SQL transforms. CTAS is preferable for pure SQL conversion of data already in S3, especially one-shot migrations and scheduled batch slices."
+      }
+    ],
+    "relatedArticles": [
+      "s3-data-lake-partitioning-layout-file-sizing",
+      "serverless-data-pipeline-aws"
+    ],
+    "relatedGlossary": [
+      "parquet",
+      "glue-data-catalog"
+    ],
+    "relatedComparisons": [
+      "parquet-vs-json"
+    ],
+    "relatedHowto": [
+      "how-to-athena-partition-projection-in-aws",
+      "how-to-register-s3-partitions-athena-in-aws",
+      "how-to-load-json-and-parquet-files-in-bigquery"
+    ],
+    "relatedErrors": [
+      "athena-hive-bad-data-parsing-field",
+      "athena-returns-zero-rows-partition-desync"
+    ],
+    "relatedCheatsheets": [
+      "file-formats-parquet-avro",
+      "aws-for-data-engineers"
+    ],
+    "keywords": [
+      "athena ctas csv to parquet partitioned_by",
+      "athena external_location empty prefix ctas",
+      "hive_too_many_open_partitions 100 athena",
+      "athena insert into ctas batch partitions",
+      "convert json to parquet athena"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-register-s3-partitions-athena-in-aws",
+    "title": "How to Register New S3 Partitions So Athena Sees Them in AWS",
+    "task": "athena register partitions msck repair add partition s3",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "For Hive-style prefixes (`dt=2026-12-27/`), run `MSCK REPAIR TABLE` to register every partition found under the table location; for one known partition or a non-Hive layout, use `ALTER TABLE ... ADD PARTITION ... LOCATION`. If new partitions arrive continuously on a predictable layout, partition projection removes the registration step entirely.",
+    "intro": "Athena reads partition metadata from the Glue Data Catalog, not by listing S3 at query time, for ordinary Hive-style tables. Files can sit in the bucket for hours while queries return nothing, simply because no partition entry points at their prefix. Registration is therefore part of the write path, not an afterthought: the job that lands a new prefix, or the orchestrator after it, must register it. There are three mechanisms with different fits — MSCK REPAIR TABLE for bulk Hive-style discovery, ADD PARTITION for explicit single partitions and arbitrary locations, and projection for predictable layouts — and choosing wrongly produces either slow full scans of the prefix tree or partitions that never appear. Syntax follows Athena documentation checked 27 December 2026. Registration also has a permissions dimension: the principal running MSCK or ADD PARTITION needs catalog write access, and under Lake Formation the corresponding grants on the database and table, so a registration step that worked under IAM-only access can fail after governance migration. When that happens the files still land and queries still return zero, which is why registration success — not merely writer success — belongs in the pipeline's completion criteria and alerting.",
+    "steps": [
+      {
+        "title": "Confirm the table is catalog-partitioned, not projected",
+        "body": "Check the table properties for `projection.enabled`. On a projected table, MSCK and ADD PARTITION do not change what Athena reads; locations come from the projection template and range, and a missing partition means the range or template is wrong. On a catalog table, `SHOW PARTITIONS` lists what Athena can currently see — compare it with the S3 prefix listing to size the gap before registering anything."
+      },
+      {
+        "title": "Use MSCK REPAIR TABLE for Hive-style bulk registration",
+        "body": "`MSCK REPAIR TABLE db.table` scans the table location for Hive-style `key=value` prefixes and adds partition entries for those not yet registered. It fits backfills and recovery after a registration outage. It does not understand non-Hive layouts such as bare date folders, it can be slow over deep prefix trees with many partitions, and values containing characters Hive-style parsing mishandles may be skipped silently — verify the specific partition afterwards rather than trusting a successful statement."
+      },
+      {
+        "title": "Use ADD PARTITION for the steady-state write path",
+        "body": "When a pipeline lands one partition, register exactly that partition with `ALTER TABLE ... ADD IF NOT EXISTS PARTITION (dt='2026-12-27') LOCATION 's3://.../dt=2026-12-27/'`. This is fast, explicit, works for non-Hive locations because the location is stated, and belongs in the orchestrator immediately after the writer succeeds. Batch forms add several partitions in one statement for backfills. A wrong location string registers a partition that reads nothing, so derive it from the same variable the writer used."
+      },
+      {
+        "title": "Handle schema and location drift at registration time",
+        "body": "A partition registered with a schema differing from the table's produces `HIVE_PARTITION_SCHEMA_MISMATCH` at query time; registration is the moment to ensure new partitions inherit the current table schema, especially after columns are added. Likewise, if writers move to a new prefix scheme, old partitions keep pointing at old locations — registration of new partitions must use the new scheme while historical entries stay valid."
+      },
+      {
+        "title": "Remove stale partitions without touching data",
+        "body": "`ALTER TABLE ... DROP PARTITION` removes the catalog entry; for external tables the S3 files remain. Use it to retire partitions whose data moved or was deleted, and to repair a wrongly registered location before re-adding it correctly. Dropping and re-adding is also the documented repair when a partition's stored schema is wrong: recreate it so it inherits the table schema, after confirming the table schema reads that data correctly."
+      },
+      {
+        "title": "Automate registration or eliminate it with projection",
+        "body": "Manual registration guarantees eventual zero-row incidents. Either the orchestrator registers each partition as part of the load, a scheduled MSCK reconciles Hive-style tables, or the table moves to partition projection so predictable prefixes need no registration at all. Pick based on layout predictability and partition count, and add a validation query for the latest expected partition whichever mechanism is chosen."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Bulk repair and explicit single-partition registration",
+        "code": "-- Bulk: register every Hive-style prefix not yet in the catalog\nMSCK REPAIR TABLE analytics.orders;\n\n-- Steady state: register exactly the partition just written\nALTER TABLE analytics.orders ADD IF NOT EXISTS PARTITION\n  (dt = '2026-12-27')\n  LOCATION 's3://example-bucket/curated/orders/dt=2026-12-27/';\n\n-- Verify what Athena can now see\nSHOW PARTITIONS analytics.orders;\nSELECT count(*) FROM analytics.orders WHERE dt = '2026-12-27';",
+        "explanation": "MSCK discovers; ADD PARTITION declares. The explicit form also works for non-Hive layouts because the location is given, and `IF NOT EXISTS` makes orchestrator retries safe."
+      },
+      {
+        "language": "bash",
+        "title": "Register from the orchestrator after the writer succeeds",
+        "code": "# Derive the location from the same variable the writer used.\nDT=2026-12-27\naws athena start-query-execution \\\n  --query-string \"ALTER TABLE analytics.orders ADD IF NOT EXISTS PARTITION (dt='$DT') LOCATION 's3://example-bucket/curated/orders/dt=$DT/'\" \\\n  --result-configuration OutputLocation=s3://example-bucket/athena-results/ \\\n  --work-group primary\n# Then poll the execution to SUCCEEDED before marking\n# the load complete; a submitted query is not a registered partition.",
+        "explanation": "Registration belongs in the pipeline, gated on writer success and verified to completion. Treating query submission as completion reintroduces the silent gap this step exists to close."
+      }
+    ],
+    "pitfalls": [
+      "Landing files in S3 and assuming Athena discovers them, when catalog tables only read registered partitions.",
+      "Running MSCK against a non-Hive layout of bare date folders, which it cannot parse into partition values.",
+      "Registering a partition with a hand-typed location that differs from the writer's prefix by one segment.",
+      "Forgetting that projected tables ignore registration, then debugging MSCK while the projection range is expired.",
+      "Dropping a partition expecting the S3 data to be deleted, or deleting S3 data while the partition entry remains."
+    ],
+    "faqs": [
+      {
+        "question": "Why does Athena return zero rows when files exist in S3?",
+        "answer": "Because the partition is not registered in the Glue Data Catalog, the registered location does not match the files, or — on projected tables — the value falls outside the projection range. Compare `SHOW PARTITIONS` (or the projection properties) with the actual S3 prefixes to find which."
+      },
+      {
+        "question": "MSCK REPAIR TABLE or ADD PARTITION for daily loads?",
+        "answer": "ADD PARTITION for the daily steady state: it is explicit, fast, and retry-safe with `IF NOT EXISTS`. MSCK suits bulk discovery after backfills or outages on Hive-style layouts, accepting a scan of the prefix tree and silent skips for unparsable values."
+      },
+      {
+        "question": "Does registering a partition move or copy data?",
+        "answer": "No. Registration writes catalog metadata pointing at an existing S3 location. The files stay where the writer put them, and dropping the partition later removes only the metadata for external tables."
+      },
+      {
+        "question": "What if the layout is not Hive-style?",
+        "answer": "Use ADD PARTITION with an explicit LOCATION per partition, or partition projection with a storage location template spelling the real layout. MSCK only recognises `key=value` Hive-style prefixes and will not invent values from bare folders."
+      },
+      {
+        "question": "How are many backfill partitions registered efficiently?",
+        "answer": "Batch ADD PARTITION statements naming several partitions at once, generated from the list of landed prefixes, or one MSCK run for Hive-style trees. Verify a sample of partitions with count queries afterwards; a successful DDL statement is not proof every value registered."
+      },
+      {
+        "question": "When should registration be replaced by projection?",
+        "answer": "When the layout is predictable — dates, bounded integers, fixed enums — and partitions arrive continuously. Projection removes the registration step and its failure mode, at the cost of range and template discipline. Irregular layouts stay catalog-registered."
+      }
+    ],
+    "relatedArticles": [
+      "s3-data-lake-partitioning-layout-file-sizing",
+      "serverless-data-pipeline-aws"
+    ],
+    "relatedGlossary": [
+      "glue-data-catalog",
+      "partition-pruning"
+    ],
+    "relatedComparisons": [
+      "athena-vs-bigquery"
+    ],
+    "relatedHowto": [
+      "how-to-athena-partition-projection-in-aws",
+      "how-to-athena-ctas-csv-json-to-parquet-in-aws",
+      "how-to-create-partitioned-external-table-in-snowflake"
+    ],
+    "relatedErrors": [
+      "athena-returns-zero-rows-partition-desync",
+      "athena-hive-partition-schema-mismatch"
+    ],
+    "relatedCheatsheets": [
+      "aws-for-data-engineers",
+      "sql-debugging-checklist"
+    ],
+    "keywords": [
+      "athena register partitions msck repair table",
+      "alter table add partition athena location",
+      "athena new partition not visible s3",
+      "show partitions athena glue catalog",
+      "partition projection vs msck athena"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-glue-iceberg-merge-upsert-in-aws",
+    "title": "How to Upsert into an Iceberg Table with Glue MERGE in AWS",
+    "task": "glue iceberg merge into upsert datalake-formats staging dedupe",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "Enable Iceberg on the Glue job with `--datalake-formats iceberg`, deduplicate the incoming batch to one row per key, stage it as a temporary view, and run Spark SQL `MERGE INTO` against the Glue-catalog Iceberg table. The merge commits as one Iceberg snapshot; concurrent writers can conflict at commit, so the whole merge must be retryable and the batch idempotent.",
+    "intro": "Upserting into Apache Iceberg on S3 from AWS Glue combines three contracts: the job must load the Iceberg framework and address the table through a Spark catalog backed by the Glue Data Catalog, the source batch must contain exactly one row per merge key, and the merge itself must be safe to retry because Iceberg commits are optimistic — a concurrent commit can force a retry of the whole statement. Glue supports the framework flag from Glue 3.0 onward per the job-parameters documentation checked 27 December 2026; exact catalog configuration varies by Glue version and whether Lake Formation governs the table, so version and permission mode must be confirmed for the job in question. The pattern below is the decision and syntax shape, not a substitute for that check.",
+    "steps": [
+      {
+        "title": "Configure the job for Iceberg and the Glue catalog",
+        "body": "Pass `--datalake-formats iceberg` so Glue adds the Iceberg libraries, and configure a Spark catalog whose implementation is the Iceberg Glue catalog with an S3 warehouse location. Confirm the table is Iceberg format version 2 or later for row-level merge semantics, and confirm how Lake Formation permissions apply to the job role for this table — fine-grained and full-table-access modes differ by Glue version and change what the job may read and write."
+      },
+      {
+        "title": "Deduplicate the batch before merging",
+        "body": "MERGE fails or behaves ambiguously when several source rows match the same target row. Reduce the batch to one row per key first: window by key ordered by event time or sequence, keep the latest, and decide explicitly how delete markers are represented. This dedupe is also where late-arriving older versions are rejected, by comparing source sequence with what the target already holds, rather than letting arrival order overwrite newer data."
+      },
+      {
+        "title": "Stage the batch and merge with explicit columns",
+        "body": "Register the deduplicated batch as a temporary view and merge on the business key, listing columns in UPDATE SET and INSERT rather than relying on star expansion, so schema additions fail loudly instead of shifting values. Add a partition-pruning predicate to the merge condition only when it cannot exclude a legitimate match — pruning on the target's partition column derived from the key is safe; pruning on a mutable attribute is a correctness bug wearing a performance costume."
+      },
+      {
+        "title": "Handle deletes and schema evolution deliberately",
+        "body": "Represent deletes as a flag in the batch and a `WHEN MATCHED AND source.is_delete THEN DELETE` clause, or as separate delete statements, but pick one convention. Iceberg schema evolution allows adding columns without rewriting data; the merge statement must then supply values or defaults for new columns. Renames and type promotions follow Iceberg rules, not Spark's, and should be tested against a copy of the table metadata first."
+      },
+      {
+        "title": "Make the merge retryable and the batch idempotent",
+        "body": "Optimistic commit conflicts with concurrent writers surface as commit failures after the merge work is done. Wrap the merge in a bounded retry that re-runs the whole statement, and make the batch itself replayable: merging the same deduplicated batch twice must produce the same table. A batch identifier recorded with the load, checked before merging, prevents double-application when an orchestrator retries a job whose merge actually committed."
+      },
+      {
+        "title": "Verify the snapshot, not just the job status",
+        "body": "After the merge, query the table for the batch's keys, check row counts against the batch's insert/update/delete split, and inspect Iceberg snapshot history to confirm one new snapshot per merge. Schedule table maintenance — compaction of small files and snapshot expiry — as a separate concern; frequent small merges without maintenance degrade read performance steadily."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Deduplicate, stage, and MERGE INTO an Iceberg table",
+        "code": "# Job argument: --datalake-formats iceberg\nfrom pyspark.sql import SparkSession, Window\nfrom pyspark.sql import functions as F\n\nspark = (SparkSession.builder\n    .config(\"spark.sql.catalog.glue_catalog\",\n            \"org.apache.iceberg.spark.SparkCatalog\")\n    .config(\"spark.sql.catalog.glue_catalog.catalog-impl\",\n            \"org.apache.iceberg.aws.glue.GlueCatalog\")\n    .config(\"spark.sql.catalog.glue_catalog.warehouse\",\n            \"s3://example-bucket/warehouse/\")\n    .getOrCreate())\n\nbatch = spark.read.parquet(\"s3://example-bucket/staging/orders_batch/\")\nlatest = (batch.withColumn(\n        \"rn\", F.row_number().over(\n            Window.partitionBy(\"order_id\")\n                  .orderBy(F.col(\"event_seq\").desc())))\n    .filter(\"rn = 1\").drop(\"rn\"))\nlatest.createOrReplaceTempView(\"staging_orders\")\n\nspark.sql(\"\"\"\nMERGE INTO glue_catalog.analytics.orders AS t\nUSING staging_orders AS s\nON t.order_id = s.order_id\nWHEN MATCHED AND s.is_delete THEN DELETE\nWHEN MATCHED THEN UPDATE SET\n  t.amount = s.amount, t.status = s.status,\n  t.event_seq = s.event_seq\nWHEN NOT MATCHED AND NOT s.is_delete THEN\n  INSERT (order_id, amount, status, event_seq)\n  VALUES (s.order_id, s.amount, s.status, s.event_seq)\n\"\"\")",
+        "explanation": "One source row per key, explicit column lists, and a delete convention stated in the merge. Catalog configuration keys follow the Iceberg Glue catalog pattern; confirm them against the Glue version in use."
+      },
+      {
+        "language": "bash",
+        "title": "Job arguments and post-merge verification",
+        "code": "# Glue job default arguments include:\n#   --datalake-formats iceberg\n#   --job-bookmark-option job-bookmark-enable   (if bookmarked source)\n\n# Verify in Athena after the run: batch keys present,\n# counts match the expected insert/update/delete split.\naws athena start-query-execution \\\n  --query-string \"SELECT status, count(*) FROM analytics.orders WHERE dt='2026-12-27' GROUP BY status\" \\\n  --result-configuration OutputLocation=s3://example-bucket/athena-results/ \\\n  --work-group primary",
+        "explanation": "Bookmarks govern what the job reads; the merge governs what the table becomes. Both need verification — a green job run with a silently empty batch is still a failed load."
+      }
+    ],
+    "pitfalls": [
+      "Merging a batch with duplicate keys, so several source rows match one target row and the merge fails or picks arbitrarily.",
+      "Adding a partition-pruning predicate on a mutable column, excluding legitimate matches and inserting duplicates instead.",
+      "Retrying only the commit after an optimistic-concurrency conflict, instead of re-running the whole merge statement.",
+      "Assuming Lake Formation permissions from a read-only job carry over to merge writes, which need write access on the table.",
+      "Running frequent small merges with no compaction or snapshot-expiry maintenance, degrading every subsequent read."
+    ],
+    "faqs": [
+      {
+        "question": "Why must the batch be deduplicated before MERGE?",
+        "answer": "Iceberg and Spark merge semantics require at most one source row per matched target row. Duplicates cause failures or nondeterministic updates. Deduplicating by key with an explicit ordering also encodes the late-data rule: which version wins when the same key arrives twice."
+      },
+      {
+        "question": "What happens when two jobs merge into the same table concurrently?",
+        "answer": "Iceberg commits optimistically against table metadata; one writer can win and the other fails at commit and must retry the whole merge. Design merges to be idempotent and bounded-retry, and avoid concurrent merges into the same partitions where scheduling allows."
+      },
+      {
+        "question": "Does the target need to be Iceberg format version 2?",
+        "answer": "Row-level deletes and merges rely on version 2 capabilities; Glue creates version 2 tables by default per its transactional-table documentation. Confirm the existing table's format version before building a merge pipeline on it, especially for tables created by other engines."
+      },
+      {
+        "question": "How do job bookmarks and MERGE interact?",
+        "answer": "Bookmarks control incremental reading of the source; MERGE makes applying that delta idempotent at the target. Together they give replay-safe incremental upserts. Either alone leaves a hole: bookmarks without merge duplicate on replay, merge without bookmarks re-reads everything."
+      },
+      {
+        "question": "Can Athena run the same MERGE instead of Glue?",
+        "answer": "Athena supports Iceberg DML including MERGE for suitable tables, which suits SQL-only batches already in S3. Glue suits JDBC or bookmarked sources and non-SQL transforms. The table does not care which engine merged; concurrency and idempotency rules are identical."
+      },
+      {
+        "question": "How are small files from frequent merges controlled?",
+        "answer": "Schedule Iceberg maintenance — data-file compaction and snapshot expiry — at a cadence matched to merge frequency, and batch merges where latency allows. Maintenance is part of the upsert design, not an optional cleanup discovered after read performance decays."
+      }
+    ],
+    "relatedArticles": [
+      "iceberg-catalog-choice-polaris-glue-unity-catalog",
+      "serverless-data-pipeline-aws"
+    ],
+    "relatedGlossary": [
+      "apache-iceberg",
+      "cdc"
+    ],
+    "relatedComparisons": [
+      "delta-lake-vs-iceberg",
+      "glue-dynamicframe-vs-spark-dataframe"
+    ],
+    "relatedHowto": [
+      "how-to-glue-job-bookmarks-incremental-loads-in-aws",
+      "how-to-upsert-with-delta-merge-in-apache-spark",
+      "how-to-land-kafka-events-in-iceberg-table"
+    ],
+    "relatedErrors": [
+      "aws-glue-out-of-memory-error",
+      "aws-glue-insufficient-lake-formation-permissions"
+    ],
+    "relatedCheatsheets": [
+      "apache-iceberg",
+      "iceberg-table-maintenance"
+    ],
+    "keywords": [
+      "glue iceberg merge into upsert",
+      "datalake-formats iceberg glue job",
+      "iceberg merge dedupe batch staging",
+      "glue catalog iceberg spark merge",
+      "iceberg optimistic commit conflict retry"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "how-to-lake-formation-row-column-filters-in-aws",
+    "title": "How to Grant Row and Column Access with Lake Formation Filters in AWS",
+    "task": "lake formation data filters row column cell level security grant select",
+    "platform": "aws",
+    "category": "how-to",
+    "shortAnswer": "Register the S3 location with Lake Formation, create a data cells filter naming the table, the columns to include or exclude, and a PartiQL row-filter expression, then grant `SELECT` on that filter — not on the table — to the principal. Filters apply only to read access and only when SELECT is the principal's sole data permission on the table, per Lake Formation documentation checked 27 December 2026.",
+    "intro": "Lake Formation data filters implement column-level, row-level, and cell-level security on Glue Data Catalog tables: a filter combines a column specification with a row expression, and granting SELECT through the filter restricts what integrated engines such as Athena return. The mechanism fails in predictable ways — a broader table-level SELECT grant that bypasses the filter, an unregistered S3 location, a principal who can still read the underlying objects directly through IAM, or a row expression written in SQL dialect PartiQL does not accept. This guide sets up one filter end to end and then tests it as the restricted principal, because an untested filter is a hypothesis. Account and role names in the examples are placeholders to replace.",
+    "steps": [
+      {
+        "title": "Register the location and remove bypass paths",
+        "body": "Data filtering governs access through Lake Formation-integrated engines to registered locations. Register the table's S3 location with Lake Formation, confirm the table is in the Glue Data Catalog, and audit the principal's other paths: direct IAM S3 read on the prefix, a table-level SELECT grant without a filter, or the `IAMAllowedPrincipals` grant left from catalog defaults. Any of those bypasses the filter entirely, however carefully the filter itself is written."
+      },
+      {
+        "title": "Design the filter: columns, rows, or cells",
+        "body": "A filter belongs to one table and combines a column specification — include list, exclude list, or all-columns wildcard — with a row filter expression or all-rows wildcard. Columns plus all rows is column-level security; all columns plus a row predicate is row-level; specific columns plus a predicate is cell-level. Prefer exclude lists for sensitive columns only when new columns are safe by default; prefer include lists when they are not, because a newly added sensitive column is visible under an exclude list until someone updates it."
+      },
+      {
+        "title": "Write the row expression in PartiQL, within its limits",
+        "body": "The row filter uses a restricted PartiQL WHERE-clause syntax: comparisons of columns against constants with operators such as `=`, `<>`, `BETWEEN`, `IN`, and `LIKE`, combined with AND/OR. Column-to-column comparisons and arbitrary SQL functions are not available, and string comparison is case-sensitive. Keep expressions simple and testable — `region = 'EU'` beats a clever predicate — and confirm the filtered columns are not partition keys, which data filters cannot restrict."
+      },
+      {
+        "title": "Create the filter and grant SELECT through it",
+        "body": "Create the data cells filter with the CLI or console, then grant SELECT with the filter as the resource. The principal also needs DESCRIBE on the database and table to see them, and IAM permission for `lakeformation:GetDataAccess` so the engine can obtain scoped credentials. Granting SELECT on the table itself instead of the filter is the single most common setup error: it gives unrestricted read and the filter becomes decoration."
+      },
+      {
+        "title": "Ensure SELECT is the only data permission on the table",
+        "body": "Lake Formation documentation states filters take effect only when SELECT is the only data access permission the principal holds on the table, because filters apply to reads. Additional permissions such as INSERT or ALTER, or a second unrestricted SELECT grant via another role or group, undermine the restriction. Audit all grants for the principal — including through group membership and LF-Tag policies — not just the grant just created."
+      },
+      {
+        "title": "Test as the restricted principal, then monitor",
+        "body": "Run queries as the principal in Athena: confirm excluded columns are absent or error, rows outside the predicate are invisible, and counts match the expected slice. Test a query that explicitly names an excluded column and one with no WHERE clause. Re-test after schema changes, new columns, and grant changes, and review Lake Formation audit logs for GetDataAccess patterns that suggest a bypass path is in use."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Create a cell-level filter and grant SELECT through it",
+        "code": "# Replace the placeholder account id, names, and role.\naws lakeformation create-data-cells-filter --table-data '{\n  \"TableCatalogId\": \"111122223333\",\n  \"DatabaseName\": \"analytics\",\n  \"TableName\": \"customers\",\n  \"Name\": \"eu_no_contact_details\",\n  \"RowFilter\": {\"FilterExpression\": \"region = '\\''EU'\\''\"},\n  \"ColumnWildcard\": {\"ExcludedColumnNames\": [\"email\", \"phone\"]}\n}'\n\n# Grant SELECT on the FILTER, not on the table\naws lakeformation grant-permissions \\\n  --principal DataLakePrincipalIdentifier=arn:aws:iam::111122223333:role/eu-analyst \\\n  --resource '{\"DataCellsFilter\":{\"TableCatalogId\":\"111122223333\",\"DatabaseName\":\"analytics\",\"TableName\":\"customers\",\"Name\":\"eu_no_contact_details\"}}' \\\n  --permissions SELECT",
+        "explanation": "The filter combines a PartiQL row predicate with excluded columns — cell-level security. The grant resource is the filter; a table-level SELECT grant would bypass it."
+      },
+      {
+        "language": "bash",
+        "title": "Companion grants: DESCRIBE and GetDataAccess",
+        "code": "# Visibility of the database and table objects\naws lakeformation grant-permissions \\\n  --principal DataLakePrincipalIdentifier=arn:aws:iam::111122223333:role/eu-analyst \\\n  --resource '{\"Database\":{\"Name\":\"analytics\"}}' \\\n  --permissions DESCRIBE\naws lakeformation grant-permissions \\\n  --principal DataLakePrincipalIdentifier=arn:aws:iam::111122223333:role/eu-analyst \\\n  --resource '{\"Table\":{\"DatabaseName\":\"analytics\",\"Name\":\"customers\"}}' \\\n  --permissions DESCRIBE\n\n# IAM policy on the role must also allow lakeformation:GetDataAccess\n# so Athena can obtain scoped credentials for the registered location.",
+        "explanation": "DESCRIBE grants visibility without data access; GetDataAccess lets the engine fetch credentials Lake Formation scopes to the grant. Missing either produces permission errors that look like filter failures."
+      }
+    ],
+    "pitfalls": [
+      "Granting SELECT on the table as well as through the filter, which gives unrestricted read and nullifies the restriction.",
+      "Leaving direct IAM S3 read on the prefix, so the principal bypasses Lake Formation and reads raw objects.",
+      "Using an exclude-column list when new columns are sensitive by default, exposing each addition until the filter is updated.",
+      "Writing the row expression in full SQL — functions, column-to-column comparisons — that PartiQL filter syntax rejects or misreads.",
+      "Never testing as the restricted principal, so a bypass grant or unregistered location goes unnoticed."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between row, column, and cell-level security?",
+        "answer": "Column-level restricts which columns are visible, row-level restricts which rows, and cell-level combines both in one filter. In Lake Formation all three are the same object — a data cells filter — differing only in whether the column specification and row expression are wildcards or restrictions."
+      },
+      {
+        "question": "Why does the filter not apply to a principal who also has INSERT?",
+        "answer": "Filters apply only to read operations, and Lake Formation documentation states they take effect only when SELECT is the principal's only data access permission on the table. Principals who write need a separate role or table design rather than a filtered grant plus write permissions."
+      },
+      {
+        "question": "Which engines enforce data filters?",
+        "answer": "Lake Formation-integrated engines such as Athena, Redshift Spectrum, and EMR enforce filters when querying registered locations. Direct S3 access through IAM does not pass through Lake Formation at all, which is why removing direct object read is part of filter setup."
+      },
+      {
+        "question": "Can a filter restrict a partition column?",
+        "answer": "No — data filter row expressions cannot restrict access on partition key columns. Design partition schemes and filters together: if region is a partition key and also the access boundary, the boundary needs a different mechanism or a non-partition column carrying the same value."
+      },
+      {
+        "question": "Include list or exclude list for columns?",
+        "answer": "Include lists are safer when new columns might be sensitive, because unlisted columns stay hidden. Exclude lists suit stable schemas where most columns are shareable and a few are not. The choice is a default-visibility decision and should be made per table, explicitly."
+      },
+      {
+        "question": "How is a filter change rolled out safely?",
+        "answer": "Create the new filter, grant SELECT through it to a test principal, verify row and column visibility, then move the real principal's grant and revoke the old one. Revoking first and granting later creates an access outage; granting both unrestricted paths creates a silent bypass."
+      }
+    ],
+    "relatedArticles": [
+      "serverless-data-pipeline-aws",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "relatedGlossary": [
+      "lake-formation",
+      "glue-data-catalog"
+    ],
+    "relatedComparisons": [
+      "aws-glue-vs-databricks"
+    ],
+    "relatedHowto": [
+      "how-to-grant-unity-catalog-permissions-in-databricks",
+      "how-to-glue-iceberg-merge-upsert-in-aws",
+      "how-to-athena-partition-projection-in-aws"
+    ],
+    "relatedErrors": [
+      "aws-glue-insufficient-lake-formation-permissions",
+      "athena-returns-zero-rows-partition-desync"
+    ],
+    "relatedCheatsheets": [
+      "aws-for-data-engineers",
+      "unity-catalog-grants"
+    ],
+    "keywords": [
+      "lake formation data filters row column security",
+      "create-data-cells-filter grant select filter",
+      "lake formation partiql row filter expression",
+      "cell level security lake formation athena",
+      "iamallowedprincipals bypass data filter"
+    ],
+    "lastUpdated": "2026-12-27"
+  }
+]

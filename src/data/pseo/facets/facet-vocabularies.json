@@ -41,7 +41,8 @@
         "python",
         "snowflake",
         "spark",
-        "sql"
+        "sql",
+        "aws"
       ],
       "errorType": [
         "permissions-access",
@@ -81,7 +82,9 @@
         "snowflake",
         "spark-sql",
         "trino",
-        "sql"
+        "sql",
+        "aws",
+        "kafka"
       ],
       "type": [
         "function-family",
@@ -128,6 +131,7 @@
     "spark": "Spark",
     "spark-sql": "Spark SQL",
     "trino": "Trino",
-    "sql": "SQL"
+    "sql": "SQL",
+    "aws": "AWS"
   }
 }
