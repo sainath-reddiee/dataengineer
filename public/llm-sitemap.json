@@ -12,7 +12,7 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-27",
-  "totalPages": 4028,
+  "totalPages": 4130,
   "totalArticles": 316,
   "countsBySection": {
     "home": 1,
@@ -23,6 +23,7 @@
     "errors": 220,
     "reference": 122,
     "glossary": 239,
+    "plain-english": 102,
     "compare": 170,
     "tools": 121,
     "concepts": 102,
@@ -24051,6 +24052,720 @@
       "section": "glossary",
       "title": "ISR and min.insync.replicas",
       "summary": "The in-sync replica set (ISR) of a Kafka partition is the group of replicas caught up with the leader closely enough to be eligible for leadership, and min.insync.replicas is the minimum ISR size required before a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/",
+      "section": "plain-english",
+      "title": "Plain English Tech Dictionary",
+      "summary": "Tech words explained like a friend would: analogy first, one real-life example, then the precise definition.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/agent/",
+      "section": "plain-english",
+      "title": "Agent in Plain English",
+      "summary": "Software that can plan steps, use tools, check results, and keep going toward a goal — not just reply once.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/agents-sdk/",
+      "section": "plain-english",
+      "title": "Agents SDK in Plain English",
+      "summary": "A developer toolkit for building agents: wiring models, tools, handoffs, and guardrails without hand-rolling the loop.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/claude-md/",
+      "section": "plain-english",
+      "title": "CLAUDE.md in Plain English",
+      "summary": "A project instruction file that tells a coding agent how your repo works, every time it starts.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/compaction/",
+      "section": "plain-english",
+      "title": "Compaction in Plain English",
+      "summary": "Shrinking a long conversation into a summary so work can continue inside a limited context window.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/computer-use/",
+      "section": "plain-english",
+      "title": "Computer use in Plain English",
+      "summary": "An agent operating a real screen — seeing pixels, moving a mouse, clicking and typing like a person.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/context-window/",
+      "section": "plain-english",
+      "title": "Context window in Plain English",
+      "summary": "The maximum amount of text a model can consider at once — prompt, files, history, and its reply included.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/embedding/",
+      "section": "plain-english",
+      "title": "Embedding in Plain English",
+      "summary": "Turning text (or images) into a list of numbers so similar meanings sit close together in space.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/eval-benchmark/",
+      "section": "plain-english",
+      "title": "Evals & benchmarks in Plain English",
+      "summary": "A repeatable test set with scoring that tells you if an AI system actually got better or just felt better.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/fine-tuning/",
+      "section": "plain-english",
+      "title": "Fine-tuning in Plain English",
+      "summary": "Further training a base model on your examples so its default behaviour shifts toward your task or style.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/guardrails/",
+      "section": "plain-english",
+      "title": "Guardrails in Plain English",
+      "summary": "Checks and limits around an AI system that block, rewrite, or escalate unsafe or off-policy inputs and outputs.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/hallucination/",
+      "section": "plain-english",
+      "title": "Hallucination in Plain English",
+      "summary": "When a model states something false with the same fluency as something true — invented facts, APIs, or citations.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/harness/",
+      "section": "plain-english",
+      "title": "Harness in Plain English",
+      "summary": "The surrounding software that runs a model as an agent: loop, tools, permissions, context handling, and UI.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/inference/",
+      "section": "plain-english",
+      "title": "Inference in Plain English",
+      "summary": "Running a trained model to produce an output — the everyday 'using AI' step, as opposed to training it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/mcp/",
+      "section": "plain-english",
+      "title": "MCP in Plain English",
+      "summary": "A shared standard that lets an AI host discover what tools a service offers and call them in one agreed format.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/multimodal/",
+      "section": "plain-english",
+      "title": "Multimodal in Plain English",
+      "summary": "A model that can take in or produce more than text — images, audio, video, documents — in one conversation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/progressive-disclosure/",
+      "section": "plain-english",
+      "title": "Progressive disclosure in Plain English",
+      "summary": "Showing only the detail needed now, with deeper layers available on demand instead of all upfront.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/prompt-caching/",
+      "section": "plain-english",
+      "title": "Prompt caching in Plain English",
+      "summary": "Reusing the processed form of a repeated prompt prefix so later calls are faster and cheaper.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/prompt-injection/",
+      "section": "plain-english",
+      "title": "Prompt injection in Plain English",
+      "summary": "Malicious or accidental instructions hidden in content the model reads, trying to override its real instructions.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/rag/",
+      "section": "plain-english",
+      "title": "RAG in Plain English",
+      "summary": "Fetching relevant documents first, then asking the model to answer using them — grounding generation in your sources.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/reasoning/",
+      "section": "plain-english",
+      "title": "Reasoning in Plain English",
+      "summary": "The model working through intermediate steps before answering, instead of blurting the first plausible reply.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/session/",
+      "section": "plain-english",
+      "title": "Session in Plain English",
+      "summary": "One continuous interaction with an agent — its history, state, and context from start until you end or reset it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/skill/",
+      "section": "plain-english",
+      "title": "Skill in Plain English",
+      "summary": "A packaged set of instructions (and often scripts/resources) that teaches an agent how to do a specific job well.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/slash-command/",
+      "section": "plain-english",
+      "title": "Slash command in Plain English",
+      "summary": "A typed shortcut starting with / that triggers a predefined agent action or prompt template.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/system-prompt/",
+      "section": "plain-english",
+      "title": "System prompt in Plain English",
+      "summary": "The standing instructions set by the developer that frame the model's role, rules, and style for every reply.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/temperature/",
+      "section": "plain-english",
+      "title": "Temperature in Plain English",
+      "summary": "A dial controlling how random a model's word choices are: low for predictable, high for varied.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/token/",
+      "section": "plain-english",
+      "title": "Token in Plain English",
+      "summary": "The chunk of text a language model reads and writes; roughly three-quarters of a word in English.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/tool-function-calling/",
+      "section": "plain-english",
+      "title": "Tool / function calling in Plain English",
+      "summary": "A model requesting that your code run a defined function with structured arguments, then using the result.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/vector-database/",
+      "section": "plain-english",
+      "title": "Vector database in Plain English",
+      "summary": "A database storing embeddings and finding items by similarity rather than exact match.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/voice-agents/",
+      "section": "plain-english",
+      "title": "Voice agents in Plain English",
+      "summary": "AI systems that hold spoken conversations: speech-to-text, reasoning, and text-to-speech in a loop.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/api/",
+      "section": "plain-english",
+      "title": "API in Plain English",
+      "summary": "A published contract that lets one program request data or an action from another, without touching its internals.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cookie/",
+      "section": "plain-english",
+      "title": "Cookie in Plain English",
+      "summary": "A small piece of data a server asks the browser to store and send back on later requests.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cors/",
+      "section": "plain-english",
+      "title": "CORS in Plain English",
+      "summary": "Browser rules deciding whether a web page may call APIs on a different origin.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/endpoint/",
+      "section": "plain-english",
+      "title": "Endpoint in Plain English",
+      "summary": "An endpoint is a specific addressable location in an API where a particular operation can be reached.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/frontend-backend/",
+      "section": "plain-english",
+      "title": "Frontend vs backend in Plain English",
+      "summary": "The frontend is the part of an app users see and interact with; the backend is the server-side logic, data, and integrations behind it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/http-methods/",
+      "section": "plain-english",
+      "title": "HTTP methods in Plain English",
+      "summary": "HTTP methods (verbs) declare the intent of a request: read, create, update, or delete a resource.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/latency/",
+      "section": "plain-english",
+      "title": "Latency in Plain English",
+      "summary": "The delay between requesting something and getting the response.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/oauth-agent-identity/",
+      "section": "plain-english",
+      "title": "OAuth & agent identity in Plain English",
+      "summary": "OAuth is a framework for delegated access: an app or agent gets a limited, expiring token to act on someone's behalf, without holding their password.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/rate-limit/",
+      "section": "plain-english",
+      "title": "Rate limit in Plain English",
+      "summary": "An enforced ceiling on request volume per client within a time window.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/rest-api/",
+      "section": "plain-english",
+      "title": "REST API in Plain English",
+      "summary": "REST is a style for designing HTTP APIs around resources (things) manipulated with standard methods and stateless requests.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/sdk/",
+      "section": "plain-english",
+      "title": "SDK in Plain English",
+      "summary": "An SDK is a packaged set of libraries, tools, and docs that makes it easier to build software against a particular platform or API.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/webhook/",
+      "section": "plain-english",
+      "title": "Webhook in Plain English",
+      "summary": "A webhook is an automatic HTTP callback: one system sends a message to a URL you control when an event happens.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/async/",
+      "section": "plain-english",
+      "title": "Async in Plain English",
+      "summary": "Async means starting work without blocking on its completion; results are collected later via callbacks, promises, events, or polling.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/bug/",
+      "section": "plain-english",
+      "title": "Bug in Plain English",
+      "summary": "A defect where software behaves differently from what was intended or reasonably expected.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/build-compile/",
+      "section": "plain-english",
+      "title": "Build & compile in Plain English",
+      "summary": "Turning human-written source into the packaged form a machine runs, checking it on the way.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cli/",
+      "section": "plain-english",
+      "title": "CLI in Plain English",
+      "summary": "A CLI is a text-based way to run programs by typing commands with arguments and flags, instead of clicking through a graphical interface.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/dependency-package/",
+      "section": "plain-english",
+      "title": "Dependencies & packages in Plain English",
+      "summary": "A dependency is external code your project relies on; a package is how it is bundled and versioned.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/dry/",
+      "section": "plain-english",
+      "title": "DRY in Plain English",
+      "summary": "Every piece of knowledge should have one authoritative home in the system.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/kiss/",
+      "section": "plain-english",
+      "title": "KISS in Plain English",
+      "summary": "Prefer the simplest design that solves the problem correctly.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/markdown/",
+      "section": "plain-english",
+      "title": "Markdown in Plain English",
+      "summary": "Plain-text formatting using symbols like # and ** that renders into styled documents.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/patch/",
+      "section": "plain-english",
+      "title": "Patch in Plain English",
+      "summary": "A small, targeted fix applied to existing software, often urgently.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/refactoring/",
+      "section": "plain-english",
+      "title": "Refactoring in Plain English",
+      "summary": "Restructuring code without changing what it does, to make it easier to change next time.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/stack-trace/",
+      "section": "plain-english",
+      "title": "Stack trace in Plain English",
+      "summary": "The list of function calls active when an error occurred, innermost first.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/technical-debt/",
+      "section": "plain-english",
+      "title": "Technical debt in Plain English",
+      "summary": "Shortcuts taken now that make future changes slower until repaid.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/test-unit-test/",
+      "section": "plain-english",
+      "title": "Tests & unit tests in Plain English",
+      "summary": "An automated check that a small piece of code does what it should, run repeatedly.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/type-type-error/",
+      "section": "plain-english",
+      "title": "Type & type errors in Plain English",
+      "summary": "A type is the kind of value something is; a type error is using a value as the wrong kind.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/vibe-coding/",
+      "section": "plain-english",
+      "title": "Vibe coding in Plain English",
+      "summary": "Building software by describing intent to an AI and iterating on what it generates, often without reading every line.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/yagni/",
+      "section": "plain-english",
+      "title": "YAGNI in Plain English",
+      "summary": "Don't build features or flexibility until a real need exists.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/branch/",
+      "section": "plain-english",
+      "title": "Branch in Plain English",
+      "summary": "A parallel line of work that leaves the main line untouched until you merge it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/ci-cd/",
+      "section": "plain-english",
+      "title": "CI/CD in Plain English",
+      "summary": "Continuous integration tests every change automatically; continuous delivery/deployment ships passing changes automatically.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/commit/",
+      "section": "plain-english",
+      "title": "Commit in Plain English",
+      "summary": "One saved snapshot of changes, with a message explaining why.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/deploy/",
+      "section": "plain-english",
+      "title": "Deploy in Plain English",
+      "summary": "To deploy is to release a version of software or data logic into an environment where it actually runs for users or pipelines.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/feature-flag/",
+      "section": "plain-english",
+      "title": "Feature flag in Plain English",
+      "summary": "A switch in code or config that turns a feature on or off without redeploying.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/fork/",
+      "section": "plain-english",
+      "title": "Fork in Plain English",
+      "summary": "Your own copy of someone else's repository, where you can change anything without affecting the original.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/git-version-control/",
+      "section": "plain-english",
+      "title": "Git & version control in Plain English",
+      "summary": "A system that records every change to files so any earlier state can be recovered and compared.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/github/",
+      "section": "plain-english",
+      "title": "GitHub in Plain English",
+      "summary": "A hosting and collaboration platform built around Git repositories.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/merge-merge-conflict/",
+      "section": "plain-english",
+      "title": "Merge & merge conflicts in Plain English",
+      "summary": "Merging combines two branches; a conflict is where both changed the same lines and a human must decide.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/open-source/",
+      "section": "plain-english",
+      "title": "Open source in Plain English",
+      "summary": "Software whose source code is public under a licence letting others use, modify, and share it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/pull-request/",
+      "section": "plain-english",
+      "title": "Pull request in Plain English",
+      "summary": "A proposal to merge one branch into another, opened for review and automated checks.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/rollback/",
+      "section": "plain-english",
+      "title": "Rollback in Plain English",
+      "summary": "Returning a system to a previous known-good version after a bad change.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/staging-vs-production/",
+      "section": "plain-english",
+      "title": "Staging vs production in Plain English",
+      "summary": "Staging is a rehearsal environment resembling production; production is the real system serving real users and data.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cache/",
+      "section": "plain-english",
+      "title": "Cache in Plain English",
+      "summary": "A fast, temporary copy of data kept close to avoid recomputing or refetching it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cdn/",
+      "section": "plain-english",
+      "title": "CDN in Plain English",
+      "summary": "A CDN caches copies of content on servers near users, so requests are served faster and origin servers carry less load.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/container-docker/",
+      "section": "plain-english",
+      "title": "Containers & Docker in Plain English",
+      "summary": "A packaged unit bundling code with its runtime and dependencies so it runs the same anywhere.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/cron-job/",
+      "section": "plain-english",
+      "title": "Cron job in Plain English",
+      "summary": "A cron job is a task scheduled to run automatically at specified times using the cron time format.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/daemon/",
+      "section": "plain-english",
+      "title": "Daemon in Plain English",
+      "summary": "A background process that runs continuously, waiting to serve requests or do periodic work.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/database/",
+      "section": "plain-english",
+      "title": "Database in Plain English",
+      "summary": "A database is an organised system for storing data so it can be queried, updated, and kept consistent by many users at once.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/dns/",
+      "section": "plain-english",
+      "title": "DNS in Plain English",
+      "summary": "DNS translates human-readable domain names into the IP addresses computers use to reach each other.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/edge/",
+      "section": "plain-english",
+      "title": "Edge in Plain English",
+      "summary": "Edge computing runs code or caching close to where requests originate, reducing latency and origin load.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/headless/",
+      "section": "plain-english",
+      "title": "Headless in Plain English",
+      "summary": "Headless means running software without a graphical user interface, driven instead by commands, APIs, or automation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/job/",
+      "section": "plain-english",
+      "title": "Job in Plain English",
+      "summary": "One defined unit of scheduled or background work with a start, end, and outcome.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/localhost/",
+      "section": "plain-english",
+      "title": "Localhost in Plain English",
+      "summary": "Localhost is the hostname that points back to your own computer, used to run and test services locally.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/object-storage/",
+      "section": "plain-english",
+      "title": "Object storage in Plain English",
+      "summary": "Object storage keeps data as whole objects (files plus metadata) in buckets, addressed by keys, built for cheap durability at huge scale.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/process/",
+      "section": "plain-english",
+      "title": "Process in Plain English",
+      "summary": "A process is a running instance of a program, with its own memory space, managed and isolated by the operating system.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/queue/",
+      "section": "plain-english",
+      "title": "Queue in Plain English",
+      "summary": "An ordered buffer where work waits to be processed, decoupling producers from consumers.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/runtime/",
+      "section": "plain-english",
+      "title": "Runtime in Plain English",
+      "summary": "A runtime is the environment and supporting code that executes a program — interpreter or virtual machine, libraries, memory and process management.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/sandbox/",
+      "section": "plain-english",
+      "title": "Sandbox in Plain English",
+      "summary": "An isolated environment where code or data can be tried without affecting production.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/server/",
+      "section": "plain-english",
+      "title": "Server in Plain English",
+      "summary": "A server is a program (often on a dedicated machine) that listens for requests from clients and responds to them.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/serverless/",
+      "section": "plain-english",
+      "title": "Serverless in Plain English",
+      "summary": "Serverless lets you run code or queries without managing servers; the provider allocates compute per request or task and bills for use.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/ssh/",
+      "section": "plain-english",
+      "title": "SSH in Plain English",
+      "summary": "A secure protocol for remote login and tunnelling, authenticated by keys.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/state/",
+      "section": "plain-english",
+      "title": "State in Plain English",
+      "summary": "The data a system remembers between operations that affects future behaviour.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/the-cloud/",
+      "section": "plain-english",
+      "title": "The cloud in Plain English",
+      "summary": "Computing, storage, and services rented over the internet from a provider's data centres.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/worker/",
+      "section": "plain-english",
+      "title": "Worker in Plain English",
+      "summary": "A worker is a process that performs background tasks taken from a queue or schedule, away from the request path.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/env-file/",
+      "section": "plain-english",
+      "title": ".env file in Plain English",
+      "summary": "A .env file stores environment variables — configuration and secrets — as key=value lines that an application reads at startup.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/encryption/",
+      "section": "plain-english",
+      "title": "Encryption in Plain English",
+      "summary": "Scrambling data with a key so only key-holders can read it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/json/",
+      "section": "plain-english",
+      "title": "JSON in Plain English",
+      "summary": "A text format for structured data using objects, arrays, strings, numbers, and booleans.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/log/",
+      "section": "plain-english",
+      "title": "Log in Plain English",
+      "summary": "A timestamped record of events a system emits as it runs.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/permission-scope/",
+      "section": "plain-english",
+      "title": "Permission scope in Plain English",
+      "summary": "The boundary of what an identity or token is allowed to do.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/schema/",
+      "section": "plain-english",
+      "title": "Schema in Plain English",
+      "summary": "The defined structure of data: tables, columns, types, and relationships.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/secret/",
+      "section": "plain-english",
+      "title": "Secret in Plain English",
+      "summary": "A credential — password, token, key — that must be stored and shared under strict control.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/trace/",
+      "section": "plain-english",
+      "title": "Trace in Plain English",
+      "summary": "A recorded path of one request or job as it moves through systems, with timings per step.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/plain-english/yaml/",
+      "section": "plain-english",
+      "title": "YAML in Plain English",
+      "summary": "A human-friendly text format for configuration using indentation instead of brackets.",
       "author": "Sainath Reddy"
     },
     {

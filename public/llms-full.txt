@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-27
-> Total pages: 4028 across 32 sections
+> Total pages: 4130 across 33 sections
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -3461,6 +3461,111 @@ each with its canonical URL and a one-line summary.
 - [Snowpipe Streaming](https://dataengineerhub.blog/glossary/snowpipe-streaming/): Snowpipe Streaming is Snowflake's row-level streaming ingestion service that writes records directly into Snowflake tables or Snowflake-managed Iceberg tables through channels and a streaming pipe, reaching queryable…
 - [Spark Declarative Pipelines](https://dataengineerhub.blog/glossary/spark-declarative-pipelines/): Spark Declarative Pipelines (SDP) is the declarative pipeline framework added to Apache Spark in the 4.1 line, where datasets and flows are declared in SQL or Python and Spark derives the dependency graph, execution…
 - [ISR and min.insync.replicas](https://dataengineerhub.blog/glossary/isr-min-insync-replicas/): The in-sync replica set (ISR) of a Kafka partition is the group of replicas caught up with the leader closely enough to be eligible for leadership, and min.insync.replicas is the minimum ISR size required before a…
+
+## plain-english (102 pages)
+
+- [Plain English Tech Dictionary](https://dataengineerhub.blog/plain-english/): Tech words explained like a friend would: analogy first, one real-life example, then the precise definition.
+- [Agent in Plain English](https://dataengineerhub.blog/plain-english/agent/): Software that can plan steps, use tools, check results, and keep going toward a goal — not just reply once.
+- [Agents SDK in Plain English](https://dataengineerhub.blog/plain-english/agents-sdk/): A developer toolkit for building agents: wiring models, tools, handoffs, and guardrails without hand-rolling the loop.
+- [CLAUDE.md in Plain English](https://dataengineerhub.blog/plain-english/claude-md/): A project instruction file that tells a coding agent how your repo works, every time it starts.
+- [Compaction in Plain English](https://dataengineerhub.blog/plain-english/compaction/): Shrinking a long conversation into a summary so work can continue inside a limited context window.
+- [Computer use in Plain English](https://dataengineerhub.blog/plain-english/computer-use/): An agent operating a real screen — seeing pixels, moving a mouse, clicking and typing like a person.
+- [Context window in Plain English](https://dataengineerhub.blog/plain-english/context-window/): The maximum amount of text a model can consider at once — prompt, files, history, and its reply included.
+- [Embedding in Plain English](https://dataengineerhub.blog/plain-english/embedding/): Turning text (or images) into a list of numbers so similar meanings sit close together in space.
+- [Evals & benchmarks in Plain English](https://dataengineerhub.blog/plain-english/eval-benchmark/): A repeatable test set with scoring that tells you if an AI system actually got better or just felt better.
+- [Fine-tuning in Plain English](https://dataengineerhub.blog/plain-english/fine-tuning/): Further training a base model on your examples so its default behaviour shifts toward your task or style.
+- [Guardrails in Plain English](https://dataengineerhub.blog/plain-english/guardrails/): Checks and limits around an AI system that block, rewrite, or escalate unsafe or off-policy inputs and outputs.
+- [Hallucination in Plain English](https://dataengineerhub.blog/plain-english/hallucination/): When a model states something false with the same fluency as something true — invented facts, APIs, or citations.
+- [Harness in Plain English](https://dataengineerhub.blog/plain-english/harness/): The surrounding software that runs a model as an agent: loop, tools, permissions, context handling, and UI.
+- [Inference in Plain English](https://dataengineerhub.blog/plain-english/inference/): Running a trained model to produce an output — the everyday 'using AI' step, as opposed to training it.
+- [MCP in Plain English](https://dataengineerhub.blog/plain-english/mcp/): A shared standard that lets an AI host discover what tools a service offers and call them in one agreed format.
+- [Multimodal in Plain English](https://dataengineerhub.blog/plain-english/multimodal/): A model that can take in or produce more than text — images, audio, video, documents — in one conversation.
+- [Progressive disclosure in Plain English](https://dataengineerhub.blog/plain-english/progressive-disclosure/): Showing only the detail needed now, with deeper layers available on demand instead of all upfront.
+- [Prompt caching in Plain English](https://dataengineerhub.blog/plain-english/prompt-caching/): Reusing the processed form of a repeated prompt prefix so later calls are faster and cheaper.
+- [Prompt injection in Plain English](https://dataengineerhub.blog/plain-english/prompt-injection/): Malicious or accidental instructions hidden in content the model reads, trying to override its real instructions.
+- [RAG in Plain English](https://dataengineerhub.blog/plain-english/rag/): Fetching relevant documents first, then asking the model to answer using them — grounding generation in your sources.
+- [Reasoning in Plain English](https://dataengineerhub.blog/plain-english/reasoning/): The model working through intermediate steps before answering, instead of blurting the first plausible reply.
+- [Session in Plain English](https://dataengineerhub.blog/plain-english/session/): One continuous interaction with an agent — its history, state, and context from start until you end or reset it.
+- [Skill in Plain English](https://dataengineerhub.blog/plain-english/skill/): A packaged set of instructions (and often scripts/resources) that teaches an agent how to do a specific job well.
+- [Slash command in Plain English](https://dataengineerhub.blog/plain-english/slash-command/): A typed shortcut starting with / that triggers a predefined agent action or prompt template.
+- [System prompt in Plain English](https://dataengineerhub.blog/plain-english/system-prompt/): The standing instructions set by the developer that frame the model's role, rules, and style for every reply.
+- [Temperature in Plain English](https://dataengineerhub.blog/plain-english/temperature/): A dial controlling how random a model's word choices are: low for predictable, high for varied.
+- [Token in Plain English](https://dataengineerhub.blog/plain-english/token/): The chunk of text a language model reads and writes; roughly three-quarters of a word in English.
+- [Tool / function calling in Plain English](https://dataengineerhub.blog/plain-english/tool-function-calling/): A model requesting that your code run a defined function with structured arguments, then using the result.
+- [Vector database in Plain English](https://dataengineerhub.blog/plain-english/vector-database/): A database storing embeddings and finding items by similarity rather than exact match.
+- [Voice agents in Plain English](https://dataengineerhub.blog/plain-english/voice-agents/): AI systems that hold spoken conversations: speech-to-text, reasoning, and text-to-speech in a loop.
+- [API in Plain English](https://dataengineerhub.blog/plain-english/api/): A published contract that lets one program request data or an action from another, without touching its internals.
+- [Cookie in Plain English](https://dataengineerhub.blog/plain-english/cookie/): A small piece of data a server asks the browser to store and send back on later requests.
+- [CORS in Plain English](https://dataengineerhub.blog/plain-english/cors/): Browser rules deciding whether a web page may call APIs on a different origin.
+- [Endpoint in Plain English](https://dataengineerhub.blog/plain-english/endpoint/): An endpoint is a specific addressable location in an API where a particular operation can be reached.
+- [Frontend vs backend in Plain English](https://dataengineerhub.blog/plain-english/frontend-backend/): The frontend is the part of an app users see and interact with; the backend is the server-side logic, data, and integrations behind it.
+- [HTTP methods in Plain English](https://dataengineerhub.blog/plain-english/http-methods/): HTTP methods (verbs) declare the intent of a request: read, create, update, or delete a resource.
+- [Latency in Plain English](https://dataengineerhub.blog/plain-english/latency/): The delay between requesting something and getting the response.
+- [OAuth & agent identity in Plain English](https://dataengineerhub.blog/plain-english/oauth-agent-identity/): OAuth is a framework for delegated access: an app or agent gets a limited, expiring token to act on someone's behalf, without holding their password.
+- [Rate limit in Plain English](https://dataengineerhub.blog/plain-english/rate-limit/): An enforced ceiling on request volume per client within a time window.
+- [REST API in Plain English](https://dataengineerhub.blog/plain-english/rest-api/): REST is a style for designing HTTP APIs around resources (things) manipulated with standard methods and stateless requests.
+- [SDK in Plain English](https://dataengineerhub.blog/plain-english/sdk/): An SDK is a packaged set of libraries, tools, and docs that makes it easier to build software against a particular platform or API.
+- [Webhook in Plain English](https://dataengineerhub.blog/plain-english/webhook/): A webhook is an automatic HTTP callback: one system sends a message to a URL you control when an event happens.
+- [Async in Plain English](https://dataengineerhub.blog/plain-english/async/): Async means starting work without blocking on its completion; results are collected later via callbacks, promises, events, or polling.
+- [Bug in Plain English](https://dataengineerhub.blog/plain-english/bug/): A defect where software behaves differently from what was intended or reasonably expected.
+- [Build & compile in Plain English](https://dataengineerhub.blog/plain-english/build-compile/): Turning human-written source into the packaged form a machine runs, checking it on the way.
+- [CLI in Plain English](https://dataengineerhub.blog/plain-english/cli/): A CLI is a text-based way to run programs by typing commands with arguments and flags, instead of clicking through a graphical interface.
+- [Dependencies & packages in Plain English](https://dataengineerhub.blog/plain-english/dependency-package/): A dependency is external code your project relies on; a package is how it is bundled and versioned.
+- [DRY in Plain English](https://dataengineerhub.blog/plain-english/dry/): Every piece of knowledge should have one authoritative home in the system.
+- [KISS in Plain English](https://dataengineerhub.blog/plain-english/kiss/): Prefer the simplest design that solves the problem correctly.
+- [Markdown in Plain English](https://dataengineerhub.blog/plain-english/markdown/): Plain-text formatting using symbols like # and ** that renders into styled documents.
+- [Patch in Plain English](https://dataengineerhub.blog/plain-english/patch/): A small, targeted fix applied to existing software, often urgently.
+- [Refactoring in Plain English](https://dataengineerhub.blog/plain-english/refactoring/): Restructuring code without changing what it does, to make it easier to change next time.
+- [Stack trace in Plain English](https://dataengineerhub.blog/plain-english/stack-trace/): The list of function calls active when an error occurred, innermost first.
+- [Technical debt in Plain English](https://dataengineerhub.blog/plain-english/technical-debt/): Shortcuts taken now that make future changes slower until repaid.
+- [Tests & unit tests in Plain English](https://dataengineerhub.blog/plain-english/test-unit-test/): An automated check that a small piece of code does what it should, run repeatedly.
+- [Type & type errors in Plain English](https://dataengineerhub.blog/plain-english/type-type-error/): A type is the kind of value something is; a type error is using a value as the wrong kind.
+- [Vibe coding in Plain English](https://dataengineerhub.blog/plain-english/vibe-coding/): Building software by describing intent to an AI and iterating on what it generates, often without reading every line.
+- [YAGNI in Plain English](https://dataengineerhub.blog/plain-english/yagni/): Don't build features or flexibility until a real need exists.
+- [Branch in Plain English](https://dataengineerhub.blog/plain-english/branch/): A parallel line of work that leaves the main line untouched until you merge it.
+- [CI/CD in Plain English](https://dataengineerhub.blog/plain-english/ci-cd/): Continuous integration tests every change automatically; continuous delivery/deployment ships passing changes automatically.
+- [Commit in Plain English](https://dataengineerhub.blog/plain-english/commit/): One saved snapshot of changes, with a message explaining why.
+- [Deploy in Plain English](https://dataengineerhub.blog/plain-english/deploy/): To deploy is to release a version of software or data logic into an environment where it actually runs for users or pipelines.
+- [Feature flag in Plain English](https://dataengineerhub.blog/plain-english/feature-flag/): A switch in code or config that turns a feature on or off without redeploying.
+- [Fork in Plain English](https://dataengineerhub.blog/plain-english/fork/): Your own copy of someone else's repository, where you can change anything without affecting the original.
+- [Git & version control in Plain English](https://dataengineerhub.blog/plain-english/git-version-control/): A system that records every change to files so any earlier state can be recovered and compared.
+- [GitHub in Plain English](https://dataengineerhub.blog/plain-english/github/): A hosting and collaboration platform built around Git repositories.
+- [Merge & merge conflicts in Plain English](https://dataengineerhub.blog/plain-english/merge-merge-conflict/): Merging combines two branches; a conflict is where both changed the same lines and a human must decide.
+- [Open source in Plain English](https://dataengineerhub.blog/plain-english/open-source/): Software whose source code is public under a licence letting others use, modify, and share it.
+- [Pull request in Plain English](https://dataengineerhub.blog/plain-english/pull-request/): A proposal to merge one branch into another, opened for review and automated checks.
+- [Rollback in Plain English](https://dataengineerhub.blog/plain-english/rollback/): Returning a system to a previous known-good version after a bad change.
+- [Staging vs production in Plain English](https://dataengineerhub.blog/plain-english/staging-vs-production/): Staging is a rehearsal environment resembling production; production is the real system serving real users and data.
+- [Cache in Plain English](https://dataengineerhub.blog/plain-english/cache/): A fast, temporary copy of data kept close to avoid recomputing or refetching it.
+- [CDN in Plain English](https://dataengineerhub.blog/plain-english/cdn/): A CDN caches copies of content on servers near users, so requests are served faster and origin servers carry less load.
+- [Containers & Docker in Plain English](https://dataengineerhub.blog/plain-english/container-docker/): A packaged unit bundling code with its runtime and dependencies so it runs the same anywhere.
+- [Cron job in Plain English](https://dataengineerhub.blog/plain-english/cron-job/): A cron job is a task scheduled to run automatically at specified times using the cron time format.
+- [Daemon in Plain English](https://dataengineerhub.blog/plain-english/daemon/): A background process that runs continuously, waiting to serve requests or do periodic work.
+- [Database in Plain English](https://dataengineerhub.blog/plain-english/database/): A database is an organised system for storing data so it can be queried, updated, and kept consistent by many users at once.
+- [DNS in Plain English](https://dataengineerhub.blog/plain-english/dns/): DNS translates human-readable domain names into the IP addresses computers use to reach each other.
+- [Edge in Plain English](https://dataengineerhub.blog/plain-english/edge/): Edge computing runs code or caching close to where requests originate, reducing latency and origin load.
+- [Headless in Plain English](https://dataengineerhub.blog/plain-english/headless/): Headless means running software without a graphical user interface, driven instead by commands, APIs, or automation.
+- [Job in Plain English](https://dataengineerhub.blog/plain-english/job/): One defined unit of scheduled or background work with a start, end, and outcome.
+- [Localhost in Plain English](https://dataengineerhub.blog/plain-english/localhost/): Localhost is the hostname that points back to your own computer, used to run and test services locally.
+- [Object storage in Plain English](https://dataengineerhub.blog/plain-english/object-storage/): Object storage keeps data as whole objects (files plus metadata) in buckets, addressed by keys, built for cheap durability at huge scale.
+- [Process in Plain English](https://dataengineerhub.blog/plain-english/process/): A process is a running instance of a program, with its own memory space, managed and isolated by the operating system.
+- [Queue in Plain English](https://dataengineerhub.blog/plain-english/queue/): An ordered buffer where work waits to be processed, decoupling producers from consumers.
+- [Runtime in Plain English](https://dataengineerhub.blog/plain-english/runtime/): A runtime is the environment and supporting code that executes a program — interpreter or virtual machine, libraries, memory and process management.
+- [Sandbox in Plain English](https://dataengineerhub.blog/plain-english/sandbox/): An isolated environment where code or data can be tried without affecting production.
+- [Server in Plain English](https://dataengineerhub.blog/plain-english/server/): A server is a program (often on a dedicated machine) that listens for requests from clients and responds to them.
+- [Serverless in Plain English](https://dataengineerhub.blog/plain-english/serverless/): Serverless lets you run code or queries without managing servers; the provider allocates compute per request or task and bills for use.
+- [SSH in Plain English](https://dataengineerhub.blog/plain-english/ssh/): A secure protocol for remote login and tunnelling, authenticated by keys.
+- [State in Plain English](https://dataengineerhub.blog/plain-english/state/): The data a system remembers between operations that affects future behaviour.
+- [The cloud in Plain English](https://dataengineerhub.blog/plain-english/the-cloud/): Computing, storage, and services rented over the internet from a provider's data centres.
+- [Worker in Plain English](https://dataengineerhub.blog/plain-english/worker/): A worker is a process that performs background tasks taken from a queue or schedule, away from the request path.
+- [.env file in Plain English](https://dataengineerhub.blog/plain-english/env-file/): A .env file stores environment variables — configuration and secrets — as key=value lines that an application reads at startup.
+- [Encryption in Plain English](https://dataengineerhub.blog/plain-english/encryption/): Scrambling data with a key so only key-holders can read it.
+- [JSON in Plain English](https://dataengineerhub.blog/plain-english/json/): A text format for structured data using objects, arrays, strings, numbers, and booleans.
+- [Log in Plain English](https://dataengineerhub.blog/plain-english/log/): A timestamped record of events a system emits as it runs.
+- [Permission scope in Plain English](https://dataengineerhub.blog/plain-english/permission-scope/): The boundary of what an identity or token is allowed to do.
+- [Schema in Plain English](https://dataengineerhub.blog/plain-english/schema/): The defined structure of data: tables, columns, types, and relationships.
+- [Secret in Plain English](https://dataengineerhub.blog/plain-english/secret/): A credential — password, token, key — that must be stored and shared under strict control.
+- [Trace in Plain English](https://dataengineerhub.blog/plain-english/trace/): A recorded path of one request or job as it moves through systems, with timings per step.
+- [YAML in Plain English](https://dataengineerhub.blog/plain-english/yaml/): A human-friendly text format for configuration using indentation instead of brackets.
 
 ## Comparisons (170 pages)
 
