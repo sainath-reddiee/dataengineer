@@ -2,8 +2,8 @@
   "site": "dataengineerhub.blog",
   "description": "Citation catalog for DataEngineer Hub articles: canonical URL, author, dates, summary, explicit takeaways where the article has them, and ready-to-paste citations.",
   "lastUpdated": "2026-12-27",
-  "totalArticles": 315,
-  "articlesWithExplicitTakeaways": 253,
+  "totalArticles": 316,
+  "articlesWithExplicitTakeaways": 254,
   "author": {
     "name": "Sainath Reddy",
     "role": "Data engineer · Founder, DataEngineer Hub",
@@ -23,6 +23,39 @@
   ],
   "fullCatalog": "https://dataengineerhub.blog/llm-sitemap.json",
   "articles": [
+    {
+      "slug": "data-engineering-agent-skills",
+      "title": "I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet",
+      "url": "https://dataengineerhub.blog/articles/data-engineering-agent-skills/",
+      "author": "Sainath Reddy",
+      "authorUrl": "https://dataengineerhub.blog/about/",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "summary": "60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.",
+      "categories": [
+        "AI",
+        "Developer Productivity"
+      ],
+      "tags": [
+        "Data Engineering",
+        "AI agents",
+        "AI coding",
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "takeaways": [
+        "I have published 60 data engineering agent skills — portable SKILL.md files your AI coding agent loads when the task matches — covering Snowflake, dbt, Airflow, SQL, data modelling, data quality, Spark, Kafka, AWS, migration, career prep, GenAI and SEO.",
+        "They are free and MIT-licensed, they install in one command, and each one carries guardrails, exact commands, decision tables and a verification step.",
+        "They are authored and install-tested"
+      ],
+      "citation": {
+        "apa": "Sainath Reddy (2026). I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet. DataEngineer Hub. https://dataengineerhub.blog/articles/data-engineering-agent-skills/",
+        "markdown": "[I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet](https://dataengineerhub.blog/articles/data-engineering-agent-skills/) — Sainath Reddy, DataEngineer Hub",
+        "bibtex": "@misc{reddy2026dataengineeringagentskil,\n  author = {Sainath Reddy},\n  title = {I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet},\n  year = {2026},\n  howpublished = {DataEngineer Hub},\n  url = {https://dataengineerhub.blog/articles/data-engineering-agent-skills/}\n}",
+        "plain": "Sainath Reddy, \"I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet\", DataEngineer Hub, 2026. https://dataengineerhub.blog/articles/data-engineering-agent-skills/"
+      }
+    },
     {
       "slug": "data-stack-weekly-2-inventory-is-not-authority",
       "title": "Data Stack Weekly #2: Inventory Is Not Authority",

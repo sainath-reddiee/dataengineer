@@ -12,11 +12,11 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-27",
-  "totalPages": 4027,
-  "totalArticles": 315,
+  "totalPages": 4028,
+  "totalArticles": 316,
   "countsBySection": {
     "home": 1,
-    "articles": 316,
+    "articles": 317,
     "weekly": 1,
     "practice": 2084,
     "how-to": 440,
@@ -2225,6 +2225,13 @@
       "section": "articles",
       "title": "A dbt unit test for the join that kept every row and lost an identifier",
       "summary": "A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineering-agent-skills/",
+      "section": "articles",
+      "title": "I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet",
+      "summary": "60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.",
       "author": "Sainath Reddy"
     },
     {
