@@ -30,11 +30,11 @@
       },
       {
         "title": "IGNORE NULLS and conditional window aggregates in Snowflake",
-        "body": "Three Snowflake window details complete the reference. LAG, LEAD, FIRST_VALUE, and LAST_VALUE accept IGNORE NULLS (LAG(amount) IGNORE NULLS OVER (...)), which skips NULL values when looking for the neighbouring row — the forward-fill primitive for sparse series; the default RESPECT NULLS returns NULL whenever the neighbouring row's value is NULL. Snowflake frames are ROWS or RANGE only — the GROUPS peer-group frame and frame EXCLUDE that DuckDB and Postgres support are not available, so peer-group windows need a pre-aggregation to one row per ordering value first. Conditional window aggregates use IFF or CASE inside the aggregate — SUM(IFF(status = 'paid', amount, 0)) OVER (...) — because Snowflake does not support the FILTER (WHERE ...) clause that DuckDB and Postgres allow on windowed aggregates. Each construct has a dialect counterpart with different spelling, so porting window SQL means checking these three first."
+        "body": "Three Snowflake window details complete the reference. LAG, LEAD, FIRST_VALUE, and LAST_VALUE accept IGNORE NULLS (LAG(amount) IGNORE NULLS OVER (...)), which skips NULL values when looking for the neighbouring row \u2014 the forward-fill primitive for sparse series; the default RESPECT NULLS returns NULL whenever the neighbouring row's value is NULL. Snowflake frames are ROWS or RANGE only \u2014 the GROUPS peer-group frame and frame EXCLUDE that DuckDB and Postgres support are not available, so peer-group windows need a pre-aggregation to one row per ordering value first. Conditional window aggregates use IFF or CASE inside the aggregate \u2014 SUM(IFF(status = 'paid', amount, 0)) OVER (...) \u2014 because Snowflake does not support the FILTER (WHERE ...) clause that DuckDB and Postgres allow on windowed aggregates. Each construct has a dialect counterpart with different spelling, so porting window SQL means checking these three first."
       },
       {
         "title": "Window functions over grouped rows, and logical evaluation order",
-        "body": "Window functions evaluate after WHERE, GROUP BY, and HAVING, and QUALIFY filters after the windows themselves. Two consequences matter in practice. First, windows can operate over aggregate results in the same SELECT — RANK() OVER (ORDER BY SUM(revenue) DESC) ranks groups without a subquery — because grouping has already happened when the window runs. Second, a window result cannot be filtered in WHERE or referenced by another window in the same level; QUALIFY handles the filter, and staged CTEs handle window-on-window logic such as ranking a running total. Filtering rows before the window (in WHERE) versus after it (in QUALIFY) also changes the answer, not just the cost: a WHERE filter removes rows from partitions entirely, while QUALIFY keeps them in the calculation and hides them from the output."
+        "body": "Window functions evaluate after WHERE, GROUP BY, and HAVING, and QUALIFY filters after the windows themselves. Two consequences matter in practice. First, windows can operate over aggregate results in the same SELECT \u2014 RANK() OVER (ORDER BY SUM(revenue) DESC) ranks groups without a subquery \u2014 because grouping has already happened when the window runs. Second, a window result cannot be filtered in WHERE or referenced by another window in the same level; QUALIFY handles the filter, and staged CTEs handle window-on-window logic such as ranking a running total. Filtering rows before the window (in WHERE) versus after it (in QUALIFY) also changes the answer, not just the cost: a WHERE filter removes rows from partitions entirely, while QUALIFY keeps them in the calculation and hides them from the output."
       }
     ],
     "codeExamples": [
@@ -75,7 +75,7 @@
       "Using LAST_VALUE without an explicit frame and receiving the current row's value instead of the partition's last value.",
       "Assuming the default frame is row-by-row; with ORDER BY it is RANGE-based and includes all peers sharing the sort value.",
       "Partitioning by a high-cardinality key plus ordering by an unclustered column, forcing a large sort that spills on big tables.",
-      "Assuming named WINDOW, FILTER, or EXCLUDE port into Snowflake. Snowflake supports none of the three (BigQuery/DuckDB/Postgres support named WINDOW; DuckDB/Postgres support FILTER and EXCLUDE) — repeat the OVER clause, use IFF inside aggregates, and restate leave-one-out logic explicitly.",
+      "Assuming named WINDOW, FILTER, or EXCLUDE port into Snowflake. Snowflake supports none of the three (BigQuery/DuckDB/Postgres support named WINDOW; DuckDB/Postgres support FILTER and EXCLUDE) \u2014 repeat the OVER clause, use IFF inside aggregates, and restate leave-one-out logic explicitly.",
       "Filtering in WHERE when the intent was QUALIFY, or the reverse. WHERE removes rows from the partition before windows compute; QUALIFY computes over all rows and filters the output. Running totals and ranks differ between the two."
     ],
     "faqs": [
@@ -89,11 +89,11 @@
       },
       {
         "question": "Can several window functions share one OVER clause in Snowflake?",
-        "answer": "No — Snowflake does not support the named WINDOW clause that BigQuery, DuckDB, and Postgres provide, so each function repeats its OVER specification. Identical PARTITION BY and ORDER BY specifications are still recognised by the optimiser and sorted once in most plans; the repetition is a readability cost, not usually a performance one."
+        "answer": "No \u2014 Snowflake does not support the named WINDOW clause that BigQuery, DuckDB, and Postgres provide, so each function repeats its OVER specification. Identical PARTITION BY and ORDER BY specifications are still recognised by the optimiser and sorted once in most plans; the repetition is a readability cost, not usually a performance one."
       },
       {
         "question": "Why does a running total jump by more than one row's amount?",
-        "answer": "Duplicate ORDER BY values are peers under the default RANGE frame, so every peer row shows the total including all peers — amounts 10 and 20 on one timestamp both read 30. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, plus a unique tiebreaker, produces strict row-by-row accumulation."
+        "answer": "Duplicate ORDER BY values are peers under the default RANGE frame, so every peer row shows the total including all peers \u2014 amounts 10 and 20 on one timestamp both read 30. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, plus a unique tiebreaker, produces strict row-by-row accumulation."
       },
       {
         "question": "Is NTILE stable when values tie at a bucket boundary?",
@@ -533,7 +533,7 @@
     "platform": "bigquery",
     "category": "reference",
     "shortAnswer": "BigQuery treats ARRAY and STRUCT as first-class column types. UNNEST expands an array into rows, ARRAY_AGG collects rows back into an array with optional ordering and limits, and STRUCT packs related fields into one column. Repeated fields in nested schemas are arrays under the hood, so UNNEST is the daily tool for event and line-item data.",
-    "intro": "Nested and repeated fields let a table store an order with its line items in one row, avoiding joins for the common access path. The cost is query complexity: filtering inside an array needs UNNEST with a correlated subquery or EXISTS pattern, and aggregating at the wrong grain multiplies measures. Grain discipline — one row per order versus one row per item — decides correctness in every query touching repeated fields.\n\nARRAY_AGG with ORDER BY and LIMIT builds top-N lists per group, a pattern behind 'latest three events per user' features. STRUCT comparisons and STRUCT literals with named fields keep composite values readable, and SELECT AS STRUCT / SELECT AS VALUE control result shape for downstream consumers.",
+    "intro": "Nested and repeated fields let a table store an order with its line items in one row, avoiding joins for the common access path. The cost is query complexity: filtering inside an array needs UNNEST with a correlated subquery or EXISTS pattern, and aggregating at the wrong grain multiplies measures. Grain discipline \u2014 one row per order versus one row per item \u2014 decides correctness in every query touching repeated fields.\n\nARRAY_AGG with ORDER BY and LIMIT builds top-N lists per group, a pattern behind 'latest three events per user' features. STRUCT comparisons and STRUCT literals with named fields keep composite values readable, and SELECT AS STRUCT / SELECT AS VALUE control result shape for downstream consumers.",
     "steps": [
       {
         "title": "UNNEST and ordinality",
@@ -787,11 +787,11 @@
     "platform": "snowflake",
     "category": "reference",
     "shortAnswer": "Snowflake date arithmetic centres on DATEADD and DATEDIFF with a date part argument, DATE_TRUNC for grain bucketing, and CONVERT_TIMEZONE for zone conversion between TIMESTAMP_NTZ, TIMESTAMP_LTZ and TIMESTAMP_TZ values. CURRENT_DATE and CURRENT_TIMESTAMP follow the session time zone, which is a parameter, not a fixed property of the account.",
-    "intro": "Three timestamp types cause most confusion. TIMESTAMP_NTZ stores a wall-clock reading with no zone. TIMESTAMP_LTZ stores an instant and displays it in the session zone. TIMESTAMP_TZ stores an instant plus an offset. Arithmetic and comparison behave differently across the types, and implicit conversion through the session zone can shift values by hours when a model mixes them carelessly.\n\nDate parts accept abbreviations and plurals interchangeably — month, months, mon — and week handling depends on WEEK_START and WEEK_OF_YEAR_POLICY session parameters. Reporting code that must match ISO weeks sets those parameters explicitly or uses the ISO-prefixed extract parts, rather than inheriting whatever a worksheet session happens to carry.",
+    "intro": "Three timestamp types cause most confusion. TIMESTAMP_NTZ stores a wall-clock reading with no zone. TIMESTAMP_LTZ stores an instant and displays it in the session zone. TIMESTAMP_TZ stores an instant plus an offset. Arithmetic and comparison behave differently across the types, and implicit conversion through the session zone can shift values by hours when a model mixes them carelessly.\n\nDate parts accept abbreviations and plurals interchangeably \u2014 month, months, mon \u2014 and week handling depends on WEEK_START and WEEK_OF_YEAR_POLICY session parameters. Reporting code that must match ISO weeks sets those parameters explicitly or uses the ISO-prefixed extract parts, rather than inheriting whatever a worksheet session happens to carry.",
     "steps": [
       {
         "title": "DATEADD and DATEADD-style arithmetic",
-        "body": "DATEADD(month, 1, d) and the alias DATE_ADD shift a value; TIMEADD handles time parts. Month addition clamps to month end, so 31 January plus one month gives the last day of February, and adding another month from there gives 28 or 29 March, not the 31st — chained month arithmetic drifts. Anchoring calculations to a fixed start date instead of chaining avoids the drift in billing schedules."
+        "body": "DATEADD(month, 1, d) and the alias DATE_ADD shift a value; TIMEADD handles time parts. Month addition clamps to month end, so 31 January plus one month gives the last day of February, and adding another month from there gives 28 or 29 March, not the 31st \u2014 chained month arithmetic drifts. Anchoring calculations to a fixed start date instead of chaining avoids the drift in billing schedules."
       },
       {
         "title": "DATEDIFF boundary semantics",
@@ -807,7 +807,7 @@
       },
       {
         "title": "Parsing, formatting and construction",
-        "body": "TO_DATE(text, 'DD/MM/YYYY'), TO_TIMESTAMP with format models, and TRY_TO_DATE / TRY_TO_TIMESTAMP for dirty input cover parsing; TO_CHAR renders with the same format elements. DATE_FROM_PARTS(y, m, d) and TIMESTAMP_FROM_PARTS build values from components, useful when year, month and day arrive as separate columns. Format elements are Snowflake-specific — YYYY, MM, DD, HH24, MI, SS — and differ from strftime patterns used by BigQuery and DuckDB."
+        "body": "TO_DATE(text, 'DD/MM/YYYY'), TO_TIMESTAMP with format models, and TRY_TO_DATE / TRY_TO_TIMESTAMP for dirty input cover parsing; TO_CHAR renders with the same format elements. DATE_FROM_PARTS(y, m, d) and TIMESTAMP_FROM_PARTS build values from components, useful when year, month and day arrive as separate columns. Format elements are Snowflake-specific \u2014 YYYY, MM, DD, HH24, MI, SS \u2014 and differ from strftime patterns used by BigQuery and DuckDB."
       },
       {
         "title": "Deterministic date logic",
@@ -1036,7 +1036,7 @@
     "platform": "duckdb",
     "category": "reference",
     "shortAnswer": "DuckDB date handling combines Postgres-style date_trunc and interval arithmetic with strftime/strptime formatting. Adding INTERVAL '7 days' shifts dates and timestamps, date_diff measures unit boundaries, and epoch functions convert between timestamps and Unix seconds. Time-zone-aware timestamptz values display in the session TimeZone setting.",
-    "intro": "Local file analytics frequently joins event timestamps against calendar grains, and DuckDB covers this without a calendar table: generate_series produces date spines, date_trunc buckets events, and interval arithmetic builds rolling windows. The main decision is timestamp versus timestamptz. Plain TIMESTAMP is a wall-clock reading; TIMESTAMPTZ stores an instant and renders per session zone, which changes displayed values when files move between machines.\n\nFormat patterns follow strftime conventions — %Y-%m-%d, %H:%M:%S — shared with BigQuery and Python. That portability helps when the same format string appears in ingestion code and SQL, unlike Snowflake format models which need translation.",
+    "intro": "Local file analytics frequently joins event timestamps against calendar grains, and DuckDB covers this without a calendar table: generate_series produces date spines, date_trunc buckets events, and interval arithmetic builds rolling windows. The main decision is timestamp versus timestamptz. Plain TIMESTAMP is a wall-clock reading; TIMESTAMPTZ stores an instant and renders per session zone, which changes displayed values when files move between machines.\n\nFormat patterns follow strftime conventions \u2014 %Y-%m-%d, %H:%M:%S \u2014 shared with BigQuery and Python. That portability helps when the same format string appears in ingestion code and SQL, unlike Snowflake format models which need translation.",
     "steps": [
       {
         "title": "Truncation and extraction",
@@ -1162,15 +1162,15 @@
     "platform": "snowflake",
     "category": "reference",
     "shortAnswer": "Snowflake aggregates go beyond SUM and COUNT: LISTAGG concatenates values into ordered strings, APPROX_COUNT_DISTINCT estimates cardinality with HyperLogLog, MEDIAN and MODE compute distribution centres, and SUM with CASE or IFF gives conditional totals in one pass. DISTINCT, FILTER-style conditional logic and WITHIN GROUP ordering shape most production aggregate queries.",
-    "intro": "Aggregation design decides both correctness and cost. Exact COUNT(DISTINCT) over high-cardinality keys is expensive; approximate variants trade a small error for large speed gains, acceptable for dashboards and unacceptable for billing. LISTAGG builds readable rollups but hits string length limits on wide groups, so truncation behaviour belongs in the design.\n\nConditional aggregation — SUM(IFF(status = 'paid', amount, 0)) — pivots categories into columns without joins, the backbone of finance summary models. Combined with GROUP BY rollup modifiers such as ROLLUP, CUBE and GROUPING SETS, one scan produces detail and subtotal rows together, with GROUPING() distinguishing subtotal rows from genuine NULL keys.",
+    "intro": "Aggregation design decides both correctness and cost. Exact COUNT(DISTINCT) over high-cardinality keys is expensive; approximate variants trade a small error for large speed gains, acceptable for dashboards and unacceptable for billing. LISTAGG builds readable rollups but hits string length limits on wide groups, so truncation behaviour belongs in the design.\n\nConditional aggregation \u2014 SUM(IFF(status = 'paid', amount, 0)) \u2014 pivots categories into columns without joins, the backbone of finance summary models. Combined with GROUP BY rollup modifiers such as ROLLUP, CUBE and GROUPING SETS, one scan produces detail and subtotal rows together, with GROUPING() distinguishing subtotal rows from genuine NULL keys.",
     "steps": [
       {
         "title": "LISTAGG for ordered concatenation",
-        "body": "LISTAGG(product_name, ', ') WITHIN GROUP (ORDER BY purchased_at) concatenates per group in a defined order; DISTINCT inside LISTAGG deduplicates values. The result is a string, so very wide groups can exceed length limits — capping with a row-number filter before aggregation, or aggregating a sample, keeps output bounded. LISTAGG suits tag lists and audit trails where a delimited summary is the deliverable."
+        "body": "LISTAGG(product_name, ', ') WITHIN GROUP (ORDER BY purchased_at) concatenates per group in a defined order; DISTINCT inside LISTAGG deduplicates values. The result is a string, so very wide groups can exceed length limits \u2014 capping with a row-number filter before aggregation, or aggregating a sample, keeps output bounded. LISTAGG suits tag lists and audit trails where a delimited summary is the deliverable."
       },
       {
         "title": "Approximate aggregates",
-        "body": "APPROX_COUNT_DISTINCT(user_id) estimates distinct counts with a few percent error at a fraction of exact cost. APPROX_PERCENTILE_CONT, APPROX_TOP_K and APPROXIMATE_COUNT_DISTINCT-style sketches (HLL functions) extend the pattern to percentiles and heavy hitters. Sketch state can be stored and merged across days with HLL_COMBINE, enabling rolling distinct counts without rescanning raw events — a structural advantage exact counts cannot offer."
+        "body": "APPROX_COUNT_DISTINCT(user_id) estimates distinct counts with a few percent error at a fraction of exact cost. APPROX_PERCENTILE_CONT, APPROX_TOP_K and APPROXIMATE_COUNT_DISTINCT-style sketches (HLL functions) extend the pattern to percentiles and heavy hitters. Sketch state can be stored and merged across days with HLL_COMBINE, enabling rolling distinct counts without rescanning raw events \u2014 a structural advantage exact counts cannot offer."
       },
       {
         "title": "Median, mode and percentile aggregates",
@@ -1294,7 +1294,7 @@
     "platform": "bigquery",
     "category": "reference",
     "shortAnswer": "BigQuery aggregates include COUNTIF for conditional counts, STRING_AGG for delimited rollups, ARRAY_AGG for collecting values into arrays, and APPROX_QUANTILES for distribution summaries. SUM, AVG and COUNT accept DISTINCT, and most aggregates support ORDER BY and LIMIT inside the call for top-N-per-group patterns.",
-    "intro": "Aggregation grain and null handling decide correctness. COUNT(*) counts rows, COUNT(column) skips NULLs, and COUNTIF(condition) counts only matches — three different answers to superficially similar questions. AVG ignores NULLs, so averaging a sparse measure silently changes the denominator; COALESCE to zero before averaging is a business decision, not a formatting choice.\n\nApproximate aggregates — APPROX_COUNT_DISTINCT, APPROX_QUANTILES, APPROX_TOP_COUNT — trade small error for speed on large scans. Exact versions remain available, and choosing between them per use case, dashboard versus finance, is part of model design rather than an afterthought.",
+    "intro": "Aggregation grain and null handling decide correctness. COUNT(*) counts rows, COUNT(column) skips NULLs, and COUNTIF(condition) counts only matches \u2014 three different answers to superficially similar questions. AVG ignores NULLs, so averaging a sparse measure silently changes the denominator; COALESCE to zero before averaging is a business decision, not a formatting choice.\n\nApproximate aggregates \u2014 APPROX_COUNT_DISTINCT, APPROX_QUANTILES, APPROX_TOP_COUNT \u2014 trade small error for speed on large scans. Exact versions remain available, and choosing between them per use case, dashboard versus finance, is part of model design rather than an afterthought.",
     "steps": [
       {
         "title": "Conditional counting and summing",
@@ -1425,7 +1425,7 @@
     "steps": [
       {
         "title": "arg_max, arg_min and first/last",
-        "body": "arg_max(name, score) returns the name attached to the maximum score per group; arg_min mirrors it. first(value ORDER BY ts) and last(value ORDER BY ts) read boundary values in a defined order — without ORDER BY their choice is arbitrary. These replace the row_number-filter pattern for latest-value-per-group questions in exploratory work."
+        "body": "arg_max(name, score) returns the name attached to the maximum score per group; arg_min mirrors it. first(value ORDER BY ts) and last(value ORDER BY ts) read boundary values in a defined order \u2014 without ORDER BY their choice is arbitrary. These replace the row_number-filter pattern for latest-value-per-group questions in exploratory work."
       },
       {
         "title": "Quantiles, median and mode",
@@ -1499,7 +1499,7 @@
       },
       {
         "question": "What does SUMMARIZE return in DuckDB?",
-        "answer": "Per-column statistics — count, null percentage, min, max, average, standard deviation and quartiles — for a table or query, giving a one-statement profile of unfamiliar data."
+        "answer": "Per-column statistics \u2014 count, null percentage, min, max, average, standard deviation and quartiles \u2014 for a table or query, giving a one-statement profile of unfamiliar data."
       },
       {
         "question": "How are several percentiles computed in one pass?",
@@ -1630,7 +1630,7 @@
       },
       {
         "question": "How are failed nodes selected for a retry run?",
-        "answer": "Result-based selection reads the previous run_results.json — for example selecting nodes with error status plus their downstream — so retries rebuild only what failed and what depends on it."
+        "answer": "Result-based selection reads the previous run_results.json \u2014 for example selecting nodes with error status plus their downstream \u2014 so retries rebuild only what failed and what depends on it."
       },
       {
         "question": "How does --fail-fast change a build?",
@@ -1678,7 +1678,7 @@
     "platform": "dbt",
     "category": "reference",
     "shortAnswer": "dbt run compiles and executes models in DAG order without running tests, seeds or snapshots. It remains useful for targeted model rebuilds, debugging a single model, and pipelines where testing happens in a separate controlled step. Selection flags, --full-refresh and --threads behave as they do under dbt build.",
-    "intro": "Run predates build and keeps a narrower contract: models only. That narrowness is occasionally the point — rebuilding one mart after a warehouse incident without re-running hundreds of tests, or iterating on a model locally where test execution would slow the loop. In scheduled production pipelines the missing test gate is a liability, because downstream models consume untested output until a later test step runs.\n\nCompilation happens before execution: dbt renders Jinja, resolves ref() and source() to relations, and writes compiled SQL under target/compiled. Reading that compiled output is the fastest way to debug macro expansion and incremental predicates, since the warehouse executes exactly that text. Scheduling systems invoke dbt run as one step among several, so exit codes and run_results.json become the contract between dbt and the orchestrator. Keeping that contract explicit — which failures retry, which alert, which block downstream publication — prevents silent partial delivery when a run fails partway through a long model chain during an unattended overnight window.",
+    "intro": "Run predates build and keeps a narrower contract: models only. That narrowness is occasionally the point \u2014 rebuilding one mart after a warehouse incident without re-running hundreds of tests, or iterating on a model locally where test execution would slow the loop. In scheduled production pipelines the missing test gate is a liability, because downstream models consume untested output until a later test step runs.\n\nCompilation happens before execution: dbt renders Jinja, resolves ref() and source() to relations, and writes compiled SQL under target/compiled. Reading that compiled output is the fastest way to debug macro expansion and incremental predicates, since the warehouse executes exactly that text. Scheduling systems invoke dbt run as one step among several, so exit codes and run_results.json become the contract between dbt and the orchestrator. Keeping that contract explicit \u2014 which failures retry, which alert, which block downstream publication \u2014 prevents silent partial delivery when a run fails partway through a long model chain during an unattended overnight window.",
     "steps": [
       {
         "title": "Scope of a run invocation",
@@ -1882,7 +1882,7 @@
       },
       {
         "question": "Which tests belong on staging versus mart models?",
-        "answer": "Staging tests assert source shape — keys, vocabularies, freshness-adjacent checks. Mart tests assert business integrity — uniqueness at grain, relationships, and reconciliation totals consumers rely on."
+        "answer": "Staging tests assert source shape \u2014 keys, vocabularies, freshness-adjacent checks. Mart tests assert business integrity \u2014 uniqueness at grain, relationships, and reconciliation totals consumers rely on."
       },
       {
         "question": "How are tests selected for one model and its children?",
@@ -1930,7 +1930,7 @@
     "platform": "dbt",
     "category": "reference",
     "shortAnswer": "dbt snapshot captures slowly changing dimension history: each run compares source rows against the snapshot table and closes out changed records with dbt_valid_to, inserting new versions with dbt_valid_from. Timestamp and check strategies decide how change is detected, and hard_deletes: invalidate (named invalidate_hard_deletes: true before dbt 1.9) controls rows that disappear from the source.",
-    "intro": "Snapshot tables preserve the state of a mutable source over time — customer tier, product price, account status — so historical reporting joins facts to the dimension version in effect at event time. dbt manages the bookkeeping columns: dbt_scd_id as a hash of key and validity start, dbt_updated_at, dbt_valid_from and dbt_valid_to, with current rows carrying a NULL valid_to.\n\nStrategy choice drives reliability. The timestamp strategy trusts an updated_at column and is efficient but misses changes that fail to bump the timestamp. The check strategy hashes selected columns and detects any difference, costing a fuller comparison. Hard deletes — rows vanishing from source — need explicit invalidation, otherwise deleted entities appear current forever.",
+    "intro": "Snapshot tables preserve the state of a mutable source over time \u2014 customer tier, product price, account status \u2014 so historical reporting joins facts to the dimension version in effect at event time. dbt manages the bookkeeping columns: dbt_scd_id as a hash of key and validity start, dbt_updated_at, dbt_valid_from and dbt_valid_to, with current rows carrying a NULL valid_to.\n\nStrategy choice drives reliability. The timestamp strategy trusts an updated_at column and is efficient but misses changes that fail to bump the timestamp. The check strategy hashes selected columns and detects any difference, costing a fuller comparison. Hard deletes \u2014 rows vanishing from source \u2014 need explicit invalidation, otherwise deleted entities appear current forever.",
     "steps": [
       {
         "title": "Timestamp strategy",
@@ -1946,7 +1946,7 @@
       },
       {
         "title": "unique_key and snapshot grain",
-        "body": "unique_key defines entity identity — a single column or a list for composite keys. Duplicate keys in the source break snapshot logic, producing ambiguous versioning; a unique test on the source key belongs upstream. Snapshot output grain is one row per entity version, and current-state queries filter dbt_valid_to IS NULL."
+        "body": "unique_key defines entity identity \u2014 a single column or a list for composite keys. Duplicate keys in the source break snapshot logic, producing ambiguous versioning; a unique test on the source key belongs upstream. Snapshot output grain is one row per entity version, and current-state queries filter dbt_valid_to IS NULL."
       },
       {
         "title": "Running and scheduling snapshots",
@@ -2055,8 +2055,8 @@
     "task": "dbt-seed",
     "platform": "dbt",
     "category": "reference",
-    "shortAnswer": "dbt seed loads CSV files from the seeds directory into warehouse tables, inferring column types unless overridden in configuration. Seeds suit small, slowly changing reference data — country codes, status mappings, holiday calendars — versioned alongside model code. --full-refresh drops and recreates seed tables; without it, existing tables are truncated and reloaded or appended per configuration.",
-    "intro": "Reference data maintained in spreadsheets tends to drift from the code that consumes it. Seeds put that data in the repository: reviewed in pull requests, deployed with models, and referenced through ref() so lineage shows which models depend on which mapping table. Size discipline matters — seeds are for hundreds or thousands of rows, not transactional extracts.\n\nType inference reads CSV values and guesses integers, floats, booleans and dates. Inference surprises are common: leading-zero codes become integers, mixed-format dates become strings. Explicit column_types configuration removes the guessing and makes seed schemas stable across environments. Seed tables also participate in documentation and lineage like models, so consumers discover mapping definitions, owners and grain without hunting through repository folders or asking which spreadsheet version produced a given report during an audit or a finance reconciliation exercise at quarter end.",
+    "shortAnswer": "dbt seed loads CSV files from the seeds directory into warehouse tables, inferring column types unless overridden in configuration. Seeds suit small, slowly changing reference data \u2014 country codes, status mappings, holiday calendars \u2014 versioned alongside model code. --full-refresh drops and recreates seed tables; without it, existing tables are truncated and reloaded or appended per configuration.",
+    "intro": "Reference data maintained in spreadsheets tends to drift from the code that consumes it. Seeds put that data in the repository: reviewed in pull requests, deployed with models, and referenced through ref() so lineage shows which models depend on which mapping table. Size discipline matters \u2014 seeds are for hundreds or thousands of rows, not transactional extracts.\n\nType inference reads CSV values and guesses integers, floats, booleans and dates. Inference surprises are common: leading-zero codes become integers, mixed-format dates become strings. Explicit column_types configuration removes the guessing and makes seed schemas stable across environments. Seed tables also participate in documentation and lineage like models, so consumers discover mapping definitions, owners and grain without hunting through repository folders or asking which spreadsheet version produced a given report during an audit or a finance reconciliation exercise at quarter end.",
     "steps": [
       {
         "title": "Seed file placement and naming",
@@ -2186,7 +2186,7 @@
     "platform": "dbt",
     "category": "reference",
     "shortAnswer": "dbt docs generate compiles the project and queries the warehouse for catalog metadata, producing manifest.json, catalog.json and a static documentation site. dbt docs serve hosts that site locally. Descriptions from YAML, column-level documentation, lineage graphs and test coverage all render from those artifacts, which also power state selection and external tooling.",
-    "intro": "Documentation generated from the project itself stays current in a way wiki pages do not: model descriptions, column definitions, sources, exposures and tests render from the same YAML that configures execution. The lineage DAG shows upstream and downstream dependencies, the fastest orientation tool for a new engineer tracing a metric to its sources.\n\nThe artifacts matter beyond the website. manifest.json records every node and its configuration, enabling state:modified selection in CI. catalog.json records warehouse columns and types. Publishing docs to static hosting from CI, with the manifest archived per production run, turns documentation and deployment state into one governed output. Column-level lineage in newer tooling builds on the same artifacts, tracing a mart column back through model SQL to source fields. That traceability answers impact questions — which dashboards break if a source column changes type — before the change ships, rather than after consumers report broken numbers.",
+    "intro": "Documentation generated from the project itself stays current in a way wiki pages do not: model descriptions, column definitions, sources, exposures and tests render from the same YAML that configures execution. The lineage DAG shows upstream and downstream dependencies, the fastest orientation tool for a new engineer tracing a metric to its sources.\n\nThe artifacts matter beyond the website. manifest.json records every node and its configuration, enabling state:modified selection in CI. catalog.json records warehouse columns and types. Publishing docs to static hosting from CI, with the manifest archived per production run, turns documentation and deployment state into one governed output. Column-level lineage in newer tooling builds on the same artifacts, tracing a mart column back through model SQL to source fields. That traceability answers impact questions \u2014 which dashboards break if a source column changes type \u2014 before the change ships, rather than after consumers report broken numbers.",
     "steps": [
       {
         "title": "docs generate and its artifacts",
@@ -2202,7 +2202,7 @@
       },
       {
         "title": "docs serve and static hosting",
-        "body": "dbt docs serve starts a local web server, default port 8080, for reviewing generated documentation. Production hosting publishes the static files — index.html plus JSON artifacts — to object storage or a static site host from CI. Access control follows the hosting layer; docs expose model SQL and column names, so public hosting suits open projects only."
+        "body": "dbt docs serve starts a local web server, default port 8080, for reviewing generated documentation. Production hosting publishes the static files \u2014 index.html plus JSON artifacts \u2014 to object storage or a static site host from CI. Access control follows the hosting layer; docs expose model SQL and column names, so public hosting suits open projects only."
       },
       {
         "title": "Manifest as deployment state",
@@ -2318,7 +2318,7 @@
     "platform": "dbt",
     "category": "reference",
     "shortAnswer": "dbt source freshness checks how recently each source table was loaded, comparing the maximum of a loaded_at_field timestamp against warn_after and error_after thresholds. Stale sources surface before models build on old data, and the check runs standalone or as a gate in orchestrated pipelines.",
-    "intro": "Model success says nothing about data recency: an incremental model happily processes zero new rows when an upstream load fails. Source freshness closes that gap by asserting recency at the boundary. Each source table declares a loaded_at_field — an ingestion timestamp column — and thresholds expressing the expected cadence, such as warn after 12 hours and error after 24 for a daily feed.\n\nThe command queries max(loaded_at_field) per selected source and reports pass, warn or error per table, writing results to sources.json. Schedulers treat error status as a pipeline gate: downstream builds wait or fail loudly instead of publishing stale numbers with fresh timestamps. Freshness thresholds also communicate expectations to upstream teams in enforceable form. A declared error_after window converts an informal service-level understanding into a monitored contract, giving both sides the same numbers during incident reviews and capacity planning discussions about ingestion reliability investment.",
+    "intro": "Model success says nothing about data recency: an incremental model happily processes zero new rows when an upstream load fails. Source freshness closes that gap by asserting recency at the boundary. Each source table declares a loaded_at_field \u2014 an ingestion timestamp column \u2014 and thresholds expressing the expected cadence, such as warn after 12 hours and error after 24 for a daily feed.\n\nThe command queries max(loaded_at_field) per selected source and reports pass, warn or error per table, writing results to sources.json. Schedulers treat error status as a pipeline gate: downstream builds wait or fail loudly instead of publishing stale numbers with fresh timestamps. Freshness thresholds also communicate expectations to upstream teams in enforceable form. A declared error_after window converts an informal service-level understanding into a monitored contract, giving both sides the same numbers during incident reviews and capacity planning discussions about ingestion reliability investment.",
     "steps": [
       {
         "title": "Declaring freshness in source YAML",
@@ -2326,7 +2326,7 @@
       },
       {
         "title": "loaded_at_field requirements",
-        "body": "The field must be a timestamp that advances with each load — an ingestion or _loaded_at column, not a business event date. Event dates lag legitimately for late-arriving data and would report false staleness. Where no load timestamp exists, a filter or derived expression can approximate one, at the cost of scan performance on large tables."
+        "body": "The field must be a timestamp that advances with each load \u2014 an ingestion or _loaded_at column, not a business event date. Event dates lag legitimately for late-arriving data and would report false staleness. Where no load timestamp exists, a filter or derived expression can approximate one, at the cost of scan performance on large tables."
       },
       {
         "title": "Thresholds matched to cadence",
@@ -2446,7 +2446,7 @@
     "platform": "dbt",
     "category": "reference",
     "shortAnswer": "dbt compile renders Jinja templates into executable SQL under target/compiled without running anything against the warehouse, apart from optional introspection. It validates project structure, macro expansion and ref resolution, and produces the manifest that docs, state selection and external tooling consume.",
-    "intro": "Compilation is the cheapest correctness gate in a dbt project: syntax errors in Jinja, missing refs, undefined macros and invalid config surface in seconds without warehouse spend. CI pipelines compile on every pull request before any build step, and developers read compiled SQL to verify exactly what a macro generated.\n\nThe manifest written during compilation describes every node, dependency and configuration value. Docs generation, state selection, deferral and third-party lineage tools all read it. Treating compile as a first-class step — with its artifacts archived — separates 'the project is well-formed' from 'the warehouse execution succeeded', two failure classes with different owners. Compilation speed matters on large projects: parsing caches, selective compilation and deferral keep the feedback loop short enough that developers compile before every push. A compile step slow enough to skip is a gate that exists on paper only, and broken refs then surface in scheduled builds instead of pull requests where fixes are cheapest. Treating compile latency as developer-experience infrastructure, measured and budgeted like build time, preserves the gate's value as projects grow past hundreds of models and macros.",
+    "intro": "Compilation is the cheapest correctness gate in a dbt project: syntax errors in Jinja, missing refs, undefined macros and invalid config surface in seconds without warehouse spend. CI pipelines compile on every pull request before any build step, and developers read compiled SQL to verify exactly what a macro generated.\n\nThe manifest written during compilation describes every node, dependency and configuration value. Docs generation, state selection, deferral and third-party lineage tools all read it. Treating compile as a first-class step \u2014 with its artifacts archived \u2014 separates 'the project is well-formed' from 'the warehouse execution succeeded', two failure classes with different owners. Compilation speed matters on large projects: parsing caches, selective compilation and deferral keep the feedback loop short enough that developers compile before every push. A compile step slow enough to skip is a gate that exists on paper only, and broken refs then surface in scheduled builds instead of pull requests where fixes are cheapest. Treating compile latency as developer-experience infrastructure, measured and budgeted like build time, preserves the gate's value as projects grow past hundreds of models and macros.",
     "steps": [
       {
         "title": "What compilation produces",
@@ -2458,7 +2458,7 @@
       },
       {
         "title": "Inline compilation for ad-hoc SQL",
-        "body": "dbt compile --inline \"select * from {{ ref('orders') }}\" renders a one-off query with project context — macros, refs and variables available — printing compiled SQL for execution in a worksheet. This bridges dbt logic and manual analysis without copy-pasting relation names that drift between environments."
+        "body": "dbt compile --inline \"select * from {{ ref('orders') }}\" renders a one-off query with project context \u2014 macros, refs and variables available \u2014 printing compiled SQL for execution in a worksheet. This bridges dbt logic and manual analysis without copy-pasting relation names that drift between environments."
       },
       {
         "title": "Compile as a CI gate",
@@ -2517,7 +2517,7 @@
       },
       {
         "question": "How does --inline help debugging?",
-        "answer": "It renders ad-hoc SQL with full project context — refs, macros, variables — for manual execution against the correct relations."
+        "answer": "It renders ad-hoc SQL with full project context \u2014 refs, macros, variables \u2014 for manual execution against the correct relations."
       },
       {
         "question": "Why compile in CI before building?",
@@ -2573,7 +2573,7 @@
     "platform": "airflow",
     "category": "reference",
     "shortAnswer": "The airflow dags command group inspects and controls DAGs from the terminal: list shows registered DAGs, trigger starts a manual run, pause and unpause control scheduling, test executes a DAG run locally without the scheduler, and list-import-errors surfaces parsing failures that keep DAGs out of the UI.",
-    "intro": "Command-line control matters during incidents and deployments, when clicking through the UI is slow and scripting is safer. The dags group operates against the metadata database and the DAG files on disk, so results reflect what the scheduler sees — provided the CLI runs in an environment with the same code and configuration as the scheduler.\n\nA recurring confusion separates parsing from execution. list-import-errors reports files that failed to parse, which explains missing DAGs. dags test runs tasks in-process for debugging, bypassing executor and scheduler behaviour, so success there does not prove production execution paths such as worker queues or pool limits.",
+    "intro": "Command-line control matters during incidents and deployments, when clicking through the UI is slow and scripting is safer. The dags group operates against the metadata database and the DAG files on disk, so results reflect what the scheduler sees \u2014 provided the CLI runs in an environment with the same code and configuration as the scheduler.\n\nA recurring confusion separates parsing from execution. list-import-errors reports files that failed to parse, which explains missing DAGs. dags test runs tasks in-process for debugging, bypassing executor and scheduler behaviour, so success there does not prove production execution paths such as worker queues or pool limits.",
     "steps": [
       {
         "title": "Listing DAGs and import errors",
@@ -2589,7 +2589,7 @@
       },
       {
         "title": "Testing DAGs locally",
-        "body": "airflow dags test <dag_id> <execution_date> executes tasks sequentially in the current process, ignoring dependencies on external systems only insofar as task code allows. It validates task logic and templating quickly. Executor-specific behaviour — queue routing, pool contention, worker resource limits — does not reproduce, so test success is a logic check, not a deployment guarantee."
+        "body": "airflow dags test <dag_id> <execution_date> executes tasks sequentially in the current process, ignoring dependencies on external systems only insofar as task code allows. It validates task logic and templating quickly. Executor-specific behaviour \u2014 queue routing, pool contention, worker resource limits \u2014 does not reproduce, so test success is a logic check, not a deployment guarantee."
       },
       {
         "title": "Showing DAG structure",
@@ -2699,7 +2699,7 @@
     "platform": "airflow",
     "category": "reference",
     "shortAnswer": "The airflow tasks command group works at task granularity: list enumerates tasks in a DAG, test runs one task instance locally, clear resets task state so tasks rerun, and failed-deps explains why a task is not running. These commands support incident recovery without clearing entire DAG runs.",
-    "intro": "Task-level control is where pipeline recovery happens. A single failed load task with healthy downstream logic needs clearing, not a full DAG rerun that reprocesses everything. The tasks group exposes that precision, including downstream and upstream expansion flags that mirror the UI's clear options in scriptable form.\n\nState semantics matter: clearing a task instance deletes its recorded state and, depending on flags, its downstream instances, making them eligible for scheduling again. Clearing is not the same as marking success — a distinction with data consequences, since marking success asserts output exists when it may not. Task-level commands also support deployment verification: listing tasks after a release confirms the graph matches expectations, and testing a changed task in isolation validates new operator arguments before the next scheduled run exercises them against production data under time pressure.",
+    "intro": "Task-level control is where pipeline recovery happens. A single failed load task with healthy downstream logic needs clearing, not a full DAG rerun that reprocesses everything. The tasks group exposes that precision, including downstream and upstream expansion flags that mirror the UI's clear options in scriptable form.\n\nState semantics matter: clearing a task instance deletes its recorded state and, depending on flags, its downstream instances, making them eligible for scheduling again. Clearing is not the same as marking success \u2014 a distinction with data consequences, since marking success asserts output exists when it may not. Task-level commands also support deployment verification: listing tasks after a release confirms the graph matches expectations, and testing a changed task in isolation validates new operator arguments before the next scheduled run exercises them against production data under time pressure.",
     "steps": [
       {
         "title": "Listing tasks and dependencies",
@@ -2719,7 +2719,7 @@
       },
       {
         "title": "State inspection",
-        "body": "airflow tasks state reports an instance's current state for a date. Scripts poll state after triggering recovery runs, and incident timelines use it to confirm exactly which instances failed, were cleared or were marked. State names — success, failed, upstream_failed, skipped, queued, running — map directly to scheduler decisions."
+        "body": "airflow tasks state reports an instance's current state for a date. Scripts poll state after triggering recovery runs, and incident timelines use it to confirm exactly which instances failed, were cleared or were marked. State names \u2014 success, failed, upstream_failed, skipped, queued, running \u2014 map directly to scheduler decisions."
       },
       {
         "title": "Clearing and downstream data",
@@ -2761,7 +2761,7 @@
       },
       {
         "question": "Does tasks test affect scheduling state?",
-        "answer": "No state is recorded for scheduling purposes, but the task's external side effects — writes, API calls — really happen."
+        "answer": "No state is recorded for scheduling purposes, but the task's external side effects \u2014 writes, API calls \u2014 really happen."
       },
       {
         "question": "How is a blocked task diagnosed?",
@@ -2828,7 +2828,7 @@
     "task": "airflow-connections-cli",
     "platform": "airflow",
     "category": "reference",
-    "shortAnswer": "The airflow connections command group manages connection definitions — host, login, schema, port and extras — stored in the metadata database or supplied through environment variables and secrets backends. list, add, delete, export, import and test cover the lifecycle, with test verifying reachability using the provider's hook logic.",
+    "shortAnswer": "The airflow connections command group manages connection definitions \u2014 host, login, schema, port and extras \u2014 stored in the metadata database or supplied through environment variables and secrets backends. list, add, delete, export, import and test cover the lifecycle, with test verifying reachability using the provider's hook logic.",
     "intro": "Connections separate credentials from DAG code: tasks reference a conn_id, and operators resolve host and secrets at runtime. The CLI is how those definitions are provisioned in deployments, audited during incidents, and rotated when credentials change. Environment-variable connections (AIRFLOW_CONN_<ID>) and secrets backends such as Vault or cloud secret managers override or supplement database-stored definitions, with a defined lookup order.\n\nSecurity discipline applies to every subcommand. Export writes credentials to a file; list output can include passwords depending on flags and version. Treating connection exports as secrets, and preferring secrets backends over database storage in production, keeps the convenience of CLI management without scattering credentials.",
     "steps": [
       {
@@ -3087,8 +3087,8 @@
     "task": "airflow-pools-cli",
     "platform": "airflow",
     "category": "reference",
-    "shortAnswer": "Airflow pools limit how many tasks run concurrently against a constrained resource — a warehouse, an API with rate limits, a legacy database. The airflow pools command group lists pools with slot usage, and set creates or resizes them. Tasks declare pool membership, and the scheduler queues instances beyond the slot count.",
-    "intro": "Concurrency control has layers: executor parallelism caps total tasks, DAG-level max_active_tasks caps per DAG, and pools cap across DAGs for shared resources. Pools solve the cross-DAG problem — five pipelines each politely running two warehouse loads still means ten concurrent loads. A pool named for the resource, sized to its real capacity, enforces the shared budget.\n\nPool slots are consumed while tasks run, including long-running sensors in poke mode, which is why reschedule-mode sensors matter for slot economy. Pool sizing is an operational decision revisited as warehouse capacity and API quotas change, and the CLI makes resizing a deployment-script action rather than a UI click. Pools also protect downstream systems during backfills, when historical reprocessing would otherwise flood a warehouse or API far beyond steady-state load. A dedicated backfill pool with modest slots lets reprocessing proceed without starving production pipelines sharing the same resource. Slot accounting is visible in the UI pool view as well, giving operators a live picture during peak windows.",
+    "shortAnswer": "Airflow pools limit how many tasks run concurrently against a constrained resource \u2014 a warehouse, an API with rate limits, a legacy database. The airflow pools command group lists pools with slot usage, and set creates or resizes them. Tasks declare pool membership, and the scheduler queues instances beyond the slot count.",
+    "intro": "Concurrency control has layers: executor parallelism caps total tasks, DAG-level max_active_tasks caps per DAG, and pools cap across DAGs for shared resources. Pools solve the cross-DAG problem \u2014 five pipelines each politely running two warehouse loads still means ten concurrent loads. A pool named for the resource, sized to its real capacity, enforces the shared budget.\n\nPool slots are consumed while tasks run, including long-running sensors in poke mode, which is why reschedule-mode sensors matter for slot economy. Pool sizing is an operational decision revisited as warehouse capacity and API quotas change, and the CLI makes resizing a deployment-script action rather than a UI click. Pools also protect downstream systems during backfills, when historical reprocessing would otherwise flood a warehouse or API far beyond steady-state load. A dedicated backfill pool with modest slots lets reprocessing proceed without starving production pipelines sharing the same resource. Slot accounting is visible in the UI pool view as well, giving operators a live picture during peak windows.",
     "steps": [
       {
         "title": "Listing pools and slot usage",
@@ -3096,7 +3096,7 @@
       },
       {
         "title": "Creating and resizing pools",
-        "body": "airflow pools set <name> <slots> <description> creates or updates a pool; delete removes one. Resizing takes effect for scheduling decisions without restarting DAGs, so capacity changes during incidents — shrinking a pool while a warehouse is degraded — are immediate. Descriptions document the resource and owner, preventing mystery pools."
+        "body": "airflow pools set <name> <slots> <description> creates or updates a pool; delete removes one. Resizing takes effect for scheduling decisions without restarting DAGs, so capacity changes during incidents \u2014 shrinking a pool while a warehouse is degraded \u2014 are immediate. Descriptions document the resource and owner, preventing mystery pools."
       },
       {
         "title": "Assigning tasks to pools",
@@ -3359,15 +3359,15 @@
     "platform": "snowflake",
     "category": "reference",
     "shortAnswer": "Snowflake charges compute in credits: a running virtual warehouse consumes credits per hour based on its size, billed per second after a minimum each time it starts or resumes. Storage bills separately by volume, and cloud services have their own credit consumption with an adjustment rule. Credit prices vary by edition, region and cloud, so current rates come from vendor pricing pages.",
-    "intro": "The credit model separates three meters. Warehouse compute is the dominant one for most workloads: each warehouse size consumes a fixed credits-per-hour rate while running, doubling with each size step. Storage charges for data volume held, including time-travel and fail-safe copies. Cloud services cover metadata operations, query optimisation and similar platform work, metered in credits with an adjustment when they stay below a proportion of warehouse compute.\n\nBecause credits convert to currency at a contracted rate, cost engineering works in credit terms first: fewer warehouse-hours, right-sized warehouses, and auto-suspend discipline. Dollar figures depend on edition (Standard, Enterprise, Business Critical), cloud provider and region, and negotiated contracts change them again — structural understanding transfers, quoted numbers expire.",
+    "intro": "The credit model separates three meters. Warehouse compute is the dominant one for most workloads: each warehouse size consumes a fixed credits-per-hour rate while running, doubling with each size step. Storage charges for data volume held, including time-travel and fail-safe copies. Cloud services cover metadata operations, query optimisation and similar platform work, metered in credits with an adjustment when they stay below a proportion of warehouse compute.\n\nBecause credits convert to currency at a contracted rate, cost engineering works in credit terms first: fewer warehouse-hours, right-sized warehouses, and auto-suspend discipline. Dollar figures depend on edition (Standard, Enterprise, Business Critical), cloud provider and region, and negotiated contracts change them again \u2014 structural understanding transfers, quoted numbers expire.",
     "steps": [
       {
         "title": "Warehouse credit consumption",
-        "body": "Each warehouse size burns credits at a fixed hourly rate while running — rate depends on warehouse generation: a Gen2 extra-small warehouse consumes 1.35 credits per hour on AWS and GCP and 1.25 credits per hour on Azure, doubling with each larger size up to 4X-Large, while a Gen1 extra-small consumes 1 credit per hour, also doubling per size step (Snowflake Service Consumption Table 1b). Billing is per second with a 60-second minimum whenever a warehouse starts or resumes, so rapid suspend-resume cycling wastes the minimum repeatedly. A warehouse running idle burns the same credits as one executing queries; auto-suspend is the control that stops the meter."
+        "body": "Each warehouse size burns credits at a fixed hourly rate while running \u2014 rate depends on warehouse generation: a Gen2 extra-small warehouse consumes 1.35 credits per hour on AWS and GCP and 1.25 credits per hour on Azure, doubling with each larger size up to 4X-Large, while a Gen1 extra-small consumes 1 credit per hour, also doubling per size step (Snowflake Service Consumption Table 1b). Billing is per second with a 60-second minimum whenever a warehouse starts or resumes, so rapid suspend-resume cycling wastes the minimum repeatedly. A warehouse running idle burns the same credits as one executing queries; auto-suspend is the control that stops the meter."
       },
       {
         "title": "Cloud services credits and the adjustment",
-        "body": "Cloud services — authentication, metadata, query parsing and optimisation, result caching management — consume credits separately. Snowflake applies a daily adjustment: cloud services credits are billed only for the portion exceeding ten percent of that day's warehouse compute credits. Workloads with many small queries against mostly-suspended warehouses can exceed the threshold, making the adjustment a real line item rather than a footnote."
+        "body": "Cloud services \u2014 authentication, metadata, query parsing and optimisation, result caching management \u2014 consume credits separately. Snowflake applies a daily adjustment: cloud services credits are billed only for the portion exceeding ten percent of that day's warehouse compute credits. Workloads with many small queries against mostly-suspended warehouses can exceed the threshold, making the adjustment a real line item rather than a footnote."
       },
       {
         "title": "Storage billing",
@@ -3481,11 +3481,11 @@
     "platform": "snowflake",
     "category": "reference",
     "shortAnswer": "Snowflake warehouse sizes double compute resources and credit rate at each step, from extra-small upward. Larger warehouses finish big queries faster but cost more per hour; multi-cluster warehouses add clusters for concurrency rather than single-query speed. Auto-suspend and auto-resume govern idle cost, and sizing decisions trade elapsed time against credits consumed.",
-    "intro": "Sizing is a throughput-versus-cost optimisation with a useful property: doubling size roughly halves runtime for compute-bound queries, leaving total credits similar, while memory-bound queries that spill to storage improve disproportionately when they fit in memory. The expensive mistakes are structural — oversized warehouses idling, undersized warehouses spilling, and concurrency queues mistaken for slow queries.\n\nMulti-cluster warehouses address a different axis: many simultaneous queries. Scaling policy decides how eagerly clusters start, and minimum/maximum cluster counts bound cost. Separating workloads onto dedicated warehouses — ingestion, transformation, BI — lets each size and suspend policy match its pattern instead of compromising on one shared configuration.",
+    "intro": "Sizing is a throughput-versus-cost optimisation with a useful property: doubling size roughly halves runtime for compute-bound queries, leaving total credits similar, while memory-bound queries that spill to storage improve disproportionately when they fit in memory. The expensive mistakes are structural \u2014 oversized warehouses idling, undersized warehouses spilling, and concurrency queues mistaken for slow queries.\n\nMulti-cluster warehouses address a different axis: many simultaneous queries. Scaling policy decides how eagerly clusters start, and minimum/maximum cluster counts bound cost. Separating workloads onto dedicated warehouses \u2014 ingestion, transformation, BI \u2014 lets each size and suspend policy match its pattern instead of compromising on one shared configuration.",
     "steps": [
       {
         "title": "Size steps and credit rates",
-        "body": "Each size step doubles nodes, memory and credits per hour, from a generation-dependent base: Gen2 extra-small consumes 1.35 credits per hour on AWS and GCP and 1.25 on Azure, Gen1 extra-small consumes 1, and the ladder doubles per step up to 4X-Large (Snowflake Service Consumption Table 1b). An extra-small suits light BI queries; transformation workloads scanning large tables need sizes where working sets fit memory. Because rate doubles with size, a query finishing in half the time costs about the same credits — the win is elapsed time and avoiding spill, not automatic savings."
+        "body": "Each size step doubles nodes, memory and credits per hour, from a generation-dependent base: Gen2 extra-small consumes 1.35 credits per hour on AWS and GCP and 1.25 on Azure, Gen1 extra-small consumes 1, and the ladder doubles per step up to 4X-Large (Snowflake Service Consumption Table 1b). An extra-small suits light BI queries; transformation workloads scanning large tables need sizes where working sets fit memory. Because rate doubles with size, a query finishing in half the time costs about the same credits \u2014 the win is elapsed time and avoiding spill, not automatic savings."
       },
       {
         "title": "Spilling as the sizing signal",
@@ -3501,7 +3501,7 @@
       },
       {
         "title": "Workload separation and resource monitors",
-        "body": "Dedicated warehouses per workload isolate sizing, scaling and cost attribution: ETL, BI and ad-hoc each get fitting configurations. Resource monitors cap credit consumption per warehouse or account over a period, with notify, suspend and suspend-immediate actions at thresholds — the guardrail that converts a runaway query or forgotten warehouse into an alert instead of an invoice surprise."
+        "body": "Dedicated warehouses per workload isolate sizing, scaling and cost attribution: ETL, BI and ad-hoc each get fitting configurations. Resource monitors cap credit consumption per warehouse or account over a period, with notify, suspend and suspend-immediate actions at thresholds \u2014 the guardrail that converts a runaway query or forgotten warehouse into an alert instead of an invoice surprise."
       },
       {
         "title": "Generation and type are separate axes",
@@ -3569,7 +3569,9 @@
     "relatedArticles": [
       "snowflake-warehouse-cache-explained",
       "snowflake-query-profile-spilling-exploding-joins",
-      "dbt-unit-testing-snowflake-credit-cost"
+      "dbt-unit-testing-snowflake-credit-cost",
+      "snowflake-warehouse-sizing-multi-cluster-concurrency",
+      "snowflake-cost-optimization-techniques-2026"
     ],
     "keywords": [
       "snowflake warehouse sizing",
@@ -3606,8 +3608,8 @@
     "task": "bigquery-pricing-model",
     "platform": "bigquery",
     "category": "reference",
-    "shortAnswer": "BigQuery offers two compute models: on-demand billing charges per byte processed by queries, while capacity pricing buys slots — units of computational capacity — through editions with reservations assigned to projects or folders. Storage bills separately in both models. Current rates vary by region and edition, so vendor pricing pages carry the numbers.",
-    "intro": "The choice is predictability versus elasticity. On-demand suits variable or modest workloads: cost follows bytes scanned, rewarding partitioning, clustering and column pruning. Capacity suits sustained heavy workloads: a slot commitment caps compute cost and guarantees throughput, at the risk of paying for idle capacity outside peak windows.\n\nEditions structure the capacity model. Standard, Enterprise and Enterprise Plus editions bundle slot pricing with feature sets — commitments, autoscaling behaviour, and capabilities such as advanced security or multi-region support differ by tier. Autoscaling slots expand and contract with demand within reservation limits, narrowing the idle-capacity penalty that fixed commitments once imposed.",
+    "shortAnswer": "BigQuery offers two compute models: on-demand billing charges per byte processed by queries, while capacity pricing buys slots \u2014 units of computational capacity \u2014 through editions with reservations assigned to projects or folders. Storage bills separately in both models. Current rates vary by region and edition, so vendor pricing pages carry the numbers.",
+    "intro": "The choice is predictability versus elasticity. On-demand suits variable or modest workloads: cost follows bytes scanned, rewarding partitioning, clustering and column pruning. Capacity suits sustained heavy workloads: a slot commitment caps compute cost and guarantees throughput, at the risk of paying for idle capacity outside peak windows.\n\nEditions structure the capacity model. Standard, Enterprise and Enterprise Plus editions bundle slot pricing with feature sets \u2014 commitments, autoscaling behaviour, and capabilities such as advanced security or multi-region support differ by tier. Autoscaling slots expand and contract with demand within reservation limits, narrowing the idle-capacity penalty that fixed commitments once imposed.",
     "steps": [
       {
         "title": "On-demand: bytes processed",
@@ -3615,7 +3617,7 @@
       },
       {
         "title": "Slots as capacity units",
-        "body": "A slot is a unit of computational capacity — roughly a virtual CPU with associated memory — consumed while queries run. Slot consumption depends on query complexity and data volume, not just bytes: joins, aggregations and shuffles burn slot-time. Capacity pricing buys slot capacity over time rather than per-byte processing, decoupling cost from scan volume."
+        "body": "A slot is a unit of computational capacity \u2014 roughly a virtual CPU with associated memory \u2014 consumed while queries run. Slot consumption depends on query complexity and data volume, not just bytes: joins, aggregations and shuffles burn slot-time. Capacity pricing buys slot capacity over time rather than per-byte processing, decoupling cost from scan volume."
       },
       {
         "title": "Editions, commitments and autoscaling",
@@ -3739,8 +3741,8 @@
     "task": "databricks-dbu",
     "platform": "databricks",
     "category": "reference",
-    "shortAnswer": "Databricks charges platform usage in DBUs — Databricks Units, a normalised measure of processing capability consumed per hour — with rates depending on workload type and compute configuration. Cloud infrastructure costs for the underlying virtual machines and storage bill separately from the cloud provider. Current DBU rates vary by cloud, region and tier, so vendor pricing pages carry the numbers.",
-    "intro": "Two bills compose total cost. Databricks charges DBUs for the platform layer: jobs compute, all-purpose compute, SQL warehouse compute and serverless variants each consume DBUs at different rates for equivalent hardware. The cloud provider charges for virtual machines, disks and networking underneath, except in serverless offerings where infrastructure folds into the Databricks bill structure.\n\nWorkload type is the main cost lever. Jobs compute, designed for scheduled pipelines, consumes DBUs at lower rates than all-purpose compute intended for interactive development. Photon, the vectorised execution engine, raises DBU consumption per hour while often reducing runtime enough to net out cheaper — a trade measured per workload, not assumed.",
+    "shortAnswer": "Databricks charges platform usage in DBUs \u2014 Databricks Units, a normalised measure of processing capability consumed per hour \u2014 with rates depending on workload type and compute configuration. Cloud infrastructure costs for the underlying virtual machines and storage bill separately from the cloud provider. Current DBU rates vary by cloud, region and tier, so vendor pricing pages carry the numbers.",
+    "intro": "Two bills compose total cost. Databricks charges DBUs for the platform layer: jobs compute, all-purpose compute, SQL warehouse compute and serverless variants each consume DBUs at different rates for equivalent hardware. The cloud provider charges for virtual machines, disks and networking underneath, except in serverless offerings where infrastructure folds into the Databricks bill structure.\n\nWorkload type is the main cost lever. Jobs compute, designed for scheduled pipelines, consumes DBUs at lower rates than all-purpose compute intended for interactive development. Photon, the vectorised execution engine, raises DBU consumption per hour while often reducing runtime enough to net out cheaper \u2014 a trade measured per workload, not assumed.",
     "steps": [
       {
         "title": "What a DBU measures",
@@ -3748,7 +3750,7 @@
       },
       {
         "title": "Workload types and rate differences",
-        "body": "Jobs compute for scheduled pipelines, all-purpose compute for interactive notebooks, SQL warehouses for BI queries, and serverless variants of each carry distinct DBU rates. Running scheduled pipelines on all-purpose clusters pays interactive rates for batch work — a common and avoidable premium. Delta Live Tables / Lakeflow pipelines and model serving have their own DBU structures."
+        "body": "Jobs compute for scheduled pipelines, all-purpose compute for interactive notebooks, SQL warehouses for BI queries, and serverless variants of each carry distinct DBU rates. Running scheduled pipelines on all-purpose clusters pays interactive rates for batch work \u2014 a common and avoidable premium. Delta Live Tables / Lakeflow pipelines and model serving have their own DBU structures."
       },
       {
         "title": "Photon economics",

@@ -121,7 +121,7 @@
       "snowflake-sql",
       "snowflake-best-practices"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-insufficient-privileges-error",
@@ -245,7 +245,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-no-active-warehouse-selected",
@@ -369,7 +369,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-statement-reached-statement-or-warehouse-timeout",
@@ -493,7 +493,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-numeric-value-out-of-range",
@@ -617,7 +617,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-string-too-long-and-would-be-truncated",
@@ -741,7 +741,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-duplicate-row-detected-during-dml",
@@ -865,7 +865,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-stream-is-stale",
@@ -962,7 +962,8 @@
     "relatedArticles": [
       "snowflake-streams-offset-how-they-work",
       "snowflake-dynamic-tables-vs-dbt-incremental-models",
-      "dbt-incremental-models-late-arriving-data-snowflake"
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "snowflake-streams-tasks-pipeline-guide"
     ],
     "keywords": [
       "snowflake stream is stale",
@@ -989,7 +990,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-task-failed-to-execute",
@@ -1113,7 +1114,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-copy-into-file-format-error",
@@ -1237,7 +1238,7 @@
       "file-formats-parquet-avro",
       "snowflake-best-practices"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-invalid-identifier-error",
@@ -1361,7 +1362,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-ambiguous-column-name-error",
@@ -1485,7 +1486,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-compilation-error-ref-not-found",
@@ -1609,7 +1610,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-relation-does-not-exist-error",
@@ -1733,7 +1734,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-test-failure-unique-and-not-null",
@@ -1857,7 +1858,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-snapshot-unique-key-error",
@@ -1981,7 +1982,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-incremental-unique-key-duplicate-error",
@@ -2105,12 +2106,12 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-package-dependency-error",
     "title": "dbt package dependency error: Cause and Fix",
-    "errorMessage": "Typical resolver wording (paraphrase): version error for a package — could not find a satisfactory version from the available options, or the installed dbt version is not supported by that package.",
+    "errorMessage": "Typical resolver wording (paraphrase): version error for a package \u2014 could not find a satisfactory version from the available options, or the installed dbt version is not supported by that package.",
     "platform": "dbt",
     "category": "errors",
     "shortAnswer": "packages.yml pins versions that conflict with each other or with the installed dbt Core version, so dbt deps cannot resolve a satisfactory set. Read the resolver output to see which package and versions conflict, align package releases with dbt Core, pin exact versions, run dbt deps, and commit package-lock.yml so every environment resolves identically.",
@@ -2229,7 +2230,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-broken-dag-import-error",
@@ -2353,7 +2354,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-connection-not-found-error",
@@ -2477,7 +2478,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-xcom-error-value-too-large",
@@ -2601,7 +2602,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-scheduler-does-not-appear-to-be-running",
@@ -2725,7 +2726,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-quota-exceeded-error",
@@ -2973,7 +2974,7 @@
       "bigquery-for-data-engineers",
       "bigquery-ml"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-streaming-buffer-update-error",
@@ -3097,7 +3098,7 @@
       "apache-flink-streaming",
       "bigquery-for-data-engineers"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-outofmemoryerror-java-heap-space",
@@ -3221,7 +3222,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "delta-lake-schema-mismatch-error",
@@ -3345,7 +3346,7 @@
       "delta-lake",
       "delta-lake-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "delta-lake-concurrent-append-error",
@@ -3469,7 +3470,7 @@
       "delta-lake",
       "delta-lake-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "kafka-offset-out-of-range-error",
@@ -3593,7 +3594,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "kafka-max-poll-interval-exceeded-rebalance",
@@ -3717,7 +3718,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-division-by-zero-error",
@@ -3726,11 +3727,11 @@
     "platform": "Snowflake",
     "category": "errors",
     "shortAnswer": "Some denominator in the query evaluated to zero for at least one row, and Snowflake aborts the entire statement rather than returning NULL for that row. Guard the denominator with NULLIF or use DIV0 / DIV0NULL, then decide what a zero denominator means for the metric instead of silently hiding it.",
-    "intro": "I usually meet this error in a ratio that worked for months — conversion rate, cost per order, fill rate — right after a new segment, store or campaign appears with activity in the numerator and nothing in the denominator. My first move is not to sprinkle NULLIF everywhere. I reproduce the failing slice, count how many rows have a zero denominator, and ask whether zero means 'no exposure yet', 'data missing upstream', or a genuine business zero. The fix differs: the first deserves NULL, the second deserves a pipeline fix, and only the third might deserve a literal 0 in a dashboard. A worked check I run before changing anything: I rewrite the ratio query to return numerator, denominator and the guarded rate side by side for the failing slice, sorted by denominator ascending. Seeing the actual zeros, and whether their numerators are also zero, usually settles the NULL-versus-0 argument in one screen. Zero over zero is an empty group; something over zero is a data or definition problem, and those two rows should never be treated the same way in a published metric.",
+    "intro": "I usually meet this error in a ratio that worked for months \u2014 conversion rate, cost per order, fill rate \u2014 right after a new segment, store or campaign appears with activity in the numerator and nothing in the denominator. My first move is not to sprinkle NULLIF everywhere. I reproduce the failing slice, count how many rows have a zero denominator, and ask whether zero means 'no exposure yet', 'data missing upstream', or a genuine business zero. The fix differs: the first deserves NULL, the second deserves a pipeline fix, and only the third might deserve a literal 0 in a dashboard. A worked check I run before changing anything: I rewrite the ratio query to return numerator, denominator and the guarded rate side by side for the failing slice, sorted by denominator ascending. Seeing the actual zeros, and whether their numerators are also zero, usually settles the NULL-versus-0 argument in one screen. Zero over zero is an empty group; something over zero is a data or definition problem, and those two rows should never be treated the same way in a published metric.",
     "causes": [
       {
         "title": "A new group has a zero denominator",
-        "body": "Grouping is the usual trigger. The overall denominator is healthy, but one group — a newly launched region, a test campaign — has zero sessions or zero orders, so the per-group division fails even though the headline query looks fine."
+        "body": "Grouping is the usual trigger. The overall denominator is healthy, but one group \u2014 a newly launched region, a test campaign \u2014 has zero sessions or zero orders, so the per-group division fails even though the headline query looks fine."
       },
       {
         "title": "The denominator is a computed difference",
@@ -3799,7 +3800,7 @@
         "answer": "No. Plain division raises an error and cancels the statement. DIV0, DIV0NULL and NULLIF exist precisely because the default is strict."
       },
       {
-        "question": "DIV0 or NULLIF — which should I standardise on?",
+        "question": "DIV0 or NULLIF \u2014 which should I standardise on?",
         "answer": "Either works mechanically. NULLIF keeps the intent visible in standard SQL; DIV0NULL is shorter. What matters is choosing NULL versus 0 consistently per metric."
       },
       {
@@ -3841,7 +3842,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-no-current-database-error",
@@ -3915,7 +3916,7 @@
       "Give service users a default namespace and default warehouse.",
       "Test scheduled objects by executing them as the owning role in a fresh session.",
       "Treat 'works in my worksheet' as unproven until context matches production.",
-      "Include session context in pipeline run logs — database, schema, role, warehouse — so context failures are diagnosable from the log alone."
+      "Include session context in pipeline run logs \u2014 database, schema, role, warehouse \u2014 so context failures are diagnosable from the log alone."
     ],
     "faqs": [
       {
@@ -3965,7 +3966,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-syntax-error-unexpected-token",
@@ -3973,8 +3974,8 @@
     "errorMessage": "SQL compilation error: syntax error line 3 at position 14 unexpected 'FROM'.",
     "platform": "Snowflake",
     "category": "errors",
-    "shortAnswer": "Snowflake's parser hit a token it could not accept at that point, which almost always means the real mistake is just before the reported position — a missing comma, an unclosed parenthesis, a reserved word used as a name, or dialect SQL pasted from another engine. Read backwards from the position, not at it.",
-    "intro": "I have learned to distrust the token named in this message. Snowflake reports where parsing became impossible, and that is typically one token after the actual slip: a trailing comma before FROM, a CASE without END, a window function missing its OVER. The other recurring source in my work is translated SQL — TOP instead of LIMIT, square brackets from SQL Server, backticks from MySQL or BigQuery, a semicolon stranded inside a CTE. When the SQL is generated by dbt or a BI tool, I compile it and read the rendered text, because the template rarely shows the offending characters. One more habit that saves me regularly: I paste the statement into a formatter before reading it closely. Formatters fail at the same place parsers do, and the partially formatted output often shows the broken clause boundary visually — a select list that never ends, a bracket that swallows a join. It takes ten seconds and frequently beats squinting at raw SQL, especially when the statement arrived as one long line from a log file or an error email.",
+    "shortAnswer": "Snowflake's parser hit a token it could not accept at that point, which almost always means the real mistake is just before the reported position \u2014 a missing comma, an unclosed parenthesis, a reserved word used as a name, or dialect SQL pasted from another engine. Read backwards from the position, not at it.",
+    "intro": "I have learned to distrust the token named in this message. Snowflake reports where parsing became impossible, and that is typically one token after the actual slip: a trailing comma before FROM, a CASE without END, a window function missing its OVER. The other recurring source in my work is translated SQL \u2014 TOP instead of LIMIT, square brackets from SQL Server, backticks from MySQL or BigQuery, a semicolon stranded inside a CTE. When the SQL is generated by dbt or a BI tool, I compile it and read the rendered text, because the template rarely shows the offending characters. One more habit that saves me regularly: I paste the statement into a formatter before reading it closely. Formatters fail at the same place parsers do, and the partially formatted output often shows the broken clause boundary visually \u2014 a select list that never ends, a bracket that swallows a join. It takes ten seconds and frequently beats squinting at raw SQL, especially when the statement arrived as one long line from a log file or an error email.",
     "causes": [
       {
         "title": "Missing or trailing comma",
@@ -4004,7 +4005,7 @@
       },
       {
         "title": "Bisect the statement",
-        "body": "Comment out clauses from the bottom up — ORDER BY, then WHERE, then joins — until it parses. The clause whose removal fixes parsing contains the slip."
+        "body": "Comment out clauses from the bottom up \u2014 ORDER BY, then WHERE, then joins \u2014 until it parses. The clause whose removal fixes parsing contains the slip."
       },
       {
         "title": "Compile generated SQL before debugging it",
@@ -4024,7 +4025,7 @@
         "language": "sql",
         "title": "The classic trailing comma",
         "code": "-- fails: unexpected 'FROM'\nSELECT customer_id, order_total,\nFROM mart.fct_orders;\n\n-- fixed\nSELECT customer_id, order_total\nFROM mart.fct_orders;",
-        "explanation": "The parser wanted another column after the comma and met FROM instead — the named token is innocent."
+        "explanation": "The parser wanted another column after the comma and met FROM instead \u2014 the named token is innocent."
       },
       {
         "language": "bash",
@@ -4044,7 +4045,7 @@
     "faqs": [
       {
         "question": "Why does the error point at a token that looks correct?",
-        "answer": "Because parsing failed when that token arrived. The grammar expected something else — usually because of a comma, bracket or keyword just before it."
+        "answer": "Because parsing failed when that token arrived. The grammar expected something else \u2014 usually because of a comma, bracket or keyword just before it."
       },
       {
         "question": "How do I find the position in a long query?",
@@ -4089,16 +4090,16 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-object-already-exists-error",
-    "title": "Snowflake: Object Already Exists — and Why OR REPLACE Can Bite",
+    "title": "Snowflake: Object Already Exists \u2014 and Why OR REPLACE Can Bite",
     "errorMessage": "Object 'MY_TABLE' already exists.",
     "platform": "Snowflake",
     "category": "errors",
     "shortAnswer": "A CREATE statement tried to create something whose name is already taken in that schema. Decide whether you want to keep the existing object (CREATE ... IF NOT EXISTS), replace it (CREATE OR REPLACE, which drops and recreates), or whether the collision means a previous run left state you should inspect first.",
-    "intro": "On its own this error is harmless — it stopped you overwriting something. It becomes interesting in pipelines, where it usually means a job is not idempotent: a rerun, a backfill overlapping a scheduled run, or two tasks racing to create the same staging table. My instinct is to ask what the existing object contains before reaching for OR REPLACE, because in Snowflake replacing a table discards its data, its grants and its streams' offsets, and replacing a view can break dependents that referenced columns you just renamed. The cheap fix and the safe fix are often different here. There is a quieter variant worth knowing: the object exists but with a different type than you expect, because a view was created where a table was planned during an earlier experiment. SHOW with the object name across types, rather than SHOW TABLES alone, reveals the squatter. I have also seen temporary tables from a long-lived session shadow permanent names, making a CREATE fail in one session and succeed in another, which is a special kind of confusing until session scope is remembered.",
+    "intro": "On its own this error is harmless \u2014 it stopped you overwriting something. It becomes interesting in pipelines, where it usually means a job is not idempotent: a rerun, a backfill overlapping a scheduled run, or two tasks racing to create the same staging table. My instinct is to ask what the existing object contains before reaching for OR REPLACE, because in Snowflake replacing a table discards its data, its grants and its streams' offsets, and replacing a view can break dependents that referenced columns you just renamed. The cheap fix and the safe fix are often different here. There is a quieter variant worth knowing: the object exists but with a different type than you expect, because a view was created where a table was planned during an earlier experiment. SHOW with the object name across types, rather than SHOW TABLES alone, reveals the squatter. I have also seen temporary tables from a long-lived session shadow permanent names, making a CREATE fail in one session and succeed in another, which is a special kind of confusing until session scope is remembered.",
     "causes": [
       {
         "title": "Rerun of a non-idempotent job",
@@ -4168,7 +4169,7 @@
     "faqs": [
       {
         "question": "Does CREATE OR REPLACE keep the data?",
-        "answer": "For tables, no — it drops and recreates, so data, grants and stream offsets tied to the old table are lost unless you reload and regrant."
+        "answer": "For tables, no \u2014 it drops and recreates, so data, grants and stream offsets tied to the old table are lost unless you reload and regrant."
       },
       {
         "question": "Is IF NOT EXISTS the safe default?",
@@ -4213,7 +4214,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-date-not-recognized-error",
@@ -4222,7 +4223,7 @@
     "platform": "Snowflake",
     "category": "errors",
     "shortAnswer": "Snowflake could not parse the string as a date or timestamp under the session's format settings. The value is probably in a non-ISO layout, contains junk or an impossible calendar date, or the column mixes formats. Parse explicitly with TO_DATE / TO_TIMESTAMP and a format model, and use TRY_TO_DATE while cleaning the source.",
-    "intro": "Ambiguous dates are the ones I fear: 03/04/2026 parses happily as March 4 or April 3 depending on format settings, and no error warns you. The loud version of this error — value not recognized — is almost a favour. It tends to arrive when a CSV or JSON feed changes layout, when a European-format file lands in a pipeline built for ISO dates, or when a free-text column contains 'N/A' and empty strings among real dates. My first step is always to profile the distinct shapes in the column rather than guess one format and force everything through it. When the producer cannot change format quickly, I keep a small mapping of observed shapes to format models in the staging model, applied in order with TRY_TO_DATE and a COALESCE, plus a counter for rows matching none of them. That is a bridge, not a destination: every shape in the mapping is documented with the producer and date it appeared, so the day the contract is fixed, the mapping can be deleted rather than becoming permanent folklore nobody dares touch.",
+    "intro": "Ambiguous dates are the ones I fear: 03/04/2026 parses happily as March 4 or April 3 depending on format settings, and no error warns you. The loud version of this error \u2014 value not recognized \u2014 is almost a favour. It tends to arrive when a CSV or JSON feed changes layout, when a European-format file lands in a pipeline built for ISO dates, or when a free-text column contains 'N/A' and empty strings among real dates. My first step is always to profile the distinct shapes in the column rather than guess one format and force everything through it. When the producer cannot change format quickly, I keep a small mapping of observed shapes to format models in the staging model, applied in order with TRY_TO_DATE and a COALESCE, plus a counter for rows matching none of them. That is a bridge, not a destination: every shape in the mapping is documented with the producer and date it appeared, so the day the contract is fixed, the mapping can be deleted rather than becoming permanent folklore nobody dares touch.",
     "causes": [
       {
         "title": "Format differs from session settings",
@@ -4337,7 +4338,7 @@
       "snowflake-best-practices",
       "snowflake-cortex-ai-interview"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-invalid-argument-types-for-function",
@@ -4345,8 +4346,8 @@
     "errorMessage": "SQL compilation error: Invalid argument types for function 'TO_NUMBER': (VARCHAR(16777216))",
     "platform": "Snowflake",
     "category": "errors",
-    "shortAnswer": "The function exists, but not for the argument types you passed — often a VARCHAR where a number or date is required, or the wrong number of arguments. Cast explicitly to the expected type, check the overloads for that function, and make sure upstream columns have not silently become strings.",
-    "intro": "I see this most after a schema change nobody announced: a JSON flatten starts emitting strings, a CSV load infers everything as VARCHAR, and suddenly TO_NUMBER, DATEADD or a comparison that worked yesterday refuses to compile. Because it is a compilation error, no data was scanned and the warehouse is blameless. My check is boring and effective — DESCRIBE the input table or CTE and compare actual types against what the function accepts. Half the time the column I believed was numeric has been text since a source migration, and the real fix belongs in the staging model, not in casts sprinkled through every mart. A related trap: views hide type changes. A view defined when a column was numeric keeps compiling in editors, then fails at runtime after the base table is reloaded with strings, and the error points at the view's function call rather than the reload that caused it. When this error appears in code nobody edited, I check recent DDL and load history on the inputs before touching the expression, because unchanged code breaking is a schema-change announcement.",
+    "shortAnswer": "The function exists, but not for the argument types you passed \u2014 often a VARCHAR where a number or date is required, or the wrong number of arguments. Cast explicitly to the expected type, check the overloads for that function, and make sure upstream columns have not silently become strings.",
+    "intro": "I see this most after a schema change nobody announced: a JSON flatten starts emitting strings, a CSV load infers everything as VARCHAR, and suddenly TO_NUMBER, DATEADD or a comparison that worked yesterday refuses to compile. Because it is a compilation error, no data was scanned and the warehouse is blameless. My check is boring and effective \u2014 DESCRIBE the input table or CTE and compare actual types against what the function accepts. Half the time the column I believed was numeric has been text since a source migration, and the real fix belongs in the staging model, not in casts sprinkled through every mart. A related trap: views hide type changes. A view defined when a column was numeric keeps compiling in editors, then fails at runtime after the base table is reloaded with strings, and the error points at the view's function call rather than the reload that caused it. When this error appears in code nobody edited, I check recent DDL and load history on the inputs before touching the expression, because unchanged code breaking is a schema-change announcement.",
     "causes": [
       {
         "title": "Everything-is-VARCHAR staging",
@@ -4376,7 +4377,7 @@
       },
       {
         "title": "Cast once, at the boundary",
-        "body": "Type columns in the staging model — TRY_TO_NUMBER, TRY_TO_DATE with formats — so downstream SQL works with real types everywhere."
+        "body": "Type columns in the staging model \u2014 TRY_TO_NUMBER, TRY_TO_DATE with formats \u2014 so downstream SQL works with real types everywhere."
       },
       {
         "title": "Fix the argument order or count",
@@ -4420,7 +4421,7 @@
       },
       {
         "question": "Why did it break without my query changing?",
-        "answer": "An upstream column type changed — a reload inferred VARCHAR, or a flatten started emitting strings. DESCRIBE the inputs to confirm."
+        "answer": "An upstream column type changed \u2014 a reload inferred VARCHAR, or a flatten started emitting strings. DESCRIBE the inputs to confirm."
       },
       {
         "question": "Should I cast at every call site?",
@@ -4465,7 +4466,7 @@
       "aws-for-data-engineers",
       "azure-for-data-engineers"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-source-freshness-failure",
@@ -4589,7 +4590,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-macro-undefined-compilation-error",
@@ -4677,7 +4678,7 @@
       },
       {
         "question": "Can two macros share a name?",
-        "answer": "A project macro can override a package macro of the same name, which is a feature — and a source of confusion when the override is accidental."
+        "answer": "A project macro can override a package macro of the same name, which is a feature \u2014 and a source of confusion when the override is accidental."
       },
       {
         "question": "Is it ever a Jinja syntax problem instead?",
@@ -4714,7 +4715,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-profile-not-found-error",
@@ -4722,8 +4723,8 @@
     "errorMessage": "Runtime Error: Could not find profile named 'my_project'",
     "platform": "dbt",
     "category": "errors",
-    "shortAnswer": "dbt looked for a profile with that name in profiles.yml and did not find it — the file is missing, in another directory, the name differs from dbt_project.yml, or the environment variable pointing at it is unset. Align the profile name, location and target, especially between laptop, CI and production.",
-    "intro": "Profile errors are environment errors wearing a dbt costume. The project is usually fine; the machine running it cannot find credentials configuration where it expects. I have seen this when a new analyst clones the repo without the profiles.yml that was never committed (correctly), when CI sets DBT_PROFILES_DIR to a path that exists only in one job, and when dbt_project.yml renames the profile while everyone's local file keeps the old heading. My first checks are mechanical: which profiles.yml is dbt reading, what names does it contain, and what name does the project ask for. dbt debug answers most of that in one run. One more environment wrinkle: dbt looks for profiles.yml in the current directory before ~/.dbt in some setups, so a stray profiles.yml in a cloned repo — committed by accident, pointing at someone else's account — can shadow the correct one. When dbt debug shows a path you do not recognise, believe it. I have watched a team debug credentials for an hour while dbt was faithfully reading a file nobody remembered creating in the project root.",
+    "shortAnswer": "dbt looked for a profile with that name in profiles.yml and did not find it \u2014 the file is missing, in another directory, the name differs from dbt_project.yml, or the environment variable pointing at it is unset. Align the profile name, location and target, especially between laptop, CI and production.",
+    "intro": "Profile errors are environment errors wearing a dbt costume. The project is usually fine; the machine running it cannot find credentials configuration where it expects. I have seen this when a new analyst clones the repo without the profiles.yml that was never committed (correctly), when CI sets DBT_PROFILES_DIR to a path that exists only in one job, and when dbt_project.yml renames the profile while everyone's local file keeps the old heading. My first checks are mechanical: which profiles.yml is dbt reading, what names does it contain, and what name does the project ask for. dbt debug answers most of that in one run. One more environment wrinkle: dbt looks for profiles.yml in the current directory before ~/.dbt in some setups, so a stray profiles.yml in a cloned repo \u2014 committed by accident, pointing at someone else's account \u2014 can shadow the correct one. When dbt debug shows a path you do not recognise, believe it. I have watched a team debug credentials for an hour while dbt was faithfully reading a file nobody remembered creating in the project root.",
     "causes": [
       {
         "title": "profiles.yml missing on this machine",
@@ -4739,7 +4740,7 @@
       },
       {
         "title": "Target missing inside the profile",
-        "body": "The profile exists but the requested target — prod, ci — is not defined under outputs, which surfaces as a closely related runtime error."
+        "body": "The profile exists but the requested target \u2014 prod, ci \u2014 is not defined under outputs, which surfaces as a closely related runtime error."
       },
       {
         "title": "Stray profiles.yml shadowing the real one",
@@ -4838,7 +4839,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-duplicate-resource-name-error",
@@ -4847,7 +4848,7 @@
     "platform": "dbt",
     "category": "errors",
     "shortAnswer": "Two models (or a model and a seed, snapshot or test) share one name, and dbt requires resource names to be unique across the project because ref() resolves by name. Rename one resource and update its refs, or remove the accidental copy that usually caused this.",
-    "intro": "This one almost always has a mundane biography: a model copied to start a variant and never renamed, a file duplicated by a merge, or a seed named like the model that consumes it. Because ref() is name-based, dbt cannot guess which 'orders' you mean, so it refuses to parse at all. I search for both files first and read them — sometimes they are identical duplicates safe to delete, sometimes they diverged weeks ago and different downstream models depend on each behaviour. That distinction decides whether this is a two-minute rename or a careful untangling, and it is worth the five minutes before touching anything. A special case deserves mention: analyses, seeds and snapshots count as resources too, so a seed CSV named like a model collides even though nobody would ref() a seed by accident. The same goes for a model file left in a folder that dbt_project.yml still includes in model-paths after a restructure. When the duplicate's path looks like a place code goes to be forgotten, the fix is usually deleting the forgotten copy, not renaming the living model and breaking every ref that points at it.",
+    "intro": "This one almost always has a mundane biography: a model copied to start a variant and never renamed, a file duplicated by a merge, or a seed named like the model that consumes it. Because ref() is name-based, dbt cannot guess which 'orders' you mean, so it refuses to parse at all. I search for both files first and read them \u2014 sometimes they are identical duplicates safe to delete, sometimes they diverged weeks ago and different downstream models depend on each behaviour. That distinction decides whether this is a two-minute rename or a careful untangling, and it is worth the five minutes before touching anything. A special case deserves mention: analyses, seeds and snapshots count as resources too, so a seed CSV named like a model collides even though nobody would ref() a seed by accident. The same goes for a model file left in a folder that dbt_project.yml still includes in model-paths after a restructure. When the duplicate's path looks like a place code goes to be forgotten, the fix is usually deleting the forgotten copy, not renaming the living model and breaking every ref that points at it.",
     "causes": [
       {
         "title": "Copied model never renamed",
@@ -4885,7 +4886,7 @@
       },
       {
         "title": "Adopt a naming convention that prevents recurrence",
-        "body": "Prefixes by layer — stg_, int_, fct_, dim_ — make collisions unlikely and make ref() targets self-describing."
+        "body": "Prefixes by layer \u2014 stg_, int_, fct_, dim_ \u2014 make collisions unlikely and make ref() targets self-describing."
       },
       {
         "title": "Delete the forgotten copy, keep the living name",
@@ -4966,7 +4967,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-incremental-schema-change-fail",
@@ -4974,7 +4975,7 @@
     "errorMessage": "The source and target schemas on this incremental model are out of sync!",
     "platform": "dbt",
     "category": "errors",
-    "shortAnswer": "With on_schema_change='fail', dbt stopped because the model's query now produces different columns than the existing target table — a column was added, removed or retyped upstream. Decide whether the change is intended, then either sync the schema, append new columns, or full-refresh the model.",
+    "shortAnswer": "With on_schema_change='fail', dbt stopped because the model's query now produces different columns than the existing target table \u2014 a column was added, removed or retyped upstream. Decide whether the change is intended, then either sync the schema, append new columns, or full-refresh the model.",
     "intro": "I like this failure; it is dbt refusing to guess with my production table. It appears after an upstream source adds a column, a staging model renames one, or someone changes a cast. The dangerous response is a reflexive --full-refresh on a large fact table at peak hours, and the lazy response is switching to ignore, which silently drops the new column forever. My order of operations: diff the column lists, confirm the change is real and wanted, then pick the cheapest correct remedy. Small models get a full refresh; huge ones get a deliberate ALTER TABLE plus a config change, scheduled like the schema migration it is. Timing matters for the remedy. A schema change discovered by the nightly run, with dashboards due at nine, argues for append_new_columns or a targeted ALTER TABLE now and a considered full refresh later. The same change caught in a pull request argues for doing it properly immediately. I write the chosen remedy and its reason into the run log or pull request, because three months later somebody will ask why this table has a column nobody uses, and the answer should not require archaeology.",
     "causes": [
       {
@@ -4987,7 +4988,7 @@
       },
       {
         "title": "Type change from a new cast",
-        "body": "Changing a cast — string to number, timestamp precision — alters the column type and trips the same check."
+        "body": "Changing a cast \u2014 string to number, timestamp precision \u2014 alters the column type and trips the same check."
       },
       {
         "title": "Model edited without a migration plan",
@@ -5090,7 +5091,7 @@
       "dbt-best-practices",
       "dbt-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-dag-cycle-detected",
@@ -5098,7 +5099,7 @@
     "errorMessage": "AirflowDagCycleException: Cycle detected in DAG. Faulty task: task_b",
     "platform": "Airflow",
     "category": "errors",
-    "shortAnswer": "Your task dependencies form a loop, so no valid execution order exists and Airflow refuses to load the DAG. Find the edge that closes the circle — usually a set_downstream added in the wrong direction or a TaskGroup wiring mistake — and remove or reverse it.",
+    "shortAnswer": "Your task dependencies form a loop, so no valid execution order exists and Airflow refuses to load the DAG. Find the edge that closes the circle \u2014 usually a set_downstream added in the wrong direction or a TaskGroup wiring mistake \u2014 and remove or reverse it.",
     "intro": "Cycles sneak in when dependencies are declared in two places: the >> chain in one part of the file and a stray set_upstream near the bottom, added during a hurried edit. With TaskGroups it gets subtler, because wiring a group to a task inside itself, or two groups to each other in both directions, creates a loop nobody drew on purpose. My approach is to print the dependency graph rather than stare at the code: listing each task's downstream neighbours makes the loop visible as data. The faulty task named in the message is where Airflow noticed, not necessarily where the wrong edge lives, so I trace the full circle before deleting anything. TaskFlow decorators add their own version of this: passing a task's output into a function that also has an explicit dependency back to an earlier task can close a loop through data dependencies that are invisible in the >> chains. When the printed graph shows an edge nobody wrote as an operator, look for XCom argument passing creating it. The graph printout remains the ground truth either way, which is why I start there instead of reading the file top to bottom hoping to spot the loop by eye.",
     "causes": [
       {
@@ -5214,7 +5215,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-sensor-timeout",
@@ -5222,8 +5223,8 @@
     "errorMessage": "AirflowSensorTimeout: Snap. Time is OUT.",
     "platform": "Airflow",
     "category": "errors",
-    "shortAnswer": "A sensor poked for its full timeout without its condition becoming true — the file, partition or upstream DAG it waits for never arrived, or the sensor is checking the wrong place. Verify the awaited thing independently before extending the timeout, and prefer reschedule mode so waiting does not burn a worker slot.",
-    "intro": "Sensors fail in two families and I separate them immediately. In the first, the awaited data really is missing and the sensor did its job; extending the timeout just delays the alarm. In the second, the data is sitting right there and the sensor is looking at the wrong path, partition date or connection — a templated filepath that renders yesterday's date, a bucket prefix with a typo. The check that splits the families takes a minute: look for the awaited object yourself, with the exact rendered parameters from the task log. I also check the poke mode, because a sensor in poke mode holding a worker slot for six hours is its own incident. Deferrable sensors deserve a specific mention because they change the economics: the trigger runs in the triggerer process, so thousands of waits cost almost nothing, and timeouts become a data problem rather than a capacity problem. Where a deferrable version exists for what you are waiting on — S3 keys, external tasks, time deltas — prefer it. Where it does not, reschedule mode is the honest fallback, and poke mode should need a written justification for any wait longer than a few minutes.",
+    "shortAnswer": "A sensor poked for its full timeout without its condition becoming true \u2014 the file, partition or upstream DAG it waits for never arrived, or the sensor is checking the wrong place. Verify the awaited thing independently before extending the timeout, and prefer reschedule mode so waiting does not burn a worker slot.",
+    "intro": "Sensors fail in two families and I separate them immediately. In the first, the awaited data really is missing and the sensor did its job; extending the timeout just delays the alarm. In the second, the data is sitting right there and the sensor is looking at the wrong path, partition date or connection \u2014 a templated filepath that renders yesterday's date, a bucket prefix with a typo. The check that splits the families takes a minute: look for the awaited object yourself, with the exact rendered parameters from the task log. I also check the poke mode, because a sensor in poke mode holding a worker slot for six hours is its own incident. Deferrable sensors deserve a specific mention because they change the economics: the trigger runs in the triggerer process, so thousands of waits cost almost nothing, and timeouts become a data problem rather than a capacity problem. Where a deferrable version exists for what you are waiting on \u2014 S3 keys, external tasks, time deltas \u2014 prefer it. Where it does not, reschedule mode is the honest fallback, and poke mode should need a written justification for any wait longer than a few minutes.",
     "causes": [
       {
         "title": "Upstream data genuinely never arrived",
@@ -5338,7 +5339,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-variable-not-found",
@@ -5346,8 +5347,8 @@
     "errorMessage": "KeyError: 'Variable my_config does not exist'",
     "platform": "Airflow",
     "category": "errors",
-    "shortAnswer": "Variable.get() asked for a key that is not set in this environment, and no default was provided. Create the variable, fix the key name, or pass a default — and check whether the value belongs in a Variable at all, versus a connection, environment variable or secret backend.",
-    "intro": "Variables have a way of existing on the machine where the DAG was written and nowhere else. Someone sets one in the UI during development, the DAG quietly depends on it, and production — or a rebuilt dev environment — has never heard of it. When this fires I ask two questions. First, is the key name right, including case, because Variable keys are exact strings. Second, should this value be a Variable at all: credentials belong in connections or a secrets backend, environment-specific endpoints belong in deployment config, and only genuinely runtime-tunable settings earn a Variable. The answer usually fixes the incident and the design at the same time. There is also a performance angle people miss: Variable.get at parse time is a database query executed every time the scheduler parses the file, which is constantly. Beyond the failure mode, it slows parsing for every DAG in the deployment. Moving reads inside tasks is not just tidier; on a busy scheduler it is measurable. The same applies to connection lookups and any other database access at module level — DAG files should be cheap, deterministic descriptions of structure, nothing more.",
+    "shortAnswer": "Variable.get() asked for a key that is not set in this environment, and no default was provided. Create the variable, fix the key name, or pass a default \u2014 and check whether the value belongs in a Variable at all, versus a connection, environment variable or secret backend.",
+    "intro": "Variables have a way of existing on the machine where the DAG was written and nowhere else. Someone sets one in the UI during development, the DAG quietly depends on it, and production \u2014 or a rebuilt dev environment \u2014 has never heard of it. When this fires I ask two questions. First, is the key name right, including case, because Variable keys are exact strings. Second, should this value be a Variable at all: credentials belong in connections or a secrets backend, environment-specific endpoints belong in deployment config, and only genuinely runtime-tunable settings earn a Variable. The answer usually fixes the incident and the design at the same time. There is also a performance angle people miss: Variable.get at parse time is a database query executed every time the scheduler parses the file, which is constantly. Beyond the failure mode, it slows parsing for every DAG in the deployment. Moving reads inside tasks is not just tidier; on a busy scheduler it is measurable. The same applies to connection lookups and any other database access at module level \u2014 DAG files should be cheap, deterministic descriptions of structure, nothing more.",
     "causes": [
       {
         "title": "Variable set in one environment only",
@@ -5467,7 +5468,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-database-is-locked",
@@ -5475,7 +5476,7 @@
     "errorMessage": "sqlite3.OperationalError: database is locked",
     "platform": "Airflow",
     "category": "errors",
-    "shortAnswer": "Airflow's metadata database is SQLite and concurrent writers — scheduler, webserver, workers — are colliding on its single-writer lock. This is a deployment problem, not a DAG problem: move the metadata database to PostgreSQL or MySQL, and keep SQLite only for single-process local experiments.",
+    "shortAnswer": "Airflow's metadata database is SQLite and concurrent writers \u2014 scheduler, webserver, workers \u2014 are colliding on its single-writer lock. This is a deployment problem, not a DAG problem: move the metadata database to PostgreSQL or MySQL, and keep SQLite only for single-process local experiments.",
     "intro": "I have a soft spot for this error because it means someone got Airflow running, which is not nothing, and then success outgrew the tutorial setup. SQLite is fine for a laptop demo with SequentialExecutor. The moment a real scheduler, a webserver and parallel tasks share it, writes serialise, locks contend, and tasks fail with a message that looks like data corruption but is really architecture. My advice is unfashionable and short: do not tune around it. Stand up Postgres, point Airflow at it, run the migration, and keep the SQLite file as a souvenir. Every hour spent retrying locked writes is an hour not spent on the actual pipelines. Migrating is also the moment to fix adjacent demo-era settings: the Fernet key that was generated once and never backed up, connections stored with plaintext passwords, the webserver secret key left as a default. A metadata database move touches all of these anyway, and doing them together, with a backup of the SQLite file kept until the new setup has run a full schedule cycle, turns a forced migration into the deployment hardening it should have been from the start.",
     "causes": [
       {
@@ -5510,7 +5511,7 @@
       },
       {
         "title": "Keep SQLite only for throwaway local runs",
-        "body": "A single-process demo, a tutorial, a quick DAG syntax check — that is SQLite's whole job description in Airflow."
+        "body": "A single-process demo, a tutorial, a quick DAG syntax check \u2014 that is SQLite's whole job description in Airflow."
       },
       {
         "title": "Check for lock-holding sessions while migrating",
@@ -5596,7 +5597,7 @@
       "airflow-best-practices",
       "airflow-essentials"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-syntax-error-unexpected-keyword",
@@ -5604,7 +5605,7 @@
     "errorMessage": "Syntax error: Unexpected keyword FROM at [3:1]",
     "platform": "Google BigQuery",
     "category": "errors",
-    "shortAnswer": "BigQuery's parser rejected a keyword at the stated position, which usually means the previous clause is incomplete — a missing comma, an unclosed bracket, or legacy SQL habits in a standard SQL query. Read backwards from the position and confirm the query is running as GoogleSQL, not legacy SQL.",
+    "shortAnswer": "BigQuery's parser rejected a keyword at the stated position, which usually means the previous clause is incomplete \u2014 a missing comma, an unclosed bracket, or legacy SQL habits in a standard SQL query. Read backwards from the position and confirm the query is running as GoogleSQL, not legacy SQL.",
     "intro": "BigQuery helpfully gives line and column, and I have learned to treat that position as the scene, not the culprit. The classic case is a trailing comma in the select list making FROM unexpected. Close behind: table names with dashes that need backticks, reserved words used bare, and queries pasted from legacy SQL or another dialect where [project:dataset.table] bracket syntax or TOP behaves differently. When the SQL comes from a BI tool or dbt, I read the exact text BigQuery received from the job history rather than the template, because generated commas hide exactly where the parser trips. Generated SQL deserves its own warning: BI tools and dbt macros can emit a trailing comma only for certain parameter combinations, so the query parses in testing and fails for one dashboard filter. When the failing SQL is generated, reproduce with the exact parameters from the job history rather than your test values. The comma you cannot reproduce is usually conditional, and the condition is in the parameters you did not copy.",
     "causes": [
       {
@@ -5687,7 +5688,7 @@
         "answer": "In some list contexts it is lenient, but a trailing comma before FROM still fails. Do not rely on leniency you have not tested."
       },
       {
-        "question": "Legacy or standard SQL — how do I tell?",
+        "question": "Legacy or standard SQL \u2014 how do I tell?",
         "answer": "Query settings, a #legacySQL or #standardSQL prefix, and bracket table syntax are the tells. Standard SQL is the default for new work."
       },
       {
@@ -5725,7 +5726,7 @@
       "bigquery-for-data-engineers",
       "bigquery-ml"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-cannot-read-and-write-same-table",
@@ -5734,7 +5735,7 @@
     "platform": "Google BigQuery",
     "category": "errors",
     "shortAnswer": "A query tried to write its results into a table it also reads from, which BigQuery forbids for destination-table jobs to avoid reading a table while overwriting it. Write to a temporary or staging table first, then replace the target, or use a DML statement designed for in-place updates.",
-    "intro": "This error catches people doing something reasonable: rebuilding a table from itself — deduplicating it, applying a correction, repartitioning. In many databases CREATE OR REPLACE TABLE t AS SELECT ... FROM t works, so the refusal feels arbitrary until you think about BigQuery's job model: the destination is written as the query runs, and reading a table being overwritten would be undefined. My standard pattern is a staging table with a run-scoped name, validation queries against it, then a copy or CREATE OR REPLACE from staging into the target. The extra step buys a checkpoint where I can prove the new version is sane before it becomes the table everyone reads. Partitioned tables add a nuance: replacing one partition from itself is a common pattern people attempt with a destination table and a partition decorator, and it hits the same restriction. The stage-and-swap pattern adapts fine — stage the rebuilt partition, then copy it over the target partition — and it keeps the same validation checkpoint. Knowing the restriction is about the job's read/write sets, not about partitions, stops a lot of creative workarounds that fail identically.",
+    "intro": "This error catches people doing something reasonable: rebuilding a table from itself \u2014 deduplicating it, applying a correction, repartitioning. In many databases CREATE OR REPLACE TABLE t AS SELECT ... FROM t works, so the refusal feels arbitrary until you think about BigQuery's job model: the destination is written as the query runs, and reading a table being overwritten would be undefined. My standard pattern is a staging table with a run-scoped name, validation queries against it, then a copy or CREATE OR REPLACE from staging into the target. The extra step buys a checkpoint where I can prove the new version is sane before it becomes the table everyone reads. Partitioned tables add a nuance: replacing one partition from itself is a common pattern people attempt with a destination table and a partition decorator, and it hits the same restriction. The stage-and-swap pattern adapts fine \u2014 stage the rebuilt partition, then copy it over the target partition \u2014 and it keeps the same validation checkpoint. Knowing the restriction is about the job's read/write sets, not about partitions, stops a lot of creative workarounds that fail identically.",
     "causes": [
       {
         "title": "Self-rebuild with a destination table",
@@ -5849,7 +5850,7 @@
       "bigquery-for-data-engineers",
       "bigquery-ml"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-resources-exceeded-shuffle",
@@ -5857,8 +5858,8 @@
     "errorMessage": "Resources exceeded during query execution: Your project or organization has exceeded the maximum disk and memory limit available for shuffle operations.",
     "platform": "Google BigQuery",
     "category": "errors",
-    "shortAnswer": "The query's shuffle — the data movement behind joins, GROUP BY and DISTINCT — exceeded the memory and disk BigQuery allows a single query. Reduce what gets shuffled: filter earlier, prune columns, fix skewed join keys, and break mega-queries into staged steps with intermediate tables.",
-    "intro": "People hear 'resources exceeded' and reach for slots, but this particular message is about a single query's shuffle footprint, not your reservation. In my experience the culprit is usually a join on a skewed key — one merchant, one null bucket, one test account holding a third of the rows — or a SELECT * dragging wide string columns through a GROUP BY. The query plan in the console is where I start: it shows which stage shuffled how much, and the stage sizes tell me whether I have a skew problem, a width problem or simply a query trying to do five jobs at once. Staging intermediate results is unglamorous and almost always the answer. Approximate aggregation is an underused lever here: APPROX_COUNT_DISTINCT and HyperLogLog sketches replace exact distinct counts that force enormous shuffles, at a small, known error. For dashboards and monitoring, that trade is usually right; for billing, it is not, and saying which case you are in is part of the fix. Similarly, ARRAY_AGG over huge groups builds giant in-memory arrays per key — a shuffle problem wearing an aggregation costume — and usually signals the query wants a different grain.",
+    "shortAnswer": "The query's shuffle \u2014 the data movement behind joins, GROUP BY and DISTINCT \u2014 exceeded the memory and disk BigQuery allows a single query. Reduce what gets shuffled: filter earlier, prune columns, fix skewed join keys, and break mega-queries into staged steps with intermediate tables.",
+    "intro": "People hear 'resources exceeded' and reach for slots, but this particular message is about a single query's shuffle footprint, not your reservation. In my experience the culprit is usually a join on a skewed key \u2014 one merchant, one null bucket, one test account holding a third of the rows \u2014 or a SELECT * dragging wide string columns through a GROUP BY. The query plan in the console is where I start: it shows which stage shuffled how much, and the stage sizes tell me whether I have a skew problem, a width problem or simply a query trying to do five jobs at once. Staging intermediate results is unglamorous and almost always the answer. Approximate aggregation is an underused lever here: APPROX_COUNT_DISTINCT and HyperLogLog sketches replace exact distinct counts that force enormous shuffles, at a small, known error. For dashboards and monitoring, that trade is usually right; for billing, it is not, and saying which case you are in is part of the fix. Similarly, ARRAY_AGG over huge groups builds giant in-memory arrays per key \u2014 a shuffle problem wearing an aggregation costume \u2014 and usually signals the query wants a different grain.",
     "causes": [
       {
         "title": "Skewed join or grouping key",
@@ -5973,7 +5974,7 @@
       "bigquery-for-data-engineers",
       "bigquery-ml"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-bad-int64-value",
@@ -5981,8 +5982,8 @@
     "errorMessage": "Bad int64 value: 12.0",
     "platform": "Google BigQuery",
     "category": "errors",
-    "shortAnswer": "A string being cast to INT64 is not a valid integer literal — it has a decimal point, thousands separators, currency symbols, whitespace or plain text. Clean the value, cast through FLOAT64 or NUMERIC when decimals are real, or use SAFE_CAST and quarantine the rows that fail.",
-    "intro": "Bad int64 value is a data-contract error wearing a cast costume. The column was declared or assumed integer, but the source sends '12.0' from a spreadsheet, '1,234' with separators, or 'N/A' for missing. My first move is to look at the distinct failing shapes rather than the first failing row, because sources rarely send one kind of dirt. Then comes the modelling decision: if decimals are real, the column is not an integer and should be NUMERIC; if they are formatting artefacts, strip them in staging with the rule written down. SAFE_CAST everywhere without counting failures just converts the error into silent NULLs, which I consider a worse outcome. A subtler source: JSON numbers that exceed float precision arrive as strings from some producers to protect them, then fail integer casts for a different reason — they are valid integers, but larger than INT64 or formatted in scientific notation. BigQuery's NUMERIC and BIGNUMERIC types exist for exactly this territory. When the failing values are long digit strings, the question is not cleaning but type choice, and forcing them into INT64 would overflow even after perfect formatting.",
+    "shortAnswer": "A string being cast to INT64 is not a valid integer literal \u2014 it has a decimal point, thousands separators, currency symbols, whitespace or plain text. Clean the value, cast through FLOAT64 or NUMERIC when decimals are real, or use SAFE_CAST and quarantine the rows that fail.",
+    "intro": "Bad int64 value is a data-contract error wearing a cast costume. The column was declared or assumed integer, but the source sends '12.0' from a spreadsheet, '1,234' with separators, or 'N/A' for missing. My first move is to look at the distinct failing shapes rather than the first failing row, because sources rarely send one kind of dirt. Then comes the modelling decision: if decimals are real, the column is not an integer and should be NUMERIC; if they are formatting artefacts, strip them in staging with the rule written down. SAFE_CAST everywhere without counting failures just converts the error into silent NULLs, which I consider a worse outcome. A subtler source: JSON numbers that exceed float precision arrive as strings from some producers to protect them, then fail integer casts for a different reason \u2014 they are valid integers, but larger than INT64 or formatted in scientific notation. BigQuery's NUMERIC and BIGNUMERIC types exist for exactly this territory. When the failing values are long digit strings, the question is not cleaning but type choice, and forcing them into INT64 would overflow even after perfect formatting.",
     "causes": [
       {
         "title": "Decimal strings in an integer column",
@@ -6064,7 +6065,7 @@
       },
       {
         "question": "Should the source just send numbers?",
-        "answer": "Yes — a typed contract beats cleaning. Until then, staging rules with failure counts keep the dirt visible and bounded."
+        "answer": "Yes \u2014 a typed contract beats cleaning. Until then, staging rules with failure counts keep the dirt visible and bounded."
       },
       {
         "question": "What about empty strings?",
@@ -6101,7 +6102,7 @@
       "bigquery-for-data-engineers",
       "bigquery-ml"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-analysis-exception-cannot-resolve-column",
@@ -6109,8 +6110,8 @@
     "errorMessage": "org.apache.spark.sql.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column or function parameter with name `customer_id` cannot be resolved. Did you mean one of the following? [`cust_id`, `order_id`, `total`].",
     "platform": "Apache Spark",
     "category": "errors",
-    "shortAnswer": "Current Spark reports [UNRESOLVED_COLUMN.WITH_SUGGESTION] when its analyser cannot find the named column in the DataFrame's schema at that point in the plan — renamed upstream, dropped by an earlier select, qualified with the wrong table alias, or case-mismatched in a case-sensitive context. Print the schema right before the failing operation and compare names exactly.",
-    "intro": "This is Spark telling you the plan does not type-check, before any data moves. The suggestion list in current Spark versions (the 'given input columns' list in older, pre-3.4 messages) is the ground truth of what exists at that stage, and the wanted column is usually there under a slightly different name — cust_id instead of customer_id after a source rename, or customer_id_1 after a join duplicated it. The other classic is ambiguity's cousin: after joining two tables that share column names, an unqualified reference resolves to neither or the wrong one. My habit is to printSchema at the boundary where the DataFrame changes hands between functions, so the contract is visible instead of assumed. Catalog differences produce a variant of this in production only: a table registered in Unity Catalog or Hive metastore with different column names than the dev copy, because the DDL evolved in one environment and not the other. The job is correct against dev schema and unresolvable against prod. Comparing DESCRIBE output between environments, rather than rereading job code, finds it. Schema drift between environments is a deployment problem, and this error is often its first announcement.",
+    "shortAnswer": "Current Spark reports [UNRESOLVED_COLUMN.WITH_SUGGESTION] when its analyser cannot find the named column in the DataFrame's schema at that point in the plan \u2014 renamed upstream, dropped by an earlier select, qualified with the wrong table alias, or case-mismatched in a case-sensitive context. Print the schema right before the failing operation and compare names exactly.",
+    "intro": "This is Spark telling you the plan does not type-check, before any data moves. The suggestion list in current Spark versions (the 'given input columns' list in older, pre-3.4 messages) is the ground truth of what exists at that stage, and the wanted column is usually there under a slightly different name \u2014 cust_id instead of customer_id after a source rename, or customer_id_1 after a join duplicated it. The other classic is ambiguity's cousin: after joining two tables that share column names, an unqualified reference resolves to neither or the wrong one. My habit is to printSchema at the boundary where the DataFrame changes hands between functions, so the contract is visible instead of assumed. Catalog differences produce a variant of this in production only: a table registered in Unity Catalog or Hive metastore with different column names than the dev copy, because the DDL evolved in one environment and not the other. The job is correct against dev schema and unresolvable against prod. Comparing DESCRIBE output between environments, rather than rereading job code, finds it. Schema drift between environments is a deployment problem, and this error is often its first announcement.",
     "causes": [
       {
         "title": "Column renamed upstream",
@@ -6140,7 +6141,7 @@
       },
       {
         "title": "Rename at the boundary, once",
-        "body": "Standardise column names where data enters your job — withColumnRenamed or a select with aliases — so the rest of the code uses one vocabulary."
+        "body": "Standardise column names where data enters your job \u2014 withColumnRenamed or a select with aliases \u2014 so the rest of the code uses one vocabulary."
       },
       {
         "title": "Qualify columns after joins",
@@ -6226,7 +6227,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-executor-lost-container-killed-memory",
@@ -6235,7 +6236,7 @@
     "platform": "Apache Spark",
     "category": "errors",
     "shortAnswer": "An executor's container used more memory than YARN (or Kubernetes) allocated, so the cluster manager killed it. The usual causes are skewed partitions, oversized executor memory overhead from Python or native code, and caching more than fits. Fix the data distribution and memory settings together; retries alone will keep dying.",
-    "intro": "Executor-lost errors feel like infrastructure flakiness, and sometimes they are — a bad node, a preempted spot instance. But the 'exceeding memory limits' reason is specific: the container's total footprint, JVM heap plus overhead, crossed its allocation and the platform enforced it. In PySpark jobs I look first at memory overhead, because Python workers, pandas conversions and native libraries live outside the JVM heap that spark.executor.memory controls. Then I look for skew, because one partition holding half the data will kill whichever executor draws it, repeatedly, while the rest idle. Raising memory without checking skew just gives the skewed partition a bigger room to die in. Driver memory deserves a sentence too, because collect() and toPandas move the same problem to the driver, which then dies and takes the whole job with it rather than one executor. If executor losses correlate with a final collect step, the fix is to write results to storage instead of pulling them home. I treat any collect on production-sized data as a code-review finding, however convenient it was during development with a sampled dataset.",
+    "intro": "Executor-lost errors feel like infrastructure flakiness, and sometimes they are \u2014 a bad node, a preempted spot instance. But the 'exceeding memory limits' reason is specific: the container's total footprint, JVM heap plus overhead, crossed its allocation and the platform enforced it. In PySpark jobs I look first at memory overhead, because Python workers, pandas conversions and native libraries live outside the JVM heap that spark.executor.memory controls. Then I look for skew, because one partition holding half the data will kill whichever executor draws it, repeatedly, while the rest idle. Raising memory without checking skew just gives the skewed partition a bigger room to die in. Driver memory deserves a sentence too, because collect() and toPandas move the same problem to the driver, which then dies and takes the whole job with it rather than one executor. If executor losses correlate with a final collect step, the fix is to write results to storage instead of pulling them home. I treat any collect on production-sized data as a code-review finding, however convenient it was during development with a sampled dataset.",
     "causes": [
       {
         "title": "Skewed partition too large for one executor",
@@ -6354,7 +6355,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-fetch-failed-exception-shuffle",
@@ -6363,7 +6364,7 @@
     "platform": "Apache Spark",
     "category": "errors",
     "shortAnswer": "A task could not fetch shuffle blocks from another executor: that executor died, was preempted or decommissioned, its disk filled, or the network path broke. Spark retries the stage and recomputes missing shuffle output, but repeated fetch failures mean executors are being lost mid-job. Triage starts from the named executor's fate (OOM kill, preemption, disk, network policy), not from retry counts.",
-    "intro": "FetchFailedException is a symptom with an address. The shuffle service on some executor stopped answering, and the interesting question is what happened to that executor: OOM-killed, spot preemption, disk full from shuffle spill, or a node failure. The executor logs and cluster events for the named host come before any Spark config change, because each cause has a different remedy and none of them is 'more retries' beyond a point. On spot-heavy clusters some fetch failures are weather, and the right response is external shuffle service or decommissioning support so executor loss does not take shuffle data with it. On stable clusters, repeated fetch failures are an executor-health bug wearing a network costume. There is a configuration cousin worth checking: shuffle service ports blocked by security groups or network policies after a cluster change, so fetches fail between node groups while succeeding within them. The pattern — failures correlated with particular hosts or availability zones — is the tell. Infrastructure changes that 'only touched networking' have produced more fetch failures in my experience than any Spark setting, and the executor logs showing connection timeouts rather than refusals point that way.",
+    "intro": "FetchFailedException is a symptom with an address. The shuffle service on some executor stopped answering, and the interesting question is what happened to that executor: OOM-killed, spot preemption, disk full from shuffle spill, or a node failure. The executor logs and cluster events for the named host come before any Spark config change, because each cause has a different remedy and none of them is 'more retries' beyond a point. On spot-heavy clusters some fetch failures are weather, and the right response is external shuffle service or decommissioning support so executor loss does not take shuffle data with it. On stable clusters, repeated fetch failures are an executor-health bug wearing a network costume. There is a configuration cousin worth checking: shuffle service ports blocked by security groups or network policies after a cluster change, so fetches fail between node groups while succeeding within them. The pattern \u2014 failures correlated with particular hosts or availability zones \u2014 is the tell. Infrastructure changes that 'only touched networking' have produced more fetch failures in my experience than any Spark setting, and the executor logs showing connection timeouts rather than refusals point that way.",
     "causes": [
       {
         "title": "Executor died holding shuffle blocks",
@@ -6524,7 +6525,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "delta-merge-multiple-source-rows-matched",
@@ -6532,8 +6533,8 @@
     "errorMessage": "Cannot perform Merge as multiple source rows matched and attempted to modify the same target row in the Delta table",
     "platform": "Delta Lake / Databricks",
     "category": "errors",
-    "shortAnswer": "Your MERGE source contains duplicates on the join key, so two source rows both match one target row and Delta refuses to guess which wins. Deduplicate the source to one row per key — with an explicit rule for which duplicate survives — before merging.",
-    "intro": "I appreciate this error's honesty: the alternative is silently applying one of the duplicates and corrupting the target in a way nobody can reconstruct later. Duplicates arrive from upstream joins that fan out, from CDC feeds replaying a key twice in one batch, or from a source that was supposed to be a snapshot but contains history. The fix is never just DISTINCT, because the duplicate rows usually differ in some column and choosing arbitrarily is a data decision disguised as syntax. I pick the survivor with a stated rule — latest updated_at, highest sequence number — using a window function, and I count how many keys were duplicated so the upstream owner hears about it with numbers attached. Performance follows correctness here: a deduplicated source also merges faster, because Delta does not have to consider multiple candidate rows per target. And when duplicates are frequent, the count of duplicated keys per run is a data-quality metric worth charting — a sudden rise usually means an upstream join changed, and catching it at the merge step, with numbers, is far cheaper than discovering doubled revenue in a dashboard review a week later.",
+    "shortAnswer": "Your MERGE source contains duplicates on the join key, so two source rows both match one target row and Delta refuses to guess which wins. Deduplicate the source to one row per key \u2014 with an explicit rule for which duplicate survives \u2014 before merging.",
+    "intro": "I appreciate this error's honesty: the alternative is silently applying one of the duplicates and corrupting the target in a way nobody can reconstruct later. Duplicates arrive from upstream joins that fan out, from CDC feeds replaying a key twice in one batch, or from a source that was supposed to be a snapshot but contains history. The fix is never just DISTINCT, because the duplicate rows usually differ in some column and choosing arbitrarily is a data decision disguised as syntax. I pick the survivor with a stated rule \u2014 latest updated_at, highest sequence number \u2014 using a window function, and I count how many keys were duplicated so the upstream owner hears about it with numbers attached. Performance follows correctness here: a deduplicated source also merges faster, because Delta does not have to consider multiple candidate rows per target. And when duplicates are frequent, the count of duplicated keys per run is a data-quality metric worth charting \u2014 a sudden rise usually means an upstream join changed, and catching it at the merge step, with numbers, is far cheaper than discovering doubled revenue in a dashboard review a week later.",
     "causes": [
       {
         "title": "Source join fanned out",
@@ -6603,7 +6604,7 @@
     "faqs": [
       {
         "question": "Can I just add DISTINCT to the source?",
-        "answer": "Only if duplicates are fully identical. When they differ, DISTINCT keeps both and MERGE still fails — or worse, you pick a survivor by accident."
+        "answer": "Only if duplicates are fully identical. When they differ, DISTINCT keeps both and MERGE still fails \u2014 or worse, you pick a survivor by accident."
       },
       {
         "question": "Does this happen with UPDATE joins too?",
@@ -6648,7 +6649,7 @@
       "delta-lake",
       "delta-lake-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "delta-time-travel-version-not-available",
@@ -6656,8 +6657,8 @@
     "errorMessage": "Cannot time travel Delta table to version 42. Available versions: [0, 17]",
     "platform": "Delta Lake / Databricks",
     "category": "errors",
-    "shortAnswer": "The Delta version you asked for no longer exists — VACUUM removed old files beyond the retention period, or the version number is simply beyond the table's history. Check DESCRIBE HISTORY for what is actually available, and treat time travel as a short-term recovery tool, not an archive.",
-    "intro": "Time travel demos make it look like infinite undo, and then production VACUUM settings teach the real lesson: old versions live only as long as retention allows, because the files backing them are deleted to control storage cost. I have seen this error during incident recovery, which is the worst moment to learn your retention is seven days and the bad load was nine days ago. The other, kinder cause is asking for a version that never existed — a typo, or a version number copied from another table. DESCRIBE HISTORY separates the two instantly: it lists surviving versions and timestamps, and from there you know whether you are negotiating with retention or with a typo. Restore is the companion feature people reach for next: RESTORE TABLE TO VERSION AS OF rolls the table back in place, which is powerful and destructive in equal measure, because it makes the bad version the past rather than a branch you can inspect. I prefer cloning the old version to a side table, verifying it, and only then deciding whether restore, merge-back or selective repair is right. Undo should be inspected before it is committed, especially under incident pressure.",
+    "shortAnswer": "The Delta version you asked for no longer exists \u2014 VACUUM removed old files beyond the retention period, or the version number is simply beyond the table's history. Check DESCRIBE HISTORY for what is actually available, and treat time travel as a short-term recovery tool, not an archive.",
+    "intro": "Time travel demos make it look like infinite undo, and then production VACUUM settings teach the real lesson: old versions live only as long as retention allows, because the files backing them are deleted to control storage cost. I have seen this error during incident recovery, which is the worst moment to learn your retention is seven days and the bad load was nine days ago. The other, kinder cause is asking for a version that never existed \u2014 a typo, or a version number copied from another table. DESCRIBE HISTORY separates the two instantly: it lists surviving versions and timestamps, and from there you know whether you are negotiating with retention or with a typo. Restore is the companion feature people reach for next: RESTORE TABLE TO VERSION AS OF rolls the table back in place, which is powerful and destructive in equal measure, because it makes the bad version the past rather than a branch you can inspect. I prefer cloning the old version to a side table, verifying it, and only then deciding whether restore, merge-back or selective repair is right. Undo should be inspected before it is committed, especially under incident pressure.",
     "causes": [
       {
         "title": "VACUUM deleted files beyond retention",
@@ -6730,7 +6731,7 @@
         "answer": "No. It removes files no longer referenced by the current version, beyond retention. Current reads are unaffected; old versions are what disappear."
       },
       {
-        "question": "Version or timestamp — which is safer?",
+        "question": "Version or timestamp \u2014 which is safer?",
         "answer": "Version is exact. Timestamp resolves to the version active then, which can surprise around concurrent commits. For rollback, prefer version."
       },
       {
@@ -6739,7 +6740,7 @@
       },
       {
         "question": "How long should retention be?",
-        "answer": "Long enough to discover and diagnose a bad load — often two to four weeks for important tables — weighed against storage cost."
+        "answer": "Long enough to discover and diagnose a bad load \u2014 often two to four weeks for important tables \u2014 weighed against storage cost."
       },
       {
         "question": "Does OPTIMIZE affect time travel?",
@@ -6776,7 +6777,7 @@
       "delta-lake",
       "delta-lake-commands"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "databricks-unity-catalog-permission-denied",
@@ -6784,8 +6785,8 @@
     "errorMessage": "[INSUFFICIENT_PERMISSIONS] Insufficient privileges: User does not have permission SELECT on table 'main.mart.fct_orders'. SQLSTATE: 42501",
     "platform": "Databricks",
     "category": "errors",
-    "shortAnswer": "Unity Catalog checked the principal running the query and found no SELECT grant on that table — or no USE CATALOG / USE SCHEMA on its parents. Grant the full chain to the right group or service principal, and confirm the job runs as the identity you think it does.",
-    "intro": "Unity Catalog permission errors have a family resemblance to Snowflake's, with one extra wrinkle: the identity. Interactive notebooks run as you; jobs run as their owner or a service principal; SQL warehouses have their own run-as settings. I have chased this error while holding perfect grants personally, because the job's service principal had none. So my first question is always 'who is asking', answered from the job run details, and only then 'what are they missing'. The grant chain is catalog, schema, then table, and missing any level produces denial. Granting to groups rather than individuals keeps the next team member from re-living the same afternoon. External locations and storage credentials add one more layer for tables backed by cloud storage: a principal can hold SELECT on the table yet fail on the underlying files if the storage credential path is not granted for their use. The error then mentions the external location rather than the table. Reading which object the denial names — catalog, schema, table or location — tells you which layer to grant, and granting at the wrong layer is the most common reason the error survives a first fix attempt.",
+    "shortAnswer": "Unity Catalog checked the principal running the query and found no SELECT grant on that table \u2014 or no USE CATALOG / USE SCHEMA on its parents. Grant the full chain to the right group or service principal, and confirm the job runs as the identity you think it does.",
+    "intro": "Unity Catalog permission errors have a family resemblance to Snowflake's, with one extra wrinkle: the identity. Interactive notebooks run as you; jobs run as their owner or a service principal; SQL warehouses have their own run-as settings. I have chased this error while holding perfect grants personally, because the job's service principal had none. So my first question is always 'who is asking', answered from the job run details, and only then 'what are they missing'. The grant chain is catalog, schema, then table, and missing any level produces denial. Granting to groups rather than individuals keeps the next team member from re-living the same afternoon. External locations and storage credentials add one more layer for tables backed by cloud storage: a principal can hold SELECT on the table yet fail on the underlying files if the storage credential path is not granted for their use. The error then mentions the external location rather than the table. Reading which object the denial names \u2014 catalog, schema, table or location \u2014 tells you which layer to grant, and granting at the wrong layer is the most common reason the error survives a first fix attempt.",
     "causes": [
       {
         "title": "Missing grant on the table itself",
@@ -6827,7 +6828,7 @@
       },
       {
         "title": "Grant at the layer the error names",
-        "body": "Read the denied object precisely — catalog, schema, table or external location — and grant there. Wrong-layer grants are why this error often survives one fix."
+        "body": "Read the denied object precisely \u2014 catalog, schema, table or external location \u2014 and grant there. Wrong-layer grants are why this error often survives one fix."
       }
     ],
     "codeExamples": [
@@ -6908,7 +6909,7 @@
     "errorMessage": "org.apache.kafka.common.errors.RecordTooLargeException: The message is 2097152 bytes when serialized which is larger than 1048576",
     "platform": "Apache Kafka",
     "category": "errors",
-    "shortAnswer": "The serialized record exceeds the producer's max.request.size or the topic/broker max.message.bytes limit, so Kafka rejects it before it reaches a partition. Shrink the payload, split it, or store the large body elsewhere and send a reference — raising limits is possible but should be a deliberate, end-to-end decision.",
+    "shortAnswer": "The serialized record exceeds the producer's max.request.size or the topic/broker max.message.bytes limit, so Kafka rejects it before it reaches a partition. Shrink the payload, split it, or store the large body elsewhere and send a reference \u2014 raising limits is possible but should be a deliberate, end-to-end decision.",
     "intro": "Large-message errors arrive when a system that was sending events starts sending documents: a full order with line items becomes a full customer profile, a JSON payload gains an embedded file, a batch that should be many records becomes one. My first question is whether this payload belongs in Kafka at all. Kafka is happiest with small, uniform records; a two-megabyte message hurts replication, consumer fetch and retention for everyone sharing the topic. The pattern I reach for is claim-check: write the body to object storage, publish a small event with the reference and metadata. Raising max.message.bytes across producer, broker, topic and consumer is legitimate for genuinely large events, but it must be done at every hop or the failure just moves downstream. Retention and replication feel oversized messages too: a topic carrying two-megabyte records replicates slower, retains fewer days per gigabyte, and makes consumer rebalances heavier, so one producer's payload choice taxes every consumer of the topic. That shared-cost argument is usually what persuades teams to adopt claim-check when the purely technical argument stalls. Size discipline on a shared topic is a courtesy with measurable consequences, not an aesthetic preference.",
     "causes": [
       {
@@ -7028,7 +7029,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "kafka-unknown-topic-or-partition",
@@ -7036,8 +7037,8 @@
     "errorMessage": "org.apache.kafka.common.errors.UnknownTopicOrPartitionException: This server does not host this topic-partition.",
     "platform": "Apache Kafka",
     "category": "errors",
-    "shortAnswer": "The client asked for a topic or partition the broker does not know — the topic was never created, auto-creation is disabled, the name is wrong, or metadata is stale after a topic deletion or recreation. Verify the exact topic name and cluster, then create the topic deliberately with the right partitions and replication.",
-    "intro": "This error is usually configuration, not Kafka being Kafka. A producer pointed at the wrong environment, a topic name with a typo or wrong case, auto-create disabled in production (correctly) while the deployment forgot the topic-creation step. The subtler variant follows topic recreation: clients holding stale metadata ask about partitions from the old incarnation. My checks run in a fixed order — which cluster is this client actually connected to, does the topic exist there under that exact name, and who was supposed to create it. I resist enabling auto-creation to make the error vanish, because auto-created topics inherit default partitions and replication, which is how a production topic ends up with one partition and no redundancy. Authorisation can masquerade as absence: a client without DESCRIBE permission on a topic may receive errors that look like the topic does not exist, because Kafka does not confirm existence to unauthorised principals. When the topic clearly exists and the name is right, checking ACLs is the next step before recreating anything. Recreating a topic that already exists, under pressure, is how retention and partition settings get silently reset to defaults nobody chose.",
+    "shortAnswer": "The client asked for a topic or partition the broker does not know \u2014 the topic was never created, auto-creation is disabled, the name is wrong, or metadata is stale after a topic deletion or recreation. Verify the exact topic name and cluster, then create the topic deliberately with the right partitions and replication.",
+    "intro": "This error is usually configuration, not Kafka being Kafka. A producer pointed at the wrong environment, a topic name with a typo or wrong case, auto-create disabled in production (correctly) while the deployment forgot the topic-creation step. The subtler variant follows topic recreation: clients holding stale metadata ask about partitions from the old incarnation. My checks run in a fixed order \u2014 which cluster is this client actually connected to, does the topic exist there under that exact name, and who was supposed to create it. I resist enabling auto-creation to make the error vanish, because auto-created topics inherit default partitions and replication, which is how a production topic ends up with one partition and no redundancy. Authorisation can masquerade as absence: a client without DESCRIBE permission on a topic may receive errors that look like the topic does not exist, because Kafka does not confirm existence to unauthorised principals. When the topic clearly exists and the name is right, checking ACLs is the next step before recreating anything. Recreating a topic that already exists, under pressure, is how retention and partition settings get silently reset to defaults nobody chose.",
     "causes": [
       {
         "title": "Topic never created, auto-create off",
@@ -7112,7 +7113,7 @@
       },
       {
         "question": "Why did it work yesterday?",
-        "answer": "The topic existed then — deleted, recreated, or the client was pointed elsewhere. Check topic history and client configuration changes."
+        "answer": "The topic existed then \u2014 deleted, recreated, or the client was pointed elsewhere. Check topic history and client configuration changes."
       },
       {
         "question": "Can partition count be increased later?",
@@ -7157,7 +7158,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "kafka-deserialization-poison-pill",
@@ -7166,11 +7167,11 @@
     "platform": "Apache Kafka",
     "category": "errors",
     "shortAnswer": "One record on the topic cannot be deserialized (wrong schema, wrong format, corrupted bytes, or a schema ID the registry does not know) and the consumer dies on it repeatedly, blocking its partition. The durable fix is an error-handling deserializer or framework error handler that diverts the raw record, with topic, partition, offset, and error context, to a dead-letter topic, then fixing the producer and deciding explicitly whether the preserved record is replayed or skipped.",
-    "intro": "Poison pills are where streaming systems earn their keep. A single malformed record — a producer deployed with a new schema before consumers, a test message written as plain text into an Avro topic, truncated bytes from a buggy client — sits at an offset, and every consumer restart walks into it again. The partition stalls, lag grows, and the pressure to 'just skip it' rises. Skipping is sometimes right, but it must be a recorded decision with the record preserved somewhere, because that record is somebody's order. Error-handling deserializers that divert failures to a dead-letter topic turn an outage into a queue of inspectable evidence, and schema registry compatibility checks stop the next one at the producer. Ordering guarantees complicate skipping: on a keyed topic, dropping one record for a key while later records for the same key process normally can leave downstream state inconsistent in ways that surface days later. That is another argument for dead-lettering with full context and replaying in key order once fixed, rather than advancing the offset and forgetting. The offset is easy to move; the state it leaves behind is the actual decision, and it deserves to be made deliberately.",
+    "intro": "Poison pills are where streaming systems earn their keep. A single malformed record \u2014 a producer deployed with a new schema before consumers, a test message written as plain text into an Avro topic, truncated bytes from a buggy client \u2014 sits at an offset, and every consumer restart walks into it again. The partition stalls, lag grows, and the pressure to 'just skip it' rises. Skipping is sometimes right, but it must be a recorded decision with the record preserved somewhere, because that record is somebody's order. Error-handling deserializers that divert failures to a dead-letter topic turn an outage into a queue of inspectable evidence, and schema registry compatibility checks stop the next one at the producer. Ordering guarantees complicate skipping: on a keyed topic, dropping one record for a key while later records for the same key process normally can leave downstream state inconsistent in ways that surface days later. That is another argument for dead-lettering with full context and replaying in key order once fixed, rather than advancing the offset and forgetting. The offset is easy to move; the state it leaves behind is the actual decision, and it deserves to be made deliberately.",
     "causes": [
       {
         "title": "Producer schema changed incompatibly",
-        "body": "A field type changed or a required field vanished, and consumers on the old schema cannot read new records — or the reverse during rollback."
+        "body": "A field type changed or a required field vanished, and consumers on the old schema cannot read new records \u2014 or the reverse during rollback."
       },
       {
         "title": "Wrong format written to the topic",
@@ -7208,7 +7209,7 @@
       },
       {
         "title": "Fix the producer and schema process",
-        "body": "Compatibility checks in the registry, producer contract tests, and deployment order — consumers first for compatible changes — prevent recurrence."
+        "body": "Compatibility checks in the registry, producer contract tests, and deployment order \u2014 consumers first for compatible changes \u2014 prevent recurrence."
       },
       {
         "title": "Decide skip versus replay explicitly",
@@ -7284,7 +7285,7 @@
       },
       {
         "question": "What belongs in the dead-letter topic?",
-        "answer": "Raw bytes, original topic/partition/offset, error details and timestamps — enough to diagnose and replay without guessing."
+        "answer": "Raw bytes, original topic/partition/offset, error details and timestamps \u2014 enough to diagnose and replay without guessing."
       },
       {
         "question": "Is a tombstone record a poison pill?",
@@ -7332,7 +7333,7 @@
       "apache-flink-streaming",
       "apache-iceberg"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "python-pandas-cannot-convert-non-finite-to-integer",
@@ -7340,8 +7341,8 @@
     "errorMessage": "ValueError: Cannot convert non-finite values (NA or inf) to integer",
     "platform": "Python",
     "category": "errors",
-    "shortAnswer": "A pandas column containing NaN or infinity is being cast to a plain integer dtype, which has no way to represent missing values. Use the nullable Int64 dtype, fill or drop the missing values deliberately, or keep the column float — and find out why the missing values exist before choosing.",
-    "intro": "This error is pandas protecting you from a quiet lie. Float columns use NaN for missing; integer columns historically could not, so astype(int) on a column with gaps raises instead of inventing values. I meet it after merges that introduced NaNs for unmatched keys, after reading CSVs where an integer column had a few blanks and arrived as float, and in feature pipelines where infinity sneaks in from a division. The right fix depends on meaning: if missing is a real state, nullable Int64 keeps it honest; if missing means zero, fillna(0) says so explicitly; if missing means the row is broken, drop it and count what you dropped. The one thing I avoid is filling zeros by reflex, because a fabricated zero in a quantity column becomes a real decision downstream. Downstream, the dtype choice echoes: nullable Int64 writes to warehouses and Parquet with proper nulls, while float columns carrying NaN for missing integers write decimals that surprise consumers expecting whole numbers. Deciding the representation at the cast, rather than letting each export improvise, keeps the contract stable. I also check whether the column is really a quantity at all — identifiers that arrived numeric are often better as strings, where missingness and leading zeros both behave.",
+    "shortAnswer": "A pandas column containing NaN or infinity is being cast to a plain integer dtype, which has no way to represent missing values. Use the nullable Int64 dtype, fill or drop the missing values deliberately, or keep the column float \u2014 and find out why the missing values exist before choosing.",
+    "intro": "This error is pandas protecting you from a quiet lie. Float columns use NaN for missing; integer columns historically could not, so astype(int) on a column with gaps raises instead of inventing values. I meet it after merges that introduced NaNs for unmatched keys, after reading CSVs where an integer column had a few blanks and arrived as float, and in feature pipelines where infinity sneaks in from a division. The right fix depends on meaning: if missing is a real state, nullable Int64 keeps it honest; if missing means zero, fillna(0) says so explicitly; if missing means the row is broken, drop it and count what you dropped. The one thing I avoid is filling zeros by reflex, because a fabricated zero in a quantity column becomes a real decision downstream. Downstream, the dtype choice echoes: nullable Int64 writes to warehouses and Parquet with proper nulls, while float columns carrying NaN for missing integers write decimals that surprise consumers expecting whole numbers. Deciding the representation at the cast, rather than letting each export improvise, keeps the contract stable. I also check whether the column is really a quantity at all \u2014 identifiers that arrived numeric are often better as strings, where missingness and leading zeros both behave.",
     "causes": [
       {
         "title": "Merge introduced NaN for unmatched rows",
@@ -7414,12 +7415,12 @@
         "answer": "NaN is a float value, so any integer column gaining missing values is promoted to float64 on read or merge. The cast back is where it complains."
       },
       {
-        "question": "Int64 versus int64 — what is the difference?",
+        "question": "Int64 versus int64 \u2014 what is the difference?",
         "answer": "Int64 is pandas' nullable integer dtype supporting pd.NA. int64 is the NumPy dtype with no missing-value representation."
       },
       {
         "question": "Can I round and cast floats with decimals?",
-        "answer": "Yes, but rounding is a data decision. Do it explicitly, then handle NaN/inf, then cast — in that order, visibly."
+        "answer": "Yes, but rounding is a data decision. Do it explicitly, then handle NaN/inf, then cast \u2014 in that order, visibly."
       },
       {
         "question": "Does this affect writing to a warehouse?",
@@ -7460,7 +7461,7 @@
       "pandas-polars-for-data-engineers",
       "python-api-ingestion"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "python-unicodedecodeerror-utf8",
@@ -7468,8 +7469,8 @@
     "errorMessage": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 1042: invalid continuation byte",
     "platform": "Python",
     "category": "errors",
-    "shortAnswer": "The file is not UTF-8 — it is likely Latin-1 / Windows-1252 from a spreadsheet or legacy system, or it mixes encodings. Detect or agree the real encoding, decode with it explicitly, and convert to UTF-8 at ingestion so every downstream step can assume one encoding.",
-    "intro": "Encoding errors are archaeology: somewhere upstream, a system older than your pipeline wrote bytes in Latin-1, and a name with an accented character just proved it. Byte 0xe9 is é in Latin-1 and an invalid start in UTF-8, which is the whole story in miniature. My approach is to identify the encoding from evidence — file origin, a detection library on a sample, the producer's documentation if any — then decode explicitly and re-encode as UTF-8 at the boundary. What I never do is errors='ignore', which silently deletes characters from people's names, or latin-1 as a universal solvent without checking, because it decodes any byte sequence and can turn real UTF-8 into mojibake that passes every test until a customer reads their own name. Filenames and zip archives carry their own encoding traps: a CSV inside a zip created on Windows may have a cp437-encoded filename, and the content encoding is a separate question from the name. When a feed arrives as an archive, I check both. It is a small thing until an automated job fails on a file it cannot even list, with an error that mentions neither encoding nor the producer's spreadsheet habits that caused it.",
+    "shortAnswer": "The file is not UTF-8 \u2014 it is likely Latin-1 / Windows-1252 from a spreadsheet or legacy system, or it mixes encodings. Detect or agree the real encoding, decode with it explicitly, and convert to UTF-8 at ingestion so every downstream step can assume one encoding.",
+    "intro": "Encoding errors are archaeology: somewhere upstream, a system older than your pipeline wrote bytes in Latin-1, and a name with an accented character just proved it. Byte 0xe9 is \u00e9 in Latin-1 and an invalid start in UTF-8, which is the whole story in miniature. My approach is to identify the encoding from evidence \u2014 file origin, a detection library on a sample, the producer's documentation if any \u2014 then decode explicitly and re-encode as UTF-8 at the boundary. What I never do is errors='ignore', which silently deletes characters from people's names, or latin-1 as a universal solvent without checking, because it decodes any byte sequence and can turn real UTF-8 into mojibake that passes every test until a customer reads their own name. Filenames and zip archives carry their own encoding traps: a CSV inside a zip created on Windows may have a cp437-encoded filename, and the content encoding is a separate question from the name. When a feed arrives as an archive, I check both. It is a small thing until an automated job fails on a file it cannot even list, with an error that mentions neither encoding nor the producer's spreadsheet habits that caused it.",
     "causes": [
       {
         "title": "Legacy system writes Latin-1 or Windows-1252",
@@ -7534,7 +7535,7 @@
       "Put UTF-8 in producer data contracts and validate on arrival.",
       "Ban errors='ignore' for customer-facing text fields.",
       "Keep a sample file with accented characters in ingestion tests.",
-      "Keep encoding test fixtures — accented names, smart quotes, currency symbols — in ingestion test suites permanently.",
+      "Keep encoding test fixtures \u2014 accented names, smart quotes, currency symbols \u2014 in ingestion test suites permanently.",
       "When a producer cannot emit UTF-8, document its encoding in the interface agreement and test against real sample files."
     ],
     "faqs": [
@@ -7585,7 +7586,7 @@
       "python-api-ingestion",
       "python-for-data-engineers"
     ],
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-network-policy-ip-not-allowed-error",
@@ -7701,7 +7702,7 @@
       "snowflake allowed_ip_list"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-resource-monitor-quota-exceeded-warehouse-suspended",
@@ -7817,7 +7818,7 @@
       "snowflake suspend trigger"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-invalid-utf8-detected-in-string",
@@ -7933,7 +7934,7 @@
       "invalid utf8 snowflake load"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-copy-into-multiple-errors-encountered-during-load",
@@ -8049,7 +8050,7 @@
       "snowflake copy on_error continue"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-unsupported-subquery-type-cannot-be-evaluated",
@@ -8165,7 +8166,7 @@
       "sql compilation error subquery snowflake"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-maximum-expressions-in-list-exceeded-16384",
@@ -8281,7 +8282,7 @@
       "snowflake bulk delete id list"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-time-travel-data-not-available-retention",
@@ -8397,7 +8398,7 @@
       "snowflake at before timestamp error"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "snowflake-failure-using-stage-area-access-denied",
@@ -8513,7 +8514,7 @@
       "snowflake copy into s3 access denied"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-compilation-error-depends-on-disabled-node",
@@ -8633,7 +8634,7 @@
       "dbt_project.yml enabled false folder"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-database-error-in-model-wrapper",
@@ -8753,7 +8754,7 @@
       "dbt run database error fix"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-env-var-required-but-not-provided",
@@ -8872,7 +8873,7 @@
       "dbt ci secret variable missing"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-selection-criterion-does-not-match-any-enabled-nodes",
@@ -8992,7 +8993,7 @@
       "dbt state modified empty selection"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-state-manifest-previous-state-not-found",
@@ -9116,7 +9117,7 @@
       "dbt manifest artifact ci"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "dbt-model-contract-enforcement-type-mismatch",
@@ -9497,7 +9498,7 @@
       "dbt --version adapters list"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-dagbag-import-timeout-error",
@@ -9617,7 +9618,7 @@
       "dagbag_import_timeout"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-task-exited-return-code-negsignal-sigkill",
@@ -9741,7 +9742,7 @@
       "kubernetes pod oomkilled airflow"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-executor-reports-task-finished-although-queued",
@@ -9865,7 +9866,7 @@
       "airflow worker evicted task failed"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-sqlalchemy-queuepool-limit-overflow-timeout",
@@ -9994,7 +9995,7 @@
       "airflow pgbouncer metadata database"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-fernet-key-invalid-token-decryption-error",
@@ -10123,7 +10124,7 @@
       "airflow fernet_key mismatch"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "airflow-deferred-task-no-triggerer-running",
@@ -10376,7 +10377,7 @@
       "bigquery dry run validation"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-no-matching-signature-for-function",
@@ -10505,7 +10506,7 @@
       "bigquery cast json_extract_scalar"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-unrecognized-name-column-not-found",
@@ -10634,7 +10635,7 @@
       "bigquery select alias where clause"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-cannot-query-without-partition-filter",
@@ -10763,7 +10764,7 @@
       "bigquery _partitiondate filter"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-access-denied-permission-tables-get",
@@ -10892,7 +10893,7 @@
       "bigquery authorized view access denied"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "bigquery-resources-exceeded-allotted-memory",
@@ -11016,7 +11017,7 @@
       "bigquery join skew memory"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-gc-overhead-limit-exceeded",
@@ -11140,7 +11141,7 @@
       "spark executor cores memory balance"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-analysis-exception-table-or-view-not-found",
@@ -11269,7 +11270,7 @@
       "spark temp view session scope"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-task-not-serializable-exception",
@@ -11398,7 +11399,7 @@
       "spark broadcast variable closure capture"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "spark-analysis-exception-ambiguous-reference",
@@ -11527,7 +11528,7 @@
       "spark join using customer_id"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "delta-lake-concurrent-delete-read-exception",
@@ -11656,7 +11657,7 @@
       "databricks optimize concurrent write"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "pyspark-py4jjavaerror-error-occurred-while-calling-collect",
@@ -11785,7 +11786,7 @@
       "spark ui executor logs stage failure"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "duckdb-binder-error-referenced-column-not-found",
@@ -11914,7 +11915,7 @@
       "duckdb column rename staging"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "duckdb-catalog-error-table-does-not-exist",
@@ -12043,7 +12044,7 @@
       "duckdb_tables catalog inspect"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "duckdb-conversion-error-could-not-convert-string",
@@ -12172,7 +12173,7 @@
       "duckdb read_csv nullstr placeholder"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "postgres-canceling-statement-due-to-statement-timeout",
@@ -12296,7 +12297,7 @@
       "postgres explain analyze sequential scan index"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "postgres-deadlock-detected-error",
@@ -12425,7 +12426,7 @@
       "postgres select for update order by"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   },
   {
     "slug": "postgres-duplicate-key-violates-unique-constraint",
@@ -12554,6 +12555,6 @@
       "postgres sequence setval collision"
     ],
     "lastUpdated": "2026-12-19",
-    "errorMessageSource": "Paraphrase/typical message — wording varies by version; no single verbatim source. Verify against your platform version docs."
+    "errorMessageSource": "Paraphrase/typical message \u2014 wording varies by version; no single verbatim source. Verify against your platform version docs."
   }
 ]
