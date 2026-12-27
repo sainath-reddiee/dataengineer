@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-27
-> Total pages: 4027 across 32 sections
+> Total pages: 4028 across 32 sections
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -18,7 +18,7 @@ each with its canonical URL and a one-line summary.
 
 - [DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers](https://dataengineerhub.blog/): Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
 
-## Articles (316 pages)
+## Articles (317 pages)
 
 - [All Articles](https://dataengineerhub.blog/articles/): Every DataEngineer Hub article: Snowflake, dbt, SQL, Airflow and pipeline production write-ups.
 - [Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row](https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/): Put Snowflake Cortex enrichment in Silver, enrich each row once, and price it per row: token maths, a labelled illustrative AI_CLASSIFY example, and the reprocessing multiplier that quietly multiplies the bill.
@@ -325,6 +325,7 @@ each with its canonical URL and a one-line summary.
 - [What Is OLTP? Online Transaction Processing, Explained for Data Engineers](https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/): OLTP explained honestly: how transactional systems handle many small, fast, ACID writes, how they differ from OLAP warehouses, and why data engineers still design around them every day.
 - [How a six-row SQLite import ends up with eight rows](https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/): A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.
 - [A dbt unit test for the join that kept every row and lost an identifier](https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/): A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.
+- [I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet](https://dataengineerhub.blog/articles/data-engineering-agent-skills/): 60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.
 - [Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task](https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/): How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.
 - [Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke](https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/): Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.
 - [The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation](https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/): How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.
