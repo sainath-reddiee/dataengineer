@@ -566,7 +566,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/apache-airflow/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/idempotency/</loc>
@@ -587,6 +587,34 @@
   <url>
     <loc>https://dataengineerhub.blog/glossary/asset-based-orchestration/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-asset/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-deferrable-operator/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-triggerer/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-dagbag-dag-processor/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-xcom/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-task-sdk/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/glossary/airflow-deadline-alert/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/glossary/data-quality/</loc>

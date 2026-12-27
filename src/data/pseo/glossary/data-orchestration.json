@@ -4,66 +4,67 @@
     "term": "Apache Airflow",
     "slug": "apache-airflow",
     "category": "data-orchestration",
-    "shortDefinition": "An open-source platform to programmatically author, schedule, and monitor workflows, commonly used for orchestrating data pipelines and ETL jobs.",
-    "practitionerIntro": "**Apache Airflow** is the best-known workflow orchestrator in the data ecosystem. It was created at Airbnb, open-sourced, and became a top-level Apache project, and it runs a very large share of production data pipelines. When people say a team orchestrates its pipelines, Airflow is often the default assumption, and teams sometimes pick it reflexively without evaluating alternatives such as Dagster, Prefect or cloud-native services like AWS Step Functions and Google Cloud Workflows.\n\n### What Airflow does and does not do\n\nAirflow is an *orchestrator*, not an ETL tool. It schedules tasks, manages dependencies between them, retries failures, records execution history and provides a web UI for monitoring. It does not move or transform data by itself. That work is done by the tasks it runs, for example Python callables, shell commands or provider operators for dbt, Snowflake and Spark. The distinction matters when a pipeline is slow: it is usually the tasks that are slow, not the orchestrator.\n\n### Airflow 3\n\nAirflow 3 introduced several changes teams should know about. DAG authoring moved to the `airflow.sdk` package, `schedule` replaced the removed `schedule_interval` argument, and datasets became assets. It also brought a new UI, DAG versioning and a task execution API that decouples workers from the metadata database. Many older Airflow 2 DAG files need small updates to run on Airflow 3.\n\n### How scheduler load builds up\n\nAirflow can scale a long way, but the scheduler and DAG processor need active management. Every DAG file is parsed repeatedly. Heavy imports at module level, database or API calls while a DAG is being defined, and dynamically generated DAGs built from large configs all add parsing cost. As the number of DAGs grows, parse time eats into the capacity left for scheduling, and the visible symptom is increasing delay between a run being due and its tasks starting. Typical mitigations are keeping DAG files light, moving expensive work into task execution, running a standalone DAG processor, using executors suited to the workload, and splitting very large deployments by team or domain. Airflow does not warn loudly as it approaches its limits, so monitoring DAG parse time and scheduler lag is worth doing early.",
-    "fullDefinition": "Apache Airflow is an open-source workflow orchestration platform created at Airbnb and now maintained by the Apache Software Foundation. It allows you to define, schedule, and monitor complex data workflows as code. Workflows are authored in Python, executed by a scheduler and workers, and observed through a web UI. The examples here use Airflow 3 conventions.\n\n## Core Concepts\n\n### DAGs (Directed Acyclic Graphs)\nWorkflows in Airflow are defined as DAGs: collections of tasks with dependencies. The \"acyclic\" property ensures no circular dependencies.\n\n```python\nfrom datetime import datetime\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\", start_date=datetime(2025, 1, 1), catchup=False)\ndef my_etl():\n    @task\n    def extract():\n        return \"s3://bucket/raw/orders.json\"   # pass a path, not the data\n\n    @task\n    def transform(path: str):\n        return \"s3://bucket/clean/orders.parquet\"\n\n    @task\n    def load(path: str):\n        ...\n\n    load(transform(extract()))\n\nmy_etl()\n```\n\nIn Airflow 2, the same imports came from `airflow.decorators` and `airflow.models`, and the schedule argument was `schedule_interval` in older 2.x releases (renamed `schedule` in 2.4 and removed in 3.0).\n\n### Operators and Tasks\nOperators are pre-built task types for common operations, and the TaskFlow API (`@task`) turns plain Python functions into tasks:\n- **Python and Bash tasks**: run Python functions or shell commands (in Airflow 3 the standard operators live in the standard provider package)\n- **SQL operators**: run SQL queries against databases and warehouses\n- **Cloud storage operators**: S3, GCS, Azure Blob\n- **Provider operators**: Snowflake, BigQuery, Databricks, dbt and many others\n\n### Executors\nHow Airflow runs tasks:\n- **LocalExecutor**: parallel processes on a single machine, suitable for development and small deployments\n- **CeleryExecutor**: distributed across long-running workers\n- **KubernetesExecutor**: one pod per task, for isolation and heterogeneous workloads\n\nNewer releases allow several executors to be configured together, so check the documentation for your version.\n\n## How Scheduling Works\n\nThe scheduler parses DAG files, creates DAG runs according to the `schedule`, and queues tasks whose dependencies are met. Workers execute them and report state to the metadata database. A DAG run is tied to a data interval or a trigger time depending on the timetable. In Airflow 2, a cron schedule produced runs that covered an interval and fired at the end of it. In Airflow 3, cron-style schedules default to firing at the scheduled time instead, though interval-based timetables are still available. Read the scheduling documentation for your version before relying on date semantics.\n\n## Key Features\n\n- **Workflows as Code**: version control your pipelines\n- **Rich UI**: DAG graph, logs, retry handling and run history\n- **Extensible**: build custom operators, sensors and hooks\n- **Integrations**: a large ecosystem of provider packages for common systems\n- **Backfills**: re-run historical data processing for chosen date ranges\n- **Asset-aware scheduling**: trigger DAGs when upstream assets are updated\n\n## When to Use Airflow\n\n- You have many scheduled, dependent batch tasks across several systems that need retries, alerting and history.\n- You want pipeline definitions in Python under version control.\n- You need to coordinate other tools, such as ingestion, dbt, Spark jobs and BI refreshes, in a defined order.\n\n## When Not to Use Airflow\n\n- Event-driven or streaming processing with very low latency. Use a streaming engine for the processing and Airflow only to manage around it.\n- A single simple scheduled script. A cron job, a cloud scheduler or the warehouse's own task scheduler may be enough.\n- Teams that cannot operate a scheduler, metadata database and workers, unless they use a managed service.\n\n## Airflow vs Alternatives\n\n| Tool | Strength | Best For |\n|------|----------|----------|\n| Airflow | Flexibility, ecosystem, widespread adoption | Complex custom workflows across many systems |\n| Prefect | Python-native flows, workers and work pools | Python-centric teams that want a lighter model |\n| Dagster | Software-defined assets, strong local dev experience | Data platform teams that think in terms of assets |\n| dbt | SQL transformations and its own scheduling in dbt platform | Analytics engineering inside a warehouse |\n\ndbt handles transformations rather than general orchestration, so it often runs as a task inside an orchestrator instead of competing with it.\n\n## Common Use Cases\n\n1. **ETL/ELT Pipelines**: orchestrate data movement and transformation\n2. **ML Workflows**: training, validation and deployment pipelines\n3. **Reporting**: schedule automated report generation\n4. **Data Quality**: trigger validation checks when new data lands\n\n### Common misconceptions\n\n- **Airflow processes data.** It coordinates tasks. Heavy processing should run in the systems the tasks call, such as a warehouse or Spark.\n- **Airflow is only for ETL.** It orchestrates any Python-callable work, including ML pipelines and maintenance jobs.\n- **Airflow is real-time.** It is a batch scheduler, and sub-minute scheduling is not what it is designed for.\n- **Old DAGs run unchanged on every version.** Airflow 3 changed imports, scheduling arguments and some defaults, so older DAGs may need updates.",
+    "shortDefinition": "Apache Airflow is an open-source workflow orchestrator that authors, schedules, and monitors DAGs of tasks in Python. Airflow 3.4.1 is the current release line, with asset-aware scheduling, a Task SDK authoring surface, scheduler-managed backfills, and experimental Deadline Alerts replacing removed SLAs.",
+    "practitionerIntro": "**Apache Airflow** is the best-known workflow orchestrator in the data ecosystem. It was created at Airbnb, open-sourced, and became a top-level Apache project, and it runs a very large share of production data pipelines. When people say a team orchestrates its pipelines, Airflow is often the default assumption, and teams sometimes pick it reflexively without evaluating alternatives such as Dagster, Prefect or cloud-native services like AWS Step Functions and Google Cloud Workflows.\n\n### What Airflow does and does not do\n\nAirflow is an *orchestrator*, not an ETL tool. It schedules tasks, manages dependencies between them, retries failures, records execution history and provides a web UI for monitoring. It does not move or transform data by itself. That work is done by the tasks it runs, for example Python callables, shell commands or provider operators for dbt, Snowflake and Spark. The distinction matters when a pipeline is slow: it is usually the tasks that are slow, not the orchestrator.\n\n### Airflow 3\n\nAirflow 3 introduced several changes teams should know about. DAG authoring moved to the `airflow.sdk` package, `schedule` replaced the removed `schedule_interval` argument, and datasets became assets. It also brought a new UI, DAG versioning and a task execution API that decouples workers from the metadata database. Many older Airflow 2 DAG files need small updates to run on Airflow 3.\n\n### How scheduler load builds up\n\nAirflow can scale a long way, but the scheduler and DAG processor need active management. Every DAG file is parsed repeatedly. Heavy imports at module level, database or API calls while a DAG is being defined, and dynamically generated DAGs built from large configs all add parsing cost. As the number of DAGs grows, parse time eats into the capacity left for scheduling, and the visible symptom is increasing delay between a run being due and its tasks starting. Typical mitigations are keeping DAG files light, moving expensive work into task execution, running a standalone DAG processor, using executors suited to the workload, and splitting very large deployments by team or domain. Airflow does not warn loudly as it approaches its limits, so monitoring DAG parse time and scheduler lag is worth doing early.\n\n### Airflow 3.4.1 update\n\nAirflow 3.4.1 is the current release line and the 2.x line reached end of life in April 2026. Deadline Alerts, added in 3.1 as the replacement for removed SLAs, remain experimental through 3.4, so lateness alerting built on them should be centralised and re-checked at each upgrade. Airflow 3.4 also changed asset-triggered runs to one run per asset event by default, with `batch_asset_events=True` restoring coalesced consumption. Guidance written for Airflow 2 needs version checking before reuse, especially imports, scheduling semantics, and alerting.\n\n### Where Airflow fits in a modern stack\n\nA typical production shape places Airflow above transformation and storage rather than inside them. Ingestion tasks land raw data, dbt models build warehouse tables under Airflow scheduling, quality checks gate publication, and asset events trigger downstream consumers when trusted tables update. Snowflake, BigQuery, or lakehouse compute does the heavy data work while Airflow owns ordering, retries, and visibility. That separation keeps warehouse cost attributable to queries, keeps transformation logic testable in dbt, and keeps orchestration replaceable without rewriting models. Teams that blur the boundary, embedding large transformations in Python tasks, usually rediscover why the separation existed when backfills, lineage questions, or cost reviews arrive.",
+    "fullDefinition": "Apache Airflow is an open-source workflow orchestration platform created at Airbnb and now maintained by the Apache Software Foundation. It allows you to define, schedule, and monitor complex data workflows as code. Workflows are authored in Python, executed by a scheduler and workers, and observed through a web UI. The examples here use Airflow 3 conventions.\n\n## Core Concepts\n\n### DAGs (Directed Acyclic Graphs)\nWorkflows in Airflow are defined as DAGs: collections of tasks with dependencies. The \"acyclic\" property ensures no circular dependencies.\n\n```python\nfrom datetime import datetime\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\", start_date=datetime(2025, 1, 1), catchup=False)\ndef my_etl():\n    @task\n    def extract():\n        return \"s3://bucket/raw/orders.json\"   # pass a path, not the data\n\n    @task\n    def transform(path: str):\n        return \"s3://bucket/clean/orders.parquet\"\n\n    @task\n    def load(path: str):\n        ...\n\n    load(transform(extract()))\n\nmy_etl()\n```\n\nIn Airflow 2, the same imports came from `airflow.decorators` and `airflow.models`, and the schedule argument was `schedule_interval` in older 2.x releases (renamed `schedule` in 2.4 and removed in 3.0).\n\n### Operators and Tasks\nOperators are pre-built task types for common operations, and the TaskFlow API (`@task`) turns plain Python functions into tasks:\n- **Python and Bash tasks**: run Python functions or shell commands (in Airflow 3 the standard operators live in the standard provider package)\n- **SQL operators**: run SQL queries against databases and warehouses\n- **Cloud storage operators**: S3, GCS, Azure Blob\n- **Provider operators**: Snowflake, BigQuery, Databricks, dbt and many others\n\n### Executors\nHow Airflow runs tasks:\n- **LocalExecutor**: parallel processes on a single machine, suitable for development and small deployments\n- **CeleryExecutor**: distributed across long-running workers\n- **KubernetesExecutor**: one pod per task, for isolation and heterogeneous workloads\n\nNewer releases allow several executors to be configured together, so check the documentation for your version.\n\n## How Scheduling Works\n\nThe scheduler parses DAG files, creates DAG runs according to the `schedule`, and queues tasks whose dependencies are met. Workers execute them and report state to the metadata database. A DAG run is tied to a data interval or a trigger time depending on the timetable. In Airflow 2, a cron schedule produced runs that covered an interval and fired at the end of it. In Airflow 3, cron-style schedules default to firing at the scheduled time instead, though interval-based timetables are still available. Read the scheduling documentation for your version before relying on date semantics.\n\n## Key Features\n\n- **Workflows as Code**: version control your pipelines\n- **Rich UI**: DAG graph, logs, retry handling and run history\n- **Extensible**: build custom operators, sensors and hooks\n- **Integrations**: a large ecosystem of provider packages for common systems\n- **Backfills**: re-run historical data processing for chosen date ranges\n- **Asset-aware scheduling**: trigger DAGs when upstream assets are updated\n\n## When to Use Airflow\n\n- You have many scheduled, dependent batch tasks across several systems that need retries, alerting and history.\n- You want pipeline definitions in Python under version control.\n- You need to coordinate other tools, such as ingestion, dbt, Spark jobs and BI refreshes, in a defined order.\n\n## When Not to Use Airflow\n\n- Event-driven or streaming processing with very low latency. Use a streaming engine for the processing and Airflow only to manage around it.\n- A single simple scheduled script. A cron job, a cloud scheduler or the warehouse's own task scheduler may be enough.\n- Teams that cannot operate a scheduler, metadata database and workers, unless they use a managed service.\n\n## Airflow vs Alternatives\n\n| Tool | Strength | Best For |\n|------|----------|----------|\n| Airflow | Flexibility, ecosystem, widespread adoption | Complex custom workflows across many systems |\n| Prefect | Python-native flows, workers and work pools | Python-centric teams that want a lighter model |\n| Dagster | Software-defined assets, strong local dev experience | Data platform teams that think in terms of assets |\n| dbt | SQL transformations and its own scheduling in dbt platform | Analytics engineering inside a warehouse |\n\ndbt handles transformations rather than general orchestration, so it often runs as a task inside an orchestrator instead of competing with it.\n\n## Common Use Cases\n\n1. **ETL/ELT Pipelines**: orchestrate data movement and transformation\n2. **ML Workflows**: training, validation and deployment pipelines\n3. **Reporting**: schedule automated report generation\n4. **Data Quality**: trigger validation checks when new data lands\n\n### Common misconceptions\n\n- **Airflow processes data.** It coordinates tasks. Heavy processing should run in the systems the tasks call, such as a warehouse or Spark.\n- **Airflow is only for ETL.** It orchestrates any Python-callable work, including ML pipelines and maintenance jobs.\n- **Airflow is real-time.** It is a batch scheduler, and sub-minute scheduling is not what it is designed for.\n- **Old DAGs run unchanged on every version.** Airflow 3 changed imports, scheduling arguments and some defaults, so older DAGs may need updates.\n\n### Components in Airflow 3\n\nThe scheduler creates DAG runs and queues task instances, the dag processor parses DAG files, the triggerer runs deferrable triggers and asynchronous deadline callbacks, the api-server serves the UI and REST API v2, and executors or workers run tasks. Asset-aware scheduling triggers consumer DAGs when producer tasks update named assets through outlets, with `AssetAndTimeSchedule` and `AssetOrTimeSchedule` combining asset and time signals. Backfills are scheduler-managed, created through UI, CLI, or API with explicit reprocessing behaviour. Legacy SLAs were removed in 3.0; Deadline Alerts fire a callback when a run passes a reference time plus an interval unfinished, and remain experimental through 3.4.\n\n### Providers, deployment, and limits\n\nProvider packages supply operators, hooks, sensors, and notifiers, versioned separately from core, so pinning and testing provider versions alongside core matters. Managed services operate scheduler, metadata database, and workers, while self-hosted deployments trade operational effort for control and upgrade timing. Continuous streaming, sub-second event reaction, and heavy in-process transformation sit outside the design centre; Airflow earns its cost when dependencies span systems and retries, backfills, and audit history matter.",
     "keyPoints": [
-      "Workflow orchestration platform written in Python",
-      "Defines pipelines as DAGs (Directed Acyclic Graphs)",
-      "Large ecosystem of provider packages for common data systems",
-      "Web UI for monitoring and troubleshooting",
-      "Created at Airbnb, now Apache project"
+      "Workflow orchestration platform authored in Python, current release 3.4.1",
+      "Defines pipelines as DAGs of tasks with dependencies, retries, and pools",
+      "Asset-aware scheduling triggers consumers when producer tasks update assets",
+      "Task SDK authoring surface, separate dag processor, triggerer, and api-server",
+      "Large provider ecosystem for warehouses, dbt, cloud services, and notifications",
+      "Scheduler-managed backfills and experimental Deadline Alerts in the 3.x line"
     ],
-    "gotchas": "Airflow pitfalls that teams commonly rediscover:\n\n- **DAG parse time limits scheduler capacity.** DAG files are parsed on a regular interval (the default minimum re-parse interval per file is 30 seconds). Heavy imports at module level, database calls during DAG definition and dynamic DAG generation from large configs make parsing expensive. Keep top-level code light and defer expensive work to task execution.\n- **Schedule date semantics confuse people.** In Airflow 2, a `@daily` DAG with `start_date=2024-01-01` produced its first run at the end of the interval, on 2024-01-02, for the 2024-01-01 interval. Airflow 3 changed the default for cron schedules to run at the scheduled time. Check the data-interval and timetable documentation for your version, and use `schedule`, because `schedule_interval` was removed in Airflow 3.\n- **Backfills can overwhelm downstream systems.** A backfill over a year of daily runs creates hundreds of runs. Use `max_active_runs`, pools and, where appropriate, `depends_on_past` to throttle them.\n- **XCom is for small values.** XCom data goes through the metadata database unless a custom backend is configured, and there are size limits that depend on the database. Pass identifiers, counts and paths, and move real data through object storage or a table.\n- **Metadata database connections.** Scheduler, API server and workers all use the metadata database. On busy deployments, tune SQLAlchemy pool settings and database `max_connections` together to avoid exhaustion.\n- **Retries need idempotent tasks.** The default for `retries` is 0, and many teams set it to a small number in `default_args`. If a task is not idempotent, such as an `INSERT` without deduplication, each retry can create duplicate data. Use MERGE or upsert patterns, or overwrite by partition.\n- **`catchup` behavior depends on version.** In Airflow 2 the default was `catchup=True`, so deploying a DAG with an old `start_date` created runs for every missed interval. Airflow 3 changed the default to `False`. Set it explicitly so behavior does not depend on the version.\n- **KubernetesExecutor adds pod startup latency per task.** For DAGs with many short tasks, a persistent-worker executor such as Celery can be faster. For long-running or heterogeneous tasks, per-task pods give better isolation. Choose per workload.",
+    "gotchas": "Airflow pitfalls that teams commonly rediscover:\n\n- **DAG parse time limits scheduler capacity.** DAG files are parsed on a regular interval (the default minimum re-parse interval per file is 30 seconds). Heavy imports at module level, database calls during DAG definition and dynamic DAG generation from large configs make parsing expensive. Keep top-level code light and defer expensive work to task execution.\n- **Schedule date semantics confuse people.** In Airflow 2, a `@daily` DAG with `start_date=2024-01-01` produced its first run at the end of the interval, on 2024-01-02, for the 2024-01-01 interval. Airflow 3 changed the default for cron schedules to run at the scheduled time. Check the data-interval and timetable documentation for your version, and use `schedule`, because `schedule_interval` was removed in Airflow 3.\n- **Backfills can overwhelm downstream systems.** A backfill over a year of daily runs creates hundreds of runs. Use `max_active_runs`, pools and, where appropriate, `depends_on_past` to throttle them.\n- **XCom is for small values.** XCom data goes through the metadata database unless a custom backend is configured, and there are size limits that depend on the database. Pass identifiers, counts and paths, and move real data through object storage or a table.\n- **Metadata database connections.** Scheduler, API server and workers all use the metadata database. On busy deployments, tune SQLAlchemy pool settings and database `max_connections` together to avoid exhaustion.\n- **Retries need idempotent tasks.** The default for `retries` is 0, and many teams set it to a small number in `default_args`. If a task is not idempotent, such as an `INSERT` without deduplication, each retry can create duplicate data. Use MERGE or upsert patterns, or overwrite by partition.\n- **`catchup` behavior depends on version.** In Airflow 2 the default was `catchup=True`, so deploying a DAG with an old `start_date` created runs for every missed interval. Airflow 3 changed the default to `False`. Set it explicitly so behavior does not depend on the version.\n- **KubernetesExecutor adds pod startup latency per task.** For DAGs with many short tasks, a persistent-worker executor such as Celery can be faster. For long-running or heterogeneous tasks, per-task pods give better isolation. Choose per workload.\n- **SLAs no longer exist.** The `sla` argument and `sla_miss_callback` were removed in Airflow 3.0. Deadline Alerts are the replacement and remain experimental through 3.4, so absence and freshness monitoring still matter.\n- **Asset event defaults changed in 3.4.** Asset-triggered DAGs create one run per event by default; check `batch_asset_events` before assuming queued events coalesce.\n- **Callback errors hide.** Callback exceptions appear in dag processor logs, manual UI state changes fire no callbacks, and deadline callbacks execute in the triggerer or executor rather than the task worker.",
     "faqs": [
       {
         "question": "What is Apache Airflow used for?",
-        "answer": "Airflow is used to orchestrate workflows, most commonly data pipelines (ETL and ELT), and also ML training and deployment, report generation and maintenance jobs. You define workflows as Python code (DAGs) with task dependencies, and Airflow schedules the tasks, handles retries, records history and provides a web UI. A typical example is triggering dbt after an ingestion job finishes, refreshing a BI dashboard after dbt succeeds, and alerting if anything fails. It is available as self-hosted open source and as managed services such as Astronomer, Amazon MWAA and Google Cloud Composer."
+        "answer": "Orchestrating data pipelines and other workflows: scheduling DAGs of tasks, managing dependencies and retries, recording run history, and monitoring execution through a UI and API."
       },
       {
         "question": "Is Airflow an ETL tool?",
-        "answer": "No. Airflow is an orchestration tool and does not extract, transform or load data on its own. The tasks it runs, such as Python functions, dbt commands, Spark jobs and warehouse queries, do the data work. New users sometimes expect built-in connectors like Fivetran or a transformation engine like dbt, which Airflow does not provide. The usual modern stack pairs an orchestrator with an ingestion tool and a transformation tool."
+        "answer": "No. Airflow orchestrates the tasks that extract, transform, and load. Transformation usually belongs in dbt or warehouse SQL, with Airflow deciding when and in what order work runs."
       },
       {
         "question": "What is a DAG in Airflow?",
-        "answer": "A DAG (Directed Acyclic Graph) is Airflow's representation of a workflow. Directed means tasks have a defined order, and acyclic means no task can loop back to an earlier one. A DAG file is Python code that defines tasks and their dependencies, for example `extract >> transform >> load`. Settings such as `start_date`, `schedule` and `catchup` control when and how runs are created."
+        "answer": "A directed acyclic graph of tasks and their dependencies, authored in Python. The schedule, retries, pools, and trigger rules attached to the DAG and its tasks define how runs behave."
+      },
+      {
+        "question": "What changed in Airflow 3?",
+        "answer": "Authoring moved to airflow.sdk, Datasets became Assets, schedule_interval and SLAs were removed, catchup defaults off, cron uses trigger semantics, backfills became scheduler-managed, and the REST API moved to v2. Deadline Alerts followed in 3.1 and remain experimental in 3.4."
+      },
+      {
+        "question": "How does Airflow scale?",
+        "answer": "By separating scheduler, dag processor, triggerer, api-server, and workers, choosing an executor such as Celery or Kubernetes, bounding concurrency with pools, and keeping DAG parsing light. Metadata database health sets much of the ceiling."
+      },
+      {
+        "question": "Should Airflow be used for streaming data?",
+        "answer": "Airflow is batch and event-triggered orchestration, not a streaming engine. Asset events and deferrable triggers react to arrivals, but continuous stream processing belongs in a streaming system."
       },
       {
         "question": "Is Airflow free to use?",
-        "answer": "Apache Airflow is free and open source under the Apache License 2.0, so self-hosting has no license cost. Managed services such as Astronomer, Amazon MWAA and Google Cloud Composer charge for infrastructure and management, and Azure offers managed Airflow through Data Factory (check current availability). Self-hosting trades license cost for operational work: running the scheduler, tuning the metadata database and handling upgrades. Managed services are often attractive as the number of DAGs and users grows."
+        "answer": "Airflow is open source under the Apache licence. Managed offerings charge for hosting and operations, while self-hosting costs infrastructure and the team time to run scheduler, workers, and metadata database well."
       },
       {
-        "question": "What is the difference between Airflow and Dagster or Prefect?",
-        "answer": "Airflow has the longest history, the broadest provider ecosystem and a scheduler-centric, task-based model. Prefect is Python-native, with flows and tasks, and in Prefect 3 uses workers and work pools to run deployments. Dagster centers on software-defined assets, where you declare the data you produce and Dagster derives the execution, with strong local development tooling. For mature teams with a large Airflow investment, migration is rarely trivial. For new projects, the choice depends on team preferences and fit with existing tools. All three cover the core orchestration use cases."
-      },
-      {
-        "question": "How do you scale Airflow?",
-        "answer": "Common steps: (1) use CeleryExecutor or KubernetesExecutor instead of single-machine execution; (2) run multiple schedulers for high availability and throughput; (3) give the metadata database enough resources and tune connection pools; (4) reduce DAG parse cost by keeping top-level code light and, in Airflow 3, running the DAG processor as its own component; (5) use pools to limit concurrency against external systems; (6) at large scale, split deployments by team or domain, or use a managed service."
-      },
-      {
-        "question": "Should you use Airflow for streaming data?",
-        "answer": "Generally no. Airflow is a batch scheduler, and sub-minute scheduling stresses it and is not its intended use. For streaming, use Kafka with Flink, Spark Structured Streaming or a managed streaming service. Airflow is still useful around streaming systems, for example deploying a streaming job or scheduling reconciliation batches. A common architecture uses Airflow for batch orchestration and a streaming engine for continuous processing."
-      },
-      {
-        "question": "How to get started with Apache Airflow?",
-        "answer": "Install Airflow in a virtual environment following the official quick start, or run it with the Astro CLI or Docker Compose. Write a small DAG with two or three TaskFlow tasks, place it in the DAGs folder and trigger it from the UI. Then explore retries, schedules, connections and a provider such as Snowflake or dbt. Pin your Airflow version and read the matching documentation, because syntax and scheduling behavior differ between Airflow 2 and 3."
+        "question": "How does Airflow compare with Dagster or Prefect?",
+        "answer": "Airflow has the largest ecosystem and installed base, with task-graph orchestration and asset scheduling added over time. Dagster centres software-defined assets and Prefect centres Python-native flows; existing team skills and provider needs usually decide."
       }
     ],
     "relatedTerms": [
-      "etl",
-      "data-pipeline",
-      "dbt",
+      "airflow-asset",
+      "airflow-triggerer",
+      "airflow-deferrable-operator",
+      "airflow-xcom",
+      "airflow-task-sdk",
+      "airflow-deadline-alert",
       "dag",
-      "apache-arrow",
-      "apache-flink",
-      "apache-hudi",
-      "apache-iceberg"
+      "dbt"
     ],
     "relatedTools": [
       "Prefect",
       "Dagster",
-      "dbt Cloud",
-      "AWS MWAA",
+      "dbt",
+      "Snowflake",
       "Astronomer"
     ],
     "externalLinks": [
@@ -72,32 +73,34 @@
         "url": "https://airflow.apache.org/docs/"
       },
       {
-        "title": "Airflow Tutorial - Astronomer",
-        "url": "https://docs.astronomer.io/learn"
+        "title": "Deadline Alerts — Airflow 3.4.1 Documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html"
       }
     ],
     "keywords": [
       "apache airflow",
+      "airflow 3.4",
       "airflow dag",
-      "airflow tutorial",
-      "airflow vs prefect",
-      "workflow orchestration"
+      "airflow assets",
+      "workflow orchestration",
+      "airflow task sdk"
     ],
-    "lastUpdated": "2026-12-07",
+    "lastUpdated": "2026-12-27",
     "relatedComparisons": [
-      "airflow-vs-argo-workflows",
       "airflow-vs-dagster",
-      "airflow-vs-luigi"
+      "airflow-vs-prefect",
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable"
     ],
     "relatedHowto": [
-      "how-to-backfill-pipeline-in-airflow",
-      "how-to-branch-between-tasks-in-airflow",
-      "how-to-build-audit-trail-in-airflow"
+      "how-to-use-datasets-and-data-aware-scheduling-in-airflow",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow",
+      "how-to-test-dags-in-airflow"
     ],
     "relatedArticles": [
-      "airflow-common-ai-provider-llm-tasks",
-      "snowflake-dbt-projects-airflow-orchestration",
-      "airflow-etl-audit-logger-snowflake"
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-dbt-snowflake-orchestration-guide",
+      "cosmos-dbt-airflow-production-pattern"
     ]
   },
   {
@@ -566,5 +569,621 @@
       "freshness policy"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "airflow-asset",
+    "term": "Airflow Asset",
+    "slug": "airflow-asset",
+    "category": "data-orchestration",
+    "shortDefinition": "An Airflow Asset is a named data object, identified by a URI, whose update events can schedule consumer Dags in Airflow 3.4. Assets replaced Datasets in Airflow 3.0, turning producer completion into a first-class scheduling signal instead of a cron guess or a polling sensor.",
+    "practitionerIntro": "Asset scheduling earns attention when a warehouse load finishes at 02:10 on quiet nights and 04:40 on month-end, while every downstream Dag still starts from a fixed clock. A fixed schedule either wastes hours waiting or starts against partial data. Declaring the produced table, file, or API extract as an Asset lets the consumer Dag react to the update event itself. The contract stays explicit in code: producer tasks name outlets, consumer Dags name the same Asset in the schedule, and the scheduler connects the two without a shared timetable or an ExternalTaskSensor polling for a run state.",
+    "fullDefinition": "## What an Asset represents\n\nAn Asset is a logical pointer to data, not the data itself. The identity is a URI such as `snowflake://warehouse/analytics/fct_orders` or `s3://landing/orders/daily.parquet`, optionally paired with a human-readable name and extra metadata. Airflow records Asset events in the metadata database when a producer task succeeds with the Asset in its outlets, when an `@asset` function completes, or when an external system posts an event through the REST API. A consumer Dag scheduled on that Asset becomes runnable after the required events arrive, subject to the scheduling expression attached to the Dag.\n\nThe concept arrived in Airflow 2.4 under the Dataset name and was renamed and redesigned as Assets in Airflow 3.0, with `Dataset` becoming `Asset`, `DatasetEvent` becoming `AssetEvent`, and imports moving to `airflow.sdk`. Code still importing Dataset classes in a 3.4 deployment carries migration debt, and 2.x examples showing `schedule=[Dataset(...)]` need translation before reuse.\n\n## Producer and consumer shape\n\n```python\nfrom airflow.sdk import Asset, DAG, task\n\norders_asset = Asset(\"snowflake://warehouse/analytics/fct_orders\")\n\nwith DAG(dag_id=\"load_orders\", schedule=\"@daily\") as dag:\n    @task(outlets=[orders_asset])\n    def load_orders():\n        # warehouse merge happens here\n        return {\"rows\": 120000}\n\nwith DAG(dag_id=\"build_order_marts\", schedule=[orders_asset]) as consumer:\n    @task\n    def build_marts():\n        ...\n    build_marts()\n```\n\nThe `@asset` decorator offers a second authoring shape where the function itself defines the produced Asset, which suits small asset-centric pipelines. Larger Dags usually keep explicit outlets on the task that performs the write, because the outlet belongs beside the merge, copy, or API call that makes the data true. Marking an early validation task as the outlet creates a false signal: consumers start while the real load still runs.\n\n## Scheduling expressions and aliases\n\nA plain list schedule waits for updates to every listed Asset. `AssetAny` and `AssetAll` expressions compose conditions for cases such as either regional feed landing, or both orders and payments landing before reconciliation. Asset aliases solve the dynamic case where the exact URI is known only at runtime, for example a file name containing the business date; the producer emits against the alias and the event resolves to the concrete Asset. Partitioning, added in Airflow 3.2 and expanded in 3.3, attaches a `partition_key` to events so a consumer can rerun only the changed partition, with mapper and wait-policy controls for rollup and fan-out patterns. Partitioned events deliberately do not trigger Dags that are not partition-aware, a guard against silent full-table reruns.\n\n## Events, metadata, and data quality\n\nEach Asset event can carry extra metadata, such as row counts, source file names, or a quality verdict, and consumer tasks can read triggering events from the task context. That metadata is a hint for routing and logging, not proof of correctness. An Asset event states that a producer task reported success; it does not validate schema, freshness against a business deadline, row-count sanity, or late-arriving corrections. Production designs pair Asset scheduling with data quality checks inside the producer, before the outlet task succeeds, so a failed check prevents the event rather than notifying consumers after damage spreads. Freshness monitoring remains a separate concern, handled through Deadline Alerts, callbacks, or external observability.\n\n## Operational behaviour\n\nAsset identity is string identity. A trailing slash, a different scheme, or a renamed table creates a different Asset, and the consumer simply never triggers, with no error raised anywhere. Consistent URI conventions, shared constants in a common module, and a registry review for new Assets prevent the silent-mismatch failure. Backfills also need thought: rerunning a historical producer emits fresh events, which can trigger consumers against current logic for old partitions. Partition-aware consumers and explicit backfill planning keep that behaviour intentional rather than surprising.\n\n## Adoption sequence for an existing estate\n\nMigration from sensor-based or cron-based coupling works best one producer-consumer pair at a time. The producer gains an outlet on the task that truly completes the write, the consumer schedule switches to the Asset, and the old sensor or timetable stays documented as the rollback path for one release cycle. Event history in the UI then proves triggering behaviour against real loads before the next pair migrates. Teams with dbt and Snowflake estates usually start where load completion variance hurts most, such as month-end marts, rather than converting every Dag at once and debugging scheduling changes everywhere simultaneously. A shared Asset registry, even a reviewed constants module, keeps URIs stable as adoption spreads.",
+    "gotchas": "Three traps recur. First, an outlet on the wrong task publishes the event before data lands, and consumers race the real load. Second, URI drift between producer and consumer produces a Dag that never runs and never errors, so shared constants matter more than naming discipline alone. Third, treating the event as a quality guarantee skips validation; the event records producer success, not schema or freshness truth. A fourth trap appears during migration: Dataset-era imports and examples copied into Airflow 3.4 code fail or behave as legacy shims, so rename checks belong in the upgrade review.",
+    "keyPoints": [
+      "An Asset is a URI-identified data object whose update events schedule consumer Dags in Airflow 3, replacing Datasets from the 2.4 era.",
+      "Producer tasks declare outlets, or an @asset function defines the output; consumer Dags place the Asset or an AssetAny/AssetAll expression in schedule.",
+      "Asset events carry extra metadata for routing and logging, while schema, freshness, and quality validation remain producer responsibilities.",
+      "Asset partitioning in 3.2 and later scopes events by partition_key, and partitioned events do not trigger non-partition-aware Dags.",
+      "URI mismatch is the classic silent failure: producer and consumer strings must match exactly, ideally through shared constants."
+    ],
+    "faqs": [
+      {
+        "question": "How does an Airflow Asset differ from a Dataset?",
+        "answer": "Dataset was the Airflow 2.4 name for the same data-aware scheduling idea. Airflow 3.0 renamed and redesigned the feature as Assets, with Asset, AssetEvent, and AssetAlias replacing the Dataset spellings and imports moving to airflow.sdk. Airflow 3.4 code should use Asset terminology throughout, and Dataset examples from 2.x documentation need translation rather than copy-paste reuse."
+      },
+      {
+        "question": "Does an Asset event guarantee the data is correct?",
+        "answer": "No. An event records that a producer task with the Asset as an outlet succeeded, or that an external system posted an event. Schema drift, partial loads that still exit zero, and stale source data can all sit behind a successful event. Quality checks belong inside the producer before the outlet task completes, and freshness deadlines need separate monitoring."
+      },
+      {
+        "question": "When should AssetAny replace a plain Asset list schedule?",
+        "answer": "A plain list waits for every listed Asset, which suits reconciliation after all feeds land. AssetAny suits either-or triggers, such as a primary or fallback regional extract, while AssetAll makes the all-required condition explicit inside larger expressions. Mixing the two supports rules like orders plus either payments source, without sensor polling."
+      },
+      {
+        "question": "What problem do Asset aliases solve?",
+        "answer": "Aliases cover URIs known only at runtime, such as date-stamped file names. The producer emits an event against the alias with the concrete URI resolved during execution, and consumers scheduled on the alias or the resolved Asset react accordingly. Without aliases, dynamic names force awkward schedule workarounds or broad prefix Assets that over-trigger consumers."
+      },
+      {
+        "question": "Why did a consumer Dag never trigger after an Asset update?",
+        "answer": "The usual causes are URI mismatch between producer outlet and consumer schedule, a producer task that succeeded without the outlet declared, a paused consumer Dag, or partitioned events reaching a Dag that is not partition-aware. Checking the Asset event history in the UI separates event absence from scheduling-expression problems before code changes begin."
+      },
+      {
+        "question": "Can external systems create Asset events?",
+        "answer": "Yes. The REST API accepts Asset events from outside Airflow, which lets an external loader or another orchestrator signal completion without a sensor polling its status. Event-driven designs combine that push path with AssetWatcher pull patterns for queues and streams, keeping the consumer schedule declarative in both cases."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-deferrable-operator",
+      "airflow-triggerer",
+      "airflow-task-sdk",
+      "airflow-deadline-alert"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Snowflake",
+      "dbt",
+      "Amazon S3"
+    ],
+    "externalLinks": [
+      {
+        "title": "Assets — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.3.2/authoring-and-scheduling/assets.html"
+      },
+      {
+        "title": "Asset scheduling — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.3.2/authoring-and-scheduling/asset-scheduling.html"
+      }
+    ],
+    "keywords": [
+      "airflow asset",
+      "airflow dataset rename",
+      "asset scheduling airflow",
+      "airflow outlets inlets",
+      "AssetAny AssetAll",
+      "airflow asset partitioning"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "airflow-vs-dagster"
+    ],
+    "relatedHowto": [
+      "how-to-use-datasets-and-data-aware-scheduling-in-airflow",
+      "how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow",
+      "how-to-event-driven-scheduling-asset-watcher-rest-api-in-airflow"
+    ],
+    "relatedArticles": [
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-3-event-driven-scheduling-vs-sensors"
+    ]
+  },
+  {
+    "id": "airflow-deferrable-operator",
+    "term": "Airflow Deferrable Operator",
+    "slug": "airflow-deferrable-operator",
+    "category": "data-orchestration",
+    "shortDefinition": "A deferrable operator is an Airflow operator that suspends itself while waiting, handing the wait to a trigger running in the triggerer process and freeing the worker slot. When the trigger fires, the scheduler reschedules the task, which resumes in a completion method with the event payload.",
+    "practitionerIntro": "Waiting dominates many production Dags: a warehouse query runs for forty minutes, a file lands sometime within a three-hour window, an external job polls toward completion. A classic sensor holds a worker slot through the entire wait, so a cluster can look fully busy while doing almost no computation. Deferrable operators, available since Airflow 2.2 and central to Airflow 3.4 design, remove the task process from the worker during the wait. The triggerer watches thousands of lightweight asynchronous triggers in one process, and worker capacity returns to tasks that actually compute.",
+    "fullDefinition": "## The deferral lifecycle\n\nA deferrable operator starts on a worker like any other task, performs setup work such as submitting an external job or checking a condition once, and then calls `self.defer(trigger=..., method_name=\"execute_complete\")` when waiting becomes necessary. That call raises an internal exception that stops task execution cleanly. Airflow records the trigger in the metadata database, the task instance enters the `deferred` state, and a triggerer process picks the trigger up and runs it inside an asyncio event loop. When the condition holds, the trigger yields a `TriggerEvent` carrying a small payload. The scheduler then queues the task again, a worker starts it, and execution resumes in the named completion method, which receives the event and finishes the task, typically by validating the result or raising on failure.\n\n```python\nfrom airflow.providers.standard.sensors.time import TimeSensor\n\nwait_until_open = TimeSensor(\n    task_id=\"wait_until_open\",\n    target_time=\"06:00:00\",\n    deferrable=True,\n)\n```\n\nMany provider operators and sensors accept a `deferrable=True` flag, and the `[operators] default_deferrable` configuration can flip the default for operators that support the flag. Older `*Async` class names from early deferrable releases have largely given way to the flag pattern in current providers, so 2.x examples naming classes such as `TimeSensorAsync` deserve a check against the installed provider version.\n\n## Triggers as the waiting engine\n\nA trigger is a small asynchronous class with three responsibilities: store constructor arguments, serialize those arguments so another process can rebuild the trigger, and run an async generator that yields events. Serialization discipline matters because the triggerer is a different process, often on a different host, from the worker that created the trigger. Arguments must survive a round trip through stored state, which rules out live connections, file handles, and lambdas. The run method must genuinely await; a blocking HTTP call or synchronous sleep inside a trigger stalls the triggerer event loop and delays every other trigger sharing that process. Provider triggers for cloud services already handle asynchronous polling correctly, which makes custom triggers a last resort rather than a first move.\n\n## State does not survive deferral\n\nNo local state persists across the deferral boundary automatically. Variables in the execute method, open transactions, temporary directories, and in-memory dataframes vanish when the worker process exits. Anything needed after resumption must travel through the trigger arguments, the event payload, XCom, the task state store on Airflow 3.3 and later, or external storage. That constraint shapes operator design: submit the external job, persist the job identifier, defer, then reattach by identifier in the completion method. Operators that ignore the constraint fail confusingly on resumption, when a handle or path from the first attempt no longer exists on a possibly different worker.\n\n## Limits and fit\n\nDeferral belongs to class-based operators. TaskFlow `@task` functions and PythonOperator callables cannot defer from inside arbitrary Python code, a boundary that surprises teams expecting a decorator-level wait. Human-in-the-loop operators in Airflow 3.1 onward reuse the deferred state for approval pauses, so deferred no longer implies purely machine waiting. Timeout behaviour also needs explicit design: a trigger waiting forever holds no worker slot, which removes the natural pressure that once exposed stuck sensors, so execution timeouts and deadline monitoring become more important, not less, after adopting deferrable operators.\n\n## Measuring whether deferral paid off\n\nAdoption claims need measurement rather than enthusiasm. Worker slot utilisation during waiting windows, sensor task duration distribution, triggerer trigger counts, and deferred-age percentiles together show whether capacity actually returned to computation. A healthy migration shows flat or falling worker demand while Dag count grows, plus deferred waits that resolve near upstream completion rather than at timeout. The opposite pattern, rising deferred age with idle workers, signals triggerer or upstream problems that slot metrics alone would hide. Reviewing the longest deferred tasks weekly also surfaces waits that should become Asset schedules, since a producer able to emit events removes the wait entirely instead of merely parking it cheaply.\n\n## Interaction with pools, priorities, and deadlines\n\nDeferral changes concurrency accounting in ways capacity plans must reflect. A deferred task releases worker and pool capacity, so downstream compute tasks start sooner, yet the eventual resumption still competes for slots when the trigger fires. Priority weights therefore matter at resumption time, especially when many triggers fire together after a shared upstream lands. Deadline monitoring also shifts: a Dag can spend most of its elapsed time in deferred waits with every worker idle, so duration alerts based on running time miss the business risk entirely. Elapsed-time deadlines, deferred-age dashboards, and resumption queue depth together describe the real pipeline clock, and capacity reviews should read all three before adding workers.",
+    "gotchas": "Four traps recur. First, enabling deferrable operators without running a triggerer leaves tasks parked in deferred state indefinitely, with no worker error to chase. Second, blocking code inside a custom trigger stalls the shared event loop and delays unrelated waits across the deployment. Third, assuming local variables or temp files survive deferral breaks resumption on a different worker. Fourth, removing worker pressure also removes accidental stuck-task detection, so waits without timeouts can park silently for days. Each trap has a cheap guard: triggerer health checks, async-only trigger code, persisted identifiers, and explicit timeouts.",
+    "keyPoints": [
+      "A deferrable operator suspends during waits, frees the worker slot, and resumes through a completion method after its trigger fires.",
+      "Triggers run asynchronously in the triggerer, must serialize their arguments, and must never block the shared event loop.",
+      "Local state does not survive deferral; job identifiers and checkpoints belong in trigger arguments, XCom, state store, or external storage.",
+      "Deferral is available to class-based operators, not to TaskFlow functions or PythonOperator callables.",
+      "Deferred tasks need explicit timeouts and monitoring because no occupied worker slot signals a stuck wait."
+    ],
+    "faqs": [
+      {
+        "question": "How does a deferrable operator differ from reschedule mode?",
+        "answer": "Reschedule mode exits the sensor between checks and restarts it at a fixed poke interval, releasing the slot only between attempts. A deferrable operator hands the wait to an asynchronous trigger in the triggerer, which can react to time or external conditions without repeated task startups. Deferral scales to far more concurrent waits and detects completion with lower latency."
+      },
+      {
+        "question": "Does a deferred task occupy a worker slot or pool slot?",
+        "answer": "A deferred task occupies no worker slot while waiting, which is the central capacity benefit. Pool accounting also releases during deferral in current Airflow behaviour, returning capacity to runnable tasks. The task still exists as a database row and a trigger coroutine, so metadata growth and triggerer capacity remain real limits at extreme scale."
+      },
+      {
+        "question": "Can a TaskFlow function defer itself?",
+        "answer": "No. Deferral is a class-based operator capability invoked through the operator defer method. TaskFlow functions and PythonOperator callables run as ordinary Python and cannot suspend into the triggerer. Waits inside TaskFlow designs belong in a deferrable sensor or operator task placed before or after the function task."
+      },
+      {
+        "question": "What happens when no triggerer is running?",
+        "answer": "Deferred tasks wait in deferred state until a triggerer picks up their triggers. Nothing fails loudly on the worker, because no worker is involved. Deployments adopting deferrable operators need triggerer processes in the production topology, plus heartbeat monitoring that pages when triggerers disappear."
+      },
+      {
+        "question": "Can an operator defer more than once?",
+        "answer": "Yes. An operator can defer, resume, perform more work, and defer again, which suits staged external workflows with several waiting phases. Each deferral needs its own trigger and completion handling, and each resumption must rebuild state from persisted identifiers rather than memory from the previous attempt."
+      },
+      {
+        "question": "Why does a custom trigger stall other waits?",
+        "answer": "Triggers share one asyncio event loop per triggerer process. A blocking call inside a trigger, such as a synchronous HTTP request or time.sleep, prevents the loop from servicing every other trigger until it returns. Correct triggers await asynchronous clients or run blocking work in an executor, keeping the loop responsive."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-asset",
+      "airflow-xcom",
+      "airflow-task-sdk"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Astronomer",
+      "Amazon S3",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "Airflow 3.1 release notes — Apache Airflow",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.1.0/release_notes.html"
+      },
+      {
+        "title": "Upgrading to Airflow 3 — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+      }
+    ],
+    "keywords": [
+      "airflow deferrable operator",
+      "deferrable sensor airflow",
+      "airflow trigger",
+      "deferred task state",
+      "default_deferrable",
+      "airflow execute_complete"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "airflow-vs-prefect"
+    ],
+    "relatedHowto": [
+      "how-to-use-deferrable-sensors-in-airflow",
+      "how-to-write-deferrable-operators-in-airflow",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow"
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-pools-concurrency-slots-design"
+    ]
+  },
+  {
+    "id": "airflow-triggerer",
+    "term": "Airflow Triggerer",
+    "slug": "airflow-triggerer",
+    "category": "data-orchestration",
+    "shortDefinition": "The triggerer is the Apache Airflow component that runs asynchronous triggers for deferred tasks, async Deadline Alert callbacks, and asset watchers. One triggerer process watches many waits concurrently through an asyncio event loop, replacing worker slots that polling sensors would otherwise occupy.",
+    "practitionerIntro": "Every deferrable operator in a deployment depends on a component that many Airflow 2 era topologies never ran. The triggerer looks quiet beside the scheduler and workers: no task logs, no Dag runs, just a process holding thousands of pending waits. That quiet profile makes the triggerer easy to omit from production checklists and painful to debug when deferred tasks stop resuming. Understanding the triggerer as a first-class production component, with capacity, heartbeat, code deployment, and restart semantics, separates deferrable adoption that saves worker capacity from adoption that parks pipelines silently.",
+    "fullDefinition": "## Role in the Airflow 3.4 topology\n\nAirflow 3.4 splits control and execution across the scheduler, Dag processor, API server, triggerer, workers, and the metadata database. The triggerer owns waiting. When a task defers, Airflow stores the trigger definition and the task enters deferred state; a triggerer claims the trigger, reconstructs it from serialized arguments, and runs its asynchronous loop until an event fires. The scheduler then reschedules the task for a worker to resume. Async Deadline Alert callbacks also execute in the triggerer, and asset watchers use trigger machinery to observe external systems for event-driven scheduling. Human-in-the-loop approval tasks pause in deferred state as well, although the resumption signal there comes from a person through the UI or API rather than a polling trigger.\n\n```bash\n# Production topology sketch for Airflow 3.4\nairflow scheduler\nairflow dag-processor\nairflow api-server\nairflow triggerer\nairflow celery worker   # executor-dependent\n```\n\nManaged services hide some of these processes, but the responsibilities remain. A deployment with deferrable operators, async callbacks, or asset watchers needs triggerer capacity whether the process is visible or platform-managed.\n\n## Capacity and scaling\n\nTriggers are coroutines, not processes, so a single triggerer handles large numbers of concurrent waits with modest memory. Capacity still has limits: each trigger holds state, performs polling calls against external systems, and shares one event loop. A misbehaving trigger that blocks the loop, polls aggressively, or leaks connections degrades every wait in the same process. Multiple triggerer processes provide both capacity and availability; triggers distribute across available triggerers, and a surviving triggerer picks up work when another disappears, after heartbeat expiry marks the lost process. Trigger queues, visible in async callback configuration, can pin categories of triggers to designated triggerer hosts when network access or credentials differ by environment.\n\n## Code deployment and restarts\n\nThe triggerer imports trigger classes and async callback callables from its own Python environment and system path. A trigger class available on workers but missing from the triggerer image fails at reconstruction time, far from the Dag code that created it. The same applies to custom async Deadline Alert callbacks, which must be importable by the triggerer, typically from the plugins folder. Changing trigger code requires a triggerer restart before the new code takes effect; running triggers continue under the code loaded at process start. Deployment pipelines therefore treat triggerer images with the same version discipline as worker and scheduler images, and rolling restarts belong in the release procedure rather than emergency improvisation.\n\n## Failure modes and monitoring\n\nThe signature triggerer failure is absence: deferred tasks accumulate, nothing errors on workers, and pipelines stall at waiting steps. Heartbeat monitoring catches a dead triggerer, while deferred-task age metrics catch subtler problems such as capacity saturation, a blocked event loop, or triggers polling a dead external endpoint forever. Triggerer logs deserve the same shipping and alerting treatment as scheduler logs, because trigger exceptions and reconstruction failures surface there first. Database or API connectivity loss also strands triggers, so triggerer health belongs on the same dashboard as scheduler heartbeat and worker queue depth.\n\n## Runbook essentials\n\nA triggerer runbook needs five entries. Heartbeat loss pages platform operations with the deferred task list attached. Deferred-age growth with healthy heartbeat points at trigger conditions or a blocked event loop, starting with triggerer logs and the longest-waiting triggers. Reconstruction failures after deployment point at image drift between workers and triggerers. Capacity saturation calls for additional triggerer processes or queue separation, not worker scaling. Planned restarts roll one triggerer at a time so surviving processes absorb triggers, and deployment verification confirms heartbeat recovery before the next replica restarts. Writing those entries before an incident matters because deferred stalls present as quiet pipelines, and quiet failures rarely improvise good escalation.\n\n## Capacity planning without guesswork\n\nTriggerer sizing starts from concurrent wait count, polling frequency, and external system limits rather than Dag count alone. Ten thousand triggers polling every minute generate a very different load profile from ten thousand triggers waiting on events. Connection pooling toward watched systems, per-trigger timeout discipline, and jitter in polling intervals prevent thundering herds when a shared upstream recovers. Load testing a triggerer means simulating deferred task volume before a migration wave enables deferrable defaults across an estate, since the failure mode arrives as collective delay rather than a clean error. Headroom matters during incidents, when retries and backfills multiply waits precisely while operators least need another bottleneck.\n\nTriggerer observability deserves the same retention as scheduler logs, since reconstruction failures and blocked-loop evidence age out quickly. Dashboards pairing heartbeat, trigger count, deferred age, and polling error rates let responders separate component death from upstream delay in one glance, which is exactly the distinction a quiet pipeline stall demands during an incident.",
+    "gotchas": "Three traps recur. First, deferrable operators enabled without a triggerer park tasks silently, because no worker exists to raise an error. Second, trigger or async callback code deployed to workers but not to the triggerer image fails during reconstruction, with the evidence buried in triggerer logs. Third, one blocking custom trigger stalls the shared event loop and delays thousands of unrelated waits. Guards are mechanical: triggerer heartbeat alerts, identical images across components, restart steps in deployment runbooks, and async-only trigger code review.",
+    "keyPoints": [
+      "The triggerer runs asynchronous triggers for deferred tasks, async Deadline Alert callbacks, and asset watchers in Airflow 3.4.",
+      "One triggerer process watches many waits through an asyncio loop, and multiple triggerers add capacity and availability.",
+      "Trigger classes and async callbacks must be importable in the triggerer environment, not only on workers.",
+      "Trigger code changes take effect after a triggerer restart; running triggers keep the code loaded at process start.",
+      "Deferred-task age and triggerer heartbeat are the core health signals, since absence fails silently."
+    ],
+    "faqs": [
+      {
+        "question": "Is the triggerer required in every Airflow deployment?",
+        "answer": "A triggerer is required when Dags use deferrable operators or sensors, async Deadline Alert callbacks, or asset watchers. Deployments using none of those features can run without one, but most Airflow 3.4 production topologies include triggerers because deferrable waiting and event-driven scheduling depend on the component."
+      },
+      {
+        "question": "How many triggerer processes should production run?",
+        "answer": "At least two for availability in any deployment where deferred waits sit on critical paths, scaled further when trigger counts, polling load, or queue separation demand it. A single triggerer is a single point of failure whose absence stalls every deferred task without worker-side errors."
+      },
+      {
+        "question": "Why did deferred tasks stop resuming after a deployment?",
+        "answer": "Common causes are a triggerer that never restarted with new code, trigger classes missing from the triggerer image, a blocked event loop from synchronous code inside a trigger, or lost database connectivity. Triggerer logs and heartbeat status separate those causes faster than inspecting the waiting Dags."
+      },
+      {
+        "question": "Does the triggerer execute task code?",
+        "answer": "No. The triggerer runs trigger logic that watches conditions and fires events. Task execution before deferral and after resumption happens on workers through the executor. Async Deadline Alert callbacks are the notable exception, since those callables execute inside the triggerer process itself."
+      },
+      {
+        "question": "What is a trigger queue?",
+        "answer": "A trigger queue pins categories of triggers or async callbacks to designated triggerer hosts, useful when network reachability or credentials differ across environments. Triggerers started without queue restrictions handle unassigned work, while queued work waits for a triggerer serving that queue."
+      },
+      {
+        "question": "How does triggerer capacity differ from worker capacity?",
+        "answer": "Worker capacity counts concurrent task processes, each holding memory and a slot. Triggerer capacity counts concurrent asynchronous waits sharing one process, which is orders of magnitude cheaper per wait. The bottleneck shifts from slots to event-loop responsiveness, polling load on external systems, and trigger state size."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-deferrable-operator",
+      "airflow-asset",
+      "airflow-deadline-alert",
+      "airflow-dagbag-dag-processor"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Astronomer",
+      "Celery",
+      "Kubernetes"
+    ],
+    "externalLinks": [
+      {
+        "title": "Deadline Alerts — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html"
+      },
+      {
+        "title": "Airflow announcements — Apache Airflow",
+        "url": "https://airflow.apache.org/announcements/"
+      }
+    ],
+    "keywords": [
+      "airflow triggerer",
+      "triggerer heartbeat",
+      "airflow deferred task stuck",
+      "trigger queue airflow",
+      "asyncio trigger airflow",
+      "triggerer capacity"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "airflow-vs-dagster"
+    ],
+    "relatedHowto": [
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow",
+      "how-to-use-deferrable-sensors-in-airflow",
+      "how-to-alert-task-failures-to-slack-and-email-in-airflow"
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-pools-concurrency-slots-design"
+    ]
+  },
+  {
+    "id": "airflow-dagbag-dag-processor",
+    "term": "Airflow DagBag and Dag Processor",
+    "slug": "airflow-dagbag-dag-processor",
+    "category": "data-orchestration",
+    "shortDefinition": "A DagBag is the collection of Dags Airflow builds by importing Dag files, and the Dag processor is the Airflow 3.4 component that parses those files, serializes the resulting Dags, and stores them for the scheduler and UI. Parse-time code runs repeatedly inside that process.",
+    "practitionerIntro": "Dag files feel like configuration until parse behaviour bites: a top-level database query runs on every parse cycle, a heavy import adds seconds to every file, a variable lookup at module scope hammers the metadata database. The DagBag and Dag processor explain those symptoms. Airflow does not read Dag files once at deployment; a dedicated processor imports them continuously, builds Dag objects, records import errors, and publishes serialized versions. Every line at module scope is production code on a repeating schedule, with performance and reliability consequences that task code never faces.",
+    "fullDefinition": "## DagBag: the parsed collection\n\nA DagBag is an in-memory collection of Dag objects built from a folder, a bundle, or a single file, together with the import errors encountered while building it. Testing code constructs a DagBag directly to assert that every Dag file imports cleanly, that expected Dag ids exist, and that no cycles or duplicate ids slip through. The same structure sits inside the Dag processor during normal operation. Import errors recorded in the DagBag surface in the UI as broken Dag warnings while previously serialized versions may continue scheduling, which explains the confusing state where a Dag runs on old code while the new file fails to parse.\n\n```python\nfrom airflow.models import DagBag\n\nbag = DagBag(dag_folder=\"dags/\", include_examples=False)\nassert not bag.import_errors, bag.import_errors\nassert \"load_orders\" in bag.dags\n```\n\nExact import paths for DagBag in test code deserve a check against the installed Airflow 3.4 environment, since authoring imports moved toward `airflow.sdk` while internal model paths remain version-sensitive.\n\n## Dag processor: parsing as a service\n\nStandalone Dag processing arrived in Airflow 2.3, separating parsing from the scheduler loop, and Airflow 3 makes the Dag processor a distinct component in the topology. The processor watches Dag bundles, including Git-backed bundles, imports files in isolated parsing processes, and writes serialized Dag definitions plus Dag version records to the metadata database. The scheduler schedules from serialized definitions rather than importing user code, and the API server serves Dag structure to the UI from the same stored representation. That separation is a security and stability boundary: Dag file code runs in the processor, task code runs on workers through the Task Execution API, and neither needs direct metadata database access in the Airflow 3 architecture.\n\n## Parse-time code rules\n\nModule-scope code executes on every parse, across every processor replica, for the life of the deployment. Database queries, API calls, Variable and Connection lookups, and heavy library imports at top level therefore multiply cost and create failure modes where a slow external system delays scheduling for unrelated Dags. The production pattern keeps Dag files declarative: imports stay light, structure comes from constants or cheap local computation, and anything needing data or credentials moves inside task callables that run once per task instance. Dynamic Dag generation from configuration files is legitimate when the inputs are local and small; generation from live database queries belongs in a pipeline that writes files or Assets, not in parse-time code.\n\n## Versioning, bundles, and stale Dags\n\nDag versioning in Airflow 3 records structural changes so a run finishes on the version it started with, and versioned bundles such as Git repositories let the processor fetch exact code revisions. Stale-Dag symptoms usually trace to bundle refresh intervals, processor lag, import errors masking updates, or a paused Dag rather than scheduler failure. Parse duration metrics and import error counts belong on operations dashboards beside scheduler heartbeat, because a processor falling behind delays every new Dag version and every schedule change across the deployment. Scaling processor replicas helps when file counts or parse cost grow, provided bundle storage and database write load keep pace.\n\n## Parse budget as an engineering standard\n\nMature Airflow estates treat parse time as a budget with an owner. Dag files importing in well under a second, processor lag dashboards, and CI import tests with timing output keep the budget visible. Review checklists flag top-level network calls, credential lookups, and heavyweight dataframe libraries at module scope, while allowing cheap constants and small local configuration reads. Generated Dags deserve the same scrutiny as handwritten files, since a generator producing hundreds of Dags from a database query multiplies parse cost and failure blast radius. The standard pays for itself during incidents: scheduling delays trace to processor metrics immediately, instead of hiding inside a Dag file nobody suspected.\n\n## Bundle deployment and rollback discipline\n\nGit-backed Dag bundles make processor behaviour part of release engineering. Bundle refresh intervals determine how quickly merged Dag changes reach scheduling, branch or tag pinning determines which revision production runs, and rollback means reverting the bundle revision rather than editing files on a host. Dag version records then connect each run to the structural version that produced it, which incident review needs when a bad Dag version ran for two hours before detection. Deployment verification should confirm processor import success for the new bundle revision, not only merge completion, because a merged file with an import error leaves the previous serialized version scheduling while everyone believes the fix shipped.",
+    "gotchas": "Three traps recur. First, top-level queries and Variable lookups turn parsing into a recurring load generator against the metadata database and external systems. Second, heavy imports at module scope tax every parse cycle, while the same imports inside task functions cost once per task run. Third, import errors can hide behind a still-scheduling serialized version, so a green Dag run does not prove the new file parsed. Guards are parse-duration metrics, DagBag import tests in CI, and import-error alerting treated with scheduler-outage urgency.",
+    "keyPoints": [
+      "A DagBag collects parsed Dags plus import errors, and test suites build one directly to catch broken Dag files in CI.",
+      "The Dag processor parses Dag bundles continuously and stores serialized Dags and versions for the scheduler and UI.",
+      "Module-scope code runs on every parse cycle, so queries, credential lookups, and heavy imports belong inside tasks.",
+      "Airflow 3 Dag versioning lets a run finish on the structural version it started with, especially with Git bundles.",
+      "Import errors can coexist with a scheduling serialized version, masking broken updates behind green runs."
+    ],
+    "faqs": [
+      {
+        "question": "How often does Airflow parse Dag files?",
+        "answer": "Continuously. The Dag processor re-imports Dag files on a recurring cycle and whenever bundle contents change, rather than reading them once at startup. Exact intervals are configurable, but the design consequence is fixed: module-scope code must stay cheap, local, and free of external calls."
+      },
+      {
+        "question": "Why does a Dag keep running old code after a file change?",
+        "answer": "Likely causes are an import error in the new file while the previous serialized version continues scheduling, bundle refresh lag with Git-backed Dags, Dag processor backlog, or the Dag being paused. Import errors in the UI and processor logs separate those causes quickly."
+      },
+      {
+        "question": "Should Dag files query a database to generate tasks?",
+        "answer": "Generally no. Parse-time queries run repeatedly, couple scheduling availability to the queried system, and slow every parse cycle. Generating structure from small local configuration files is acceptable, while data-driven generation belongs in a pipeline that materialises files or Assets for the processor to consume."
+      },
+      {
+        "question": "What does Dag serialization store?",
+        "answer": "Serialization stores the Dag structure, task definitions, dependencies, schedule, and parameters needed by the scheduler and UI, without executing task logic. Workers receive task definitions through the execution layer when instances run. Serialized form is also what Dag versioning records for structural change tracking."
+      },
+      {
+        "question": "How do DagBag tests help in CI?",
+        "answer": "A DagBag import test fails the build when any Dag file raises during parsing, catches duplicate Dag ids and cycles early, and asserts expected Dags exist. That check runs in seconds and prevents the production pattern where a broken file deploys silently beside a stale serialized version."
+      },
+      {
+        "question": "Does the scheduler import Dag files in Airflow 3?",
+        "answer": "No. The Dag processor owns importing and serializing Dag files, and the scheduler works from stored serialized definitions. The separation keeps user code out of the scheduler process and aligns with the Airflow 3 model where tasks also avoid direct metadata database access."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-task-sdk",
+      "airflow-triggerer",
+      "airflow-asset",
+      "airflow-xcom"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Git",
+      "Astronomer",
+      "Kubernetes"
+    ],
+    "externalLinks": [
+      {
+        "title": "Upgrading to Airflow 3 — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+      },
+      {
+        "title": "Airflow 3.0 release notes — Apache Airflow",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.0.4/release_notes.html"
+      }
+    ],
+    "keywords": [
+      "airflow dagbag",
+      "airflow dag processor",
+      "dag parsing slow airflow",
+      "airflow import errors",
+      "serialized dag airflow",
+      "dag bundle git airflow"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable"
+    ],
+    "relatedHowto": [
+      "how-to-keep-dag-parsing-fast-dag-processor-in-airflow",
+      "how-to-test-dags-in-airflow",
+      "how-to-deploy-dags-with-git-bundles-in-airflow"
+    ],
+    "relatedArticles": [
+      "dbt-airflow-cicd-testing-models-dags-before-merge",
+      "dynamic-airflow-dags-snowflake-metadata"
+    ]
+  },
+  {
+    "id": "airflow-xcom",
+    "term": "Airflow XCom",
+    "slug": "airflow-xcom",
+    "category": "data-orchestration",
+    "shortDefinition": "XCom, short for cross-communication, is the mechanism Airflow tasks use to exchange small values within a Dag run. Values are stored by key against the producing task instance, pulled by downstream tasks, cleared on retry, and kept small by design rather than by accident.",
+    "practitionerIntro": "Tasks in Airflow are isolated by design: separate processes, possibly separate machines, no shared memory. XCom bridges that isolation for the small facts a pipeline genuinely needs to pass along, such as a generated file path, a row count, a partition date, or an external job identifier for a downstream checker. Trouble starts when XCom becomes a data bus. DataFrames, API payloads, and file contents pushed through XCom land in the metadata database by default, bloat backups, slow the UI, and turn a coordination mechanism into an accidental storage system with no lifecycle management.",
+    "fullDefinition": "## Push, pull, and TaskFlow returns\n\nAn XCom is identified by key, Dag id, run id, task id, and map index for mapped tasks. Explicit `xcom_push` and `xcom_pull` calls on the task instance handle classic operators, while TaskFlow functions publish return values automatically under the `return_value` key and receive upstream returns as arguments. Templated pulls inside operator fields cover cases such as a downstream query filtering on an upstream partition value. Pulling from a specific upstream task and key keeps lineage readable; pulling broad dictionaries of every upstream value hides dependencies that code review should see.\n\n```python\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\")\ndef orders_pipeline():\n    @task\n    def extract() -> str:\n        path = \"s3://landing/orders/2026-12-27.parquet\"\n        # file write happens here\n        return path\n\n    @task\n    def load(path: str) -> int:\n        # warehouse copy from path happens here\n        return 120000\n\n    load(extract())\n\norders_pipeline()\n```\n\nThe return value crossing between those tasks is a path string, which is the canonical XCom payload: small, JSON-serializable, and meaningless without the object storage system holding the actual bytes.\n\n## Serialization and size discipline\n\nAirflow 3 removed pickle-based XCom serialization, so values must be JSON-serializable unless a custom backend handles other types. Dates, decimals, and custom objects need explicit conversion at push time, which is healthy friction against opaque payloads. The default backend stores values in the metadata database, where every megabyte pushed becomes database growth, backup weight, and UI latency. Object storage XCom backends from the common IO provider offload values above a configurable threshold to a bucket, storing a reference in the database instead. That backend fixes database bloat, not design smell: large payloads still belong in object storage or the warehouse with a path or table name crossing through XCom, where retention, access control, and lineage tooling already exist.\n\n## Lifecycle: retries, clearing, and scope\n\nXComs belong to a task instance within a Dag run. Retrying a task clears its XComs so the new attempt starts idempotently, and clearing a task for rerun removes downstream-visible values until the rerun republishes them. That lifecycle makes XCom correct for between-task communication inside a run and wrong for state that must survive retries, such as an external job identifier needed after a worker crash. Airflow 3.3 added the task state store for exactly that surviving-state job, scoped to the task instance across attempts. Variables sit at the opposite scope: deployment-wide configuration set by operators, not per-run values produced by tasks. Choosing among XCom, Variables, state store, and object storage by scope and lifetime prevents most data-passing defects before they ship.\n\n## Visibility and secrets\n\nXCom values are visible in the UI and readable through the API by users with Dag access, and they persist in the metadata database until cleanup jobs remove old rows. Secrets, tokens, and personal data therefore never belong in XCom, even briefly, even encoded. Connection credentials belong in Connections and secrets backends, referenced by identifier inside tasks. Metadata database cleanup, including XCom table pruning through database maintenance, belongs in the operations calendar for busy deployments, because years of small values still accumulate into real storage and query cost.\n\n## Auditing an existing estate for XCom abuse\n\nMetadata database queries grouping XCom size by Dag and task find abuse quickly, since a small number of producers usually accounts for most stored bytes. Each large producer then gets a disposition: path instead of payload, warehouse table instead of JSON blob, state store instead of retry-fragile checkpoint, or deletion of a value nobody pulls. Pull-side audits matter equally, because downstream tasks pulling broad XCom dictionaries create hidden coupling that breaks during Dag refactoring. Repeating the audit quarterly, alongside database cleanup verification, keeps XCom in the coordination role and prevents slow metadata growth from becoming a backup-window incident.\n\n## Mapped tasks and XCom fan-in\n\nDynamic task mapping multiplies XCom considerations. Each mapped instance publishes under its map index, and downstream fan-in pulls collect values across instances, which can quietly aggregate large payloads from hundreds of mapped tasks into one downstream argument. Path-per-instance patterns scale through that fan-in; payload-per-instance patterns collapse under it. Design reviews for mapped pipelines should state the per-instance XCom budget explicitly, since a value that looks harmless for one instance becomes metadata database load at mapping scale. Aggregation belongs in the warehouse or object storage, with XCom carrying the manifest path or partition list that downstream tasks read deliberately.",
+    "gotchas": "Four traps recur. First, payloads instead of paths turn the metadata database into file storage, with backup and UI costs arriving months later. Second, non-serializable values fail after the Airflow 3 pickle removal, usually during migration testing rather than design review. Third, state needed across retries disappears when XComs clear, causing duplicate external jobs after worker crashes. Fourth, secrets pushed through XCom become UI-visible database rows. The guards are size discipline, JSON-friendly values, state store for surviving checkpoints, and Connections for credentials.",
+    "keyPoints": [
+      "XCom exchanges small JSON-serializable values between tasks in a Dag run, keyed by task instance and name.",
+      "TaskFlow return values publish automatically as return_value; classic operators use explicit push and pull calls.",
+      "Pickle serialization ended in Airflow 3, and the default backend stores values in the metadata database.",
+      "Retries and clearing remove a task instance XComs, so surviving state belongs in the task state store from Airflow 3.3.",
+      "Pass paths and identifiers through XCom, keep payloads in object storage or the warehouse, and keep secrets out entirely."
+    ],
+    "faqs": [
+      {
+        "question": "How large can an XCom value be?",
+        "answer": "No single universal limit applies across backends and databases, and treating any large threshold as permission misses the design point. Values belong in the bytes-to-kilobytes range: paths, counts, dates, identifiers. Object storage backends offload larger values from the database, but payloads still belong in storage systems built for data."
+      },
+      {
+        "question": "Why did an XCom pull return None?",
+        "answer": "Common causes are a key mismatch, pulling from the wrong upstream task, an upstream task that was cleared or retried after publishing, a mapped task index mismatch, or a producer that succeeded without pushing. Checking the producer task instance XCom view in the UI confirms whether the value exists before downstream code changes begin."
+      },
+      {
+        "question": "Does XCom survive a task retry?",
+        "answer": "No. XComs for a task instance clear when a new attempt starts, keeping retries idempotent. State that must survive attempts, such as an external job identifier written before a crash, belongs in the task state store added in Airflow 3.3 or in external storage keyed by run and task."
+      },
+      {
+        "question": "How does XCom differ from Airflow Variables?",
+        "answer": "XCom is per task instance and per Dag run, produced by tasks for downstream consumption. Variables are deployment-wide configuration values set by operators and read across Dags and runs. Per-run facts in Variables create race conditions between concurrent runs; deployment config in XCom creates needless coupling."
+      },
+      {
+        "question": "Can XCom pass data between different Dags?",
+        "answer": "Asset scheduling plus object storage or warehouse tables is the cleaner cross-Dag contract, with metadata on Asset events for small hints. Pulling XComs across Dag runs couples schedules and retention in fragile ways. Within-Dag communication remains the designed XCom scope, with Asset events carrying the cross-Dag signal."
+      },
+      {
+        "question": "What replaced pickle XCom serialization in Airflow 3?",
+        "answer": "JSON serialization became the expectation, with custom backends available for specialised needs. Dates, decimals, and custom objects need explicit conversion before pushing. Migration testing should exercise every XCom payload shape, since failures surface at push time inside running tasks rather than at Dag parse time."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-task-sdk",
+      "airflow-asset",
+      "airflow-deferrable-operator",
+      "airflow-triggerer"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Amazon S3",
+      "Snowflake",
+      "dbt"
+    ],
+    "externalLinks": [
+      {
+        "title": "Task and Asset state store — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/task-and-asset-state-store.html"
+      },
+      {
+        "title": "Task state store — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/task-state-store.html"
+      }
+    ],
+    "keywords": [
+      "airflow xcom",
+      "xcom push pull",
+      "airflow return_value",
+      "xcom too large",
+      "xcom backend object storage",
+      "pass data between tasks airflow"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-xcom-vs-task-state-store-vs-object-storage",
+      "airflow-vs-prefect"
+    ],
+    "relatedHowto": [
+      "how-to-pass-data-between-tasks-with-xcom-in-airflow",
+      "how-to-use-taskflow-api-in-airflow",
+      "how-to-use-airflow-variables-safely"
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
+    ]
+  },
+  {
+    "id": "airflow-task-sdk",
+    "term": "Airflow Task SDK",
+    "slug": "airflow-task-sdk",
+    "category": "data-orchestration",
+    "shortDefinition": "The Airflow Task SDK, imported as airflow.sdk, is the stable authoring and execution interface introduced in Airflow 3.0. Dag and task code imports DAG, task, asset, and related definitions from the SDK, and running tasks communicate with the API server instead of the metadata database.",
+    "practitionerIntro": "Airflow 2 code imported from everywhere: models, operators, decorators, exceptions, each path tying Dag files to internal layout. Airflow 3 draws a deliberate boundary. The Task SDK presents the supported surface for authoring Dags and writing tasks, versioned separately from core internals, so provider and Dag code survive core refactoring. For teams migrating a large Dag estate to 3.4, the SDK is both the import migration target and the architectural promise that task code no longer needs database credentials or internal model access to do legitimate work.",
+    "fullDefinition": "## The authoring surface\n\nCore definitions live under `airflow.sdk`: `DAG`, the `task` and `asset` decorators, `get_current_context`, `Variable` and `Connection` accessors, `ObjectStoragePath`, base operator classes for custom operators, and newer additions such as `DeadlineAlert`, `DeadlineReference`, `AsyncCallback`, and `SyncCallback` for the experimental Deadline Alerts feature. Provider operators live in provider packages, with standard operators under `airflow.providers.standard`. A 3.4 Dag file therefore shows its dependencies honestly: SDK imports for authoring, provider imports for integrations, and no imports from scheduler or metadata internals.\n\n```python\nfrom datetime import datetime\nfrom airflow.sdk import DAG, task\nfrom airflow.providers.standard.operators.empty import EmptyOperator\n\nwith DAG(dag_id=\"daily_orders\", schedule=\"@daily\",\n         start_date=datetime(2026, 1, 1), catchup=False) as dag:\n    start = EmptyOperator(task_id=\"start\")\n\n    @task\n    def summarise() -> dict:\n        return {\"status\": \"ok\"}\n\n    start >> summarise()\n```\n\n## Execution without database access\n\nIn Airflow 2, worker tasks connected directly to the metadata database, which forced database credentials onto every worker and coupled task execution to schema internals. Airflow 3 tasks communicate through the Task Execution API served by the API server: fetching context, publishing XComs, reading Variables and Connections, and reporting state all cross that API boundary. The security gain is concrete, since compromised task code no longer holds metadata database credentials. The operational consequence is equally concrete: API server availability and capacity sit on the task execution path, and worker-to-API network rules belong in deployment design rather than afterthought.\n\n## Versioning and decoupling status\n\nThe SDK carries versioned serialization contracts between authoring, scheduling, and execution components, advanced in Airflow 3.1 and developed further through 3.2 and 3.3. Honest framing matters here: the authoring interface is stable and supported, while full separation of the Task SDK as an independently deployable unit remains ongoing work across the 3.x line rather than a completed fact. Claims that Dag code can already run against arbitrary core versions, or that non-Python SDKs are production-ready, outrun the documentation; the Java and Go coordinator work in 3.3 carries experimental status. Production planning should target the documented Python SDK surface on matched 3.4 components.\n\n## Migration practice\n\nMigration tooling, including Ruff rules for Airflow 3, rewrites common import paths and flags removed spellings such as `schedule_interval` and `execution_date` context usage. Automated rewriting covers the mechanical majority; judgement remains for Dataset-to-Asset renames with scheduling semantics, SLA removal, subdag removal, and operators whose provider homes changed. A practical sequence pins Airflow 2.11 first, clears deprecation warnings there, runs the import migration, then tests DagBag parsing, task execution, XCom payload shapes, and deferrable behaviour on 3.4 before production cutover. Airflow 2 reached end of life in April 2026, so migration timing is a support question as much as a feature question.\n\n## What the SDK boundary changes for platform teams\n\nPlatform teams gain a cleaner support contract from the SDK boundary. Dag authors code against documented SDK and provider surfaces, platform engineers upgrade core components behind versioned contracts, and custom operator libraries target base classes with stability expectations. Internal platform tooling, such as Dag generation frameworks and shared task libraries, should import through the same SDK surface as user Dags, since privileged internal imports become the first breakage during core upgrades. Lint configuration enforcing import boundaries, plus a small compatibility test Dag exercising TaskFlow, deferrable sensors, Assets, and callbacks, turns each Airflow minor upgrade into a routine verification instead of an estate-wide archaeology exercise.\n\n## Testing against the SDK surface\n\nTest strategy follows the same boundary. DagBag import tests verify authoring code parses under the installed SDK, unit tests exercise task callables with mocked context, and integration tests run selected Dags end to end against a disposable Airflow 3.4 environment. Compatibility matrices matter for shared operator libraries consumed by multiple deployments, since SDK and provider versions move on separate cadences. Pinning SDK-facing dependencies, running the compatibility Dag in CI for every Airflow minor bump, and forbidding internal imports through lint rules keep upgrade surprises small. The payoff compounds: each minor release becomes a dependency update with evidence, rather than a migration project with archaeology.\n\nDocumentation habits reinforce the boundary. Internal guides and Dag templates should show SDK imports exclusively, since copied examples propagate faster than lint rules. Template Dags carrying current schedule spelling, catchup defaults, Asset outlets, and deferrable sensor flags give new pipelines a correct starting point and reduce review load across the estate. When provider packages change operator homes, template updates plus a repository-wide import search close the gap before runtime errors announce it. Platform teams publishing a small supported-imports list, reviewed at each Airflow minor upgrade, keep authoring guidance aligned with the SDK surface actually deployed.",
+    "gotchas": "Three traps recur. First, treating the SDK as a pure rename misses behavioural changes travelling with it: cron timetable defaults, catchup defaults, removed context keys, and pickle XCom removal. Second, internal imports copied from 2.x examples keep working through shims until they break on a minor upgrade, so lint rules should forbid non-SDK authoring imports. Third, overstating decoupling completeness leads to version-skew experiments production cannot support. The guard is boring and effective: SDK imports everywhere, matched component versions, and migration tests covering parsing, execution, and waiting behaviour. Template Dags and internal examples should model SDK imports exclusively, because copied snippets propagate authoring habits faster than review comments correct them across a growing estate.",
+    "keyPoints": [
+      "airflow.sdk is the stable Airflow 3 authoring surface for DAG, task, asset, context, Variable, and Connection access.",
+      "Tasks reach Airflow through the Task Execution API on the API server, with no direct metadata database access or credentials.",
+      "Versioned contracts decouple authoring from core internals, while full SDK separation remains ongoing across the 3.x line.",
+      "Provider operators live in provider packages such as airflow.providers.standard, separate from SDK definitions.",
+      "Migration pairs automated import rewriting with manual review of Assets, SLA removal, timetable defaults, and XCom shapes."
+    ],
+    "faqs": [
+      {
+        "question": "Which imports should Airflow 3.4 Dag files use?",
+        "answer": "Authoring definitions come from airflow.sdk, including DAG, task, asset, and context helpers. Operators and sensors come from provider packages, with standard operators under airflow.providers.standard. Imports from internal model or scheduler modules signal migration debt and should fail lint checks in a 3.4 codebase."
+      },
+      {
+        "question": "Do tasks still need metadata database credentials?",
+        "answer": "No. Airflow 3 tasks communicate with the API server through the Task Execution API for context, XCom, Variables, Connections, and state reporting. Workers need network access to the API server rather than database credentials, which changes both security posture and deployment topology."
+      },
+      {
+        "question": "Is the Task SDK fully separated from Airflow core?",
+        "answer": "The authoring interface is stable, and versioned contracts advanced through 3.1 to 3.3, but documentation describes continued progress toward full separation rather than completion. Production deployments should run matched 3.4 components and treat non-Python SDK work as experimental."
+      },
+      {
+        "question": "What does Ruff automation cover during migration?",
+        "answer": "Ruff Airflow rules rewrite common import paths and flag removed or renamed spellings across a Dag estate. Semantic changes still need human review: Dataset to Asset scheduling, SLA removal in favour of experimental Deadline Alerts, timetable default changes, and XCom serialization shapes."
+      },
+      {
+        "question": "Where do custom operators import base classes from?",
+        "answer": "Custom operator and sensor base classes are part of the SDK surface in Airflow 3, replacing internal model imports from 2.x code. Checking the installed 3.4 SDK namespace during migration prevents shim-dependent code that breaks on later upgrades."
+      },
+      {
+        "question": "Why does API server capacity matter for task execution?",
+        "answer": "Every running task fetches context and reports state through the Task Execution API, so API server throughput and availability sit directly on the execution path. Sizing and monitoring the API server belongs beside scheduler and worker capacity planning in Airflow 3.4 topologies."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-dagbag-dag-processor",
+      "airflow-asset",
+      "airflow-xcom",
+      "airflow-deadline-alert"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Ruff",
+      "Astronomer",
+      "Python"
+    ],
+    "externalLinks": [
+      {
+        "title": "Upgrading to Airflow 3 — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+      },
+      {
+        "title": "Airflow 3.0 release notes — Apache Airflow",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.0.4/release_notes.html"
+      }
+    ],
+    "keywords": [
+      "airflow task sdk",
+      "airflow.sdk imports",
+      "airflow 3 migration imports",
+      "task execution api airflow",
+      "airflow sdk DAG task asset",
+      "ruff airflow 3"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "airflow-xcom-vs-task-state-store-vs-object-storage"
+    ],
+    "relatedHowto": [
+      "how-to-migrate-imports-to-task-sdk-airflow-sdk",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-use-taskflow-api-in-airflow"
+    ],
+    "relatedArticles": [
+      "dbt-airflow-cicd-testing-models-dags-before-merge",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ]
+  },
+  {
+    "id": "airflow-deadline-alert",
+    "term": "Deadline Alert (Experimental)",
+    "slug": "airflow-deadline-alert",
+    "category": "data-orchestration",
+    "shortDefinition": "Deadline Alert is the experimental Airflow feature, added in 3.1 and still labelled experimental in Airflow 3.4.1 documentation, that fires a callback when a Dag run passes a configured time threshold. Deadline Alerts replaced the SLA feature removed in Airflow 3.0.",
+    "practitionerIntro": "Every production Dag eventually acquires a business deadline: finance extracts by 07:00, regulatory files before the reporting window, marts ready before dashboards refresh. Airflow 2 expressed that pressure through SLA misses, a feature removed in Airflow 3.0. Deadline Alerts are the replacement, and the experimental label matters as much as the mechanics. The Airflow 3.4.1 documentation warns that the feature may change in future versions without warning based on user feedback. Production adoption therefore pairs the alerting value with a migration budget: pin behaviour expectations to the deployed version, keep callbacks simple, and avoid building compliance processes that assume a frozen API.",
+    "fullDefinition": "## Experimental status and version history\n\nDeadline Alerts arrived in Airflow 3.1 with asynchronous callbacks only. Airflow 3.2 added synchronous callbacks and support for multiple alerts per Dag, and moved the `AsyncCallback` import path into `airflow.sdk`. Through 3.4 the documentation continues to mark the feature experimental. That label is not boilerplate to skip: reference types, callback context shape, and configuration surface can still shift between minor releases. Teams migrating SLA configurations should treat Deadline Alerts as the supported direction while budgeting review time at each Airflow upgrade, and should keep external deadline monitoring for obligations where a missed alert carries regulatory consequences.\n\n## Reference, interval, callback\n\nA Deadline Alert combines three parts. The reference names the moment counting starts: `DAGRUN_QUEUED_AT` for resource-wait monitoring, `DAGRUN_LOGICAL_DATE` for schedule-relative deadlines, `FIXED_DATETIME` for wall-clock commitments, and `AVERAGE_RUNTIME` for deadlines derived from recent successful run durations, with parameters controlling how many runs feed the average. The interval, a timedelta or a dynamic variable-based interval, offsets the reference to produce the deadline moment; negative intervals fire before a fixed reference, which suits advance warnings. The callback executes when the deadline passes without Dag run completion, typically a Notifier such as the Slack webhook notifier or a custom callable receiving context about the Dag run and deadline.\n\n```python\nfrom datetime import timedelta\nfrom airflow.sdk import AsyncCallback, DAG, DeadlineAlert, DeadlineReference\nfrom airflow.providers.standard.operators.empty import EmptyOperator\n\nwith DAG(\n    dag_id=\"finance_extract\",\n    schedule=\"@daily\",\n    deadline=DeadlineAlert(\n        reference=DeadlineReference.DAGRUN_LOGICAL_DATE,\n        interval=timedelta(hours=5),\n        callback=AsyncCallback(notify_finance_channel),\n    ),\n) as dag:\n    EmptyOperator(task_id=\"extract\")\n```\n\n## Async and sync callback execution\n\nAsynchronous callbacks execute inside the triggerer, so the callable must be importable from the triggerer environment, typically as a top-level function in the plugins folder, and triggerer restarts are required when callback code changes. Synchronous callbacks, available from 3.2, run through the executor as high-priority work and must be importable on workers; an executor parameter can target a specific executor in multi-executor deployments. Templating is limited: Jinja does not render arbitrary callback kwargs, although Notifiers apply their own templating to message text, including Dag and deadline fields. Callback design should stay small and idempotent, since alerting code that itself fails during an incident compounds the original problem.\n\n## What Deadline Alerts do not do\n\nA missed deadline fires a callback; it does not fail, kill, or restart the Dag run by itself. Escalation actions such as paging, ticket creation, or run termination belong in callback logic with deliberate safeguards. Deadline Alerts operate at Dag run level rather than per task, so task-level duration monitoring still needs execution timeouts, callbacks, or observability tooling. Average-runtime references need enough successful history before any deadline exists, which makes new Dags silent until the minimum run count accumulates. Choosing references carefully also matters: queued-at deadlines expose resource starvation, logical-date deadlines expose schedule slippage, and fixed-datetime deadlines expose business commitment risk, three different operational stories behind one mechanism.\n\n## Migrating SLA expectations without false confidence\n\nSLA migration starts with inventory rather than translation. Each old SLA expectation maps to a business commitment, a schedule-relative target, or a resource-wait signal, and the reference choice follows that classification instead of copying durations blindly. Parallel running against external monitoring for one reporting cycle validates firing behaviour before teams trust the experimental feature with paging. Callback messages should name the Dag, deadline, reference, and runbook link, because an alert arriving during an incident competes for attention with every other signal. Reviewing deadline configuration at each Airflow upgrade, with the experimental label stated in the change record, keeps the risk explicit and budgeted.\n\n## Alert quality and on-call trust\n\nDeadline Alerts succeed or fail on signal quality. Thresholds copied from optimistic schedule targets page on-call for normal variance, teaching responders to ignore the channel before a genuine miss arrives. Thresholds set from observed completion distributions, with separate warning and breach alerts where multiple alerts are configured, preserve trust while still catching drift early. Every alert needs a named owner, a runbook link, and a review cadence tied to schedule changes, since a Dag whose upstream moved an hour later will breach a stale deadline daily. Experimental status strengthens the case for that hygiene: clean, well-owned alerts migrate easily if the feature surface changes, while a sprawl of undocumented deadlines becomes upgrade debt.\n\nDeadline configuration also belongs in code review with the same seriousness as schedule changes, since moving a reference or interval silently redefines the business commitment being monitored. Reviewers should ask which operational story the reference tells, who receives the callback, and what action follows, rather than approving a duration copied from a neighbouring Dag. That discipline keeps experimental-feature adoption deliberate, measurable, and reversible if the surface changes in a later Airflow release.",
+    "gotchas": "Four traps recur, starting with ignoring the experimental label and hard-coding assumptions across upgrades. Second, async callbacks deployed to workers but not importable by the triggerer fail exactly when the deadline fires. Third, expecting the alert to stop or fail the run leaves a late Dag running untouched behind a sent message. Fourth, average-runtime references stay silent until enough successful runs exist, creating false confidence on new Dags. Guards include upgrade review of deadline configuration, triggerer-importable callbacks, explicit escalation design, and fixed references for hard business commitments.",
+    "keyPoints": [
+      "Deadline Alerts are experimental from Airflow 3.1 through 3.4.1 documentation and may change without warning between versions.",
+      "Each alert combines a reference point, an interval offset, and a callback fired when the Dag run misses the threshold.",
+      "References cover queued time, logical date, fixed datetime, and average runtime from recent successful runs.",
+      "Async callbacks run in the triggerer and must be importable there; sync callbacks from 3.2 run through the executor.",
+      "A missed deadline triggers notification logic only; failing or stopping the run requires deliberate callback action."
+    ],
+    "faqs": [
+      {
+        "question": "Are Deadline Alerts production-ready in Airflow 3.4.1?",
+        "answer": "The 3.4.1 documentation labels Deadline Alerts experimental and warns that behaviour may change in future versions without warning. Production use is reasonable for alerting with upgrade review budgeted, while hard compliance deadlines deserve external monitoring until the feature stabilises."
+      },
+      {
+        "question": "How do Deadline Alerts differ from the removed SLA feature?",
+        "answer": "SLA misses in Airflow 2 measured task or Dag duration against an expectation and were removed in Airflow 3.0. Deadline Alerts measure Dag run completion against a reference plus interval, with richer references such as fixed datetime and average runtime, and flexible async or sync callbacks."
+      },
+      {
+        "question": "Which reference suits a fixed business deadline?",
+        "answer": "FIXED_DATETIME with a positive interval sets the alert moment directly, and a negative interval creates an advance warning before the commitment time. Logical-date references suit schedule-relative expectations, while queued-at references expose time spent waiting for resources before execution begins."
+      },
+      {
+        "question": "Where do async and sync callbacks execute?",
+        "answer": "Async callbacks execute in the triggerer and must be importable from the triggerer environment, with restarts after code changes. Sync callbacks, added in Airflow 3.2, execute through the executor with high priority and must be importable on workers, optionally targeting a named executor."
+      },
+      {
+        "question": "Does a missed deadline fail the Dag run?",
+        "answer": "No. The callback fires and the run continues unless callback logic deliberately intervenes. Notification, paging, and ticket creation are the designed responses; termination or restart automation needs explicit safeguards against acting on a run that is merely slow rather than stuck."
+      },
+      {
+        "question": "Why did an average-runtime deadline never fire?",
+        "answer": "Average-runtime references need enough recent successful runs before a deadline is created, controlled by max_runs and min_runs parameters. New Dags or Dags with frequent failures may never reach the minimum, leaving no deadline at all. Fixed or logical-date references avoid that cold-start silence."
+      }
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "airflow-triggerer",
+      "airflow-task-sdk",
+      "airflow-asset",
+      "airflow-deferrable-operator"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "Slack",
+      "PagerDuty",
+      "Astronomer"
+    ],
+    "externalLinks": [
+      {
+        "title": "Deadline Alerts — Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html"
+      },
+      {
+        "title": "Airflow 3.2 release notes — Apache Airflow",
+        "url": "https://airflow.apache.org/docs/apache-airflow/3.2.0/release_notes.html"
+      }
+    ],
+    "keywords": [
+      "airflow deadline alert",
+      "airflow sla removed",
+      "deadline alert experimental",
+      "DeadlineReference airflow",
+      "AsyncCallback SyncCallback airflow",
+      "dag deadline monitoring"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "airflow-vs-prefect"
+    ],
+    "relatedHowto": [
+      "how-to-set-slas-and-alerts-in-airflow",
+      "how-to-alert-task-failures-to-slack-and-email-in-airflow",
+      "how-to-use-callbacks-in-airflow"
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-pools-concurrency-slots-design"
+    ]
   }
 ]

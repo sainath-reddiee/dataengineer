@@ -2213,6 +2213,166 @@
         "functionNameCandidates": [],
         "hasRelatedReference": true
       }
+    },
+    {
+      "slug": "airflow-config-reference-settings-that-matter",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "command-cli",
+        "topic": "admin-cli",
+        "rawTask": "airflow config reference settings defaults",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow config reference",
+          "airflow parallelism default",
+          "airflow.cfg settings",
+          "AIRFLOW__CORE__PARALLELISM",
+          "airflow default_task_retries"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-trigger-rules-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow trigger rules reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow trigger rules",
+          "none_failed_min_one_success",
+          "all_done_min_one_success",
+          "all_done_setup_success",
+          "airflow branch join skipped"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-dag-run-task-instance-states-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow dag run task instance states reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow task instance states",
+          "airflow dag run states",
+          "airflow deferred state",
+          "airflow scheduled vs queued",
+          "airflow up_for_reschedule"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-template-variables-macros-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow template variables macros reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow template variables",
+          "airflow logical_date ds",
+          "airflow data_interval_start",
+          "airflow macros ds_add",
+          "execution_date removed airflow 3"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-3-import-migration-map-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow 3 import migration map reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow sdk imports",
+          "airflow 3 import migration",
+          "Dataset to Asset airflow",
+          "ruff AIR301",
+          "apache-airflow-providers-standard"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-scheduling-cron-timetable-asset-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow scheduling cron timetable asset reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow schedule cron presets",
+          "CronTriggerTimetable vs CronDataIntervalTimetable",
+          "airflow catchup default false",
+          "AssetOrTimeSchedule",
+          "airflow timetable reference"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-pools-concurrency-knobs-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow pools concurrency knobs reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow pools",
+          "airflow pool_slots",
+          "airflow priority_weight weight_rule",
+          "airflow max_active_tis_per_dag",
+          "airflow parallelism vs pool"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
+    },
+    {
+      "slug": "airflow-asset-expressions-partition-mappers-reference",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "type": "syntax-concepts",
+        "topic": "query-syntax",
+        "rawTask": "airflow asset expressions partition mappers reference",
+        "crossDialectKey": null,
+        "searchTerms": [
+          "airflow asset expressions",
+          "airflow RollupMapper FanOutMapper",
+          "airflow partition mapper",
+          "airflow wait_policy MinimumCount",
+          "airflow batch_asset_events"
+        ],
+        "functionNameCandidates": [],
+        "hasRelatedReference": true
+      }
     }
   ]
 }

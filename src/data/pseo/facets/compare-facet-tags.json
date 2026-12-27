@@ -5788,6 +5788,78 @@
           "Version and platform reach"
         ]
       }
+    },
+    {
+      "slug": "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "facets": {
+        "tools": [
+          {
+            "slug": "poke-mode",
+            "label": "Poke mode"
+          },
+          {
+            "slug": "reschedule-deferrable",
+            "label": "Reschedule/deferrable"
+          }
+        ],
+        "toolSlugs": [
+          "poke-mode",
+          "reschedule-deferrable"
+        ],
+        "category": "data-orchestration",
+        "categoryLabel": "Data Orchestration",
+        "useCase": [
+          "managed-vs-self-host"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Worker slot during wait",
+          "Check cadence",
+          "Detection latency",
+          "Infrastructure required",
+          "Task state while waiting",
+          "Failure visibility",
+          "Scale ceiling",
+          "Sensor support"
+        ]
+      }
+    },
+    {
+      "slug": "airflow-xcom-vs-task-state-store-vs-object-storage",
+      "facets": {
+        "tools": [
+          {
+            "slug": "xcom",
+            "label": "XCom"
+          },
+          {
+            "slug": "state-store-object-storage",
+            "label": "State store/object storage"
+          }
+        ],
+        "toolSlugs": [
+          "xcom",
+          "state-store-object-storage"
+        ],
+        "category": "data-orchestration",
+        "categoryLabel": "Data Orchestration",
+        "useCase": [
+          "managed-vs-self-host"
+        ],
+        "verdictType": "depends-on-workload",
+        "hasSources": true,
+        "featureNames": [
+          "Primary scope",
+          "Survives task retry",
+          "Payload size and format",
+          "Consumer pattern",
+          "Version availability",
+          "Visibility and debugging",
+          "Lifetime and cleanup",
+          "Operational cost"
+        ]
+      }
     }
   ]
 }

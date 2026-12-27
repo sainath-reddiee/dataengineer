@@ -3195,125 +3195,133 @@
     "task": "airflow-db-cli",
     "platform": "airflow",
     "category": "reference",
-    "shortAnswer": "The airflow db command group manages the metadata database schema: migrate applies schema upgrades, check verifies connectivity, clean purges old records, and reset reinitialises the database destructively. Schema migration is a required step in every Airflow upgrade, run before the scheduler and api-server start on the new version (the webserver in Airflow 2).",
-    "intro": "Airflow stores DAG runs, task instances, connections, variables, pools and users in its metadata database. Upgrades change that schema, and airflow db migrate applies the migrations idempotently. Skipping migration after upgrading packages produces scheduler errors that masquerade as DAG problems, so migration belongs in the deployment sequence before services restart.\n\nOperational hygiene also lives here. Task instance history, logs references and XCom rows accumulate; db clean removes records older than a retention threshold, keeping scheduler queries fast. Reset and downgrade exist for development and recovery, with destructive consequences that demand backups and certainty about which database the CLI points at. Metadata retention interacts with compliance: run history may fall under audit retention requirements longer than performance preferences suggest. Aligning clean schedules with those requirements, and archiving exported history where needed, avoids destroying records that auditors or incident reviews later require. Command availability and exact flags vary across Airflow major versions, so the installed release's help output remains the authority during upgrades.",
+    "shortAnswer": "The airflow db command group manages the metadata database: migrate applies schema upgrades, check and check-migrations verify connectivity and migration state, clean purges old records with dry-run and archive controls, and reset reinitialises destructively. On Airflow 3.4, clean also filters by DAG and asset and can fail loudly on cleanup errors.",
+    "intro": "The metadata database holds DAG runs, task instances, connections, variables, asset events, XCom values, and audit history, so `airflow db` commands sit on the boundary between routine operations and data loss. `migrate` and `check` are safe, repeatable steps in every upgrade and deployment. `clean` is the retention tool that keeps scheduler queries fast as history accumulates, and it deserves the same change discipline as a warehouse deletion job. `reset`, `downgrade`, and direct shell access are recovery tools whose blast radius is the whole deployment.\n\nAirflow 3.4 widened the clean surface: table options now include asset events, deadlines, DAG versions, and task instance history alongside runs and XCom, and filters can scope cleanup by DAG ids, excluded DAG ids, asset ids, and batch size, with an option to error when cleanup fails instead of succeeding quietly. That granularity matters because retention needs differ: audit history may need a year, XCom payloads a month, and import errors a week. A single global cutoff either deletes evidence or keeps bloat.\n\nEvery command here assumes the CLI is pointed at the intended environment. Confirming the metadata database connection before running anything destructive is the cheapest safety check in Airflow operations.",
     "steps": [
       {
         "title": "Migrating schema during upgrades",
-        "body": "airflow db migrate upgrades the metadata schema to the installed version; older releases used initdb and upgradedb spellings. The command is idempotent and safe to run in deployment scripts before starting services. Backing up the metadata database before a major-version migration is the recovery path if migration or the new version misbehaves."
+        "body": "Run `airflow db migrate` after upgrading Airflow packages and before starting scheduler, dag processor, triggerer, or api-server on the new version. It applies metadata schema migrations and is safe to run repeatedly. Take a metadata database backup before major-version upgrades, and treat a failed migration as a stop signal rather than starting components against a half-migrated schema."
       },
       {
-        "title": "Checking connectivity",
-        "body": "airflow db check verifies the CLI can reach the configured metadata database, isolating connection-string, credential and network problems from scheduler issues. It is the first command when services fail to start after configuration changes, confirming which database the environment actually targets."
+        "title": "Checking connectivity and migration state",
+        "body": "`airflow db check` verifies the metadata database can be reached with the configured connection. `airflow db check-migrations` waits until migrations have finished, with a timeout, which suits deployment pipelines where several components start together and must not race schema changes. Both belong in deployment health gates before traffic or scheduling resumes."
       },
       {
-        "title": "Cleaning old records",
-        "body": "airflow db clean --clean-before-timestamp <date> deletes old DagRun, TaskInstance, XCom and related records in batches, with --dry-run previewing counts. Retention balances audit needs against scheduler performance; cleaning aggressively destroys run history used for incident analysis and SLA reporting, so retention periods are policy decisions, not defaults."
+        "title": "Cleaning old records with retention by table",
+        "body": "`airflow db clean --clean-before-timestamp <ts>` purges records older than the cutoff from metastore tables. Scope with `--tables` for per-table retention, and on Airflow 3.4 narrow further with `--dag-ids`, `--exclude-dag-ids`, `--asset-ids`, and `--batch-size` so a noisy DAG or asset history can be trimmed without touching audit-critical tables. Timestamps without timezone are read in the Airflow default timezone, so include the offset explicitly."
+      },
+      {
+        "title": "Dry run, archive, and failure visibility",
+        "body": "Always run clean with `--dry-run` first to preview what the cutoff selects. By default purged records are preserved in archive tables; `--skip-archive` deletes without that safety net and should be a deliberate storage decision, with archived data later handled through export-archived and drop-archived. Add `--error-on-cleanup-failure` in scheduled cleanup so a failed purge alerts instead of silently letting the database grow."
+      },
+      {
+        "title": "Scheduling cleanup as operations, not heroics",
+        "body": "Metadata growth is continuous, driven by runs, task instances, XCom, logs, and asset events, so cleanup should run on a schedule with retention agreed against audit, SLA reporting, and incident-review needs. Monitor database size and clean duration; a cleanup job that suddenly takes hours signals a retention gap or a runaway DAG. XCom discipline, passing URIs instead of payloads, slows growth at the source."
       },
       {
         "title": "Reset and downgrade hazards",
-        "body": "airflow db reset drops and recreates all tables — connections, variables, users and history gone. It suits disposable development environments only. Downgrade reverses migrations to a target version where supported. Both demand explicit confirmation and absolute certainty about the target database; pointing the CLI at production while intending a local reset is a career-grade incident."
+        "body": "`airflow db reset` drops and recreates every metadata table, destroying connections, variables, users, and history; it is a development and disaster-recovery tool, never a production fix. `airflow db downgrade` moves schema to an earlier revision or version and belongs in a tested rollback plan with backups, not improvised during an incident. Both demand explicit environment confirmation before execution."
       },
       {
         "title": "Shell access and inspection",
-        "body": "airflow db shell opens a database shell using the configured connection, useful for inspecting metadata during incidents. Direct writes to metadata tables bypass scheduler invariants and are a last resort; read-only inspection plus supported CLI commands cover nearly every recovery scenario."
+        "body": "`airflow db shell` opens a database shell for inspection. Reading schema and row counts during incidents is legitimate; writing directly to metadata tables bypasses scheduler invariants and creates states no supported command would produce. Prefer supported CLI, API, and UI operations for every mutation, and treat shell writes as a last resort with a backup taken first."
       }
     ],
     "codeExamples": [
       {
         "language": "bash",
-        "title": "Migrating and verifying the metadata database",
-        "code": "airflow db check\nairflow db migrate",
-        "explanation": "Connectivity first, then schema migration, before the scheduler and api-server restart on a new version."
+        "title": "Migrate and verify during an upgrade",
+        "code": "# After installing the new Airflow version, before starting components\nairflow db migrate\nairflow db check\nairflow db check-migrations --migration-wait-timeout 300",
+        "explanation": "Migration applies schema changes, check verifies connectivity, and check-migrations gates deployment until schema state settles."
       },
       {
         "language": "bash",
-        "title": "Previewing history cleanup",
-        "code": "airflow db clean --clean-before-timestamp \"2026-09-01\" --dry-run",
-        "explanation": "Dry-run counts show what retention would delete before any records are removed."
+        "title": "Preview then run scoped cleanup",
+        "code": "# Preview XCom and task history older than the cutoff\nairflow db clean --clean-before-timestamp \"2026-09-01 00:00:00+00:00\" \\\n  --tables xcom,task_instance_history --dry-run\n\n# Run it, failing loudly if cleanup errors\nairflow db clean --clean-before-timestamp \"2026-09-01 00:00:00+00:00\" \\\n  --tables xcom,task_instance_history --error-on-cleanup-failure -y",
+        "explanation": "Per-table retention trims bloat without deleting audit history; the dry run proves the cutoff selects what was intended."
       },
       {
         "language": "text",
         "title": "db subcommands by risk",
-        "code": "Subcommand   Effect                              Risk\ncheck        connectivity test                   none\nmigrate      schema upgrade                      low, backup first\nclean        delete old history records          medium, retention policy\nreset        drop and recreate everything        destructive\ndowngrade    reverse migrations                  high",
-        "explanation": "Risk ordering decides which commands belong in scripts and which need manual confirmation."
+        "code": "check / check-migrations  read-only verification\nmigrate                   schema upgrade, repeatable\nclean                     retention purge; dry-run first\nshell                     inspection; avoid direct writes\ndowngrade                 rollback only, with backups\nreset                     destroys all metadata; development only",
+        "explanation": "Risk ordering for runbooks: the further down the list, the stronger the backup and approval requirements."
       }
     ],
     "pitfalls": [
       "Upgrading Airflow packages without running db migrate, then debugging scheduler errors as DAG problems.",
       "Running db reset or clean against production while believing the CLI targets a development database.",
-      "Cleaning history shorter than audit or SLA reporting retention requires.",
+      "Cleaning history shorter than audit, deadline reporting, or incident review retention requires.",
+      "Using --skip-archive by habit, deleting the recovery path for an over-aggressive cutoff.",
+      "Scheduling cleanup without error visibility, so failed purges let the metadata database grow unnoticed.",
       "Writing directly to metadata tables during incidents instead of using supported commands.",
-      "Migrating without a metadata database backup before a major-version upgrade.",
-      "Treating the metadata database as an installation detail without backups, monitoring or retention policy.",
-      "Running db clean without a dry run first, deleting run history that incident review or audit still needs."
+      "Migrating without a metadata database backup before a major-version upgrade."
     ],
     "faqs": [
       {
         "question": "When must airflow db migrate run?",
-        "answer": "After upgrading Airflow and before starting the scheduler or api-server on the new version (webserver in Airflow 2). It applies metadata schema migrations idempotently."
+        "answer": "After upgrading Airflow and before starting scheduler, dag processor, triggerer, or api-server on the new version. It applies metadata schema migrations and can be run repeatedly."
       },
       {
         "question": "What does db clean delete?",
-        "answer": "Old DagRun, TaskInstance, XCom and related records before a timestamp threshold, in batches, with dry-run preview available."
+        "answer": "Records older than the clean-before timestamp from selected metastore tables such as DAG runs, task instances, XCom, asset events, deadlines, and import errors, in batches, with dry-run preview and archive preservation by default."
+      },
+      {
+        "question": "How is cleanup scoped to one DAG or asset?",
+        "answer": "Airflow 3.4 clean supports --dag-ids, --exclude-dag-ids, and --asset-ids filters plus --batch-size, so retention can target a noisy DAG or asset history without a global cutoff."
       },
       {
         "question": "Is db reset safe in production?",
-        "answer": "No. It drops and recreates every metadata table, destroying connections, variables, users and history. It is a development-only command."
+        "answer": "No. It drops and recreates every metadata table, destroying connections, variables, users, and history. It belongs in development or disaster recovery with full awareness of the loss."
       },
       {
         "question": "How is metadata connectivity verified?",
-        "answer": "airflow db check tests the configured connection, isolating credential and network faults from service problems."
-      },
-      {
-        "question": "What replaced initdb and upgradedb?",
-        "answer": "airflow db migrate covers schema initialisation and upgrade in current releases; older spellings appear in legacy runbooks."
+        "answer": "airflow db check verifies the database can be reached, and airflow db check-migrations waits for migrations to finish within a timeout, which suits deployment gates."
       },
       {
         "question": "Why does XCom discipline affect metadata health?",
-        "answer": "Large XCom payloads bloat metadata tables and slow scheduler queries. Passing references to external storage instead of data itself keeps the database lean."
+        "answer": "XCom values live in the metadata database unless a custom backend is configured. Passing payloads instead of URIs bloats tables that clean must then purge and the scheduler must query."
       },
       {
         "question": "How is metadata database growth controlled?",
-        "answer": "Scheduled db clean runs with a retention timestamp, XCom discipline that keeps large payloads out of the metadata database, and log retention on workers. Growth left unmanaged slows scheduler queries against the same database."
+        "answer": "Scheduled db clean with per-table retention, dry-run previews, archive handling, and failure alerting, combined with XCom discipline and monitoring of database size and cleanup duration."
       },
       {
         "question": "What replaced airflow initdb and upgradedb?",
-        "answer": "airflow db migrate applies metadata schema migrations on current versions, and airflow db check verifies connectivity. The older initdb and upgradedb commands belong to Airflow 1 and early 2 deployments; runbooks referencing them predate the current CLI."
+        "answer": "Modern Airflow uses airflow db migrate for schema creation and upgrades, with db check and check-migrations for verification. The old initdb and upgradedb commands belong to Airflow 1 and early 2 guidance."
       }
     ],
     "relatedArticles": [
       "airflow-vs-prefect",
-      "automated-etl-airflow-python",
-      "airflow-common-ai-provider-llm-tasks"
+      "automated-etl-airflow-python"
     ],
     "keywords": [
       "airflow db migrate",
-      "airflow db check",
       "airflow db clean",
-      "airflow metadata database",
+      "airflow db check-migrations",
+      "airflow metadata database retention",
       "airflow upgrade migrate"
     ],
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-27",
     "relatedGlossary": [
       "apache-airflow",
-      "acid",
-      "airbyte",
-      "anomaly-detection"
+      "airflow-dagbag-dag-processor",
+      "airflow-asset",
+      "data-observability"
     ],
     "relatedComparisons": [
       "airflow-vs-dagster",
       "airflow-vs-prefect"
     ],
     "relatedHowto": [
-      "how-to-migrate-table-schema-in-airflow",
-      "how-to-deduplicate-rows-in-airflow",
-      "how-to-scd-type-2-in-airflow",
-      "how-to-incremental-load-in-airflow"
+      "how-to-manage-metadata-database-growth-db-clean-in-airflow",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow",
+      "how-to-use-datasets-and-data-aware-scheduling-in-airflow"
     ],
     "relatedErrors": [
-      "airflow-broken-dag-import-error",
-      "airflow-connection-not-found-error"
+      "airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error",
+      "airflow-database-is-locked",
+      "airflow-sqlalchemy-queuepool-limit-overflow-timeout"
     ]
   },
   {
