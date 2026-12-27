@@ -1671,5 +1671,88 @@
       "data product"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "tokenization-policy",
+    "term": "Tokenization Policy",
+    "slug": "tokenization-policy",
+    "category": "data-governance",
+    "shortDefinition": "A tokenization policy is a schema-level Snowflake object that calls a tokenization function on values written to a column, storing only the returned token so sensitive raw values never land in the protected table, generally available since 10 December 2026 for Enterprise Edition and higher.",
+    "practitionerIntro": "Masking policies protect sensitive values at read time while raw values still sit in storage, visible to any process or breach reaching the underlying data. Tokenization policies move protection to write time: card numbers, national identifiers, and similar values pass through a tokenization function during ingestion and only tokens persist. Detokenization then happens through a masking policy calling the inverse function for authorised roles, keeping one governed path back to raw values. The design demands care around function security, because a reversible toy substitution offers theatre rather than protection, and production deployments belong on verified tokenization services or algorithms.",
+    "fullDefinition": "Tokenization in Snowflake combines three components. A tokenization function, implemented as a UDF or external function calling a tokenization service, converts raw values to tokens. A tokenization policy wraps that function and attaches to a column. A masking policy with a detokenization function governs read-time reversal for permitted roles. Policy, function, and column data types must align, and privileges separate creation from application: CREATE TOKENIZATION POLICY on the schema to define policies, APPLY TOKENIZATION POLICY on the account or APPLY on the policy plus table OWNERSHIP to attach policies, and USAGE on called functions for policy owners.\n\n```sql\n-- Illustrative substitution only; production tokenization belongs\n-- on a verified service or algorithm, never a digit swap.\nCREATE TOKENIZATION POLICY governance.cc_tokenization_policy\n  AS (col_value STRING)\n  RETURNS STRING ->\n    governance.tokenize_cc(col_value);\n\nALTER TABLE payments.transactions\n  MODIFY COLUMN credit_card\n  SET TOKENIZATION POLICY governance.cc_tokenization_policy;\n\n-- Values written after attachment are stored as tokens.\nINSERT INTO payments.transactions (id, credit_card)\nVALUES (1, '4111111111111111');\n\nSHOW TOKENIZATION POLICIES IN SCHEMA governance;\nDESCRIBE TOKENIZATION POLICY governance.cc_tokenization_policy;\n```\n\nWrite paths covered at general availability centre on INSERT, UPDATE, and MERGE. COPY INTO and Snowpipe support was documented as not yet supported and coming soon around the December 2026 GA release, a boundary that matters because bulk file ingestion is exactly where raw sensitive values often arrive. Pipelines loading through COPY need staging designs, pre-tokenization upstream, or INSERT-based movement into protected tables until native support lands, verified against current documentation during design.\n\n## Existing rows, object limits, and migration\n\nAttaching a policy tokenizes new writes only; rows already stored keep raw values. Migration follows a deliberate pattern: create a new column or table with tokenization and detokenization policies attached, copy existing data through INSERT SELECT so values tokenize during movement, verify counts and sampled detokenization, then swap names and retire the raw copy under retention rules. Time Travel and Fail-safe copies of the old table retain raw values through their windows, so erasure timelines need retention awareness. Policies cannot attach directly to materialized views, dynamic tables, external tables, hybrid tables, or virtual columns, shaping where protected storage can live. Writes from external engines into Iceberg tables with tokenization policies carry additional constraints through catalog endpoints, another current-documentation check for lakehouse designs.\n\nConditional columns through the USING clause let tokenization depend on companion column values, supporting formats that vary by country or identifier type. FORCE options govern attachment behaviour when conflicts exist. Deterministic tokens preserve joinability across tables tokenized with the same function, which analytics often requires, while random tokens break joins and suit pure vaulting. That choice, plus detokenization role design and audit logging of reversal access, decides whether tokenization reduces risk or merely relocates risk into function credentials.\n\n## Function security, audit, and key management\n\nTokenization function credentials become crown-jewel secrets, because compromise of the function or detokenization path reverses protection across every tokenized column. External functions calling tokenization services need network controls, credential rotation, latency budgets for write paths, and failure behaviour decided in advance: failing writes closed protects data while risking ingestion outages, while failing open silently stores raw values and destroys the control. Audit logging should record detokenization access by role, user, table, and volume, with anomaly alerts on bulk reversal. Vendor exit planning also belongs in design, since tokens created by a proprietary service may require mass re-tokenization during migration.\n\nData classification should drive tokenization scope, because tokenizing every string column adds write latency, join complexity, and detokenization demand without proportional risk reduction. Columns with regulatory or breach-impact significance, stable formats, and limited analytical need for raw values form the strongest candidates. Privacy reviews should also examine derived columns, logs, query history literals, and staging tables, since raw values leaking around the protected column defeat write-time controls.\n\nPerformance testing should measure write latency and throughput with tokenization functions under peak ingestion, especially external functions adding network round trips per value. Batching behaviour, caching of repeated values where security permits, and service rate limits decide whether protected ingestion keeps pace with source systems. Failure drills should simulate tokenization service outages and verify pipelines fail in the intended direction, with alerts distinguishing protection failures from ordinary load errors.",
+    "keyPoints": [
+      "Tokenization policies convert values at write time so raw sensitive data never persists in the column",
+      "General availability arrived 10 December 2026, requiring Enterprise Edition or higher",
+      "Detokenization runs through masking policies calling an inverse function for authorised roles",
+      "INSERT, UPDATE, and MERGE are covered; COPY and Snowpipe support trailed GA documentation",
+      "Existing rows stay raw until migrated through a tokenizing copy into protected storage"
+    ],
+    "gotchas": "Tokenization policy traps with compliance consequences:\n\n- **Toy substitution deployed as protection.** Digit swaps reverse trivially; production functions belong on verified tokenization services or algorithms.\n- **COPY ingestion assumed covered.** Bulk loads bypassed tokenization at GA documentation time, leaving raw values in protected tables.\n- **Existing rows forgotten after attachment.** Historical raw values persist until a tokenizing migration and retention expiry complete.\n- **Detokenization granted broadly.** Masking policy reversal roles become the new sensitive-data perimeter and need audit logging.\n- **Deterministic tokens chosen without join analysis.** Stable tokens preserve analytics joins and also preserve linkability across datasets.\n- **Policy planned on dynamic or hybrid tables.** Direct attachment limits push protected storage design toward standard tables.",
+    "faqs": [
+      {
+        "question": "When did tokenization policies reach general availability?",
+        "answer": "10 December 2026, for Enterprise Edition and higher. The release lets sensitive values tokenize during ingestion so original values never write to the protected table."
+      },
+      {
+        "question": "How does a tokenization policy differ from a masking policy?",
+        "answer": "Tokenization runs at write time and decides what gets stored: a token instead of the raw value. Masking runs at read time and decides what each role sees, including detokenized values for authorised roles."
+      },
+      {
+        "question": "Which write operations does tokenization cover?",
+        "answer": "INSERT, UPDATE, and MERGE form the covered DML paths. COPY INTO and Snowpipe were documented as not yet supported around GA, so bulk ingestion designs need staging or upstream tokenization until support arrives."
+      },
+      {
+        "question": "What happens to rows stored before a policy attaches?",
+        "answer": "Existing rows keep raw values. Migration copies data into a new column or table with policies attached, tokenizing during INSERT SELECT movement, then swaps and retires the raw copy."
+      },
+      {
+        "question": "Which objects cannot carry a tokenization policy directly?",
+        "answer": "Materialized views, dynamic tables, external tables, hybrid tables, and virtual columns cannot attach policies directly, so protected storage design centres on standard table columns."
+      },
+      {
+        "question": "Should tokens be deterministic or random?",
+        "answer": "Deterministic tokens preserve joins across tables sharing a function, suiting analytics. Random tokens break linkability and suit vaulting, at the cost of join-based analysis on token values."
+      }
+    ],
+    "relatedTerms": [
+      "masking-policy",
+      "data-masking",
+      "tag-based-masking",
+      "data-governance",
+      "snowflake-horizon"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "Protegrity",
+      "Skyflow"
+    ],
+    "externalLinks": [
+      {
+        "title": "Tokenization policies",
+        "url": "https://docs.snowflake.com/en/user-guide/tokenization-policies"
+      },
+      {
+        "title": "Tokenization",
+        "url": "https://docs.snowflake.com/en/user-guide/tokenization"
+      }
+    ],
+    "keywords": [
+      "snowflake tokenization policy",
+      "CREATE TOKENIZATION POLICY",
+      "tokenize at ingestion snowflake",
+      "SET TOKENIZATION POLICY"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-editions-standard-vs-enterprise"
+    ],
+    "relatedHowto": [
+      "how-to-mask-sensitive-data-in-snowflake",
+      "how-to-apply-tag-based-masking-policies-in-snowflake",
+      "how-to-create-row-access-policies-in-snowflake"
+    ],
+    "relatedArticles": [
+      "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost"
+    ]
   }
 ]

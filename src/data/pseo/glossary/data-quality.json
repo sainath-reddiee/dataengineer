@@ -919,5 +919,91 @@
       "migration validation"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "data-metric-function",
+    "term": "Data Metric Function",
+    "slug": "data-metric-function",
+    "category": "data-quality",
+    "shortDefinition": "A data metric function, or DMF, is a Snowflake function that measures one data quality attribute of a table, view, or column and returns a number, which becomes a pass-or-fail check when paired with an expectation and a schedule.",
+    "practitionerIntro": "Data quality checks often live in dbt tests, Soda scans, or task-scheduled SQL, each with separate result stores and alert paths. DMFs bring measurement inside Snowflake as governed objects: system functions for nulls, duplicates, freshness, and volume, custom functions for business rules, expectations for pass-or-fail judgement, and scheduled execution writing results to a central monitoring view. Enterprise Edition gates the feature, serverless compute bills separately, and each association sees one table, so DMFs complement rather than replace pipeline-level testing. Adoption works best starting with grain, freshness, and completeness checks on curated tables where violations trigger a named response.",
+    "fullDefinition": "A DMF measures; an expectation judges. `SNOWFLAKE.CORE.NULL_COUNT` returns how many nulls a column holds, and an expectation such as `VALUE = 0` converts that measurement into a violation when nulls appear. Expectation expressions use VALUE as the measured result, comparison operators, AND, OR, NOT, and EQUAL_NULL. System DMFs live in the `SNOWFLAKE.CORE` schema and cover completeness through NULL_COUNT and BLANK_COUNT, uniqueness through DUPLICATE_COUNT and UNIQUE_COUNT, validity through ACCEPTED_VALUES and format counters, freshness and volume through FRESHNESS and ROW_COUNT, statistics through AVG, MIN, MAX, and STDDEV, plus schema change counting. Custom DMFs created with `CREATE DATA METRIC FUNCTION` encode rules without system equivalents, taking table arguments and returning a number.\n\n```sql\nALTER TABLE analytics.fct_orders\n  SET DATA_METRIC_SCHEDULE = 'USING CRON 0 8 * * * UTC';\n\nALTER TABLE analytics.fct_orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.NULL_COUNT\n    ON (customer_id)\n    EXPECTATION no_null_customers (VALUE = 0);\n\nALTER TABLE analytics.fct_orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.DUPLICATE_COUNT\n    ON (order_id)\n    EXPECTATION no_duplicate_orders (VALUE = 0);\n\nSELECT measurement_time, table_name, metric_name, value\nFROM SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS\nWHERE table_name = 'FCT_ORDERS'\nORDER BY measurement_time DESC;\n```\n\nThe schedule lives on the table, view, or materialized view rather than on each DMF, and every association on that object shares the cadence. Schedule forms include minute intervals, cron expressions, and `TRIGGER_ON_CHANGES`, which runs checks when data changes instead of on a clock. The default cadence is hourly, and schedule changes take minutes to take effect. Results land in `SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS` for trending and alerting, with notifications available for expectation violations and anomalies.\n\n## Anomaly detection and its boundaries\n\nAnomaly detection applies to volume and freshness metrics, flagging ROW_COUNT and FRESHNESS values outside ranges predicted from history. Distribution drift, null-rate shifts, and validity changes still need explicit expectation thresholds, because anomaly coverage stops at those two metric families. Training periods and sensitivity settings shape alert volume, and seasonal businesses need expectations reviewed around holidays and campaigns before alerts train teams to ignore the channel.\n\nDMFs attach to standard tables including transient and temporary forms, event tables, external tables, Iceberg tables, and standard views. Hybrid tables and streams cannot carry DMF associations, so operational hybrid data needs query-based checks or downstream copies. Direct invocation also works without association: `SELECT SNOWFLAKE.CORE.NULL_COUNT(SELECT email FROM customers)` measures on demand, with a subquery as the argument. Privileges separate execution, association, and results viewing through account-level grants and application roles, letting platform teams own check definitions while domain teams read outcomes. Serverless billing per measurement rewards scoped schedules: trigger-on-changes for volatile tables, daily cron for stable marts, and restraint on wide tables where every column check scans independently.\n\n## From measurements to an operating model\n\nCheck design improves when severity attaches at creation: blocking expectations for grain and key completeness on published marts, warning thresholds for volume drift, and informational statistics for distribution trending. Results history then supports threshold tuning from observed behaviour instead of guessed bounds, with seasonal tables reviewed before peak periods. Alert routing should name table owners and escalation paths inside notification configuration, and repeated violations need problem management rather than repeated paging for a known upstream defect. Coverage reporting across curated tables shows where quality monitoring exists and where dashboards still publish unmeasured data, guiding adoption toward highest-risk datasets first.\n\nCustom DMFs deserve code review and testing like production logic, including null handling, empty-table behaviour, and performance on full history versus recent partitions. Naming expectations by business meaning rather than metric mechanics helps alert recipients understand impact quickly. Periodic review should retire checks that never fire and guard nothing meaningful, tighten thresholds where history proves stability, and add coverage where incidents revealed unmeasured failure modes.\n\nIntegration with pipeline orchestration matters when checks should gate publication rather than merely report afterward. Scheduled DMFs suit continuous monitoring of published tables, while pre-publication gates may still belong in dbt tests or task logic reading DMF results before swapping curated tables. Combining both patterns gives fast feedback during builds and independent surveillance afterward, catching late-arriving data and manual changes that pipeline tests never see. Alert fatigue metrics, including acknowledgement time and repeat violation rates, indicate whether the programme still commands attention.",
+    "keyPoints": [
+      "DMFs measure one quality attribute and return a number; expectations convert values into violations",
+      "System DMFs in SNOWFLAKE.CORE cover nulls, duplicates, freshness, volume, validity, and statistics",
+      "Schedules live on the table through DATA_METRIC_SCHEDULE and support cron, interval, and trigger-on-changes",
+      "Results collect in DATA_QUALITY_MONITORING_RESULTS for trending, notifications, and alerting",
+      "Anomaly detection covers volume and freshness only; other drift needs explicit thresholds"
+    ],
+    "gotchas": "DMF programme traps:\n\n- **Enterprise Edition discovered as a gate mid-rollout.** Standard Edition accounts need task-scheduled SQL or external tooling instead.\n- **Hourly default left on every table.** Serverless measurement cost scales with associations and table width; scope cadence to change rate.\n- **Anomaly detection expected for null rates.** Coverage stops at volume and freshness, so completeness drift needs expectation thresholds.\n- **Checks attached without response ownership.** Violations accumulate in results views while nobody owns triage or escalation.\n- **Hybrid table monitoring planned through DMFs.** Associations cannot attach to hybrid tables, requiring query-based checks or analytical copies.\n- **Thresholds copied from tutorials.** Volume and freshness bounds need history from the actual table, including weekend and holiday patterns.",
+    "faqs": [
+      {
+        "question": "What is the difference between a DMF and an expectation?",
+        "answer": "A DMF measures an attribute and returns a number, such as a null count. An expectation compares that value against a rule using VALUE, and failures become expectation violations for alerting and triage."
+      },
+      {
+        "question": "Which edition do data metric functions require?",
+        "answer": "Enterprise Edition or higher. Standard Edition accounts need alternatives such as scheduled SQL checks in tasks, dbt tests, or external data quality tooling."
+      },
+      {
+        "question": "Where do DMF results appear?",
+        "answer": "Scheduled measurements write to SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS, supporting trend queries, dashboards, notifications, and alerts on expectation violations and anomalies."
+      },
+      {
+        "question": "How are DMFs scheduled?",
+        "answer": "DATA_METRIC_SCHEDULE on the table, view, or materialized view controls every association on that object. Options include minute intervals, cron expressions, and TRIGGER_ON_CHANGES for change-driven execution."
+      },
+      {
+        "question": "Which metrics support anomaly detection?",
+        "answer": "Volume and freshness, through ROW_COUNT and FRESHNESS. Other quality dimensions rely on explicit expectation thresholds set from observed table history."
+      },
+      {
+        "question": "Can custom DMFs encode business rules?",
+        "answer": "Yes. CREATE DATA METRIC FUNCTION defines a function taking table arguments and returning a number, covering rules such as invalid status combinations or negative amounts beyond system DMF coverage."
+      }
+    ],
+    "relatedTerms": [
+      "data-quality",
+      "data-contracts",
+      "account-usage",
+      "hybrid-table",
+      "freshness-sla"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "dbt",
+      "Soda Core",
+      "Great Expectations"
+    ],
+    "externalLinks": [
+      {
+        "title": "Data metric functions",
+        "url": "https://docs.snowflake.com/en/user-guide/data-quality-intro"
+      },
+      {
+        "title": "DATA_METRIC_FUNCTION_REFERENCES",
+        "url": "https://docs.snowflake.com/en/sql-reference/functions/data_metric_function_references"
+      }
+    ],
+    "keywords": [
+      "snowflake data metric function",
+      "DMF snowflake",
+      "SNOWFLAKE.CORE.NULL_COUNT",
+      "DATA_METRIC_SCHEDULE",
+      "data quality monitoring results"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "relatedHowto": [
+      "how-to-data-quality-checks-in-snowflake",
+      "how-to-data-quality-checks-data-metric-functions-in-snowflake",
+      "how-to-detect-data-anomalies-in-snowflake"
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design"
+    ]
   }
 ]

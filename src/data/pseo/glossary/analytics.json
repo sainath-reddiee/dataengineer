@@ -1312,5 +1312,89 @@
       "real-time features"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "semantic-view",
+    "term": "Semantic View",
+    "slug": "semantic-view",
+    "category": "analytics",
+    "shortDefinition": "A semantic view is a schema-level Snowflake object that defines logical tables, relationships, facts, dimensions, and metrics in business terms, giving SQL users and Cortex AI features one governed definition of measures such as revenue or order count.",
+    "practitionerIntro": "Metric definitions scattered across dashboards, dbt models, and analyst notebooks drift until revenue means three things in one meeting. A semantic view pulls those definitions into the database as a versionable object: joins declared once, synonyms recorded beside columns, comments explaining each measure, and access controlled through ordinary grants. Cortex Analyst and CoWork then generate SQL against governed definitions instead of guessing from raw table and column names, and SQL users query the same definitions directly. Quality still depends on modelling care, because a semantic view faithfully publishes whatever grain, join, and filter logic the definition contains, including mistakes.",
+    "fullDefinition": "A semantic view stores metadata, not data. Five building blocks carry the definition. TABLES maps logical aliases to physical tables or views, each with a primary key and optional synonyms and comments. RELATIONSHIPS declares join paths between logical tables through key columns. FACTS defines row-level values, such as net amount per order line, that feed calculations and can stay private. DIMENSIONS defines attributes for grouping and filtering, such as region or order month, and dimensions are always public. METRICS defines aggregates, such as revenue or average order value, computed at whatever grouping a query requests.\n\n```sql\nCREATE SEMANTIC VIEW sales.orders_analysis\n  TABLES (\n    orders AS sales.orders PRIMARY KEY (order_id)\n      COMMENT = 'One row per customer order',\n    customers AS sales.customers PRIMARY KEY (customer_id)\n      COMMENT = 'Customer master data'\n  )\n  RELATIONSHIPS (\n    orders_to_customers AS orders (customer_id) REFERENCES customers\n  )\n  FACTS (\n    orders.net_amount AS amount - discount\n  )\n  DIMENSIONS (\n    orders.order_month AS DATE_TRUNC('MONTH', order_date),\n    customers.region AS region_name\n      WITH SYNONYMS = ('sales region')\n  )\n  METRICS (\n    orders.revenue AS SUM(orders.net_amount),\n    orders.order_count AS COUNT(order_id),\n    orders.average_order_value AS SUM(orders.net_amount) / COUNT(order_id)\n      COMMENT = 'Revenue divided by order count'\n  )\n  COMMENT = 'Orders and revenue for governed analytics';\n\nSELECT * FROM SEMANTIC_VIEW(\n  sales.orders_analysis\n  DIMENSIONS customers.region\n  METRICS orders.revenue, orders.average_order_value\n)\nORDER BY region;\n```\n\nCreating a semantic view requires the CREATE SEMANTIC VIEW privilege on the schema, USAGE on database and schema, and SELECT on the underlying tables or views. Snowflake validates the definition at creation, catching unknown columns, broken relationships, and malformed metric expressions before consumers depend on the object. Semantic View Autopilot in Snowsight can draft a definition from selected tables, example queries, or BI files, and `SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML` creates or validates a view from a YAML specification, which suits git-managed definitions reviewed like code.\n\n## Querying and AI consumption\n\nTwo query styles reach the same definitions. The `SEMANTIC_VIEW()` clause names dimensions and metrics explicitly, while standard SQL with `AGG()` over metric columns reached general availability in March 2026. Cortex Analyst reads semantic views to turn natural-language questions into SQL, and Cortex Agents plus CoWork build conversational analytics on that foundation. Synonyms and comments therefore carry operational weight: a dimension named `region_name` with synonym 'sales region' and a comment explaining territory assignment will match business phrasing far better than a bare column reference. Private facts and metrics feed calculations without exposure, keeping intermediate logic governed but hidden.\n\n## Modelling discipline that decides answer quality\n\nGrain comes first. Logical tables need honest primary keys, because relationship joins fan out when keys repeat unexpectedly, inflating every metric built on the join. Metric definitions need explicit filters for cancelled orders, test accounts, and currency handling, recorded in comments so reviewers can challenge the logic. One semantic view per business domain, with a description separating sales orders from support tickets, helps agents choose the correct view, since a single question generally resolves against one view rather than joining across views. Representative test questions with expected answers belong in the release process, mirroring dbt tests for models, because definition changes silently alter every downstream answer.\n\nSemantic views complement rather than replace dbt semantic layers and BI semantic models. Teams standardising metrics inside Snowflake for AI consumption gain governed definitions beside the data, while cross-platform metric stores keep definitions portable across engines. Duplicating definitions in both places without a sync process recreates the drift problem the semantic view was meant to solve, so ownership of each metric needs one home.\n\n## Versioning, ownership, and change control\n\nSemantic definitions change business answers, so release practice should mirror model releases. Definitions live in git as DDL or YAML, pull requests show metric logic diffs, and expected-answer tests run against a development copy before promotion. Ownership splits cleanly when domain teams own metric meaning, platform teams own object standards and access patterns, and finance or analytics leadership arbitrates disputed definitions such as active customer or recognised revenue. Deprecation needs equal care: renaming a dimension breaks saved questions and agent behaviour, while adding synonyms is usually safe. Usage telemetry from query history and agent logs reveals which metrics consumers actually ask about, guiding where modelling effort and synonym coverage pay back fastest.\n\nAccess design for semantic views layers object grants over underlying table privileges, with masking and row access policies continuing to shape results for each role. Sensitive dimensions may need separate views per audience rather than one definition exposing every attribute to every consumer. Documentation beside the object, including metric owners and change history, helps consumers judge trust before building dashboards or agent answers on shared definitions.",
+    "keyPoints": [
+      "Semantic views define logical tables, relationships, facts, dimensions, and metrics as a database object",
+      "Definitions store metadata only; underlying tables still hold the data and enforce access",
+      "Synonyms and comments guide Cortex Analyst and CoWork toward correct business interpretation",
+      "SEMANTIC_VIEW() clause and AGG() standard SQL both query the same governed metrics",
+      "Primary keys and relationship joins decide whether metrics fan out or stay trustworthy"
+    ],
+    "gotchas": "Semantic view failures with quiet symptoms:\n\n- **Wrong grain declared as primary key.** Relationship joins multiply rows and every revenue metric inflates without an error message.\n- **Synonyms and comments skipped.** Natural-language questions miss business phrasing, and agents pick plausible but wrong columns.\n- **Cancelled or test rows left inside metrics.** Definitions publish the filter logic faithfully, so revenue includes orders finance excludes.\n- **One giant view for every domain.** Agent view selection gets ambiguous; domain-scoped views with clear descriptions answer more reliably.\n- **Definitions duplicated across dbt, BI, and Snowflake.** Drift returns through three edit points; each metric needs one owning definition.\n- **No expected-answer tests.** A definition edit changes CoWork answers overnight with nothing failing in CI.",
+    "faqs": [
+      {
+        "question": "How does a semantic view differ from a regular view?",
+        "answer": "A regular view stores a SELECT statement returning rows. A semantic view stores business definitions: logical tables, relationships, facts, dimensions, and metrics that query engines and Cortex features compose into SQL per question."
+      },
+      {
+        "question": "Does a semantic view copy or materialise data?",
+        "answer": "No. The object holds metadata definitions only. Queries read the underlying tables or views, respecting grants, masking policies, and row access policies on those objects."
+      },
+      {
+        "question": "Which Snowflake AI features consume semantic views?",
+        "answer": "Cortex Analyst generates SQL from natural language against semantic views, and Cortex Agents plus CoWork use that capability for conversational analytics over structured data."
+      },
+      {
+        "question": "What privileges does creation require?",
+        "answer": "CREATE SEMANTIC VIEW on the target schema, USAGE on the database and schema, and SELECT on every table or view referenced in the definition."
+      },
+      {
+        "question": "Can semantic views be managed as code?",
+        "answer": "Yes. CREATE SEMANTIC VIEW DDL fits migrations, and YAML specifications through SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML support validation before creation, so definitions can live in git with review."
+      },
+      {
+        "question": "What makes a semantic view answer questions badly?",
+        "answer": "Incorrect grain, missing synonyms, undocumented filters, and overlapping domain scope. The engine applies definitions exactly, so modelling errors become confident wrong answers."
+      }
+    ],
+    "relatedTerms": [
+      "semantic-layer",
+      "cortex-ai",
+      "snowflake-cowork",
+      "snowflake-coco",
+      "data-modeling"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "dbt",
+      "Cortex Analyst"
+    ],
+    "externalLinks": [
+      {
+        "title": "Using SQL commands to create and manage semantic views",
+        "url": "https://docs.snowflake.com/en/user-guide/views-semantic/sql"
+      },
+      {
+        "title": "CREATE SEMANTIC VIEW",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view"
+      }
+    ],
+    "keywords": [
+      "snowflake semantic view",
+      "CREATE SEMANTIC VIEW",
+      "semantic view metrics dimensions facts",
+      "cortex analyst semantic view"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "cube-vs-dbt-semantic-layer"
+    ],
+    "relatedHowto": [
+      "how-to-define-metrics-in-dbt-semantic-layer",
+      "how-to-use-cortex-ai-functions-in-snowflake"
+    ],
+    "relatedArticles": [
+      "cortex-analyst-evaluation-accuracy-semantic-view-testing",
+      "dbt-mcp-server-snowflake-semantic-layer",
+      "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost"
+    ]
   }
 ]

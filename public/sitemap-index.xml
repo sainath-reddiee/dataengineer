@@ -2,7 +2,7 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-articles.xml</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-interview.xml</loc>
@@ -17,18 +17,18 @@
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-concepts-glossary.xml</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-howto-compare-errors-reference-cheatsheets.xml</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-tags-categories.xml</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://dataengineerhub.blog/sitemap-core.xml</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </sitemap>
 </sitemapindex>

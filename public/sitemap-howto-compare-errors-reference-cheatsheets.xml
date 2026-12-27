@@ -3,23 +3,23 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/sql/</loc>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/cloud/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/programming/</loc>
@@ -322,6 +322,14 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/compare/gen2-vs-adaptive-warehouses-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/snowflake-editions-standard-vs-enterprise/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/compare/fivetran-vs-airbyte/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -376,6 +384,10 @@
   <url>
     <loc>https://dataengineerhub.blog/compare/dlt-vs-fivetran/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/snowpipe-vs-snowpipe-streaming/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/airflow-vs-dagster/</loc>
@@ -498,6 +510,10 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/compare/snowpark-vs-snowflake-sql/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/compare/snowflake-vs-bigquery/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -604,6 +620,14 @@
   <url>
     <loc>https://dataengineerhub.blog/compare/parquet-vs-orc/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/permanent-vs-transient-tables-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/external-tables-vs-iceberg-tables-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/kafka-vs-redpanda/</loc>
@@ -1894,6 +1918,62 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-unload-data-to-s3-parquet-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-convert-timezones-timestamp-ntz-tz-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-generate-a-date-spine-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-find-expensive-queries-query-history-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-create-partitioned-external-table-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-create-sql-stored-procedure-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-load-new-columns-infer-schema-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-validate-copy-into-before-loading-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-monitor-tasks-and-streams-alerts-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-upload-download-files-put-get-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-set-up-rbac-future-grants-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-parse-json-safely-try-parse-json-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-create-materialized-view-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-data-quality-checks-data-metric-functions-in-snowflake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-broadcast-joins-in-apache-spark/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -2244,6 +2324,62 @@
   <url>
     <loc>https://dataengineerhub.blog/errors/duckdb-csv-sniffer-invalid-input-error/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-390100-incorrect-username-or-password/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-390144-jwt-token-is-invalid/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-snowpipe-not-loading-files/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-external-table-marked-invalid-091093/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-integration-associated-with-stage-cannot-be-found-003139/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-failure-during-expansion-of-view/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-materialized-view-is-invalid-002037/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-parquet-timestamp-invalid-date-use-logical-type/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-unknown-function-002139/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-lock-waiters-exceeds-20-statements-limit/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-request-to-lock-table-timed-out/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-session-variable-does-not-exist-view/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-iceberg-table-is-not-initialized/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/snowflake-endpoint-not-allowed-external-volume-001075/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/</loc>
@@ -2886,6 +3022,22 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/reference/snowflake-create-semantic-view-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/snowflake-account-usage-views-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/snowflake-timestamp-types-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/snowflake-ai-functions-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-window-functions-reference/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -3304,5 +3456,13 @@
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/prefect-essentials/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/snowflake-admin-commands/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/snowflake-data-loading/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

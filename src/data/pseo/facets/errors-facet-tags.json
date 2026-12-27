@@ -1889,6 +1889,188 @@
     "dataLossRisk": true,
     "fixTime": "under-an-hour"
    }
+  },
+  {
+   "slug": "snowflake-390100-incorrect-username-or-password",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-390144-jwt-token-is-invalid",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-snowpipe-not-loading-files",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-external-table-marked-invalid-091093",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-integration-associated-with-stage-cannot-be-found-003139",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-failure-during-expansion-of-view",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-materialized-view-is-invalid-002037",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-parquet-timestamp-invalid-date-use-logical-type",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-unknown-function-002139",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-lock-waiters-exceeds-20-statements-limit",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-request-to-lock-table-timed-out",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-session-variable-does-not-exist-view",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-iceberg-table-is-not-initialized",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-endpoint-not-allowed-external-volume-001075",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
   }
  ]
 }

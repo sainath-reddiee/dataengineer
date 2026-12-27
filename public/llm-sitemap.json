@@ -11,22 +11,22 @@
     "Data Warehousing",
     "ETL/ELT"
   ],
-  "lastUpdated": "2026-12-26",
-  "totalPages": 3774,
+  "lastUpdated": "2026-12-27",
+  "totalPages": 3828,
   "totalArticles": 315,
   "countsBySection": {
     "home": 1,
     "articles": 316,
     "weekly": 1,
     "practice": 2084,
-    "how-to": 360,
-    "errors": 141,
-    "reference": 91,
-    "glossary": 201,
-    "compare": 151,
+    "how-to": 374,
+    "errors": 155,
+    "reference": 95,
+    "glossary": 215,
+    "compare": 157,
     "tools": 121,
     "concepts": 102,
-    "cheatsheets": 83,
+    "cheatsheets": 85,
     "roadmaps": 4,
     "interview-prep": 14,
     "category": 13,
@@ -19084,6 +19084,104 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/how-to/how-to-unload-data-to-s3-parquet-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Unload Data to S3 as Parquet in Snowflake",
+      "summary": "Unload with COPY INTO @stage FROM (SELECT ...) FILE_FORMAT = (TYPE = PARQUET), adding PARTITION BY ('dt=' || TO_VARCHAR(order_date,'YYYY-MM-DD')) for Hive-style folders and a raised MAX_FILE_SIZE so files are not tiny.…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-convert-timezones-timestamp-ntz-tz-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Convert Timezones in Snowflake: NTZ and TZ",
+      "summary": "Use the three-argument CONVERT_TIMEZONE('UTC', 'Asia/Kolkata', ts_ntz) when the stored TIMESTAMP_NTZ is known to be UTC, because it returns TIMESTAMP_NTZ in the target zone without depending on the session timezone. Use…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-generate-a-date-spine-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Generate a Date Spine in Snowflake",
+      "summary": "Generate a date spine with TABLE(GENERATOR(ROWCOUNT => n)) and number the rows with ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1, then DATEADD that offset to the start date. Do not use raw SEQ4() as the offset, because SEQ…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-find-expensive-queries-query-history-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Find Expensive Queries in Snowflake",
+      "summary": "Rank cost with SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY by SUM(CREDITS_ATTRIBUTED_COMPUTE) grouped on QUERY_PARAMETERIZED_HASH, then join QUERY_HISTORY on QUERY_ID for the SQL text, bytes scanned, and spill.…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-create-partitioned-external-table-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Create a Partitioned External Table in Snowflake",
+      "summary": "Create the external table with a partition column parsed from METADATA$FILENAME, typed virtual columns cast from VALUE, PARTITION BY that column, and LOCATION pointing at the external stage prefix. Set AUTO_REFRESH =…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-create-sql-stored-procedure-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Create a SQL Stored Procedure in Snowflake",
+      "summary": "Create a Snowflake Scripting procedure with CREATE PROCEDURE name(args) RETURNS type LANGUAGE SQL EXECUTE AS CALLER or OWNER AS $$ BEGIN ... END $$, and call it with CALL. Choose EXECUTE AS deliberately: OWNER is the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-load-new-columns-infer-schema-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Load New Columns with INFER_SCHEMA in Snowflake",
+      "summary": "Preview new file columns with INFER_SCHEMA, then enable schema evolution on the raw table, grant EVOLVE SCHEMA to the loading role, and load with MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE so COPY adds the new columns…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-validate-copy-into-before-loading-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Validate COPY INTO Before Loading in Snowflake",
+      "summary": "Add VALIDATION_MODE = RETURN_ALL_ERRORS to the COPY statement to parse the staged files and return every error row without loading anything. Use RETURN_ERRORS for the first failing file only, and RETURN_n_ROWS to…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-monitor-tasks-and-streams-alerts-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Monitor Tasks and Streams with Alerts in Snowflake",
+      "summary": "Query INFORMATION_SCHEMA.TASK_HISTORY with ERROR_ONLY => TRUE for failed runs, check SHOW STREAMS for stale streams, and wire both checks into a CREATE ALERT that emails through a notification integration. A new alert…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-upload-download-files-put-get-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Upload and Download Files with PUT and GET",
+      "summary": "Upload local files to an internal stage with PUT file://path @stage from SnowSQL, the Snowflake CLI, or a driver, and download with GET @stage file://folder/. PUT and GET work only with internal stages and cannot run…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-set-up-rbac-future-grants-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Set Up RBAC with Future Grants in Snowflake",
+      "summary": "Grant USAGE on the warehouse, database, and schema, then pair GRANT SELECT ON ALL TABLES IN SCHEMA for existing tables with GRANT SELECT ON FUTURE TABLES IN SCHEMA for tables created later. Either grant alone leaves a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-parse-json-safely-try-parse-json-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Parse JSON Safely with TRY_PARSE_JSON in Snowflake",
+      "summary": "Parse untrusted JSON text with TRY_PARSE_JSON, which returns NULL instead of raising an error, then route rows where the raw text is not null but the parsed value is null into quarantine. Reserve PARSE_JSON for input…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-create-materialized-view-in-snowflake/",
+      "section": "how-to",
+      "title": "How to Create a Materialized View in Snowflake",
+      "summary": "Create one with CREATE MATERIALIZED VIEW name AS SELECT ... FROM one_table GROUP BY ... on Enterprise Edition or higher, and let Snowflake maintain it in the background as the base table changes. Joins, window…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/how-to/how-to-data-quality-checks-data-metric-functions-in-snowflake/",
+      "section": "how-to",
+      "title": "Snowflake Data Quality Checks with Metric Functions",
+      "summary": "Attach system data metric functions such as SNOWFLAKE.CORE.NULL_COUNT and SNOWFLAKE.CORE.FRESHNESS to a table with ALTER TABLE ... ADD DATA METRIC FUNCTION, pair each with an EXPECTATION, and set DATA_METRIC_SCHEDULE on…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/how-to/how-to-use-broadcast-joins-in-apache-spark/",
       "section": "how-to",
       "title": "How to Use Broadcast Joins in Apache Spark",
@@ -19704,6 +19802,104 @@
       "section": "errors",
       "title": "DuckDB CSV sniffer invalid input error: fix",
       "summary": "DuckDB's CSV auto-detection guessed the dialect or types wrongly, or the file has inconsistent rows, quoting or encoding. Specify columns, delimiter and header explicitly, and use ignore_errors with rejects inspection…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-390100-incorrect-username-or-password/",
+      "section": "errors",
+      "title": "Snowflake 390100: Incorrect Username or Password",
+      "summary": "390100 is Snowflake refusing the login itself, before any SQL runs. The usual modern cause is not a typo: a SERVICE user cannot sign in with a password, and a human user may now need MFA as a second factor. Check the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-390144-jwt-token-is-invalid/",
+      "section": "errors",
+      "title": "Snowflake 390144: JWT Token Is Invalid",
+      "summary": "390144 means Snowflake received a key-pair JWT and could not validate it. Do not regenerate keys at random: take the UUID in brackets after the message, resolve it with SYSTEM$GET_LOGIN_FAILURE_DETAILS, and fix the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-snowpipe-not-loading-files/",
+      "section": "errors",
+      "title": "Snowflake Snowpipe Not Loading Files: Fix",
+      "summary": "A silent Snowpipe is diagnosed in layers: SYSTEM$PIPE_STATUS for executionState, then the notification path, then COPY_HISTORY for files that arrived but failed, then the stage listing for files the pipe never saw. Most…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-external-table-marked-invalid-091093/",
+      "section": "errors",
+      "title": "Snowflake 091093: External Table Marked Invalid",
+      "summary": "091093 means the stage URL behind an external table was changed after the table was created, so Snowflake invalidated the table rather than silently reading a different location. There is no ALTER that heals it: capture…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-integration-associated-with-stage-cannot-be-found-003139/",
+      "section": "errors",
+      "title": "Snowflake 003139: Stage Integration Not Found",
+      "summary": "003139 appears after a storage integration is recreated with CREATE OR REPLACE: stages keep pointing at the old integration's hidden identity, so the association breaks even though the name exists. Rebind each affected…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-failure-during-expansion-of-view/",
+      "section": "errors",
+      "title": "Snowflake: Failure During Expansion of View",
+      "summary": "This error means the view exists but something inside its definition no longer resolves for the role that owns or queries it: an underlying table was dropped, renamed, or recreated, or the view owner's privileges on it…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-materialized-view-is-invalid-002037/",
+      "section": "errors",
+      "title": "Snowflake 002037: Materialized View Is Invalid",
+      "summary": "A materialized view is invalidated when its background refresh hits an error that will keep recurring, such as division by zero in the definition. Read invalid_reason from SHOW MATERIALIZED VIEWS, fix the definition or…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-parquet-timestamp-invalid-date-use-logical-type/",
+      "section": "errors",
+      "title": "Snowflake Parquet Timestamp Shows Invalid Date",
+      "summary": "Parquet timestamps loading as Invalid date, or as absurd far-future years, usually mean Snowflake ignored the file's logical type and read the raw int64 count in the wrong unit. Set USE_LOGICAL_TYPE = TRUE on the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-unknown-function-002139/",
+      "section": "errors",
+      "title": "Snowflake 002139: Unknown Function",
+      "summary": "002139 means Snowflake cannot resolve the function name in the current database, schema, and role context: it does not exist, lives in another schema, is a procedure being called like a function, or the argument types…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-lock-waiters-exceeds-20-statements-limit/",
+      "section": "errors",
+      "title": "Snowflake Lock Waiters Exceed 20 Statements",
+      "summary": "Snowflake allows at most 20 statements in a lock queue for the same resource, including the holder. The 21st concurrent writer is aborted immediately rather than queued. The fix is architectural: serialise or batch…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-request-to-lock-table-timed-out/",
+      "section": "errors",
+      "title": "Snowflake: Request to Lock Table Timed Out",
+      "summary": "A lock timeout means your statement waited the full LOCK_TIMEOUT for another transaction to release the table and then gave up. Find the holder with SHOW LOCKS, decide whether it is a legitimate long load or an…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-session-variable-does-not-exist-view/",
+      "section": "errors",
+      "title": "Snowflake View: Session Variable Does Not Exist",
+      "summary": "A view that references a $session_variable stores the reference, not the value, so every querying session must define that variable first. Sessions that do not, including BI tools and scheduled jobs, fail during view…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-iceberg-table-is-not-initialized/",
+      "section": "errors",
+      "title": "Snowflake Iceberg Table Is Not Initialized",
+      "summary": "An Iceberg table that is not initialized usually means Snowflake can see the catalog entry but cannot reach the table metadata: the external volume for the storage location is missing or unauthorised, or the catalog…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/errors/snowflake-endpoint-not-allowed-external-volume-001075/",
+      "section": "errors",
+      "title": "Snowflake: Endpoint Not Allowed (External Volume)",
+      "summary": "Endpoint not allowed means the S3-compatible storage endpoint has not been enabled for your Snowflake account. Endpoints are not switched on automatically: validate the storage against Snowflake's S3-compatible test…",
       "author": "Sainath Reddy"
     },
     {
@@ -20834,6 +21030,34 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/reference/snowflake-create-semantic-view-reference/",
+      "section": "reference",
+      "title": "Snowflake CREATE SEMANTIC VIEW Reference: Tables, Relationships, Facts, Dimensions and Metrics",
+      "summary": "CREATE SEMANTIC VIEW defines a schema-level semantic layer over physical tables: logical tables with primary keys, relationships between them, row-level facts, grouping dimensions, and aggregate metrics, with synonyms…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/snowflake-account-usage-views-reference/",
+      "section": "reference",
+      "title": "Snowflake ACCOUNT_USAGE Views Reference: Query History, Metering, Storage and Latency",
+      "summary": "SNOWFLAKE.ACCOUNT_USAGE views retain 365 days of account history across queries, metering, storage, loads, tasks, and access, with per-view latency ranging from about 45 minutes to several hours. Access runs through the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/snowflake-timestamp-types-reference/",
+      "section": "reference",
+      "title": "Snowflake Timestamp Types Reference: TIMESTAMP_NTZ, LTZ and TZ Semantics",
+      "summary": "TIMESTAMP_NTZ stores wall-clock time with no time zone, TIMESTAMP_LTZ stores an instant rendered in the session time zone, and TIMESTAMP_TZ stores an instant plus an explicit offset. Bare TIMESTAMP aliases one of the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/reference/snowflake-ai-functions-reference/",
+      "section": "reference",
+      "title": "Snowflake AI Functions Reference: AI_COMPLETE, AI_CLASSIFY, AI_FILTER, AI_AGG, AI_EXTRACT, AI_EMBED",
+      "summary": "Cortex AI functions call managed models from SQL: AI_COMPLETE generates text, AI_CLASSIFY assigns categories, AI_FILTER evaluates a natural-language predicate as BOOLEAN, AI_AGG reduces a text column with an…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/reference/snowflake-window-functions-reference/",
       "section": "reference",
       "title": "Snowflake Window Functions Reference: ROW_NUMBER, RANK, LAG, LEAD and QUALIFY",
@@ -21139,6 +21363,13 @@
       "section": "glossary",
       "title": "Online Feature Store",
       "summary": "An online feature store serves precomputed machine learning features at low latency for real-time inference, keeping serving values consistent with the offline features used during model training.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/semantic-view/",
+      "section": "glossary",
+      "title": "Semantic View",
+      "summary": "A semantic view is a schema-level Snowflake object that defines logical tables, relationships, facts, dimensions, and metrics in business terms, giving SQL users and Cortex AI features one governed definition of…",
       "author": "Sainath Reddy"
     },
     {
@@ -21604,6 +21835,27 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/glossary/adaptive-warehouse/",
+      "section": "glossary",
+      "title": "Adaptive Warehouse",
+      "summary": "An adaptive warehouse is a Snowflake warehouse type powered by Adaptive Compute that sizes and routes each query automatically, replacing warehouse size, multi-cluster, query acceleration, and suspend settings with a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/snowflake-coco/",
+      "section": "glossary",
+      "title": "Snowflake CoCo",
+      "summary": "Snowflake CoCo is Snowflake's AI coding agent for data engineering, analytics, machine learning, and agent-building work, formerly named Cortex Code and renamed at Snowflake Summit on 2 June 2026, available in…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/snowflake-cowork/",
+      "section": "glossary",
+      "title": "Snowflake CoWork",
+      "summary": "Snowflake CoWork is Snowflake's ready-to-use conversational AI application for business users, formerly Snowflake Intelligence and renamed on 2 June 2026, where Cortex Agents answer questions and take governed actions…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/glossary/data-governance/",
       "section": "glossary",
       "title": "Data Governance",
@@ -21723,6 +21975,13 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/glossary/tokenization-policy/",
+      "section": "glossary",
+      "title": "Tokenization Policy",
+      "summary": "A tokenization policy is a schema-level Snowflake object that calls a tokenization function on values written to a column, storing only the returned token so sensitive raw values never land in the protected table,…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/glossary/fivetran/",
       "section": "glossary",
       "title": "Fivetran",
@@ -21811,6 +22070,20 @@
       "section": "glossary",
       "title": "Apache Arrow",
       "summary": "Apache Arrow is a language-independent columnar in-memory format and toolkit that lets systems exchange analytical data without serialisation copies, underpinning fast dataframe and query-engine interoperability.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/snowflake-openflow/",
+      "section": "glossary",
+      "title": "Snowflake Openflow",
+      "summary": "Snowflake Openflow is a managed data integration service built on Apache NiFi that connects databases, SaaS applications, files, streams, and unstructured sources to Snowflake and other destinations, running either…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/storage-integration/",
+      "section": "glossary",
+      "title": "Storage Integration",
+      "summary": "A storage integration is an account-level Snowflake object that delegates authentication for external cloud storage to a Snowflake-generated cloud identity, letting external stages read and write S3, Azure, or GCS…",
       "author": "Sainath Reddy"
     },
     {
@@ -21947,6 +22220,13 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/glossary/account-usage/",
+      "section": "glossary",
+      "title": "ACCOUNT_USAGE",
+      "summary": "ACCOUNT_USAGE is a schema in the shared SNOWFLAKE database containing views over account activity and object metadata, including query history, warehouse metering, task history, login and access history, and storage…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/glossary/apache-airflow/",
       "section": "glossary",
       "title": "Apache Airflow",
@@ -22049,6 +22329,13 @@
       "section": "glossary",
       "title": "Reconciliation",
       "summary": "Reconciliation compares data between source and target systems — counts, sums, hashes, or row-level values — to prove completeness and accuracy after movement or transformation.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/data-metric-function/",
+      "section": "glossary",
+      "title": "Data Metric Function",
+      "summary": "A data metric function, or DMF, is a Snowflake function that measures one data quality attribute of a table, view, or column and returns a number, which becomes a pass-or-fail check when paired with an expectation and a…",
       "author": "Sainath Reddy"
     },
     {
@@ -22304,6 +22591,34 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/glossary/snowflake-stage/",
+      "section": "glossary",
+      "title": "Snowflake Stage",
+      "summary": "A Snowflake stage is a named location that holds data files before loading into a table, after unloading from a table, or for direct querying, and the location is either Snowflake-managed internal storage or…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/fail-safe/",
+      "section": "glossary",
+      "title": "Fail-safe",
+      "summary": "Fail-safe is Snowflake's non-configurable seven-day recovery period for permanent tables that begins after Time Travel retention ends, during which only Snowflake can recover historical data, with no SQL access for…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/hybrid-table/",
+      "section": "glossary",
+      "title": "Hybrid Table",
+      "summary": "A hybrid table is a Snowflake table type with row-based storage, row locking, secondary indexes, and enforced primary key, unique, and foreign key constraints, built for low-latency transactional reads and writes beside…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/external-volume/",
+      "section": "glossary",
+      "title": "External Volume",
+      "summary": "An external volume is an account-level Snowflake object that defines cloud storage locations and identity for Apache Iceberg tables, letting Snowflake read and write table data and metadata files in customer-managed S3,…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/glossary/dbt/",
       "section": "glossary",
       "title": "dbt (Data Build Tool)",
@@ -22448,6 +22763,13 @@
       "section": "glossary",
       "title": "Checkpointing",
       "summary": "Checkpointing periodically snapshots streaming job state and source positions to durable storage, enabling recovery after failure without reprocessing the entire stream from the beginning.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/glossary/snowpipe-streaming/",
+      "section": "glossary",
+      "title": "Snowpipe Streaming",
+      "summary": "Snowpipe Streaming is Snowflake's row-level streaming ingestion service that writes records directly into Snowflake tables or Snowflake-managed Iceberg tables through channels and a streaming pipe, reaching queryable…",
       "author": "Sainath Reddy"
     },
     {
@@ -22934,6 +23256,20 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/compare/gen2-vs-adaptive-warehouses-snowflake/",
+      "section": "compare",
+      "title": "Gen2 warehouses vs Adaptive warehouses",
+      "summary": "Gen2 is a faster generation of the standard warehouse, selected with GENERATION = '2' and still sized, scaled, and suspended by hand. Adaptive warehouses remove fixed sizing: Snowflake routes queries to a shared account…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/snowflake-editions-standard-vs-enterprise/",
+      "section": "compare",
+      "title": "Standard vs Enterprise",
+      "summary": "Standard Edition covers the full core warehouse: SQL, warehouses, Snowpipe, streams, tasks, dynamic tables, Iceberg tables, and Cortex AI functions. Enterprise Edition adds governance and scale features that specific…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/compare/fivetran-vs-airbyte/",
       "section": "compare",
       "title": "Fivetran vs Airbyte",
@@ -23029,6 +23365,13 @@
       "section": "compare",
       "title": "dlt vs Fivetran",
       "summary": "dlt is a Python library for building ingestion pipelines that run anywhere. Fivetran is a managed ingestion service with vendor-maintained connectors. Library flexibility trades against service convenience.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/snowpipe-vs-snowpipe-streaming/",
+      "section": "compare",
+      "title": "Snowpipe vs Snowpipe Streaming",
+      "summary": "Both services load without a customer-managed warehouse, but the unit of arrival differs. Snowpipe reacts to files in a stage through a pipe definition holding a COPY INTO statement. Snowpipe Streaming receives rows…",
       "author": "Sainath Reddy"
     },
     {
@@ -23242,6 +23585,13 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/compare/snowpark-vs-snowflake-sql/",
+      "section": "compare",
+      "title": "Snowpark vs Snowflake SQL",
+      "summary": "Snowpark DataFrame operations push down as SQL to a warehouse, so the choice is rarely about raw engine speed. SQL wins on transparency, dbt-style modelling, and optimizer visibility. Snowpark wins when transformation…",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/compare/snowflake-vs-bigquery/",
       "section": "compare",
       "title": "Snowflake vs Google BigQuery",
@@ -23428,6 +23778,20 @@
       "section": "compare",
       "title": "Apache Parquet vs Apache ORC",
       "summary": "Parquet is the default columnar format across lakehouse engines and table formats. ORC remains strong in Hive and Trino estates, with built-in indexes and ACID heritage, but a narrower modern ecosystem.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/permanent-vs-transient-tables-snowflake/",
+      "section": "compare",
+      "title": "Permanent tables vs Transient tables",
+      "summary": "Permanent tables carry Time Travel retention and a seven-day Fail-safe period, which protects production data and also bills storage for historical versions. Transient tables cap Time Travel at one day and have no…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/compare/external-tables-vs-iceberg-tables-snowflake/",
+      "section": "compare",
+      "title": "External tables vs Iceberg tables",
+      "summary": "External tables register files in cloud storage as a queryable, read-only layer with metadata refresh as the main operational concern. Iceberg tables add an open table format with snapshots, schema evolution, partition…",
       "author": "Sainath Reddy"
     },
     {
@@ -25647,6 +26011,20 @@
       "section": "cheatsheets",
       "title": "Prefect Cheat Sheet for Data Engineers",
       "summary": "Prefect cheat sheet: flows, tasks, retries, deployments, work pools, schedules, automations, and artifacts.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/snowflake-admin-commands/",
+      "section": "cheatsheets",
+      "title": "Snowflake Admin Commands Cheat Sheet",
+      "summary": "Snowflake admin commands: roles and grants, warehouses, resource monitors, network policies, and account usage audit queries.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/cheatsheets/snowflake-data-loading/",
+      "section": "cheatsheets",
+      "title": "Snowflake Data Loading Cheat Sheet",
+      "summary": "Snowflake data loading commands: stages and file formats, COPY INTO with validation, Snowpipe and Snowpipe Streaming, PUT and GET, and load error handling.",
       "author": "Sainath Reddy"
     },
     {

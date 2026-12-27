@@ -1329,5 +1329,176 @@
       "data interchange"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "snowflake-openflow",
+    "term": "Snowflake Openflow",
+    "slug": "snowflake-openflow",
+    "category": "data-integration",
+    "shortDefinition": "Snowflake Openflow is a managed data integration service built on Apache NiFi that connects databases, SaaS applications, files, streams, and unstructured sources to Snowflake and other destinations, running either inside Snowflake or in a customer cloud account through BYOC deployment.",
+    "practitionerIntro": "Ingestion sprawl usually means a connector tool for SaaS, custom code for database change data capture, file scripts for partners, and separate handling for documents headed to AI pipelines. Openflow consolidates those flows onto NiFi processors with Snowflake-managed control, prebuilt connectors, and a canvas for custom flows. Deployment choice carries the architectural weight: Snowflake Deployment runs on Snowpark Container Services with rolling upgrades, while BYOC places the data plane inside a customer AWS account for private connectivity and local preprocessing. Connector maturity varies by source, so general availability of the platform never substitutes for checking the specific connector, change capture mode, and region in current documentation.",
+    "fullDefinition": "Openflow describes itself as an integration service connecting any data source and any destination, with hundreds of processors handling structured records, text, images, audio, video, and sensor data. Prebuilt connectors cover common databases and SaaS systems, including change data capture patterns for operational databases, while the runtime canvas supports custom NiFi flows built from processors or adapted from connector starting points. Flows can land data in Snowflake tables, write to other destinations, and preprocess sensitive or unstructured content before storage, which suits document pipelines feeding Cortex Search alongside tabular ingestion.\n\n## Deployment models: Snowflake Deployment and BYOC\n\nSnowflake Deployment runs runtimes on Snowpark Container Services across AWS, Azure, and Google Cloud commercial regions with some exceptions, and Snowflake upgrades the deployment on a rolling basis. BYOC, short for Bring Your Own Cloud, runs the data plane in a customer AWS account on an EKS cluster created and reconciled by a deployment agent, while Snowflake manages the control plane. BYOC setup involves accepting Openflow BYOC terms as an organization administrator, creating a deployment in Snowflake, applying a CloudFormation template in AWS, then creating runtimes and installing connectors. Networking options range from Snowflake-managed ingress with public subnets to custom ingress and fully private deployments using PrivateLink without public internet paths. Security becomes shared responsibility under BYOC, upgrades happen on customer timing rather than automatically, and billing combines Snowflake credits for active runtime vCPUs with cloud infrastructure charges on the customer AWS bill.\n\nGeneration two changed management shape. New deployments are gen 2, with deployments, runtimes, and connectors managed as SQL objects alongside the Openflow UI, and role-based access control on schema-scoped objects. Gen 2 deployment and runtime objects reached general availability during September 2026 across major clouds, migration from gen 1 followed, while gen 2 connector configuration through the setup wizard and SQL-based configuration remained in public preview at that stage. Status labels move monthly, so connector-level checks against current documentation belong in every design review.\n\n```sql\nUSE ROLE OPENFLOW_ADMIN;\n\nCREATE OPENFLOW DEPLOYMENT ingestion_byoc\n  DEPLOYMENT_TYPE = BYOC\n  VPC_TYPE = 'MANAGED';\n\n-- Snowflake Deployment variant; provisioning runs asynchronously\n-- and typically completes within minutes.\nCREATE OPENFLOW DEPLOYMENT ingestion_managed\n  DEPLOYMENT_TYPE = SNOWFLAKE;\n```\n\nCreating a deployment requires the `CREATE OPENFLOW DEPLOYMENT` privilege, commonly through an OPENFLOW_ADMIN role, and Snowflake deployments also require `CREATE COMPUTE POOL`. Account limits apply, including a cap of three Snowflake deployments per account across generations. Openflow is not automatically available in trial accounts; enablement runs through the Snowflake account team.\n\n## Fit against neighbouring ingestion options\n\nSnowpipe suits file arrival in cloud storage. Snowpipe Streaming suits row-level producers needing seconds-level latency. Openflow suits source-system integration: database CDC, SaaS extraction, API polling, file transfer protocols, and transformation during movement. External connector platforms remain relevant where connector depth, reverse ETL, or multi-warehouse portability dominates. Evaluation should test schema evolution handling, delete propagation, backfill behaviour, exactly-once claims under connector restarts, and observability into flow failures, because connector demos rarely exercise those paths.\n\n## Observability and recovery design\n\nFlow health needs signals beyond connector status: records read and written per source table, lag behind source commit time, schema change events, dead-letter volume, and runtime resource saturation. Backfill procedures deserve rehearsal, including snapshot reloads that avoid duplicating change streams and cutover checks comparing row counts and checksums against source extracts. Credential rotation for source databases, SaaS tokens, and cloud identities belongs in runbooks with tested overlap windows, because ingestion failures often trace to expired secrets rather than flow logic. Environment promotion also needs definition management discipline, so connector configuration reviewed in development reaches production without manual canvas edits drifting between deployments.\n\nConnector selection criteria should include schema evolution behaviour, delete and truncate handling, incremental cursor reliability, throughput under source rate limits, and support for private connectivity from the chosen deployment model. Proof-of-concept flows need production-like volume and failure injection, including source outages, credential expiry, and runtime restarts, because recovery semantics separate managed ingestion from demo ingestion. Landing design still matters after connectors work: raw tables preserving source payloads and ingestion metadata make replay and audit possible when transformation logic changes.\n\nTotal cost comparison against external connector platforms should include runtime credits, cloud infrastructure under BYOC, connector maintenance effort, and the operational cost of failures across every source system. Consolidation value grows when document, database, and SaaS flows share one operational surface, while specialised platforms may still win on connector depth for particular sources.",
+    "keyPoints": [
+      "Openflow is a NiFi-based integration service for databases, SaaS, files, streams, and unstructured data",
+      "Snowflake Deployment runs on Snowpark Container Services; BYOC runs the data plane in a customer AWS account",
+      "Gen 2 deployments and runtimes are SQL-managed objects, while connector configuration maturity varies",
+      "BYOC billing combines runtime vCPU credits with customer cloud infrastructure charges",
+      "Private connectivity, local preprocessing, and CDC connectors drive most BYOC decisions"
+    ],
+    "gotchas": "Openflow evaluation traps:\n\n- **Platform GA read as connector GA.** Individual connectors and configuration paths carry separate preview or GA labels.\n- **BYOC treated as fully managed.** Upgrades, networking, and security responsibilities split between Snowflake and the cloud account owner.\n- **Trial account assumed ready.** Openflow enablement requires account-team involvement rather than automatic trial access.\n- **CDC delete handling untested.** Update and delete propagation, schema changes, and backfills decide production fitness beyond initial load demos.\n- **Deployment limits discovered late.** Account caps on Snowflake deployments shape environment separation across dev, test, and production.\n- **Cost model reduced to credits alone.** BYOC adds EKS and networking charges on the cloud bill beside Snowflake runtime credits.",
+    "faqs": [
+      {
+        "question": "What is Snowflake Openflow built on?",
+        "answer": "Apache NiFi. Openflow packages NiFi processors and prebuilt connectors into a Snowflake-managed integration service with deployments, runtimes, and a flow canvas for custom pipelines."
+      },
+      {
+        "question": "What does BYOC mean for Openflow?",
+        "answer": "Bring Your Own Cloud deployment runs the Openflow data plane inside a customer AWS account on EKS, managed by a deployment agent, while Snowflake operates the control plane. Private connectivity and local preprocessing motivate the model."
+      },
+      {
+        "question": "How does Openflow differ from Snowpipe?",
+        "answer": "Snowpipe loads files arriving in cloud storage. Openflow integrates source systems directly through connectors and flows, covering database CDC, SaaS extraction, APIs, and unstructured content movement."
+      },
+      {
+        "question": "What changed with Openflow gen 2?",
+        "answer": "Deployments, runtimes, and connectors became SQL-managed, schema-scoped objects with role-based access control, alongside UI management. New deployments are gen 2, and gen 1 migration moves a deployment with all runtimes together."
+      },
+      {
+        "question": "How is Openflow billed under BYOC?",
+        "answer": "Snowflake credits cover active runtime vCPUs, and the customer cloud bill carries EKS infrastructure and networking. Snowflake Deployment consolidates runtime operation inside Snowflake instead."
+      },
+      {
+        "question": "Is Openflow available in trial accounts automatically?",
+        "answer": "No. Documentation states Openflow is not automatically available in trial accounts, and enablement runs through the Snowflake account team."
+      }
+    ],
+    "relatedTerms": [
+      "cdc",
+      "data-pipeline",
+      "snowpipe-streaming",
+      "storage-integration",
+      "snowpark-container-services"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "Apache NiFi",
+      "Fivetran",
+      "Airbyte"
+    ],
+    "externalLinks": [
+      {
+        "title": "About Openflow",
+        "url": "https://docs.snowflake.com/en/user-guide/data-integration/openflow/about"
+      },
+      {
+        "title": "CREATE OPENFLOW DEPLOYMENT",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/create-openflow-deployment"
+      }
+    ],
+    "keywords": [
+      "snowflake openflow",
+      "openflow byoc",
+      "openflow nifi",
+      "CREATE OPENFLOW DEPLOYMENT",
+      "openflow gen 2"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "snowpipe-vs-fivetran"
+    ],
+    "relatedHowto": [
+      "how-to-automate-ingestion-with-snowpipe-in-snowflake",
+      "how-to-capture-postgres-cdc-with-debezium",
+      "how-to-ingest-rest-api-data-in-snowflake"
+    ],
+    "relatedArticles": [
+      "debezium-cdc-postgres-to-snowflake-kafka-connect",
+      "cdc-into-snowflake-streams-merge-deletes-replay"
+    ]
+  },
+  {
+    "id": "storage-integration",
+    "term": "Storage Integration",
+    "slug": "storage-integration",
+    "category": "data-integration",
+    "shortDefinition": "A storage integration is an account-level Snowflake object that delegates authentication for external cloud storage to a Snowflake-generated cloud identity, letting external stages read and write S3, Azure, or GCS locations without embedded credentials and within allowed location boundaries.",
+    "practitionerIntro": "Embedded cloud keys inside stage definitions create a familiar audit finding: secrets in DDL, rotation that breaks pipelines, and access broader than any single stage needs. Storage integrations remove credentials from stage definitions entirely. Snowflake generates an identity, such as an IAM user for S3, a service principal for Azure, or a service account for GCS, and the cloud administrator grants that identity scoped permissions. Engineers then receive USAGE on the integration and create stages only within allowed locations. The separation mirrors good platform design: cloud trust changes rarely under administrator control, while stage creation stays self-service inside guardrails.",
+    "fullDefinition": "A storage integration stores the generated cloud identity plus allowed and blocked storage locations. `STORAGE_ALLOWED_LOCATIONS` lists buckets, containers, and optional prefixes that stages using the integration may reference. `STORAGE_BLOCKED_LOCATIONS` carves sensitive sub-paths out of an allowed area. Snowflake checks those boundaries when stages are created or modified, in addition to cloud-side IAM policy enforcement, so a stage pointing outside approved prefixes fails before data moves. One integration can back many external stages, typically separated by environment, source system, or sensitivity tier.\n\n```sql\nCREATE STORAGE INTEGRATION s3_landing_int\n  TYPE = EXTERNAL_STAGE\n  STORAGE_PROVIDER = 'S3'\n  ENABLED = TRUE\n  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::123456789012:role/snowflake-landing'\n  STORAGE_ALLOWED_LOCATIONS = ('s3://company-landing/orders/',\n                               's3://company-landing/customers/')\n  STORAGE_BLOCKED_LOCATIONS = ('s3://company-landing/customers/pii-raw/');\n\nDESC INTEGRATION s3_landing_int;\n-- Copy STORAGE_AWS_IAM_USER_ARN and STORAGE_AWS_EXTERNAL_ID into\n-- the IAM role trust policy, then grant usage to pipeline roles.\nGRANT USAGE ON INTEGRATION s3_landing_int TO ROLE data_engineer;\n\nCREATE STAGE landing.orders_stage\n  STORAGE_INTEGRATION = s3_landing_int\n  URL = 's3://company-landing/orders/'\n  FILE_FORMAT = (TYPE = PARQUET);\n```\n\nOnly ACCOUNTADMIN or a role with the global CREATE INTEGRATION privilege can create storage integrations. Azure integrations specify tenant identity and produce a consent flow for the service principal. GCS integrations expose a generated service account through DESCRIBE INTEGRATION for bucket permission grants. S3 integrations expose an IAM user ARN and external ID that complete the role trust policy, protecting against confused-deputy access through the external ID condition.\n\n## Operational rules that prevent outages\n\nAltering an integration to extend allowed locations preserves the generated identity and external ID, so existing stages keep working. Replacing an integration with CREATE OR REPLACE generates fresh identity details, breaking trust policies until cloud administrators update them, which turns a routine location change into a cross-team incident. Validation functions and a simple LIST against a new stage confirm end-to-end access before pipelines depend on the path. Cloud permissions need matching scope decisions: read-only integrations suit ingestion, while unloading and purge operations need write and delete permissions on the cloud side, a gap that surfaces only when the first COPY INTO location runs.\n\nStorage integrations also serve external tables, directory tables with auto-refresh, and COPY unload targets, anywhere an external stage anchors access. Iceberg tables use a neighbouring object, the external volume, for table data and metadata locations, and confusing the two objects leads to DDL that cannot attach where intended. Integration naming by cloud, environment, and sensitivity, plus blocked locations for raw personal data prefixes, gives auditors a readable map of every path Snowflake can reach outside the account.\n\n## Audit and lifecycle management\n\nPeriodic integration audits list every integration, allowed locations, roles holding USAGE, and stages depending on each integration. Orphaned integrations pointing at decommissioned buckets, broad allowed locations granted during migrations, and PUBLIC usage grants surface quickly under that review. Cloud-side policy review must accompany Snowflake-side review, since IAM permissions wider than allowed locations still matter if credentials or roles get reused elsewhere. Environment separation through distinct integrations per environment and sensitivity tier keeps development experimentation away from production prefixes. Decommissioning follows dependency order: repoint or drop stages, revoke usage, then drop the integration and remove cloud trust entries, with verification that scheduled pipelines no longer reference retired paths.\n\nNaming and documentation turn integrations into a readable access map. Names encoding cloud, environment, and sensitivity, comments recording owning team and approved prefixes, and runbooks covering trust-policy updates reduce dependence on tribal knowledge during incidents. Validation after every change should exercise LIST, a small COPY load, and unload where write access is intended, because permission gaps hide in paths production rarely touches. Change windows involving cloud administrators and Snowflake administrators together prevent half-completed trust updates stranding pipelines between teams.\n\nDisaster recovery planning should include integration definitions and cloud trust configuration in infrastructure code, tested in a secondary account or region before an incident demands recreation. External IDs and generated identities differ per account, so runbooks must regenerate trust values rather than copying production strings blindly. Cross-cloud ingestion designs also need egress cost awareness, since reading files from a different cloud than the Snowflake account can add transfer charges beside storage and compute spend.",
+    "keyPoints": [
+      "Storage integrations delegate cloud authentication to a Snowflake-generated identity without embedded keys",
+      "Allowed and blocked locations bound every stage built on the integration",
+      "Creation requires ACCOUNTADMIN or CREATE INTEGRATION; engineers receive USAGE for stage creation",
+      "ALTER preserves identity details, while CREATE OR REPLACE breaks cloud trust policies",
+      "External volumes serve Iceberg tables, while storage integrations serve external stages"
+    ],
+    "gotchas": "Storage integration mistakes with delayed impact:\n\n- **CREATE OR REPLACE used for a location change.** Fresh external ID values break IAM trust until cloud administrators intervene; ALTER avoids the outage.\n- **Allowed locations set to a whole bucket by default.** Stage creators gain reach into prefixes meant for other teams or sensitivity tiers.\n- **Blocked prefix forgotten inside an allowed tree.** Raw personal data under an approved landing bucket becomes stage-accessible without intent.\n- **Read-only cloud policy paired with unload plans.** Ingestion succeeds for months before COPY INTO location fails on write permission.\n- **USAGE granted to PUBLIC.** Every role gains stage creation inside allowed locations, defeating environment separation.\n- **External volume and storage integration confused.** Iceberg table locations and external stage access use different objects with different DDL.",
+    "faqs": [
+      {
+        "question": "Why use a storage integration instead of access keys in a stage?",
+        "answer": "Integrations remove long-lived secrets from DDL and query history, centralise cloud trust under administrators, and bound stage locations through allowed and blocked paths. Key rotation stops breaking individual stage definitions."
+      },
+      {
+        "question": "Who can create a storage integration?",
+        "answer": "ACCOUNTADMIN or a role holding the global CREATE INTEGRATION privilege. Other roles receive USAGE on the integration to create external stages within approved locations."
+      },
+      {
+        "question": "What happens when an integration is replaced instead of altered?",
+        "answer": "CREATE OR REPLACE generates new identity details such as a fresh external ID, so cloud trust policies no longer match and dependent stages fail until administrators update cloud configuration."
+      },
+      {
+        "question": "How do allowed and blocked locations interact?",
+        "answer": "Allowed locations define buckets and prefixes stages may reference. Blocked locations exclude sensitive sub-paths inside allowed areas. Snowflake enforces both during stage creation and modification, alongside cloud IAM."
+      },
+      {
+        "question": "Can one integration back many stages?",
+        "answer": "Yes. A single integration commonly supports stages separated by source, environment, or sensitivity, each scoped to a prefix inside the allowed locations."
+      },
+      {
+        "question": "How does a storage integration differ from an external volume?",
+        "answer": "Storage integrations authenticate external stages for loading, unloading, and external tables. External volumes define storage locations and identity for Apache Iceberg table data and metadata."
+      }
+    ],
+    "relatedTerms": [
+      "snowflake-stage",
+      "external-volume",
+      "snowflake-external-tables",
+      "snowflake-openflow",
+      "object-storage"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "Amazon S3",
+      "Microsoft Azure",
+      "Google Cloud Storage"
+    ],
+    "externalLinks": [
+      {
+        "title": "CREATE STORAGE INTEGRATION",
+        "url": "https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration"
+      },
+      {
+        "title": "Overview of data loading",
+        "url": "https://docs.snowflake.com/en/user-guide/data-load-overview"
+      }
+    ],
+    "keywords": [
+      "snowflake storage integration",
+      "STORAGE_ALLOWED_LOCATIONS",
+      "CREATE STORAGE INTEGRATION",
+      "external stage authentication"
+    ],
+    "lastUpdated": "2026-12-27",
+    "relatedComparisons": [
+      "external-tables-vs-iceberg-tables-snowflake"
+    ],
+    "relatedHowto": [
+      "how-to-create-an-external-stage-on-s3-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake",
+      "how-to-unload-data-to-s3-parquet-in-snowflake"
+    ],
+    "relatedArticles": [
+      "load-data-into-snowflake",
+      "managed-iceberg-medallion-snowflake-decision-cost-ledger"
+    ]
   }
 ]
